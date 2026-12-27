@@ -2,7 +2,9 @@ import { useCallback, useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
+import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./backup-text";
 import { describeFolder } from "./folder-text";
+import type { BackupSettings } from "../../../../applications/session/backup-model";
 import { type Message, describeConnect } from "./connect-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
@@ -10,7 +12,17 @@ import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { glideTo } from "../../shared/hooks/glide-to";
 
-type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy" | "folder";
+type ActionKind =
+  | "connect"
+  | "sync"
+  | "restore"
+  | "restore-history"
+  | "verify"
+  | "tidy"
+  | "folder"
+  | "backup-settings"
+  | "back-up"
+  | "restore-backup";
 
 /** What one action answered, about the spreadsheet it was asked of: beside another one it is not shown. */
 function useAnswerAbout(
@@ -58,6 +70,7 @@ export function useAccountController(props: AccountViewProps) {
   const [message, setMessage] = props.answer ?? ownAnswer;
   const [checkMessage, setCheckMessage] = useAnswerAbout(state.workbook?.id);
   const [tidyMessage, setTidyMessage] = useAnswerAbout(state.workbook?.id);
+  const [backupMessage, setBackupMessage] = useAnswerAbout(state.workbook?.id);
   const [historyRestoreMessage, setHistoryRestoreMessage] = useAnswerAbout(state.workbook?.id);
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
@@ -197,6 +210,42 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
+  async function chooseBackups(settings: BackupSettings): Promise<void> {
+    if (busy) return;
+    await start("backup-settings", async () => {
+      setBackupMessage(null);
+      const kept = await actions.chooseBackups(settings).catch(() => false);
+      if (!kept) setBackupMessage(SETTINGS_NOT_KEPT);
+    });
+  }
+
+  async function backUp(): Promise<void> {
+    if (busy) return;
+    await start("back-up", async () => {
+      setBackupMessage(null);
+      try {
+        const outcome = await actions.backUp();
+        // What went wrong is already said by the notice the button is in.
+        if (outcome.status !== "failed") setBackupMessage(describeBackupOutcome(outcome));
+      } catch {
+        setBackupMessage(UNCONFIRMED);
+      }
+    });
+  }
+
+  async function restoreBackup(id: string): Promise<void> {
+    if (busy) return;
+    await start("restore-backup", async () => {
+      setMessage(null);
+      try {
+        setMessage(describeBackupRestore(await actions.restoreBackup(id)));
+      } catch {
+        setMessage(describeBackupRestore({ status: "unknown" }));
+      }
+      showAnswer();
+    });
+  }
+
   const signedOut = state.mode === "signed-out";
   const statements = state.ledger.snapshots.length;
   const canRestore =
@@ -215,6 +264,10 @@ export function useAccountController(props: AccountViewProps) {
     checkMessage,
     tidyMessage,
     placeInFolder,
+    backupMessage,
+    chooseBackups,
+    backUp,
+    restoreBackup,
     historyRestoreMessage,
     clientText,
     setClientText,

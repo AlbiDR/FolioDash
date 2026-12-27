@@ -25,6 +25,9 @@ import type { SessionCore, SessionFeatures } from "./session-core";
 import type { SessionTidy } from "./session-tidy";
 import type { SessionFolder } from "./session-folder";
 import type { SessionArchive } from "./session-archive";
+import type { SessionBackups } from "./session-backups";
+import { replacementOf } from "../../../../../adapters/google/workbook/backup-restore";
+import { DEFAULT_IDENTITY } from "../../../../../adapters/google/google-workbook";
 
 const AUTO_CHECK_MINIMUM_MILLISECONDS = 30_000;
 
@@ -35,6 +38,7 @@ export class SessionSync {
   private readonly tidy: SessionTidy;
   private readonly folder: SessionFolder;
   private readonly archive: SessionArchive;
+  private readonly backups: SessionBackups;
   private readonly features: SessionFeatures;
   syncSequence = 0;
   freshness: Promise<void> | null = null;
@@ -46,6 +50,7 @@ export class SessionSync {
     tidy: SessionTidy,
     folder: SessionFolder,
     archive: SessionArchive,
+    backups: SessionBackups,
     features: SessionFeatures,
   ) {
     this.core = core;
@@ -53,6 +58,7 @@ export class SessionSync {
     this.tidy = tidy;
     this.folder = folder;
     this.archive = archive;
+    this.backups = backups;
     this.features = features;
   }
 
@@ -90,15 +96,32 @@ export class SessionSync {
     return this.load(this.core.current.workbook, signed.token, false, generation);
   }
 
-  async load(workbook: Workbook, accessToken: string, created: boolean, generation: number): Promise<ConnectOutcome> {
+  /** `replacing` says that this workbook took the place of the one held now, in the same account. */
+  async load(
+    workbook: Workbook,
+    accessToken: string,
+    created: boolean,
+    generation: number,
+    replacing = false,
+  ): Promise<ConnectOutcome> {
     const sequence = ++this.syncSequence;
     const read = await readDirect(this.core.deps.rest, accessToken, workbook.id, true);
     if (generation !== this.core.generation || sequence !== this.syncSequence) return { status: "superseded" };
+    if (read.status === "workbook-unavailable" || read.status === "refused") {
+      // A restore on any device closes the old sheet and leaves word of the one that took its place.
+      const identity = this.core.deps.workbookIdentity ?? DEFAULT_IDENTITY;
+      const next = await replacementOf(this.core.deps.rest, accessToken, identity, workbook.id);
+      if (generation !== this.core.generation || sequence !== this.syncSequence) return { status: "superseded" };
+      if (next !== null) return this.load(next, accessToken, false, generation, true);
+    }
+    // Without an answer about the new sheet, this device keeps what it has and asks again later.
+    if (replacing && read.status === "call-failed") return { status: "call-failed", failure: read.failure };
     if (this.core.current.workbook !== null && this.core.current.workbook.id !== workbook.id) {
       // A newly selected account/workbook cannot inherit the previous feature's private cache.
       this.verifying = null;
       this.core.deps.cache.clear();
-      this.features.expenses.forget();
+      if (replacing) this.features.expenses.moveTo(workbook.id);
+      else this.features.expenses.forget();
       this.core.set({
         mode: "online",
         ledger: EMPTY_LEDGER,
@@ -172,6 +195,7 @@ export class SessionSync {
     );
     if (this.tidy.pendingView !== null && !this.tidy.organizationPending) this.tidy.queueViews(workbook, ledger, []);
     this.archive.saw(workbook, read.sources);
+    this.backups.saw(workbook);
     this.refreshFeatures();
     return {
       status: "connected",
@@ -311,6 +335,7 @@ export class SessionSync {
     // The readable tab is a convenience; its failure never affects the saved records.
     this.tidy.queueViews(workbook, read.state, mirror);
     this.archive.saw(workbook, read.sources);
+    this.backups.saw(workbook);
     return { status: "recorded", ledger: read.state };
   }
 }

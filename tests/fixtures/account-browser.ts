@@ -13,6 +13,7 @@ import { useSession } from "../../src/interfaces/web/app/session/use-session";
 import { AccountView } from "../../src/interfaces/web/features/account/account-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
 import { DRIVE_FOLDER, FOLDER_TAG } from "../../src/adapters/google/synthetic/fake-google-model";
+import { LEDGER_TAB } from "../../src/adapters/google/sheets-layout";
 import { syntheticRoot } from "./browser-harness";
 
 const google = new FakeGoogle();
@@ -48,6 +49,10 @@ function Harness() {
         restore: () => session.restoreFromDevice(),
         verify: () => session.verifyHistory(),
         tidy: () => session.tidySheet(),
+        checkBackups: () => session.checkBackups(),
+        chooseBackups: (settings) => session.chooseBackups(settings),
+        backUp: () => session.backUp(),
+        restoreBackup: (id) => session.restoreBackup(id),
         checkFolder: () => session.checkFolder(),
         placeInFolder: (chosen) => session.placeInFolder(chosen),
         forget: () => {
@@ -72,7 +77,10 @@ Object.assign(window, {
       const saved = await session.save.record(
         {
           date,
-          statement: { funds: [{ isin, name: "Synthetic Fund A", marketValue: value }], fundsSubtotal: value },
+          statement: {
+            funds: [{ isin, name: "Synthetic Fund A", marketValue: value }],
+            fundsSubtotal: value,
+          },
           commands: [
             {
               isin,
@@ -100,7 +108,15 @@ Object.assign(window, {
         {
           date,
           statement: { funds, fundsSubtotal: value },
-          commands: [{ isin: "US0378331005", action: "Keep", moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "" }],
+          commands: [
+            {
+              isin: "US0378331005",
+              action: "Keep",
+              moneyIn: ZERO_CENTS,
+              moneyOut: ZERO_CENTS,
+              comment: "",
+            },
+          ],
           source: { sheetName: "Synthetic", sheet: buildManualSheet(funds) },
         },
         session.save.newCommandId(),
@@ -109,6 +125,12 @@ Object.assign(window, {
       await session.idle();
       return saved.status;
     },
+    /** The person or somebody else broke a record of the open sheet by hand. */
+    damageRecords: () => {
+      const row = google.tab(session.state.workbook?.id ?? "", LEDGER_TAB)?.rows[1];
+      if (row !== undefined) row[3] = "broken";
+    },
+    backups: () => (session.state.backups?.status === "kept" ? session.state.backups.backups.length : 0),
     archives: () =>
       [...google.files.values()].filter((file) => file.appProperties["foliodash"] === "statements-v1").length,
     statements: () => session.state.ledger.snapshots.length,
@@ -134,8 +156,17 @@ Object.assign(window, {
       const id = session.state.workbook?.id;
       const file = id === undefined ? undefined : google.files.get(id);
       if (file !== undefined) delete file.parents;
-      const second = { id: "folder-second", name: "FolioDash", appProperties: { ...FOLDER_TAG } };
-      google.files.set(second.id, { ...second, mimeType: DRIVE_FOLDER, trashed: false, createdTime: 90_000 });
+      const second = {
+        id: "folder-second",
+        name: "FolioDash",
+        appProperties: { ...FOLDER_TAG },
+      };
+      google.files.set(second.id, {
+        ...second,
+        mimeType: DRIVE_FOLDER,
+        trashed: false,
+        createdTime: 90_000,
+      });
     },
     /** The Google workbook vanishes while this device keeps its copy. */
     deleteWorkbook: () => {

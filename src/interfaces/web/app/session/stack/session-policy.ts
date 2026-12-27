@@ -78,3 +78,7 @@ export const NOT_SENT_TEXT = {
     "Google refused the request, so nothing was saved. Check that you allowed FolioDash to create and manage its own spreadsheet.",
   "not-found": "The spreadsheet could not be opened, so nothing was saved. Open Your data to check it.",
 } as const;
+
+/** A change that is hard to undo is held back once when no backup could be made first. */
+export const NO_BACKUP_TEXT =
+  "FolioDash could not make a backup first, so nothing was changed. If you try again and there is still no backup, the change goes ahead without one.";

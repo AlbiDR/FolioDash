@@ -46,7 +46,11 @@ async function taggedFolders(
   return files.ok ? { ok: true, value: files.value.map(folderOf) } : files;
 }
 
-async function parentsOf(rest: RestClient, token: string, fileId: string): Promise<RestResult<readonly string[]>> {
+export async function parentsOf(
+  rest: RestClient,
+  token: string,
+  fileId: string,
+): Promise<RestResult<readonly string[]>> {
   const url = `${DRIVE}/${encodeURIComponent(fileId)}?fields=parents`;
   const answer = await callRest(rest, token, { method: "GET", url });
   if (!answer.ok) return answer;

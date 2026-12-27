@@ -1,3 +1,4 @@
+import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { prepareManualStatement } from "../../../features/import/manual/manual-statement";
 import { describe, expect, it } from "vitest";
 import { ISIN_A, ISIN_B } from "../../../../../../tests/fixtures/synthetic-fideuram-sheet";
@@ -15,6 +16,9 @@ import {
   world,
   saved,
 } from "../../../../../../tests/fixtures/session/session-test-support";
+
+const mainSheets = (google: FakeGoogle): string[] =>
+  [...google.files.values()].filter((file) => file.appProperties["foliodash"] === "ledger-v1").map((file) => file.id);
 
 describe("starting from scratch", () => {
   it("connects a synthetic session without loading the normal workbook or device copy", async () => {
@@ -122,7 +126,7 @@ describe("starting from scratch", () => {
     await session.idle();
     const workbook = session.state.workbook;
     if (workbook === null) throw new Error("Synthetic workbook missing");
-    expect(google.workbooks.size).toBe(1);
+    expect(mainSheets(google)).toEqual([workbook.id]);
     expect(google.tab(workbook.id, LEDGER_TAB)?.hidden).toBe(true);
     expect(google.tab(workbook.id, VIEW_TAB)?.hidden).toBe(false);
     expect(session.state.ledger.snapshots[0]?.fundsSubtotal).toBe(cents(2200));
@@ -134,7 +138,7 @@ describe("starting from scratch", () => {
     expect(secondDevice.state.mode).toBe("signed-out");
     expect(await secondDevice.connect()).toMatchObject({ status: "connected", created: false, statements: 1 });
     expect(secondDevice.state.ledger).toEqual(session.state.ledger);
-    expect(google.workbooks.size).toBe(1);
+    expect(mainSheets(google)).toEqual([workbook.id]);
     await secondDevice.idle();
   });
 

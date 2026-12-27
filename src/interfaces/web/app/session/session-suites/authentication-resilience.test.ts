@@ -96,7 +96,8 @@ describe("connection authentication resilience", () => {
     expect(session.state.ledger.snapshots).toEqual([]);
     expect(requestsFromB.some((url) => url.includes(`/spreadsheets/${original.id}`))).toBe(false);
     expect(sessionA.state.ledger.snapshots).toHaveLength(1);
-    expect(google.workbooks.size).toBe(1);
+    // Nothing was made in the former account: its own sheet and its one backup are all it holds.
+    expect(google.workbooks.size).toBe(2);
   });
 
   it("keeps the previous account hidden when choosing another account is cancelled", async () => {

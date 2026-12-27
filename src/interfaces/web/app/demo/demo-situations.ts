@@ -12,12 +12,12 @@ export const DEMO_SITUATIONS: readonly {
   {
     id: "settled",
     label: "Everything in order",
-    hint: "Connected, up to date, with the sheet and its archive in their folder.",
+    hint: "Connected, up to date, with the sheet, its archive and its backups in their folder.",
   },
   {
     id: "older",
     label: "An older sheet, not in a folder yet",
-    hint: "Connected, with a sheet from before the FolioDash folder existed. Organize your data moves it and adds the archive.",
+    hint: "Connected, with a sheet from before the FolioDash folder existed. Organize your data moves it, adds the archive and starts the backups.",
   },
   {
     id: "folders",

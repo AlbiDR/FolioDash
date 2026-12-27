@@ -1,5 +1,10 @@
 import type { ComponentChildren } from "preact";
 import type {
+  BackupOutcome,
+  BackupSettings,
+  RestoreBackupOutcome,
+} from "../../../../applications/session/backup-model";
+import type {
   ConnectOutcome,
   RestoreOutcome,
   SessionState,
@@ -22,6 +27,13 @@ export interface AccountActions {
   checkFolder(): Promise<void>;
   /** Moves the sheet into the folder the person chose, when several were found. */
   placeInFolder(chosen: string): Promise<FolderOutcome>;
+  /** Looks, with access it already has, what backups there are. */
+  checkBackups(): Promise<void>;
+  /** Keeps how often a backup is made and how many stay. Says whether that was saved. */
+  chooseBackups(settings: BackupSettings): Promise<boolean>;
+  backUp(): Promise<BackupOutcome>;
+  /** Puts a backup in the place of the sheet. Only after the person agreed. */
+  restoreBackup(id: string): Promise<RestoreBackupOutcome>;
   forget(): void;
   /** Remembers a client ID on this device. Returns false if it is not shaped like one. */
   setClientId(text: string): boolean;

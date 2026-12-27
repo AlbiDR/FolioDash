@@ -11,6 +11,7 @@ import {
   tabNameOf,
   type GridSize,
   type ParsedUrl,
+  copyTab,
 } from "./fake-google-model";
 import { applyBatchRequest } from "./fake-google-batch";
 
@@ -47,6 +48,8 @@ export class FakeGoogle {
   calls: string[] = [];
   /** Runs once after the nth values read, so a test can write "from another tab" at that moment. */
   afterRead: { readonly count: number; readonly run: () => void } | null = null;
+  /** The time Google stamps on a file it makes. Without it every file is one second younger than the last. */
+  now: (() => number) | null = null;
   private readCount = 0;
   private nextId = 1;
   private clock = 1;
@@ -114,18 +117,26 @@ export class FakeGoogle {
     if (request.method === "GET" && path === "/drive/v3/files")
       return this.listFiles(url.query("q") ?? "", Number(url.query("pageSize") ?? "100"), url.query("orderBy") ?? "");
     if (request.method === "POST" && path === "/drive/v3/files") return this.createFile(body);
+    const copied = /^\/drive\/v3\/files\/([^/]+)\/copy$/u.exec(path);
+    if (request.method === "POST" && copied !== null) return this.copyFile(copied[1] ?? "", body);
     const patch = /^\/drive\/v3\/files\/([^/]+)$/u.exec(path);
     if (request.method === "GET" && patch !== null) {
       const file = this.files.get(patch[1] ?? "");
       return file === undefined
         ? this.respond(404, {})
-        : this.respond(200, { id: file.id, parents: file.parents ?? [MY_DRIVE] });
+        : this.respond(200, {
+            id: file.id,
+            parents: file.parents ?? [MY_DRIVE],
+            appProperties: file.appProperties,
+            trashed: file.trashed,
+          });
     }
     if (request.method === "PATCH" && patch !== null) {
       const file = this.files.get(patch[1] ?? "");
       if (file === undefined) return this.respond(404, {});
       Object.assign(file.appProperties, (body?.["appProperties"] as Record<string, string> | undefined) ?? {});
       if (body?.["trashed"] === true) file.trashed = true;
+      if (typeof body?.["name"] === "string") file.name = body["name"];
       const leaving = (url.query("removeParents") ?? "").split(",");
       const joining = url.query("addParents");
       if (joining !== null)
@@ -202,14 +213,7 @@ export class FakeGoogle {
     const requests = (body?.["requests"] as Record<string, unknown>[] | undefined) ?? [];
     this.batches.push(requests);
     // Google applies a batch whole or not at all, so work on copies and keep them only if every step succeeds.
-    const copy = (tab: FakeTab): FakeTab => ({
-      ...tab,
-      rows: tab.rows.map((row) => [...row]),
-      formats: tab.formats.map((row) => [...row]),
-      widths: new Map(tab.widths),
-      developerMetadata: [...tab.developerMetadata],
-    });
-    const backup = new Map([...tabs.entries()].map(([title, tab]) => [title, copy(tab)] as const));
+    const backup = new Map([...tabs.entries()].map(([title, tab]) => [title, copyTab(tab)] as const));
     const restore = (): void => {
       this.spreadsheetMetadata.set(id, metadataBefore);
       tabs.clear();
@@ -256,6 +260,22 @@ export class FakeGoogle {
     return this.respond(200, {});
   }
 
+  private stampNow(): number {
+    return this.now === null ? this.clock++ : (this.now() - 1_700_000_000_000) / 1000 + this.clock++ / 1e6;
+  }
+
+  /** A copy has every tab, hidden ones and their markers included, and loses the hidden properties of the file itself. */
+  private copyFile(id: string, body: Record<string, unknown> | null): RestResponse {
+    const source = this.workbooks.get(id);
+    if (source === undefined || this.files.get(id) === undefined) return this.respond(404, {});
+    const answer = this.createFile({ ...body, mimeType: SPREADSHEET });
+    const own = [...this.files.keys()].at(-1) ?? "";
+    this.workbooks.set(own, new Map([...source].map(([title, tab]) => [title, copyTab(tab)] as const)));
+    this.spreadsheetMetadata.set(own, [...(this.spreadsheetMetadata.get(id) ?? [])]);
+    this.namedRanges.set(own, new Set(this.namedRanges.get(id) ?? []));
+    return answer;
+  }
+
   /** Drive's own create call: folders, and spreadsheets that must be named, tagged and placed in one request. */
   private createFile(body: Record<string, unknown> | null): RestResponse {
     const spreadsheet = body?.["mimeType"] === SPREADSHEET;
@@ -266,13 +286,13 @@ export class FakeGoogle {
       mimeType: (body?.["mimeType"] as string | undefined) ?? "",
       appProperties: { ...(body?.["appProperties"] as Record<string, string> | undefined) },
       trashed: false,
-      createdTime: this.clock++,
+      createdTime: this.stampNow(),
       ...(parents === undefined ? {} : { parents }),
     };
     this.files.set(file.id, file);
     // Google puts one empty tab, named in the account's language, in a spreadsheet made this way.
     if (spreadsheet) this.workbooks.set(file.id, new Map([["Foglio1", newTab(0, false, undefined)]]));
-    return this.respond(200, { id: file.id, createdTime: stamp(file) });
+    return this.respond(200, { id: file.id, createdTime: stamp(file), appProperties: { ...file.appProperties } });
   }
 
   private listFiles(query: string, pageSize: number, orderBy: string): RestResponse {
@@ -286,7 +306,11 @@ export class FakeGoogle {
       .filter((file) => (type === null ? true : (file.mimeType ?? SPREADSHEET) === type[1]))
       .sort((left, right) => (left.createdTime - right.createdTime) * (orderBy.endsWith("desc") ? -1 : 1));
     return this.respond(200, {
-      files: matches.slice(0, pageSize).map((file) => ({ id: file.id, createdTime: stamp(file) })),
+      files: matches.slice(0, pageSize).map((file) => ({
+        id: file.id,
+        createdTime: stamp(file),
+        appProperties: { ...file.appProperties },
+      })),
     });
   }
 
@@ -325,7 +349,7 @@ export class FakeGoogle {
       tabs.set(sheet.properties.title, tab);
     }
     this.workbooks.set(id, tabs);
-    this.files.set(id, { id, name: title, appProperties: {}, trashed: false, createdTime: this.clock++ });
+    this.files.set(id, { id, name: title, appProperties: {}, trashed: false, createdTime: this.stampNow() });
     return this.respond(200, { spreadsheetId: id });
   }
 

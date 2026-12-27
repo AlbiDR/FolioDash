@@ -2,6 +2,7 @@ import type { RestoreOutcome, TidyOutcome, VerifyOutcome } from "../../../../app
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 import { describeArchiveOutcome } from "./archive-text";
+import { describeBackupOutcome } from "./backup-text";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { type Message, notSignedIn } from "./connect-text";
@@ -100,6 +101,7 @@ export function describeTidy(outcome: TidyOutcome): Message {
       return [
         outcome.folder === undefined ? null : describeFolder(outcome.folder),
         outcome.archive === undefined ? null : describeArchiveOutcome(outcome.archive),
+        outcome.backup === undefined ? null : describeBackupOutcome(outcome.backup),
       ].reduce<Message>((told, next) => {
         if (next === null) return told;
         const body = `${told.body} ${next.body}`;

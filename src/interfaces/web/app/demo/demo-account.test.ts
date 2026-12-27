@@ -28,7 +28,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("the demo account", () => {
+// Each test makes a whole account of five years, checks included, which takes seconds beside the rest of the suite.
+describe("the demo account", { timeout: 30_000 }, () => {
   it("opens connected, with the sample history, expenses and checkpoints saved in its sheet", async () => {
     const session = await openDemoAccount("settled", AT_ONCE);
     expect(session.state).toMatchObject({ mode: "online", sheet: "ok" });
@@ -44,6 +45,23 @@ describe("the demo account", () => {
     expect(session.state.folder?.status).toBe("inside");
     await session.idle();
     expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
+  });
+
+  it("has a backup from each week, and goes back to one and forward again", async () => {
+    const session = await openDemoAccount("settled", AT_ONCE);
+    await session.idle();
+    const saved = session.state.ledger;
+    const place = session.state.backups;
+    const backups = place?.status === "kept" ? place.backups : [];
+    expect(backups.map((entry) => saved.snapshots.length - entry.statements)).toEqual([0, 1, 2]);
+    expect(await session.restoreBackup(backups[2]?.id ?? "")).toEqual({
+      status: "restored",
+      statements: saved.snapshots.length - 2,
+    });
+    const after = session.state.backups;
+    const aside = after?.status === "kept" ? after.backups.find((entry) => entry.kind === "aside") : undefined;
+    expect((await session.restoreBackup(aside?.id ?? "")).status).toBe("restored");
+    expect(session.state.ledger).toEqual(saved);
   });
 
   it("deletes its latest statement and records it again", async () => {
@@ -70,7 +88,8 @@ describe("the demo account", () => {
     expect(session.state.folder?.status).not.toBe("inside");
     await session.idle();
     expect(session.state.archive?.status).toBe("none");
-    expect((await session.tidySheet()).status).toBe("tidied");
+    expect(session.state.backups?.status).toBe("none");
+    expect(await session.tidySheet()).toMatchObject({ status: "tidied", backup: { status: "kept", made: true } });
     expect(session.state.folder?.status).toBe("inside");
     expect(session.state.archive).toMatchObject({ status: "ready", waiting: 0 });
   });

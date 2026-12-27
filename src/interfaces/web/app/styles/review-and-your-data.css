@@ -164,9 +164,25 @@
 .account .account-tools {
   gap: var(--space-2);
 }
-.account-demo .field {
+.account :is(.account-demo, .account-backups) .field {
   max-width: 28rem;
   margin: 0;
+}
+
+.backup-restore {
+  display: grid;
+}
+.backup-restore > p {
+  margin: 0;
+}
+.backup-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4);
+  max-width: 28rem;
+}
+.backup-restore > button {
+  justify-self: start;
 }
 
 /* ---------- The small print ---------- */

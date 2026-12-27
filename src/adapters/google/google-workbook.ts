@@ -26,7 +26,7 @@ export interface WorkbookIdentity {
   readonly propertyKey: string;
   readonly propertyValue: string;
 }
-const DEFAULT_IDENTITY: WorkbookIdentity = {
+export const DEFAULT_IDENTITY: WorkbookIdentity = {
   title: WORKBOOK_TITLE,
   propertyKey: APP_PROPERTY_KEY,
   propertyValue: APP_PROPERTY_VALUE,

@@ -20,6 +20,9 @@ const WORKING = {
   "restore-history": "Restoring or checking your previous portfolio history…",
   verify: "Reading and checking your saved statements…",
   folder: "Moving your sheet into its folder…",
+  "backup-settings": "Saving your choice…",
+  "back-up": "Making a backup and checking it…",
+  "restore-backup": "Restoring your backup and checking the result…",
   tidy: "Checking and organizing your data…",
 } as const;
 

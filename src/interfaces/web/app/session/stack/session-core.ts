@@ -89,12 +89,13 @@ export class SessionCore {
     const pending = next.workbook === null ? null : this.deps.revisionPending?.load(next.workbook.id);
     const withPending = pending?.ok === true ? { ...next, pendingRevision: pending.commandId } : next;
     // A read of the records says nothing about the layout or the folder, so what is known of them stays.
-    const { organization, folder, archive } =
+    const { organization, folder, archive, backups } =
       withPending.workbook?.id === this.current.workbook?.id ? this.current : {};
     this.current = {
       ...(organization === undefined ? {} : { organization }),
       ...(folder === undefined ? {} : { folder }),
       ...(archive === undefined ? {} : { archive }),
+      ...(backups === undefined ? {} : { backups }),
       ...withPending,
     };
     for (const listener of this.listeners) listener();

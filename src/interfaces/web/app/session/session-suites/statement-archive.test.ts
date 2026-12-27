@@ -143,6 +143,7 @@ describe("the statement archive in a session", () => {
   it("still organizes when the archive is refused, and the portfolio does not notice", async () => {
     const { google, session } = await existing();
     await session.placeInFolder();
+    await session.idle();
     google.faults.push({ match: /^POST \/drive\/v3\/files$/u, status: 403 });
     expect(await session.tidySheet()).toMatchObject({
       status: "tidied",

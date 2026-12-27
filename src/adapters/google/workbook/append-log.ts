@@ -242,7 +242,9 @@ export async function appendLog(
   if (found.status !== "ok") return found;
   if (!alive()) return { status: "cancelled" };
   const tab = found.tabs.find((entry) => entry.markers.includes(log.role));
-  if (tab === undefined) return { status: "missing-tab" };
+  // Without its ledger tab the sheet was closed by a restore, and what is added to it would be lost sight of.
+  const open = found.tabs.some((entry) => entry.markers.includes(ANCHOR) && entry.title === LEDGER_TAB);
+  if (tab === undefined || !open) return { status: "missing-tab" };
   const answer = await callRest(rest, token, {
     method: "POST",
     url: valuesUrl(id, quotedRange(tab.title, "A:C"), "append"),

@@ -10,8 +10,8 @@ Demo mode runs the whole app on a made-up Google account, so every screen can be
 
 | Start with                          | What it shows                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Everything in order                 | A connected account with five years of statements, expenses and checkpoints, its sheet and archive in a folder |
-| An older sheet, not in a folder yet | A sheet from before the FolioDash folder existed, which Organize your data moves and archives      |
+| Everything in order                 | A connected account with five years of statements, expenses and checkpoints, its sheet, archive and backups in a folder |
+| An older sheet, not in a folder yet | A sheet from before the FolioDash folder existed, which Organize your data moves, archives and backs up      |
 | Two FolioDash folders               | The choice between two folders                                                                     |
 | A new account, nothing saved        | The first sign-in and an empty history                                                             |
 | Google cannot be reached            | The saved copy, while every request fails                                                          |

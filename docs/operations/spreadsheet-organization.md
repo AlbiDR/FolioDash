@@ -27,7 +27,7 @@ Your data offers **Organize your data** as one of its tasks and describes its sc
 1. The action reads and validates portfolio history and sources, and checks the expense store.
 2. It submits all rebuilt views, formatting and ordering in one Sheets `batchUpdate`. Damaged or unavailable history stops the action before layout submission.
 3. Expense history is not initialized by maintenance. Statementless months remain explicitly counted.
-4. After a successful rebuild it writes the spreadsheet's tag again, in case that failed when the file was made, puts the file in its folder and completes the statement archive (see below).
+4. After a successful rebuild it writes the spreadsheet's tag again, in case that failed when the file was made, puts the file in its folder, completes the statement archive and makes a backup if anything changed (see below).
 5. If the response is lost, the result is reported as unconfirmed. Repeating a derived-view rebuild is safe; this is not permission to retry financial commands.
 
 Ownership rules:
@@ -81,6 +81,26 @@ Implemented 2026-12-27 and checked with synthetic providers only; not tried on r
 5. Each page carries the save it was made from in the same atomic batch (`foliodash.page`), so a replaced statement renews its page and a page that is current is never written again. Pages are written in groups of 20, and a group counts only after it was read back equal.
 6. A lost answer is settled by looking. If two devices each make an archive, both use the oldest and the later one puts its own new, empty file in the trash. With several, the oldest is used without asking, because nothing depends on it.
 7. The page of a deleted statement stays in the archive, as its Bank tab stays in the workbook. Months without a retained statement have no page and are counted in the answer.
+
+## Backups
+
+Implemented 2026-12-27 and checked with synthetic providers only; not tried on real Google in the app. Retention and recovery targets as a whole (FD-009) stay open.
+
+1. A backup is a whole Google copy of the portfolio spreadsheet, hidden records and work expenses included, named `FolioDash backup <date>` in a `Backups` folder inside the FolioDash folder. The archive and other files are not copied.
+2. It can never be opened as the portfolio. Its name and its own tag (`foliodash` = `backup-v1`) go in the same request that makes the copy, and Google drops the original's tag from a copy.
+3. A copy counts only after it was opened, its records passed their checks, and they begin with every row the spreadsheet held just before. It then gets a checked mark and a digest of its records. An unchecked copy is never offered, and goes to the trash after an hour, once a newer backup has passed.
+4. One is made when the app reads the spreadsheet and a week, or a month if the person chose that, has passed since the last. When the records are the same as in the newest backup, nothing is copied. The choices are kept on the `Backups` folder, so every device follows them.
+5. One is also made before a statement is replaced or deleted and before the previous history is restored, whatever the choice is. If it cannot be made, the change is held back and the person is told; the same change tried again looks for a backup again and then goes ahead either way.
+6. The last 4, 8 (the default) or 12 regular backups are kept, and the last 5 made before a change. Older ones go to the Google Drive trash, only after a newer one passed. A spreadsheet that a restore put aside is never removed.
+7. A portfolio that is not in its folder yet has no backups. **Organize your data** says beforehand that they begin. A new portfolio has them from its first statement.
+
+Restoring replaces the whole spreadsheet, after the person agreed, and never mixes two histories:
+
+1. The backup is copied, and the copy is compared with it and checked. Nothing else has changed until then.
+2. The spreadsheet in use gets a pointer to the copy (`foliodash.replacedBy`) and is closed: its records tab is renamed, so no device, and no older app version, can save there.
+3. The copy becomes the portfolio, and the closed spreadsheet moves to `Backups`, where a healthy one can be restored in turn.
+
+A device that finds its spreadsheet closed or gone follows the pointer, or the note the restored file carries of the one it replaced (`foliodash.tookOver`), and finishes the third step if it was cut off. A pointer on a spreadsheet that was never closed is ignored, because that restore was given up. An unanswered expense save comes along, to be checked or given up. A restore does not begin while a save is unresolved on the device that starts it. The link to the spreadsheet changes, because a restored copy is another file.
 
 ## Automatic maintenance
 

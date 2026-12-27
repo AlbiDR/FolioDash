@@ -24,10 +24,11 @@ import type {
   RecordResult,
   RemoteSave,
 } from "../../../../../applications/import/import-model";
-import { NOT_SENT_TEXT, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
+import { NOT_SENT_TEXT, NO_BACKUP_TEXT, WRITE_MINIMUM_MILLISECONDS } from "./session-policy";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore } from "./session-core";
 import type { SessionSync } from "./session-sync";
+import type { SessionBackups } from "./session-backups";
 
 type Mirror = { readonly date: IsoDate; readonly sheet: RawSheet };
 
@@ -66,13 +67,17 @@ export class SessionRecords {
   private readonly core: SessionCore;
   private readonly access: SessionAccess;
   private readonly sync: SessionSync;
+  private readonly backups: SessionBackups;
+  /** The change that was held back because no backup could be made, and that the person was told goes ahead next time. */
+  private toldWithout: string | null = null;
   /** The save port the import screens use. It saves to the spreadsheet and reads the result back. */
   readonly save: RemoteSave;
 
-  constructor(core: SessionCore, access: SessionAccess, sync: SessionSync) {
+  constructor(core: SessionCore, access: SessionAccess, sync: SessionSync, backups: SessionBackups) {
     this.core = core;
     this.access = access;
     this.sync = sync;
+    this.backups = backups;
     this.save = this.port();
   }
 
@@ -114,6 +119,7 @@ export class SessionRecords {
             recoverRevisionDirect(deps, token, workbook.id, { targetRevision, commandId, expectedRevision }),
           [],
           expectedWorkbookId,
+          `recover ${targetRevision} ${expectedRevision}`,
         ),
 
       ...(this.core.deps.allowDenseWrites === true
@@ -126,6 +132,7 @@ export class SessionRecords {
                 change.kind === "replace" && change.source !== undefined
                   ? [{ date: change.date, sheet: change.source.sheet }]
                   : [],
+                change.kind === "undo" ? undefined : `${change.kind} ${change.of} ${expectedRevision}`,
               ),
           }
         : {}),
@@ -256,6 +263,7 @@ export class SessionRecords {
     blocked: string,
     send: (deps: DirectDeps, token: string, workbookId: string) => Promise<RemoteCommit>,
     mirror: readonly Mirror[],
+    hardToUndo?: string,
   ): Promise<RecordResult> {
     const generation = this.core.generation;
     const { workbook } = this.core.current;
@@ -270,6 +278,8 @@ export class SessionRecords {
         message:
           "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
       };
+    const held = await this.withoutBackup(hardToUndo, workbook, signed.token);
+    if (held !== null) return held;
     const commit = await send(
       { rest: this.core.deps.rest, newRevision: this.core.deps.newId },
       signed.token,
@@ -282,6 +292,25 @@ export class SessionRecords {
     return { status: "stale" };
   }
 
+  /**
+   * A change that is hard to undo has a backup made first. Without one it is held back once and the person is told; the same
+   * change pressed again tries for a backup again, and then goes ahead either way.
+   */
+  private async withoutBackup(
+    change: string | undefined,
+    workbook: Workbook,
+    token: string,
+  ): Promise<RecordResult | null> {
+    if (change === undefined) return null;
+    const { generation } = this.core;
+    const problem = await this.backups.before(workbook, token, generation);
+    if (generation !== this.core.generation)
+      return { status: "not-saved", message: "The account changed before saving. Nothing was submitted." };
+    const told = this.toldWithout === change;
+    this.toldWithout = problem === null || told ? null : change;
+    return problem === null || told ? null : { status: "not-saved", message: NO_BACKUP_TEXT };
+  }
+
   private revisionBlocked(workbookId: string): boolean {
     const pending = this.core.deps.revisionPending?.load(workbookId);
     return pending !== undefined && (!pending.ok || pending.commandId !== null);
@@ -292,6 +321,7 @@ export class SessionRecords {
     action: (deps: DirectDeps, token: string, workbook: Workbook) => ReturnType<typeof backfillDirect>,
     mirror: readonly Mirror[] = [],
     expectedWorkbookId?: string,
+    hardToUndo?: string,
   ): Promise<RecordResult> {
     const generation = this.core.generation;
     const { workbook } = this.core.current;
@@ -302,6 +332,8 @@ export class SessionRecords {
     if (!signed.ok) return { status: "not-saved", message: signInFailed(signed.reason, "Nothing was saved.") };
     if (generation !== this.core.generation)
       return { status: "not-saved", message: "The account changed before saving. Nothing was submitted." };
+    const held = await this.withoutBackup(hardToUndo, workbook, signed.token);
+    if (held !== null) return held;
     if (this.core.deps.revisionPending === undefined || !this.core.deps.revisionPending.begin(workbook.id, commandId))
       return {
         status: "not-saved",

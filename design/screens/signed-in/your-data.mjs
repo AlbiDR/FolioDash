@@ -13,10 +13,13 @@ const OPEN = {
     P.actions(p, phone, [["Check my history"]]);
   },
   "Organize your data": (p, phone) => {
-    P.para(p, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements.", "color/text");
+    P.para(p, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements. From then on, a backup is made every week.", "color/text");
     P.hint(p, "Your workbook has 251 tabs. A long history is organized in groups. Google's own limit on tabs is not confirmed here, so keep an eye on this number.");
     P.disclosure(p, "What organizing changes");
     P.actions(p, phone, [["Organize your data", "Accent"]]);
+  },
+  Backups: (p) => {
+    P.para(p, "There are no backups yet. They begin when your sheet is in its folder, which Organize your data does.", "color/text");
   },
   "Work expenses backup": (p, phone) => {
     P.para(p, "Your work expenses are a separate checked record in the same Google Sheet, with a backup of their own.", "color/text");

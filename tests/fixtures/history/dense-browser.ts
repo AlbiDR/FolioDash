@@ -92,6 +92,10 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         forget: () => {
           session.forget();
         },
+        checkBackups: () => Promise.resolve(),
+        chooseBackups: () => Promise.resolve(true),
+        backUp: () => Promise.resolve({ status: "superseded" as const }),
+        restoreBackup: () => Promise.resolve({ status: "superseded" as const }),
         checkFolder: () => Promise.resolve(),
         placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,

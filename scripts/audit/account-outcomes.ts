@@ -39,7 +39,12 @@ const assertions = await runSyntheticJourney({
 
     // Sync, verify and organize report their own outcomes.
     // The first two answers stand side by side at one height, and every task is a closed row until somebody opens it.
-    await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: 1100,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     // The page has no navigation, so the content takes the column beside the one the real navigation fills.
     await evaluate("document.getElementById('root').style.gridColumn='2'");
     await delay(WAIT.layout);
@@ -60,13 +65,23 @@ const assertions = await runSyntheticJourney({
       "(()=>{const forget=document.querySelector('.place-forget > .confirm-rest > button');return forget.textContent.trim()==='Forget this device'&&forget.getBoundingClientRect().width<forget.closest('.card').getBoundingClientRect().width*0.45})()",
       "Forget this device is a compact control, not a bar",
     );
-    await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
     await delay(WAIT.layout);
     await check(
       "(()=>{const button=document.querySelector('.account-health .tool-body > button').getBoundingClientRect();return button.width>250})()",
       "on a phone the Your data action stays full width",
     );
-    await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: 1100,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     await idle();
     await click("Sync now");
     await seen("Already up to date", "sync result");
@@ -198,6 +213,32 @@ const assertions = await runSyntheticJourney({
     await check(
       "(()=>{const [first,archive]=document.querySelectorAll('.account-device .place:first-of-type p');return getComputedStyle(first).color===getComputedStyle(archive).color})()",
       "the archive line reads like the line above it",
+    );
+    await idle();
+
+    // Backups: a sheet whose records are broken goes back to one, only with consent.
+    await waitFor(
+      async () => (await evaluate("window.syntheticAccount.backups()")) === 2,
+      "the backup of the deleted sheet is still there beside the first one of this sheet",
+    );
+    await evaluate("window.syntheticAccount.damageRecords()");
+    await click("Sync now");
+    await seen("You can go back to a backup, under Backups below.", "a broken sheet points to the backups");
+    await idle();
+    await evaluate(
+      "(()=>{const list=document.querySelector('.account-backups select');list.value=list.options[1].value;list.dispatchEvent(new Event('change',{bubbles:true}))})()",
+    );
+    await seen("Your current sheet is set aside in the Backups folder.", "what restoring does is said beforehand");
+    await check(
+      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore this backup').disabled",
+      "a backup is restored only with consent",
+    );
+    await evaluate("document.querySelector('.account-backups input[type=checkbox]').click()");
+    await click("Restore this backup");
+    await seen("Your backup was restored", "restored backup");
+    await check(
+      "window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===2",
+      "the restored sheet passes its checks and holds everything",
     );
     await idle();
 

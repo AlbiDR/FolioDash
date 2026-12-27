@@ -74,7 +74,7 @@ describe("the folder in a session", () => {
     expect(google.files.get(id)?.parents ?? [MY_DRIVE]).toEqual([MY_DRIVE]);
     expect(await session.tidySheet()).toMatchObject({ status: "tidied", folder: { status: "placed", moved: true } });
     expect(await session.tidySheet()).toMatchObject({ status: "tidied", folder: { status: "placed", moved: false } });
-    expect(google.callsMatching(/^POST \/drive\/v3\/files$/u)).toHaveLength(1);
+    expect(google.folders().map((folder) => folder.name)).toEqual(["FolioDash", "Backups"]);
   });
 
   it("restores a tag that failed when the sheet was made, so a renamed sheet is still found", async () => {

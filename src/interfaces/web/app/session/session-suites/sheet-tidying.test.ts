@@ -42,6 +42,7 @@ describe("tidying the sheet", () => {
       withoutStatement: 0,
       folder: { status: "placed", moved: false },
       archive: { status: "kept", statements: 1, added: 0 },
+      backup: { status: "kept", made: false },
     });
     expect(tab?.columnCount).toBeLessThan(26);
     expect(tab?.rowCount).toBe(tab?.rows.length);

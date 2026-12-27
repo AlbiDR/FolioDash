@@ -16,6 +16,8 @@ import { describeArchivePlan } from "../archive-text";
 import { describeFolderChoice, describeFolderPlan } from "../folder-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
+import { BackupsRow } from "./backups-row";
+import { describeBackupPlan } from "../backup-text";
 
 function CheckHistory(p: { readonly shared: AccountShared }): JSX.Element {
   const { pending, busy, checkMessage, verify } = p.shared.x;
@@ -47,7 +49,7 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
   }, [checked, state.workbook?.id]);
   const several = healthy && state.folder?.status === "several" ? state.folder.folders : null;
   const plan = healthy
-    ? [describeFolderPlan(state.folder), describeArchivePlan(state.archive)]
+    ? [describeFolderPlan(state.folder), describeArchivePlan(state.archive), describeBackupPlan(state)]
         .filter((sentence) => sentence !== null)
         .join(" ")
     : "";
@@ -139,6 +141,7 @@ export function AccountTools(p: { readonly shared: AccountShared }): JSX.Element
             <>
               {state.workbook !== null && <CheckHistory shared={p.shared} />}
               {state.workbook !== null && <Organize shared={p.shared} />}
+              {state.workbook !== null && <BackupsRow shared={p.shared} />}
               <ToolLink name="View checkpoints" description="Totals you saved between statements" href="#checkpoints" />
             </>
           )

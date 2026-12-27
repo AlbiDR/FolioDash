@@ -67,6 +67,10 @@ export function ConnectionRoute(props: {
         tidy: () => session.tidySheet(),
         checkFolder: () => session.checkFolder(),
         placeInFolder: (chosen) => session.placeInFolder(chosen),
+        checkBackups: () => session.checkBackups(),
+        chooseBackups: (settings) => session.chooseBackups(settings),
+        backUp: () => session.backUp(),
+        restoreBackup: (id) => session.restoreBackup(id),
         forget: () => {
           session.forget();
         },

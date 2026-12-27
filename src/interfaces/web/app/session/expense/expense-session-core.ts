@@ -130,6 +130,20 @@ export abstract class ExpenseSessionCore {
       viewBehind: false,
     });
   }
+  /**
+   * The spreadsheet was replaced by a restored one. Its own history is read from there, and only a save or recovery
+   * nobody has an answer for yet comes along, so it can still be checked or given up.
+   */
+  moveTo(workbookId: string): void {
+    const { pendingCommand, pendingRestore } = this;
+    this.forget();
+    this.workbookId = workbookId;
+    this.pendingCommand = pendingCommand;
+    this.pendingRestore = pendingRestore;
+    if (pendingCommand === null && pendingRestore === null) return;
+    this.set({ ...this.current, pending: true });
+    this.keep();
+  }
   /** Only the confirmed workbook-recovery journey may carry the device history to a replacement. */
   prepareWorkbookRecovery(workbookId: string): boolean {
     if (this.busy || this.pendingCommand !== null || this.pendingRestore !== null) return false;

@@ -24,6 +24,23 @@ export const restore = (c, p, { empty = false, expenses = true, on, state = "Dis
     + " Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.",
   sentence: "Yes, restore my Google Sheet from this device", label: state === "Busy" ? "Restoring and checking…" : "Restore from this device" });
 
+/** The Backups row, opened: the way back first, then how they are made. */
+function backups(c, p, chosen = "Choose a backup", after = () => {}) {
+  const s = card(c, p, "Backups");
+  heading(s, "Backups");
+  words(s, "The last backup is from 26 December 2026, with 248 statements.");
+  const pick = (label, Value, hinted) => {
+    const f = frame(s, { name: label, layout: "v", gap: "space/1" });
+    words(f, label, "small/semibold");
+    instance(f, C["Select field"], { Value }, full);
+    if (hinted) hint(f, hinted);
+  };
+  pick("Go back to", chosen);
+  after(s);
+  pick("Make one", "Every week", "One is always made before you replace or delete a statement.");
+  pick("Keep", "The last 8", "Older ones go to your Google Drive trash.");
+}
+
 const FILE = "foliodash-work-expenses.json";
 const COUNTS = "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.";
 /** The opened row, its file field, then whatever the chosen file brought. */
@@ -107,9 +124,9 @@ export const yourData = [
   [["Organize also moves an older sheet into its folder", (p, c) => {
     const s = card(c, p, "Organize your data");
     heading(s, "Organize your data");
-    hint(s, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements.");
+    hint(s, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements. From then on, a backup is made every week.");
     button(c, s, "Organize your data");
-    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive. 248 bank statements were added to your statement archive." });
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive. 248 bank statements were added to your statement archive. A backup was made and checked." });
   }], ["The folder: not confirmed, and several found", (p, c) => {
     message(c, p, "Unknown", { title: "Organized. The move to your folder is not confirmed", body: REBUILT + " Google did not confirm that your sheet was moved into its folder. Your records are not affected. Organize again to check and continue." });
     message(c, p, "Unknown", { title: "Two FolioDash folders were found", body: "FolioDash will not guess which one is yours. Choose where your sheet should go." });
@@ -120,6 +137,19 @@ export const yourData = [
     hint(p, "3 of 248 statements still to archive. FolioDash adds them by itself.");
     message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });
     message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet. Your portfolio works as usual." });
+  }]],
+  [["Backups, opened", (p, c) => backups(c, p)],
+   ["A backup chosen", (p, c) => backups(c, p, "19 December 2026, 247 statements", (s) => {
+    words(s, "Anything saved after this backup is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
+    message(c, s, "Result", { consent: ["Yes, replace my sheet with this backup", "Yes", "Rest"], actions: [["Restore this backup", { kind: "Accent" }]] });
+  })]],
+  [["What a restored backup answers", (p, c) => {
+    message(c, p, "Success", { title: "Your backup was restored", body: "Your sheet holds 247 statements, and every record was checked. Your other devices follow by themselves." });
+    message(c, p, "Error", { title: "Not restored", body: "Google could not be reached. Your sheet was not changed." });
+    message(c, p, "Unknown", { title: "The restore is not confirmed", body: "Google did not say whether it was finished. Sync first: FolioDash then opens the right sheet. Do not restore again before that." });
+  }], ["No backup: one that was due, and one before a change", (p, c) => {
+    message(c, p, "Warning", { title: "The newest backup is missing", body: "Google refused it. Your Google Drive may be full, or FolioDash may need you to reconnect. Your records and your older backups are not affected.", actions: [["Back up now"]] });
+    message(c, p, "Error", { title: "Not saved", body: "FolioDash could not make a backup first, so nothing was changed. If you try again and there is still no backup, the change goes ahead without one." });
   }]],
   [["What organizing changes, opened", (p, c) => {
     const s = card(c, p, "Organize your data");

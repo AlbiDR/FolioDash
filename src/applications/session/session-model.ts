@@ -1,4 +1,5 @@
 import type { ArchivePlace } from "./archive-model";
+import type { BackupOutcome, BackupPlace } from "./backup-model";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { StatementUnits } from "../../core/portfolio/share-price";
@@ -113,6 +114,8 @@ export interface SessionState {
   readonly folder?: FolderPlace;
   /** The statement archive, known once it was looked for in this visit. */
   readonly archive?: ArchivePlace;
+  /** The backups of the spreadsheet, known once they were looked for in this visit. */
+  readonly backups?: BackupPlace;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
   /** The statement the latest change removed or replaced, while it can still be put back. */
@@ -189,6 +192,8 @@ export type TidyOutcome =
       readonly folder?: FolderOutcome;
       /** What came of bringing the statement archive up to date, once the sheet is in its folder. */
       readonly archive?: ArchiveOutcome;
+      /** What came of keeping a backup, once there is a place for it. */
+      readonly backup?: BackupOutcome;
     }
   | { readonly status: "sign-in-failed"; readonly reason: Extract<SignInResult, { ok: false }>["reason"] }
   | { readonly status: "needs-attention"; readonly message: string }

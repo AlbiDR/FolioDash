@@ -7,6 +7,11 @@ import type {
   Workbook,
 } from "../../../../applications/session/session-model";
 import type { FolderOutcome } from "../../../../applications/session/session-model";
+import type {
+  BackupOutcome,
+  BackupSettings,
+  RestoreBackupOutcome,
+} from "../../../../applications/session/backup-model";
 import { signInFailed } from "../../presentation/google-text";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
@@ -22,6 +27,7 @@ import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
 import { SessionFolder } from "./stack/session-folder";
 import { SessionArchive } from "./stack/session-archive";
+import { SessionBackups } from "./stack/session-backups";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
@@ -63,6 +69,7 @@ export class Session {
   private readonly tidy: SessionTidy;
   private readonly folder: SessionFolder;
   private readonly archive: SessionArchive;
+  private readonly backups: SessionBackups;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
 
@@ -75,9 +82,10 @@ export class Session {
     this.tidy = new SessionTidy(this.core, this.access, this);
     this.folder = new SessionFolder(this.core, this.access);
     this.archive = new SessionArchive(this.core, this.access, this.folder);
-    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this);
-    this.save = new SessionRecords(this.core, this.access, this.sync).save;
-    this.restore = new SessionRestore(this.core, this.access, this.sync, this);
+    this.backups = new SessionBackups(this.core, this.access, this.folder, this);
+    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this.backups, this);
+    this.save = new SessionRecords(this.core, this.access, this.sync, this.backups).save;
+    this.restore = new SessionRestore(this.core, this.access, this.sync, this.backups, this);
     this.access.hint = deps.accountHint?.load(deps.clientId) ?? null;
     const { workbook } = this.core.current;
     if (workbook !== null) {
@@ -164,7 +172,34 @@ export class Session {
     if (outcome.status !== "tidied" || workbook === null) return outcome;
     const folder = await this.folder.placeOrganized(workbook, generation);
     const archive = await this.archive.build(workbook, generation);
-    return { ...outcome, folder, ...(archive.status === "superseded" ? {} : { archive }) };
+    const backup = await this.backups.now(workbook, generation);
+    return {
+      ...outcome,
+      folder,
+      ...(archive.status === "superseded" ? {} : { archive }),
+      ...(backup.status === "superseded" ? {} : { backup }),
+    };
+  }
+
+  /** Looks what backups there are, with access it already has. It reads only. */
+  checkBackups(): Promise<void> {
+    return this.backups.look();
+  }
+
+  /** Makes a backup now, unless the newest one already holds everything. */
+  async backUp(): Promise<BackupOutcome> {
+    const { workbook } = this.core.current;
+    return workbook === null ? { status: "superseded" } : this.backups.now(workbook, this.core.generation);
+  }
+
+  /** Keeps how often a backup is made and how many stay. Says whether Google took it. */
+  chooseBackups(settings: BackupSettings): Promise<boolean> {
+    return this.backups.choose(settings);
+  }
+
+  /** Puts a backup in the place of the spreadsheet, after the person confirms. */
+  restoreBackup(backupId: string): Promise<RestoreBackupOutcome> {
+    return this.restore.restoreBackup(backupId);
   }
 
   /** Looks, with access it already has, whether the spreadsheet is in the FolioDash folder. It reads only. */
@@ -177,7 +212,10 @@ export class Session {
     const { workbook } = this.core.current;
     const { generation } = this.core;
     const outcome = await this.folder.place(chosen);
-    if (outcome.status === "placed" && workbook !== null) this.archive.folderChosen(workbook, generation);
+    if (outcome.status === "placed" && workbook !== null) {
+      this.archive.folderChosen(workbook, generation);
+      this.core.later(this.backups.now(workbook, generation));
+    }
     return outcome;
   }
 
@@ -185,6 +223,7 @@ export class Session {
   async idle(): Promise<void> {
     await this.tidy.idle();
     await this.archive.idle();
+    await this.backups.idle();
   }
 
   /** Whether the next click should renew Google access quietly: a remembered connection with little or no access left. */
@@ -342,6 +381,7 @@ export class Session {
     this.tidy.organizing = null;
     this.folder.forget();
     this.archive.forget();
+    this.backups.forget();
     this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,

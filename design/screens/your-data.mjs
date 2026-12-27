@@ -53,6 +53,7 @@ const DEMO = ["Demo mode", "Try everything on a made-up account"];
 const TASKS = [
   ["Check my history", "Compare it with your bank statements"],
   ["Organize your data", "Put your folder and your sheet back in order"],
+  ["Backups", "Go back to an earlier copy of your sheet"],
   ["View checkpoints", "Totals you saved between statements", "Right"],
   ["Work expenses backup", "Download a copy, or restore one"],
   ["Use a different Google account", "Switch to another one"],
@@ -64,7 +65,7 @@ function task(p, phone, [Name, Description, way = "Down"], { open, todo } = {}) 
   if (todo) P.fix(row, { name: "Status" }, { visible: true });
   if (open) open(frame(p, { name: Name + ", open", layout: "v", gap: "space/3", pad: ["space/0", "space/0", "space/3", "space/0"] }), phone);
 }
-/** "What can I do here?" Two columns of three on a wide screen; signed out, only demo mode is there. */
+/** "What can I do here?" Two columns on a wide screen; signed out, only demo mode is there. */
 export function can(p, phone, { signedIn = true, open = {}, todo = [] } = {}) {
   const c = P.sheet(p, "What can I do here?", phone, { gap: "space/2" }), tasks = signedIn ? TASKS : [DEMO];
   P.h(c, "What can I do here?");
@@ -75,7 +76,7 @@ export function can(p, phone, { signedIn = true, open = {}, todo = [] } = {}) {
   if (phone || !signedIn) list(frame(c, { name: "Tasks", layout: "v", gap: "space/0" }), tasks);
   else {
     const columns = frame(c, { name: "Tasks", layout: "h", gap: "space/5", cross: "min" });
-    for (const part of [tasks.slice(0, 3), tasks.slice(3)]) list(frame(columns, { name: "Column", layout: "v", gap: "space/0", sizingH: "fill" }), part);
+    for (const part of [tasks.slice(0, 4), tasks.slice(4)]) list(frame(columns, { name: "Column", layout: "v", gap: "space/0", sizingH: "fill" }), part);
   }
   return c;
 }
@@ -86,7 +87,7 @@ export function demoMode(p, phone) {
   const field = frame(p, { name: "Start with", layout: "v", gap: "space/1", ...(phone ? {} : { w: 448, sizingH: "fixed" }) });
   text(field, "Start with", "small/semibold", "color/text");
   instance(field, C["Select field"], { Value: "Everything in order" }, P.full);
-  P.hint(field, "Connected, up to date, with the sheet and its archive in their folder.");
+  P.hint(field, "Connected, up to date, with the sheet, its archive and its backups in their folder.");
   P.actions(p, phone, [["Start demo mode"]]);
 }
 

@@ -40,7 +40,7 @@ export const FOLDER_TAG = { foliodash: "folder-v1" } as const;
 
 export interface FakeFile {
   readonly id: string;
-  readonly name: string;
+  name: string;
   appProperties: Record<string, string>;
   trashed: boolean;
   readonly createdTime: number;
@@ -80,6 +80,17 @@ export function newTab(id: number, hidden: boolean, size: GridSize | undefined):
     formats: [],
     widths: new Map(),
     developerMetadata: [],
+  };
+}
+
+/** A tab of its own, so that a change to one leaves the other as it was. */
+export function copyTab(tab: FakeTab): FakeTab {
+  return {
+    ...tab,
+    rows: tab.rows.map((row) => [...row]),
+    formats: tab.formats.map((row) => [...row]),
+    widths: new Map(tab.widths),
+    developerMetadata: [...tab.developerMetadata],
   };
 }
 

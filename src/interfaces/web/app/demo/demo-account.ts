@@ -76,15 +76,21 @@ function sessionOn(google: FakeGoogle, device: KeyValueStore, line: Line): Sessi
   });
 }
 
-/** Puts the sample history in the spreadsheet as the app would have saved it, statement by statement, in one go. */
-function recordStatements(google: FakeGoogle, workbookId: string): void {
+/**
+ * Puts the sample history in the spreadsheet as the app would have saved it, statement by statement. Each call goes on to
+ * leave `behind` statements for later.
+ */
+function statementRecorder(google: FakeGoogle, workbookId: string): (behind: number) => void {
   const tab = google.tab(workbookId, LEDGER_TAB);
   if (tab === undefined) throw new Error("The demo spreadsheet has no records tab.");
   const sheet = new BufferedRowSheet([]);
   const store = new DenseStore(sheet);
   const units = new Map(demoUnits("typical").map((entry) => [entry.date, entry]));
+  const statements = demoStatements("typical");
   let revision = EMPTY_LEDGER.revision;
-  demoStatements("typical").forEach(({ date, statement, commands }, index) => {
+  let next = 0;
+  let written = 0;
+  const record = ({ date, statement, commands }: (typeof statements)[number], index: number): void => {
     const known = units.get(date);
     const funds = statement.funds.map((fund) => {
       const shares = known?.units[fund.isin];
@@ -109,10 +115,25 @@ function recordStatements(google: FakeGoogle, workbookId: string): void {
     );
     if (outcome.status !== "committed") throw new Error(`The demo history was refused: ${outcome.status}`);
     revision = outcome.revision;
-  });
-  tab.rows.push(...sheet.pending.map((row) => [row.revision, row.type, row.payload, row.checksum]));
-  tab.rowCount = Math.max(tab.rowCount, tab.rows.length);
+  };
+  return (behind) => {
+    for (; next < statements.length - behind; next++) {
+      const statement = statements[next];
+      if (statement !== undefined) record(statement, next);
+    }
+    const added = sheet.pending.slice(written);
+    written = sheet.pending.length;
+    tab.rows.push(...added.map((row) => [row.revision, row.type, row.payload, row.checksum]));
+    tab.rowCount = Math.max(tab.rowCount, tab.rows.length);
+  };
 }
+
+/** The days the demo's account was used before: how many statements were still to come, and how long ago it was. */
+const VISITS = [
+  { behind: 2, daysAgo: 15 },
+  { behind: 1, daysAgo: 8 },
+  { behind: 0, daysAgo: 1 },
+] as const;
 
 /** Expenses and checkpoints go in through the session, as a person's would. */
 async function recordTheRest(session: Session): Promise<void> {
@@ -133,9 +154,10 @@ function arrangeFolders(google: FakeGoogle, workbookId: string, situation: DemoS
   const file = google.files.get(workbookId);
   if (file === undefined || (situation !== "older" && situation !== "folders")) return;
   delete file.parents;
-  // A sheet from before the folder has no archive either.
+  // A sheet from before the folder has no archive and no backups either.
+  const later = new Set(["statements-v1", "backups-v1", "backup-v1"]);
   for (const other of [...google.files.values()])
-    if (other.appProperties["foliodash"] === "statements-v1") google.files.delete(other.id);
+    if (later.has(other.appProperties["foliodash"] ?? "")) google.files.delete(other.id);
   if (situation === "older") {
     for (const folder of google.folders()) google.files.delete(folder.id);
     return;
@@ -161,9 +183,18 @@ export async function openDemoAccount(situation: DemoSituation, delays = NATURAL
   const workbookId = first.state.workbook?.id;
   if (connected.status !== "connected" || workbookId === undefined)
     throw new Error("The demo account could not be opened.");
-  recordStatements(google, workbookId);
-  await first.refresh();
-  await recordTheRest(first);
+  const record = statementRecorder(google, workbookId);
+  // Two weeks of use, with a backup in each: the newest statements were not there yet in the older ones. Only the start that
+  // shows them takes the time to make them.
+  const visits = situation === "settled" ? VISITS : VISITS.slice(-1);
+  for (const [index, { behind, daysAgo }] of visits.entries()) {
+    google.now = () => Date.now() - daysAgo * 86_400_000;
+    record(behind);
+    if (index === 0 || behind === 0) await first.refresh();
+    if (index === 0) await recordTheRest(first);
+    if (visits.length > 1) await first.backUp();
+  }
+  google.now = () => Date.now();
   await first.tidySheet();
   await first.idle();
   arrangeFolders(google, workbookId, situation);

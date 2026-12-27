@@ -7,6 +7,8 @@ export interface TaggedFile {
   readonly id: string;
   /** When Google says it was made, as an ISO timestamp. */
   readonly createdTime: string;
+  /** The hidden properties of the file, its tag among them. */
+  readonly properties: Readonly<Record<string, string>>;
 }
 
 /** What marks one kind of file. An older app looks for the workbook's own value, so it never opens another kind. */
@@ -29,7 +31,12 @@ function fileOf(value: unknown): TaggedFile | null {
   const file = asRecord(value);
   const id = file?.["id"];
   const createdTime = file?.["createdTime"];
-  return typeof id === "string" && typeof createdTime === "string" ? { id, createdTime } : null;
+  const properties = Object.fromEntries(
+    Object.entries(asRecord(file?.["appProperties"]) ?? {}).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+  return typeof id === "string" && typeof createdTime === "string" ? { id, createdTime, properties } : null;
 }
 
 /** Every file with the tag that is not in the trash, oldest first and in one order on every device. */
@@ -39,7 +46,7 @@ export async function taggedFiles(
   tag: FileTag,
 ): Promise<RestResult<readonly TaggedFile[]>> {
   const query = `appProperties has { key='${tag.key}' and value='${tag.value}' } and mimeType='${tag.mimeType}' and trashed=false`;
-  const url = `${DRIVE}?q=${encodeURIComponent(query)}&fields=${encodeURIComponent("files(id,createdTime)")}&orderBy=createdTime&pageSize=20&spaces=drive`;
+  const url = `${DRIVE}?q=${encodeURIComponent(query)}&fields=${encodeURIComponent("files(id,createdTime,appProperties)")}&orderBy=createdTime&pageSize=100&spaces=drive`;
   const answer = await callRest(rest, token, { method: "GET", url });
   if (!answer.ok) return answer;
   const files = asRecord(answer.value)?.["files"];
@@ -68,7 +75,7 @@ export async function makeTaggedFile(
 ): Promise<MadeFile> {
   const created = await callRest(rest, token, {
     method: "POST",
-    url: `${DRIVE}?fields=${encodeURIComponent("id,createdTime")}`,
+    url: `${DRIVE}?fields=${encodeURIComponent("id,createdTime,appProperties")}`,
     body: {
       name,
       mimeType: tag.mimeType,
