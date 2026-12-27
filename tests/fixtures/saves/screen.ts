@@ -65,9 +65,14 @@ export async function choose(host: HTMLElement, words: string): Promise<void> {
   await settle();
 }
 
-export async function chooseFile(host: HTMLElement, selector: string, text: string): Promise<void> {
+export async function chooseFile(
+  host: HTMLElement,
+  selector: string,
+  text: string,
+  name = "synthetic.json",
+): Promise<void> {
   const transfer = new DataTransfer();
-  transfer.items.add(new File([text], "synthetic.json", { type: "application/json" }));
+  transfer.items.add(new File([text], name, name.endsWith(".json") ? { type: "application/json" } : {}));
   const input = field(host, selector);
   input.files = transfer.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));

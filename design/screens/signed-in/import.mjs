@@ -52,9 +52,9 @@ export function start(body, phone) {
   entry(body, phone);
 }
 /** The head of a step once something is chosen: the newest statement saved so far, and where the import stands. */
-export function head(body, step, newest = "15 December 2026") {
+export function head(body, step, newest = "15 December 2026", way) {
   P.para(body, `Latest statement: ${newest}.`);
-  P.trail(body, step);
+  P.trail(body, step, way);
 }
 /** A file with something to review stands alone: one button back to another file, and nothing else beside the review. */
 export const again = (body, phone, label = "Choose Excel files") => P.button(body, phone, label);
@@ -74,79 +74,91 @@ const review = (mode) => (body, phone) => {
 };
 function savedNotice(body, phone) {
   P.para(body, "Latest statement: 17 December 2026.");
-  P.trail(body, "Done");
-  P.message(body, "success", { body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], actions: [["Add another", "Accent"], ["Back to Portfolio"]] }, phone);
+  P.trail(body, "Done", "Hand");
+  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "41.951,41€"], ["Net invested", "31.250,00€"], ["Gain", "10.701,41€"]], hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
   entry(body, phone, { first: "17 December 2026", count: 249 });
 }
 
-function manualFund(p, phone, f, value) {
-  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md",
-    // a fund that keeps its last value stays a dashed, quieter box until something is typed
-    ...(value ? { stroke: "edge/card", fill: "color/surface" } : { stroke: "edge/field", fill: "color/surface-2" }) });
-  if (!value) P.fix(c, undefined, { dashes: [4, 4] });
-  text(c, f.name, "body/semibold", "color/text", { fill: true });
-  P.hint(c, f.isin);
-  const well = instance(c, C["Search field"], { Placeholder: value ?? f.last }, P.full);
-  if (value) P.fix(well, { name: "Placeholder" }, { fill: { $var: "color/text" } });
-  instance(c, C["Disclosure row"], { Label: "Advanced (optional)", Chevron: value ? "Up" : "Down" }, P.full);
-  if (value) { // opened: the last statement's figures in gray, which stay when left empty
-    P.hint(c, "Leave these empty while they are the same as on the last statement. If money went in or out, you are asked for them next.");
-    P.field(c, "Shares held", "245,318", { muted: true, help: "The number of shares, for example 12,5" });
-    P.field(c, "Cost per share (EUR)", "45,67", { muted: true, help: "What one share cost you on average, in euros, for example 45,67" });
-  }
-  const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
-  P.status(foot, value ? "New" : "Not entered", value ? "New value" : "Unchanged"); // the app's tones: new, open
-  linkAtEnd(foot, "Sold completely");
-}
-// typed by hand: two funds keep the last value, and the fourth is new
-const ADDED = { name: "Clean Energy", isin: "XSDEMOCE0004", value: "1.000,00€", net: "0,00€", fresh: true }, TYPED = "44.951,41€";
-function newFund(p, phone) {
-  const c = frame(p, { name: "New fund", ...(phone ? {} : { w: 358 }), layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
-  text(c, "New fund 4", "body/semibold", "color/text", { fill: true });
-  P.field(c, "Fund name", ADDED.name);
-  P.field(c, "ISIN", ADDED.isin, { help: P.ISIN_HELP });
-  P.field(c, "Current value (EUR)", "1.000,00", { help: "Comma for decimals. Enter 0 explicitly for a zero value." });
-  P.disclosure(c, "Advanced (optional)");
-  linkAtEnd(frame(c, { name: "Foot", layout: "h", main: "max" }), "Remove fund");
-}
-function manual(body, phone) {
-  head(body, "Values");
-  const s = P.sheet(body, "Manual entry", phone);
+/* ---------- typed by hand (manual/*.tsx): 2.000,00€ came out of the first fund, which lost nothing by it ---------- */
+const TODAY = "17/12/2026", BEFORE = ["28.952,39", "10.257,52", "4.589,69"], NOW = ["27.104,20", "10.257,52", "4.589,69"];
+function manualStep(body, phone, step, title, words) {
+  head(body, step, undefined, "Hand");
+  const s = P.sheet(body, "Typed by hand", phone);
   P.link(s, "Use an Excel file instead");
-  P.h(s, "Values");
-  P.para(s, "Type the new value of each fund. Leave a fund empty when its value is the same as on 15 Dec 2026.");
-  day(s, phone, "Statement date", "17/12/2026", "The day these values are from. It is today unless you change it.");
-  const last = ["28.952,39", "10.257,52", "4.589,69"];
+  P.h(s, title);
+  P.para(s, words);
+  return s;
+}
+function manualMoney(body, phone) {
+  const s = manualStep(body, phone, "Money", "Did you add or take out money?", "Since your last statement, on 15 December 2026.");
+  day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
+  P.radios(s, phone, ["No, only the values changed", "Yes, I added or took out money"], 1);
+  const which = P.group(s, "Which funds", "space/2");
+  text(which, "In which funds?", "small/semibold", "color/text", { fill: true });
+  P.para(which, "Count what you invested, sold or switched, and any cash a fund paid you. For a switch, tick both funds.");
+  FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
+  P.check(which, "A fund I did not have before", false);
+  P.actions(s, phone, [["Continue", "Accent", 200]]);
+}
+/** The last line of a card: what the figures in it mean, over a hairline. */
+function cardFoot(c, words, amount, action) {
+  P.divider(c);
+  const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
+  text(foot, words, "small/regular", "color/muted");
+  if (amount) text(foot, amount, "small/semibold", "color/gain");
+  if (action) linkAtEnd(foot, action);
+}
+function manualFund(p, f, i) {
+  const moved = i === 0; // a fund that keeps its last value stays a quieter box until something is typed
+  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: moved ? "color/surface" : "color/surface-2" });
+  text(c, f.name, "body/semibold", "color/text", { fill: true });
+  P.hint(c, `${BEFORE[i]}€ on 15 Dec`);
+  if (moved) {
+    const money = frame(c, { name: "Money", layout: "h", gap: "space/2", cross: "min" });
+    P.field(money, "Added (EUR)", " ");
+    P.field(money, "Taken out (EUR)", "2.000,00");
+    P.hint(c, "Taken out is everything you received, not just the profit.");
+    P.link(c, "I sold all of it");
+  }
+  P.field(c, "Worth now (EUR)", NOW[i], { muted: !moved });
+  if (moved) {
+    P.field(c, "Shares (optional)", " ", { help: "How many you have after this. Left empty, this date shows no value per share." });
+    const offer = frame(c, { name: "Last count", layout: "h", gap: "space/3", cross: "center" });
+    text(offer, "Last statement: 245,318", "caption/regular", "color/muted");
+    P.link(offer, "Use it");
+  }
+  cardFoot(c, moved ? "Gain since 15 Dec" : "No change since 15 Dec", moved ? "+151,81€" : undefined, moved ? undefined : "Shares");
+}
+function manualValues(body, phone) {
+  const s = manualStep(body, phone, "Values", "What is each fund worth now?", "Copy the values from your bank for 17 December 2026. Leave a fund empty if its value is the same.");
   const grid = frame(s, { name: "Funds", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
-  FUNDS.forEach((f, i) => manualFund(grid, phone, { ...f, last: last[i] }, i === 0 ? "29.104,20" : undefined));
-  newFund(s, phone); // on desktop the next cell of the same three columns
-  P.actions(s, phone, [["Add a new fund"]]);
+  FUNDS.forEach((f, i) => manualFund(grid, f, i));
   const total = frame(s, { name: "Total", layout: "h", main: "spaceBetween", cross: "baseline", pad: "space/3", radius: "shape/md", stroke: "color/accent", fill: "color/surface-2" }); // ringed once every value is in
-  text(total, "4 funds", "small/regular", "color/muted");
-  text(total, TYPED, "body/semibold", "color/text");
-  P.hint(s, "2 funds keep the value of the last statement. You will see this again before saving.");
-  P.hint(s, "Nothing is saved until you confirm. Switching entry methods keeps this draft; reloading discards it.");
-  P.actions(s, phone, [["Continue", "Accent", 180]]);
+  const words = frame(total, { name: "Words", layout: "v", gap: "space/0", sizingH: "hug" });
+  text(words, "Your portfolio", "small/semibold", "color/text");
+  text(words, "43.799,60€ on 15 Dec", "caption/regular", "color/muted");
+  text(total, "41.951,41€", "body/semibold", "color/text");
+  P.actions(s, phone, [["Check before saving", "Accent", 200], ["Back"]]);
+  P.hint(s, "Nothing is saved yet. Reloading the page discards what you typed.");
 }
-function manualReview(body, phone) {
-  head(body, "Money");
-  const s = P.sheet(body, "Check before saving", phone);
-  P.h(s, "Check before saving");
-  P.para(s, `17 December 2026 / 4 funds / ${TYPED} / 2 funds at the last value`, "color/text");
-  P.link(s, "Back to values");
-  const values = ["29.104,20€", "10.257,52€", "4.589,69€"];
-  // a new fund ends the one-press day, so the app asks the whole question
-  questions(s, phone, { mode: "asking", funds: [...FUNDS.map((x, i) => ({ ...x, value: values[i] })), ADDED] });
-}
-// money moved in one fund: only that one is asked for its shares, and the others keep theirs
-function manualMoved(body, phone) {
-  head(body, "Money");
-  const s = P.sheet(body, "Check before saving", phone);
-  P.h(s, "Check before saving");
-  P.para(s, "17 December 2026 / 3 funds / 43.951,41€ / 2 funds at the last value", "color/text");
-  P.link(s, "Back to values");
-  const values = ["29.104,20€", "10.257,52€", "4.589,69€"];
-  questions(s, phone, { mode: "answered", shares: true, amounts: [["500,00", ""], ["", ""], ["", ""]], after: ["19.750,00€", "9.000,00€", "4.000,00€"], totalAfter: "32.750,00€", funds: FUNDS.map((x, i) => ({ ...x, value: values[i] })) });
+function manualCheck(body, phone) {
+  const s = manualStep(body, phone, "Check", "Is this right?", "Nothing is saved yet.");
+  const both = phone ? P.group(s, "Result", "space/4") : P.columns(s, "Result");
+  const result = P.group(both, "What changed", "space/2");
+  P.fact(result, "On 15 December 2026", "43.799,60€");
+  P.fact(result, "You took out", "−2.000,00€");
+  P.fact(result, "Your funds gained", "+151,81€");
+  const now = frame(result, { name: "Now", layout: "h", main: "spaceBetween", cross: "baseline", pad: ["space/2", "space/0"] });
+  text(now, "On 17 December 2026", "small/semibold", "color/text");
+  text(now, "41.951,41€", "lead/semibold", "color/text");
+  P.para(result, "Your gain goes from 10.549,60€ to 10.701,41€. Money you take out is not a loss.");
+  const table = P.group(both, "Each fund", "space/0");
+  instance(table, C["Table row"], { Kind: "Head", First: "Fund", Second: "15 Dec", Third: "17 Dec" }, P.full);
+  const notes = ["Took out 2.000,00€, gained 151,81€", "No change", "No change"];
+  FUNDS.forEach((f, i) => instance(table, C["Table row"], { Kind: "Noted", First: f.name, Note: notes[i], Second: `${BEFORE[i]}€`, Third: `${NOW[i]}€` }, P.full));
+  instance(s, C["Disclosure row"], { Label: "Same shares as last time" }, P.full);
+  P.actions(s, phone, [["Yes, save it", "Accent", 200], ["No, go back"]]);
+  P.para(s, "Saves to your own Google Sheet.");
 }
 
 /* ---------- a saved statement deleted, put back or replaced (saved/*.tsx) ---------- */
@@ -186,9 +198,9 @@ export const states = [
   { page: "Import", title: "Review, routine day", draw: review("quick") },
   { page: "Import", title: "Questions answered", draw: review("answered") },
   { page: "Import", title: "Saved", draw: savedNotice },
-  { page: "Import", title: "Manual entry", draw: manual },
-  { page: "Import", title: "Manual entry, check before saving", draw: manualReview },
-  { page: "Import", title: "Manual entry, money moved", draw: manualMoved },
+  { page: "Import", title: "Typed by hand, money", draw: manualMoney },
+  { page: "Import", title: "Typed by hand, values", draw: manualValues },
+  { page: "Import", title: "Typed by hand, check", draw: manualCheck },
   { page: "Import", title: "Saved statements, delete the newest", draw: deleteNewest },
   { page: "Import", title: "Saved statements, delete an older one", draw: deleteOlder },
   { page: "Import", title: "Saved statements, deleted", draw: deleted },

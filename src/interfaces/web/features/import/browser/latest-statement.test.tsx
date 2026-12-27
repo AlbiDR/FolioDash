@@ -114,13 +114,13 @@ it("saves values typed by hand as a replacement, never as one more statement", a
   await replace();
   await press(host, "Enter values");
   // The month being replaced was the first, so the entry starts again with no funds and no earlier value.
+  await press(host, "Continue");
   const id = field(host, ".manual-entry input[id$='-value']").id;
   await type(host, `#${id.replace("-value", "-name")}`, "Synthetic");
   await type(host, `#${id.replace("-value", "-isin")}`, "US0378331005");
   await type(host, `#${id}`, "1.020,50");
-  host.querySelector<HTMLFormElement>(".manual-entry form")?.requestSubmit();
-  await settle();
-  await type(host, ".review input[inputmode='decimal']", "900");
-  await press(host, "Confirm and record");
+  await type(host, `#${id.replace("-value", "-paid")}`, "900");
+  await press(host, "Check before saving");
+  await press(host, "Yes, save it");
   expect(changes).toEqual([["replace", LEDGER.revision]]);
 });

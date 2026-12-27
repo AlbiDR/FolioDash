@@ -110,3 +110,20 @@
 .history-file-title {
   font-size: var(--text-body);
 }
+
+/* Under the two ways on from a saved statement, the one way back. */
+.import-saved-mistake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+/* Its words, not its press area, stand on the text edge when it wraps. */
+.import-saved-mistake > span {
+  margin-inline-end: var(--space-2);
+}
+.import-saved-mistake > .quiet-action {
+  margin-inline-start: calc(-1 * var(--space-2));
+}

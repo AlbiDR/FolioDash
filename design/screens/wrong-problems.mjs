@@ -16,8 +16,16 @@ export const errors = [
    ["No holdings sheet", (p, c) => message(c, p, "Error", { title: "No holdings sheet found", body: "None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as the bank exported it." })]],
   [["A sheet that cannot be imported, with its cells", (p, c) => message(c, p, "Error", { title: "This sheet cannot be imported", issues: [["M5", "Numbers do not add up: No reading of quantity, price and exchange rate matches the market value."], ["E7", "Duplicate ISIN: This fund appears more than once: the same ISIN, or the same name without an ISIN."]], hintText: "If you changed this file by hand, export it again from the bank and choose the new file." })],
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Each reading below was checked against the other numbers in the file, and nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
-  [["Manual entry: what to correct", (p, c) => message(c, p, "Error", { title: "Check your entries", issues: [["", "Fund 2: enter a valid ISIN, including its check digit, or leave it empty."], ["", "Fund 3: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero."]] })],
-   ["Manual entry: a price that jumps", (p, c) => message(c, p, "Warning", { title: "Check the number of shares", issues: [["", "Global Equity: one share moves from 16,47€ to 164,65€. Check the number of shares."]] })]],
+  [["Typed by hand: no answer yet", (p, c) => {
+    const s = card(c, p, "Typed by hand");
+    heading(s, "Did you add or take out money?");
+    radio(s, "No, only the values changed"); radio(s, "Yes, I added or took out money");
+    words(s, "Choose yes or no to continue.");
+  }], ["Typed by hand: a value is missing", (p, c) => {
+    const s = card(c, p, "Typed by hand");
+    heading(s, "Global Equity");
+    instance(s, C["Amount field"], { Content: "Empty", Interaction: "Invalid", Label: "Worth now", Error: "Enter what this fund is worth." }, full);
+  }]],
   [["Fields: a wrong date", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Invalid", "Date", "02/01/2027", "Choose 22 December 2026 or earlier.");

@@ -27,22 +27,23 @@ export function guide(p, phone) {
   };
   const para = (f, s) => text(f, s, "small/regular", "color/muted", { fill: true });
   const steps = part("The steps");
-  ["Choose a file or enter the values.", "Check what was read and say whether money went in or out.", "Connect Google, if you have not yet, and save to your own spreadsheet."].forEach((s, i) => {
+  ["Choose a file or enter the values, and say whether money went in or out.", "Check the result.", "Connect Google, if you have not yet, and save to your own spreadsheet."].forEach((s, i) => {
     const line = frame(steps, { name: "Step", layout: "h", gap: "space/2", cross: "min" });
     text(line, `${i + 1}.`, "small/semibold", "color/muted");
     para(line, s);
   });
   para(steps, "Nothing is saved before you confirm.");
   para(part("The bank file"), "The holdings file exactly as Fideuram exports it (.xlsx, with a sheet named Il Mio Patrimonio). Do not rearrange its columns. You can choose several files at once, or one workbook with a statement on each sheet. Files from other banks, .xls, .csv and PDF are not read: enter those values by hand.");
-  para(part("By hand"), "The statement date, then each fund's name and value in euros. Add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
+  para(part("By hand"), "First whether you added or took out money, then what each fund is worth. For a new fund add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
 }
+const TYPED = "I want to type it myself";
 /** The two ways to add a statement, signed out and signed in. */
 export function ways(parent, phone, choose = "Choose Excel files") {
   const row = frame(parent, { name: "Ways in", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   // each way states its own words: a text property's default is shared by both variants
-  const way = (name, body) => instance(row, C["Import choice"], { Way: name === "By hand" ? name : "Bank file", Title: name, Body: body }, full);
-  const bank = way("From a bank file", "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.");
-  const hand = way("By hand", "Type each fund's new value. Leave a fund empty when nothing changed.");
+  const way = (name, body) => instance(row, C["Import choice"], { Way: name === TYPED ? "By hand" : "Bank file", Title: name, Body: body }, full);
+  const bank = way("I have my bank's Excel file", "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.");
+  const hand = way(TYPED, "Good after adding or taking out money. You need each fund's value from your bank.");
   if (choose !== "Choose Excel files") fix(bank, { name: "Label", type: "TEXT" }, { characters: choose }); // a replacement is one file
   if (!phone) for (const c of [bank, hand]) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
   if (!phone) for (const c of [bank, hand]) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160 }), fix(c, { name: "Body" }, { sizingV: "fill" }); // one height, buttons level

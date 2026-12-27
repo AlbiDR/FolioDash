@@ -7,7 +7,7 @@ import { openHead, guide, history } from "./import.mjs";
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample import history. Continue with Google to import your own history.";
-const BANK = "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.";
+const BANK = "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.";
 
 function notice(p, layout) {
   const note = instance(p, C.Notice, { Layout: layout }, full);
@@ -18,7 +18,7 @@ function choose(parent, phone) {
   text(head, "Choose your history files", "body/semibold", "color/text", { name: "Heading" });
   instance(head, C["Step trail"]);
   const s = sheet(parent, "History files", { pad: phone ? "space/3" : "space/4" });
-  const bank = instance(s, C["Import choice"], { Way: "Bank file", Title: "From a bank file", Body: BANK }, full);
+  const bank = instance(s, C["Import choice"], { Way: "Bank file", Title: "I have my bank's Excel file", Body: BANK }, full);
   if (!phone) fix(bank, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
   openHead(s, "How it works and what you need");
   guide(s, phone);

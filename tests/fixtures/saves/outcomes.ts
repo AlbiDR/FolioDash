@@ -1,6 +1,11 @@
 // One synthetic example of every status a save-like outcome can have. Each table is keyed by its own union, so a status
 // added to a union fails type-checking here until the tests say what the screens do with it.
-import type { CheckResult, RecordResult, RemoteSave } from "../../../src/applications/import/import-model";
+import type {
+  CheckResult,
+  ImportReview,
+  RecordResult,
+  RemoteSave,
+} from "../../../src/applications/import/import-model";
 import type { ExpenseSaveOutcome } from "../../../src/applications/session/expense-model";
 import type { RestoreOutcome } from "../../../src/applications/session/session-model";
 import { EMPTY_LEDGER, type LedgerState } from "../../../src/core/portfolio/ledger";
@@ -13,6 +18,21 @@ type OneOfEach<T extends { readonly status: string }> = {
 
 export const ISIN = syntheticIsin("FUNDA");
 export const statementOf = (value: number) => fundStatement([[ISIN, value]], "Synthetic");
+
+/** What reading a synthetic bank file answers: a statement to review, or a problem in it. */
+export const reviewedFile = (ok = true, statement = statementOf(1100), day = "2026-02-28"): ImportReview => ({
+  status: "reviewed",
+  dateCandidate: { date: date(day), source: "file-name" },
+  sheets: [
+    {
+      name: "Synthetic sheet",
+      raw: { rows: [], date1904: false },
+      outcome: ok
+        ? { ok: true, statement: { ...statement, total: null, categories: [], adjustments: [] } }
+        : { ok: false, issues: [{ code: "synthetic", cell: null, message: "Synthetic problem." }] },
+    },
+  ],
+});
 
 /** A ledger holding one synthetic statement, so the next one only has to say whether money moved. */
 export function oneMonth(): LedgerState {

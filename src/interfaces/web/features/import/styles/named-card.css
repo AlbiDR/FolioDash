@@ -1,21 +1,32 @@
 /* ---------- A card of fields under its own name (steps/named-card.tsx) ---------- */
 
 /* Its name and its fields take two rows of the list's own, so a name that wraps in one card lines the fields of every card
- * beside it up on the same line. A card on its way out is placed by itself and packs them at its start. */
+ * beside it up on the same line. A card on its way out is placed by itself and packs them at its start. The card ends where
+ * its fields end: the room beside a taller neighbor stays outside it, so its two parts draw the edge, as on a fund's question
+ * (fund-cards.css). */
 .named-card {
   grid-row: span 2;
   display: grid;
   grid-template-rows: subgrid;
   align-content: start;
-  row-gap: var(--space-2);
+  row-gap: 0;
   min-width: 0;
-  padding: var(--space-2-5);
+}
+/* Placed by itself, it takes no rows: Firefox would still measure its place from the rows it had. */
+.named-card[inert] {
+  grid-row: auto;
+}
+.named-card > * {
+  box-sizing: border-box;
   border: 1px solid var(--edge-raised);
-  border-radius: var(--shape-md);
   background: var(--color-surface);
 }
-.named-card-name {
+.named-card > .named-card-name {
   margin: 0;
+  padding: var(--space-2-5) var(--space-2-5) 0;
+  border-block-end: 0;
+  border-start-start-radius: var(--shape-md);
+  border-start-end-radius: var(--shape-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
   overflow-wrap: anywhere;
@@ -24,11 +35,16 @@
   display: grid;
   align-content: start;
   gap: var(--space-2);
+  align-self: start;
   min-width: 0;
+  padding: var(--space-2) var(--space-2-5) var(--space-2-5);
+  border-block-start: 0;
+  border-end-start-radius: var(--shape-md);
+  border-end-end-radius: var(--shape-md);
 }
 .named-card-body > :is(.hint, .field, p) {
   margin: 0;
 }
-.named-card-body > .field input {
+.named-card-body .field input {
   max-width: none;
 }

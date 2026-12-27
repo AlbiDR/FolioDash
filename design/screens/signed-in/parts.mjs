@@ -80,7 +80,7 @@ export function field(p, label, value, { muted = false, help, box = {} } = {}) {
 /** The app's one date field, on every screen that asks for a day. */
 export const dateField = (p, label, value, help, state = "Filled") => kit.field(p, "Date field", state, label, value, help);
 export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
-export function trail(p, step) { return instance(p, C["Step trail"], { Step: step }); }
+export function trail(p, step, way = "File") { return instance(p, C["Step trail"], { Way: way, Step: step }); }
 
 /* ---------- the shared parts from the states work (parts-states.mjs) ---------- */
 export function message(p, tone, { title, body = [], facts, consent, hintText, actions: list = [] } = {}, phone) {

@@ -108,6 +108,8 @@ select {
 fieldset p .amount,
 .chart-readout .amount,
 .facts .amount,
+.table-note .amount,
+small .amount,
 .statement-figure .amount,
 .disclosure-description .amount,
 .month-change-total .amount,

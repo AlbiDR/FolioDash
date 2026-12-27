@@ -13,9 +13,6 @@ import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
 import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
-import { Presence } from "../../shared/ui/presence";
-import { KeptShares } from "./shares/kept-shares";
-import { type ShareReview, settleShares } from "./shares/share-answers";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
 import { RadioChoices } from "../../shared/controls/radio-choices";
@@ -52,8 +49,6 @@ export function CashQuestions(props: {
   readonly workbookId: string | undefined;
   /** The bank statement being imported, saved with the month so the ledger can always be rebuilt from it. */
   readonly source?: StatementSource;
-  /** Instead of a source: the shares of a statement typed by hand, which these answers still settle. */
-  readonly shares?: ShareReview;
   readonly onSaveLock?: (locked: boolean) => void;
 }): JSX.Element {
   const prefix = useId();
@@ -79,7 +74,7 @@ export function CashQuestions(props: {
   const rows = planImport(props.ledger, props.statement);
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
-  const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no", props.shares);
+  const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no");
   const hasErrors = Object.keys(built.errors).length > 0;
   const result = hasErrors
     ? null
@@ -91,13 +86,12 @@ export function CashQuestions(props: {
 
   /** What is sent to be recorded: the statement, the answers and the sheet it is kept with. */
   function requestFor(commands: typeof built.commands): RecordRequest {
-    const { shares } = props;
-    const source = shares === undefined ? props.source : shares.source(settleShares(shares, commands, answers).settled);
+    const { source } = props;
     return {
       date: props.date,
       statement: props.statement,
       commands,
-      ...(source === undefined || source === null ? {} : { source }),
+      ...(source === undefined ? {} : { source }),
     };
   }
 
@@ -169,10 +163,6 @@ export function CashQuestions(props: {
   const changed = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
   /** A correction the later statements cannot follow is never sent. */
   const blocked = changed?.ok === false;
-  /** What stays as the last statement listed it, once the answers say which funds money moved for. */
-  const recordable = result?.ok === true ? built.commands : quickOffered ? quick.commands : null;
-  const kept =
-    props.shares === undefined || recordable === null ? {} : settleShares(props.shares, recordable, answers).kept;
   const unanswered = Object.keys(built.errors).length;
   const answered = Math.max(0, rows.length - unanswered);
 
@@ -255,7 +245,6 @@ export function CashQuestions(props: {
               attempted={attempted}
               locked={locked}
               prefix={prefix}
-              shares={props.shares}
               update={update}
             />
           );
@@ -271,9 +260,6 @@ export function CashQuestions(props: {
           )}
         </ShowWhen>
 
-        <Presence show={Object.keys(kept).length > 0}>
-          <KeptShares rows={rows} kept={kept} />
-        </Presence>
         <ShowWhen value={result?.ok === true && result}>
           {(result) => <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
         </ShowWhen>

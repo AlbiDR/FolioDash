@@ -9,14 +9,7 @@ import { interpretStatement } from "../../../app/session/interpret-statement";
 import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { nameFundId } from "../../../../../core/values/isin";
-import {
-  lastPositions,
-  manualSource,
-  priceJumps,
-  priceJumpText,
-  prepareManualStatement,
-  wrongParts,
-} from "./manual-statement";
+import { lastPositions, manualSource, prepareManualStatement, wrongParts } from "./manual-statement";
 import { plainDecimal } from "../shares/italian-decimal";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
@@ -153,41 +146,6 @@ describe("a typed statement and an imported one are two ways to one result", () 
     expect(units("")).toEqual({ units: { [row.isin]: "12.5" }, costs: { [row.isin]: "45.67" } });
     expect(units("0")).toEqual({ units: {}, costs: {} });
     expect(manualSource([{ ...row, amount: "" }], date, buildManualSheet)).toBeNull();
-  });
-});
-
-describe("a typed share count that makes the price jump", () => {
-  // Synthetic: on 31 Jan the fund was worth 10.000,00 for 1.000 units, so one share cost 10,00.
-  const ledger = {
-    snapshots: [{ date: "2026-01-31", holdings: { [row.isin]: { value: 1000000 as EuroCents } } }],
-  } as unknown as LedgerState;
-  const units = [{ date: "2026-01-31" as IsoDate, units: { [row.isin]: "1000" } }];
-  const typed = (amount: string, shares: string | undefined) => ({
-    ...row,
-    amount,
-    ...(shares === undefined ? {} : { shares }),
-  });
-  const check = (rows: ReturnType<typeof typed>[], date = "2026-02-28" as IsoDate) =>
-    priceJumps(rows, date, ledger, units);
-
-  it("stays quiet for an ordinary move", () => {
-    expect(check([typed("10.500,00", "1.000")])).toEqual([]);
-  });
-  it("flags a share count that is ten times too small or too large", () => {
-    expect(check([typed("10.500,00", "100")])).toEqual([{ name: row.name, before: 10, now: 105 }]);
-    expect(check([typed("10.500,00", "10.000")])).toHaveLength(1);
-  });
-  it("words the jump with both prices", () => {
-    const [jump] = check([typed("10.500,00", "100")]);
-    expect(jump && priceJumpText(jump)).toBe(
-      "Synthetic fund: one share moves from 10,00€ to 105,00€. Check the number of shares.",
-    );
-  });
-  it("compares only what can be compared", () => {
-    expect(check([typed("10.500,00", undefined)])).toEqual([]);
-    expect(check([typed("10.500,00", "100")], "2026-01-31" as IsoDate)).toEqual([]);
-    expect(priceJumps([typed("10.500,00", "100")], "2026-02-28" as IsoDate, ledger, [])).toEqual([]);
-    expect(check([{ ...typed("10.500,00", "100"), isin: "IE0004445016" }])).toEqual([]);
   });
 });
 

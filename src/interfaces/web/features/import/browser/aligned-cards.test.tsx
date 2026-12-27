@@ -3,8 +3,14 @@ import "preact/compat";
 import { render } from "preact";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { RECORD_RESULTS, WORKBOOK, answeringSave, oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
-import { press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import {
+  RECORD_RESULTS,
+  WORKBOOK,
+  answeringSave,
+  oneMonth,
+  reviewedFile,
+} from "../../../../../../tests/fixtures/saves/outcomes";
+import { chooseFile, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 // In the app's order (app/main.tsx): two rules of one strength are settled by which comes last.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
@@ -48,15 +54,15 @@ it("keeps a fund's name inside its card, and the fields of the cards beside it o
     host,
   );
   await settle();
-  const [cards, names, inputs] = [boxes(".named-card"), boxes(".named-card-name"), boxes("input")];
+  const [cards, inputs] = [boxes(".named-card"), boxes("input")];
   expect(cards[0]?.top).toBeCloseTo(cards[1]?.top ?? 0, 0);
-  for (const [index, card] of cards.entries()) expect((names[index]?.top ?? 0) - card.top).toBeGreaterThan(8);
   const words = [...host.querySelectorAll(".named-card-name")].map((name) => {
     const range = document.createRange();
     range.selectNodeContents(name);
-    return range.getBoundingClientRect().height;
+    return range.getBoundingClientRect();
   });
-  expect(words[1]).toBeGreaterThan((words[0] ?? 0) * 1.5);
+  for (const [index, card] of cards.entries()) expect((words[index]?.top ?? 0) - card.top).toBeGreaterThan(8);
+  expect(words[1]?.height).toBeGreaterThan((words[0]?.height ?? 0) * 1.5);
   expect(inputs[0]?.top).toBeCloseTo(inputs[1]?.top ?? 0, 0);
 });
 
@@ -66,7 +72,7 @@ it("keeps the two amounts of a fund on one line when only one label wraps, empty
   render(
     <PrivacyProvider hidden={false}>
       <ImportView
-        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic." })}
+        prepare={() => Promise.resolve(reviewedFile())}
         buildSheet={buildManualSheet}
         ledger={oneMonth()}
         createRevision={() => "synthetic-preview"}
@@ -78,9 +84,8 @@ it("keeps the two amounts of a fund on one line when only one label wraps, empty
     host,
   );
   await settle();
-  await press(host, "Enter values");
-  await type(host, ".manual-fund input[inputmode=decimal]", "1100,00");
-  await press(host, "Continue");
+  await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
+  await expect.poll(() => offers(host)).toContain("Yes, money went in or out");
   await press(host, "Yes, money went in or out");
   await expect.poll(() => boxes(".cash-movement-fields input").length).toBe(2);
   const pair = host.querySelector<HTMLElement>(".cash-movement-fields");

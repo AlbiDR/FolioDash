@@ -52,11 +52,9 @@
   border-color: var(--color-error);
 }
 
-/* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a dashed, quieter box, the last
- * value in grey inside the field, and its state in words (colour is never the only cue). Typing a value solidifies it. */
-.manual-fund[data-same="true"] {
-  border-style: dashed;
-  border-color: var(--edge-field);
+/* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a quieter box, the last value in
+ * gray inside the field, and its state in words (color is never the only cue). Typing a value brings it forward. */
+.manual-fund[data-same="true"] > * {
   background: var(--color-surface-2);
 }
 .manual-fund .named-card-name {
@@ -69,34 +67,27 @@
   color: var(--color-muted);
   opacity: 0.85;
 }
-/* The optional shares and cost sit under a card row; its note keeps a clear gap above the first box. */
-.manual-fund .manual-fund-advanced {
-  margin-top: 0;
-}
-.manual-fund .manual-fund-advanced > .hint {
-  margin-block: var(--space-2) var(--space-2-5);
-}
-/* The last statement's count stands under the box as a hint does, one hint line high. The press area reaches past
+/* A figure that can be typed with one press stands under the box as a hint does, one hint line high. The press area reaches past
  * the line on both sides without moving anything, and the box above keeps the presses that land on it. */
-.last-shares {
+.offered-figure {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   margin-top: var(--space-1);
   font-size: var(--text-caption);
 }
-.last-shares > .reveal-gate {
+.offered-figure > .reveal-gate {
   block-size: 1lh;
   align-content: center;
   justify-items: start;
   /* Its words, not its press area, stand on the text edge when it wraps. */
   margin-inline-start: calc(-1 * var(--space-2));
 }
-.field:has(.last-shares) > input {
+.field:has(.offered-figure) > input {
   position: relative;
   z-index: 1;
 }
-/* The state in words and the one rare action share a line, so a fund takes three short lines, not five. */
+/* What the figures mean and the one rare action share a line. */
 .manual-fund-foot {
   display: flex;
   align-items: center;
@@ -111,22 +102,15 @@
 .manual-entry .hint {
   margin: 0;
 }
-.manual-entry > header > .hint {
-  margin-top: var(--space-2);
-}
-.manual-entry > form .manual-same-note,
-.manual-entry > form > .hint {
+.manual-entry form > .hint {
   font-size: var(--text-caption);
 }
-.manual-entry > form > .field,
+.manual-entry form > .field,
 .backfill-phase > form > .field {
   margin: 0;
 }
-.manual-entry > form > .primary {
-  min-width: 12.5rem;
-}
 @media (min-width: 47.501rem) {
-  :is(.manual-entry, .backfill-phase) > form > .field {
+  :is(.manual-step, .backfill-phase) > form > .field {
     max-width: 20rem;
   }
 }

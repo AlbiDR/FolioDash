@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import { ScreenIntro } from "../../../presentation/screen-intro";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { type Step, StepTrail } from "./step-trail";
+import { type Step, StepTrail, type StepWay } from "./step-trail";
 
 /** What the import page says above its sheet: the longer way in it is on, or where the history stands, and the steps. */
 export function ImportHeader(props: {
@@ -13,6 +13,7 @@ export function ImportHeader(props: {
   readonly replacing: boolean;
   /** Null before a way in is chosen. */
   readonly step: Step | null;
+  readonly way: StepWay;
 }): JSX.Element {
   const { title, latest } = props;
   return (
@@ -42,7 +43,7 @@ export function ImportHeader(props: {
           )}
         </ShowWhen>
       </div>
-      <ShowWhen value={props.step}>{(step) => <StepTrail step={step} />}</ShowWhen>
+      <ShowWhen value={props.step}>{(step) => <StepTrail step={step} way={props.way} />}</ShowWhen>
     </div>
   );
 }

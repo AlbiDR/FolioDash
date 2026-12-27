@@ -207,8 +207,8 @@ export function importParts() {
     const bank = way === "Bank file";
     const f = frame(null, { name: "Way=" + way, w: 326, layout: "v", gap: "space/3", pad: "space/3", radius: "shape/md", stroke: "edge/card", fill: "color/surface-2" });
     const words = frame(f, { name: "Words", layout: "v", gap: "space/2" });
-    titles.push(text(words, bank ? "From a bank file" : "By hand", "body/semibold", "color/text", { name: "Title" }));
-    bodies.push(text(words, bank ? "The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet." : "Type each fund's new value. Leave a fund empty when nothing changed.", "small/regular", "color/muted", { name: "Body", fill: true }));
+    titles.push(text(words, bank ? "I have my bank's Excel file" : "I want to type it myself", "body/semibold", "color/text", { name: "Title" }));
+    bodies.push(text(words, bank ? "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet." : "Good after adding or taking out money. You need each fund's value from your bank.", "small/regular", "color/muted", { name: "Body", fill: true }));
     instance(f, C.Button, { Kind: bank ? "Accent" : "Secondary", Label: bank ? "Choose Excel files" : "Enter values" }, { sizingH: "fill", height: 48 });
     return f;
   }), 1);
@@ -308,17 +308,18 @@ export function monthParts() {
 }
 // where a longer import stands: it informs, so it stays flat
 export function trailParts() {
-  set("Step trail", ["Values", "Money", "Saving", "Done"].map((at, current) => {
-    const t = frame(null, { name: "Step=" + at, layout: "h", sizingH: "hug", h: 24, gap: "space/3", cross: "center" });
-    [["01", "Values"], ["02", "Money in and out"], ["03", "Saved"]].forEach(([n, label], i) => {
+  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["Hand", ["Money", "Values", "Check", "Saving", "Done"], ["Money", "Values", "Check", "Saved"]]];
+  set("Step trail", WAYS.flatMap(([way, steps, labels]) => steps.map((at, current) => {
+    const t = frame(null, { name: `Way=${way}, Step=${at}`, layout: "h", sizingH: "hug", h: 24, gap: "space/3", cross: "center" });
+    labels.forEach((label, i) => {
       const step = frame(t, { name: label, layout: "h", sizingH: "hug", gap: "space/1", cross: "center" });
       const on = i === current;
       const color = on ? "color/accent" : i < current ? "color/text" : "color/muted";
-      text(step, n, "caption/semibold", color, { name: "Number" });
+      text(step, "0" + (i + 1), "caption/semibold", color, { name: "Number" });
       text(step, label, on ? "caption/semibold" : "caption/regular", color, { name: "Label" });
     });
     return t;
-  }), 1);
+  })), 1);
 }
 // one labeled figure or setting: ruled on a phone, label over value where facts sit side by side
 export function factParts() {

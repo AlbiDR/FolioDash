@@ -19,7 +19,7 @@ export const statementSave = [
    ["The check itself could not run", (p, c) => unknown(c, p, { body: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
   [["After the check: it was not saved", (p, c) => message(c, p, "Error", { title: "Not saved", body: "Your spreadsheet shows this was not saved. You can safely try again." })],
    ["Review is out of date", (p, c) => message(c, p, "Error", { title: "Review is out of date", body: "Your history changed after this review, so this was not saved. Review it again with the latest data. Your answers are still here." })]],
-  [["Saved and checked", (p, c) => message(c, p, "Success", { body: "Statement for 15 December 2026 saved to your spreadsheet and checked.", actions: [["Add another", { kind: "Accent" }], ["Back to Portfolio"]] })],
+  [["Saved and checked", (p, c) => message(c, p, "Success", { title: "Your portfolio is up to date", body: "Statement for 15 December 2026 saved to your spreadsheet and checked.", hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", { kind: "Accent" }], ["Add another date"]] })],
    ["Kept in this tab only", (p, c) => message(c, p, "Warning", { body: "Statement for 15 December 2026 saved in this browser tab only.", extra: "Not connected to Google yet: kept in this browser tab only, and lost when it reloads." })]],
 ];
 

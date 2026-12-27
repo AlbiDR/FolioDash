@@ -1,4 +1,4 @@
-import type { JSX, RefObject } from "preact";
+import type { ComponentChildren, JSX, RefObject } from "preact";
 import { parseItalianAmount } from "../../../core/values/money";
 import { Field } from "../shared/controls/field";
 import { Presence } from "../shared/ui/presence";
@@ -37,6 +37,8 @@ export function AmountField(props: {
   readonly hintHidden?: boolean;
   /** A field that may stay empty says what empty means, so leaving it is a choice that can be seen and remembered. */
   readonly emptyMeans?: string;
+  /** Anything else that belongs to the field, such as a figure that can be typed with one press. */
+  readonly note?: ComponentChildren;
   readonly describedBy?: string | undefined;
   readonly error?: string | undefined;
   readonly invalid?: boolean;
@@ -53,6 +55,7 @@ export function AmountField(props: {
     inputRef,
     onReveal,
     emptyMeans,
+    note,
     placeholder,
     required,
     disabled,
@@ -72,11 +75,14 @@ export function AmountField(props: {
         </>
       }
       note={
-        emptyMeans !== undefined && (
-          <Presence show={value.trim() === ""}>
-            <p class="hint amount-empty-note">{emptyMeans}</p>
-          </Presence>
-        )
+        <>
+          {emptyMeans !== undefined && (
+            <Presence show={value.trim() === ""}>
+              <p class="hint amount-empty-note">{emptyMeans}</p>
+            </Presence>
+          )}
+          {note}
+        </>
       }
     >
       {(control) => {

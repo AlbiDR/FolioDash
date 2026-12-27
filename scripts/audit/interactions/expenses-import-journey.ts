@@ -93,12 +93,25 @@ export async function expensesImportJourney({
   await survey("Import / file entry and JSON tools");
   await evaluate("document.querySelector('[aria-controls=manual-entry-panel]').click()");
   await delay(WAIT.transition);
+  await survey("Import / manual, first step");
+  const pressIn = (words: string) =>
+    evaluate(
+      `[...document.querySelectorAll('.manual-step:not([hidden]) button')].findLast(b=>b.textContent.trim()===${JSON.stringify(words)}).click()`,
+    );
+  await pressIn("Continue");
+  await delay(WAIT.transition);
+  await check(
+    "!document.querySelector('.manual-fund button[aria-label^=Remove]')",
+    "Manual entry: the only fund of a first statement cannot be removed",
+  );
+  await pressIn("Add another fund");
+  await delay(WAIT.expand);
   await survey("Import / manual fields");
   await check(
-    "document.querySelector('.manual-fund button').textContent==='Remove fund'",
+    "document.querySelectorAll('.manual-fund button[aria-label^=Remove]').length===2",
     "Manual entry: a new row has a draft-removal action",
   );
-  await evaluate("document.querySelector('.manual-fund button').click()");
+  await pressIn("Remove fund");
   await delay(WAIT.frame);
   // A notice that appears moves the content after it with an additive shift, so the presence shift is running.
   await check(

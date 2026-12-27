@@ -137,11 +137,12 @@ async function slowPageSaysSo(browser: Browser, where: string): Promise<void> {
   await close();
 }
 
-/** Import with a value typed in, and Expenses not loaded yet. */
+/** Import with a fund to type in, and Expenses not loaded yet. Its name can be typed while amounts are hidden. */
 async function draft(browser: Browser) {
   const opened = await open(browser, "import", "Add a statement", 1440, true);
   await opened.page.getByRole("button", { name: "Enter values" }).click();
-  return { ...opened, field: opened.page.locator("main input:visible").last() };
+  await opened.page.getByRole("button", { name: "Continue", exact: true }).click();
+  return { ...opened, field: opened.page.locator("main .manual-fund input[id$='-name']:visible") };
 }
 
 async function lockDuringWait(browser: Browser, where: string): Promise<void> {

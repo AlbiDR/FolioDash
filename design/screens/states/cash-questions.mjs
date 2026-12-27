@@ -96,8 +96,7 @@ export const cashQuestions = [
       [BACK, "Held again", "2.500,00€", "0,00€", "1.422,39€"], [GONE, "Fully sold", "0,00€", "4.612,75€", "−612,75€"]]);
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered. Ready to continue.", after: "30.059,64€" });
   }]],
-  [["By hand: a fund marked as sold can come back", (p, c) => message(c, p, "Info", { body: "Gold marked as no longer held in this draft. You will review the sale and proceeds before saving. Saved history is unchanged.", actions: [["Undo removal"]] })],
-   ["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy removed from this draft. Nothing has been saved.", actions: [["Undo removal"]] })]],
+  [["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy was removed from this entry. Nothing has been saved.", actions: [["Undo removal"]] })]],
   [["Several files, and one cannot be used", (p, c) => {
     const s = step(c, p);
     message(c, s, "Error", { title: "Choose the files again to resolve these problems", issues: [["", "demo.xlsx: no supported Fideuram holdings sheet was found."]] });

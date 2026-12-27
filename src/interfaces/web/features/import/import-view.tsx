@@ -1,16 +1,17 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
+import type { IsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
-import { ManualEntry } from "./manual/manual-entry";
+import { ManualEntry, type ManualStage } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
 import { SavedStatements } from "./saved/saved-statements";
+import { SavedNotice } from "./saved/saved-notice";
 import { ReplacingNotice } from "./saved/replacing-notice";
 import { prepareExcelHistory, type ExcelHistoryReview } from "../../../../applications/import/excel-history";
 import type {
@@ -20,7 +21,6 @@ import type {
   ImportReview,
   RemoteSave,
 } from "../../../../applications/import/import-model";
-import { saveText } from "../../presentation/save-text";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
@@ -30,14 +30,13 @@ import { StandAside } from "./steps/stand-aside";
 import { useImportStep } from "./steps/use-import-step";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
-import { ImportChoice } from "./steps/import-choice";
+import { ImportWays } from "./steps/import-ways";
 import { ImportHeader } from "./steps/import-header";
-import type { Step, StepPlace } from "./steps/step-trail";
+import { ALL_DONE, LAST_STEP, type Step, type StepPlace, type StepWay } from "./steps/step-trail";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
-import { ButtonLink } from "../../shared/controls/actions/button-link";
 import "./styles/steps.css";
 
 type Phase =
@@ -73,7 +72,7 @@ export function ImportView(props: {
   const [date, setDate] = useState("");
   const [method, setMethod] = useState<"file" | "manual" | "earlier">("file");
   const [manualStarted, setManualStarted] = useState(false);
-  const [manualStage, setManualStage] = useState<1 | 2>(1);
+  const [manualStage, setManualStage] = useState<ManualStage>(1);
   const [backfillStarted, setBackfillStarted] = useState(false);
   const [fileSaveLocked, setFileSaveLocked] = useState(false);
   const [manualSaveLocked, setManualSaveLocked] = useState(false);
@@ -97,6 +96,8 @@ export function ImportView(props: {
   const [batchPlace, setBatchPlace] = useState<StepPlace>({ step: 2, stage: "dates" });
   const [earlierPlace, setEarlierPlace] = useState<StepPlace>({ step: 1, stage: "values" });
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
+  /** The way the last statement was added, whose steps stay on the page while it says that all of them are done. */
+  const [recordedWay, setRecordedWay] = useState<StepWay>("file");
   const recordedMessage = useStageFocus<HTMLParagraphElement>(recorded);
   // Each review is a step of its own, also when one follows another.
   const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
@@ -138,9 +139,18 @@ export function ImportView(props: {
     setRecorded(null);
   }
 
-  function saved(date: IsoDate): void {
+  function saved(date: IsoDate, way: StepWay): void {
     if (replacing !== null) restart(null);
+    // The ways in are what comes next.
+    setMethod("file");
+    setRecordedWay(way);
     setRecorded(date);
+  }
+
+  /** Starts the correction of a saved statement, from the top of the page. */
+  function replace(of: IsoDate): void {
+    restart({ ledger: props.ledger, of });
+    window.scrollTo({ top: 0 });
   }
 
   async function choose(files: readonly File[]): Promise<void> {
@@ -212,11 +222,12 @@ export function ImportView(props: {
     props.onUnsaved,
   );
   // A save under way, or one nobody can answer for yet, is still on the last step: only a confirmed one is past it.
+  const way: StepWay = recorded !== null ? recordedWay : method === "manual" ? "hand" : "file";
   const step: Step =
     recorded !== null
-      ? 4
+      ? ALL_DONE[way]
       : fileSaveLocked || manualSaveLocked
-        ? 3
+        ? LAST_STEP[way]
         : method === "manual"
           ? manualStage
           : method === "earlier"
@@ -255,32 +266,29 @@ export function ImportView(props: {
         latest={ledger.snapshots.at(-1)?.date}
         connected={props.workbookId !== undefined}
         replacing={replacing !== null}
+        way={way}
         step={
           recorded !== null || method !== "file" || phase.name !== "idle" || props.historyMode === true ? step : null
         }
       />
       <ShowWhen value={recorded}>
         {(savedDate) => (
-          <Notice
-            tone={props.save === undefined ? "warning" : "success"}
-            action={
-              <div class="import-saved-actions">
-                <Button
-                  level="primary"
-                  onClick={() => {
-                    setRecorded(null);
-                  }}
-                >
-                  Add another
-                </Button>
-                <ButtonLink href="#overview">Back to Portfolio</ButtonLink>
-              </div>
+          <SavedNotice
+            date={savedDate}
+            ledger={props.ledger}
+            remote={props.save !== undefined}
+            message={recordedMessage}
+            onAnother={() => {
+              setRecorded(null);
+            }}
+            onChange={
+              revise === undefined || props.workbookId === undefined
+                ? undefined
+                : () => {
+                    replace(savedDate);
+                  }
             }
-          >
-            <p ref={recordedMessage} tabIndex={-1}>
-              {saveText.statement.saved(formatDateLong(savedDate), props.save !== undefined)}
-            </p>
-          </Notice>
+          />
         )}
       </ShowWhen>
       <ShowWhen value={replacing}>
@@ -323,7 +331,9 @@ export function ImportView(props: {
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
               onStage={setManualStage}
-              onSaved={saved}
+              onSaved={(on) => {
+                saved(on, "hand");
+              }}
               {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
             />
@@ -346,34 +356,19 @@ export function ImportView(props: {
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
           {!alone && (
             <>
-              <div class="import-file">
-                <ImportChoice
-                  usual
-                  title="From a bank file"
-                  words="The Excel file (.xlsx) of your holdings from Fideuram. Read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet."
-                  wordsId="file-entry-privacy"
-                >
-                  {picker}
-                </ImportChoice>
-                {!props.historyMode && (
-                  <ImportChoice
-                    title="By hand"
-                    words="Type each fund's new value. Leave a fund empty when nothing changed."
-                  >
-                    <Button
-                      class="method-switch"
-                      disabled={saveLocked || batchLocked || phase.name === "reading"}
-                      aria-controls="manual-entry-panel"
-                      onClick={() => {
+              <ImportWays
+                picker={picker}
+                disabled={saveLocked || batchLocked || phase.name === "reading"}
+                onHand={
+                  props.historyMode
+                    ? undefined
+                    : () => {
+                        setRecorded(null);
                         setManualStarted(true);
                         setMethod("manual");
-                      }}
-                    >
-                      Enter values
-                    </Button>
-                  </ImportChoice>
-                )}
-              </div>
+                      }
+                }
+              />
               <ImportGuide />
             </>
           )}
@@ -428,7 +423,7 @@ export function ImportView(props: {
                     props.onRecord(next);
                     setFileSaveLocked(false);
                     setPhase({ name: "idle" });
-                    saved(savedDate);
+                    saved(savedDate, "file");
                   }}
                 />
               )}
@@ -455,6 +450,7 @@ export function ImportView(props: {
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 controls="earlier-entry-panel"
                 onClick={() => {
+                  setRecorded(null);
                   setBackfillStarted(true);
                   setMethod("earlier");
                 }}
@@ -479,10 +475,7 @@ export function ImportView(props: {
                     workbookId: props.workbookId,
                     takenBack: props.takenBack ?? null,
                     disabled: saveLocked || batchLocked || phase.name === "reading",
-                    onReplace: (of) => {
-                      restart({ ledger: props.ledger, of });
-                      window.scrollTo({ top: 0 });
-                    },
+                    onReplace: replace,
                     onRecord: (next) => {
                       setRecorded(null);
                       props.onRecord(next);

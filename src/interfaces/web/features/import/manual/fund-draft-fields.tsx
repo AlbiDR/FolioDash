@@ -5,6 +5,8 @@ import { Field } from "../../../shared/controls/field";
 export interface DraftMark {
   readonly invalid?: boolean;
   readonly describedBy?: string;
+  /** The mistake itself, where it is said right under the box. */
+  readonly error?: string | undefined;
 }
 
 /**

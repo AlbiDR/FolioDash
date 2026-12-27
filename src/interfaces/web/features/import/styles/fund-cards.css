@@ -86,9 +86,6 @@
 .cash-movements > button {
   margin-top: var(--space-2);
 }
-.cash-movement-shares {
-  margin-top: var(--space-3);
-}
 /* Side by side, both fields share one row for their labels and one for their boxes, so a label on two lines moves the
  * other box as well. Without a gap a row that is empty takes no room; the space is each part's own. What stands alone under
  * a box takes the rest of the rows, so it never pushes a longer neighbor's parts apart. */
@@ -104,8 +101,7 @@
   .cash-movement-fields > .field > label {
     margin-bottom: var(--space-1);
   }
-  .cash-movement-fields > .field > .hint,
-  .cash-movement-fields > .field > .presence .last-shares {
+  .cash-movement-fields > .field > .hint {
     margin-top: var(--space-2);
   }
   .cash-movement-fields > .field > .presence > .presence-content > p {

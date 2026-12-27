@@ -1,0 +1,115 @@
+/* ---------- A statement typed by hand (manual/manual-entry.tsx) ---------- */
+
+/* Every step is one column of parts, one gap apart. */
+.manual-step[hidden] {
+  display: none;
+}
+.manual-check,
+.manual-part,
+.manual-shares {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.manual-part,
+.manual-shares {
+  gap: var(--space-2);
+}
+.manual-step header > .hint {
+  max-width: 65ch;
+  margin-top: var(--space-2);
+}
+.manual-entry .manual-part .field {
+  margin: 0;
+}
+/* The room of a part that is not there takes its gap along. */
+.manual-check > .manual-outcome:not(:has(.status:not(:empty), .presence)) {
+  display: none;
+}
+
+/* ---------- Money ---------- */
+.manual-which > .hint {
+  margin: 0 0 var(--space-1);
+}
+.import fieldset.choice[aria-invalid="true"] input[type="checkbox"] {
+  border-color: var(--color-error);
+}
+
+/* ---------- Values ---------- */
+/* What was added and what was taken out are one question, so they stay side by side on a phone as well. */
+.manual-money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+/* A quiet press inside a card starts on the card's own text edge. */
+.manual-fund .manual-inline {
+  justify-self: start;
+  margin-inline: calc(-1 * var(--space-2)) auto;
+}
+/* What the figures mean, under everything that was typed. */
+.manual-fund-result {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.manual-fund .manual-fund-foot:has(> .manual-fund-result) {
+  min-height: var(--touch-target);
+  border-top: 1px solid var(--edge-divider);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.manual-fund-foot > .manual-fund-result {
+  font-weight: var(--weight-regular);
+}
+.manual-total b,
+.manual-total small {
+  display: block;
+}
+.manual-total b {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.manual-total small {
+  font-size: var(--text-caption);
+}
+
+/* ---------- Check ---------- */
+.manual-result {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+@media (min-width: 70rem) {
+  .manual-result {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The one figure of the page: where the portfolio is now. */
+.manual-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding-block: var(--space-3) var(--space-2);
+}
+.manual-now > span {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.manual-now .amount {
+  min-width: 0;
+}
+/* A full stop stays with its amount: Safari would start a line with it. */
+.manual-gain {
+  white-space: nowrap;
+}
+.manual-now > strong {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}

@@ -31,7 +31,7 @@ const NONE: SharePosition = { shares: null, cost: null };
 
 /** Which figures of a fund the review has to ask for, once its money in and out is known. */
 export function sharesToAsk(
-  review: ShareReview | undefined,
+  review: Pick<ShareReview, "typed" | "last"> | undefined,
   isin: string,
   moved: { readonly bought: boolean; readonly sold: boolean },
 ): { readonly shares: boolean; readonly cost: boolean } {

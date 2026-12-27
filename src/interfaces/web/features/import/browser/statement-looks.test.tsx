@@ -8,8 +8,9 @@ import {
   WORKBOOK,
   answeringSave,
   oneMonth,
+  reviewedFile,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { chooseFile, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 // In the app's order (app/main.tsx): two rules of one strength are settled by which comes last.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
@@ -36,7 +37,7 @@ async function openQuestions(): Promise<void> {
   render(
     <PrivacyProvider hidden={false}>
       <ImportView
-        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic." })}
+        prepare={() => Promise.resolve(reviewedFile())}
         buildSheet={buildManualSheet}
         ledger={oneMonth()}
         createRevision={() => "synthetic-preview"}
@@ -48,9 +49,8 @@ async function openQuestions(): Promise<void> {
     host,
   );
   await settle();
-  await press(host, "Enter values");
-  await type(host, ".manual-fund input[inputmode=decimal]", "1100,00");
-  await press(host, "Continue");
+  await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
+  await expect.poll(() => offers(host)).toContain("No money moved, save");
 }
 
 function found(selector: string): HTMLElement {
@@ -78,18 +78,18 @@ it("keeps the ISIN small and muted, under the start of the fund's name", async (
   expect(Math.abs(wordsStart(isin) - wordsStart(name))).toBeLessThan(1.5);
 });
 
-it("shows Back to Portfolio after a save as the ordinary button, and keeps it a link", async () => {
+it("shows the way to the portfolio after a save as the main button, and keeps it a link", async () => {
   await openQuestions();
   await press(host, "No money moved, save");
   await expect.poll(() => host.querySelector(".import-saved-actions")).not.toBeNull();
   const back = found(".import-saved-actions > a");
-  expect(back.textContent).toBe("Back to Portfolio");
+  expect(back.textContent).toBe("See my portfolio");
   expect(back.getAttribute("href")).toBe("#overview");
-  // It stands beside a primary button, so it is held to an ordinary secondary button that stands beside one too.
+  // It is held to an ordinary main button that stands beside a secondary one too.
   const pair = host.appendChild(document.createElement("div"));
   const plain = pair.appendChild(document.createElement("button"));
-  plain.className = "secondary";
-  pair.appendChild(document.createElement("button")).className = "primary";
+  plain.className = "primary";
+  pair.appendChild(document.createElement("button")).className = "secondary";
   const look = (element: Element) => {
     const { color, backgroundColor, borderTopLeftRadius, fontSize, fontWeight, paddingLeft, textDecorationLine } =
       getComputedStyle(element);

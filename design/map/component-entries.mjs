@@ -20,7 +20,7 @@ export const components = {
     code: ["shared/controls/actions/button.tsx", "shared/controls/actions/button-link.tsx", "shared/controls/pending-button.tsx", "shared/controls/actions/work-mark.tsx", "shared/ui/motion/work.css", "app/styles/forms-and-buttons.css", "shared/ui/control-feedback.css", "app/styles/content-and-notices.css", "features/overview/styles/summary.css"],
     variants: { Kind: ["Primary", "Accent", "Secondary"] }, states: [...RFPD, "Busy"],
     status: "same",
-    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of everything it can show, stays readable, and says it is busy (aria-busy).", "Busy is drawn with an edge in the color of the words. In the app the movement Work takes its place: the button stays pressed down, with a turning ring before the words, and the ring becomes a tick only after a confirmed save.", "The secondary is drawn 40px high in a window 1024px wide or more with a mouse; on touch it is 48px, as every button is there.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "Back to Portfolio after a save is a link, not a button: ButtonLink gives it the secondary's look and leaves it a link."],
+    notes: ["Accent is Primary without the icon: one look in code, with an optional icon.", "PendingButton keeps the width of everything it can show, stays readable, and says it is busy (aria-busy).", "Busy is drawn with an edge in the color of the words. In the app the movement Work takes its place: the button stays pressed down, with a turning ring before the words, and the ring becomes a tick only after a confirmed save.", "The secondary is drawn 40px high in a window 1024px wide or more with a mouse; on touch it is 48px, as every button is there.", "A disabled primary turns gray (surface-2 fill, card edge, muted label) instead of fading; a busy one stays solid.", "ConfirmAction, ConsentAction and RevealGate are this Button too: the two answers of a question, the button a tick unlocks (the Confirmations board), and Show amounts in place of a locked action (Day entry).", "See my portfolio after a save is a link, not a button: ButtonLink gives it the primary's look and leaves it a link."],
   },
   "Icon button": {
     app: "IconButton, used by UpdateNowButton, SidebarToggle, ResetView, the panel's close button and the week arrows of Expenses",
@@ -295,7 +295,7 @@ export const components = {
   },
   "Table row": {
     app: "a row of table.data-table (ChartValuesTable, HistoryTable, the tables of a file's funds and categories, a backfill's changes) and of the Checkpoints list",
-    code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/backfill-preview.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
+    code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/backfill-preview.tsx", "features/import/manual/check-step.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
     variants: { Kind: ["Head", "Row", "Noted", "Unconfirmed"] }, states: [],
     status: "same",
     notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
@@ -338,7 +338,7 @@ export const components = {
   },
   "Import choice": {
     app: "ImportChoice",
-    code: ["features/import/steps/import-choice.tsx", "features/import/import-view.tsx", "features/import/styles/steps.css"],
+    code: ["features/import/steps/import-choice.tsx", "features/import/steps/import-ways.tsx", "features/import/styles/steps.css"],
     variants: { Way: ["Bank file", "By hand"] }, states: [],
     status: "same",
     notes: ["The bank file button is FilePicker with look=\"button\": the browser's own file control lies over it.", "The two buttons stay level when the texts differ in length.", "While a file with something to review is on screen both are gone, and the same FilePicker stands above the review as a second button."],
@@ -390,13 +390,13 @@ export const components = {
   "Step trail": {
     app: "StepTrail",
     code: ["features/import/steps/step-trail.tsx", "features/import/import-view.tsx", "features/import/styles/steps.css"],
-    variants: { Step: ["Values", "Money", "Saving", "Done"] }, states: [],
+    variants: { Way: ["File", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Check"] }, states: [],
     status: "same",
-    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
+    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, money comes first and the result is checked before it is saved. Only the hand way has a Check step.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
   },
   "Fact": {
     app: "dl.facts (.stacked for the ruled rows)",
-    code: ["app/styles/typography-and-structure.css", "features/import/cash-questions.tsx", "features/import/cash-summary.tsx", "features/import/saved/replacing-notice.tsx", "features/expenses/expense-data-tools.tsx"],
+    code: ["app/styles/typography-and-structure.css", "features/import/cash-questions.tsx", "features/import/cash-summary.tsx", "features/import/saved/replacing-notice.tsx", "features/import/saved/saved-notice.tsx", "features/import/manual/check-step.tsx", "features/expenses/expense-data-tools.tsx"],
     variants: { Layout: ["Row", "Stacked"] }, states: [],
     status: "same",
     notes: ["Keep the dl, dt and dd elements, so each value is read with its label.", "A long value wraps under its label instead of squeezing it.", "Facts sit side by side where there is room and become ruled rows on a phone.", "The saved values in the replacing notice are these rows too.", "The sentence list (.facts.prose) is drawn on Your data, under Where your data lives, and is not a variant of this part."],

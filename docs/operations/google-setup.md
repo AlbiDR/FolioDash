@@ -66,11 +66,17 @@ This is a new account connection. It clears the old portfolio and expense contex
 
 ### Manual entry
 
-Import offers Excel and manual valuation entry. Manual entry pre-fills known active fund names and ISINs, requires fresh explicit market values and a valuation date, validates Italian cent amounts and identifiers, and uses the existing opening, cash and lifecycle review and final save. A confirmed empty portfolio proceeds to the normal closure and proceeds questions. Removing a fund from the entry does not delete its historical records.
+Import offers Excel and typing the values by hand. Typing is one path that is the same every time: **Money, Values, Check, Saved**.
+
+1. **Money** asks for the date and whether money was added or taken out since the last statement, with no answer chosen in advance, and then in which funds. A first statement has nothing to compare with, so it asks only for the date.
+2. **Values** asks what each fund is worth. Where money moved, the amount added or taken out stands beside the value, and the old value is never kept by itself: it is asked for, and the value at an unchanged price is only offered. Shares and cost are asked in the same place.
+3. **Check** shows where the portfolio was, the money that moved, what the funds gained or lost and where it is now. Nothing is saved before the yes.
+
+No step compares a figure with a limit or warns about its size, because no size of a price move is wrong in itself. A figure typed by mistake shows on Check as what it would do. The amounts, dates and identifiers must be readable, and the statement goes through the same import plan and the same save as a bank file.
 
 - A manual entry has no bank-source attachment and must not be described as bank-verified evidence. Its figures stay in the ledger and the readable summary, and a bank source may later be attached through the existing reconciliation workflow.
 - Drafts live in component memory and are not recoverable across a reload or navigation.
-- The screen uses stable fund-row identities, existing-fund cards, live validated totals and undo for the last removed row. Going back from cash review keeps its answers when values and date are unchanged; changed values start a fresh review. Method switches keep in-page drafts and are disabled while saving or reconciling an uncertain result. A successful entry resets to fresh values. A selection generation stops an older Excel read replacing a newer choice. Layouts adapt to narrow screens.
+- The screen uses stable fund-row identities, existing-fund cards, live validated totals and undo for the last removed row. Going back keeps every answer, also one that a changed answer no longer needs. Method switches keep in-page drafts and are disabled while saving or reconciling an uncertain result. A successful entry resets to fresh values. A selection generation stops an older Excel read replacing a newer choice. Layouts adapt to narrow screens.
 
 ## Consent screen and branding
 

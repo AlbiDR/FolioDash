@@ -1,0 +1,126 @@
+import type { JSX } from "preact";
+import { useId } from "preact/hooks";
+import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
+import { DateField, todayOnDevice } from "../../../presentation/date-field";
+import { Button } from "../../../shared/controls/actions/button";
+import { CheckField } from "../../../shared/controls/check-field";
+import { LiveStatus } from "../../../shared/controls/live-status";
+import { RadioChoices } from "../../../shared/controls/radio-choices";
+import { ShowWhen } from "../../../shared/ui/show-when";
+import type { ManualDraft, ManualPath } from "./manual-path";
+
+const ANSWERS = [
+  ["no", "No, only the values changed"],
+  ["yes", "Yes, I added or took out money"],
+] as const;
+
+/** The first step: the day, and whether money moved since the last statement. No answer is chosen for the person. */
+export function MoneyStep(props: {
+  readonly headingId: string;
+  readonly draft: ManualDraft;
+  readonly path: ManualPath;
+  /** The last statement's date, or undefined when this is the first one. */
+  readonly since: IsoDate | undefined;
+  /** The step was refused, so what it waits for is said. */
+  readonly refused: boolean;
+  readonly change: (patch: Partial<Pick<ManualDraft, "date" | "moneyMoved">>) => void;
+  readonly onTick: (isin: string, moved: boolean) => void;
+  readonly onBought: (bought: boolean) => void;
+  readonly onContinue: () => void;
+}): JSX.Element {
+  const { draft, path, refused, since } = props;
+  const id = useId();
+  const waiting = refused ? path.waiting : {};
+  const held = path.entries.flatMap((entry) => (entry.kind === "held" ? [entry] : []));
+  const missing = (part: "answer" | "funds") => ({
+    "aria-invalid": waiting[part] === undefined ? undefined : ("true" as const),
+    "aria-describedby": waiting[part] === undefined ? undefined : `${id}-${part}`,
+  });
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onContinue();
+      }}
+    >
+      <header>
+        <h3 id={props.headingId} tabIndex={-1}>
+          {since === undefined ? "Your first statement" : "Did you add or take out money?"}
+        </h3>
+        <p class="hint">
+          {since === undefined
+            ? "Choose the day. Then enter each fund you hold: what you have put in and what it is worth."
+            : `Since your last statement, on ${formatDateLong(since)}.`}
+        </p>
+      </header>
+      <DateField
+        id="manual-date"
+        label="Statement date"
+        hint="The day your values are from. It is today unless you change it."
+        value={draft.date}
+        onDate={(date) => {
+          props.change({ date });
+        }}
+        notAfter={todayOnDevice()}
+        error={waiting.date}
+      />
+      {since !== undefined && (
+        <fieldset class="choice" {...missing("answer")}>
+          <legend class="visually-hidden">Did you add or take out money?</legend>
+          <div class="radio-pair">
+            <RadioChoices
+              name={`${id}-moved`}
+              value={draft.moneyMoved}
+              choices={ANSWERS}
+              onChoose={(moneyMoved) => {
+                props.change({ moneyMoved });
+              }}
+            />
+          </div>
+          <ShowWhen value={waiting.answer}>
+            {(words) => (
+              <LiveStatus id={`${id}-answer`} class="field-error" urgent>
+                {words}
+              </LiveStatus>
+            )}
+          </ShowWhen>
+        </fieldset>
+      )}
+      <ShowWhen value={draft.moneyMoved === "yes"}>
+        <fieldset class="choice manual-which" {...missing("funds")}>
+          <legend>In which funds?</legend>
+          <p class="hint">
+            Count what you invested, sold or switched, and any cash a fund paid you. For a switch, tick both funds.
+          </p>
+          {held.map((entry) => (
+            <CheckField
+              key={entry.id}
+              checked={entry.moved}
+              onCheck={(moved) => {
+                props.onTick(entry.fund.isin, moved);
+              }}
+            >
+              {entry.fund.name}
+            </CheckField>
+          ))}
+          <CheckField checked={draft.bought} onCheck={props.onBought}>
+            A fund I did not have before
+          </CheckField>
+          <ShowWhen value={waiting.funds}>
+            {(words) => (
+              <LiveStatus id={`${id}-funds`} class="field-error" urgent>
+                {words}
+              </LiveStatus>
+            )}
+          </ShowWhen>
+        </fieldset>
+      </ShowWhen>
+      <div class="step-actions">
+        <Button level="primary" type="submit">
+          Continue
+        </Button>
+      </div>
+    </form>
+  );
+}

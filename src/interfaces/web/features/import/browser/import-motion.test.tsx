@@ -2,13 +2,14 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, beforeEach, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { command, date, euros, fundStatement, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
-import { RECORD_RESULTS, WORKBOOK, answeringSave } from "../../../../../../tests/fixtures/saves/outcomes";
-import { settle } from "../../../../../../tests/fixtures/saves/screen";
+import { RECORD_RESULTS, WORKBOOK, answeringSave, reviewedFile } from "../../../../../../tests/fixtures/saves/outcomes";
+import { chooseFile, choose as ticked, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/forms-and-buttons.css";
@@ -25,7 +26,8 @@ const host = document.createElement("div");
 // Holds the margins of the page, which give back the gap of a part that leaves.
 host.style.display = "flow-root";
 document.body.append(host);
-beforeEach(() => {
+beforeEach(async () => {
+  await page.viewport(414, 896);
   open();
 });
 afterEach(() => {
@@ -58,6 +60,14 @@ function manyMonths(): LedgerState {
   return ledger;
 }
 const LEDGER = manyMonths();
+const MONTH = reviewedFile(
+  true,
+  fundStatement([
+    [FIRST, 1100],
+    [SECOND, 2000],
+  ]),
+  "2026-08-31",
+);
 
 function open(): void {
   const { save } = answeringSave(() => RECORD_RESULTS.recorded);
@@ -65,7 +75,7 @@ function open(): void {
   render(
     <PrivacyProvider hidden={false}>
       <ImportView
-        prepare={() => Promise.resolve({ status: "unreadable-file", message: "Synthetic." })}
+        prepare={() => Promise.resolve(MONTH)}
         buildSheet={buildManualSheet}
         ledger={LEDGER}
         createRevision={() => "synthetic-preview"}
@@ -186,40 +196,77 @@ it("older statements come and go under the newest", async () => {
   expect(host.querySelectorAll(".saved-statements-list li")).toHaveLength(6);
 });
 
-it("a fund added, taken away or brought back moves the page from where it is", async () => {
+/** Typing the values, with money moved in the funds that are named. */
+async function toValues(...moved: readonly string[]): Promise<void> {
+  await go("Enter values");
+  await ticked(host, moved.length === 0 ? "No, only the values changed" : "Yes, I added or took out money");
+  for (const fund of moved) await ticked(host, fund);
+  await go("Continue");
+}
+async function toQuestions(): Promise<void> {
+  await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
+  await expect.poll(() => host.querySelector(".review")).not.toBeNull();
+  await rested();
+}
+
+it("which funds money moved in is asked for in its own time", async () => {
   await go("Enter values");
   await glides(() => {
-    pressed("Add a new fund");
+    pressed("Yes, I added or took out money");
   });
   await glides(() => {
-    pressed("Remove new fund");
+    pressed("No, only the values changed");
   });
-  expect(host.querySelectorAll(".manual-fund")).toHaveLength(2);
+});
+
+it("a step takes the place of the one before it, and gives it back", async () => {
+  await go("Enter values");
+  await go("No, only the values changed");
+  await glides(() => {
+    pressed("Continue");
+  });
+  await glides(() => {
+    pressed("Check before saving");
+  });
+  await glides(() => {
+    pressed("No, go back");
+  });
+});
+
+it("a fund added, taken away or brought back moves the page from where it is", async () => {
+  await page.viewport(414, 2000);
+  await toValues("A fund I did not have before");
+  await glides(() => {
+    pressed("Add another fund");
+  });
+  await glides(() => {
+    pressed("Remove new fund 2");
+  });
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(3);
 });
 
 it("a new fund that was taken away does not stop the form from going on while it fades", async () => {
-  await go("Enter values");
-  pressed("Add a new fund");
-  await rested();
-  const form = host.querySelector<HTMLFormElement>("form");
-  // Its name is needed while it is there.
-  expect(form?.checkValidity()).toBe(false);
+  await toValues("A fund I did not have before");
   pressed("Remove new fund");
   await rendered();
   holdAtStart();
   expect(host.querySelector(".manual-fund[inert]")).not.toBeNull();
-  expect(form?.checkValidity()).toBe(true);
+  // It was the only fund money had moved in, so the first question is open again.
+  pressed("Check before saving");
+  await rested();
+  expect(find(".manual-step:not([hidden]) h3").textContent).toBe("Did you add or take out money?");
 });
 
 it("a fund that is taken away fades at its place, out of reach, while the next one goes there", async () => {
-  await go("Enter values");
-  await rested();
-  const [first, second] = [...host.querySelectorAll<HTMLElement>(".manual-fund")];
-  if (first === undefined || second === undefined) throw new Error("No two funds");
+  await page.viewport(414, 2000);
+  await toValues("A fund I did not have before");
+  await go("Add another fund");
+  const [first, second] = [...host.querySelectorAll<HTMLElement>(".manual-fund")].slice(2);
+  if (first === undefined || second === undefined) throw new Error("No two new funds");
   // Against the page: the window may go to the field that is typed in next.
   const top = (part: HTMLElement): number => part.getBoundingClientRect().top - host.getBoundingClientRect().top;
   const [at, next] = [top(first), top(second)];
-  pressed("Mark Fund FUNDA");
+  pressed("Remove new fund 1");
   await rendered();
   holdAtStart();
   expect(first.isConnected).toBe(true);
@@ -228,12 +275,24 @@ it("a fund that is taken away fades at its place, out of reach, while the next o
   expect(Math.abs(top(second) - next)).toBeLessThan(1);
   await rested();
   await expect.poll(() => first.isConnected).toBe(false);
-  expect(Math.abs(top(second) - at)).toBeLessThan(1);
+  await expect.poll(() => Math.abs(top(second) - at)).toBeLessThan(1);
+});
+
+it("selling all of a fund, and asking for its shares, change its card from where it is", async () => {
+  await toValues("Fund FUNDA");
+  await glides(() => {
+    pressed("I sold all of Fund FUNDA");
+  });
+  await glides(() => {
+    pressed("I still hold some of Fund FUNDA");
+  });
+  await glides(() => {
+    pressed("Shares of Fund FUNDB");
+  });
 });
 
 it("the money questions open from the short one, and what cannot be recorded comes and goes", async () => {
-  await go("Enter values");
-  await go("Continue");
+  await toQuestions();
   // Each fund's card may be off by its own small gap, and the line that says how far it is by its words.
   await glides(() => {
     pressed("Yes, money went in or out");
@@ -246,34 +305,22 @@ it("the money questions open from the short one, and what cannot be recorded com
   });
 });
 
-it("what a sale brought is asked for in its own time", async () => {
-  await go("Enter values");
-  await go("Mark Fund FUNDA");
-  await go("Continue");
-  await glides(() => {
-    pressed("Yes, fully sold");
-  });
-  await glides(() => {
-    pressed("No, I did not sell it");
-  });
-});
-
 it("leaves nothing on the page around it when a part that stands aside goes midway", async () => {
   // The page around it is a grid that outlives it, as the app's own page does.
-  const page = document.createElement("div");
-  page.style.display = "grid";
-  page.style.rowGap = "16px";
-  host.append(page);
+  const grid = document.createElement("div");
+  grid.style.display = "grid";
+  grid.style.rowGap = "16px";
+  host.append(grid);
   const part = (aside: boolean): void => {
-    render(<StandAside aside={aside}>History</StandAside>, page);
+    render(<StandAside aside={aside}>History</StandAside>, grid);
   };
   part(false);
   await rendered();
   part(true);
   await rendered();
-  expect(page.getAnimations()).not.toHaveLength(0);
-  render(null, page);
-  expect(page.getAnimations()).toHaveLength(0);
+  expect(grid.getAnimations()).not.toHaveLength(0);
+  render(null, grid);
+  expect(grid.getAnimations()).toHaveLength(0);
 });
 
 it("a fund that was removed last does not come back with the next one", async () => {
