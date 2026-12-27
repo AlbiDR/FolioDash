@@ -209,6 +209,20 @@ it("keeps the page's height when it is too busy to draw while one part takes the
   render(<Swap second={false} />, host);
   const before = host.getBoundingClientRect().height;
   render(<Swap second />, host);
+  // Read at every change to the parts and not by the clock alone: an engine may end the whole way between two timers, and
+  // the moment that matters is the one in which the old part goes.
+  const heights: number[] = [];
+  let atRemoval: number | undefined;
+  const read = (): number => {
+    const height = host.getBoundingClientRect().height;
+    heights.push(height);
+    return height;
+  };
+  const watcher = new MutationObserver((changes) => {
+    const height = read();
+    if (changes.some((change) => change.removedNodes.length > 0)) atRemoval ??= height;
+  });
+  watcher.observe(host, { childList: true, subtree: true, attributes: true });
   // The first frame takes longer than the whole way, so every timer is due before anything was drawn.
   await new Promise<void>((done) => {
     requestAnimationFrame(() => {
@@ -217,12 +231,12 @@ it("keeps the page's height when it is too busy to draw while one part takes the
       done();
     });
   });
-  const heights: number[] = [];
   while (host.querySelectorAll(".presence").length > 1 || host.querySelector('[data-settled="false"]') !== null) {
-    heights.push(host.getBoundingClientRect().height);
+    read();
     await new Promise((done) => setTimeout(done));
   }
-  expect(heights.length).toBeGreaterThan(1);
+  watcher.disconnect();
+  expect(atRemoval, "the height was read as the old part went").toBeGreaterThan(before - 1);
   expect(Math.min(...heights)).toBeGreaterThan(before - 1);
   expect(host.getBoundingClientRect().height).toBeCloseTo(300, 0);
 });
