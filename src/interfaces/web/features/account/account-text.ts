@@ -1,9 +1,4 @@
-import type {
-  RestoreOutcome,
-  SheetStatus,
-  TidyOutcome,
-  VerifyOutcome,
-} from "../../../../applications/session/session-model";
+import type { RestoreOutcome, TidyOutcome, VerifyOutcome } from "../../../../applications/session/session-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
@@ -31,16 +26,6 @@ export function describeRestore(outcome: RestoreOutcome): Message {
     body: saveText.deviceRestore.text(outcome),
   };
 }
-
-export const SHEET_TEXT: Readonly<Record<SheetStatus, string>> = {
-  unchecked: "Not checked in this visit",
-  ok: "Healthy: every record passed its checks",
-  missing: "Cannot be opened",
-  emptied: "Holds no statements",
-  damaged: "Records failed their checks",
-  "update-required": "Update FolioDash to open this history",
-  "not-a-ledger": "Not a FolioDash sheet",
-};
 
 /** What the history check says: how many months rebuild exactly, and, plainly, which cannot be checked or do not match. */
 export function describeVerify(outcome: VerifyOutcome): Message {

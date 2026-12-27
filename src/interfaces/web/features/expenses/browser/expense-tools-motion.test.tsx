@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
-import { press } from "../../../../../../tests/fixtures/saves/screen";
+import { openRows, press } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../shared/ui/motion/layers.css";
 import "../../../shared/ui/motion/screens.css";
@@ -35,7 +35,8 @@ it("opens a room for the words that say what is being checked, from nothing", as
     />,
     host,
   );
-  const card = host.querySelector(".card") as HTMLElement;
+  openRows(host);
+  const card = host.querySelector(".tool-item") as HTMLElement;
   const rest = card.getBoundingClientRect().height;
   await press(host, "Check expense records");
   const words = [...host.querySelectorAll("p")].find((each) => each.textContent.startsWith("Connecting to Google"));

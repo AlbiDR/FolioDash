@@ -123,6 +123,7 @@ try {
         exactDeviceCopy: true,
       });
       await evaluate('window.denseAudit.show("account")');
+      await evaluate('for (const row of document.querySelectorAll("details.tool-row")) row.open = true');
       await click("Check my history");
       await waitText("Replayed 1096 of 1096 statements exactly");
 
@@ -140,6 +141,8 @@ try {
       assert.equal(await evaluate('document.querySelector(".month-summary time").dateTime'), "2024-02-29");
 
       await evaluate("window.denseAudit.missing()");
+      await waitText("Your sheet needs restoring");
+      await click("See how to restore it");
       await waitText("Restore your Google Sheet");
       assert.equal(
         await evaluate(
@@ -171,6 +174,7 @@ try {
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery reuses the checked destination");
       assert.equal(await evaluate("window.denseAudit.recoveredExactly()"), true);
       assert.deepEqual(await evaluate("window.denseAudit.metrics()"), { ...(metrics as object), sources: 0 });
+      await evaluate('for (const row of document.querySelectorAll("details.tool-row")) row.open = true');
       await click("Check my history");
       await waitText("1096 statements have no attached bank statement");
       assert.equal(await evaluate("window.denseAudit.confirmGate()"), true);

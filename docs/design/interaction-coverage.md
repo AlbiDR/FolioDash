@@ -156,16 +156,16 @@ One row is a source template; a fund-link template can render many controls. All
 | 1b4952544b3e-1 | [theme-switch.tsx:97](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L97) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 17db192d3d60-1 | [update-chip.tsx:21](../../src/interfaces/web/app/toolbar/update-chip.tsx#L21) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55ff4983df1d-1 | [update-now-button.tsx:58](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L58) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
-| 2709a8c1c450-1 | [account-client-id.tsx:27](../../src/interfaces/web/features/account/account-client-id.tsx#L27) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| cbb22959b574-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
-| df3eb53bfc8e-1 | [account-connection-card.tsx:80](../../src/interfaces/web/features/account/account-connection-card.tsx#L80) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| 5920720f5cd5-1 | [account-connection-card.tsx:124](../../src/interfaces/web/features/account/account-connection-card.tsx#L124) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
-| 6b1ff99a7dd8-1 | [account-connection-card.tsx:132](../../src/interfaces/web/features/account/account-connection-card.tsx#L132) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
-| eefa0b2805e1-1 | [account-device-section.tsx:31](../../src/interfaces/web/features/account/account-device-section.tsx#L31) | a / action | Open your FolioDash folder | SOURCE CLASSIFIED; STATES OPEN |
-| 3951787350bf-1 | [account-maintenance.tsx:142](../../src/interfaces/web/features/account/account-maintenance.tsx#L142) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 26af7df33020-1 | [account-maintenance.tsx:187](../../src/interfaces/web/features/account/account-maintenance.tsx#L187) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| 672f25606bd9-1 | [account-view.tsx:47](../../src/interfaces/web/features/account/account-view.tsx#L47) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
 | bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:94](../../src/interfaces/web/features/account/demo-notice.tsx#L94) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
+| bd77c0c5b78c-1 | [account-client-id.tsx:27](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L27) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| b9a4846e7d85-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
+| 7d606f96651c-1 | [account-foot.tsx:18](../../src/interfaces/web/features/account/sections/account-foot.tsx#L18) | button / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
+| 461466140e63-1 | [account-place-card.tsx:15](../../src/interfaces/web/features/account/sections/account-place-card.tsx#L15) | a / action | place-link | SOURCE CLASSIFIED; STATES OPEN |
+| 99214724a044-1 | [account-recovery.tsx:97](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L97) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| c5bbd932dafe-1 | [account-tools.tsx:81](../../src/interfaces/web/features/account/sections/account-tools.tsx#L81) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 758fcc710471-1 | [account-tools.tsx:111](../../src/interfaces/web/features/account/sections/account-tools.tsx#L111) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:218](../../src/interfaces/web/features/activity/activity-view.tsx#L218) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:129](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L129) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:154](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L154) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
@@ -173,9 +173,9 @@ One row is a source template; a fund-link template can render many controls. All
 | faa2e18d2593-1 | [checkpoints-view.tsx:223](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L223) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4d949a683bb7-1 | [checkpoints-view.tsx:237](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L237) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:297](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L297) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
-| 4936bb755018-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
-| 2059f98f6ef4-1 | [expense-data-tools.tsx:229](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L229) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
+| 4936bb755018-1 | [expense-data-tools.tsx:164](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L164) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4bb57375429c-1 | [expense-data-tools.tsx:182](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L182) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
+| 2059f98f6ef4-1 | [expense-data-tools.tsx:232](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L232) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
 | 72916ead97a3-1 | [expense-entry-card.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L114) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | dc08a802ec1c-1 | [expense-entry-card.tsx:123](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L123) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
 | 31f623d3d464-1 | [expense-entry-card.tsx:131](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L131) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |
@@ -297,6 +297,7 @@ One row is a source template; a fund-link template can render many controls. All
 | f56784a45a0e-1 | [notice.test.tsx:223](../../src/interfaces/web/shared/controls/browser/notice.test.tsx#L223) | a / action | More | SOURCE CLASSIFIED; STATES OPEN |
 | 97b3c3a4ecbc-1 | [open-row.test.tsx:66](../../src/interfaces/web/shared/controls/browser/open-row.test.tsx#L66) | button / action | Before | SOURCE CLASSIFIED; STATES OPEN |
 | be99fb989415-1 | [select-field.test.tsx:67](../../src/interfaces/web/shared/controls/browser/select-field.test.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| bb0a5fd5a893-1 | [tool-row.test.tsx:20](../../src/interfaces/web/shared/controls/browser/tool-row.test.tsx#L20) | button / action | Do it | SOURCE CLASSIFIED; STATES OPEN |
 | 050295378ba8-1 | [card-disclosure.tsx:41](../../src/interfaces/web/shared/controls/card-disclosure.tsx#L41) | details / scroll-region | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
 | c3f4c9abf07e-1 | [check-field.tsx:22](../../src/interfaces/web/shared/controls/check-field.tsx#L22) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | bbccf67eb98f-1 | [confirm-action.tsx:102](../../src/interfaces/web/shared/controls/confirm-action.tsx#L102) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -310,6 +311,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 8b0a33cc4e44-1 | [privacy-link.tsx:13](../../src/interfaces/web/shared/controls/privacy-link.tsx#L13) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 2490521e984f-1 | [radio-choices.tsx:21](../../src/interfaces/web/shared/controls/radio-choices.tsx#L21) | input / choice | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 7b124a872405-1 | [row-link.tsx:24](../../src/interfaces/web/shared/controls/row-link.tsx#L24) | a / action | {["row-link plain", props.tone === "warning" ? "row-link-warning" : "", props.class ? | SOURCE CLASSIFIED; STATES OPEN |
+| 0e68a9a07e6e-1 | [tool-row.tsx:64](../../src/interfaces/web/shared/controls/rows/tool-row.tsx#L64) | a / action | row-link plain tool-row | SOURCE CLASSIFIED; STATES OPEN |
 | e2f4780af4e3-1 | [select-field.tsx:28](../../src/interfaces/web/shared/controls/select-field.tsx#L28) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6b9aafc8b79c-1 | [use-stage-focus.test.tsx:18](../../src/interfaces/web/shared/hooks/browser/use-stage-focus.test.tsx#L18) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |

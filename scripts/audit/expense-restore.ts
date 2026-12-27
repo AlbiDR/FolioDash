@@ -6,9 +6,11 @@ const assertions = await runSyntheticJourney({
   entry: "tests/fixtures/expense-restore-browser.ts",
   directory: "dist/acceptance/expense-restore-audit",
   port: Number(process.env["FOLIODASH_EXPENSE_RESTORE_AUDIT_PORT"] ?? 4200),
-  readySelector: "#expense-data-heading",
+  readySelector: ".account-expenses",
   run: async ({ evaluate, waitFor, check, click, text }) => {
-    await evaluate("document.querySelector('.more details').open=true");
+    await evaluate(
+      "for(const row of document.querySelectorAll('.account-expenses, .account-expenses details'))row.open=true",
+    );
 
     // A damaged backup is refused before anything is previewed or written.
     await evaluate("window.syntheticRestore.chooseBackup(window.syntheticRestore.corruptedBackup())");

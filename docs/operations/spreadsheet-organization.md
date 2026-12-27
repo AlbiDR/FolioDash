@@ -22,7 +22,7 @@ Technical records receive readable headers, fixed widths and one frozen header r
 
 ## Organize your data
 
-Your data offers **Organize your data** and describes its scope before the click.
+Your data offers **Organize your data** as one of its tasks and describes its scope before the click. The task says "To do" while the sheet is not in its folder, while several FolioDash folders exist, or while the organization needs attention.
 
 1. The action reads and validates portfolio history and sources, and checks the expense store.
 2. It submits all rebuilt views, formatting and ordering in one Sheets `batchUpdate`. Damaged or unavailable history stops the action before layout submission.

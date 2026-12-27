@@ -7,7 +7,6 @@ import { chosenControl } from "./expense-states.mjs";
 
 export function expenseParts(track) {
   track("Expense tabs", ["Year", "Categories", "Record"], 0, "Tab", 296);
-  track("Data tabs", ["Verify", "Organize", "Storage"], 0, "Tab", 296);
 
   // the whole box is the field. Hidden: the mask in the amount's place, and a press shows the amounts again
   const al = [], av = [], ae = [];
@@ -55,6 +54,21 @@ export function expenseParts(track) {
     return f;
   }), 5);
   prop("Label", stl);
+
+  // one thing a person can do: flat on its card, so only its answer to a pointer has a surface, 8px past the words
+  const taskNames = [], taskWords = [], taskMarks = [];
+  set("Task row", each([["Right", "chevron"], ["Down", "chevron-down"], ["Up", "chevron-up"]]).map(([[way, glyph], state]) => {
+    const f = control(null, "flat", state, { name: `Chevron=${way}, Interaction=${state}`, w: 358, layout: "h", gap: "space/3", pad: ["space/2-5", "space/2"], cross: "center", radius: "shape/md" });
+    const words = frame(f, { name: "Words", layout: "v", gap: "space/1", sizingH: "fill" });
+    const head = frame(words, { name: "Name line", layout: "h", gap: "space/2", cross: "center" });
+    taskNames.push(text(head, "Organize your data", "small/semibold", "color/text", { name: "Name" }));
+    taskMarks.push(instance(head, C.Status, { Kind: "Needs review", Label: "To do" })); // only while the task waits on the person
+    taskWords.push(text(words, "Put your folder and your sheet back in order", "small/regular", "color/muted", { name: "Description", fill: true }));
+    icon(f, glyph, "size/icon-small", "color/muted");
+    return f;
+  }));
+  prop("Name", taskNames); prop("Description", taskWords);
+  add("node.set", { ids: taskMarks.map(ref), visible: false });
 
   // one saved day, tappable: the week list on desktop and every record list. The day open in the editor is tinted and flat
   const day = (open, state, o) => (open === "Yes" ? chosenControl(state, o) : control(null, "surface", state, o));

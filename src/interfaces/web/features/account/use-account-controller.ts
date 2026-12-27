@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
@@ -8,9 +8,25 @@ import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
-import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { glideTo } from "../../shared/hooks/glide-to";
 
 type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy" | "folder";
+
+/** What one action answered, about the spreadsheet it was asked of: beside another one it is not shown. */
+function useAnswerAbout(
+  workbookId: string | undefined,
+): readonly [message: Message | null, say: (message: Message | null) => void] {
+  const [kept, keep] = useState<{ readonly message: Message | null; readonly about: string | undefined }>({
+    message: null,
+    about: undefined,
+  });
+  return [
+    kept.about === workbookId ? kept.message : null,
+    (message) => {
+      keep({ message, about: workbookId });
+    },
+  ];
+}
 
 /** The state and actions of the account screen. The sections only draw what this returns. */
 export function useAccountController(props: AccountViewProps) {
@@ -22,7 +38,8 @@ export function useAccountController(props: AccountViewProps) {
   // A change found waiting on this device belongs to the workbook of the state it came with: its receipt is kept there.
   const waiting = state.pendingRevision ?? null;
   const pendingChange =
-    uncertainRecovery ?? (waiting === null ? null : { commandId: waiting, workbookId: state.workbook?.id });
+    (uncertainRecovery?.workbookId === state.workbook?.id ? uncertainRecovery : null) ??
+    (waiting === null ? null : { commandId: waiting, workbookId: state.workbook?.id });
   const { checking, check } = useSaveCheck({
     save: props.revisionSave,
     workbookId: state.workbook?.id,
@@ -31,12 +48,17 @@ export function useAccountController(props: AccountViewProps) {
   const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
   const connectionHeading = useRef<HTMLHeadingElement>(null);
-  const focusAfterRender = useFocusAfterRender();
+  const answerPart = useRef<HTMLDivElement>(null);
+  /** Takes the person to where an action answers, for one that ends or hides the part it was pressed in. */
+  const showAnswer = useCallback((): void => {
+    if (answerPart.current !== null) glideTo(answerPart.current);
+    connectionHeading.current?.focus({ preventScroll: true });
+  }, []);
   const ownAnswer = useState<Message | null>(null);
   const [message, setMessage] = props.answer ?? ownAnswer;
-  const [checkMessage, setCheckMessage] = useState<Message | null>(null);
-  const [tidyMessage, setTidyMessage] = useState<Message | null>(null);
-  const [historyRestoreMessage, setHistoryRestoreMessage] = useState<Message | null>(null);
+  const [checkMessage, setCheckMessage] = useAnswerAbout(state.workbook?.id);
+  const [tidyMessage, setTidyMessage] = useAnswerAbout(state.workbook?.id);
+  const [historyRestoreMessage, setHistoryRestoreMessage] = useAnswerAbout(state.workbook?.id);
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
 
@@ -79,6 +101,7 @@ export function useAccountController(props: AccountViewProps) {
       } catch {
         setMessage(UNCONFIRMED);
       }
+      showAnswer();
     });
   }
 
@@ -185,7 +208,8 @@ export function useAccountController(props: AccountViewProps) {
     pendingChange,
     busy,
     connectionHeading,
-    focusAfterRender,
+    answerPart,
+    showAnswer,
     message,
     setMessage,
     checkMessage,

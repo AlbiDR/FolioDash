@@ -3,7 +3,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ExpenseSaveOutcome } from "../../../../../applications/session/expense-model";
 import { date } from "../../../../../../tests/fixtures/ledger-builders";
 import { EXPENSE_OUTCOMES, statusesOf } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, chooseFile, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import {
+  choose,
+  chooseFile,
+  field,
+  offers,
+  openRows,
+  press,
+  settle,
+  type,
+} from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExpenseDataTools } from "../expense-data-tools";
@@ -201,7 +210,8 @@ describe("restoring an expense backup", () => {
       host,
     );
     await settle();
-    const tools = host.querySelector<HTMLDetailsElement>("details");
+    openRows(host);
+    const tools = host.querySelector<HTMLDetailsElement>(".more > details");
     if (tools === null) throw new Error("The restore tools are missing.");
     tools.open = true;
     await chooseFile(host, "input[type=file]", "{}");

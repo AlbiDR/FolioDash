@@ -25,6 +25,8 @@ afterEach(() => {
   document.documentElement.style.removeProperty("--time-notice");
   render(null, host);
   host.replaceChildren();
+  // A test that goes to a card leaves the page scrolled.
+  window.scrollTo({ top: 0, behavior: "instant" });
 });
 
 const STATE: SessionState = {
@@ -74,29 +76,31 @@ const holdAt = (share: number): void => {
 it("makes room for the working line from nothing, and moves the page by it alone", async () => {
   open();
   await settle();
-  const rest = box(".account-summary").top;
+  const rest = box(".account-safe").top;
   await press(host, "Sync now");
   expect(host.querySelector(".status p")?.textContent).toBe("Checking your latest saved history…");
   holdAt(0);
-  expect(box(".account-summary").top - rest).toBeCloseTo(0, 0);
+  expect(box(".account-safe").top - rest).toBeCloseTo(0, 0);
   holdAt(0.5);
-  const half = box(".account-summary").top - rest;
+  const half = box(".account-safe").top - rest;
   holdAt(0.9999);
-  expect(half).toBeCloseTo((box(".account-summary").top - rest) / 2, 0);
+  expect(half).toBeCloseTo((box(".account-safe").top - rest) / 2, 0);
   expect(half).toBeGreaterThan(5);
 });
 
-it("brings the restore card out from nothing", async () => {
-  open();
-  await settle();
-  const rest = box(".account-device").top;
+it("brings the restore card out from nothing, once it is asked for", async () => {
   open({ ...STATE, sheet: "missing" });
   await settle();
-  expect(host.textContent).toContain("Restore your Google Sheet");
+  // The page also goes to the card, so its parts are measured against one another.
+  const below = (): number => box(".account-tools").top - box(".account-safe").top;
+  const rest = below();
+  expect(host.textContent).not.toContain("Restore your Google Sheet");
+  await press(host, "See how to restore it");
+  expect(document.activeElement?.textContent).toBe("Restore your Google Sheet");
   holdAt(0);
-  expect(box(".account-device").top - rest).toBeCloseTo(0, 0);
+  expect(below() - rest).toBeCloseTo(0, 0);
   holdAt(0.9999);
-  expect(box(".account-device").top - rest).toBeGreaterThan(100);
+  expect(below() - rest).toBeGreaterThan(100);
 });
 
 it("brings the way back in with the message that asks for it, and takes both away together", async () => {
@@ -105,16 +109,16 @@ it("brings the way back in with the message that asks for it, and takes both awa
   const say = () => undefined;
   open(STATE, { answer: [null, say] });
   await settle();
-  const rest = box(".account-summary").height;
+  const rest = box(".account-safe").top;
   open(STATE, { answer: [failed, say] });
   await settle();
   const again = [...host.querySelectorAll("button")].find((each) => each.textContent === "Reconnect with Google");
   const room = again?.closest(".presence");
   expect(room?.getAttribute("data-present")).toBe("true");
   holdAt(0);
-  expect(box(".account-summary").height - rest).toBeCloseTo(0, 0);
+  expect(box(".account-safe").top - rest).toBeCloseTo(0, 0);
   holdAt(0.9999);
-  expect(box(".account-summary").height - rest).toBeGreaterThan(100);
+  expect(box(".account-safe").top - rest).toBeGreaterThan(60);
   open(STATE, { answer: [null, say] });
   await settle();
   expect(room?.isConnected).toBe(true);

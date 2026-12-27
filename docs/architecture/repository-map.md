@@ -71,7 +71,8 @@ src/
         │   └── toolbar/
         ├── features/
         │   ├── account/
-        │   │   └── browser/
+        │   │   ├── browser/
+        │   │   └── sections/
         │   ├── activity/
         │   │   ├── browser/
         │   │   └── styles/

@@ -3,32 +3,17 @@ import { add, ref, V, frame, instance, text } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { fundCard } from "./sections.mjs";
-import * as P from "./signed-in/parts.mjs";
+import { safe } from "./your-data.mjs";
 import { kept } from "./states/checkpoint-states.mjs";
-import { message, card, button, link, linkWords, words, hint, heading, field, full, fix } from "./wrong-kit.mjs";
+import { message, card, linkWords, hint, field, full, fix } from "./wrong-kit.mjs";
 
 const IMPORT = "Sample import.";
 const sample = (c, p, body, o = {}) => message(c, p, o.tone ?? "Info", { body, ...o });
 const GOOGLE = ["Continue with Google"];
 const notSigned = (c, p, reason) => message(c, p, "Error", { title: "Not signed in", body: reason });
 
-// the card of Your data (signed-in/your-data.mjs), with its facts in two columns because it is half as wide here
-function connection(c, p, status, action, o = {}) {
-  const s = card(c, p, "Your connection");
-  heading(s, "Your connection");
-  P.statusLine(s, o.attention ? "color/warning" : "color/muted", status);
-  const facts = frame(s, { name: "Sheet facts", layout: "v", gap: "space/0" });
-  const pair = () => (c.phone ? facts : frame(facts, { name: "Pair", layout: "h", gap: "space/3", cross: "min" }));
-  const top = pair(), sheet = frame(top, { name: "Your Google Sheet", layout: "v", gap: "space/1", pad: ["space/2", "space/0"] });
-  words(sheet, "Your Google Sheet", "small/regular", "color/muted");
-  link(sheet, "Open in Google Sheets", "Demo", 18);
-  P.fact(top, "Statements saved", "12", "Stacked");
-  const last = pair();
-  P.fact(last, "Last checked against Google", o.checked ?? "5 minutes ago", "Stacked");
-  P.fact(last, "Sheet health", "Healthy: every record passed its checks", "Stacked");
-  button(c, s, action, { kind: "Accent", state: o.state ?? "Rest" });
-  link(s, "Use a different Google account");
-}
+// the first card of Your data
+const connection = (c, p, more, button, o = {}) => safe(p, c.phone, { answer: "Yes, as of 3 hours ago", more, button, counts: ["12", "340"], ...o });
 const DATA = "Your\u00a0data", START = `${IMPORT} Start your own on ${DATA}.`; // a space that never breaks, so the link stays on one line
 
 /**
@@ -62,27 +47,21 @@ export const signIn = [
     message(c, p, "Success", { title: "Already up to date", body: "Your saved copy matches your Google Sheet (12 statements)." });
     message(c, p, "Success", { title: "This device was forgotten", body: "The saved copy on this device was removed. Your Google Sheet is unchanged." });
   }], ["Signed out, no client ID", (p, c) => {
-    const s = card(c, p, "Your connection");
-    heading(s, "Your connection");
-    P.statusLine(s, "color/muted", "Not set up yet.");
-    words(s, "Connect Google to create a private spreadsheet in your Drive. You control who can share it.");
-    hint(s, "Add a Google client ID under Advanced to connect.");
-    button(c, s, "Continue with Google", { kind: "Accent", state: "Disabled" });
+    safe(p, c.phone, { answer: "Nothing is saved yet", more: "Connect Google to keep your records in a private spreadsheet in your own Drive.", hint: "Add a Google client ID under Advanced to connect.",
+      button: "Continue with Google", state: "Disabled", counts: null });
   }]],
-  [["Saved copy, waiting for a tap", (p, c) => connection(c, p, "Showing your saved copy. Your next tap renews Google access quietly, then checks for changes.", "Sync now")],
-   ["Reconnect needed", (p, c) => connection(c, p, "Google access could not be renewed quietly. Reconnect to check your latest history.", "Reconnect with Google", { attention: true })]],
-  [["Google unreachable", (p, c) => connection(c, p, "Google could not be reached. Showing your saved copy; automatic checks resume when available.", "Sync now", { attention: true, checked: "2 days ago" })],
-   ["Renewing, and syncing", (p, c) => connection(c, p, "Renewing Google access with the account FolioDash remembers…", "Syncing…", { state: "Busy" })]],
+  [["Saved copy, waiting for a tap", (p, c) => connection(c, p, "You are seeing the copy on this device. Your next tap renews Google access, then looks for anything newer.", "Sync now")],
+   ["Reconnect needed", (p, c) => connection(c, p, "You are seeing the copy on this device. Reconnect to look for anything newer.", "Reconnect with Google")]],
+  [["Google unreachable", (p, c) => connection(c, p, "Google cannot be reached. You are seeing the copy on this device; checks resume by themselves.", "Sync now", { answer: "Yes, as of 2 days ago" })],
+   ["Renewing, and syncing", (p, c) => connection(c, p, "Renewing Google access with the account FolioDash remembers.", "Syncing…", { state: "Busy" })]],
   [["Sheet needs attention, or is missing checkpoints", (p, c) => {
     message(c, p, "Error", { title: "Your Google Sheet needs attention", body: "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed." });
     message(c, p, "Warning", { body: "Your Google Sheet needs attention.", link: "See what to do" });
     message(c, p, "Warning", { body: "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint." });
   }], ["Portfolio attention", (p, c) => portfolioAttention(c, p)]],
-  [["Sheet health, every answer", (p, c) => {
-    const s = card(c, p, "Sheet health");
-    words(s, "Sheet health", "small/regular", "color/muted");
-    for (const h of ["Not checked in this visit", "Healthy: every record passed its checks", "Cannot be opened", "Holds no statements", "Records failed their checks", "Update FolioDash to open this history", "Not a FolioDash sheet"])
-      words(s, h, "small/semibold");
+  [["The sheet cannot be used, and nothing here can restore it", (p, c) => {
+    safe(p, c.phone, { mark: "warning", answer: "Your sheet cannot be opened", more: "Google cannot open it, and this device has no copy to restore.", button: "Sync now", counts: ["0", "0"] });
+    safe(p, c.phone, { mark: "warning", answer: "Your sheet is empty", more: "It holds no statements, and this device has no copy to restore.", button: "Sync now", counts: ["0", "0"] });
   }], ["Statuses", (p, c) => {
     const s = card(c, p, "Statuses");
     for (const [kind, label] of [["Recorded", "Recorded"], ["Needs review", "Needs review"], ["Not entered", "Not entered"], ["New", "New"], ["Note", "Estimate"]])

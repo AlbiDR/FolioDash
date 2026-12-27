@@ -67,12 +67,12 @@ afterEach(() => {
 
 it("puts the person's own data aside, changes none of it, and brings it back", async () => {
   await openApp();
-  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Statements saved1");
+  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Statements1");
   const before = kept();
   await startDemo();
   expect(host.textContent).toContain("Made up, nothing to open");
   expect(host.querySelector('a[href="https://example.test/own"]')).toBeNull();
-  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Your last Google check completed");
+  await expect.poll(() => host.textContent, { timeout: 10_000 }).toContain("Yes, saved and checked");
   // A press overtaken by the automatic check gives no answer of its own, so it is pressed again, as a person would.
   await expect
     .poll(
@@ -86,13 +86,13 @@ it("puts the person's own data aside, changes none of it, and brings it back", a
   await press("Forget this device");
   await new Promise((done) => setTimeout(done, 550));
   await press("Yes, forget this device");
-  await expect.poll(() => host.textContent).toContain("Not set up yet.");
+  await expect.poll(() => host.textContent).toContain("Nothing is saved yet");
   expect(kept()).toBe(before);
 
   chip()?.click();
   await expect.poll(chip, { timeout: 10_000 }).toBeNull();
   expect(host.querySelector('a[href="https://example.test/own"]')).not.toBeNull();
-  expect(host.textContent).toContain("Statements saved1");
+  expect(host.textContent).toContain("Statements1");
   expect(kept()).toBe(before);
   expect(requests).not.toHaveBeenCalled();
 });

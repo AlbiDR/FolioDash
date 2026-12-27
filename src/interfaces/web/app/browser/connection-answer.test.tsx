@@ -64,6 +64,9 @@ it("says that the device was forgotten, though forgetting replaces the view, and
   await press(host, "Yes, forget this device");
   await expect.poll(() => host.querySelector("h3, h2 ~ .presence h3")?.textContent).toBe("This device was forgotten");
   show({ ...CONNECTED, workbook: { id: "another-workbook", url: "https://example.test/another" } });
+  // It leaves with its motion, and nothing in it can be used meanwhile.
   await settle();
-  expect(host.textContent).not.toContain("This device was forgotten");
+  const leaving = [...host.querySelectorAll("h3")].find((each) => each.textContent === "This device was forgotten");
+  expect(leaving === undefined || leaving.closest("[inert]") !== null).toBe(true);
+  await expect.poll(() => host.textContent).not.toContain("This device was forgotten");
 });

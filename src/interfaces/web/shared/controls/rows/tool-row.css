@@ -1,0 +1,73 @@
+/* The flat rows of a list of tasks (tool-row.tsx). They grow and answer as every other row does (app/styles/rows.css,
+ * shared/ui/control-feedback.css); only the raised surface is left out, because the card is the surface. The words stand
+ * on the card's own edge, so the tint under a pointer reaches past them on both sides. */
+.tool-column {
+  min-width: 0;
+}
+.tool-item + .tool-item {
+  border-top: 1px solid var(--edge-divider);
+}
+@media (max-width: 47.5rem) {
+  .tool-column + .tool-column {
+    border-top: 1px solid var(--edge-divider);
+  }
+}
+@media (min-width: 47.501rem) {
+  .tool-columns {
+    display: flex;
+    align-items: start;
+    gap: var(--space-5);
+  }
+  .tool-column {
+    flex: 1 1 0;
+  }
+}
+
+.shell .tool-row {
+  --row-inset: var(--space-2);
+  --control-rest: initial;
+  --control-lift: inset 0 0 0 999px var(--surface-tint-lift);
+  --control-press: inset 0 0 0 999px var(--surface-tint-press);
+  --control-sink: 1;
+  margin-inline: calc(-1 * var(--row-inset));
+  background: none;
+}
+.shell a.tool-row {
+  width: auto;
+  box-shadow: none;
+}
+.shell a.tool-row,
+.tool-row > summary {
+  padding-block: var(--space-2-5);
+}
+/* Closed, open and under a pointer it stays flat. */
+.shell .unfold-row.tool-row:is(details, [open]) {
+  box-shadow: none;
+  scale: none;
+}
+.tool-words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.tool-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+.tool-description {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+}
+.tool-body {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-1);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+.tool-body > p {
+  max-width: 65ch;
+  margin: 0;
+}

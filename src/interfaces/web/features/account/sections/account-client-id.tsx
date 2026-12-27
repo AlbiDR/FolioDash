@@ -1,9 +1,9 @@
 import type { JSX } from "preact";
-import { Field } from "../../shared/controls/field";
-import type { AccountShared } from "./use-account-controller";
-import { Disclosure } from "../../shared/controls/disclosure";
-import { Button } from "../../shared/controls/actions/button";
-import { ShowWhen } from "../../shared/ui/show-when";
+import { Field } from "../../../shared/controls/field";
+import type { AccountShared } from "../use-account-controller";
+import { Disclosure } from "../../../shared/controls/disclosure";
+import { Button } from "../../../shared/controls/actions/button";
+import { ShowWhen } from "../../../shared/ui/show-when";
 
 export function AccountClientId(p: { readonly shared: AccountShared }): JSX.Element {
   const { props, x } = p.shared;

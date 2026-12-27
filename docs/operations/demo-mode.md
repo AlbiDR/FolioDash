@@ -4,7 +4,7 @@ Demo mode runs the whole app on a made-up Google account, so every screen can be
 
 ## Using it
 
-- **Start:** Your data, Demo mode, choose what to start with, Start demo mode.
+- **Start:** Your data, What can I do here, Demo mode, choose what to start with, Start demo mode.
 - **Leave:** the Leave demo mode button in the header of every screen.
 - **Start again:** the same section, while demo mode is on. The account goes back to how it started.
 

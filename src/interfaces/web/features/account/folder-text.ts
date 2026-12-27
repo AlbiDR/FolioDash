@@ -7,8 +7,8 @@ const SAME_SHEET = "It stays the same file, with the same link and history.";
 /** What Organize will also do to a sheet that is not in the folder yet. Nothing is said once it is. */
 export function describeFolderPlan(place: FolderPlace | undefined): string | null {
   if (place?.status === "none")
-    return `Organizing also creates a FolioDash folder in your Google Drive and moves your sheet into it. ${SAME_SHEET}`;
-  if (place?.status === "outside") return `Organizing also moves your sheet into your FolioDash folder. ${SAME_SHEET}`;
+    return `This creates a FolioDash folder in your Google Drive and moves your sheet into it. ${SAME_SHEET}`;
+  if (place?.status === "outside") return `This moves your sheet into your FolioDash folder. ${SAME_SHEET}`;
   return null;
 }
 

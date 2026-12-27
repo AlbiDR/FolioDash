@@ -1,11 +1,11 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Card } from "../../shared/controls/cards/card";
-import { LiveStatus } from "../../shared/controls/live-status";
-import { PendingButton } from "../../shared/controls/pending-button";
-import { SelectField } from "../../shared/controls/select-field";
-import { usePendingAction } from "../../shared/hooks/use-pending-action";
-import { ShowWhen } from "../../shared/ui/show-when";
+import { LiveStatus } from "../../../shared/controls/live-status";
+import { PendingButton } from "../../../shared/controls/pending-button";
+import { ToolRow } from "../../../shared/controls/rows/tool-row";
+import { SelectField } from "../../../shared/controls/select-field";
+import { usePendingAction } from "../../../shared/hooks/use-pending-action";
+import { ShowWhen } from "../../../shared/ui/show-when";
 
 /** One way for the made-up account to start. */
 export interface DemoStart {
@@ -18,7 +18,7 @@ export interface DemoStart {
  * Where demo mode starts: one choice of what the made-up account looks like, and one button. Leaving is in the top bar of
  * every screen, so it is not repeated here.
  */
-export function DemoModeCard(props: {
+export function DemoModeRow(props: {
   readonly starts: readonly DemoStart[];
   /** How the open demo started; `null` while demo mode is off. */
   readonly current: string | null;
@@ -30,19 +30,12 @@ export function DemoModeCard(props: {
   const [failed, setFailed] = useState(false);
   const { busy, run } = usePendingAction();
   return (
-    <Card
-      as="section"
-      look="plain"
-      class="account-demo"
-      title="Demo mode"
-      titleId="account-demo-heading"
-      subtitle={
-        current === null
-          ? "Try everything on a made-up Google account. Your own data is put aside, untouched, until you leave."
-          : "You are on a made-up Google account. Nothing you do here reaches your own data."
-      }
-      focusable
-    >
+    <ToolRow class="account-demo" name="Demo mode" description="Try everything on a made-up account">
+      <p>
+        {current === null
+          ? "Your own data is put aside, untouched, until you leave."
+          : "You are on a made-up Google account. Nothing you do here reaches your own data."}
+      </p>
       <SelectField
         label="Start with"
         value={chosen}
@@ -72,6 +65,6 @@ export function DemoModeCard(props: {
           The demo could not be loaded. Check your internet connection, then try again.
         </LiveStatus>
       </ShowWhen>
-    </Card>
+    </ToolRow>
   );
 }

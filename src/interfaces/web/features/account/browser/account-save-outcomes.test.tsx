@@ -15,7 +15,7 @@ import {
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { choose, offers, openRows, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
@@ -72,6 +72,7 @@ async function open(
     host,
   );
   await settle();
+  openRows(host);
 }
 
 /** Every other action that reads or writes the sheet waits while a history change is uncertain. */
@@ -155,7 +156,7 @@ describe("restoring the previous history", () => {
     await expect.poll(now).toEqual(AFTER_CHECK[status]);
     expect(asked.checks).toEqual(asked.writes);
   });
-  it("then a check after another workbook is connected still asks about the first, and is answered once it is back", async () => {
+  it("holds nothing of another workbook, and still asks about the first once it is back", async () => {
     const other = { ...STATE, workbook: { id: OTHER_WORKBOOK, url: "https://example.test/another" } };
     let connected = WORKBOOK;
     const { save, asked } = answeringSave(
@@ -167,13 +168,13 @@ describe("restoring the previous history", () => {
     await press(host, UNDO);
     connected = OTHER_WORKBOOK;
     await open(other, save);
-    await press(host, CHECK);
-    await expect.poll(now).toEqual(HELD);
+    await expect.poll(now).toEqual(FREE);
     connected = WORKBOOK;
     await open(STATE, save);
+    await expect.poll(now).toEqual(HELD);
     await press(host, CHECK);
     await expect.poll(now).toEqual(FREE);
-    expect(asked.workbooks).toEqual([WORKBOOK, WORKBOOK]);
+    expect(asked.workbooks).toEqual([WORKBOOK]);
     expect(asked.writes).toHaveLength(1);
   });
   it("tells what a check found even when the session lets go of the waiting change first", async () => {
@@ -201,6 +202,9 @@ describe("restoring the sheet from this device", () => {
       writes += 1;
       return Promise.resolve(RESTORE_OUTCOMES[status]);
     });
+    expect(offers(host)).not.toContain(RESTORE);
+    await press(host, "See how to restore it");
+    expect(offers(host)).not.toContain(RESTORE);
     await choose(host, "Yes, restore my Google Sheet");
     await press(host, RESTORE);
     expect(writes).toBe(1);

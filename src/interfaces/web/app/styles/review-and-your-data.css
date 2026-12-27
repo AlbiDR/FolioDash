@@ -11,8 +11,7 @@
   gap: var(--space-2-5);
   align-content: start;
 }
-.account .card,
-.account-device {
+.account .card:not(.hero) {
   gap: var(--space-3);
 }
 .account .card > :is(.card-title, .card-subtitle) {
@@ -24,107 +23,167 @@
 .account .card > p:not(.card-subtitle, .hint) {
   font-size: var(--text-small);
 }
-.account .card > .hint {
+.account :is(.card, .tool-body) > .hint {
   margin: 0;
   font-size: var(--text-caption);
 }
-
-/* Connection facts are peers: one row where they fit. */
-.account-summary > .facts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-/* The settings workspace shares its width between related maintenance actions. */
-.account-tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  gap: var(--gap);
-}
-.account-tools:empty {
-  display: none;
-}
-/* Two sheets of one height: each button stands at the foot, so the two are on one line. */
-.account-tools > .card {
-  display: flex;
-  flex-direction: column;
-}
-.account-tools > .card > button {
-  margin-top: auto;
-}
-@media (min-width: 47.501rem) {
-  .account-tools > .card > button {
-    align-self: start;
-    min-width: 12.5rem;
-  }
-}
-.account-summary > p,
 .card-plain > p,
 .import > p,
 .import-choice-text {
   max-width: 65ch;
 }
-/* The state's few words take one line where there is room, as drawn, and break evenly where there is not. */
-.account-summary > .card-subtitle {
-  max-width: none;
-  text-wrap: balance;
-}
-.account-summary > .facts a {
-  font-weight: var(--weight-regular);
-}
-.account-summary > .primary {
-  min-width: 12.5rem;
-}
-
-/* Before a connection exists the card is a sentence and one action: on a wide screen the action sits opposite the
- * sentence, instead of leaving the right of the card empty. */
-@media (min-width: 48rem) {
-  .account-start {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-4);
-  }
-  .account-start > * {
-    grid-column: 1;
-  }
-  .account-start > .primary {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    align-self: center;
-  }
-}
-
-.account .card > .primary,
-.account .card > button {
+.account :is(.card, .tool-body) > button {
   justify-self: start;
 }
 
-/* Where your data lives stands on the page itself: each place has its own line, so the block has none. */
-.account-device {
-  padding-top: 0;
-  border-top: 0;
+/* The first two answers stand side by side at one height, and under one another on a phone. */
+.account-first {
+  display: grid;
+  gap: var(--gap);
 }
-.account-device > .facts.prose {
+@media (min-width: 47.501rem) {
+  .account-first {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Is my data safe? ---------- */
+.account .account-safe {
+  display: flex;
+  gap: 0;
+}
+/* The figures stand at the foot of the card, however tall the one beside it is. */
+.account-safe > .safety {
+  flex: 1;
+}
+.safety > :is(h2, p) {
   margin: 0;
 }
-.account-demo {
-  gap: var(--space-3);
+.safety-question,
+.safety-more {
+  color: var(--color-hero-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-title);
+  text-wrap: pretty;
 }
-.account-demo > .field {
+.safety-answer {
+  --mark: var(--shape-notice-info-20);
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+/* The shape of the mark says the state as well as its color, and the words say it in full. */
+.safety-answer::before {
+  content: "";
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: calc((1lh - 1.25rem) / 2);
+  background: currentcolor;
+  mask: var(--mark) center / contain no-repeat;
+}
+.safety-answer[data-tone="fine"] {
+  --mark: var(--shape-notice-success-20);
+}
+.safety-answer[data-tone="fine"]::before {
+  background: var(--hero-gain);
+}
+.safety-answer[data-tone="act"] {
+  --mark: var(--shape-notice-warning-20);
+}
+.safety > button {
+  margin-top: var(--space-2);
+}
+.safety-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  font-size: var(--text-small);
+}
+.safety-count dt {
+  color: var(--color-hero-muted);
+}
+.safety-count dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 47.501rem) {
+  .safety-answer {
+    font-size: var(--text-title);
+  }
+  .safety > button {
+    align-self: start;
+    min-width: 15rem;
+  }
+  .safety-count {
+    min-height: 3.25rem;
+  }
+}
+
+/* ---------- Where is it? ---------- */
+.place {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+.place + .place {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--edge-divider);
+}
+.place > :is(h3, p) {
+  margin: 0;
+  font-size: inherit;
+}
+.place > h3 {
+  font-weight: var(--weight-semibold);
+}
+.place > p {
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+.place-link {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.25rem;
+}
+.place-forget {
+  margin-top: var(--space-2);
+}
+
+/* ---------- What can I do here? ---------- */
+.account .account-tools {
+  gap: var(--space-2);
+}
+.account-demo .field {
   max-width: 28rem;
   margin: 0;
 }
-.account-rows {
-  display: grid;
-  gap: var(--space-2);
+
+/* ---------- The small print ---------- */
+.account-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
 }
-/* An action is a control, not a bar across the page. A phone keeps it as wide as the screen. */
-@media (min-width: 47.501rem) {
-  .card-plain > button,
-  .card-plain > .confirm-action > .confirm-rest {
-    justify-self: start;
-  }
-  .account-device > .confirm-action > .confirm-rest {
-    /* Under the words about a shared device, which is what it is for: the third of three columns. */
-    margin-inline-start: calc((100% - 2 * var(--space-4)) / 3 * 2 + 2 * var(--space-4));
-  }
+.account-foot > .build-stamp {
+  font-size: var(--text-caption);
+}
+.shell .account-foot > .quiet-action {
+  padding-inline: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  text-decoration: underline;
 }
 
 .build-stamp {

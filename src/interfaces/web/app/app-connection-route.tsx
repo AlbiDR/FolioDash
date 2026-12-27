@@ -3,7 +3,7 @@ import { type Dispatch, type StateUpdater, useState } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
 import { type Message, describeConnect } from "../features/account/connect-text";
 import { rememberClientId } from "../../../adapters/browser/connection/client-id";
-import { AccountView, DemoModeCard, ExpenseDataTools } from "./app-views";
+import { AccountView, DemoModeRow, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";
 import { buildLabelOf } from "./platform/build-label";
 import { commitUrl, describeBuild } from "./platform/update-notice";
@@ -30,51 +30,53 @@ export function ConnectionRoute(props: {
   const now = useNow(60_000);
   // Connecting, restoring and forgetting change the spreadsheet, and with it the whole view, before they can say what came
   // of it. The answer is kept here, with the spreadsheet it is about, and shown only beside that one.
-  const [answer, setAnswer] = useState<{ readonly message: Message | null; readonly about: string | undefined }>({
+  const [answer, setAnswer] = useState<{
+    readonly message: Message | null;
+    readonly about: string | undefined;
+  }>({
     message: null,
     about: undefined,
   });
   const build = buildLabelOf(document);
   return (
-    <>
-      <AccountView
-        key={data.workbook?.id ?? "signed-out"}
-        state={data}
-        now={now}
-        clientConfigured={clientConfigured}
-        demo={demo.open !== null}
-        expenseCommands={expenseData.commands.length}
-        checkpointCount={
-          checkpointData.active.length +
-          checkpointData.preserved.reduce((total, entry) => total + entry.active.length, 0)
-        }
-        revisionSave={session.save}
-        answer={[
-          answer.about === data.workbook?.id ? answer.message : null,
-          (message) => {
-            setAnswer({ message, about: session.state.workbook?.id });
-          },
-        ]}
-        actions={{
-          connect: () => session.connect(),
-          refresh: () => session.refresh(),
-          reconnect: (options) => session.reconnect(options),
-          restore: () => session.restoreFromDevice(),
-          verify: () => session.verifyHistory(),
-          tidy: () => session.tidySheet(),
-          checkFolder: () => session.checkFolder(),
-          placeInFolder: (chosen) => session.placeInFolder(chosen),
-          forget: () => {
-            session.forget();
-          },
-          setClientId: (text) => {
-            const kept = rememberClientId(text, browserPrivacyStorage);
-            if (kept) setClientId(text.trim());
-            return kept;
-          },
-        }}
-      />
-      {data.mode !== "signed-out" && (
+    <AccountView
+      // Another account brings another spreadsheet, and what was open stays; the made-up account starts afresh.
+      key={demo.open?.id ?? "own"}
+      expenseDays={expenseData.days.length}
+      state={data}
+      now={now}
+      clientConfigured={clientConfigured}
+      demo={demo.open !== null}
+      expenseCommands={expenseData.commands.length}
+      checkpointCount={
+        checkpointData.active.length + checkpointData.preserved.reduce((total, entry) => total + entry.active.length, 0)
+      }
+      revisionSave={session.save}
+      answer={[
+        answer.about === data.workbook?.id ? answer.message : null,
+        (message) => {
+          setAnswer({ message, about: session.state.workbook?.id });
+        },
+      ]}
+      actions={{
+        connect: () => session.connect(),
+        refresh: () => session.refresh(),
+        reconnect: (options) => session.reconnect(options),
+        restore: () => session.restoreFromDevice(),
+        verify: () => session.verifyHistory(),
+        tidy: () => session.tidySheet(),
+        checkFolder: () => session.checkFolder(),
+        placeInFolder: (chosen) => session.placeInFolder(chosen),
+        forget: () => {
+          session.forget();
+        },
+        setClientId: (text) => {
+          const kept = rememberClientId(text, browserPrivacyStorage);
+          if (kept) setClientId(text.trim());
+          return kept;
+        },
+      }}
+      expenses={
         <ExpenseDataTools
           days={expenseData.days.length}
           commands={expenseData.commands.length}
@@ -114,16 +116,18 @@ export function ConnectionRoute(props: {
               );
           }}
         />
-      )}
-      <DemoModeCard
-        starts={DEMO_SITUATIONS}
-        current={demo.open?.situation ?? null}
-        onStart={(id) => {
-          const situation = DEMO_SITUATIONS.find((entry) => entry.id === id);
-          return situation === undefined ? Promise.resolve(false) : demo.start(situation.id);
-        }}
-      />
-      <BuildStamp build={build} commit={commitUrl(describeBuild(build).revision)} />
-    </>
+      }
+      demoMode={
+        <DemoModeRow
+          starts={DEMO_SITUATIONS}
+          current={demo.open?.situation ?? null}
+          onStart={(id) => {
+            const situation = DEMO_SITUATIONS.find((entry) => entry.id === id);
+            return situation === undefined ? Promise.resolve(false) : demo.start(situation.id);
+          }}
+        />
+      }
+      build={<BuildStamp build={build} commit={commitUrl(describeBuild(build).revision)} />}
+    />
   );
 }

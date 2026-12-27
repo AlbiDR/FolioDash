@@ -2,6 +2,7 @@
 // expense-data-tools.tsx and presentation/save-text.ts, word for word.
 import { add, ref, frame, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
+import { safe } from "../your-data.mjs";
 import { message, card, button, words, hint, heading, consentCard, fix, full } from "../wrong-kit.mjs";
 
 export const TITLE = "Restore the previous history";
@@ -19,7 +20,7 @@ const SHEET = "Restore your Google Sheet";
 export const restore = (c, p, { empty = false, expenses = true, on, state = "Disabled" } = {}) => consentCard(c, p, { title: SHEET, to: "Checkpoints screen", on, state,
   subtitle: `${empty ? "Your sheet is empty." : "Your sheet cannot be opened."} This device still has 12 statements.`,
   body: `Restoring writes the copy on this device ${empty ? "back into your empty Google Sheet" : "into a new Google Sheet"}, then reads it back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need to be imported again. `
-    + (expenses ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved." : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately below.")
+    + (expenses ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved." : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately, under Work expenses backup.")
     + " Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.",
   sentence: "Yes, restore my Google Sheet from this device", label: state === "Busy" ? "Restoring and checking…" : "Restore from this device" });
 
@@ -93,8 +94,8 @@ export const yourData = [
     message(c, p, "Error", { title: "Could not check", body: "Google could not be reached, so nothing was checked." });
   }]],
   [["Check my history and Organize, running", (p, c) => {
-    const v = card(c, p, "Verify your history");
-    heading(v, "Verify your history");
+    const v = card(c, p, "Check my history");
+    heading(v, "Check my history");
     button(c, v, "Checking your history…", { state: "Busy" });
     const o = card(c, p, "Organize your data");
     heading(o, "Organize your data");
@@ -106,7 +107,7 @@ export const yourData = [
   [["Organize also moves an older sheet into its folder", (p, c) => {
     const s = card(c, p, "Organize your data");
     heading(s, "Organize your data");
-    hint(s, "Organizing also creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history.");
+    hint(s, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history.");
     button(c, s, "Organize your data");
     message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive." });
   }], ["The folder: not confirmed, and several found", (p, c) => {
@@ -120,16 +121,14 @@ export const yourData = [
     instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
     hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept.");
   }], ["How staying connected works, opened", (p, c) => {
-    const s = card(c, p, "Where your data lives");
-    instance(s, C["Disclosure row"], { Label: "How staying connected works", Chevron: "Up" }, full);
+    const s = card(c, p, "How staying connected works");
+    heading(s, "How staying connected works"); // a panel above the page
     const about = "FolioDash stays connected on this device until you choose Forget this device. Google's access lasts an hour, so it is renewed quietly on your next tap, using the account it remembers; if Google still has your session, nothing needs choosing. Changes are checked when you return, reconnect to the internet and every minute while visible. Finish or discard an edited draft before automatic checks resume. ", policy = "Privacy policy";
     // the link ends the paragraph, so it is a run of the same text in the Legal link's look
     add("text.style", { id: ref(hint(s, about + policy)), start: about.length, end: about.length + policy.length, textDecoration: "underline" });
   }]],
   [["Unfinished rows in the sheet", (p, c) => {
-    const s = card(c, p, "Your connection");
-    heading(s, "Your connection");
-    for (const [Term, Meaning] of [["Statements saved", "12"], ["Sheet health", "Healthy: every record passed its checks"], ["Unfinished rows ignored", "2"]]) instance(s, C.Definition, { Term, Meaning }, full);
+    safe(p, c.phone, { mark: "success", answer: "Yes, saved and checked", more: "Every record passed its checks, 2 minutes ago. 2 unfinished rows are left out.", button: "Sync now", counts: ["12", "340"] });
   }], ["A failed action offers the way back in", (p, c) => {
     message(c, p, "Error", { title: "Could not reach your Google Sheet", body: "The browser could not reach Google. Check your connection and try again. Your saved copy was not changed." });
     button(c, p, "Reconnect with Google");

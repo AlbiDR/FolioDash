@@ -50,6 +50,13 @@ export const components = {
     status: "same",
     notes: ["One look, three behaviors: CardDialog opens a panel and RowLink leads to another screen (Right), the disclosures unfold in place (Down, Up). Keep the components.", "A row that unfolds is the box that grows: its content stands inside it, where a drawing shows it below a closed row. Open, it stands as high as a row under a pointer.", "On the deep card a row is one of the card's own bands: flat.", "The app's unfolding rows show one chevron that turns, with the content easing open; both are instant under reduced motion.", "CardDialog gives focus to the panel and back to the row.", "Count says how many a row holds and is hidden otherwise; the app has it on Previous saved versions (.expense-version-count)."],
   },
+  "Task row": {
+    app: "ToolRow (opens in place) and ToolLink (leads to another screen), in ToolColumns",
+    code: ["shared/controls/rows/tool-row.tsx", "shared/controls/rows/tool-row.css", "features/account/sections/account-tools.tsx", "features/account/sections/demo-mode-row.tsx", "features/expenses/expense-data-tools.tsx"],
+    variants: { Chevron: ["Right", "Down", "Up"] }, states: RFPD,
+    status: "same",
+    notes: ["Right is a link, Down and Up a native disclosure that grows as a Disclosure row does.", "The card is the only surface: a row has a tint under a pointer and a ring on focus, 8px past its words on both sides, and a hairline between rows.", "To do stands beside the name while the task waits on the person, also while the row is closed."],
+  },
   "Line key": {
     app: "ChartLegend's button, with SeriesSwatch",
     code: ["presentation/charts/chart-legend.tsx", "presentation/charts/chart-legend.css"],
@@ -130,13 +137,6 @@ export const components = {
     variants: {}, states: [],
     status: "change", change: "As Section tabs.",
     notes: ["Same component and behavior as Section tabs; only the words differ."],
-  },
-  "Data tabs": {
-    app: "PageNav",
-    code: ["shared/ui/page-nav.tsx", "features/account/account-view.tsx"],
-    variants: {}, states: [],
-    status: "change", change: "As Section tabs.",
-    notes: ["Same component and behavior as Section tabs; only the words differ. It shows once a spreadsheet is connected."],
   },
   "Status tabs": {
     app: "RangeSelector",
@@ -310,10 +310,10 @@ export const components = {
   },
   "Status": {
     app: "StatusTag",
-    code: ["shared/controls/status-tag.tsx", "app/styles/status-tags.css", "features/activity/activity-view.tsx", "features/account/account-connection-card.tsx"],
+    code: ["shared/controls/status-tag.tsx", "app/styles/status-tags.css", "features/activity/activity-view.tsx", "features/account/sections/account-tools.tsx"],
     variants: { Kind: ["Recorded", "Not entered", "Needs review", "Note", "New"] }, states: [],
     status: "same",
-    notes: ["StatusTag's tones match: done, open, review, quiet.", "The mark (a check, a triangle, a ring or a dot) changes its shape at once and eases its color when the state changes; under reduced motion both are at once.", "On Your data the words are a sentence as large as a card's subtitle, and the mark sits on its first line."],
+    notes: ["StatusTag's tones match: done, open, review, quiet.", "The mark (a check, a triangle, a ring or a dot) changes its shape at once and eases its color when the state changes; under reduced motion both are at once."],
     
   },
   "Column head": {
@@ -396,7 +396,7 @@ export const components = {
   },
   "Fact": {
     app: "dl.facts (.stacked for the ruled rows)",
-    code: ["app/styles/typography-and-structure.css", "features/account/account-connection-card.tsx", "features/import/cash-questions.tsx", "features/import/cash-summary.tsx", "features/import/saved/replacing-notice.tsx", "features/expenses/expense-data-tools.tsx"],
+    code: ["app/styles/typography-and-structure.css", "features/import/cash-questions.tsx", "features/import/cash-summary.tsx", "features/import/saved/replacing-notice.tsx", "features/expenses/expense-data-tools.tsx"],
     variants: { Layout: ["Row", "Stacked"] }, states: [],
     status: "same",
     notes: ["Keep the dl, dt and dd elements, so each value is read with its label.", "A long value wraps under its label instead of squeezing it.", "Facts sit side by side where there is room and become ruled rows on a phone.", "The saved values in the replacing notice are these rows too.", "The sentence list (.facts.prose) is drawn on Your data, under Where your data lives, and is not a variant of this part."],

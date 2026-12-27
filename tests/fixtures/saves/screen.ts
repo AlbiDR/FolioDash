@@ -20,6 +20,11 @@ export function offers(host: HTMLElement): string[] {
     .map((button) => (button.textContent || "").trim());
 }
 
+/** Opens every task of the page, as a person would to reach what is in it. */
+export function openRows(host: HTMLElement): void {
+  for (const row of host.querySelectorAll<HTMLDetailsElement>("details.tool-row")) row.open = true;
+}
+
 export async function press(host: HTMLElement, label: string): Promise<void> {
   const found = [...host.querySelectorAll("button")].find(
     (button) => !button.matches(":disabled") && reachable(button) && (button.textContent || "").trim() === label,

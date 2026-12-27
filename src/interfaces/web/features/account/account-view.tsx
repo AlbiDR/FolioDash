@@ -1,76 +1,77 @@
 import type { JSX } from "preact";
-import { PageNav } from "../../shared/ui/page-nav";
-import { AccountClientId } from "./account-client-id";
-import { AccountConnectionCard } from "./account-connection-card";
-import { AccountDeviceSection } from "./account-device-section";
-import { AccountHealth, AccountHistoryRecovery, AccountOrganize, AccountRestore } from "./account-maintenance";
-import type { AccountViewProps } from "./account-types";
-import { useAccountController } from "./use-account-controller";
-import { ShowWhen } from "../../shared/ui/show-when";
-import { ScreenIntro } from "../../presentation/screen-intro";
+import { useState } from "preact/hooks";
+import { Button } from "../../shared/controls/actions/button";
 import { LiveStatus } from "../../shared/controls/live-status";
+import { ShowWhen } from "../../shared/ui/show-when";
+import type { AccountViewProps } from "./account-types";
+import { AccountClientId } from "./sections/account-client-id";
+import { AccountFoot } from "./sections/account-foot";
+import { AccountPlaceCard } from "./sections/account-place-card";
+import { AccountHistoryRecovery, AccountRestore } from "./sections/account-recovery";
+import { Result } from "./sections/account-result";
+import { AccountSafeCard } from "./sections/account-safe-card";
+import { AccountTools } from "./sections/account-tools";
+import { useAccountController } from "./use-account-controller";
 
-/** The one place to see and control where the person's data lives. Plain words, one clear next step. */
+const WORKING = {
+  connect: "Waiting for Google…",
+  sync: "Checking your latest saved history…",
+  restore: "Restoring your spreadsheet and checking the result…",
+  "restore-history": "Restoring or checking your previous portfolio history…",
+  verify: "Reading and checking your saved statements…",
+  folder: "Moving your sheet into its folder…",
+  tidy: "Checking and organizing your data…",
+} as const;
+
+/** The one place to see and control where the person's data lives, as three questions: is it safe, where is it, and what
+ * can I do. What only sometimes applies (an answer, a restore) stands between them while it does. */
 export function AccountView(props: AccountViewProps): JSX.Element {
   const x = useAccountController(props);
   const shared = { props, x };
-  const { state, pending, busy, signedOut } = x;
+  const { state, pending, busy, message, run, actions } = x;
+  const [asked, setAsked] = useState(0);
 
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
-      <ScreenIntro>Manage your connection, saved history and device copy.</ScreenIntro>
       {/* What comes and goes shares a part with what follows it, and brings its own distance (forms-and-buttons.css). */}
-      <div class="account-part">
+      <div class="account-part" ref={x.answerPart}>
         <LiveStatus as="div" class="status" busy={busy}>
-          <ShowWhen value={pending}>
-            {(pending) => (
-              <p>
-                {pending === "connect"
-                  ? "Waiting for Google…"
-                  : pending === "sync"
-                    ? "Checking your latest saved history…"
-                    : pending === "restore"
-                      ? "Restoring your spreadsheet and checking the result…"
-                      : pending === "restore-history"
-                        ? "Restoring or checking your previous portfolio history…"
-                        : pending === "verify"
-                          ? "Reading and checking your saved statements…"
-                          : pending === "folder"
-                            ? "Moving your sheet into its folder…"
-                            : "Checking and organizing your data…"}
-              </p>
-            )}
-          </ShowWhen>
+          <ShowWhen value={pending}>{(kind) => <p>{WORKING[kind]}</p>}</ShowWhen>
         </LiveStatus>
-        <AccountConnectionCard shared={shared} />
+        <Result
+          message={message}
+          action={
+            message !== null &&
+            !message.good &&
+            state.connection !== "reconnect" && (
+              <Button
+                disabled={busy || !props.clientConfigured}
+                onClick={() => void run(() => actions.reconnect(), "connect")}
+              >
+                Reconnect with Google
+              </Button>
+            )
+          }
+        />
+        <div class="account-first">
+          <AccountSafeCard
+            shared={shared}
+            onShowRestore={() => {
+              setAsked((times) => times + 1);
+            }}
+          />
+          <AccountPlaceCard shared={shared} />
+        </div>
       </div>
 
-      {!signedOut && state.workbook !== null && (
-        <PageNav
-          items={[
-            { id: "account-health-heading", label: "Verify" },
-            { id: "account-maintenance-heading", label: "Organize" },
-            { id: "account-device-heading", label: "Storage" },
-          ]}
-        />
-      )}
-
-      {!signedOut && state.workbook !== null && (
-        <div class="account-part">
-          <AccountHistoryRecovery shared={shared} />
-          <div class="account-tools">
-            <AccountHealth shared={shared} />
-            <AccountOrganize shared={shared} />
-          </div>
-        </div>
-      )}
-
       <div class="account-part">
-        <AccountRestore shared={shared} />
-        <AccountDeviceSection shared={shared} />
+        <AccountRestore shared={shared} asked={asked} />
+        <AccountHistoryRecovery shared={shared} />
+        <AccountTools shared={shared} />
       </div>
 
       <AccountClientId shared={shared} />
+      <AccountFoot shared={shared} />
     </section>
   );
 }

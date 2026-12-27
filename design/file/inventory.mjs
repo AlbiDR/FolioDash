@@ -14,7 +14,7 @@ export const screens = [
   { page: "Activity", live: "Activity", designed: true, drawn: "Page, no match, all three orders, a total not fully known and hidden amounts drawn", popups: [], other: [] },
   { page: "Import", live: "Import", designed: true, drawn: "First step, connected steps, replacing, deleting and putting back a statement, and the board Cash questions drawn", popups: [], other: ["Excel import stopped by a save that failed or is unknown (the pause with nothing uncertain and the interrupted check are drawn on Longer saves)", "Earlier history: saving, unconfirmed save and start again", "Several sheets in one file while a statement is being replaced (Sheet to import)", "Date problems in Check your statements (missing, repeated, after today, not later)", "All saved statements shown (Show the newest only)", "A change to a saved statement: refused, not saved or not confirmed", "Restore the history from before this change: ticked, running and restored"] },
   { page: "Import history", live: "Import history", designed: true, drawn: "Signed-out page, signed-in ready, saving, attaching, paused, unknown, cannot import and done drawn", popups: [] , other: [] },
-  { page: "Your data", live: "Your data", designed: true, drawn: "Signed-out and connected pages, check and organize answers, every restore, the expense backup and Forget this device drawn", popups: [], other: [] },
+  { page: "Your data", live: "Your data", designed: true, drawn: "Signed-out and connected pages, every task opened, every answer to Is my data safe, check and organize answers, every restore, the expense backup and Forget this device drawn", popups: [], other: [] },
 ];
 // Not tied to one screen.
 export const everywhere = ["Privacy policy page"];

@@ -268,24 +268,9 @@
   min-height: 1.5rem;
 }
 .account-part > .status p,
-.account-part > .presence > .presence-content > .card {
+.account-part > .presence > .presence-content > :is(.card, .notice, .review-problem) {
   margin-block: 0 var(--gap);
 }
-/* The way back in under a failed check stands as a button of the card does. */
-.account-again > .presence-content {
-  display: grid;
-  justify-items: start;
-}
-@media (max-width: 47.5rem) {
-  .account-again > .presence-content {
-    justify-items: stretch;
-  }
-}
-.account-client-hint .hint {
-  margin: 0;
-  font-size: var(--text-caption);
-}
-
 .questions,
 .summary,
 .recorded {

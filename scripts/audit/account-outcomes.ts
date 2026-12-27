@@ -23,7 +23,7 @@ const assertions = await runSyntheticJourney({
     // Signed out: nothing exists until the owner chooses to connect.
     await check("window.syntheticAccount.mode()==='signed-out'", "starts signed out");
     await check(
-      "!document.querySelector('#account-health-heading') && !document.querySelector('#account-maintenance-heading')",
+      "!document.querySelector('.account-health') && !document.querySelector('.account-maintenance')",
       "verification and maintenance are absent while signed out",
     );
     // This sheet starts outside the folder, like every portfolio from before the folder existed.
@@ -38,36 +38,32 @@ const assertions = await runSyntheticJourney({
     await waitFor(async () => (await evaluate("window.syntheticAccount.statements()===1")) === true, "saved statement");
 
     // Sync, verify and organize report their own outcomes.
-    // Two sheets: on a wide screen each action is a compact control at the foot of its words; on a phone it is full width.
+    // The first two answers stand side by side at one height, and every task is a closed row until somebody opens it.
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
     // The page has no navigation, so the content takes the column beside the one the real navigation fills.
     await evaluate("document.getElementById('root').style.gridColumn='2'");
     await delay(WAIT.layout);
     await check(
-      "(()=>{const cards=[...document.querySelectorAll('.card-plain > .facts > div')].map(e=>e.getBoundingClientRect());return cards.length===3&&cards.every(r=>Math.abs(r.top-cards[0].top)<1&&Math.abs(r.height-cards[0].height)<1)&&cards[0].right<=cards[1].left&&cards[1].right<=cards[2].left})()",
-      "storage facts align in one row on a wide screen",
+      "(()=>{const [safe,where]=['.account-safe','.account-device'].map(s=>document.querySelector(s).getBoundingClientRect());return Math.abs(safe.top-where.top)<1&&Math.abs(safe.height-where.height)<1&&safe.right<=where.left})()",
+      "whether the data is safe and where it is stand side by side at one height",
     );
-    try {
-      await check(
-        "(()=>{const rows=['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const rect=part=>section.querySelector(':scope > '+part).getBoundingClientRect();return{box:section.getBoundingClientRect(),button:rect('button'),title:rect('.card-title'),sentence:rect('.card-subtitle')}});const level=Math.abs(rows[0].box.top-rows[1].box.top)>2||Math.abs(rows[0].button.bottom-rows[1].button.bottom)<2;return level&&rows.every(row=>row.button.top>=row.sentence.bottom&&Math.abs(row.button.left-row.title.left)<1&&row.button.width<row.box.width*0.6)})()",
-        "Your data actions stand under their words, compact and on one line",
-      );
-    } catch (error) {
-      const measured = await evaluate(
-        "JSON.stringify(['.account-health','.account-maintenance'].map(selector=>{const section=document.querySelector(selector);const rect=element=>{const r=element.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom].map(Math.round)};return{selector,box:rect(section),button:rect(section.querySelector(':scope > button')),title:rect(section.querySelector(':scope > .card-title')),sentence:rect(section.querySelector(':scope > .card-subtitle'))}}))",
-      );
-      throw new Error(`${error instanceof Error ? error.message : String(error)} (measured ${String(measured)})`, {
-        cause: error,
-      });
-    }
     await check(
-      "(()=>{const forget=[...document.querySelectorAll('.card-plain > .confirm-action > .confirm-rest > button')].find(button=>button.textContent.trim()==='Forget this device');return !!forget&&forget.getBoundingClientRect().width<forget.closest('.card-plain').getBoundingClientRect().width*0.45})()",
+      "[...document.querySelectorAll('details.tool-row')].length>=3&&[...document.querySelectorAll('details.tool-row')].every(row=>!row.open)",
+      "every task is closed at first",
+    );
+    await evaluate("for(const row of document.querySelectorAll('details.tool-row'))row.open=true");
+    await check(
+      "['.account-health','.account-maintenance'].every(selector=>{const row=document.querySelector(selector);const button=row.querySelector('.tool-body > button').getBoundingClientRect();return Math.abs(button.left-row.querySelector('.tool-name').getBoundingClientRect().left)<1&&button.width<row.getBoundingClientRect().width*0.75})",
+      "an action stands on the edge of its words, compact",
+    );
+    await check(
+      "(()=>{const forget=document.querySelector('.place-forget > .confirm-rest > button');return forget.textContent.trim()==='Forget this device'&&forget.getBoundingClientRect().width<forget.closest('.card').getBoundingClientRect().width*0.45})()",
       "Forget this device is a compact control, not a bar",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
     await delay(WAIT.layout);
     await check(
-      "(()=>{const button=document.querySelector('.account-health > button').getBoundingClientRect();return button.width>250})()",
+      "(()=>{const button=document.querySelector('.account-health .tool-body > button').getBoundingClientRect();return button.width>250})()",
       "on a phone the Your data action stays full width",
     );
     await call("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -80,7 +76,7 @@ const assertions = await runSyntheticJourney({
       "document.querySelector('.account-health .notice-success, .account-health .review-adjustments')!==null",
       "a valid history is reported as a success",
     );
-    await seen("Organizing also creates a FolioDash folder", "the move is announced beforehand");
+    await seen("This creates a FolioDash folder", "the move is announced beforehand");
     await check(
       "!window.syntheticAccount.inFolder() && window.syntheticAccount.folders()===0",
       "an older sheet is not moved before it is asked for",
@@ -91,7 +87,7 @@ const assertions = await runSyntheticJourney({
     await check("window.syntheticAccount.inFolder()", "organizing puts the sheet in its folder");
     await seen("Open your FolioDash folder", "the folder can be opened");
     await waitFor(
-      async () => (await evaluate("!document.body.innerText.includes('Organizing also')")) === true,
+      async () => (await evaluate("!document.body.innerText.includes('This creates a FolioDash')")) === true,
       "the announcement goes once the sheet is in its folder",
     );
     await idle();
@@ -152,6 +148,12 @@ const assertions = await runSyntheticJourney({
       "missing workbook noticed",
     );
     await idle();
+    await seen("Your sheet needs restoring", "the loss is the answer at the top");
+    await check(
+      "document.body.innerText.includes('nothing is written until you agree') && !document.body.innerText.includes('Restore from this device')",
+      "the restore is offered, and shown only once it is asked for",
+    );
+    await click("See how to restore it");
     await seen("Restore your Google Sheet", "restore offer");
     await seen("Your sheet cannot be opened.", "why restore is offered");
     await check(

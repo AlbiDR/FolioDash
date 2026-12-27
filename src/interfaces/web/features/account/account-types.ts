@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import type {
   ConnectOutcome,
   RestoreOutcome,
@@ -34,6 +35,11 @@ export interface AccountViewProps {
   readonly demo?: boolean;
   readonly actions: AccountActions;
   readonly expenseCommands?: number;
+  readonly expenseDays?: number;
+  /** The rows of other features in the list of what can be done here, and the build this page runs. The app passes them. */
+  readonly expenses?: ComponentChildren;
+  readonly demoMode?: ComponentChildren;
+  readonly build?: ComponentChildren;
   /** How many checkpoints this device holds (the connected workbook and any preserved copies). */
   readonly checkpointCount?: number;
   readonly revisionSave?: RemoteSave;
