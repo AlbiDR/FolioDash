@@ -36,6 +36,11 @@ const off = {}, order = [];
 let looked = 0;
 const count = (what, n, page) => { const k = `${what} · ${page} · ${n.name}`; off[k] = (off[k] ?? 0) + 1; };
 
+// A luminance mask is a stencil: its grays say how much of the layer over it shows, and no one ever sees them as colors.
+// Only a pure gray, right inside such a mask, is one; any other color there is still a loose one.
+const stencil = (n) => all[n.parent]?.is_mask === true && all[n.parent].mask_type === "luminance";
+const gray = ({ color: c }) => c.r === c.g && c.g === c.b;
+
 function look(n, page) {
   if (n.type === "componentSet") return; // its outline is FigCraft's own
   if (n.type === "section") { if (/^section( \d+)?$/i.test(n.name ?? "")) order.push(`${page}: an unnamed section`); return; } // so is a section's
@@ -48,7 +53,7 @@ function look(n, page) {
   }
   for (const r of new Set(n.corners?.radii ?? [])) if (!near(radii, r)) count("radius " + r, n, page);
   for (const [list, one] of [["fills", "fill"], ["strokes", "stroke"]]) for (const p of n[list] ?? [])
-    if (p.visible !== false && p.type === "solid" && !has(one) && !has(list) && !styled(one)) count("loose " + one, n, page);
+    if (p.visible !== false && p.type === "solid" && !(one === "fill" && stencil(n) && gray(p)) && !has(one) && !has(list) && !styled(one)) count("loose " + one, n, page);
   if (n.effects?.length && !styled("effect")) count("loose effect", n, page);
   if (/^(frame|group|rectangle|vector|ellipse|line|text|section)( \d+)?$/i.test(n.name ?? "")) order.push(`${page}: a layer is called "${n.name}"`);
   if (/^Icon\//.test(n.name ?? "") && n.type === "frame" && !n.instance && !n.main && !n.component) order.push(`${page}: ${n.name} is drawn by hand`);
