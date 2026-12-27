@@ -109,14 +109,15 @@ section.questions,
 }
 /* One question with its choices: words and radios on the sheet itself, side by side where both fit. */
 .import fieldset.choice {
-  display: grid;
-  gap: var(--space-2);
   padding: 0;
   background: none;
 }
 .import fieldset.choice > legend {
-  margin-bottom: 0;
   font-size: var(--text-small);
+}
+/* The question floats inside its block, which every engine draws alike; in a grid Safari dropped the gap under it. */
+.import fieldset.choice > :nth-child(n + 3) {
+  margin-top: var(--space-2);
 }
 .radio-pair {
   display: grid;
@@ -268,7 +269,8 @@ section.questions,
     grid-column: 1;
     grid-row: 2;
     align-self: start;
-    grid-auto-rows: 1fr;
+    /* A card is two of them, its top and its question. */
+    grid-auto-rows: auto 1fr;
   }
   /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
    * never lengthens the cards' column or the summary card beside it. */
@@ -287,7 +289,7 @@ section.questions,
   }
   /* A long list is the other case: past two rows of cards the summary keeps its own height and stays in view while the
    * cards are answered, so the save action never scrolls away. */
-  .questions:has(> .questions-body > .fund-question:nth-of-type(5)) > .questions-rail {
+  .questions:has(> .questions-body > .fund-question:nth-child(5)) > .questions-rail {
     align-self: start;
     position: sticky;
     top: var(--space-4);
@@ -317,29 +319,15 @@ section.questions,
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: var(--space-3);
 }
-.excel-statement {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-2-5);
-  border: 1px solid var(--edge-raised);
-  background: var(--color-surface);
-}
 .excel-statement[data-included="false"] {
   background: var(--color-surface-2);
 }
-.excel-statement > :is(legend, .field, p) {
-  margin: 0;
-}
-.excel-statement > .field input {
-  max-width: none;
-}
-.excel-statement > :is(legend, p) {
+.excel-statement p {
   font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 /* An amount inside a sentence takes its own width, so the words around it keep one space. */
-:is(.excel-order, .manual-review-summary) .amount {
+:is(.excel-order, .excel-statement, .manual-review-summary) .amount {
   min-width: 0;
 }
 /* What will be saved, in the order it is saved. */

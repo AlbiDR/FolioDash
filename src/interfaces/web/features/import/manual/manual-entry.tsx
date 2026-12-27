@@ -16,6 +16,7 @@ import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { maskNumbers } from "../../../presentation/privacy/privacy-choice";
 import { useImportStep } from "../steps/use-import-step";
 import { useChangingRows } from "../steps/changing-rows";
+import { NamedCard } from "../steps/named-card";
 import { CashQuestions } from "../cash-questions";
 import type { ManualSheetBuilder, RemoteSave, ReviewStatement } from "../../../../../applications/import/import-model";
 import {
@@ -207,8 +208,13 @@ export function ManualEntry(props: {
             const marked = (part: boolean) =>
               errors.length > 0 && part ? { invalid: true, describedBy: `${row.id}-errors` } : {};
             return (
-              <fieldset key={row.id} class="manual-fund" data-same={unchanged ? "true" : undefined} inert={leaving}>
-                <legend>{row.known ? row.name : `New fund ${String(index + 1)}`}</legend>
+              <NamedCard
+                key={row.id}
+                class="manual-fund"
+                name={row.known ? row.name : `New fund ${String(index + 1)}`}
+                data-same={unchanged ? "true" : undefined}
+                inert={leaving}
+              >
                 {row.known ? (
                   <p class="hint">{shownIsin(row.isin) ?? "No ISIN"}</p>
                 ) : (
@@ -318,7 +324,7 @@ export function ManualEntry(props: {
                     {row.known ? "Sold completely" : "Remove fund"}
                   </Button>
                 </div>
-              </fieldset>
+              </NamedCard>
             );
           })}
         </div>

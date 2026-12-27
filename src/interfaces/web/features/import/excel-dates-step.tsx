@@ -15,6 +15,7 @@ import { Notice } from "../../shared/controls/notice";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
+import { NamedCard } from "./steps/named-card";
 
 /** The first step: pick the statements to include and check each date, before anything is reviewed. */
 export function ExcelDatesStep(props: {
@@ -76,10 +77,12 @@ export function ExcelDatesStep(props: {
       )}
       <div class="excel-statements">
         {entries.map((entry) => (
-          <fieldset key={entry.id} class="excel-statement" data-included={entry.selected}>
-            <legend>
-              {entry.fileName} / {entry.sheet.name}
-            </legend>
+          <NamedCard
+            key={entry.id}
+            class="excel-statement"
+            name={`${entry.fileName} / ${entry.sheet.name}`}
+            data-included={entry.selected}
+          >
             <CheckField
               checked={entry.selected}
               onCheck={(selected) => {
@@ -114,7 +117,7 @@ export function ExcelDatesStep(props: {
                 <p>Choose a fresh bank export, or exclude this statement.</p>
               </Notice>
             )}
-          </fieldset>
+          </NamedCard>
         ))}
       </div>
       <ShowWhen value={!plan.ok && plan.messages}>

@@ -81,10 +81,10 @@ export function FundQuestion(props: {
     />
   );
   return (
-    <fieldset
+    <div
       class="fund-question"
+      role="group"
       aria-labelledby={id("title")}
-      disabled={locked}
       data-invalid={wrong}
       aria-describedby={wrong ? id("error") : undefined}
     >
@@ -114,186 +114,189 @@ export function FundQuestion(props: {
           }
         </span>
       </div>
-      {row.detected !== "Opening" && (
-        <dl class="facts stacked fund-card-before">
-          <div>
-            <dt>Net invested before</dt>
-            <dd>
-              <Amount cents={row.priorNetInvested} />
-            </dd>
-          </div>
-        </dl>
-      )}
+      {/* The group above has the name; this only turns every control off together. */}
+      <fieldset class="fund-question-body" role="presentation" disabled={locked}>
+        {row.detected !== "Opening" && (
+          <dl class="facts stacked fund-card-before">
+            <div>
+              <dt>Net invested before</dt>
+              <dd>
+                <Amount cents={row.priorNetInvested} />
+              </dd>
+            </div>
+          </dl>
+        )}
 
-      {row.detected === "Opening" && (
-        <AmountField
-          id={id("opening")}
-          emptyMeans="Left empty counts as 0,00."
-          label="Net invested on this date"
-          value={answer.opening}
-          {...checked(answer.opening, true, `${prefix}-opening-help`)}
-          onInput={(value) => {
-            update(row.isin, { opening: value });
-          }}
-        />
-      )}
-      {row.detected === "New" && (
-        <>
+        {row.detected === "Opening" && (
           <AmountField
-            id={id("in")}
+            id={id("opening")}
             emptyMeans="Left empty counts as 0,00."
-            label="Money added to this fund"
-            hint="Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none."
-            value={answer.moneyIn}
-            {...checked(answer.moneyIn, true)}
+            label="Net invested on this date"
+            value={answer.opening}
+            {...checked(answer.opening, true, `${prefix}-opening-help`)}
             onInput={(value) => {
-              update(row.isin, { moneyIn: value });
+              update(row.isin, { opening: value });
             }}
           />
-          <Field id={id("name")} label="Short name (optional)">
-            {(control) => (
-              <input
-                {...control}
-                type="text"
-                value={answer.name}
-                onInput={(event) => {
-                  update(row.isin, { name: event.currentTarget.value });
-                }}
-              />
-            )}
-          </Field>
-        </>
-      )}
-      {row.detected === "Missing" && (
-        <>
-          <p>This fund is not included in your update. Did you sell all of it?</p>
-          <RadioChoices
-            name={id("sold")}
-            value={answer.sold}
-            choices={SOLD_CHOICES}
-            onChoose={(sold) => {
-              update(row.isin, { sold });
-            }}
-          />
-          <Presence show={answer.sold === "yes"}>{saleProceeds}</Presence>
-        </>
-      )}
-      {row.detected === "Held" && row.value === 0 && (
-        <>
-          <p>This update lists the fund at zero value. Do you still hold it?</p>
-          <RadioChoices
-            name={id("zero")}
-            value={answer.zero}
-            choices={ZERO_CHOICES}
-            onChoose={(zero) => {
-              update(row.isin, { zero });
-            }}
-          />
-          <Presence show={answer.zero === "close"}>{saleProceeds}</Presence>
-        </>
-      )}
-      {row.detected === "Reappeared" && (
-        <CheckField
-          checked={answer.reopen}
-          onCheck={(reopen) => {
-            update(row.isin, { reopen });
-          }}
-        >
-          This fund is held again
-        </CheckField>
-      )}
-      <Presence show={showMoney && !(row.detected === "Held" && row.value === 0 && answer.zero === "close")}>
-        <div class="cash-movements">
-          <div class="cash-movement-fields">
+        )}
+        {row.detected === "New" && (
+          <>
             <AmountField
               id={id("in")}
               emptyMeans="Left empty counts as 0,00."
               label="Money added to this fund"
+              hint="Total invested in this new fund during the period, including money switched in from another fund. Enter 0 if none."
               value={answer.moneyIn}
-              {...checked(answer.moneyIn, true, `${prefix}-movement-help`)}
+              {...checked(answer.moneyIn, true)}
               onInput={(value) => {
                 update(row.isin, { moneyIn: value });
               }}
             />
-            <AmountField
-              id={id("out")}
-              emptyMeans="Left empty counts as 0,00."
-              label="Money received from this fund"
-              value={answer.moneyOut}
-              {...checked(answer.moneyOut, true, `${prefix}-movement-help`)}
-              onInput={(value) => {
-                update(row.isin, { moneyOut: value });
-              }}
-            />
-          </div>
-          <Button
-            disabled={locked || (amount(answer.moneyIn) === 0 && amount(answer.moneyOut) === 0)}
-            onClick={() => {
-              update(row.isin, { moneyIn: "0", moneyOut: "0" });
-            }}
-          >
-            No money moved for this fund
-          </Button>
-          <Presence show={asked.shares || asked.cost}>
-            <div class="cash-movement-fields cash-movement-shares">
-              {asked.shares && (
-                <Field
-                  id={id("shares")}
-                  label="Shares held now"
-                  hint="Money moved, so this may have changed. Left empty, this date shows no value per share."
-                  note={
-                    <ShowWhen value={answer.shares.trim() === "" ? lastShares : null}>
-                      {(count) => (
-                        <LastShares
-                          fund={row.name}
-                          shares={count}
-                          onUse={() => {
-                            document.getElementById(id("shares"))?.focus();
-                            update(row.isin, { shares: count });
-                          }}
-                        />
-                      )}
-                    </ShowWhen>
-                  }
-                  {...unreadable(answer.shares)}
-                >
-                  {(control) => (
-                    <input
-                      {...control}
-                      type="text"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      value={answer.shares}
-                      onInput={(event) => {
-                        update(row.isin, { shares: event.currentTarget.value });
-                      }}
-                    />
-                  )}
-                </Field>
-              )}
-              {asked.cost && (
-                <AmountField
-                  id={id("cost")}
-                  label="Cost per share now"
-                  hint="What one share cost you on average, in euros, after what you added."
-                  value={answer.cost}
-                  {...unreadable(answer.cost)}
-                  onInput={(value) => {
-                    update(row.isin, { cost: value });
+            <Field id={id("name")} label="Short name (optional)">
+              {(control) => (
+                <input
+                  {...control}
+                  type="text"
+                  value={answer.name}
+                  onInput={(event) => {
+                    update(row.isin, { name: event.currentTarget.value });
                   }}
                 />
               )}
-            </div>
-          </Presence>
-        </div>
-      </Presence>
-      <ShowWhen value={attempted && error}>
-        {(error) => (
-          <LiveStatus id={id("error")} class="field-error" urgent>
-            {error}
-          </LiveStatus>
+            </Field>
+          </>
         )}
-      </ShowWhen>
-    </fieldset>
+        {row.detected === "Missing" && (
+          <>
+            <p>This fund is not included in your update. Did you sell all of it?</p>
+            <RadioChoices
+              name={id("sold")}
+              value={answer.sold}
+              choices={SOLD_CHOICES}
+              onChoose={(sold) => {
+                update(row.isin, { sold });
+              }}
+            />
+            <Presence show={answer.sold === "yes"}>{saleProceeds}</Presence>
+          </>
+        )}
+        {row.detected === "Held" && row.value === 0 && (
+          <>
+            <p>This update lists the fund at zero value. Do you still hold it?</p>
+            <RadioChoices
+              name={id("zero")}
+              value={answer.zero}
+              choices={ZERO_CHOICES}
+              onChoose={(zero) => {
+                update(row.isin, { zero });
+              }}
+            />
+            <Presence show={answer.zero === "close"}>{saleProceeds}</Presence>
+          </>
+        )}
+        {row.detected === "Reappeared" && (
+          <CheckField
+            checked={answer.reopen}
+            onCheck={(reopen) => {
+              update(row.isin, { reopen });
+            }}
+          >
+            This fund is held again
+          </CheckField>
+        )}
+        <Presence show={showMoney && !(row.detected === "Held" && row.value === 0 && answer.zero === "close")}>
+          <div class="cash-movements">
+            <div class="cash-movement-fields">
+              <AmountField
+                id={id("in")}
+                emptyMeans="Left empty counts as 0,00."
+                label="Money added to this fund"
+                value={answer.moneyIn}
+                {...checked(answer.moneyIn, true, `${prefix}-movement-help`)}
+                onInput={(value) => {
+                  update(row.isin, { moneyIn: value });
+                }}
+              />
+              <AmountField
+                id={id("out")}
+                emptyMeans="Left empty counts as 0,00."
+                label="Money received from this fund"
+                value={answer.moneyOut}
+                {...checked(answer.moneyOut, true, `${prefix}-movement-help`)}
+                onInput={(value) => {
+                  update(row.isin, { moneyOut: value });
+                }}
+              />
+            </div>
+            <Button
+              disabled={locked || (amount(answer.moneyIn) === 0 && amount(answer.moneyOut) === 0)}
+              onClick={() => {
+                update(row.isin, { moneyIn: "0", moneyOut: "0" });
+              }}
+            >
+              No money moved for this fund
+            </Button>
+            <Presence show={asked.shares || asked.cost}>
+              <div class="cash-movement-fields cash-movement-shares">
+                {asked.shares && (
+                  <Field
+                    id={id("shares")}
+                    label="Shares held now"
+                    hint="Money moved, so this may have changed. Left empty, this date shows no value per share."
+                    note={
+                      <ShowWhen value={answer.shares.trim() === "" ? lastShares : null}>
+                        {(count) => (
+                          <LastShares
+                            fund={row.name}
+                            shares={count}
+                            onUse={() => {
+                              document.getElementById(id("shares"))?.focus();
+                              update(row.isin, { shares: count });
+                            }}
+                          />
+                        )}
+                      </ShowWhen>
+                    }
+                    {...unreadable(answer.shares)}
+                  >
+                    {(control) => (
+                      <input
+                        {...control}
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={answer.shares}
+                        onInput={(event) => {
+                          update(row.isin, { shares: event.currentTarget.value });
+                        }}
+                      />
+                    )}
+                  </Field>
+                )}
+                {asked.cost && (
+                  <AmountField
+                    id={id("cost")}
+                    label="Cost per share now"
+                    hint="What one share cost you on average, in euros, after what you added."
+                    value={answer.cost}
+                    {...unreadable(answer.cost)}
+                    onInput={(value) => {
+                      update(row.isin, { cost: value });
+                    }}
+                  />
+                )}
+              </div>
+            </Presence>
+          </div>
+        </Presence>
+        <ShowWhen value={attempted && error}>
+          {(error) => (
+            <LiveStatus id={id("error")} class="field-error" urgent>
+              {error}
+            </LiveStatus>
+          )}
+        </ShowWhen>
+      </fieldset>
+    </div>
   );
 }

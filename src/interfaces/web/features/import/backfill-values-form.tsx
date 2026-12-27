@@ -10,6 +10,7 @@ import type { DraftRow } from "./backfill-types";
 import { type ManualRow, wrongParts } from "./manual/manual-statement";
 import { FundDraftFields } from "./manual/fund-draft-fields";
 import { useChangingRows } from "./steps/changing-rows";
+import { NamedCard } from "./steps/named-card";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Button } from "../../shared/controls/actions/button";
@@ -32,8 +33,7 @@ function DraftFunds(
       {cards.map(({ item: row, leaving }, place) => {
         const index = cards.slice(0, place).filter((card) => !card.leaving).length;
         return (
-          <fieldset key={row.id} class="manual-fund" inert={leaving}>
-            <legend>Fund {index + 1}</legend>
+          <NamedCard key={row.id} class="manual-fund" name={`Fund ${String(index + 1)}`} inert={leaving}>
             <FundDraftFields
               ids={{ name: `backfill-name-${String(row.id)}`, isin: `backfill-isin-${String(row.id)}` }}
               name={row.name}
@@ -67,7 +67,7 @@ function DraftFunds(
                 Remove fund
               </Button>
             </div>
-          </fieldset>
+          </NamedCard>
         );
       })}
     </div>

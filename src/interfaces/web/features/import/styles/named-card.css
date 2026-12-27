@@ -1,0 +1,34 @@
+/* ---------- A card of fields under its own name (steps/named-card.tsx) ---------- */
+
+/* Its name and its fields take two rows of the list's own, so a name that wraps in one card lines the fields of every card
+ * beside it up on the same line. A card on its way out is placed by itself and packs them at its start. */
+.named-card {
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-content: start;
+  row-gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2-5);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: var(--color-surface);
+}
+.named-card-name {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  overflow-wrap: anywhere;
+}
+.named-card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.named-card-body > :is(.hint, .field, p) {
+  margin: 0;
+}
+.named-card-body > .field input {
+  max-width: none;
+}

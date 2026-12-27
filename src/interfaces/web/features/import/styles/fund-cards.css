@@ -4,10 +4,12 @@
  * The tinted top is as high as its names, and the room a taller neighbor adds stays empty at the foot: when the top took it,
  * the fields moved down while an amount was typed, because the note under an empty field goes. */
 .fund-question {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 0 var(--space-2-5);
+  /* Its top and its question take two rows of the list's own, so a name that wraps lines the questions beside it up. */
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-2);
+  min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--edge-raised);
   border-radius: var(--shape-md);
@@ -17,7 +19,6 @@
   border-color: var(--color-error);
 }
 .fund-question > .fund-card-top {
-  flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -49,19 +50,26 @@
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
-.fund-question > :not(.fund-card-top) {
-  flex: none;
-  margin-inline: var(--space-2-5);
+.fund-question-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2-5) var(--space-2-5);
+  background: none;
+  border-radius: 0;
 }
-.fund-question > p {
+.fund-question-body > * {
+  flex: none;
+}
+.fund-question-body > p {
   margin-block: 0;
   font-size: var(--text-small);
 }
 .fund-question .field {
   margin-block: 0;
 }
-.fund-question > .field-error,
-.fund-question > .presence .field-error {
+.fund-question-body > .field-error,
+.fund-question-body > .presence .field-error {
   margin-block: 0;
   font-size: var(--text-small);
 }
@@ -77,6 +85,32 @@
 }
 .cash-movement-shares {
   margin-top: var(--space-3);
+}
+/* Side by side, both fields share one row for their labels and one for their boxes, so a label on two lines moves the
+ * other box as well. Without a gap a row that is empty takes no room; the space is each part's own. What stands alone under
+ * a box takes the rest of the rows, so it never pushes a longer neighbor's parts apart. */
+@media (min-width: 47.501rem) {
+  .cash-movement-fields {
+    row-gap: 0;
+  }
+  .cash-movement-fields > .field {
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .cash-movement-fields > .field > label {
+    margin-bottom: var(--space-1);
+  }
+  .cash-movement-fields > .field > .hint,
+  .cash-movement-fields > .field > .presence .last-shares {
+    margin-top: var(--space-2);
+  }
+  .cash-movement-fields > .field > .presence > .presence-content > p {
+    margin-top: var(--space-1);
+  }
+  .cash-movement-fields > .field > :nth-child(3):last-child {
+    grid-row: 3 / -1;
+  }
 }
 @media (max-width: 47.5rem) {
   .cash-movement-fields {

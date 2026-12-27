@@ -54,42 +54,26 @@
 
 /* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a dashed, quieter box, the last
  * value in grey inside the field, and its state in words (colour is never the only cue). Typing a value solidifies it. */
-.manual-fund {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-2-5);
-  border: 1px solid var(--edge-raised);
-  background: var(--color-surface);
-}
 .manual-fund[data-same="true"] {
   border-style: dashed;
   border-color: var(--edge-field);
   background: var(--color-surface-2);
 }
-.manual-fund > :is(legend, .hint, .field) {
-  margin: 0;
-}
-.manual-fund > legend {
+.manual-fund .named-card-name {
   font-size: var(--text-body);
-  line-height: var(--leading-title);
 }
-.manual-fund > .hint {
+.manual-fund .named-card-body > .hint {
   font-size: var(--text-caption);
-}
-/* The fund's own card gives its fields their width, as drawn. */
-.manual-fund .field input {
-  max-width: none;
 }
 .manual-fund input::placeholder {
   color: var(--color-muted);
   opacity: 0.85;
 }
 /* The optional shares and cost sit under a card row; its note keeps a clear gap above the first box. */
-.manual-fund > .manual-fund-advanced {
+.manual-fund .manual-fund-advanced {
   margin-top: 0;
 }
-.manual-fund > .manual-fund-advanced > .hint {
+.manual-fund .manual-fund-advanced > .hint {
   margin-block: var(--space-2) var(--space-2-5);
 }
 /* The last statement's count stands under the box as a hint does, one hint line high. The press area reaches past
