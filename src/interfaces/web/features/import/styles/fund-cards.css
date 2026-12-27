@@ -1,21 +1,20 @@
 /* ---------- Import: the question card of one fund, on the Portfolio's fund card ---------- */
 /* The Portfolio's fund card, adapted (features/overview/styles/holdings-rows.css): one rounded, bordered container; a
  * tinted top with the names on the left and the value over its state on the right; an unfilled part for the question.
- * The tinted top is as high as its names, and the room a taller neighbor adds stays empty at the foot: when the top took it,
- * the fields moved down while an amount was typed, because the note under an empty field goes. */
+ * A card ends where its question ends. The room beside a taller neighbor stays outside it, so the edge is drawn by the two
+ * parts and not by the card, which is as high as its row. */
 .fund-question {
   /* Its top and its question take two rows of the list's own, so a name that wraps lines the questions beside it up. */
   grid-row: span 2;
   display: grid;
   grid-template-rows: subgrid;
-  row-gap: var(--space-2);
+  row-gap: 0;
   min-width: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--edge-raised);
-  border-radius: var(--shape-md);
-  overflow: clip;
 }
-.fund-question[data-invalid="true"] {
+.fund-question > * {
+  border: 1px solid var(--edge-raised);
+}
+.fund-question[data-invalid="true"] > * {
   border-color: var(--color-error);
 }
 .fund-question > .fund-card-top {
@@ -26,6 +25,8 @@
   margin: 0;
   padding: var(--space-2-5);
   background: var(--color-surface-2);
+  border-block-end: 0;
+  border-radius: var(--shape-md) var(--shape-md) 0 0;
 }
 .fund-card-id {
   display: grid;
@@ -50,13 +51,15 @@
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
-.fund-question-body {
+.fund-question > .fund-question-body {
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--space-2-5) var(--space-2-5);
-  background: none;
-  border-radius: 0;
+  padding: var(--space-2) var(--space-2-5) var(--space-2-5);
+  background: var(--color-surface);
+  border-block-start: 0;
+  border-radius: 0 0 var(--shape-md) var(--shape-md);
 }
 .fund-question-body > * {
   flex: none;

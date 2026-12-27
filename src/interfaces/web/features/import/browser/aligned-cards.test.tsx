@@ -13,6 +13,7 @@ import { AmountField } from "../../../presentation/amount-field";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ImportView } from "../import-view";
 import { NamedCard } from "../steps/named-card";
+import "../styles/fund-cards.css";
 import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
 
 // What stands side by side stays on one line, however long a name or a label is, and a name stays inside its card.
@@ -99,4 +100,26 @@ it("keeps the two amounts of a fund on one line when only one label wraps, empty
   level();
   await type(host, ".cash-movement-fields .field:first-child input", "10");
   level();
+});
+
+it("ends each fund's card where its question ends, beside a taller one", async () => {
+  const card = (rows: number) => (
+    <div class="fund-question">
+      <div class="fund-card-top">Synthetic</div>
+      <fieldset class="fund-question-body">
+        <div style={{ height: `${String(rows * 100)}px` }} />
+      </fieldset>
+    </div>
+  );
+  render(
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
+      {card(1)}
+      {card(3)}
+    </div>,
+    host,
+  );
+  await settle();
+  const [short, tall] = boxes(".fund-question-body");
+  expect(short?.top).toBeCloseTo(tall?.top ?? 0, 0);
+  expect((tall?.height ?? 0) - (short?.height ?? 0)).toBeCloseTo(200, 0);
 });

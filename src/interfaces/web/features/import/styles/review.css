@@ -264,13 +264,12 @@ section.questions,
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  /* The cards keep their own height beside a taller summary, in rows of one height, as drawn. */
+  /* The cards keep their own height beside a taller summary, as drawn: an amount typed for one fund leaves every
+   * other card as it is (fund-cards.css). */
   .questions-body {
     grid-column: 1;
     grid-row: 2;
     align-self: start;
-    /* A card is two of them, its top and its question. */
-    grid-auto-rows: auto 1fr;
   }
   /* What follows the cards (the summary of the statement, problems, the save status) runs under both columns, so it
    * never lengthens the cards' column or the summary card beside it. */
