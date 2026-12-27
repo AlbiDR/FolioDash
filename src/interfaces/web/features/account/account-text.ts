@@ -9,6 +9,7 @@ import { formatDateLong, formatMonthYear } from "../../../../core/values/iso-dat
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { type Message, notSignedIn } from "./connect-text";
+import { describeFolder } from "./folder-text";
 
 /**
  * An action that threw: it may have reached Google (a restore may already have written), so the result is unknown
@@ -104,11 +105,16 @@ export function describeTidy(outcome: TidyOutcome): Message {
         outcome.withoutStatement > 0
           ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no tab for ${outcome.withoutStatement === 1 ? "it" : "them"}.`
           : "";
-      return {
+      const organized: Message = {
         good: (outcome.preservedTabs ?? 0) === 0,
-        title: outcome.preservedTabs ? "Organized; some tabs need review" : "Spreadsheet organized",
+        title: outcome.preservedTabs ? "Organized; some tabs need review" : "Your data is organized",
         body: `The portfolio summary, ${countOf(outcome.months, "bank tab")} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
       };
+      const folder = outcome.folder === undefined ? null : describeFolder(outcome.folder);
+      if (folder === null) return organized;
+      const body = `${organized.body} ${folder.body}`;
+      // The tabs were organized either way, so a move that did not succeed is told after that and never instead of it.
+      return folder.good ? { ...organized, body } : { ...folder, title: `Organized. ${folder.title}`, body };
     }
   }
 }

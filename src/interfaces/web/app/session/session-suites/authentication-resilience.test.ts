@@ -13,7 +13,7 @@ describe("connection authentication resilience", () => {
     const outcomes = await Promise.all([session.connect(), session.connect(), session.refresh()]);
     expect(outcomes.every((outcome) => outcome.status === "connected")).toBe(true);
     expect(log.signIns).toBe(1);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("shares one renewal across simultaneous actions after expiry", async () => {
@@ -96,7 +96,7 @@ describe("connection authentication resilience", () => {
     expect(session.state.ledger.snapshots).toEqual([]);
     expect(requestsFromB.some((url) => url.includes(`/spreadsheets/${original.id}`))).toBe(false);
     expect(sessionA.state.ledger.snapshots).toHaveLength(1);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("keeps the previous account hidden when choosing another account is cancelled", async () => {

@@ -84,9 +84,12 @@ export function organizationRequests(tabs: readonly TabInfo[]): unknown[] {
 }
 
 export function technicalRequests(tabs: readonly TabInfo[]): unknown[] {
+  // Google refuses to hide the last visible tab, and with it the whole batch.
+  const mayHide = tabs.some((tab) => !isTechnicalTab(tab) && !tab.hidden);
   return tabs
     .filter((tab) => isTechnicalTab(tab))
     .flatMap((tab) => [
+      ...(tab.hidden || !mayHide ? [] : [sheetUpdate({ sheetId: tab.id, hidden: true }, "hidden")]),
       sheetUpdate(
         { sheetId: tab.id, gridProperties: { frozenRowCount: 1, hideGridlines: true } },
         "gridProperties(frozenRowCount,hideGridlines)",

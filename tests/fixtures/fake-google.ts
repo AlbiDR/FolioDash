@@ -2,6 +2,7 @@ import type { RestClient, RestRequest, RestResponse } from "../../src/adapters/g
 import type { SignInResult } from "../../src/applications/session/session-model";
 
 import {
+  DRIVE_FOLDER,
   type FakeFile,
   type FakeTab,
   type Fault,
@@ -12,6 +13,11 @@ import {
   type ParsedUrl,
 } from "./fake-google-model";
 import { applyBatchRequest } from "./fake-google-batch";
+
+/** The id Google gives the top of a person's Drive in the synthetic account. */
+export const MY_DRIVE = "my-drive";
+const SPREADSHEET = "application/vnd.google-apps.spreadsheet";
+const stamp = (file: FakeFile): string => new Date(1_700_000_000_000 + file.createdTime * 1000).toISOString();
 
 /**
  * A small, faithful stand-in for the parts of Google Drive and Google Sheets the
@@ -57,6 +63,11 @@ export class FakeGoogle {
     this.files.delete(workbookId);
   }
 
+  /** Every Drive folder that is not in the trash. */
+  folders(): FakeFile[] {
+    return [...this.files.values()].filter((file) => file.mimeType === DRIVE_FOLDER && !file.trashed);
+  }
+
   tab(workbookId: string, name: string): FakeTab | undefined {
     return this.workbooks.get(workbookId)?.get(name);
   }
@@ -100,12 +111,25 @@ export class FakeGoogle {
 
     if (request.method === "GET" && path === "/drive/v3/about")
       return this.respond(200, { user: { emailAddress: this.account } });
-    if (request.method === "GET" && path === "/drive/v3/files") return this.listFiles(url.query("q") ?? "");
+    if (request.method === "GET" && path === "/drive/v3/files")
+      return this.listFiles(url.query("q") ?? "", Number(url.query("pageSize") ?? "100"), url.query("orderBy") ?? "");
+    if (request.method === "POST" && path === "/drive/v3/files") return this.createFile(body);
     const patch = /^\/drive\/v3\/files\/([^/]+)$/u.exec(path);
+    if (request.method === "GET" && patch !== null) {
+      const file = this.files.get(patch[1] ?? "");
+      return file === undefined
+        ? this.respond(404, {})
+        : this.respond(200, { id: file.id, parents: file.parents ?? [MY_DRIVE] });
+    }
     if (request.method === "PATCH" && patch !== null) {
       const file = this.files.get(patch[1] ?? "");
       if (file === undefined) return this.respond(404, {});
       Object.assign(file.appProperties, (body?.["appProperties"] as Record<string, string> | undefined) ?? {});
+      if (body?.["trashed"] === true) file.trashed = true;
+      const leaving = (url.query("removeParents") ?? "").split(",");
+      const joining = url.query("addParents");
+      if (joining !== null)
+        file.parents = [...(file.parents ?? [MY_DRIVE]).filter((parent) => !leaving.includes(parent)), joining];
       return this.respond(200, { id: file.id });
     }
     if (request.method === "POST" && path === "/v4/spreadsheets") return this.createSpreadsheet(body);
@@ -225,15 +249,33 @@ export class FakeGoogle {
     return this.respond(200, {});
   }
 
-  private listFiles(query: string): RestResponse {
+  /** Drive's own create call, which the app uses only for folders. */
+  private createFile(body: Record<string, unknown> | null): RestResponse {
+    const file: FakeFile = {
+      id: `folder-${String(this.nextId++)}`,
+      name: (body?.["name"] as string | undefined) ?? "Untitled",
+      mimeType: (body?.["mimeType"] as string | undefined) ?? "",
+      appProperties: { ...(body?.["appProperties"] as Record<string, string> | undefined) },
+      trashed: false,
+      createdTime: this.clock++,
+    };
+    this.files.set(file.id, file);
+    return this.respond(200, { id: file.id, createdTime: stamp(file) });
+  }
+
+  private listFiles(query: string, pageSize: number, orderBy: string): RestResponse {
     const tag = /appProperties has \{ key='([^']+)' and value='([^']+)' \}/u.exec(query);
     const name = /name='([^']+)'/u.exec(query);
+    const type = /mimeType='([^']+)'/u.exec(query);
     const matches = [...this.files.values()]
       .filter((file) => !file.trashed)
       .filter((file) => (tag === null ? true : file.appProperties[tag[1] ?? ""] === tag[2]))
       .filter((file) => (name === null ? true : file.name === name[1]))
-      .sort((left, right) => right.createdTime - left.createdTime);
-    return this.respond(200, { files: matches.slice(0, 1).map((file) => ({ id: file.id })) });
+      .filter((file) => (type === null ? true : (file.mimeType ?? SPREADSHEET) === type[1]))
+      .sort((left, right) => (left.createdTime - right.createdTime) * (orderBy.endsWith("desc") ? -1 : 1));
+    return this.respond(200, {
+      files: matches.slice(0, pageSize).map((file) => ({ id: file.id, createdTime: stamp(file) })),
+    });
   }
 
   private createSpreadsheet(body: Record<string, unknown> | null): RestResponse {

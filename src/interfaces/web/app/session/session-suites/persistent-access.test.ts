@@ -82,7 +82,7 @@ describe("persistent Google access and two-device freshness", () => {
     expect(storage.data.size).toBe(1);
     session.forget();
     expect(storage.data.size).toBe(0);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("keeps a checked device copy after a failed background check", async () => {

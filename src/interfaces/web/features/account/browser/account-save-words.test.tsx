@@ -52,6 +52,8 @@ async function undoWith(result: () => RecordResult | Promise<RecordResult>, chec
         verify: unused,
         tidy: unused,
         forget: () => undefined,
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,
       }}
     />,

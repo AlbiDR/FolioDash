@@ -23,6 +23,7 @@ import { NEEDS } from "./session-policy";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore, SessionFeatures } from "./session-core";
 import type { SessionTidy } from "./session-tidy";
+import type { SessionFolder } from "./session-folder";
 
 const AUTO_CHECK_MINIMUM_MILLISECONDS = 30_000;
 
@@ -31,15 +32,23 @@ export class SessionSync {
   private readonly core: SessionCore;
   private readonly access: SessionAccess;
   private readonly tidy: SessionTidy;
+  private readonly folder: SessionFolder;
   private readonly features: SessionFeatures;
   syncSequence = 0;
   freshness: Promise<void> | null = null;
   verifying: Promise<VerifyOutcome> | null = null;
 
-  constructor(core: SessionCore, access: SessionAccess, tidy: SessionTidy, features: SessionFeatures) {
+  constructor(
+    core: SessionCore,
+    access: SessionAccess,
+    tidy: SessionTidy,
+    folder: SessionFolder,
+    features: SessionFeatures,
+  ) {
     this.core = core;
     this.access = access;
     this.tidy = tidy;
+    this.folder = folder;
     this.features = features;
   }
 
@@ -62,7 +71,9 @@ export class SessionSync {
     const ensured = await ensureWorkbook(this.core.deps.rest, signed.token, this.core.deps.workbookIdentity);
     if (generation !== this.core.generation) return { status: "superseded" };
     if (ensured.status !== "ready") return { status: "call-failed", failure: ensured.failure };
-    return this.load(ensured.workbook, signed.token, ensured.created, generation);
+    const outcome = await this.load(ensured.workbook, signed.token, ensured.created, generation);
+    if (ensured.created && outcome.status === "connected") this.folder.placeNew(ensured.workbook, signed.token);
+    return outcome;
   }
 
   /** Confirms the saved copy against the spreadsheet. A failed or odd answer never replaces the copy. */

@@ -103,12 +103,25 @@ export async function createWorkbook(
 
   await tidyLedgerTab(rest, accessToken, id);
 
+  return { ok: true, value: { id, url: openUrl(id), tagged: await tagWorkbook(rest, accessToken, id, identity) } };
+}
+
+/**
+ * Puts the tag on the spreadsheet that it is found by after a rename. Writing it again changes nothing, so organizing
+ * restores a tag that failed when the spreadsheet was made.
+ */
+export async function tagWorkbook(
+  rest: RestClient,
+  accessToken: string,
+  workbookId: string,
+  identity: WorkbookIdentity = DEFAULT_IDENTITY,
+): Promise<boolean> {
   const tag = await callRest(rest, accessToken, {
     method: "PATCH",
-    url: `${DRIVE}/${encodeURIComponent(id)}?fields=id`,
+    url: `${DRIVE}/${encodeURIComponent(workbookId)}?fields=id`,
     body: { appProperties: { [identity.propertyKey]: identity.propertyValue } },
   });
-  return { ok: true, value: { id, url: openUrl(id), tagged: tag.ok } };
+  return tag.ok;
 }
 
 export interface GridTab {

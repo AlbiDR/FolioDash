@@ -33,6 +33,7 @@ it("says that the device was forgotten, though forgetting replaces the view, and
   const { ConnectionRoute } = await import("../app-connection-route");
   const session = {
     state: CONNECTED,
+    checkFolder: () => Promise.resolve(),
     forget: () => {
       show(SIGNED_OUT);
     },

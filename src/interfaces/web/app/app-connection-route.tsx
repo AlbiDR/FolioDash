@@ -58,6 +58,8 @@ export function ConnectionRoute(props: {
           restore: () => session.restoreFromDevice(),
           verify: () => session.verifyHistory(),
           tidy: () => session.tidySheet(),
+          checkFolder: () => session.checkFolder(),
+          placeInFolder: (chosen) => session.placeInFolder(chosen),
           forget: () => {
             session.forget();
           },

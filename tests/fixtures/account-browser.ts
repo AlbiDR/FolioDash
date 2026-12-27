@@ -11,6 +11,7 @@ import { interpretStatement } from "../../src/interfaces/web/app/session/interpr
 import { useSession } from "../../src/interfaces/web/app/session/use-session";
 import { AccountView } from "../../src/interfaces/web/features/account/account-view";
 import { PrivacyProvider } from "../../src/interfaces/web/presentation/privacy/privacy";
+import { DRIVE_FOLDER, FOLDER_TAG } from "./fake-google-model";
 import { syntheticRoot } from "./browser-harness";
 
 const google = new FakeGoogle();
@@ -46,6 +47,8 @@ function Harness() {
         restore: () => session.restoreFromDevice(),
         verify: () => session.verifyHistory(),
         tidy: () => session.tidySheet(),
+        checkFolder: () => session.checkFolder(),
+        placeInFolder: (chosen) => session.placeInFolder(chosen),
         forget: () => {
           session.forget();
         },
@@ -97,6 +100,20 @@ Object.assign(window, {
     },
     loseNextWrite: () => {
       google.faults.push({ match: /:batchUpdate$/u, network: true });
+    },
+    /** The next sheet stays outside the folder, like one from before the folder existed. */
+    refuseNextFolder: () => {
+      google.faults.push({ match: /^POST \/drive\/v3\/files$/u, status: 403 });
+    },
+    inFolder: () => session.state.folder?.status === "inside",
+    folders: () => google.folders().length,
+    /** Someone takes the sheet out of its folder and a second tagged folder appears. */
+    scatterFolders: () => {
+      const id = session.state.workbook?.id;
+      const file = id === undefined ? undefined : google.files.get(id);
+      if (file !== undefined) delete file.parents;
+      const second = { id: "folder-second", name: "FolioDash", appProperties: { ...FOLDER_TAG } };
+      google.files.set(second.id, { ...second, mimeType: DRIVE_FOLDER, trashed: false, createdTime: 90_000 });
     },
     /** The Google workbook vanishes while this device keeps its copy. */
     deleteWorkbook: () => {

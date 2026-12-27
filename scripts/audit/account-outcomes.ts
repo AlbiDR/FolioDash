@@ -26,6 +26,8 @@ const assertions = await runSyntheticJourney({
       "!document.querySelector('#account-health-heading') && !document.querySelector('#account-maintenance-heading')",
       "verification and maintenance are absent while signed out",
     );
+    // This sheet starts outside the folder, like every portfolio from before the folder existed.
+    await evaluate("window.syntheticAccount.refuseNextFolder()");
     await click("Continue with Google");
     await seen("Your Google Sheet is ready", "created sheet");
     await check(
@@ -78,8 +80,35 @@ const assertions = await runSyntheticJourney({
       "document.querySelector('.account-health .notice-success, .account-health .review-adjustments')!==null",
       "a valid history is reported as a success",
     );
-    await click("Organize spreadsheet");
-    await seen("Spreadsheet organized", "organization result");
+    await seen("Organizing also creates a FolioDash folder", "the move is announced beforehand");
+    await check(
+      "!window.syntheticAccount.inFolder() && window.syntheticAccount.folders()===0",
+      "an older sheet is not moved before it is asked for",
+    );
+    await click("Organize your data");
+    await seen("Your data is organized", "organization result");
+    await seen("Your sheet is now in your FolioDash folder", "the move is reported");
+    await check("window.syntheticAccount.inFolder()", "organizing puts the sheet in its folder");
+    await seen("Open your FolioDash folder", "the folder can be opened");
+    await waitFor(
+      async () => (await evaluate("!document.body.innerText.includes('Organizing also')")) === true,
+      "the announcement goes once the sheet is in its folder",
+    );
+    await idle();
+
+    // Two folders and a sheet in neither: the person chooses, and nothing is guessed.
+    await evaluate("window.syntheticAccount.scatterFolders()");
+    await click("Organize your data");
+    await seen("Two FolioDash folders were found", "the choice between folders");
+    await check("!window.syntheticAccount.inFolder()", "no folder is guessed");
+    await idle();
+    await evaluate(
+      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use the one from')).click()",
+    );
+    await waitFor(
+      async () => (await evaluate("window.syntheticAccount.inFolder()")) === true,
+      "the chosen folder holds the sheet",
+    );
     await idle();
 
     // A refused session is a known non-write: the saved copy stays, and the next step is to reconnect.
@@ -107,7 +136,7 @@ const assertions = await runSyntheticJourney({
 
     // Maintenance with a lost answer is not claimed as done.
     await evaluate("window.syntheticAccount.loseNextWrite()");
-    await click("Organize spreadsheet");
+    await click("Organize your data");
     await seen("Organization not confirmed", "unconfirmed organization");
     await check(
       "window.syntheticAccount.statements()===1",

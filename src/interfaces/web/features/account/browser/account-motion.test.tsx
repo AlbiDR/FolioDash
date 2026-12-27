@@ -52,6 +52,8 @@ function open(state: SessionState = STATE, more: Partial<AccountViewProps> = {})
         verify: unused,
         tidy: unused,
         forget: () => undefined,
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,
       }}
       {...more}

@@ -6,6 +6,7 @@ import type {
   VerifyOutcome,
   Workbook,
 } from "../../../../applications/session/session-model";
+import type { FolderOutcome } from "../../../../applications/session/session-model";
 import { signInFailed } from "../../presentation/google-text";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
@@ -19,6 +20,7 @@ import { NEEDS, type SessionDeps, WRITE_MINIMUM_MILLISECONDS } from "./stack/ses
 import { SessionCore, initialState } from "./stack/session-core";
 import { SessionAccess } from "./stack/session-access";
 import { SessionTidy } from "./stack/session-tidy";
+import { SessionFolder } from "./stack/session-folder";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
@@ -58,6 +60,7 @@ export class Session {
   private readonly core: SessionCore;
   private readonly access: SessionAccess;
   private readonly tidy: SessionTidy;
+  private readonly folder: SessionFolder;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
 
@@ -68,7 +71,8 @@ export class Session {
     });
     this.access = new SessionAccess(this.core, () => this.sync.refreshIfNeeded());
     this.tidy = new SessionTidy(this.core, this.access, this);
-    this.sync = new SessionSync(this.core, this.access, this.tidy, this);
+    this.folder = new SessionFolder(this.core, this.access);
+    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this);
     this.save = new SessionRecords(this.core, this.access, this.sync).save;
     this.restore = new SessionRestore(this.core, this.access, this.sync, this);
     this.access.hint = deps.accountHint?.load(deps.clientId) ?? null;
@@ -149,9 +153,23 @@ export class Session {
     return this.sync.verifyHistory();
   }
 
-  /** Checks both record stores, then rebuilds and organizes their readable views in one atomic batch. */
-  tidySheet(): Promise<TidyOutcome> {
-    return this.tidy.tidySheet();
+  /** Checks both record stores, then rebuilds and organizes their readable views, and puts the sheet in its folder. */
+  async tidySheet(): Promise<TidyOutcome> {
+    const { workbook } = this.core.current;
+    const { generation } = this.core;
+    const outcome = await this.tidy.tidySheet();
+    if (outcome.status !== "tidied" || workbook === null) return outcome;
+    return { ...outcome, folder: await this.folder.placeOrganized(workbook, generation) };
+  }
+
+  /** Looks, with access it already has, whether the spreadsheet is in the FolioDash folder. It reads only. */
+  checkFolder(): Promise<void> {
+    return this.folder.check();
+  }
+
+  /** Moves the spreadsheet into the FolioDash folder, making the folder if there is none. `chosen` settles several. */
+  placeInFolder(chosen?: string): Promise<FolderOutcome> {
+    return this.folder.place(chosen);
   }
 
   /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
@@ -312,6 +330,7 @@ export class Session {
     this.tidy.organizationChecked = null;
     this.tidy.organizationCheck = null;
     this.tidy.organizing = null;
+    this.folder.forget();
     this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,

@@ -2,6 +2,7 @@ import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { StatementUnits } from "../../core/portfolio/share-price";
 import type { RebuildReport } from "../import/rebuild";
+import type { FolderPlace } from "./folder-model";
 
 export interface Workbook {
   readonly id: string;
@@ -107,6 +108,8 @@ export interface SessionState {
   };
   /** How many tabs the Google workbook holds, known after the last organization check. */
   readonly workbookTabs?: number;
+  /** Where the spreadsheet is in Drive, known once Your data has looked. */
+  readonly folder?: FolderPlace;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
   /** The statement the latest change removed or replaced, while it can still be put back. */
@@ -150,6 +153,18 @@ export type VerifyOutcome =
   | { readonly status: "needs-attention"; readonly message: string }
   | { readonly status: "failed"; readonly message: string };
 
+/** What came of putting the spreadsheet in its Drive folder. */
+export type FolderOutcome =
+  /** `moved` is false when it was already there. */
+  | { readonly status: "placed"; readonly moved: boolean }
+  | { readonly status: "several" }
+  /** A newer account or device context replaced this action. */
+  | { readonly status: "superseded" }
+  | { readonly status: "sign-in-failed"; readonly reason: SignInFailure }
+  /** Google may have applied a change whose answer was lost. */
+  | { readonly status: "unknown" }
+  | { readonly status: "failed"; readonly failure: CallFailure };
+
 export type TidyOutcome =
   | {
       readonly status: "tidied";
@@ -157,6 +172,8 @@ export type TidyOutcome =
       readonly withoutStatement: number;
       readonly consolidatedTabs?: number;
       readonly preservedTabs?: number;
+      /** What came of putting the sheet in its Drive folder, which only an organization the person asked for does. */
+      readonly folder?: FolderOutcome;
     }
   | { readonly status: "sign-in-failed"; readonly reason: Extract<SignInResult, { ok: false }>["reason"] }
   | { readonly status: "needs-attention"; readonly message: string }

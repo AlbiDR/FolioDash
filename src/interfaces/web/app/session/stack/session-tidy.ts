@@ -232,7 +232,7 @@ export class SessionTidy {
     const localRevision = this.core.current.ledger.revision;
     this.core.set({
       ...this.core.current,
-      organization: { status: "organizing", message: "Organizing your spreadsheet from checked records…" },
+      organization: { status: "organizing", message: "Organizing your data from checked records…" },
     });
     const all = await readAllDirect(this.core.deps.rest, token, workbook.id, true);
     if (all.status === "update-required") return { status: "needs-attention", message: all.message };
@@ -304,7 +304,7 @@ export class SessionTidy {
           status: written.preservedTabs ? "needs-attention" : "current",
           message: written.preservedTabs
             ? `${String(written.preservedTabs)} unrecognized duplicate candidate(s) were preserved for review. Verified generated views were organized.`
-            : `Spreadsheet organized. ${String(written.consolidatedTabs ?? 0)} verified duplicate tab(s) consolidated.`,
+            : `Your data is organized. ${String(written.consolidatedTabs ?? 0)} verified duplicate tab(s) consolidated.`,
         },
       });
     }

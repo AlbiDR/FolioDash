@@ -1,8 +1,8 @@
 # Spreadsheet organization
 
-How the Google workbook is kept readable and consistently maintained as well as serving as storage: the generated views, the **Organize spreadsheet** action, Bank tab consolidation, automatic maintenance and legacy summary migration, followed by the safety gates required before any normalized statement format could be written. This refines FD-017 and FD-019 presentation and the FD-020 generated-tab safeguards. It changes no financial definitions, source-retention decision, record schema or access scope.
+How the Google workbook is kept readable and consistently maintained as well as serving as storage: the generated views, the **Organize your data** action, Bank tab consolidation, automatic maintenance and legacy summary migration, followed by the safety gates required before any normalized statement format could be written. This refines FD-017 and FD-019 presentation and the FD-020 generated-tab safeguards. It changes no financial definitions, source-retention decision, record schema or access scope.
 
-Status: **Readable views, Organize spreadsheet, Bank consolidation, automatic maintenance and summary migration (organization version 4) are implemented and checked with synthetic providers only (2026-11-09). The normalized statement writer is a proposal: nothing is implemented or enabled. Live Google, the maintainer's workbook, two-account, simultaneous-device and physical-device acceptance were not performed.**
+Status: **Readable views, Organize your data, Bank consolidation, automatic maintenance and summary migration (organization version 4) are implemented and checked with synthetic providers only (2026-11-09). The normalized statement writer is a proposal: nothing is implemented or enabled. Live Google, the maintainer's workbook, two-account, simultaneous-device and physical-device acceptance were not performed.**
 
 ## Readable workbook
 
@@ -16,18 +16,19 @@ Order and colours are maintained whenever a readable view is written:
 2. Work expenses, when enabled: teal.
 3. Bank statements, newest date first: blue.
 4. Other personal tabs, retaining their relative order.
-5. Hidden portfolio, enabled expense and checkpoint records: grey.
+5. Hidden portfolio, enabled expense and checkpoint records: grey. One that someone made visible is hidden again.
 
 Technical records receive readable headers, fixed widths and one frozen header row. Their values, checksums, append history and concurrency named ranges are preserved. Organization never deletes record rows, financial tabs or other personal tabs. Source-backed Bank duplicates can be consolidated under the policy below; unrecognised contents are preserved.
 
-## Organize spreadsheet
+## Organize your data
 
-Your data offers **Organize spreadsheet** and describes its scope before the click.
+Your data offers **Organize your data** and describes its scope before the click.
 
 1. The action reads and validates portfolio history and sources, and checks the expense store.
 2. It submits all rebuilt views, formatting and ordering in one Sheets `batchUpdate`. Damaged or unavailable history stops the action before layout submission.
 3. Expense history is not initialized by maintenance. Statementless months remain explicitly counted.
-4. If the response is lost, the result is reported as unconfirmed. Repeating a derived-view rebuild is safe; this is not permission to retry financial commands.
+4. After a successful rebuild it writes the spreadsheet's tag again, in case that failed when the file was made, and puts the file in its folder (see below).
+5. If the response is lost, the result is reported as unconfirmed. Repeating a derived-view rebuild is safe; this is not permission to retry financial commands.
 
 Ownership rules:
 
@@ -49,7 +50,7 @@ For every Bank date with a retained, validated SOURCE record, the writer conside
 4. A lone owned numbered view is renamed to its canonical title. Personal names on other owned views remain unchanged.
 5. Consolidation, renaming, formatting and the full-layout completion marker are submitted atomically. Financial rows and predecessor named ranges are untouched.
 
-The checked SOURCE record is the recovery path: **Organize spreadsheet** reconstructs the view. This is recovery of derived presentation, not restoration or replacement of financial history. Unmarked changes, formulas or extra data that do not match a retained or generated representation are never deleted; the result reports preserved candidates. A conflicting canonical title stops the batch. A lost response remains unconfirmed; the next maintenance run reads existing ownership and contents before doing anything else.
+The checked SOURCE record is the recovery path: **Organize your data** reconstructs the view. This is recovery of derived presentation, not restoration or replacement of financial history. Unmarked changes, formulas or extra data that do not match a retained or generated representation are never deleted; the result reports preserved candidates. A conflicting canonical title stops the batch. A lost response remains unconfirmed; the next maintenance run reads existing ownership and contents before doing anything else.
 
 Bank presentation:
 
@@ -57,6 +58,17 @@ Bank presentation:
 - Alignment follows column meaning, not a source cell's text or number encoding: text and identifiers left, subscription dates centre, numeric fields right, with middle vertical alignment. Identifiers stay text even when a source stored them as numbers.
 - Price precision is three decimal places; average carrying price is four. The source's raw strings and formats remain exactly as retained in SOURCE records.
 - Filled header styling spans the full data range, including blank heading cells.
+
+## The FolioDash folder
+
+Implemented 2026-12-27 and checked with synthetic providers only. The Drive calls it uses were proven on real Google with made-up files; two devices, interruptions and older app versions on real Google were not.
+
+1. The folder is an ordinary Drive folder named `FolioDash`, found by its tag (`foliodash` = `folder-v1`), so it may be renamed or moved. The spreadsheet's own tag has another value, so an older app never mistakes the folder for it.
+2. A spreadsheet the app has just created on connection is put in the folder at once. If that fails, the connection still succeeds.
+3. A spreadsheet that already existed is moved only when the person presses **Organize your data**, which says so beforehand. Automatic maintenance never moves it. A spreadsheet that is never moved keeps working. One restored into a new spreadsheet is moved the same way.
+4. The move changes only the file's place: its ID, link, records and tags stay. It runs after a successful organization, and a move that fails never undoes or hides that organization.
+5. Every run looks first. A run that was cut short continues, a repeated one writes nothing, and a lost answer is settled by reading, never by sending again blindly. When two devices each make a folder, both keep the oldest, and the later one puts its own new, empty folder in the trash.
+6. When several tagged folders exist and the spreadsheet is in none of them, the person chooses one. A folder that already holds the spreadsheet is always the right one.
 
 ## Automatic maintenance
 

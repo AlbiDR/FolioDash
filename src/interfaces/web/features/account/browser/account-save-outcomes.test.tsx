@@ -64,6 +64,8 @@ async function open(
         verify: unused,
         tidy: unused,
         forget: () => undefined,
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,
       }}
     />,
@@ -73,7 +75,7 @@ async function open(
 }
 
 /** Every other action that reads or writes the sheet waits while a history change is uncertain. */
-const OTHERS = ["Sync now", "Check my history", "Organize spreadsheet"];
+const OTHERS = ["Sync now", "Check my history", "Organize your data"];
 const now = () => ({
   undo: offers(host).includes(UNDO),
   check: offers(host).includes(CHECK),

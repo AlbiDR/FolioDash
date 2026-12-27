@@ -96,15 +96,27 @@ export const yourData = [
     const v = card(c, p, "Verify your history");
     heading(v, "Verify your history");
     button(c, v, "Checking your history…", { state: "Busy" });
-    const o = card(c, p, "Organize your spreadsheet");
-    heading(o, "Organize your spreadsheet");
-    button(c, o, "Organizing your spreadsheet…", { state: "Busy" });
+    const o = card(c, p, "Organize your data");
+    heading(o, "Organize your data");
+    button(c, o, "Organizing your data…", { state: "Busy" });
   }], ["Organize: both answers", (p, c) => {
-    message(c, p, "Success", { title: "Spreadsheet organized", body: REBUILT + " 2 verified duplicate tabs were consolidated." });
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " 2 verified duplicate tabs were consolidated." });
     message(c, p, "Error", { title: "Organized; some tabs need review", body: REBUILT + " 3 unrecognised tabs were preserved for review." });
   }]],
+  [["Organize also moves an older sheet into its folder", (p, c) => {
+    const s = card(c, p, "Organize your data");
+    heading(s, "Organize your data");
+    hint(s, "Organizing also creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history.");
+    button(c, s, "Organize your data");
+    message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive." });
+  }], ["The folder: not confirmed, and several found", (p, c) => {
+    message(c, p, "Unknown", { title: "Organized. The move to your folder is not confirmed", body: REBUILT + " Google did not confirm that your sheet was moved into its folder. Your records are not affected. Organize again to check and continue." });
+    message(c, p, "Unknown", { title: "Two FolioDash folders were found", body: "FolioDash will not guess which one is yours. Choose where your sheet should go." });
+    button(c, p, "Use the one from 21 December 2026, 14:05");
+    button(c, p, "Use the one from 22 December 2026, 09:30");
+  }]],
   [["What organizing changes, opened", (p, c) => {
-    const s = card(c, p, "Organize your spreadsheet");
+    const s = card(c, p, "Organize your data");
     instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
     hint(s, "Tabs are ordered: portfolio, work expenses, newest bank statement first, then your other tabs and hidden records. Matching duplicate bank tabs are consolidated from retained statements. Unrecognised or edited tabs are preserved for review. Financial records and exact imported sources are kept.");
   }], ["How staying connected works, opened", (p, c) => {

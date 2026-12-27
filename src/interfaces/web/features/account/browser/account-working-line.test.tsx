@@ -58,6 +58,8 @@ it("turns a mark beside Waiting for Google, stops it within five seconds, and ke
         verify: unused,
         tidy: unused,
         forget: () => undefined,
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,
       }}
     />,

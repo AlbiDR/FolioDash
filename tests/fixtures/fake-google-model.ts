@@ -34,12 +34,19 @@ export function tabNameOf(range: string): string {
   return name.startsWith("'") && name.endsWith("'") ? name.slice(1, -1).replace(/''/gu, "'") : name;
 }
 
+export const DRIVE_FOLDER = "application/vnd.google-apps.folder";
+/** The tag the app puts on its own folder. */
+export const FOLDER_TAG = { foliodash: "folder-v1" } as const;
+
 export interface FakeFile {
   readonly id: string;
   readonly name: string;
   appProperties: Record<string, string>;
   trashed: boolean;
   readonly createdTime: number;
+  /** Drive folders are files too; a file made without a parent sits in My Drive. */
+  mimeType?: string;
+  parents?: string[];
 }
 
 export interface FakeTab {

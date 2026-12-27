@@ -35,7 +35,7 @@ describe("starting from scratch", () => {
     await synthetic.connect();
     expect(synthetic.state.ledger.snapshots).toHaveLength(0);
     expect(synthetic.state.workbook?.id).not.toBe(normal.state.workbook?.id);
-    expect(google.files.size).toBe(2);
+    expect(google.workbooks.size).toBe(2);
     expect(store.data.get("foliodash.ledger.v1")).toBe(normalCopy);
     await normal.idle();
     await synthetic.idle();
@@ -81,7 +81,7 @@ describe("starting from scratch", () => {
     expect(session.state).toMatchObject({ mode: "online", sheet: "ok" });
     expect(session.state.workbook).not.toBeNull();
     expect(log.signIns).toBe(1);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("a second device finds the same sheet and loads what was saved, with nothing remembered in advance", async () => {
@@ -92,13 +92,13 @@ describe("starting from scratch", () => {
     const otherDevice = world({ google }).make();
     expect(otherDevice.state.mode).toBe("signed-out");
     expect(await otherDevice.connect()).toMatchObject({ status: "connected", created: false, statements: 1 });
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("starts a November portfolio manually and reads it on a device with no saved copy", async () => {
     const { google, make } = world();
     const session = make();
-    expect(google.files.size).toBe(0);
+    expect(google.workbooks.size).toBe(0);
     expect(session.state.ledger.snapshots).toEqual([]);
     expect(await session.connect()).toMatchObject({ status: "connected", created: true, statements: 0 });
     const prepared = prepareManualStatement([
@@ -122,7 +122,7 @@ describe("starting from scratch", () => {
     await session.idle();
     const workbook = session.state.workbook;
     if (workbook === null) throw new Error("Synthetic workbook missing");
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
     expect(google.tab(workbook.id, LEDGER_TAB)?.hidden).toBe(true);
     expect(google.tab(workbook.id, VIEW_TAB)?.hidden).toBe(false);
     expect(session.state.ledger.snapshots[0]?.fundsSubtotal).toBe(cents(2200));
@@ -134,7 +134,7 @@ describe("starting from scratch", () => {
     expect(secondDevice.state.mode).toBe("signed-out");
     expect(await secondDevice.connect()).toMatchObject({ status: "connected", created: false, statements: 1 });
     expect(secondDevice.state.ledger).toEqual(session.state.ledger);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
     await secondDevice.idle();
   });
 
@@ -298,7 +298,7 @@ describe("when the sheet and the device copy disagree, the copy is protected", (
     expect(session.state.ledger.snapshots).toHaveLength(2);
     expect((await session.restoreFromDevice()).status).toBe("restored");
     expect(session.state.workbook?.id).toBe(id);
-    expect(google.files.size).toBe(1);
+    expect(google.workbooks.size).toBe(1);
   });
 
   it("a damaged sheet is never shown or copied over the saved copy", async () => {
@@ -362,13 +362,13 @@ describe("forgetting this device", () => {
     const session = make();
     await session.connect();
     await saved(session, january);
-    const filesBefore = google.files.size;
+    const filesBefore = google.workbooks.size;
     session.forget();
     expect(session.state).toMatchObject({ mode: "signed-out", workbook: null, syncedAt: null });
     expect(session.state.ledger.snapshots).toHaveLength(0);
     expect(store.data.size).toBe(0);
     expect(log.revoked).toEqual([google.token]);
-    expect(google.files.size).toBe(filesBefore);
+    expect(google.workbooks.size).toBe(filesBefore);
     expect(world({ google, store }).make().state.mode).toBe("signed-out");
   });
 

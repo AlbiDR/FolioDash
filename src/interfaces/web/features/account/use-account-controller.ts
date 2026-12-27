@@ -2,6 +2,7 @@ import { useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
+import { describeFolder } from "./folder-text";
 import { type Message, describeConnect } from "./connect-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
@@ -9,7 +10,7 @@ import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 
-type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy";
+type ActionKind = "connect" | "sync" | "restore" | "restore-history" | "verify" | "tidy" | "folder";
 
 /** The state and actions of the account screen. The sections only draw what this returns. */
 export function useAccountController(props: AccountViewProps) {
@@ -161,6 +162,18 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
+  async function placeInFolder(chosen: string): Promise<void> {
+    if (busy) return;
+    await start("folder", async () => {
+      setTidyMessage(null);
+      try {
+        setTidyMessage(describeFolder(await actions.placeInFolder(chosen)));
+      } catch {
+        setTidyMessage(describeFolder({ status: "unknown" }));
+      }
+    });
+  }
+
   const signedOut = state.mode === "signed-out";
   const statements = state.ledger.snapshots.length;
   const canRestore =
@@ -177,6 +190,7 @@ export function useAccountController(props: AccountViewProps) {
     setMessage,
     checkMessage,
     tidyMessage,
+    placeInFolder,
     historyRestoreMessage,
     clientText,
     setClientText,

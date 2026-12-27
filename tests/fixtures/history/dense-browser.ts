@@ -17,6 +17,7 @@ import { ImportView } from "../../../src/interfaces/web/features/import/import-v
 import { MonthsView } from "../../../src/interfaces/web/features/overview/months/months-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
 import { FakeGoogle } from "../fake-google";
+import { DRIVE_FOLDER } from "../fake-google-model";
 import { syntheticSheet } from "../synthetic-fideuram-sheet";
 import { buildXlsx } from "../synthetic-xlsx";
 import { showSetupError, syntheticRoot } from "../browser-harness";
@@ -91,6 +92,8 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         forget: () => {
           session.forget();
         },
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,
       },
     }),
@@ -169,7 +172,7 @@ Object.assign(window, {
       return canonicalJson({ ...session.state.ledger, revision: "" }) === original;
     },
     destinations(): number {
-      return [...google.files.values()].filter((file) => !file.trashed).length;
+      return [...google.files.values()].filter((file) => !file.trashed && file.mimeType !== DRIVE_FOLDER).length;
     },
     async confirmGate(): Promise<boolean> {
       session = makeSession(false);

@@ -5,6 +5,7 @@ import type {
   TidyOutcome,
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
+import type { FolderOutcome } from "../../../../applications/session/session-model";
 import type { Message } from "./connect-text";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 
@@ -16,6 +17,10 @@ export interface AccountActions {
   restore(): Promise<RestoreOutcome>;
   verify(): Promise<VerifyOutcome>;
   tidy(): Promise<TidyOutcome>;
+  /** Looks, with access it already has, whether the sheet is in the FolioDash folder. */
+  checkFolder(): Promise<void>;
+  /** Moves the sheet into the folder the person chose, when several were found. */
+  placeInFolder(chosen: string): Promise<FolderOutcome>;
   forget(): void;
   /** Remembers a client ID on this device. Returns false if it is not shaped like one. */
   setClientId(text: string): boolean;

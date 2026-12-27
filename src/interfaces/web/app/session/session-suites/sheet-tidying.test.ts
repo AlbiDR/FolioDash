@@ -36,7 +36,12 @@ describe("tidying the sheet", () => {
     }
     const ledgerBefore = JSON.stringify(google.tab(id, "_FolioDash ledger")?.rows);
     const outcome = await session.tidySheet();
-    expect(outcome).toEqual({ status: "tidied", months: 1, withoutStatement: 0 });
+    expect(outcome).toEqual({
+      status: "tidied",
+      months: 1,
+      withoutStatement: 0,
+      folder: { status: "placed", moved: false },
+    });
     expect(tab?.columnCount).toBeLessThan(26);
     expect(tab?.rowCount).toBe(tab?.rows.length);
     const patterns = (tab?.formats ?? [])

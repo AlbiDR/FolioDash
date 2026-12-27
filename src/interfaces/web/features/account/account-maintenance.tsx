@@ -1,8 +1,11 @@
 import type { JSX } from "preact";
-import { useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { describeTabCount } from "./account-text";
 import { Result } from "./account-result";
 import type { AccountShared } from "./use-account-controller";
+import { describeFolderChoice, describeFolderPlan } from "./folder-text";
+import { Button } from "../../shared/controls/actions/button";
+import { Notice } from "../../shared/controls/notice";
 import { ConsentAction } from "../../shared/controls/consent-action";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
@@ -92,7 +95,13 @@ export function AccountHealth(p: { readonly shared: AccountShared }): JSX.Elemen
 
 export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Element {
   const { x } = p.shared;
-  const { state, pending, busy, tidyMessage, tidy, signedOut } = x;
+  const { state, actions, pending, busy, tidyMessage, tidy, placeInFolder, signedOut } = x;
+  const checked = !signedOut && state.sheet === "ok" ? state.syncedAt : null;
+  // Looked at when this screen opens and after each check of the sheet, never on another screen.
+  useEffect(() => {
+    if (checked !== null) void actions.checkFolder();
+  }, [checked, state.workbook?.id]);
+  const several = state.sheet === "ok" && state.folder?.status === "several" ? state.folder.folders : null;
   const words = state.organization?.message ?? "";
   const line = useRef<HTMLElement>(null);
   useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
@@ -102,7 +111,7 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
         <Card
           as="section"
           class="account-maintenance"
-          title="Organize your spreadsheet"
+          title="Organize your data"
           titleId="account-maintenance-heading"
           focusable
           subtitle="Your spreadsheet is maintained automatically. Rebuild its views here when needed."
@@ -120,10 +129,29 @@ export function AccountOrganize(p: { readonly shared: AccountShared }): JSX.Elem
               tabs are preserved for review. Financial records and exact imported sources are kept.
             </p>
           </Disclosure>
+          <ShowWhen value={state.sheet === "ok" ? describeFolderPlan(state.folder) : null}>
+            {(plan) => <p class="hint">{plan}</p>}
+          </ShowWhen>
+          <ShowWhen value={several}>
+            {(folders) => (
+              <Notice
+                tone="unknown"
+                role="status"
+                title={`${folders.length === 2 ? "Two" : "Several"} FolioDash folders were found`}
+                action={folders.map((folder) => (
+                  <Button key={folder.id} disabled={busy} onClick={() => void placeInFolder(folder.id)}>
+                    {describeFolderChoice(folder.createdTime)}
+                  </Button>
+                ))}
+              >
+                <p>FolioDash will not guess which one is yours. Choose where your sheet should go.</p>
+              </Notice>
+            )}
+          </ShowWhen>
           <PendingButton
             busy={pending === "tidy"}
-            label="Organize spreadsheet"
-            busyLabel="Organizing your spreadsheet…"
+            label="Organize your data"
+            busyLabel="Organizing your data…"
             disabled={busy}
             onClick={() => void tidy()}
           />

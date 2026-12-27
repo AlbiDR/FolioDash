@@ -35,7 +35,9 @@ export function AccountView(props: AccountViewProps): JSX.Element {
                         ? "Restoring or checking your previous portfolio history…"
                         : pending === "verify"
                           ? "Reading and checking your saved statements…"
-                          : "Checking and organizing your spreadsheet…"}
+                          : pending === "folder"
+                            ? "Moving your sheet into its folder…"
+                            : "Checking and organizing your data…"}
               </p>
             )}
           </ShowWhen>

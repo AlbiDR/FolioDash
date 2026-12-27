@@ -34,15 +34,15 @@ function connected(body, phone) {
   P.h(words, "Verify your history");
   lead(words, "Check saved records and compare attached bank statements with your figures. Manual entries have no statement to compare. Your data stays unchanged.");
   P.actions(v, phone, [["Check my history"]]);
-  const o = P.sheet(tools, "Organize your spreadsheet", phone);
-  P.h(o, "Organize your spreadsheet");
+  const o = P.sheet(tools, "Organize your data", phone);
+  P.h(o, "Organize your data");
   lead(o, "Your spreadsheet is maintained automatically. Rebuild its views here when needed.");
   P.hint(o, "Your workbook has 251 tabs. A long history is organized in groups. Google's own limit on tabs is not confirmed here, so keep an eye on this number.");
   P.disclosure(o, "What organizing changes");
-  P.actions(o, phone, [["Organize spreadsheet"]]);
+  P.actions(o, phone, [["Organize your data"]]);
   if (!phone) add("node.set", { ids: [v, o, words].map(ref), sizingV: "fill" }); // side by side: one height, both buttons on one line
 
-  const where = places(body, phone);
+  const where = places(body, phone, true);
   // under the words about a shared device, which is what the button is for: the third of three columns
   const forget = phone ? where : frame(where, { name: "Forget", layout: "h", main: "max" });
   P.actions(phone ? forget : frame(forget, { name: "Third column", layout: "v", w: 352, sizingH: "fixed" }), phone, [["Forget this device"]]);
