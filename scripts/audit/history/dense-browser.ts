@@ -116,6 +116,13 @@ try {
           await delay(WAIT.importPoll);
         }
         console.log(`Confirmed ${String(offset + size)} of ${String(count)} through the import screen.`);
+        if (offset + size < count) {
+          await click("Add more statements");
+          await waitFor(
+            async () => (await evaluate("!!document.querySelector('#history-more')")) === true,
+            "the list again",
+          );
+        }
       }
 
       // 36 calendar months plus December 2022: the first statement, on 1 January 2023, closes the month before it.

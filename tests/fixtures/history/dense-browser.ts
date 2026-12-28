@@ -131,7 +131,7 @@ Object.assign(window, {
     show,
     writes,
     async select(offset: number, count: number): Promise<void> {
-      const input = document.querySelector<HTMLInputElement>("#statement-file");
+      const input = document.querySelector<HTMLInputElement>("#statement-file, #history-more");
       if (input === null || input.disabled) throw new Error("The import control is unavailable.");
       const transfer = new DataTransfer();
       const bytes = new Uint8Array(await xlsx);
