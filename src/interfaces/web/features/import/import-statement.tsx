@@ -63,8 +63,8 @@ export function Statement(props: { readonly statement: ReviewStatement }): JSX.E
       {adjustments.length > 0 && (
         <Notice tone="result" role="region" level={4} title="Read in a different form">
           <p>
-            The file was not in the bank's exact form. Each reading below was checked against the other numbers in the
-            file, and nothing was guessed.
+            The file was not in the bank's exact form. Below is what was different and what was left out. Nothing was
+            guessed.
           </p>
           <IssueList items={adjustments} />
         </Notice>

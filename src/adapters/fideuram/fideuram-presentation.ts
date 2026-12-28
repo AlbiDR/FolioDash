@@ -10,7 +10,8 @@ import {
 import { fundIdFor } from "../../core/values/isin";
 import { type Decimal, decimalToNumber } from "../../core/values/decimal";
 import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
-import { FIDEURAM_HEADERS, type FundPosition, findHeader, interpretFideuramSheet } from "./fideuram-layout";
+import { FIDEURAM_HEADERS, findHeader, withoutInvisibleMarks } from "./fideuram-header";
+import { type FundPosition, interpretFideuramSheet } from "./fideuram-layout";
 import {
   type Currency,
   type ReadResult,
@@ -127,7 +128,8 @@ function statementRows(sheet: RawSheet, header: number | null): RawSheet["rows"]
  * bank's notes below the total are left out, so the tab holds the statement only.
  * The exact statement is kept in the ledger; this tab is a view of it.
  */
-export function presentStatement(sheet: RawSheet): Grid {
+export function presentStatement(written: RawSheet): Grid {
+  const sheet = withoutInvisibleMarks(written);
   const header = findHeader(sheet);
   const read = interpretFideuramSheet(sheet);
   const positions = new Map((read.ok ? read.statement.funds : []).map((fund) => [fund.isin, fund] as const));

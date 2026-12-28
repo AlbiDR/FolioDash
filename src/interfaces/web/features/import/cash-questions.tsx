@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import { applyImport, planImport, underKnownFunds } from "../../../../core/statements/import-plan";
+import { crossedFunds } from "../../../../core/statements/crossed-funds";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { RecordRequest, RemoteSave } from "../../../../applications/import/import-model";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
@@ -108,9 +109,14 @@ export function CashQuestions(props: {
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
   const built = buildAnswers(answers, needsMoneyQuestion ? moneyMoved : "no");
   const hasErrors = sameWaits || Object.keys(built.errors).length > 0;
-  const result = hasErrors
-    ? null
-    : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
+  /** A sheet that swaps two known funds adds up, so nothing else would stop it. Answers cannot settle it. */
+  const crossed = crossedFunds(props.ledger, underKnownFunds(props.statement, joined));
+  const result =
+    crossed.length > 0
+      ? ({ ok: false, issues: crossed } as const)
+      : hasErrors
+        ? null
+        : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
 
   function update(isin: string, patch: Partial<Answer>): void {
     setAnswers((current) => ({ ...current, [isin]: { ...(current[isin] ?? BLANK), ...patch } }));
@@ -174,13 +180,18 @@ export function CashQuestions(props: {
 
   /** The routine day: every fund is one the portfolio already holds and none had money in or out. */
   const quick = useMemo(() => {
-    if (props.onReview !== undefined || !needsMoneyQuestion || !rows.every((row) => row.detected === "Held"))
+    if (
+      crossed.length > 0 ||
+      props.onReview !== undefined ||
+      !needsMoneyQuestion ||
+      !rows.every((row) => row.detected === "Held")
+    )
       return null;
     const none = buildAnswers({}, "no");
     if (Object.keys(none.errors).length > 0) return null;
     const preview = applyImport(props.ledger, props.statement, props.date, none.commands, "preview", cadence);
     return preview.ok ? { commands: none.commands, state: preview.state } : null;
-  }, [props.ledger, props.statement, props.date, props.onReview, cadence, needsMoneyQuestion, rows]);
+  }, [props.ledger, props.statement, props.date, props.onReview, cadence, needsMoneyQuestion, rows, crossed.length]);
   const quickOffered = quick !== null && moneyMoved === "";
   // The one question of a routine day gives its place to the longer one, as a step.
   const head = useRef<HTMLDivElement>(null);

@@ -45,8 +45,18 @@ describe("parseItalianAmount", () => {
     ["-1.000,00", -100000],
     ["+5,00", 500],
     ["1.000", 100000],
+    ["1 234,50", 123450],
+    ["1\u00a0234\u00a0567", 123456700],
+    ["€ 100,50", 10050],
+    ["-€ 5", -500],
+    ["− 5,00 €", -500],
   ])("reads %j as %i cents", (text, expected) => {
     expect(parseItalianAmount(text)).toBe(expected);
+  });
+
+  it.each(["100 50", "1234 50", "100€50", "1 23", "10 00", "1 234.567"])("never joins the parts of %j", (text) => {
+    expect(parseItalianAmount(text)).toBeNull();
+    expect(parseUsAmount(text)).toBeNull();
   });
 
   it("reads a typed hyphen and the minus sign the app shows alike", () => {

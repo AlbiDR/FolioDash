@@ -97,6 +97,12 @@ describe("files that must be rejected", () => {
     expect((await readFailure(encoder.encode("this is not a spreadsheet at all"))).code).toBe("not-a-zip");
   });
 
+  it("says that a file has a password or is of the old kind", async () => {
+    const old = new Uint8Array(600);
+    old.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    expect((await readFailure(old)).message).toContain("protected by a password");
+  });
+
   it("rejects a truncated file", async () => {
     const bytes = await buildXlsx([baseline]);
     const result = await readFailure(bytes.slice(0, bytes.length - 40));

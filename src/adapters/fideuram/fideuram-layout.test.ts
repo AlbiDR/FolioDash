@@ -110,6 +110,29 @@ describe("fields that are not used in results never block an import", () => {
     expect(statement.adjustments).toEqual([{ cell: "L5", message: "the risk figure cannot be read and is ignored" }]);
   });
 
+  it("notes a subscription date or an average cost it cannot read and ignores it", () => {
+    const dated = interpretOk(withCell(syntheticSheet(), ROW.contractA, COL.F, text("31/02/2025")));
+    expect(dated.adjustments).toEqual([{ cell: "F4", message: "the subscription date cannot be read and is ignored" }]);
+    const cost = interpretOk(withCell(syntheticSheet(), ROW.productA, COL.J, text("#REF!")));
+    expect(cost.adjustments.map((entry) => entry.message)).toEqual([
+      "the average cost of Example Fund A Acc EUR cannot be read and is ignored",
+    ]);
+  });
+
+  it("says when a fund has no number of shares, or no price to check them against", () => {
+    const notes = (column: number) =>
+      interpretOk(withCell(syntheticSheet(), ROW.productA, column, undefined)).adjustments;
+    expect(notes(COL.G)).toEqual([{ cell: "G5", message: "Example Fund A Acc EUR has no number of shares" }]);
+    expect(notes(COL.H)).toEqual([
+      { cell: "H5", message: "Example Fund A Acc EUR has no price, so its number of shares was not checked" },
+    ]);
+  });
+
+  it("reads past marks nobody can see", () => {
+    const sheet = withCell(syntheticSheet(), ROW.productA, COL.B, text("Example\u200b Fund A Acc EUR\u200e"));
+    expect(interpretOk(sheet)).toEqual(interpretOk(syntheticSheet()));
+  });
+
   it("notes a contract and product that disagree on risk", () => {
     const statement = interpretOk(withCell(syntheticSheet(), ROW.productA, COL.L, number("0.5")));
     expect(statement.adjustments).toEqual([
@@ -219,12 +242,21 @@ describe("the Fogli category (FD-036)", () => {
 });
 
 describe("files that must be rejected", () => {
-  it("rejects an unknown layout", () => {
-    const sheet = withCell(syntheticSheet(), ROW.header, COL.H, text("Price"));
-    expect(interpretFideuramSheet(sheet)).toEqual({
-      ok: false,
-      issues: [expect.objectContaining({ code: "layout-not-found" })],
-    });
+  it("tells another sheet from the bank's own with its titles changed", () => {
+    const codes = (sheet: RawSheet) => interpretFailure(sheet).map(({ code, cell }) => [code, cell]);
+    const renamed = withCell(syntheticSheet(), ROW.header, COL.H, text("Price"));
+    expect(codes(renamed)).toEqual([["layout-changed", "H2"]]);
+    expect(interpretFailure(renamed)[0]?.message).toBe('The title of this column should be "Prezzo".');
+    const moved = { ...syntheticSheet(), rows: syntheticSheet().rows.map((row) => row.toSpliced(COL.D, 1)) };
+    expect(codes(moved)).toEqual([["layout-changed", "B2"]]);
+    expect(codes(withoutRow(syntheticSheet(), ROW.header))).toEqual([["layout-not-found", null]]);
+  });
+
+  it("names the cell with a formula once, without the problems that follow from it", () => {
+    for (const row of [ROW.fundsCategory, ROW.contractA, ROW.productA])
+      expect(interpretFailure(withCell(syntheticSheet(), row, COL.M, FORMULA)).map((issue) => issue.code)).toEqual([
+        "formula-cell",
+      ]);
   });
 
   it("rejects a wrong ISIN check digit", () => {

@@ -23,6 +23,17 @@ No prepared JSON is required. Importing an existing FolioDash JSON history remai
 5. **Confirm the complete history.** The final screen lists the selected statements and explains that saving includes their sheet contents and reviewed cash decisions in the user's private Google spreadsheet. No financial writes occur before this confirmation.
 6. **Save and read back.** Statements use the existing remote-save port in order, with a distinct retained command ID for each statement and the revision returned by the preceding save. The whole selection is not one transaction. Earlier confirmed statements remain saved if a later statement stops.
 
+## The mess test
+
+`tests/regression/messy-files.test.ts` breaks synthetic bank sheets by rule: every cell in every wrong form, and every row and column lost, repeated, moved or sorted, once and twice over. It judges the result and not the mistake: what is accepted must hold the true figures or say what is different. Known limits, because nothing in one file can show them:
+
+- In the very first statement, two funds with their names or ISINs exchanged, or an ISIN mistyped into another valid one. The next statement brings it up.
+- A slip in the last decimals of the shares, which the bank's own rounding of the price hides. No euro amount changes.
+- A wrong but readable average cost. No result uses it.
+- A believable amount typed by hand. The review shows what it leads to.
+
+The sheets are made by the test. Files saved by Numbers, Google Sheets or Excel themselves have not been tried.
+
 ## Interruption and recovery
 
 - A known failure before commit can resume with the same command ID. Confirmed statements are not sent again.

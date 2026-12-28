@@ -3,7 +3,7 @@ import type { RawCell, RawSheet } from "../../core/statements/raw-sheet";
 import { nameFundId } from "../../core/values/isin";
 import type { EuroCents } from "../../core/values/money";
 import { COLUMN } from "./fideuram-reconcile";
-import { FIDEURAM_HEADERS } from "./fideuram-layout";
+import { FIDEURAM_HEADERS } from "./fideuram-header";
 
 const FUNDS_LABEL = "Fondi";
 const CONTRACT_LABEL = "Inserito a mano";

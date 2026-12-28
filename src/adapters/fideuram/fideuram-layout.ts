@@ -2,6 +2,7 @@ import type { Decimal } from "../../core/values/decimal";
 import { fundIdFor, shownIsin } from "../../core/values/isin";
 import { isSafeFundName } from "../../core/portfolio/ledger";
 import type { EuroCents } from "../../core/values/money";
+import { findHeader, headerIssues, withoutInvisibleMarks } from "./fideuram-header";
 import { type RawSheet, cellAt, cellRef } from "../../core/statements/raw-sheet";
 import {
   type Currency,
@@ -28,19 +29,6 @@ import {
 
 const LAST_COLUMN = COLUMN.M;
 
-export const FIDEURAM_HEADERS: readonly (readonly [number, string])[] = [
-  [COLUMN.B, "Categoria / Nome prodotto"],
-  [COLUMN.D, "Numero contratto / conto"],
-  [COLUMN.E, "Intestatari / ISIN"],
-  [COLUMN.F, "Data di sottoscrizione"],
-  [COLUMN.G, "Quantità"],
-  [COLUMN.H, "Prezzo"],
-  [COLUMN.I, "Cambio"],
-  [COLUMN.J, "Prezzo medio di carico"],
-  [COLUMN.K, "Cambio di carico"],
-  [COLUMN.L, "Rischio (VaR)"],
-  [COLUMN.M, "Controvalore (€)"],
-];
 const TOTAL_LABEL = "totale visualizzato";
 const FOGLI_LABEL = "fogli";
 /** The categories whose products are holdings: funds, and Fideuram's "Fogli" (FD-036). */
@@ -99,18 +87,6 @@ function present(sheet: RawSheet, row: number, column: number): boolean {
   return !isMissing(cellAt(sheet, row, column));
 }
 
-export function findHeader(sheet: RawSheet): number | null {
-  for (let row = 0; row < sheet.rows.length; row++) {
-    if (
-      FIDEURAM_HEADERS.every(([column, label]) => textOf(sheet, row, column) === label) &&
-      !present(sheet, row, COLUMN.C)
-    ) {
-      return row;
-    }
-  }
-  return null;
-}
-
 function isBlankRow(sheet: RawSheet, row: number): boolean {
   for (let column = 0; column <= LAST_COLUMN; column++) {
     if (present(sheet, row, column) || cellAt(sheet, row, column)?.kind === "formula") return false;
@@ -118,9 +94,13 @@ function isBlankRow(sheet: RawSheet, row: number): boolean {
   return true;
 }
 
-/** An aid for typing the next statement, so a cost that cannot be read plainly is left out and never refuses the file. */
-function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null): Decimal | null {
+/**
+ * An aid for typing the next statement, so a cost that cannot be read plainly is left out and never refuses the file.
+ * `unreadable` when something stands there and says nothing.
+ */
+function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null): Decimal | "unreadable" | null {
   const cost = readPrice(cellAt(sheet, row, COLUMN.J));
+  if (cost.status === "unreadable") return "unreadable";
   const reading = cost.status === "ok" && cost.candidates.length === 1 ? cost.candidates[0]?.value : undefined;
   if (reading === undefined || readRate(cellAt(sheet, row, COLUMN.K)).status !== "missing") return null;
   // A cost written without a symbol is in the currency of the fund's price.
@@ -136,7 +116,8 @@ function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null
  * that differs from the bank's own form is reported as an adjustment, and every
  * check that fails is reported as an issue. Nothing is guessed.
  */
-export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
+export function interpretFideuramSheet(written: RawSheet): InterpretResult {
+  const sheet = withoutInvisibleMarks(written);
   const issues: Issue[] = [];
   const adjustments: Adjustment[] = [];
   const addIssue: AddIssue = (code, cell, message, figures) => {
@@ -144,18 +125,7 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
   };
 
   const header = findHeader(sheet);
-  if (header === null) {
-    return {
-      ok: false,
-      issues: [
-        {
-          code: "layout-not-found",
-          cell: null,
-          message: "This sheet is not a Fideuram list of holdings.",
-        },
-      ],
-    };
-  }
+  if (header === null) return { ok: false, issues: headerIssues(sheet) };
 
   /** Picks the single reading of a read result, recording any adjustment, or reports why not. */
   const pick = <T>(result: ReadResult<T>, row: number, column: number, label: string, required: boolean): T | null => {
@@ -192,7 +162,22 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     return first.value;
   };
 
+  /** Nor is the subscription date: a wrong one is said, and what the fund is worth still counts. */
+  const noteDate = (row: number): void => {
+    const cell = cellRef(row, COLUMN.F);
+    const result = readDate(cellAt(sheet, row, COLUMN.F), sheet.date1904);
+    if (result.status === "unreadable")
+      adjustments.push({ cell, message: "the subscription date cannot be read and is ignored" });
+    const adjustment = result.status === "ok" ? result.candidates[0]?.adjustment : undefined;
+    if (adjustment != null) adjustments.push({ cell, message: adjustment });
+  };
+
   const categories: CategoryState[] = [];
+  const openCategory = (row: number, label: string, subtotal: EuroCents | null, isTracked: boolean): CategoryState => {
+    const category = { row, label, subtotal, tracked: isTracked, contracts: [], incomplete: false };
+    categories.push(category);
+    return category;
+  };
   const funds: FundPosition[] = [];
   const seenIsins = new Set<string>();
   let current: CategoryState | null = null;
@@ -214,7 +199,14 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       }
     }
     if (hasFormula) {
-      if (contract !== null) contract.incomplete = true;
+      if (present(sheet, row, COLUMN.C) && !present(sheet, row, COLUMN.B)) {
+        const name = textOf(sheet, row, COLUMN.C);
+        current = openCategory(row, name, null, HOLDINGS_LABELS.has(name.toLowerCase()));
+        contract = null;
+      } else if (present(sheet, row, COLUMN.B) && present(sheet, row, COLUMN.D)) {
+        contract = null;
+        if (current !== null) current.incomplete = true;
+      } else if (contract !== null) contract.incomplete = true;
       continue;
     }
 
@@ -236,15 +228,13 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       let subtotal: EuroCents | null;
       if (tracked) {
         subtotal = pick(subtotalRead, row, COLUMN.M, `The ${name} subtotal`, true);
-        if (subtotal === null) continue;
       } else if (subtotalRead.status === "ok" && subtotalRead.candidates.length === 1) {
         subtotal = pick(subtotalRead, row, COLUMN.M, `The ${name} subtotal`, false);
       } else {
         subtotal = null;
         adjustments.push({ cell: cellRef(row, COLUMN.M), message: `${name} shows no readable subtotal` });
       }
-      current = { row, label: name, subtotal, tracked, contracts: [] };
-      categories.push(current);
+      current = openCategory(row, name, subtotal, tracked);
       contract = null;
       continue;
     }
@@ -263,10 +253,11 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
 
     if (present(sheet, row, COLUMN.B) && present(sheet, row, COLUMN.D)) {
       const value = pick(readMoney(cellAt(sheet, row, COLUMN.M), false), row, COLUMN.M, "The contract value", true);
-      pick(readDate(cellAt(sheet, row, COLUMN.F), sheet.date1904), row, COLUMN.F, "The subscription date", false);
+      noteDate(row);
       const risk = lenientRisk(row);
       if (value === null) {
         contract = null;
+        current.incomplete = true;
         continue;
       }
       contract = { incomplete: false, row, value, risk, products: [] };
@@ -280,6 +271,8 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       (present(sheet, row, COLUMN.E) || present(sheet, row, COLUMN.M))
     ) {
       if (contract === null) {
+        // Under a contract that could not be read, that is what is wrong.
+        if (current.incomplete) continue;
         addIssue("unsupported-structure", cellRef(row, COLUMN.B), "This fund has no contract above it.");
         continue;
       }
@@ -288,6 +281,8 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
         contract.incomplete = true;
         continue;
       }
+      if (funds.some((fund) => fund.name === product.fund.name))
+        adjustments.push({ cell: cellRef(row, COLUMN.B), message: `two funds are called ${product.fund.name}` });
       funds.push(product.fund);
       // A Foglio never has an ISIN in the bank's own form, so only a fund without one is worth a note.
       const isinExpected = current.label.toLowerCase() !== FOGLI_LABEL;
@@ -297,6 +292,14 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
           message: `${product.fund.name} has no ISIN, so it is matched by its name`,
         });
       }
+      const { quantity, price, name } = product.fund;
+      if (quantity === null && (isinExpected || price !== null))
+        adjustments.push({ cell: cellRef(row, COLUMN.G), message: `${name} has no number of shares` });
+      if (quantity !== null && price === null)
+        adjustments.push({
+          cell: cellRef(row, COLUMN.H),
+          message: `${name} has no price, so its number of shares was not checked`,
+        });
       contract.products.push({ row, value: product.fund.marketValue, risk: product.risk });
       for (const message of product.adjustments) adjustments.push({ cell: cellRef(row, COLUMN.M), message });
       continue;
@@ -404,6 +407,7 @@ function readProduct(
     return null;
   }
   seenIsins.add(isin);
+  const cost = costInEuros(sheet, row, outcome.values.currency);
   return {
     fund: {
       isin,
@@ -413,9 +417,12 @@ function readProduct(
       price: outcome.values.price,
       priceCurrency: outcome.values.currency,
       exchangeRate: outcome.values.exchangeRate,
-      costInEuros: costInEuros(sheet, row, outcome.values.currency),
+      costInEuros: cost === "unreadable" ? null : cost,
     },
     risk,
-    adjustments: outcome.values.adjustments,
+    adjustments: [
+      ...outcome.values.adjustments,
+      ...(cost === "unreadable" ? [`the average cost of ${name} cannot be read and is ignored`] : []),
+    ],
   };
 }

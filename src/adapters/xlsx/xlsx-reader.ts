@@ -20,6 +20,12 @@ const STYLES = "xl/styles.xml";
 const MACRO_PART = "xl/vbaProject.bin";
 const CORE_PROPERTIES = "docProps/core.xml";
 
+/** How a file starts that Excel locked with a password, and one of the kind before .xlsx. */
+const OLD_OR_LOCKED = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+/** What went wrong inside a damaged file helps nobody who only wants to open it. */
+const DAMAGE: ReadonlySet<XlsxErrorCode> = new Set(["corrupt", "malformed-xml", "missing-part"]);
+const DAMAGED = "This Excel file is damaged or incomplete. Download it from the bank again.";
+
 // Display formats the file may reference by number without defining them.
 const BUILTIN_FORMATS: Readonly<Record<number, string>> = {
   0: "General",
@@ -198,6 +204,11 @@ function parseCell(
  */
 export async function readXlsx(bytes: Uint8Array, limits: XlsxLimits = XLSX_LIMITS): Promise<ReadXlsxResult> {
   try {
+    if (OLD_OR_LOCKED.every((byte, at) => bytes[at] === byte))
+      throw new XlsxError(
+        "unsupported-content",
+        "This Excel file is protected by a password, or is of the old .xls kind. FolioDash reads .xlsx files without a password.",
+      );
     const archive = openZip(bytes, limits);
     if (archive.names.includes(MACRO_PART)) {
       throw new XlsxError("unsupported-content", "Files containing macros are not supported.");
@@ -232,7 +243,8 @@ export async function readXlsx(bytes: Uint8Array, limits: XlsxLimits = XLSX_LIMI
     }
     return { ok: true, sheets, created: await readCreated(archive, limits) };
   } catch (error) {
-    if (error instanceof XlsxError) return { ok: false, code: error.code, message: error.message };
+    if (error instanceof XlsxError)
+      return { ok: false, code: error.code, message: DAMAGE.has(error.code) ? DAMAGED : error.message };
     throw error;
   }
 }

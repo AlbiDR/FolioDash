@@ -7,6 +7,7 @@ export const COLUMN = { B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K:
 
 export type IssueCode =
   | "layout-not-found"
+  | "layout-changed"
   | "unsupported-layout"
   | "unsupported-structure"
   | "formula-cell"
@@ -59,6 +60,8 @@ export interface CategoryState {
   readonly subtotal: EuroCents | null;
   readonly tracked: boolean;
   readonly contracts: ContractSummary[];
+  /** True once a row of it could not be used and was reported, so its sum would only repeat that problem. */
+  incomplete: boolean;
 }
 
 export function sumOf(values: readonly EuroCents[]): EuroCents | null {
@@ -77,7 +80,7 @@ export function checkCategory(
 ): void {
   if (!category.tracked) return;
   const contracts = sumOf(category.contracts.map((entry) => entry.value));
-  if (contracts !== category.subtotal) {
+  if (contracts !== category.subtotal && category.subtotal !== null && !category.incomplete) {
     addIssue(
       "does-not-reconcile",
       cellRef(category.row, COLUMN.M),

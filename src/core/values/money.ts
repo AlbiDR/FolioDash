@@ -6,8 +6,8 @@ declare const euroCentsBrand: unique symbol;
 export type EuroCents = number & { readonly [euroCentsBrand]: true };
 
 const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
-const ITALIAN_AMOUNT = /^([+\u2212-]?)(\d+|[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/u;
-const US_AMOUNT = /^([+-]?)(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?$/u;
+const ITALIAN_AMOUNT = /^([+\u2212-]?) ?(\d+|[1-9]\d{0,2}(?:(?:\.\d{3})+|(?: \d{3})+))(?:,(\d{1,2}))?$/u;
+const US_AMOUNT = /^([+-]?) ?(\d+|\d{1,3}(?:(?:,\d{3})+|(?: \d{3})+))(?:\.(\d{1,2}))?$/u;
 const PLAIN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d+))?$/u;
 
 // Built with BigInt() calls rather than literals, so the constants are ordinary values.
@@ -42,15 +42,24 @@ export function subtractCents(left: EuroCents, right: EuroCents): EuroCents | nu
 }
 
 /**
- * Parses an amount typed by a person in Italian notation: dot for thousands,
+ * A written figure without its euro sign and the space around it. A space inside it stays, as one ordinary space: it may
+ * stand for thousands (`1 234`), but `100 50` is not 10.050 and must never be read so.
+ */
+export function bareFigure(text: string): string {
+  const figure = text.replace(/\s+/gu, " ").trim();
+  return figure.replace(/^([+\u2212-]?) ?€ ?/u, "$1").replace(/ ?€$/u, "");
+}
+
+/**
+ * Parses an amount typed by a person in Italian notation: dot or space for thousands,
  * comma for at most two decimals, optional sign and euro sign. Ambiguous or
- * foreign forms such as `1.5` or `1,000.50` are rejected, not guessed. A minus may be typed as a hyphen or, as the
+ * foreign forms such as `1.5`, `100 50` or `1,000.50` are rejected, not guessed. A minus may be typed as a hyphen or, as the
  * app shows it, as the minus sign.
  */
 export function parseItalianAmount(text: string): EuroCents | null {
-  const match = ITALIAN_AMOUNT.exec(text.replace(/[\s€]/gu, ""));
+  const match = ITALIAN_AMOUNT.exec(bareFigure(text));
   if (!match) return null;
-  const whole = (match[2] ?? "").replaceAll(".", "");
+  const whole = (match[2] ?? "").replace(/[. ]/gu, "");
   const fraction = (match[3] ?? "").padEnd(2, "0");
   const cents = BigInt(whole) * HUNDRED + BigInt(fraction);
   return fromBigInt(match[1] === "-" || match[1] === MINUS_SIGN ? -cents : cents);
@@ -61,9 +70,9 @@ export function parseItalianAmount(text: string): EuroCents | null {
  * decimals). Only used to recognise a re-saved bank file, never for typed input.
  */
 export function parseUsAmount(text: string): EuroCents | null {
-  const match = US_AMOUNT.exec(text.replace(/[\s€]/gu, ""));
+  const match = US_AMOUNT.exec(bareFigure(text));
   if (!match) return null;
-  const whole = (match[2] ?? "").replaceAll(",", "");
+  const whole = (match[2] ?? "").replace(/[, ]/gu, "");
   const fraction = (match[3] ?? "").padEnd(2, "0");
   const cents = BigInt(whole) * HUNDRED + BigInt(fraction);
   return fromBigInt(match[1] === "-" ? -cents : cents);

@@ -209,7 +209,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 3c3856f202bf-1 | [backfill-values-form.tsx:165](../../src/interfaces/web/features/import/backfill-values-form.tsx#L165) | button / action | Review this month | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:155](../../src/interfaces/web/features/import/cash-fund-question.tsx#L155) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 38dc686491c2-1 | [cash-fund-question.tsx:241](../../src/interfaces/web/features/import/cash-fund-question.tsx#L241) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 2d2ae81a5f4e-1 | [cash-questions.tsx:273](../../src/interfaces/web/features/import/cash-questions.tsx#L273) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 2d2ae81a5f4e-1 | [cash-questions.tsx:284](../../src/interfaces/web/features/import/cash-questions.tsx#L284) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:33](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L33) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | ffaaaa3e6cc8-1 | [excel-confirm-stage.tsx:66](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L66) | button / action | Confirm and save statements | SOURCE CLASSIFIED; STATES OPEN |
 | df3dff3cb50f-1 | [excel-dates-step.tsx:137](../../src/interfaces/web/features/import/excel-dates-step.tsx#L137) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
