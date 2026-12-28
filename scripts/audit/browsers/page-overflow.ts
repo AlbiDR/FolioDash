@@ -99,9 +99,18 @@ function expectThat(condition: boolean, label: string, where: string): void {
  * screen that is not there yet passes every overflow check without being measured.
  */
 async function openScreen(page: Page, route: string, where: string): Promise<void> {
-  await page.evaluate((target) => {
-    location.hash = target;
-  }, route);
+  // The width is read on every frame from the change on: a part that only crosses past the edge is gone at rest.
+  await page.evaluate(`(() => {
+    window.__widest = 0;
+    const until = performance.now() + ${String(WAIT.arrival)};
+    const look = () => {
+      const root = document.documentElement;
+      window.__widest = Math.max(window.__widest, root.scrollWidth - root.clientWidth);
+      if (performance.now() < until) requestAnimationFrame(look);
+    };
+    location.hash = ${JSON.stringify(route)};
+    requestAnimationFrame(look);
+  })()`);
   const url = await page.evaluate("location.href");
   const arrived = await untilTrue(page, screenArrived(String(url), SCREEN_HEADINGS[route] ?? null)).then(
     () => true,
@@ -109,6 +118,8 @@ async function openScreen(page: Page, route: string, where: string): Promise<voi
   );
   expectThat(arrived, "the screen did not arrive within thirty seconds", `${where}, ${route}`);
   await delay(WAIT.arrival);
+  const widest = await page.evaluate<number>("window.__widest");
+  expectThat(widest <= 0, `the page was ${String(widest)}px too wide while the screen arrived`, `${where}, ${route}`);
 }
 
 async function checkSelector(page: Page, route: string, selector: string, where: string): Promise<void> {
