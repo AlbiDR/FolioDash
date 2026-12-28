@@ -203,14 +203,11 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
 }).trim();
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
-await withLocalBrowser(
-  async (browser) => {
-    for (const [route, view] of CAPTURED) {
-      await capture(browser, `${view.file}-light.png`, "light", route, view);
-      await capture(browser, `${view.file}-dark.png`, "dark", route, view);
-      if (view.mobile !== undefined) await capture(browser, view.mobile, "dark", route, view, true);
-    }
-    writeCaptureReceipt(APP, OUTPUT, appDigest, revision);
-  },
-  Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4197),
-);
+await withLocalBrowser(async (browser) => {
+  for (const [route, view] of CAPTURED) {
+    await capture(browser, `${view.file}-light.png`, "light", route, view);
+    await capture(browser, `${view.file}-dark.png`, "dark", route, view);
+    if (view.mobile !== undefined) await capture(browser, view.mobile, "dark", route, view, true);
+  }
+  writeCaptureReceipt(APP, OUTPUT, appDigest, revision);
+});

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { PermanentStartupError, startWithRetries } from "./startup-retry.ts";
+import { freePort } from "./static-site.ts";
 import { WAIT } from "./audit-timing.ts";
 
 /** Chrome occasionally starts without exposing its debugging port on a shared runner. A fresh profile usually fixes
@@ -53,10 +54,10 @@ function describeOrigin(url: URL): string {
  * Shared by README capture and the interaction audit; never attaches to a person's browser. */
 export async function withLocalBrowser(
   run: (browser: LocalBrowser) => Promise<void>,
-  APP_PORT = 4197,
   previewDirectory?: string,
   hideScrollbars = true,
 ): Promise<void> {
+  const APP_PORT = await freePort();
   const ORIGIN = `http://127.0.0.1:${String(APP_PORT)}`;
   const chromePath =
     process.env["CHROME_PATH"] ??

@@ -22,7 +22,6 @@ import {
 } from "./screen-page.ts";
 
 const OUTPUT = resolve(process.env["LIVE_OUT"] ?? "design/build/live");
-const FIRST_PORT = Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4210);
 const SCALE = 2;
 /** What a bar's own picture shows around it: its shadow, and the page it floats on. */
 const AROUND = 16;
@@ -108,7 +107,7 @@ mkdirSync(OUTPUT, { recursive: true });
 // Each device and theme has its own server and Chrome, so the four run at the same time.
 const lanes = DEVICES.flatMap((device) => THEMES.map((theme) => ({ device: { ...device, scale: SCALE }, theme })));
 await Promise.all(
-  lanes.map(({ device, theme }, lane) =>
+  lanes.map(({ device, theme }) =>
     withLocalBrowser(async (browser) => {
       await prepareBrowser(browser);
       let load = 0;
@@ -130,7 +129,7 @@ await Promise.all(
         );
       }
       console.log(`Photographed ${device.name}, ${theme}.`);
-    }, FIRST_PORT + lane),
+    }),
   ),
 );
 

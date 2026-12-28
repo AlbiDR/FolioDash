@@ -10,9 +10,12 @@ The source of the FolioDash design file (Tonal Stratamorphism). It reads the app
 From the repository root:
 
     npm run build:design    # writes the file, a picture of each page and the index into design/build/
+    npm run build:design -- --fresh   # the same, keeping nothing from the last build
     npm run audit:design    # checks the built file; every line must end "ok"
     npm run verify:design   # only the map and the icons against the app; part of npm run verify, and needs no FigCraft
     npm run build:icons     # writes the icons the app shows into the app, after a drawing changed
+
+The build draws only the pages whose drawing changed, and takes a new picture only of pages that look different. A change to a shared part (tokens, icons, components) redraws every page, because it may show anywhere. What it keeps is in `build/drawn.figcraft`, `build/drawn.json` and `build/pictures.json`; `file/drawn.mjs` and `file/pictures.mjs` say how. Measured on 2026-12-28: 27 seconds with no change, 30 with one screen changed, 1 min 41 from nothing, against 5 min 48 before. One FigCraft stays open for the whole build (`file/session.mjs`); starting it again for each step was most of that time.
 
 The build needs the FigCraft command line and Python 3. It replaces the file: if the file was changed in FigCraft since the last build, that copy is kept in `build/edited/`. `node design/drift.mjs` prints more about the comparison with the app.
 

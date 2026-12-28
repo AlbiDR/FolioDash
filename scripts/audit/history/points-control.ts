@@ -5,7 +5,6 @@ const assertions = await runSyntheticJourney({
   name: "Chart points",
   entry: "tests/fixtures/history/points-browser.ts",
   directory: "dist/acceptance/points-audit",
-  port: Number(process.env["FOLIODASH_POINTS_AUDIT_PORT"] ?? 4204),
   readySelector: ".hero-value",
   run: async ({ call, evaluate, waitFor, check }) => {
     // The performance chart's own values table; other charts on the page keep theirs.

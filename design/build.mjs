@@ -1,11 +1,13 @@
-// npm run build:design  ->  build/foliodash.figcraft and a picture of each page. The file is rebuilt from nothing every time.
+// npm run build:design  ->  build/foliodash.figcraft and a picture of each page. Only pages that changed are drawn again
+// (file/drawn.mjs) and photographed again (file/pictures.mjs); `npm run build:design -- --fresh` starts from nothing.
 import { rmSync, existsSync, readFileSync, renameSync } from "node:fs";
-import { execFile, execFileSync } from "node:child_process";
-import { promisify } from "node:util";
+import { execFileSync } from "node:child_process";
 import { DESIGN as FINAL, LIVE, REPO, out, tool } from "./paths.mjs";
-import { add, ref, commands, foundations, drawMasters, exec, later, picture, text, instance } from "./file/lib.mjs";
+import { add, ref, commands, foundations, drawMasters, exec, later, write, picture, text, instance } from "./file/lib.mjs";
 import { documentParts, withPages } from "./file/document.mjs";
 import { indexPage, guidesPage, orderPages, sectionPages, linkIndex, writeIndex, usage, fillUses } from "./file/organize.mjs";
+import { draw } from "./file/drawn.mjs";
+import { looks, takePictures } from "./file/pictures.mjs";
 import { keepHandEdits, stamp } from "./file/hand-edits.mjs";
 import { components, C, columns } from "./parts/components.mjs";
 import { stateParts } from "./parts/parts-states.mjs";
@@ -27,6 +29,7 @@ import { screens } from "./file/inventory.mjs";
 import { drawSignedIn, placeSignedIn } from "./screens/signed-in/index.mjs";
 
 // built aside, and swapped in only when whole: the app may have FINAL open, and parts stay piled up until the last step
+const FRESH = process.argv.includes("--fresh");
 const FILE = out("foliodash.building.figcraft");
 if (!existsSync(LIVE + "/live.json")) throw new Error(`no live pictures in ${LIVE}: run npm run capture:live`);
 const LIVE_SET = JSON.parse(readFileSync(LIVE + "/live.json", "utf8"));
@@ -102,15 +105,15 @@ for (const sc of screens) {
 }
 
 rmSync(FILE, { force: true });
-const results = exec(FILE, [{ command: "command.batch", params: { commands } }], { fresh: true })[0].result;
-const id = (r) => { const i = commands.findIndex((c) => c.as === r); if (i < 0) throw new Error("no result " + r); return results[i].id; };
-const pages = () => exec(FILE, [{ command: "page.list" }], { save: false })[0].result;
+const ids = draw(commands, { fresh: FRESH });
+const id = (r) => { if (!(r in ids)) throw new Error("no result " + r); return ids[r]; };
+const pages = () => exec(FILE, [{ command: "page.list" }])[0].result;
 const onPage = (name) => ({ command: "page.select", params: { id: pages().find((p) => p.name === name).id } });
-const get = (on, ids) => exec(FILE, [on, ...ids.map((i) => ({ command: "node.get", params: { id: i } }))], { save: false }).slice(1).map((r) => r.result);
+const get = (on, ids) => exec(FILE, [on, ...ids.map((i) => ({ command: "node.get", params: { id: i } }))]).slice(1).map((r) => r.result);
 
 // per-instance colors and widths
 const portfolio = onPage("Portfolio");
-const found = exec(FILE, [portfolio, ...fixes.map((f) => (f.find ? { command: "node.find", params: { root: id(f.of), ...f.find } } : { command: "page.list" }))], { save: false }).slice(1);
+const found = exec(FILE, [portfolio, ...fixes.map((f) => (f.find ? { command: "node.find", params: { root: id(f.of), ...f.find } } : { command: "page.list" }))]).slice(1);
 exec(FILE, [portfolio, ...fixes.flatMap((f, i) => (f.props
   ? found[i].result.ids.map((one) => ({ command: "instance.setProperties", params: { ids: [one], properties: f.props } }))
   : [{ command: "node.set", params: { ids: f.find ? found[i].result.ids : [id(f.of)], ...f.set } }]))]);
@@ -119,11 +122,11 @@ exec(FILE, [portfolio, ...fixes.flatMap((f, i) => (f.props
 for (const [screen, design] of Object.entries(designed)) {
   const portfolio = onPage(screen);
   const find = (root, name) => ({ command: "node.find", params: { root, name, type: "FRAME" } });
-  const rows = exec(FILE, [portfolio, find(id(design[1]), "Hero"), find(id(design[1]), "Trends")], { save: false }).slice(1).flatMap((r) => r.result.ids);
+  const rows = exec(FILE, [portfolio, find(id(design[1]), "Hero"), find(id(design[1]), "Trends")]).slice(1).flatMap((r) => r.result.ids);
   for (const row of rows) { // not every screen has side-by-side cards
     const boxes = get(portfolio, get(portfolio, [row])[0].children.map((c) => c.id ?? c));
     const height = Math.max(...boxes.map((b) => b.height));
-    const tops = exec(FILE, [portfolio, ...boxes.map((b) => find(b.id, "Stratum 0"))], { save: false }).slice(1).flatMap((r) => r.result.ids);
+    const tops = exec(FILE, [portfolio, ...boxes.map((b) => find(b.id, "Stratum 0"))]).slice(1).flatMap((r) => r.result.ids);
     later(portfolio, ...boxes.map((b) => ({ command: "node.set", params: { ids: [b.id], sizingV: "fixed", height } })));
     if (tops.length) later({ command: "node.set", params: { ids: tops, sizingV: "fill" } });
   }
@@ -219,25 +222,30 @@ layoutComponents({ FILE, exec, get, on: onPage("Components"), id, captions, C, c
 // the canvas follows the Theme switch too, or the labels sitting on it vanish in dark
 const sheets = pages();
 exec(FILE, (sheets.pages ?? sheets).filter((p) => !p.name.startsWith("-")).map((p) => ({ command: "page.setBackground", params: { id: p.id, color: { $var: "canvas/page" } } })));
-execFileSync("figcraft-cli", ["convert", FILE, out("layout.json")]);
-execFileSync("python3", [tool("layout-check.py"), out("layout.json")], { stdio: "inherit" });
-const used = usage(JSON.parse(readFileSync(out("layout.json"), "utf8")), boards);
-rmSync(out("layout.json"));
+write(FILE);
+/** The file as it is on the disk, read as JSON. */
+function asJson(first = () => {}) {
+  const json = out("layout.json");
+  execFileSync("figcraft-cli", ["convert", FILE, json]);
+  first(json);
+  const file = JSON.parse(readFileSync(json, "utf8"));
+  rmSync(json);
+  return file;
+}
+const used = usage(asJson((json) => execFileSync("python3", [tool("layout-check.py"), json], { stdio: "inherit" })), boards);
 fillUses({ FILE, exec, id, on: onPage("Index"), used });
 exec(FILE, withPages(used).map(({ layer, description }) => ({ command: "node.set", params: { ids: [id(layer)], description } })));
 orderPages({ FILE, exec, pages, boards });
 linkIndex({ FILE, exec, id, home: sectionPages({ FILE, exec, pages, boards }) });
 exec(FILE, [onPage("Start here")]);
 writeIndex({ FILE, exec, out, boards, used });
-rmSync(FILE + ".commands.json", { force: true });
 exec(FILE, [{ command: "file.rename", params: { name: "foliodash" } }]); // else the app shows the name it was built under
+write(FILE);
+const seen = looks(asJson());
 keepHandEdits(FINAL);
 renameSync(FILE, FINAL);
 stamp(FINAL);
 
-// each picture only reads the finished file, so they are drawn several at a time
 const pictures = [["Start here", "start"], ["Index", "index"], ["Guides", "guides"], ["Foundations", "foundations"], ["Icons", "icons"], ["Components", "components"], ["States", "states"], ["Portfolio", "portfolio"], ["Sidebar", "sidebar"], ["Navbar", "navbar"], ["Header", "header"], ["Expenses", "expenses"], ["Activity", "activity"], ["Import", "import"], ["Import history", "import-history"], ["Checkpoints", "checkpoints"], ["Fund", "fund"], ["Month by month", "month-by-month"], ["Your data", "your-data"], ...boards.map((b) => [b.name, b.name.toLowerCase().replaceAll(" ", "-")])];
-await Promise.all(Array.from({ length: 6 }, async () => {
-  for (let next; (next = pictures.shift());) await promisify(execFile)("figcraft-cli", ["render", FINAL, "--page", next[0], "--out", out(next[1] + ".png")]);
-}));
+await takePictures({ from: FINAL, wanted: pictures, seen, fresh: FRESH });
 console.log("built", FINAL);

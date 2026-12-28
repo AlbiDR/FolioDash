@@ -6,7 +6,6 @@ const assertions = await runSyntheticJourney({
   name: "Unfinished import",
   entry: "tests/fixtures/history/unfinished-browser.ts",
   directory: "dist/acceptance/unfinished-import-audit",
-  port: Number(process.env["FOLIODASH_UNFINISHED_IMPORT_AUDIT_PORT"] ?? 4198),
   readySelector: ".list-row",
   run: async ({ evaluate, waitFor, check, click, text }) => {
     const shows = (words: string): Promise<void> =>

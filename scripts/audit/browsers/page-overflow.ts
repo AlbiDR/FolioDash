@@ -334,10 +334,6 @@ async function runTask(
   const page = await context.newPage();
   await page.goto(`${origin}/#overview`);
   await delay(WAIT.firstLoad);
-  // The first-run notice shifts every page by the same amount and says nothing about overflow, so it is dismissed.
-  await page.evaluate(
-    "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dismiss')?.click()",
-  );
   let dealt = 0;
   for (const width of WIDTHS) {
     const here = `${engine}, ${scheme}, ${String(width)}px`;

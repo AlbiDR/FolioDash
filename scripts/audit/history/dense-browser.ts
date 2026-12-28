@@ -15,7 +15,6 @@ try {
     name: "Dense history",
     entry: fixture,
     directory,
-    port: Number(process.env["FOLIODASH_DENSE_BROWSER_PORT"] ?? 4228),
     readySelector: "#statement-file",
     run: async ({ evaluate, evaluateWith, waitFor }) => {
       const visible = async (label: string): Promise<boolean> =>

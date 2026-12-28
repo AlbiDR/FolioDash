@@ -1,12 +1,14 @@
 import { execFileSync } from "node:child_process";
+import { availableParallelism } from "node:os";
 import process from "node:process";
+import { atMost, runCommand } from "../lib/run-command.ts";
 
 // Every rendered check CI runs, in lanes. A lane is one CI job, and the engine it needs decides where that job runs:
 // Chrome lanes on the plain Linux runner, which ships Google Chrome, and WebKit and Firefox lanes in the Playwright image
 // that check-and-release.yml pins, which ships those engines with their system libraries. So no job installs a browser or a system
 // package. The lanes are balanced by measured time (docs/operations/github-actions.md#lanes): rebalance them when an
 // audit grows or arrives, and keep a new audit in the lane of the engine it needs.
-//   npm run audit:rendered                      every lane, one after another, as CI runs them in parallel
+//   npm run audit:rendered                      every lane, four at the same time
 //   npm run audit:rendered -- webkit-page-overflow   one lane
 //   node scripts/audit/rendered.ts --lanes chrome    the CI matrix of one engine family (chrome or playwright)
 //   node scripts/audit/rendered.ts --lanes playwright --without firefox   the same without the lanes of one engine, which
@@ -118,23 +120,50 @@ function title(name: string, lane: Lane): string {
   return `${ENGINE_NAMES[lane.engine]}: ${name.slice(lane.engine.length + 1).replaceAll("-", " ")}`;
 }
 
-/** Runs every command of every lane given, and reports each failure at the end: one failed audit never hides another. */
-function run(lanes: readonly string[]): void {
+const written = ([script, ...args]: Command): string[] => ["run", script, ...(args.length > 0 ? ["--", ...args] : [])];
+
+/** Ends the run as failed and names every audit that failed: one failed audit never hides another. */
+function judge(failed: readonly string[]): void {
+  if (failed.length === 0) return;
+  console.error(`Rendered audits failed:\n${failed.join("\n")}`);
+  process.exitCode = 1;
+}
+
+/** Runs one lane as it goes, which is what a CI job shows. */
+function runLane(name: string): void {
   const failed: string[] = [];
-  for (const name of lanes) {
-    for (const [script, ...args] of LANES[name]?.commands ?? []) {
-      const command = ["run", script, ...(args.length > 0 ? ["--", ...args] : [])];
-      try {
-        execFileSync("npm", command, { stdio: "inherit" });
-      } catch {
-        failed.push(`${name}: npm ${command.join(" ")}`);
-      }
+  for (const command of LANES[name]?.commands ?? []) {
+    try {
+      execFileSync("npm", written(command), { stdio: "inherit" });
+    } catch {
+      failed.push(`${name}: npm ${written(command).join(" ")}`);
     }
   }
-  if (failed.length > 0) {
-    console.error(`Rendered audits failed:\n${failed.join("\n")}`);
-    process.exitCode = 1;
-  }
+  judge(failed);
+}
+
+// Four lanes at once keep an 11-core Mac busy without starving the audits that measure frames.
+const LANES_AT_ONCE = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
+
+/** The component tests open a browser page per core, so beside anything else they time out for want of a turn. */
+const fillsTheMachine = ([script]: Command): boolean => script === "test:browser";
+
+/** Runs every lane, several at the same time, and then what needs the machine to itself. */
+async function runEveryLane(): Promise<void> {
+  const failed: string[] = [];
+  const audit = async (name: string, command: Command): Promise<void> => {
+    const words = written(command);
+    const { output, failure } = await runCommand(["npm", ...words.map((word) => `'${word}'`)].join(" "));
+    console.log(`${output}\n> ${name}: ${words.join(" ")} ${failure === null ? "passed" : `FAILED (${failure})`}`);
+    if (failure !== null) failed.push(`${name}: npm ${words.join(" ")}`);
+  };
+  const lanes = Object.entries(LANES);
+  await atMost(LANES_AT_ONCE, lanes, async ([name, { commands }]) => {
+    for (const command of commands) if (!fillsTheMachine(command)) await audit(name, command);
+  });
+  for (const [name, { commands }] of lanes)
+    for (const command of commands) if (fillsTheMachine(command)) await audit(name, command);
+  judge(failed);
 }
 
 const [first, second] = process.argv.slice(2);
@@ -152,9 +181,9 @@ if (first === "--lanes") {
   const include = family.map(([name, lane]) => ({ lane: name, title: title(name, lane), video: lane.video === true }));
   console.log(JSON.stringify({ include }));
 } else if (first === undefined) {
-  run(Object.keys(LANES));
+  await runEveryLane();
 } else if (LANES[first] !== undefined) {
-  run([first]);
+  runLane(first);
 } else {
   throw new Error(`Unknown rendered audit lane: ${first}. Use one of ${Object.keys(LANES).join(", ")}.`);
 }

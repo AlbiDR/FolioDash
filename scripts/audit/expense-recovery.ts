@@ -5,7 +5,6 @@ const assertions = await runSyntheticJourney({
   name: "Expense recovery",
   entry: "tests/fixtures/expense-browser.ts",
   directory: "dist/acceptance/expense-audit",
-  port: Number(process.env["FOLIODASH_EXPENSE_AUDIT_PORT"] ?? 4199),
   readySelector: ".expense-save-button",
   run: async ({ evaluate, waitFor, check, click, text }) => {
     // A refusal known not to have committed keeps the draft and allows another attempt.

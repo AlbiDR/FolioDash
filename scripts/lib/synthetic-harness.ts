@@ -8,7 +8,6 @@ export interface SyntheticJourney {
   readonly name: string;
   readonly entry: string;
   readonly directory: string;
-  readonly port: number;
   /** Text that appears once the harness has rendered. */
   readonly readySelector: string;
   readonly run: (
@@ -57,76 +56,72 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
       html,
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="./styles.css"><title>Synthetic ${journey.name} test</title></head><body><div class="shell"><main class="content-inner" id="root"></main></div><script type="module" src="./synthetic-audit.js"></script></body></html>`,
     );
-    await withLocalBrowser(
-      async (browser) => {
-        const { origin, call, evaluate, waitFor } = browser;
-        await call("Page.navigate", { url: `${origin}/` });
-        // A slow machine may still be loading the page: an evaluation that fails then is not ready yet, not a failed journey.
-        await waitFor(async () => {
+    await withLocalBrowser(async (browser) => {
+      const { origin, call, evaluate, waitFor } = browser;
+      await call("Page.navigate", { url: `${origin}/` });
+      // A slow machine may still be loading the page: an evaluation that fails then is not ready yet, not a failed journey.
+      await waitFor(async () => {
+        try {
+          return (
+            (await evaluate(
+              `!!document.querySelector(${JSON.stringify(journey.readySelector)}) || document.body?.innerText?.includes('Synthetic setup error:') === true`,
+            )) === true
+          );
+        } catch {
+          return false;
+        }
+      }, `synthetic ${journey.name} harness`);
+      const setupError = await evaluate(
+        "document.body.innerText.includes('Synthetic setup error:') ? document.body.innerText : ''",
+      );
+      if (typeof setupError === "string" && setupError !== "") throw new Error(setupError);
+      await waitFor(
+        async () => (await evaluate("[...document.fonts].some(font=>font.status==='loaded')")) === true,
+        `the app's font on the synthetic ${journey.name} page`,
+      );
+      const check = async (expression: string, label: string): Promise<void> => {
+        if ((await evaluate(expression)) !== true) throw new Error(`${journey.name}: ${label}`);
+        assertions++;
+      };
+      const click = async (label: string): Promise<void> => {
+        if (
+          (await evaluate(
+            `[...document.querySelectorAll('button')].some(button=>button.textContent.trim()===${JSON.stringify(label)})`,
+          )) !== true
+        )
+          throw new Error(
+            `No button named "${label}"; found: ${String(await evaluate("[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).join(' | ')"))}`,
+          );
+        await evaluate(
+          `[...document.querySelectorAll('button')].find(button=>button.textContent.trim()===${JSON.stringify(label)}).click()`,
+        );
+      };
+      const waitForWithPage: LocalBrowser["waitFor"] = async (condition, description) => {
+        const tolerant = async (): Promise<boolean> => {
           try {
-            return (
-              (await evaluate(
-                `!!document.querySelector(${JSON.stringify(journey.readySelector)}) || document.body?.innerText?.includes('Synthetic setup error:') === true`,
-              )) === true
-            );
+            return await condition();
           } catch {
             return false;
           }
-        }, `synthetic ${journey.name} harness`);
-        const setupError = await evaluate(
-          "document.body.innerText.includes('Synthetic setup error:') ? document.body.innerText : ''",
-        );
-        if (typeof setupError === "string" && setupError !== "") throw new Error(setupError);
-        await waitFor(
-          async () => (await evaluate("[...document.fonts].some(font=>font.status==='loaded')")) === true,
-          `the app's font on the synthetic ${journey.name} page`,
-        );
-        const check = async (expression: string, label: string): Promise<void> => {
-          if ((await evaluate(expression)) !== true) throw new Error(`${journey.name}: ${label}`);
-          assertions++;
         };
-        const click = async (label: string): Promise<void> => {
-          if (
-            (await evaluate(
-              `[...document.querySelectorAll('button')].some(button=>button.textContent.trim()===${JSON.stringify(label)})`,
-            )) !== true
-          )
-            throw new Error(
-              `No button named "${label}"; found: ${String(await evaluate("[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).join(' | ')"))}`,
-            );
-          await evaluate(
-            `[...document.querySelectorAll('button')].find(button=>button.textContent.trim()===${JSON.stringify(label)}).click()`,
+        try {
+          await waitFor(tolerant, description);
+        } catch (error) {
+          // A stalled wait names what the synthetic page showed instead, which is the first thing to know.
+          throw new Error(
+            `${error instanceof Error ? error.message : "Timed out."} Page showed: ${String(await evaluate("document.body.innerText.replace(/\\s+/g,' ').slice(0,700)"))}`,
+            { cause: error },
           );
-        };
-        const waitForWithPage: LocalBrowser["waitFor"] = async (condition, description) => {
-          const tolerant = async (): Promise<boolean> => {
-            try {
-              return await condition();
-            } catch {
-              return false;
-            }
-          };
-          try {
-            await waitFor(tolerant, description);
-          } catch (error) {
-            // A stalled wait names what the synthetic page showed instead, which is the first thing to know.
-            throw new Error(
-              `${error instanceof Error ? error.message : "Timed out."} Page showed: ${String(await evaluate("document.body.innerText.replace(/\\s+/g,' ').slice(0,700)"))}`,
-              { cause: error },
-            );
-          }
-        };
-        await journey.run({
-          ...browser,
-          waitFor: waitForWithPage,
-          check,
-          click,
-          text: (value) => `document.body.innerText.includes(${JSON.stringify(value)})`,
-        });
-      },
-      journey.port,
-      journey.directory,
-    );
+        }
+      };
+      await journey.run({
+        ...browser,
+        waitFor: waitForWithPage,
+        check,
+        click,
+        text: (value) => `document.body.innerText.includes(${JSON.stringify(value)})`,
+      });
+    }, journey.directory);
     return assertions;
   } finally {
     rmSync(html, { force: true });

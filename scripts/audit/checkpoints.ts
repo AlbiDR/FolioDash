@@ -5,7 +5,6 @@ const assertions = await runSyntheticJourney({
   name: "Checkpoints",
   entry: "tests/fixtures/checkpoints-browser.ts",
   directory: "dist/acceptance/checkpoints-audit",
-  port: Number(process.env["FOLIODASH_CHECKPOINTS_AUDIT_PORT"] ?? 4201),
   readySelector: ".checkpoint-form",
   run: async ({ evaluate, evaluateWith, waitFor, check, click, text }) => {
     const set = async (selector: string, value: string): Promise<void> => {

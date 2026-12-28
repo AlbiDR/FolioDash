@@ -71,7 +71,7 @@ describe("bank sheets broken by people and programs", () => {
   it("saves nothing wrong in silence after one mistake", () => {
     expect(all.length).toBeGreaterThan(8000);
     expect(silent(all)).toEqual([]);
-  });
+  }, 30_000);
 
   it("saves nothing wrong in silence after two", () => {
     const passed = all.filter(({ sheet }) => interpretFideuramSheet(sheet).ok);
@@ -82,5 +82,6 @@ describe("bank sheets broken by people and programs", () => {
       silent(messySheets(sheet).filter((_, at) => at % 4 === part % 4)).map((wrong) => `${mistake} + ${wrong}`),
     );
     expect(both).toEqual([]);
-  });
+    // Thousands of sheets: a second here, over five on a busy CI runner that also measures coverage.
+  }, 30_000);
 });

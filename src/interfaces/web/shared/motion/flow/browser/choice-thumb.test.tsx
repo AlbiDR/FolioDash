@@ -51,6 +51,13 @@ function off(name: string): number {
 /** The words drawn in the accent. */
 const lit = (): (string | null)[] =>
   [...host.querySelectorAll(".choice-words > [data-on]")].map((word) => word.getAttribute("data-word"));
+/** Everything that moves anywhere, by name, so a failure says what it was. */
+const everythingMoving = (): string[] =>
+  document.getAnimations().map((animation) => {
+    const { target } = animation.effect as KeyframeEffect;
+    const what = animation instanceof CSSTransition ? animation.transitionProperty : animation.id;
+    return `${what} of ${target?.className ?? ""} "${target?.textContent ?? ""}" at ${String(animation.currentTime)}`;
+  });
 const moving = (): Animation[] => thumb().getAnimations();
 async function rest(): Promise<void> {
   while (moving().length > 0) await frame();
@@ -291,7 +298,7 @@ it("leaves no movement behind when it is taken away midway", async () => {
   expect(running).toHaveLength(2);
   render(null, host);
   expect(running.map((animation) => animation.playState)).toEqual(["idle", "idle"]);
-  expect(document.getAnimations()).toHaveLength(0);
+  expect(everythingMoving()).toEqual([]);
 });
 
 /** At rest on a choice: nothing moves, and the thumb, its words and the accent are there. */
@@ -313,7 +320,7 @@ it("is on the choice when it is shown again after a choice made while it was hid
   show("3M");
   await frame();
   await frame();
-  expect(document.getAnimations()).toHaveLength(0);
+  expect(everythingMoving()).toEqual([]);
   host.style.display = "";
   await frame();
   await frame();
@@ -326,7 +333,7 @@ it("arrives without a way when a choice follows none", async () => {
   show("All");
   await frame();
   show("none");
-  expect(document.getAnimations()).toHaveLength(0);
+  expect(everythingMoving()).toEqual([]);
   expect(thumb().hasAttribute("data-moving")).toBe(false);
   show("3M");
   expectRest("3M");

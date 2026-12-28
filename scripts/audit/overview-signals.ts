@@ -7,7 +7,6 @@ const assertions = await runSyntheticJourney({
   name: "Portfolio signals",
   entry: "tests/fixtures/overview-browser.ts",
   directory: "dist/acceptance/overview-audit",
-  port: Number(process.env["FOLIODASH_OVERVIEW_AUDIT_PORT"] ?? 4310),
   readySelector: ".portfolio-dashboard",
   run: async ({ evaluate, waitFor, check }) => {
     const settle = async (): Promise<void> => {

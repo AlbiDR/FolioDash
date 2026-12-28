@@ -1,18 +1,21 @@
 // First, as in the app: it changes how fields report what is typed.
 import { Suspense } from "preact/compat";
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it } from "vitest";
 import { answerTo, press, settle, type } from "../../../../../tests/fixtures/saves/screen";
 import { january, saved, world } from "../../../../../tests/fixtures/session/session-test-support";
 import { createImportDraftStore, createTypedDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import "../../shared/tokens.css";
 import { ImportRoutes } from "../app-import-routes";
+import { HistoryView, ImportView } from "../app-views";
 import type { Session } from "../session/session";
 
 const KEY = "synthetic-forgotten-draft";
 const host = document.createElement("div");
 document.body.append(host);
+// The pages load on demand. How long that takes on a busy machine is not what these tests are about.
+beforeAll(() => Promise.all([ImportView.load(), HistoryView.load()]));
 afterEach(() => {
   render(null, host);
   localStorage.removeItem(KEY);

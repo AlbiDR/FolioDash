@@ -59,6 +59,7 @@ describe("the checks of npm run verify", () => {
       "verify:design",
       "verify:contributors",
       "verify:punctuation",
+      "verify:audit-words",
     ];
     const ordered = ["test", "verify:coverage", "build", "audit:startup-size", "verify:pwa", "verify:content"];
     expect(checks).toEqual([...source, ...ordered]);

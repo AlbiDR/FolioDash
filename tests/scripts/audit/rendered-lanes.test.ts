@@ -24,8 +24,8 @@ function commandsOfEveryLane(): string[] {
       encoding: "utf8",
       env: { ...process.env, PATH: `${folder}${delimiter}${process.env["PATH"] ?? ""}` },
     })
-      .trim()
-      .split("\n");
+      .split("\n")
+      .filter((line) => line.startsWith("run "));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

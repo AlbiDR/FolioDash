@@ -68,7 +68,7 @@ flowchart LR
 
 ## Lanes
 
-[The rendered audit runner](../../scripts/audit/rendered.ts) owns lane membership. A lane is one CI job: a list of audits for one engine. `npm run audit:rendered` runs every lane locally, one after another, and `npm run audit:rendered -- webkit-page-overflow` runs one. CI reads its two matrices from the same file (`node scripts/audit/rendered.ts --lanes chrome` and `--lanes playwright`), so a lane added there appears in CI without a workflow change. A lane runs all its audits and reports every failure at the end, so one failed audit never hides another.
+[The rendered audit runner](../../scripts/audit/rendered.ts) owns lane membership. A lane is one CI job: a list of audits for one engine. `npm run audit:rendered` runs every lane locally, four at the same time, and `npm run audit:rendered -- webkit-page-overflow` runs one. CI reads its two matrices from the same file (`node scripts/audit/rendered.ts --lanes chrome` and `--lanes playwright`), so a lane added there appears in CI without a workflow change. A lane runs all its audits and reports every failure at the end, so one failed audit never hides another.
 
 The runner refuses more than fourteen lanes. Beside the lanes run `verify`, CodeQL and the screenshots (and, in the weekly run, the dense history audits and the dependency update), so fourteen lanes make at most nineteen jobs at once, and a free account runs twenty. When an audit grows or a new one arrives, put it in a lane of the engine it needs and rebalance by measured time instead of adding lanes. An audit that is itself the longest piece is cut by what it covers, as the interaction and cross-engine audits are.
 

@@ -31,22 +31,19 @@ const nextLoad = (): number => {
   return load;
 };
 let result: Awaited<ReturnType<typeof runGroups>> = { written: 0, failures: [] };
-await withLocalBrowser(
-  async (browser) => {
-    await prepareBrowser(browser);
-    result = await runGroups(browser, {
-      output: OUTPUT,
-      selection,
-      limit: MAX_DIFFERING,
-      capture: async ({ screen, device, theme, shoot }) => {
-        await eachPopup(browser, screen, device, theme, nextLoad, async (popup) => {
-          await shoot(popup.name, popup.view);
-        });
-      },
-    });
-  },
-  Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4198),
-);
+await withLocalBrowser(async (browser) => {
+  await prepareBrowser(browser);
+  result = await runGroups(browser, {
+    output: OUTPUT,
+    selection,
+    limit: MAX_DIFFERING,
+    capture: async ({ screen, device, theme, shoot }) => {
+      await eachPopup(browser, screen, device, theme, nextLoad, async (popup) => {
+        await shoot(popup.name, popup.view);
+      });
+    },
+  });
+});
 console.log(`${String(result.written)} popups written to ${OUTPUT}.`);
 if (result.failures.length > 0)
   throw new Error(`More than ${percent(MAX_DIFFERING)} differs from the screenshot in: ${result.failures.join(", ")}.`);

@@ -64,43 +64,40 @@ const TOGGLE_SIDEBAR = `new Promise((done) => {
 const findings: string[] = [];
 let checks = 0;
 
-await withLocalBrowser(
-  async (browser) => {
-    const { call, evaluate } = browser;
-    await call("DOM.enable");
-    const steps = createSteps(browser);
-    for (const route of ROUTES) {
-      for (const width of WIDTHS) {
-        await steps.visit(route, width);
-        await call("Emulation.setEmulatedMedia", {
-          features: [
-            { name: "prefers-color-scheme", value: "light" },
-            { name: "prefers-reduced-motion", value: "reduce" },
-          ],
-        });
-        await untilSettled(evaluate, REDUCED_MOTION_SETTLE_CAP);
-        const where = `${route} / ${width < 600 ? "phone" : "desktop"}`;
-        const result = JSON.parse((await evaluate(INSPECT)) as string) as { findings: string[]; smooth: string };
-        checks += 2;
-        for (const finding of result.findings) findings.push(`${where}: ${finding}`);
-        if (result.smooth === "smooth") findings.push(`${where}: smooth scrolling stays on`);
-        // Hiding amounts is immediate: right after the toggle nothing is transitioning or animating.
-        const immediate = (await evaluate(
-          `new Promise((done) => { const toggle = document.querySelector(".privacy-toggle"); toggle.click(); requestAnimationFrame(() => requestAnimationFrame(() => { const slow = document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().activeDuration > ${String(NEGLIGIBLE_MS)}).length; const hidden = toggle.getAttribute("aria-pressed") === "true"; toggle.click(); done(hidden && slow === 0); })); })`,
-        )) as boolean;
+await withLocalBrowser(async (browser) => {
+  const { call, evaluate } = browser;
+  await call("DOM.enable");
+  const steps = createSteps(browser);
+  for (const route of ROUTES) {
+    for (const width of WIDTHS) {
+      await steps.visit(route, width);
+      await call("Emulation.setEmulatedMedia", {
+        features: [
+          { name: "prefers-color-scheme", value: "light" },
+          { name: "prefers-reduced-motion", value: "reduce" },
+        ],
+      });
+      await untilSettled(evaluate, REDUCED_MOTION_SETTLE_CAP);
+      const where = `${route} / ${width < 600 ? "phone" : "desktop"}`;
+      const result = JSON.parse((await evaluate(INSPECT)) as string) as { findings: string[]; smooth: string };
+      checks += 2;
+      for (const finding of result.findings) findings.push(`${where}: ${finding}`);
+      if (result.smooth === "smooth") findings.push(`${where}: smooth scrolling stays on`);
+      // Hiding amounts is immediate: right after the toggle nothing is transitioning or animating.
+      const immediate = (await evaluate(
+        `new Promise((done) => { const toggle = document.querySelector(".privacy-toggle"); toggle.click(); requestAnimationFrame(() => requestAnimationFrame(() => { const slow = document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().activeDuration > ${String(NEGLIGIBLE_MS)}).length; const hidden = toggle.getAttribute("aria-pressed") === "true"; toggle.click(); done(hidden && slow === 0); })); })`,
+      )) as boolean;
+      checks += 1;
+      if (!immediate) findings.push(`${where}: hiding amounts is not immediate`);
+      if (width < 600) continue;
+      for (const change of ["the sidebar's first change", "its change back"]) {
+        const late = (await evaluate(TOGGLE_SIDEBAR)) as string;
         checks += 1;
-        if (!immediate) findings.push(`${where}: hiding amounts is not immediate`);
-        if (width < 600) continue;
-        for (const change of ["the sidebar's first change", "its change back"]) {
-          const late = (await evaluate(TOGGLE_SIDEBAR)) as string;
-          checks += 1;
-          if (late !== "") findings.push(`${where}: after ${change}, still settling: ${late}`);
-        }
+        if (late !== "") findings.push(`${where}: after ${change}, still settling: ${late}`);
       }
     }
-  },
-  Number(process.env["FOLIODASH_MOTION_PORT"] ?? 4194),
-);
+  }
+});
 
 const output = resolve("dist/reduced-motion-audit");
 mkdirSync(output, { recursive: true });

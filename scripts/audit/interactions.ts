@@ -47,17 +47,14 @@ const output = resolve(process.env["FOLIODASH_AUDIT_OUTPUT"] ?? "dist/interactio
 mkdirSync(output, { recursive: true });
 execFileSync("npm", ["run", "build:fixtures"], { stdio: "ignore" });
 
-await withLocalBrowser(
-  async (browser) => {
-    const { call } = browser;
-    await call("DOM.enable");
-    await call("CSS.enable");
-    await call("Emulation.setFocusEmulationEnabled", { enabled: true });
-    const context = { ...browser, ...createSteps(browser), ...surveyStates(browser) };
-    for (const journey of journeys) await journey(context);
-  },
-  Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4197),
-);
+await withLocalBrowser(async (browser) => {
+  const { call } = browser;
+  await call("DOM.enable");
+  await call("CSS.enable");
+  await call("Emulation.setFocusEmulationEnabled", { enabled: true });
+  const context = { ...browser, ...createSteps(browser), ...surveyStates(browser) };
+  for (const journey of journeys) await journey(context);
+});
 
 const ran = part === undefined ? Object.keys(parts) : [part];
 for (const { what, theme } of repairedRings(recordedRings, metRings, ran))

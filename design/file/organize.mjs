@@ -106,7 +106,7 @@ export function orderPages({ FILE, exec, pages, boards }) {
 export function sectionPages({ FILE, exec, pages, boards }) {
   const PAD = 80, names = Object.values(pageGroups(boards)).flat(), known = pages(), idOf = (p) => known.find((k) => k.name === p).id;
   const fields = ["id", "name", "type", "x", "y", "width", "height", "characters"];
-  const read = exec(FILE, names.map((p) => ({ command: "node.get", params: { id: idOf(p), depth: 1, fields } })), { save: false }).map((r) => r.result.children);
+  const read = exec(FILE, names.map((p) => ({ command: "node.get", params: { id: idOf(p), depth: 1, fields } }))).map((r) => r.result.children);
   const commands = [], home = {}; // page -> the step that made its first section
   names.forEach((page, n) => {
     const boxes = read[n].sort((a, b) => a.y - b.y);
@@ -173,13 +173,13 @@ export function linkIndex({ FILE, exec, id, home }) {
 
 /** The same index for tools: index.json, INDEX.md and the code links, read back from the built file. */
 export function writeIndex({ FILE, exec, out, boards, used }) {
-  const [pages, map, code] = exec(FILE, [{ command: "page.list" }, { command: "component.map" }, { command: "codeConnect.list" }], { save: false }).map((r) => r.result);
+  const [pages, map, code] = exec(FILE, [{ command: "page.list" }, { command: "component.map" }, { command: "codeConnect.list" }]).map((r) => r.result);
   const groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, names]) => names.map((n) => [n, g])));
   const name = Object.fromEntries(map.components.map((c) => [c.id, c.name])), linkOf = Object.fromEntries(code.components.map((c) => [c.name, c.links?.[0]?.source]));
   const record = (n) => components[n] ?? (n.startsWith("Icon/") ? asEntry(icons[n.slice(5)]) : n.startsWith("Mark/") ? asEntry(marks[n.slice(5)]) : null);
   const list = map.components.map((c) => ({ name: c.name, node: c.id, link: "figcraft://node/" + c.id, group: groupOf[c.name] ?? "Icons", source: linkOf[c.name], uses: c.uses.map((i) => name[i]), usedBy: c.usedBy.map((i) => name[i]), pages: used[c.name] ?? [], ...record(c.name) }));
   const sections = pages.filter((p) => !p.divider).map((p) => {
-    const kids = exec(FILE, [{ command: "node.get", params: { id: p.id, depth: 2, fields: ["id", "name", "type"] } }], { save: false })[0].result.children ?? [];
+    const kids = exec(FILE, [{ command: "node.get", params: { id: p.id, depth: 2, fields: ["id", "name", "type"] } }])[0].result.children ?? [];
     return { page: p.name, group: Object.entries(pageGroups(boards)).find(([, l]) => l.includes(p.name))?.[0], node: p.id, sections: kids.map((k) => ({ name: k.name, node: k.id, frames: (k.children ?? []).filter((f) => f.name?.startsWith(p.name + " / ")).map((f) => ({ name: f.name, node: f.id })) })) };
   });
   writeFileSync(out("index.json"), JSON.stringify({ note: "Built with foliodash.figcraft; node numbers hold for that build only, names are stable.", pages: sections, components: list }, null, 1));
@@ -190,6 +190,6 @@ export function writeIndex({ FILE, exec, out, boards, used }) {
     for (const n of GROUPS[g]) { const c = list.find((x) => x.name === n); if (c) lines.push(`| ${n} | ${(c.app ?? "nothing yet").replaceAll("|", "\\|")} | ${c.status} | ${c.source ?? [].concat(c.code ?? []).join(", ")} |`); }
   }
   writeFileSync(out("INDEX.md"), lines.join("\n") + "\n");
-  exec(FILE, [{ command: "codeConnect.export", params: { path: out("figcraft.connect.json") } }], { save: false });
+  exec(FILE, [{ command: "codeConnect.export", params: { path: out("figcraft.connect.json") } }]);
 }
 const asEntry = (e) => (e ? { app: e[0], status: e[1], change: e[2] } : null);

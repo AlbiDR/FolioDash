@@ -3,6 +3,7 @@
 
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
+import { createServer as createSocketServer } from "node:net";
 import { extname, join, normalize } from "node:path";
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -57,4 +58,19 @@ export async function serveStaticSite(root: string, hosted?: HostedSite): Promis
   const address = server.address();
   const origin = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}`;
   return { origin, owns: (url) => url.startsWith(origin), close: () => server.close() };
+}
+
+/** A port nobody uses, handed out by the system, so any number of audits can run at the same time. */
+export function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createSocketServer();
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      server.close(() => {
+        if (typeof address === "object" && address !== null) resolve(address.port);
+        else reject(new Error("The system gave no free port."));
+      });
+    });
+  });
 }

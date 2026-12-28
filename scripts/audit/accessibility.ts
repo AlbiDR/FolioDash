@@ -55,93 +55,90 @@ let closest: { readonly margin: number; readonly note: string } | null = null;
 const pairs = new Map<string, { ratio: number; needed: number; example: string }>();
 const found = new Map<string, { help: string; impact: string; nodes: number; elements: string[] }>();
 
-await withLocalBrowser(
-  async (browser) => {
-    const { call, evaluate } = browser;
-    await call("DOM.enable");
-    const steps = createSteps(browser);
-    for (const route of ROUTES) {
-      for (const viewport of VIEWPORTS) {
-        await steps.visit(route, viewport.width);
-        await steps.openDetails();
-        // Expenses opens on today, so which week row is selected depends on the calendar: none at a weekend, a
-        // different one each weekday. Selecting every row in turn audits each day state on the selected background
-        // whatever the date of the run, so a weekend pass can no longer hide a weekday failure.
-        const selections =
-          route === "expenses"
-            ? Array.from({ length: Number(await evaluate(WEEK_ROW_COUNT)) }, (_, index) => index)
-            : [undefined];
-        if (route === "expenses" && selections.length === 0) throw new Error("Expenses: no week rows to select.");
-        for (const selection of selections) {
-          if (selection !== undefined) {
-            await browser.waitFor(
-              async () => (await evaluate(selectWeekRow(selection))) === true,
-              `expenses: select week row ${String(selection + 1)}`,
-            );
-          }
-          const screen = `${route} ${viewport.name}${selection === undefined ? "" : ` day ${String(selection + 1)}`}`;
-          for (const scheme of SCHEMES) {
-            await call("Emulation.setEmulatedMedia", {
-              features: [
-                { name: "prefers-color-scheme", value: scheme },
-                { name: "prefers-reduced-motion", value: "reduce" },
-              ],
+await withLocalBrowser(async (browser) => {
+  const { call, evaluate } = browser;
+  await call("DOM.enable");
+  const steps = createSteps(browser);
+  for (const route of ROUTES) {
+    for (const viewport of VIEWPORTS) {
+      await steps.visit(route, viewport.width);
+      await steps.openDetails();
+      // Expenses opens on today, so which week row is selected depends on the calendar: none at a weekend, a
+      // different one each weekday. Selecting every row in turn audits each day state on the selected background
+      // whatever the date of the run, so a weekend pass can no longer hide a weekday failure.
+      const selections =
+        route === "expenses"
+          ? Array.from({ length: Number(await evaluate(WEEK_ROW_COUNT)) }, (_, index) => index)
+          : [undefined];
+      if (route === "expenses" && selections.length === 0) throw new Error("Expenses: no week rows to select.");
+      for (const selection of selections) {
+        if (selection !== undefined) {
+          await browser.waitFor(
+            async () => (await evaluate(selectWeekRow(selection))) === true,
+            `expenses: select week row ${String(selection + 1)}`,
+          );
+        }
+        const screen = `${route} ${viewport.name}${selection === undefined ? "" : ` day ${String(selection + 1)}`}`;
+        for (const scheme of SCHEMES) {
+          await call("Emulation.setEmulatedMedia", {
+            features: [
+              { name: "prefers-color-scheme", value: scheme },
+              { name: "prefers-reduced-motion", value: "reduce" },
+            ],
+          });
+          screens++;
+          // Navigation replaces the page, so axe is injected again on each screen.
+          await evaluate(`${axeSource};true`);
+          const violations = (await evaluate(
+            `axe.run(document,{runOnly:{type:"tag",values:${JSON.stringify(TAGS)}}}).then(r=>JSON.stringify(r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:(n.failureSummary||"").replace(/\\s+/g," ").trim()}))}))))`,
+          )) as string;
+          for (const violation of JSON.parse(violations) as Violation[]) {
+            found.set(`${violation.id} ${screen} ${scheme}`, {
+              help: violation.help,
+              impact: violation.impact ?? "unknown",
+              nodes: violation.nodes.length,
+              // The selector and axe's own explanation (for contrast: the colours and ratio) make a CI failure
+              // diagnosable from the log alone.
+              elements: violation.nodes.map((node) => `${node.target.map(String).join(" ")}: ${node.summary}`),
             });
-            screens++;
-            // Navigation replaces the page, so axe is injected again on each screen.
-            await evaluate(`${axeSource};true`);
-            const violations = (await evaluate(
-              `axe.run(document,{runOnly:{type:"tag",values:${JSON.stringify(TAGS)}}}).then(r=>JSON.stringify(r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:(n.failureSummary||"").replace(/\\s+/g," ").trim()}))}))))`,
-            )) as string;
-            for (const violation of JSON.parse(violations) as Violation[]) {
-              found.set(`${violation.id} ${screen} ${scheme}`, {
-                help: violation.help,
-                impact: violation.impact ?? "unknown",
-                nodes: violation.nodes.length,
-                // The selector and axe's own explanation (for contrast: the colours and ratio) make a CI failure
-                // diagnosable from the log alone.
-                elements: violation.nodes.map((node) => `${node.target.map(String).join(" ")}: ${node.summary}`),
-              });
-            }
-            const { words, valueCards } = (await evaluate(
-              `${wordsScript};__contrast.measureUndecidedWords()`,
-            )) as WordReport;
-            measuredWords += words.length;
-            valueCardWords += valueCards.measured;
-            const unmeasured = valueCardFault(route, valueCards);
-            if (unmeasured !== null)
-              found.set(`value-card-not-measured ${screen} ${scheme}`, {
-                help: "The words on the value card must be measured, or a pass says nothing about them",
-                impact: "serious",
-                nodes: valueCards.cards,
-                elements: [unmeasured],
-              });
-            const tooLow: string[] = [];
-            for (const { target, text, reason, needed, ratio, note } of words) {
-              const example = `${target} "${text}" (${reason})`;
-              if (ratio === null) tooLow.push(`${example}: cannot be measured, ${note}`);
-              else if (ratio < needed)
-                tooLow.push(`${example}: contrast ${ratio.toFixed(2)}, ${note}, ${String(needed)} needed`);
-              if (ratio === null) continue;
-              if (closest === null || ratio / needed < closest.margin)
-                closest = { margin: ratio / needed, note: `${ratio.toFixed(2)} of ${String(needed)}, ${note}` };
-              if (!pairs.has(`${scheme} ${note}`))
-                pairs.set(`${scheme} ${note}`, { ratio: Number(ratio.toFixed(2)), needed, example });
-            }
-            if (tooLow.length > 0)
-              found.set(`contrast-axe-cannot-tell ${screen} ${scheme}`, {
-                help: "Words must reach their contrast against the worst color behind them",
-                impact: "serious",
-                nodes: tooLow.length,
-                elements: tooLow,
-              });
           }
+          const { words, valueCards } = (await evaluate(
+            `${wordsScript};__contrast.measureUndecidedWords()`,
+          )) as WordReport;
+          measuredWords += words.length;
+          valueCardWords += valueCards.measured;
+          const unmeasured = valueCardFault(route, valueCards);
+          if (unmeasured !== null)
+            found.set(`value-card-not-measured ${screen} ${scheme}`, {
+              help: "The words on the value card must be measured, or a pass says nothing about them",
+              impact: "serious",
+              nodes: valueCards.cards,
+              elements: [unmeasured],
+            });
+          const tooLow: string[] = [];
+          for (const { target, text, reason, needed, ratio, note } of words) {
+            const example = `${target} "${text}" (${reason})`;
+            if (ratio === null) tooLow.push(`${example}: cannot be measured, ${note}`);
+            else if (ratio < needed)
+              tooLow.push(`${example}: contrast ${ratio.toFixed(2)}, ${note}, ${String(needed)} needed`);
+            if (ratio === null) continue;
+            if (closest === null || ratio / needed < closest.margin)
+              closest = { margin: ratio / needed, note: `${ratio.toFixed(2)} of ${String(needed)}, ${note}` };
+            if (!pairs.has(`${scheme} ${note}`))
+              pairs.set(`${scheme} ${note}`, { ratio: Number(ratio.toFixed(2)), needed, example });
+          }
+          if (tooLow.length > 0)
+            found.set(`contrast-axe-cannot-tell ${screen} ${scheme}`, {
+              help: "Words must reach their contrast against the worst color behind them",
+              impact: "serious",
+              nodes: tooLow.length,
+              elements: tooLow,
+            });
         }
       }
     }
-  },
-  Number(process.env["FOLIODASH_A11Y_PORT"] ?? 4196),
-);
+  }
+});
 
 const output = resolve("dist/accessibility-audit");
 mkdirSync(output, { recursive: true });

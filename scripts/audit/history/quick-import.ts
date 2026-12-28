@@ -5,7 +5,6 @@ const assertions = await runSyntheticJourney({
   name: "Quick import",
   entry: "tests/fixtures/quick-browser.ts",
   directory: "dist/acceptance/quick-audit",
-  port: Number(process.env["FOLIODASH_QUICK_AUDIT_PORT"] ?? 4203),
   readySelector: ".questions-rail",
   run: async ({ evaluate, waitFor, check, click }) => {
     const buttons =

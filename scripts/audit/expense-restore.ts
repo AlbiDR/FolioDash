@@ -5,7 +5,6 @@ const assertions = await runSyntheticJourney({
   name: "Expense restore",
   entry: "tests/fixtures/expense-restore-browser.ts",
   directory: "dist/acceptance/expense-restore-audit",
-  port: Number(process.env["FOLIODASH_EXPENSE_RESTORE_AUDIT_PORT"] ?? 4200),
   readySelector: ".account-expenses",
   run: async ({ evaluate, waitFor, check, click, text }) => {
     await evaluate(

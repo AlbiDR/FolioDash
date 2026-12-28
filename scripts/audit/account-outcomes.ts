@@ -7,7 +7,6 @@ const assertions = await runSyntheticJourney({
   name: "Your data outcomes",
   entry: "tests/fixtures/account-browser.ts",
   directory: "dist/acceptance/account-audit",
-  port: Number(process.env["FOLIODASH_ACCOUNT_AUDIT_PORT"] ?? 4202),
   readySelector: "#account-connection-heading",
   run: async ({ evaluate, waitFor, check, click, text, call }) => {
     const seen = async (value: string, label: string): Promise<void> => {

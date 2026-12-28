@@ -37,26 +37,23 @@ rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
 
 const written: string[] = [];
-await withLocalBrowser(
-  async (browser) => {
-    await prepareBrowser(browser);
-    for (const device of DEVICES) {
-      for (const theme of THEMES) {
-        for (const screen of SCREENS) {
-          const { height, content } = await openScreen(browser, screen, device, theme, written.length);
-          const file = `${screen.name}-${device.name}-${theme}.png`;
-          writeFileSync(join(OUTPUT, file), Buffer.from(await screenshot(browser), "base64"));
-          written.push(file);
-          const note = content > MAX_HEIGHT ? ` (cut from ${String(content)}px)` : "";
-          console.log(
-            `Captured ${file}, ${String(device.width)}x${String(height)}px at ${String(device.scale)}x${note}.`,
-          );
-        }
+await withLocalBrowser(async (browser) => {
+  await prepareBrowser(browser);
+  for (const device of DEVICES) {
+    for (const theme of THEMES) {
+      for (const screen of SCREENS) {
+        const { height, content } = await openScreen(browser, screen, device, theme, written.length);
+        const file = `${screen.name}-${device.name}-${theme}.png`;
+        writeFileSync(join(OUTPUT, file), Buffer.from(await screenshot(browser), "base64"));
+        written.push(file);
+        const note = content > MAX_HEIGHT ? ` (cut from ${String(content)}px)` : "";
+        console.log(
+          `Captured ${file}, ${String(device.width)}x${String(height)}px at ${String(device.scale)}x${note}.`,
+        );
       }
     }
-  },
-  Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4198),
-);
+  }
+});
 
 writeFileSync(
   join(OUTPUT, "receipt.json"),

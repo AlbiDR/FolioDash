@@ -42,60 +42,57 @@ buildApp();
 mkdirSync(OUTPUT, { recursive: true });
 let load = 0;
 let result: Awaited<ReturnType<typeof runGroups>> = { written: 0, failures: [] };
-await withLocalBrowser(
-  async (browser) => {
-    await prepareBrowser(browser);
-    result = await runGroups(browser, {
-      output: OUTPUT,
-      selection,
-      limit: MAX_DIFFERING,
-      capture: async ({ screen, device, theme, shoot }) => {
-        load += 1;
-        await openScreen(browser, screen, device, theme, load);
-        const options = (await browser.evaluate(
-          `[...document.querySelectorAll(${JSON.stringify(SELECTORS)})].map((button) => (button.getAttribute("aria-label") ?? button.textContent ?? "").trim())`,
-        )) as string[];
-        const taken = new Map<string, number>();
-        const states: State[] = [
-          // A fund page is reached through the first fund, so the demo with no funds has none to show.
-          ...VARIANTS.filter((variant) => !(screen.fund === true && variant === "empty")).map((variant) => ({
-            name: `demo-${variant}`,
-            variant,
-          })),
-          {
-            name: "amounts-hidden",
+await withLocalBrowser(async (browser) => {
+  await prepareBrowser(browser);
+  result = await runGroups(browser, {
+    output: OUTPUT,
+    selection,
+    limit: MAX_DIFFERING,
+    capture: async ({ screen, device, theme, shoot }) => {
+      load += 1;
+      await openScreen(browser, screen, device, theme, load);
+      const options = (await browser.evaluate(
+        `[...document.querySelectorAll(${JSON.stringify(SELECTORS)})].map((button) => (button.getAttribute("aria-label") ?? button.textContent ?? "").trim())`,
+      )) as string[];
+      const taken = new Map<string, number>();
+      const states: State[] = [
+        // A fund page is reached through the first fund, so the demo with no funds has none to show.
+        ...VARIANTS.filter((variant) => !(screen.fund === true && variant === "empty")).map((variant) => ({
+          name: `demo-${variant}`,
+          variant,
+        })),
+        {
+          name: "amounts-hidden",
+          variant: "typical",
+          action: `document.querySelector(".privacy-toggle")?.click()`,
+        },
+        ...options.map((label, index) => {
+          const base = `select-${slug(label)}`;
+          taken.set(base, (taken.get(base) ?? 0) + 1);
+          const count = taken.get(base) ?? 1;
+          return {
+            name: count > 1 ? `${base}-${String(count)}` : base,
             variant: "typical",
-            action: `document.querySelector(".privacy-toggle")?.click()`,
-          },
-          ...options.map((label, index) => {
-            const base = `select-${slug(label)}`;
-            taken.set(base, (taken.get(base) ?? 0) + 1);
-            const count = taken.get(base) ?? 1;
-            return {
-              name: count > 1 ? `${base}-${String(count)}` : base,
-              variant: "typical",
-              action: `document.querySelectorAll(${JSON.stringify(SELECTORS)})[${String(index)}]?.click()`,
-            };
-          }),
-        ];
-        const text = async (): Promise<string> =>
-          String(await browser.evaluate("document.querySelector('#main-content')?.innerText ?? ''"));
-        const typical = await text();
-        for (const state of states) {
-          load += 1;
-          await openScreen(browser, screen, device, theme, load, state.variant);
-          if (state.name.startsWith("demo-") && (await text()) === typical) continue;
-          if (state.action !== undefined) {
-            await browser.evaluate(state.action);
-            await settleScreen(browser, device);
-          }
-          await shoot(state.name);
+            action: `document.querySelectorAll(${JSON.stringify(SELECTORS)})[${String(index)}]?.click()`,
+          };
+        }),
+      ];
+      const text = async (): Promise<string> =>
+        String(await browser.evaluate("document.querySelector('#main-content')?.innerText ?? ''"));
+      const typical = await text();
+      for (const state of states) {
+        load += 1;
+        await openScreen(browser, screen, device, theme, load, state.variant);
+        if (state.name.startsWith("demo-") && (await text()) === typical) continue;
+        if (state.action !== undefined) {
+          await browser.evaluate(state.action);
+          await settleScreen(browser, device);
         }
-      },
-    });
-  },
-  Number(process.env["FOLIODASH_AUDIT_PORT"] ?? 4198),
-);
+        await shoot(state.name);
+      }
+    },
+  });
+});
 console.log(`${String(result.written)} states written to ${OUTPUT}.`);
 if (result.failures.length > 0)
   throw new Error(`More than ${percent(MAX_DIFFERING)} differs from the screenshot in: ${result.failures.join(", ")}.`);

@@ -173,7 +173,7 @@ await withLocalBrowser(async (browser) => {
       }
     }
   }
-}, 4219);
+});
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, `${JSON.stringify(snapshot, null, 1)}\n`);

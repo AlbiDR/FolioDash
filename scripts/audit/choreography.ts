@@ -121,7 +121,7 @@ await withLocalBrowser(async (browser) => {
     measurements[`${route}:enter`] = await measureArrival(browser, hash, address(origin, hash, `${route}-enter`));
     await freeze(call, false);
   }
-}, 4211);
+});
 
 mkdirSync(output, { recursive: true });
 writeFileSync(resolve(output, "report.json"), `${JSON.stringify(measurements, null, 2)}\n`);

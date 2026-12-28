@@ -1,6 +1,6 @@
-// Turns token-named descriptions into figcraft-cli commands. The only file that knows the tool.
-import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+// Turns token-named descriptions into figcraft-cli commands. The only file that knows its commands; session.mjs talks to it.
+import { REPO, out } from "../paths.mjs";
+import { openSession } from "./session.mjs";
 import * as T from "../system/tokens.mjs";
 import { ICONS, MARKS, STROKE, PLATE_OPACITY, sizeKey, shown } from "../system/icons.mjs";
 import { BRAND } from "../system/brand.mjs";
@@ -307,7 +307,7 @@ export function instance(parent, set, props = {}, o = {}) {
 }
 
 const waiting = [];
-/** A change whose answer nobody needs: it travels with the next exec, because every run reads and writes the whole file. */
+/** A change whose answer nobody needs: it travels with the next exec. */
 export const later = (...list) => waiting.push(...list);
 /** Puts a photograph of the app on a page at its own size, locked and named; gives back its height. */
 export function picture(on, path, name, x, y, { width, height }) {
@@ -316,16 +316,19 @@ export function picture(on, path, name, x, y, { width, height }) {
     { command: "node.set", params: { ids: [it], locked: true } }] } });
   return height;
 }
-export function exec(file, asked, { fresh = false, save = true } = {}) {
-  const before = waiting.splice(0), list = [...before, ...asked];
-  save ||= before.length > 0;
-  const script = file + ".commands.json";
-  writeFileSync(script, JSON.stringify(list));
-  const args = ["run", ...(fresh ? [] : ["--in", file]), script, ...(save ? ["--out", file, ...(fresh ? [] : ["--in-place"])] : [])];
-  try {
-    return execFileSync("figcraft-cli", args, { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l)).slice(before.length);
-  } catch (e) {
-    throw new Error(String(e.stderr).slice(0, 900));
-  }
+let ask;
+/** Opens the build's one file: a new empty one, or the one given. */
+export function open(file) {
+  ask = openSession([out(""), REPO]);
+  if (file) ask("open_file", { path: file });
 }
-
+/** Runs commands in the open file, in order. */
+export function exec(file, asked) {
+  const before = waiting.splice(0);
+  return ask("batch", { commands: [...before, ...asked] }).slice(before.length).map((result) => ({ result }));
+}
+/** Saves the open file, with every change still waiting. */
+export function write(file) {
+  if (waiting.length) exec(file, []);
+  ask("save_file", { path: file });
+}

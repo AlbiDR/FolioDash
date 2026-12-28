@@ -25,7 +25,7 @@ const WIDTHS = [390, 1024, 1440] as const;
 const results: unknown[] = [];
 
 // Keep classic scrollbars visible here so a deferred route cannot shift the shell unnoticed.
-await withLocalBrowser(checkReloads, 4297, undefined, false);
+await withLocalBrowser(checkReloads, undefined, false);
 
 async function checkReloads({ call, evaluate, origin, waitFor }: LocalBrowser): Promise<void> {
   await call("Emulation.setTimezoneOverride", { timezoneId: "UTC" });
@@ -307,7 +307,7 @@ await withLocalBrowser(async ({ call, evaluate, origin, waitFor }) => {
   );
   assert.deepEqual(await evaluate("window.syncNotices"), []);
   assert.equal(await evaluate("window.signInAttempted === true"), false);
-}, 4297);
+});
 
 // The report and the verdict wait for both sessions, so a later failure can never follow a printed pass.
 const output = resolve("dist/reload-stability");

@@ -382,7 +382,7 @@ await withLocalBrowser(async (browser) => {
     }
     results.push({ name: screen.name, result: layout });
   }
-}, 4248);
+});
 
 writeFileSync(
   resolve(output, "report.json"),
