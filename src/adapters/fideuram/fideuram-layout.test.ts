@@ -329,3 +329,46 @@ describe("a product row without an ISIN", () => {
     ]);
   });
 });
+
+describe("the same figure written by another program", () => {
+  it("reads the same number of shares with the dust of a stored number on it", () => {
+    const clean = interpretOk(syntheticSheet());
+    const dusty = interpretOk(withCell(syntheticSheet(), ROW.productA, COL.G, number("100.00000000000001")));
+    expect(clean.funds[0]?.quantity).not.toBeNull();
+    expect(quantityOf(dusty, 0)).toBe("100");
+    expect(dusty.adjustments).toEqual([]);
+  });
+
+  it("reads numbers written with an exponent", () => {
+    let sheet = withCell(syntheticSheet(), ROW.productA, COL.G, number("1.0E2"));
+    sheet = withCell(sheet, ROW.productA, COL.M, number("1.25E3"));
+    const statement = interpretOk(sheet);
+    expect(quantityOf(statement, 0)).toBe("100");
+    expect(statement.funds[0]?.marketValue).toBe(125000);
+  });
+
+  describe("an average cost that can mean two things", () => {
+    const costOf = (price: string | undefined, cost: string, shares = true) => {
+      let sheet = withCell(syntheticSheet(), ROW.productA, COL.J, text(cost));
+      if (price !== undefined) sheet = withCell(sheet, ROW.productA, COL.H, text(price));
+      if (!shares) sheet = withCell(sheet, ROW.productA, COL.G, undefined);
+      const { funds, adjustments } = interpretOk(sheet);
+      const value = funds[0]?.costInEuros;
+      return { cost: value == null ? null : decimalToString(value), notes: adjustments.map((entry) => entry.message) };
+    };
+    it("is read the way the price of the same fund is written", () => {
+      expect(costOf("12,500\u20ac ", "1,234\u20ac ").cost).toBe("1.234");
+      expect(costOf("12.500\u20ac", "1.234\u20ac").cost).toBe("1.234");
+      expect(costOf("12.500\u20ac", "1,234\u20ac").cost).toBe("1234");
+      expect(costOf("12,500\u20ac ", "1.234\u20ac").cost).toBe("1234");
+    });
+    it("is left out and said when nothing shows which it is", () => {
+      const { cost, notes } = costOf("12,500\u20ac ", "1,234\u20ac ", false);
+      expect(cost).toBeNull();
+      expect(notes).toContain("the average cost of Example Fund A Acc EUR can be read in two ways and is ignored");
+    });
+    it("is no question in the bank's own four decimals", () => {
+      expect(costOf("12,500\u20ac ", "1,2345\u20ac ", false).cost).toBe("1.2345");
+    });
+  });
+});

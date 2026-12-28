@@ -1,4 +1,11 @@
-import { type Decimal, decimalFromParts, decimalsEqual, parseDecimal } from "../../core/values/decimal";
+import {
+  type Decimal,
+  decimalFromParts,
+  decimalsEqual,
+  parseDecimal,
+  withoutDust,
+  withoutExponent,
+} from "../../core/values/decimal";
 import { type IsoDate, fromSpreadsheetSerial, parseBankDate } from "../../core/values/iso-date";
 import {
   type EuroCents,
@@ -64,13 +71,19 @@ function decimalReadings(text: string): Decimal[] {
   return readings;
 }
 
+/** The number a number cell holds, whichever way the program that saved the file wrote it down. */
+function numberIn(text: string): Decimal | null {
+  const value = parseDecimal(withoutExponent(text));
+  return value === null ? null : withoutDust(value);
+}
+
 function isPositive(value: Decimal): boolean {
   return value.units > 0n;
 }
 
 /** A quantity stored as a time duration (hours.minutes typed into a time format) has many possible readings. */
 function durationReadings(text: string): Decimal[] {
-  const days = parseDecimal(text);
+  const days = parseDecimal(withoutExponent(text));
   if (!days) return [];
   const numerator = days.units * 1440n;
   const denominator = 10n ** BigInt(days.scale);
@@ -97,7 +110,7 @@ export function readQuantity(cell: RawCell | undefined): ReadResult<Decimal> {
         durationReadings(cell.text).map((value) => ({ value, adjustment: "quantity stored as a time duration" })),
       );
     }
-    const value = parseDecimal(cell.text);
+    const value = numberIn(cell.text);
     return value && value.units >= 0n ? ok([{ value, adjustment: null }]) : { status: "unreadable" };
   }
   if (cell.kind === "text") {
@@ -119,7 +132,7 @@ function currencyOf(symbol: string): Currency | null {
 export function readPrice(cell: RawCell | undefined): ReadResult<PriceReading> {
   if (cell === undefined || isMissing(cell)) return { status: "missing" };
   if (cell.kind === "number") {
-    const value = parseDecimal(cell.text);
+    const value = numberIn(cell.text);
     return value && isPositive(value)
       ? ok([{ value: { value, currency: null }, adjustment: "price stored as a number" }])
       : { status: "unreadable" };
@@ -141,10 +154,39 @@ export function readPrice(cell: RawCell | undefined): ReadResult<PriceReading> {
   );
 }
 
+// A comma or a point with exactly three figures after it stands for decimals or for thousands: `1,234` or `1.234`.
+const EITHER_MARK = /^([1-9]\d{0,2})([.,])(\d{3})$/u;
+
+/** The mark a price writes its decimals with, null when it is no text or has none. */
+function decimalMark(cell: RawCell | undefined): string | null {
+  return cell?.kind === "text" ? (/([.,])\d+\s*[€$]?\s*$/u.exec(cell.text)?.[1] ?? null) : null;
+}
+
+/**
+ * The average cost of a share. Nothing in the file checks it, so where its one mark can mean two things the price of the
+ * same fund decides: `proven` is that price once shares and value have shown how it reads, and a file writes both alike.
+ * Without one, both readings are given back.
+ */
+export function readCost(cell: RawCell | undefined, proven: RawCell | undefined): ReadResult<PriceReading> {
+  const cost = readPrice(cell);
+  if (cost.status !== "ok" || cell?.kind !== "text") return cost;
+  const either = EITHER_MARK.exec((PRICE_WITH_SYMBOL.exec(cell.text.trim())?.[1] ?? "").trim());
+  const [decimals] = cost.candidates;
+  const whole = either === null ? null : parseDecimal(`${either[1] ?? ""}${either[3] ?? ""}`);
+  if (either === null || decimals === undefined || whole === null) return cost;
+  const mark = decimalMark(proven);
+  if (mark === either[2]) return cost;
+  const thousands = {
+    value: { ...decimals.value, value: whole },
+    adjustment: "price text differs from the bank's form",
+  };
+  return ok(mark === null ? [decimals, thousands] : [thousands]);
+}
+
 export function readRate(cell: RawCell | undefined): ReadResult<Decimal> {
   if (cell === undefined || isMissing(cell)) return { status: "missing" };
   if (cell.kind === "number") {
-    const value = parseDecimal(cell.text);
+    const value = numberIn(cell.text);
     return value && isPositive(value)
       ? ok([{ value, adjustment: "exchange rate stored as a number" }])
       : { status: "unreadable" };
@@ -166,7 +208,7 @@ export function readRate(cell: RawCell | undefined): ReadResult<Decimal> {
 export function readRisk(cell: RawCell | undefined): ReadResult<Decimal> {
   if (cell === undefined || isMissing(cell)) return { status: "missing" };
   if (cell.kind === "number") {
-    const value = parseDecimalFraction(cell.text);
+    const value = parseDecimalFraction(withoutExponent(cell.text));
     return value ? ok([{ value, adjustment: null }]) : { status: "unreadable" };
   }
   if (cell.kind !== "text") return { status: "unreadable" };
@@ -187,7 +229,7 @@ function parseDecimalFraction(text: string): Decimal | null {
 export function readMoney(cell: RawCell | undefined, nativeText: boolean): ReadResult<EuroCents> {
   if (cell === undefined || isMissing(cell)) return { status: "missing" };
   if (cell.kind === "number") {
-    const value = parseDecimalAsCents(cell.text);
+    const value = parseDecimalAsCents(withoutExponent(cell.text));
     return value === null
       ? { status: "unreadable" }
       : ok([{ value, adjustment: nativeText ? "amount stored as a number" : null }]);

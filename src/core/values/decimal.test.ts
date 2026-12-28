@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { compareDecimals, decimalToNumber, decimalToString, decimalsEqual, parseDecimal } from "./decimal";
+import {
+  compareDecimals,
+  decimalToNumber,
+  decimalToString,
+  decimalsEqual,
+  parseDecimal,
+  withoutDust,
+  withoutExponent,
+} from "./decimal";
 
 function decimal(text: string) {
   const result = parseDecimal(text);
@@ -35,5 +43,31 @@ describe("decimalsEqual", () => {
 describe("decimalToNumber", () => {
   it("gives an approximate value for plausibility checks", () => {
     expect(decimalToNumber(decimal("123.456"))).toBeCloseTo(123.456, 9);
+  });
+});
+
+describe("a number as a spreadsheet stores it", () => {
+  it.each([
+    ["1.2345678E7", "12345678"],
+    ["1.5E-5", "0.000015"],
+    ["-2e+3", "-2000"],
+    ["1.23456789E4", "12345.6789"],
+    ["5.0E-4", "0.00050"],
+  ])("writes %s out as %s", (text, plain) => {
+    expect(withoutExponent(text)).toBe(plain);
+  });
+  it.each(["123.456", "abc", "1E999", "E5", ""])("leaves %j as it is", (text) => {
+    expect(withoutExponent(text)).toBe(text);
+  });
+  it.each([
+    ["100.45600000000002", "100.456"],
+    ["100.45599999999999", "100.456"],
+    ["-5.3799999999999999", "-5.38"],
+    ["41.999999999999996", "42"],
+  ])("takes the dust off %s", (text, clean) => {
+    expect(decimalToString(withoutDust(decimal(text)))).toBe(clean);
+  });
+  it.each(["100.456", "12.500", "0.12345678", "0.123456789", "3.3333333333333335"])("keeps %s", (text) => {
+    expect(decimalToString(withoutDust(decimal(text)))).toBe(text);
   });
 });

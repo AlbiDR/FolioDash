@@ -96,7 +96,7 @@ describe("parseUsAmount", () => {
     expect(parseUsAmount(text)).toBe(expected);
   });
 
-  it.each(["", "1.234", "1,00", "1.234,56", "abc"])("rejects %j", (text) => {
+  it.each(["", "1.234", "1,00", "1.234,56", "abc", "0,500", "0 500"])("rejects %j", (text) => {
     expect(parseUsAmount(text)).toBeNull();
   });
 

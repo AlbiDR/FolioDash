@@ -7,7 +7,7 @@ export type EuroCents = number & { readonly [euroCentsBrand]: true };
 
 const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 const ITALIAN_AMOUNT = /^([+\u2212-]?) ?(\d+|[1-9]\d{0,2}(?:(?:\.\d{3})+|(?: \d{3})+))(?:,(\d{1,2}))?$/u;
-const US_AMOUNT = /^([+-]?) ?(\d+|\d{1,3}(?:(?:,\d{3})+|(?: \d{3})+))(?:\.(\d{1,2}))?$/u;
+const US_AMOUNT = /^([+-]?) ?(\d+|[1-9]\d{0,2}(?:(?:,\d{3})+|(?: \d{3})+))(?:\.(\d{1,2}))?$/u;
 const PLAIN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d+))?$/u;
 
 // Built with BigInt() calls rather than literals, so the constants are ordinary values.
@@ -67,7 +67,7 @@ export function parseItalianAmount(text: string): EuroCents | null {
 
 /**
  * Parses an amount in US notation (comma for thousands, dot for at most two
- * decimals). Only used to recognise a re-saved bank file, never for typed input.
+ * decimals). `0,500` is no thousands and is not read. Only used to recognise a re-saved bank file, never for typed input.
  */
 export function parseUsAmount(text: string): EuroCents | null {
   const match = US_AMOUNT.exec(bareFigure(text));

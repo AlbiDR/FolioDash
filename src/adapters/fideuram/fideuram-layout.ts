@@ -6,8 +6,10 @@ import { findHeader, headerIssues, withoutInvisibleMarks } from "./fideuram-head
 import { type RawSheet, cellAt, cellRef } from "../../core/statements/raw-sheet";
 import {
   type Currency,
+  type FundValues,
   type ReadResult,
   isMissing,
+  readCost,
   readDate,
   readMoney,
   readPrice,
@@ -99,11 +101,17 @@ function isBlankRow(sheet: RawSheet, row: number): boolean {
 
 /**
  * An aid for typing the next statement, so a cost that cannot be read plainly is left out and never refuses the file.
- * `unreadable` when something stands there and says nothing.
+ * `unreadable` when something stands there and says nothing, `unclear` when it says one of two things. The price has
+ * shown how it reads once the shares were there to check it with.
  */
-function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null): Decimal | "unreadable" | null {
-  const cost = readPrice(cellAt(sheet, row, COLUMN.J));
+function costInEuros(
+  sheet: RawSheet,
+  row: number,
+  { quantity, currency: fundCurrency }: FundValues,
+): Decimal | "unreadable" | "unclear" | null {
+  const cost = readCost(cellAt(sheet, row, COLUMN.J), quantity === null ? undefined : cellAt(sheet, row, COLUMN.H));
   if (cost.status === "unreadable") return "unreadable";
+  if (cost.status === "ok" && cost.candidates.length > 1) return "unclear";
   const reading = cost.status === "ok" && cost.candidates.length === 1 ? cost.candidates[0]?.value : undefined;
   if (reading === undefined) return null;
   const rate = readRate(cellAt(sheet, row, COLUMN.K));
@@ -414,7 +422,7 @@ function readProduct(
     return null;
   }
   seenIsins.add(isin);
-  const cost = costInEuros(sheet, row, outcome.values.currency);
+  const cost = costInEuros(sheet, row, outcome.values);
   return {
     fund: {
       isin,
@@ -424,12 +432,13 @@ function readProduct(
       price: outcome.values.price,
       priceCurrency: outcome.values.currency,
       exchangeRate: outcome.values.exchangeRate,
-      costInEuros: cost === "unreadable" ? null : cost,
+      costInEuros: typeof cost === "string" ? null : cost,
     },
     risk,
     adjustments: [
       ...outcome.values.adjustments,
       ...(cost === "unreadable" ? [`the average cost of ${name} cannot be read and is ignored`] : []),
+      ...(cost === "unclear" ? [`the average cost of ${name} can be read in two ways and is ignored`] : []),
     ],
   };
 }

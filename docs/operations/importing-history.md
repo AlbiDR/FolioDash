@@ -42,7 +42,7 @@ No prepared JSON is required. Importing an existing FolioDash JSON history remai
 
 - In the very first statement, two funds with their names or ISINs exchanged, or an ISIN mistyped into another valid one. The next statement brings it up.
 - A slip in the last decimals of the shares, which the bank's own rounding of the price hides. No euro amount changes.
-- A wrong but readable average cost. No result uses it by itself, but the money page offers amounts worked out from it, for the person to check.
+- A wrong but readable average cost. No result uses it by itself, but the money page offers amounts worked out from it, for the person to check. A cost whose one mark can mean decimals or thousands (`1,234`) is read the way the price of the same fund is written, once its shares and value have proven that price. Without that proof it is left out, and the review says so.
 - A believable amount typed by hand. The review shows what it leads to.
 
 The sheets are made by the test. Files saved by Numbers, Google Sheets or Excel themselves have not been tried.

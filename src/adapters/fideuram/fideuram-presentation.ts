@@ -15,6 +15,7 @@ import { type FundPosition, interpretFideuramSheet } from "./fideuram-layout";
 import {
   type Currency,
   type ReadResult,
+  readCost,
   readDate,
   readMoney,
   readPrice,
@@ -54,6 +55,8 @@ function typed(
   column: number,
   date1904: boolean,
   position: FundPosition | undefined,
+  /** The price of the same row, which can show how its average cost reads. */
+  priceBeside: RawCell | undefined,
 ): GridCell | null {
   if (cell === undefined || cell.kind === "formula") return null;
   if (position !== undefined) {
@@ -74,7 +77,11 @@ function typed(
     }
     case COLUMN.H:
     case COLUMN.J: {
-      const price = only(readPrice(cell));
+      const price = only(
+        column === COLUMN.J
+          ? readCost(cell, position === undefined || position.quantity === null ? undefined : priceBeside)
+          : readPrice(cell),
+      );
       // An average cost written without a symbol takes the currency of the fund's price.
       return price === null
         ? null
@@ -147,7 +154,9 @@ export function presentStatement(written: RawSheet): Grid {
       const id = typeof name === "string" && typeof isin === "string" ? fundIdFor(isin, name) : null;
       const position = id === null ? undefined : positions.get(id);
       const reading =
-        header !== null && rowIndex > header ? typed(row[column], column, sheet.date1904, position) : null;
+        header !== null && rowIndex > header
+          ? typed(row[column], column, sheet.date1904, position, row[COLUMN.H])
+          : null;
       const display = column < COLUMN.F && typeof value === "number" ? String(value) : value;
       return { ...(reading ?? plainCell(display)), emphasis: value === "" ? null : emphasis, alignment };
     });
