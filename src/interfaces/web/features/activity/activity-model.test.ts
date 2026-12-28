@@ -81,6 +81,7 @@ describe("activityRows", () => {
     expect(datesOf({ query: "10 november" })).toEqual(["2026-11-10"]);
     expect(datesOf({ query: "2026-10" })).toEqual(["2026-10-30"]);
     expect(datesOf({ query: "1.180,00" })).toEqual(["2026-11-09"]);
+    for (const query of ["1180", "1180,00", "1 180", "1.18"]) expect(datesOf({ query })).toEqual(["2026-11-09"]);
     expect(datesOf({ query: "no such shop" })).toEqual([]);
   });
 

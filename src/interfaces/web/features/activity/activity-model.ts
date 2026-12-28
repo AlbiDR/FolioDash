@@ -103,12 +103,19 @@ export function activityMonths(days: readonly ExpenseDay[]): readonly ActivityMo
     .map(([key, date]) => ({ key, label: formatMonthYear(date) }));
 }
 
+/** An amount is found as it is shown (`1.234,56`) and as it is typed without its thousands mark (`1234`, `1 234`). */
+function matchesAmount(total: EuroCents, query: string): boolean {
+  const shown = formatEuro(total);
+  const joined = query.replace(/(?<=\d)\s(?=\d)/gu, "");
+  return shown.includes(query) || shown.replaceAll(".", "").includes(joined);
+}
+
 function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): boolean {
   if (query === "") return true;
   if (row.day.date.includes(query)) return true;
   if (activityDayLabel(row.day.date).toLowerCase().includes(query)) return true;
   if (formatDateLong(row.day.date).toLowerCase().includes(query)) return true;
-  if (!amountsHidden && row.total !== null && formatEuro(row.total).toLowerCase().includes(query)) return true;
+  if (!amountsHidden && row.total !== null && matchesAmount(row.total, query)) return true;
   return row.day.amounts.some((amount, index) => amount !== null && categoryLabel(index).toLowerCase().includes(query));
 }
 
