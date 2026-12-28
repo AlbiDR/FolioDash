@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import process from "node:process";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
-import { REDUCED_MOTION_SETTLE_CAP, untilSettled } from "../lib/audit-timing.ts";
+import { REDUCED_MOTION_SETTLE_CAP, untilSettled, untilWhole } from "../lib/audit-timing.ts";
 
 const ROUTES = [
   "overview",
@@ -71,6 +71,7 @@ await withLocalBrowser(async (browser) => {
   for (const route of ROUTES) {
     for (const width of WIDTHS) {
       await steps.visit(route, width);
+      await untilWhole(evaluate);
       await call("Emulation.setEmulatedMedia", {
         features: [
           { name: "prefers-color-scheme", value: "light" },

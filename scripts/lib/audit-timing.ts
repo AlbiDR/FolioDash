@@ -46,6 +46,8 @@ export const WAIT = {
   importPoll: 500,
   /** A clicked range option's pill has come to rest in another engine. */
   pillRest: 700,
+  /** How long a page must add nothing to count as whole: longer than the app's 600 ms wait for what lies below. */
+  whole: 800,
   /** A page in another engine has finished arriving. */
   arrival: 900,
   /** A jump link's scroll has ended. */
@@ -75,6 +77,25 @@ export async function untilSettled(evaluate: (expression: string) => Promise<unk
     agreeing = (await evaluate(MOTION_SETTLED)) === true ? agreeing + 1 : 0;
     if (agreeing >= 2) return;
   }
+}
+
+/**
+ * Waits until the page has drawn everything it is going to: its count of parts stays the same for `WAIT.whole`. A page
+ * opened from another one draws the rows and cards below the first screen later (`useNearRows`, `usePageSettled`), with
+ * no motion to wait for, and a measurement taken across that moment reads the new rows as a card still moving.
+ */
+export async function untilWhole(evaluate: (expression: string) => Promise<unknown>): Promise<void> {
+  const deadline = Date.now() + WAIT.slowStart;
+  let count: unknown;
+  let since = Date.now();
+  while (Date.now() < deadline) {
+    const now = await evaluate('document.querySelectorAll("main *").length');
+    if (now !== count) since = Date.now();
+    else if (Date.now() - since >= WAIT.whole) return;
+    count = now;
+    await delay(WAIT.poll);
+  }
+  throw new Error(`The page was still adding parts after ${String(WAIT.slowStart)} ms.`);
 }
 
 /**
