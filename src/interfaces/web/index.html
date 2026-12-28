@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="google-site-verification" content="DPVlmgGYkphi6Sf1Kt2NNd3xq3uHxBXxmW69zF7w6q8" />
+    <meta
+      name="google-site-verification"
+      content="DPVlmgGYkphi6Sf1Kt2NNd3xq3uHxBXxmW69zF7w6q8"
+    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
@@ -19,7 +22,10 @@
       } catch (error) {}
     </script>
     <meta name="theme-color" content="#eceef3" />
-    <meta name="description" content="A private portfolio tracker. Your data stays in your own Google Sheet." />
+    <meta
+      name="description"
+      content="Track investment portfolios and work expenses. Your data stays in your own Google Sheet. Try the demo with sample data."
+    />
     <link rel="canonical" href="https://albidr.github.io/FolioDash/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="FolioDash" />
@@ -29,7 +35,10 @@
       content="Your portfolio and work expenses, clearly in view. Your data stays in your own Google Sheet."
     />
     <meta property="og:url" content="https://albidr.github.io/FolioDash/" />
-    <meta property="og:image" content="https://albidr.github.io/FolioDash/social/preview.png" />
+    <meta
+      property="og:image"
+      content="https://albidr.github.io/FolioDash/social/preview.png"
+    />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -43,25 +52,66 @@
       name="twitter:description"
       content="Your portfolio and work expenses, clearly in view. Your data stays in your own Google Sheet."
     />
-    <meta name="twitter:image" content="https://albidr.github.io/FolioDash/social/preview.png" />
+    <meta
+      name="twitter:image"
+      content="https://albidr.github.io/FolioDash/social/preview.png"
+    />
     <meta
       name="twitter:image:alt"
       content="FolioDash. Your money, clearly in view. Portfolio and work expenses, backed by your own Google Sheet."
     />
     <!-- The body font (shared/tokens.css), fetched with the page so text is set in it from the first frame it can be. -->
-    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="/icons/favicon-48.png"
+    />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="FolioDash" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>FolioDash</title>
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>FolioDash: portfolio and expense tracker using Google Sheets</title>
+    <!-- What search engines and AI tools are told this is. A data block: nothing runs it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "FolioDash",
+        "url": "https://albidr.github.io/FolioDash/",
+        "description": "Track investment portfolios and work expenses. Your data stays in your own Google Sheet. Try the demo with sample data.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web"
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <!-- Read where scripts do not run; the app never shows it. -->
+    <noscript>
+      <main class="no-script">
+        <h1>FolioDash: portfolio and expense tracker</h1>
+        <p>
+          FolioDash tracks investment portfolios and work expenses. The public
+          demo uses sample data. When you connect Google, your records are saved
+          in your own Google spreadsheet.
+        </p>
+        <p>The app needs JavaScript to run.</p>
+      </main>
+    </noscript>
     <script type="module" src="./app/main.tsx"></script>
   </body>
 </html>

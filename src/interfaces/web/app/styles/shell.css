@@ -28,6 +28,11 @@ body {
 
 /* The page runs from light to deep on a layer the size of the screen that stays while the page scrolls. As tall as the
  * page, the gradient was painted again from top to bottom each time a list opened. */
+/* The plain words index.html holds for a reader that runs no scripts. */
+.no-script {
+  padding: var(--space-4);
+}
+
 body::before {
   content: "";
   position: fixed;

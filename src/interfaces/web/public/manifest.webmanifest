@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FolioDash",
   "short_name": "FolioDash",
-  "description": "A private portfolio tracker. Your data stays in your own Google Sheet.",
+  "description": "Track investment portfolios and work expenses. Your data stays in your own Google Sheet.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
