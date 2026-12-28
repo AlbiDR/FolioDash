@@ -74,12 +74,30 @@ function marketAt(index: number): number {
   return 1 + 0.035 * Math.sin(index / 3) - correction - setback - dip;
 }
 
-/** How a fund's value moves from `from` to `index`: its steady growth, its own swing and its share of the market. */
+/** A fund's own good or bad stretch at `index`: 1 where it names none. */
+function stretchAt(spec: DemoFundSpec, index: number): number {
+  const points = spec.stretches ?? [];
+  const next = points.findIndex(([month]) => month > index);
+  const [from, level] = points[next === -1 ? points.length - 1 : Math.max(next - 1, 0)] ?? [0, 1];
+  const after = points[next];
+  if (next <= 0 || after === undefined) return level;
+  return level + ((after[1] - level) * (index - from)) / (after[0] - from);
+}
+
+/** A fund's own rise and fall at `index`, between -1 and 1: a steady wave, or for a fund with stretches an uneven one. */
+function swingAt(spec: DemoFundSpec, index: number): number {
+  if (spec.stretches === undefined) return Math.sin(index * 1.7);
+  const phase = spec.code.charCodeAt(spec.code.length - 1);
+  return (Math.sin(index * 1.7 + phase) + Math.sin(index * 0.73 + 2 * phase) + Math.sin(index * 3.1 + 3 * phase)) / 2.4;
+}
+
+/** How a fund's value moves from `from` to `index`: its steady growth, its own swing and stretches and its share of the market. */
 function growthFactor(spec: DemoFundSpec, from: number, index: number): number {
   const marketChange = marketAt(index) / marketAt(from) - 1;
   return (
     (1 + spec.monthlyGrowth) ** (index - from) *
-    (1 + (spec.swing ?? 0) * Math.sin(index * 1.7)) *
+    (1 + (spec.swing ?? 0) * swingAt(spec, index)) *
+    (stretchAt(spec, index) / stretchAt(spec, from)) *
     (1 + (spec.marketExposure ?? 0) * marketChange)
   );
 }

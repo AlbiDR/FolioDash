@@ -17,6 +17,11 @@ export interface DemoFundSpec {
   readonly marketExposure?: number;
   /** Money paid in (positive) or taken out (negative) after the fund was added, recorded on the first statement from `month`. */
   readonly flows?: readonly DemoFlow[];
+  /**
+   * Good and bad stretches of the fund's own: its level at a month, against 1, joined by straight lines and held flat
+   * outside them. A fund with them also swings unevenly, not as a steady wave.
+   */
+  readonly stretches?: readonly (readonly [month: number, level: number])[];
   /** Month the fund is bought again after it was closed, paying in what it is then worth. */
   readonly reopen?: { readonly month: number };
 }
@@ -24,13 +29,6 @@ export interface DemoFundSpec {
 export interface DemoFlow {
   readonly month: number;
   readonly amount: number;
-}
-
-/** `amount` paid in every `every` months from `from` to `to`, so a fund grows by regular contributions. */
-function regularFlows(from: number, to: number, every: number, amount: number): DemoFlow[] {
-  const flows: DemoFlow[] = [];
-  for (let month = from; month <= to; month += every) flows.push({ month, amount });
-  return flows;
 }
 
 export const GLOBAL_EQUITY: DemoFundSpec = {
@@ -45,7 +43,8 @@ export const GLOBAL_EQUITY: DemoFundSpec = {
 
 /**
  * The default demo: ten funds over five years, added and sold at different times, one of them bought again, with
- * regular contributions, lump sums and part-sales, so the money in and out is spread across the history.
+ * lump sums and part-sales of uneven sizes at uneven times, and good and bad stretches of each fund's own, so what a fund
+ * did and what the money in it did are two different charts.
  */
 export const TYPICAL: readonly DemoFundSpec[] = [
   {
@@ -54,7 +53,30 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     monthlyGrowth: 0.0065,
     swing: 0.018,
     marketExposure: 1,
-    flows: [...regularFlows(3, 36, 3, 500), ...regularFlows(39, 57, 3, 750), { month: 41, amount: -3000 }],
+    stretches: [
+      [0, 1],
+      [8, 1.08],
+      [13, 0.84],
+      [22, 0.92],
+      [30, 1.08],
+      [37, 0.88],
+      [45, 0.82],
+      [53, 1.02],
+      [59, 1.04],
+    ],
+    flows: [
+      { month: 1.6, amount: 800 },
+      { month: 4.2, amount: 2500 },
+      { month: 5.1, amount: 400 },
+      { month: 11.7, amount: 6000 },
+      { month: 19.3, amount: 1200 },
+      { month: 20.1, amount: 900 },
+      { month: 31.8, amount: -5500 },
+      { month: 33.2, amount: 700 },
+      { month: 46.4, amount: 9000 },
+      { month: 52.7, amount: -2200 },
+      { month: 58.3, amount: 1500 },
+    ],
   },
   {
     name: "Euro Bonds",
@@ -66,10 +88,20 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 8000,
     swing: 0.006,
     marketExposure: 0.25,
+    stretches: [
+      [0, 1],
+      [12, 0.93],
+      [24, 0.96],
+      [40, 1.05],
+      [59, 1.08],
+    ],
     flows: [
-      { month: 14, amount: 1500 },
-      { month: 26, amount: 1500 },
-      { month: 44, amount: -2000 },
+      { month: 9.4, amount: 3500 },
+      { month: 14.8, amount: 600 },
+      { month: 33.6, amount: -4200 },
+      { month: 41.2, amount: 5000 },
+      { month: 44.9, amount: -1800 },
+      { month: 56.5, amount: 2400 },
     ],
   },
   {
@@ -93,10 +125,23 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 6800,
     swing: 0.045,
     marketExposure: 1.2,
+    stretches: [
+      [0, 1],
+      [7, 1.18],
+      [16, 0.82],
+      [26, 0.95],
+      [34, 0.78],
+      [48, 1.16],
+      [54, 1.3],
+      [59, 0.96],
+    ],
     flows: [
-      { month: 10, amount: 800 },
-      { month: 31, amount: 1200 },
-      { month: 52, amount: -1000 },
+      { month: 3.3, amount: 2000 },
+      { month: 12.5, amount: 3200 },
+      { month: 27.6, amount: -2600 },
+      { month: 29.1, amount: -900 },
+      { month: 43.8, amount: 4500 },
+      { month: 55.2, amount: -3000 },
     ],
   },
   {
@@ -109,8 +154,23 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 3300,
     swing: 0.05,
     marketExposure: 1.3,
-    flows: regularFlows(8, 24, 4, 250),
     reopen: { month: 41 },
+    stretches: [
+      [6, 1],
+      [14, 1.35],
+      [22, 0.9],
+      [27, 0.84],
+      [41, 0.8],
+      [50, 1.25],
+      [59, 0.98],
+    ],
+    flows: [
+      { month: 7.3, amount: 900 },
+      { month: 16.9, amount: 2500 },
+      { month: 18.2, amount: 300 },
+      { month: 46.1, amount: 3000 },
+      { month: 51.4, amount: -1500 },
+    ],
   },
   {
     name: "Global Small Caps",
@@ -122,7 +182,22 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 4200,
     swing: 0.035,
     marketExposure: 1.15,
-    flows: regularFlows(12, 30, 2, 300),
+    stretches: [
+      [9, 1],
+      [18, 0.84],
+      [28, 1.12],
+      [36, 0.95],
+      [47, 1.22],
+      [59, 1.1],
+    ],
+    flows: [
+      { month: 13.1, amount: 500 },
+      { month: 17.7, amount: 2800 },
+      { month: 25.4, amount: -1600 },
+      { month: 38.9, amount: 3500 },
+      { month: 49.6, amount: 800 },
+      { month: 57.1, amount: -2000 },
+    ],
   },
   {
     name: "Listed Property",
@@ -145,7 +220,16 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 5900,
     swing: 0.004,
     marketExposure: 0.08,
-    flows: [{ month: 40, amount: 2500 }],
+    stretches: [
+      [15, 1],
+      [35, 1.02],
+      [59, 1.07],
+    ],
+    flows: [
+      { month: 22.6, amount: 1800 },
+      { month: 40, amount: 2500 },
+      { month: 48.3, amount: -3500 },
+    ],
   },
   {
     name: "Gold",
@@ -157,7 +241,20 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 3000,
     swing: 0.04,
     marketExposure: -0.25,
-    flows: [{ month: 45, amount: 1000 }],
+    stretches: [
+      [24, 1],
+      [31, 1.24],
+      [39, 1.05],
+      [47, 1.31],
+      [52, 1.12],
+      [59, 1.34],
+    ],
+    flows: [
+      { month: 29.2, amount: 1500 },
+      { month: 34.7, amount: -1200 },
+      { month: 45, amount: 1000 },
+      { month: 53.9, amount: 2200 },
+    ],
   },
   {
     name: "AI and Robotics",
@@ -169,9 +266,16 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 4000,
     swing: 0.04,
     marketExposure: 1.4,
+    stretches: [
+      [44, 1],
+      [49, 1.38],
+      [53, 0.95],
+      [59, 1.22],
+    ],
     flows: [
-      { month: 50, amount: 500 },
-      { month: 54, amount: 500 },
+      { month: 46.8, amount: 1500 },
+      { month: 50.5, amount: 3000 },
+      { month: 56.9, amount: -2500 },
     ],
   },
 ];
