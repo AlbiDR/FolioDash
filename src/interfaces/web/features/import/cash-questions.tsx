@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
-import { applyImport, planImport, underKnownFunds } from "../../../../core/statements/import-plan";
+import { type PlanRow, applyImport, planImport, underKnownFunds } from "../../../../core/statements/import-plan";
 import { crossedFunds } from "../../../../core/statements/crossed-funds";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { RecordRequest, RemoteSave } from "../../../../applications/import/import-model";
@@ -10,6 +10,8 @@ import { computeMetrics } from "../../../../core/portfolio/metrics";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { ReviewStatement } from "../../../../applications/import/import-model";
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
+import { countChanged, foundMoney, offeredAnswer, sharesUnder, withoutShares } from "./money/found-money";
+import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
 import { sameFunds } from "./steps/same-fund";
@@ -61,6 +63,8 @@ export function CashQuestions(props: {
    * the file lists can be joined (FD-039); left out where they cannot, as when earlier history is put before the saved one.
    */
   readonly listed?: Readonly<Record<string, string>>;
+  /** The shares of the statements already saved. Given, a changed share count is found and its money offered (FD-040). */
+  readonly units?: readonly StatementUnits[];
 }): JSX.Element {
   const prefix = useId();
   const questions = useRef<HTMLElement>(null);
@@ -74,8 +78,8 @@ export function CashQuestions(props: {
     onSaveLock: props.onSaveLock,
   });
   const { busy, locked, stale } = sending;
-  const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
-  const [moneyMoved, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
+  const [answers, setAnswers] = useState<CashReviewDraft["answers"]>(props.initialDraft?.answers ?? {});
+  const [moneySaid, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
   const unknown = unknownCategories(props.statement.categories);
   const [same, setSame] = useState(props.initialDraft?.same ?? {});
   const [leaveOut, setLeaveOut] = useState(props.initialDraft?.leaveOut ?? false);
@@ -84,8 +88,8 @@ export function CashQuestions(props: {
   /** Money the reader has no rule for is left out only on the person's word, whichever button is pressed. */
   const leaveOutWaits = unknown.length > 0 && !leaveOut;
   useEffect(() => {
-    props.onDraft?.({ answers, moneyMoved, leaveOut, same });
-  }, [answers, moneyMoved, leaveOut, same, props.onDraft]);
+    props.onDraft?.({ answers, moneyMoved: moneySaid, leaveOut, same });
+  }, [answers, moneySaid, leaveOut, same, props.onDraft]);
   const [attempted, setAttempted] = useState(false);
 
   const cadence = props.cadence ?? props.save?.cadence ?? "monthly";
@@ -97,7 +101,24 @@ export function CashQuestions(props: {
   const sameWaits = asked.some((fund) => fund.answer === "");
   const rows = planImport(props.ledger, underKnownFunds(props.statement, joined));
   const listedAs = (isin: string): string | undefined => joined.find((fund) => fund.isin === isin)?.listedAs;
-  const buildAnswers = (given: typeof answers, moved: typeof moneyMoved): ReturnType<typeof build> => {
+  const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
+  const before = props.units?.find((statement) => statement.date === latest?.date);
+  const now = sharesUnder(props.statement.shares, joined);
+  const found = new Map(rows.map((row) => [row.isin, foundMoney(row, before, now)]));
+  const changed = [...found.values()].some(countChanged);
+  /** A share count that changed answers the question about money until the person does. */
+  const moneyMoved = moneySaid === "" && changed ? "yes" : moneySaid;
+  /** What stands in the fields of a fund: what was typed, over what the file offers. */
+  const answerOf = (row: PlanRow): Answer => {
+    const money = found.get(row.isin);
+    const still = changed && money?.move?.kind === "same" ? { moneyIn: "0", moneyOut: "0" } : {};
+    return { ...BLANK, ...(money === undefined ? {} : offeredAnswer(row, money)), ...still, ...answers[row.isin] };
+  };
+  const filled = Object.fromEntries(rows.map((row) => [row.isin, answerOf(row)]));
+  const buildAnswers = (
+    given: Readonly<Record<string, Answer>>,
+    moved: typeof moneyMoved,
+  ): ReturnType<typeof build> => {
     const built = build(rows, given, moved);
     const commands = built.commands.map((command) => {
       const isin = listedAs(command.isin);
@@ -105,9 +126,8 @@ export function CashQuestions(props: {
     });
     return { ...built, commands };
   };
-  const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
-  const built = buildAnswers(answers, needsMoneyQuestion ? moneyMoved : "no");
+  const built = buildAnswers(filled, needsMoneyQuestion ? moneyMoved : "no");
   const hasErrors = sameWaits || Object.keys(built.errors).length > 0;
   /** A sheet that swaps two known funds adds up, so nothing else would stop it. Answers cannot settle it. */
   const crossed = crossedFunds(props.ledger, underKnownFunds(props.statement, joined));
@@ -119,7 +139,7 @@ export function CashQuestions(props: {
         : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
 
   function update(isin: string, patch: Partial<Answer>): void {
-    setAnswers((current) => ({ ...current, [isin]: { ...(current[isin] ?? BLANK), ...patch } }));
+    setAnswers((current) => ({ ...current, [isin]: { ...current[isin], ...patch } }));
   }
 
   /** What is sent to be recorded: the statement, the answers and the sheet it is kept with. */
@@ -127,7 +147,7 @@ export function CashQuestions(props: {
     const { source } = props;
     return {
       date: props.date,
-      statement: props.statement,
+      statement: withoutShares(props.statement),
       commands,
       ...(source === undefined ? {} : { source }),
     };
@@ -181,6 +201,7 @@ export function CashQuestions(props: {
   /** The routine day: every fund is one the portfolio already holds and none had money in or out. */
   const quick = useMemo(() => {
     if (
+      changed ||
       crossed.length > 0 ||
       props.onReview !== undefined ||
       !needsMoneyQuestion ||
@@ -191,7 +212,17 @@ export function CashQuestions(props: {
     if (Object.keys(none.errors).length > 0) return null;
     const preview = applyImport(props.ledger, props.statement, props.date, none.commands, "preview", cadence);
     return preview.ok ? { commands: none.commands, state: preview.state } : null;
-  }, [props.ledger, props.statement, props.date, props.onReview, cadence, needsMoneyQuestion, rows, crossed.length]);
+  }, [
+    props.ledger,
+    props.statement,
+    props.date,
+    props.onReview,
+    cadence,
+    needsMoneyQuestion,
+    rows,
+    crossed.length,
+    changed,
+  ]);
   const quickOffered = quick !== null && moneyMoved === "";
   // The one question of a routine day gives its place to the longer one, as a step.
   const head = useRef<HTMLDivElement>(null);
@@ -216,7 +247,7 @@ export function CashQuestions(props: {
   }
 
   /** Where the portfolio stands before this statement, from the same metrics Month by month uses. */
-  const before = useMemo(
+  const metricsBefore = useMemo(
     () => (props.ledger.snapshots.length === 0 ? undefined : computeMetrics(props.ledger).at(-1)),
     [props.ledger],
   );
@@ -224,9 +255,9 @@ export function CashQuestions(props: {
   const afterState = result?.ok === true ? result.state : quickOffered ? quick.state : undefined;
   const after = afterState === undefined ? undefined : computeMetrics(afterState).at(-1);
   const outlook = props.save?.outlook;
-  const changed = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
+  const outcome = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
   /** A correction the later statements cannot follow is never sent. */
-  const blocked = changed?.ok === false;
+  const blocked = outcome?.ok === false;
   const unanswered = Object.keys(built.errors).length;
   const answered = sameWaits ? 0 : Math.max(0, rows.length - unanswered);
 
@@ -251,6 +282,8 @@ export function CashQuestions(props: {
             <p id={`${prefix}-opening-help`}>
               For each fund, enter everything you paid in up to {formatDateLong(props.date)}, minus anything you took
               out. This is not what the fund is worth: the values are already filled in.
+              {rows.some((row) => found.get(row.isin)?.paid != null) &&
+                " Amounts already there are worked out from the shares and the average cost in the file: correct them if you paid fees."}
             </p>
           ) : (
             <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
@@ -297,6 +330,12 @@ export function CashQuestions(props: {
               aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}
             >
               <legend>Did money go in or out?</legend>
+              {changed && (
+                <p class="hint">
+                  Some share counts changed since your last statement. The amounts the file can tell are filled in
+                  below: check them, and enter the ones that are missing.
+                </p>
+              )}
               <div class="radio-pair">
                 <RadioChoices
                   name={`${prefix}-money-moved`}
@@ -328,7 +367,7 @@ export function CashQuestions(props: {
         </div>
         <div class="questions-body">
           {(sameWaits ? [] : rows).map((row) => {
-            const answer = answers[row.isin] ?? BLANK;
+            const answer = answerOf(row);
             const error = built.errors[row.isin];
             const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
             return (
@@ -337,6 +376,7 @@ export function CashQuestions(props: {
                 row={row}
                 listedAs={listedAs(row.isin)}
                 answer={answer}
+                found={found.get(row.isin)}
                 error={error}
                 showMoney={showMoney}
                 attempted={attempted}
@@ -396,7 +436,7 @@ export function CashQuestions(props: {
               <div>
                 <dt>Net invested before</dt>
                 <dd>
-                  <Amount cents={before?.invested ?? null} />
+                  <Amount cents={metricsBefore?.invested ?? null} />
                 </dd>
               </div>
             )}
@@ -415,8 +455,8 @@ export function CashQuestions(props: {
               </div>
             )}
           </dl>
-          {outlook !== undefined && changed !== undefined && (
-            <ChangeOutlook current={outlook.current} changed={changed} />
+          {outlook !== undefined && outcome !== undefined && (
+            <ChangeOutlook current={outlook.current} changed={outcome} />
           )}
           <ShowWhen value={!quickOffered} class="rail-action">
             <PendingButton

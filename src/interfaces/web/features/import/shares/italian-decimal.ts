@@ -1,4 +1,4 @@
-import { bareFigure } from "../../../../../core/values/money";
+import { type EuroCents, bareFigure, formatEuro } from "../../../../../core/values/money";
 
 const ITALIAN_DECIMAL = /^(\d{1,3}(?:(?:\.\d{3})+|(?: \d{3})+)|\d+)(?:,(\d{1,6}))?$/u;
 
@@ -15,3 +15,14 @@ export function plainDecimal(typed: string | undefined): string | null {
 export function isUnreadableFigure(typed: string | undefined): boolean {
   return (typed ?? "").trim() !== "" && plainDecimal(typed) === null;
 }
+
+/** Plain decimal text (`1234.50`) in Italian notation (`1.234,5`), with no more decimals than it needs, or `least`. */
+export function italianDecimal(plain: string, least = 0): string {
+  const [whole = "", fraction = ""] = plain.split(".");
+  const kept = fraction.replace(/0+$/u, "").padEnd(least, "0");
+  const grouped = whole.replace(/\B(?=(?:\d{3})+$)/gu, ".");
+  return kept === "" ? grouped : `${grouped},${kept}`;
+}
+
+/** An amount as a person types it: Italian notation without the euro sign. */
+export const typedAmount = (cents: EuroCents): string => formatEuro(cents).replace("€", "");

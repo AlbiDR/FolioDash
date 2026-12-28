@@ -10,8 +10,10 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Signed } from "../../presentation/signed-figures";
-import { subtractCents } from "../../../../core/values/money";
+import { type EuroCents, subtractCents } from "../../../../core/values/money";
 import { type Answer, amount } from "./cash-answers";
+import { type FoundMoney, FOUND_TEXT, countChanged, offeredAnswer } from "./money/found-money";
+import { ShareWords } from "./money/share-words";
 import "./styles/fund-cards.css";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
@@ -48,8 +50,19 @@ export function FundQuestion(props: {
   readonly locked: boolean;
   readonly prefix: string;
   readonly update: (isin: string, patch: Partial<Answer>) => void;
+  /** What the files say about its money, with the amounts they fill in. */
+  readonly found?: FoundMoney | undefined;
+  /** What was put in before, where an earlier statement of the same import decides it; null while that is not answered. */
+  readonly before?: EuroCents | null;
+  /** The id of the words that say what money added and received are, where they stand under another prefix. */
+  readonly help?: string;
 }): JSX.Element {
-  const { row, answer, error, showMoney, attempted, locked, prefix, update } = props;
+  const { row, answer, error, showMoney, attempted, locked, prefix, update, found } = props;
+  const before = props.before === undefined ? row.priorNetInvested : props.before;
+  const help = props.help ?? `${prefix}-movement-help`;
+  const offered = found === undefined ? {} : offeredAnswer(row, found);
+  /** Said only while the field still holds what the files filled in. */
+  const filled = offered.moneyIn !== undefined && answer.moneyIn === offered.moneyIn;
   const id = (suffix: string): string => `${prefix}-${suffix}-${row.isin}`;
   // What the amount typed for a fund seen for the first time means, before anything is saved.
   const paid =
@@ -121,12 +134,15 @@ export function FundQuestion(props: {
             <div>
               <dt>Net invested before</dt>
               <dd>
-                <Amount cents={row.priorNetInvested} />
+                <Amount cents={before} />
               </dd>
             </div>
           </dl>
         )}
 
+        {found !== undefined && (row.detected === "Opening" || row.detected === "New" || countChanged(found)) && (
+          <ShareWords found={found} />
+        )}
         {row.detected === "Opening" && (
           <AmountField
             id={id("opening")}
@@ -143,7 +159,7 @@ export function FundQuestion(props: {
             <AmountField
               id={id("in")}
               label="Money you put in"
-              hint="Include money switched in from another fund."
+              hint={filled ? FOUND_TEXT.bought : "Include money switched in from another fund."}
               value={answer.moneyIn}
               {...checked(answer.moneyIn, false)}
               onInput={(value) => {
@@ -221,8 +237,9 @@ export function FundQuestion(props: {
                 id={id("in")}
                 {...(answer.moneyOut.trim() === "" ? {} : LEFT_EMPTY)}
                 label="Money added to this fund"
+                {...(filled ? { hint: FOUND_TEXT.added } : {})}
                 value={answer.moneyIn}
-                {...checked(answer.moneyIn, true, `${prefix}-movement-help`)}
+                {...checked(answer.moneyIn, true, help)}
                 onInput={(value) => {
                   update(row.isin, { moneyIn: value });
                 }}
@@ -232,7 +249,7 @@ export function FundQuestion(props: {
                 {...(answer.moneyIn.trim() === "" ? {} : LEFT_EMPTY)}
                 label="Money received from this fund"
                 value={answer.moneyOut}
-                {...checked(answer.moneyOut, true, `${prefix}-movement-help`)}
+                {...checked(answer.moneyOut, true, help)}
                 onInput={(value) => {
                   update(row.isin, { moneyOut: value });
                 }}

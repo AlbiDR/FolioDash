@@ -7,6 +7,7 @@ import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount } from "../../presentation/privacy/privacy";
 import { dateDoubt, dateDoubtText } from "../../../../core/statements/statement-date-doubt";
 import { savedDayText } from "../../../../applications/import/excel-history";
+import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Button } from "../../shared/controls/actions/button";
 import { StatementDay } from "./steps/statement-day";
@@ -30,6 +31,8 @@ export function Review(props: {
   /** A saved statement is being replaced, so the ways to add another one do not apply. */
   readonly correcting: boolean;
   readonly listed: Readonly<Record<string, string>>;
+  /** The shares of the statements already saved. */
+  readonly units?: readonly StatementUnits[];
   /** Opens the way to older statements, where there is one. */
   readonly onEarlier?: (() => void) | undefined;
   readonly sheetIndex: number;
@@ -165,6 +168,7 @@ export function Review(props: {
                   date={chosen}
                   ledger={reviewedLedger}
                   listed={props.listed}
+                  {...(props.units === undefined ? {} : { units: props.units })}
                   createRevision={props.createRevision}
                   source={{ sheetName: sheet.name, sheet: sheet.raw }}
                   {...(props.save === undefined ? {} : { save: props.save })}

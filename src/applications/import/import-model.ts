@@ -2,6 +2,7 @@ import type { StatementChangeResult } from "../../core/statements/statement-chan
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState, StatementCadence } from "../../core/portfolio/ledger";
+import type { ListedShares } from "../../core/statements/share-moves";
 import type { RawSheet } from "../../core/statements/raw-sheet";
 import type { AttachItem, StatementSource } from "../ledger/ledger-service";
 import type { EuroCents } from "../../core/values/money";
@@ -50,6 +51,8 @@ export interface ReviewStatement {
   readonly categories: readonly ReviewCategory[];
   readonly total: EuroCents | null;
   readonly adjustments: readonly ReviewAdjustment[];
+  /** The shares of each fund and what one cost in euros, where the file gives them. */
+  readonly shares?: ListedShares;
 }
 
 export type SheetOutcome =

@@ -110,6 +110,16 @@ describe("fields that are not used in results never block an import", () => {
     expect(statement.adjustments).toEqual([{ cell: "L5", message: "the risk figure cannot be read and is ignored" }]);
   });
 
+  it("gives the cost of a dollar fund in euros at the rate it was bought at, and none without that rate", () => {
+    const dollars = withCell(syntheticSheet(), ROW.productB, COL.J, text("30,0000$ "));
+    const costOf = (sheet: typeof dollars) => interpretOk(sheet).funds[1]?.costInEuros;
+    expect(costOf(withCell(dollars, ROW.productB, COL.K, text("1,2000 ")))).toEqual({
+      units: BigInt(25_000_000),
+      scale: 6,
+    });
+    expect(costOf(withCell(dollars, ROW.productB, COL.K, undefined))).toBeNull();
+  });
+
   it("notes a subscription date or an average cost it cannot read and ignores it", () => {
     const dated = interpretOk(withCell(syntheticSheet(), ROW.contractA, COL.F, text("31/02/2025")));
     expect(dated.adjustments).toEqual([{ cell: "F4", message: "the subscription date cannot be read and is ignored" }]);

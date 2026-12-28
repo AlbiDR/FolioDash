@@ -32,84 +32,87 @@ export async function historyJourney({
   await survey("History / generated synthetic XLSX selection review");
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Continue').click()");
   await waitFor(
-    async () => (await evaluate("document.querySelectorAll('.fund-question input[type=text]').length===2")) === true,
-    "opening-balance review",
+    async () => (await evaluate("document.querySelectorAll('.money-amount input[type=text]').length===2")) === true,
+    "one money page for every statement",
   );
+  await check(
+    "document.querySelector('#excel-history-heading').textContent==='Money in and out' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1.200,00|1.500,00'",
+    "Money page: the starting amounts are worked out from the shares and the average cost, in euros for a dollar fund",
+  );
+  await check(
+    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').disabled && document.querySelector('.money-foot').textContent.includes('1 answer is still missing')",
+    "Money page: nothing goes on until the person says that no other money moved, and the page says so",
+  );
+  // Clearing a worked-out amount makes it a question again: it is never taken as zero.
   await evaluate(
-    "document.querySelectorAll('.fund-question input[type=text]').forEach(n=>{n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})",
+    "(()=>{const n=document.querySelector('.money-amount input');n.value='';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.click);
+  await check(
+    "document.querySelector('.money-foot').textContent.includes('2 answers are still missing')",
+    "Money page: an amount that is cleared is asked again",
+  );
   await evaluate(
-    "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
+    "(()=>{const n=document.querySelector('.money-amount input');n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
+  );
+  await openDetails();
+  await survey("History / money page, somewhere else open");
+  const choose = async (at: number): Promise<void> => {
+    await evaluate(
+      `(()=>{const n=document.querySelectorAll('.money-where select')[${String(at)}];n.selectedIndex=1;n.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+    );
+    await delay(WAIT.click);
+  };
+  await choose(0);
+  await choose(1);
+  await evaluate(
+    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Add the amounts').click()",
   );
   await waitFor(
-    async () => (await evaluate("!!document.querySelector('.questions .choice')")) === true,
-    "second-statement movement review",
-  );
-  await evaluate("document.querySelector('.questions .choice input').click()");
-  await waitFor(
-    async () => (await evaluate("document.querySelectorAll('.cash-movements input').length===4")) === true,
+    async () => (await evaluate("document.querySelectorAll('.cash-movements input').length===2")) === true,
     "movement fields revealed",
   );
-  // Something typed that cannot be read blocks the preview. So does a fund with neither amount, once money moved (FD-039).
   await evaluate(
     "(()=>{const n=document.querySelector('.cash-movements input');n.value='abc';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  // The review before it may still be leaving, as a picture (shared/motion/step/step-camera.ts) or as a room that closes and
-  // takes no press (shared/ui/presence.tsx). Neither is on the page.
+  await delay(WAIT.expand);
   await check(
-    "!document.querySelector('.questions .summary:not(.step-copy *, [inert] *, [inert])')",
-    "Cash review: unreadable movement amounts prevent a completed preview",
-  );
-  await evaluate(
-    "[...document.querySelectorAll('.questions button')].find(b=>b.textContent==='Keep these answers and continue').click()",
-  );
-  await delay(WAIT.click);
-  await check(
-    "document.querySelector('#excel-history-heading').textContent==='Review statement 2 of 3' && !!document.querySelector('.fund-question .field-error')",
-    "Cash review: continuing with an unreadable amount stays on the same review and explains it",
+    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').disabled && document.querySelector('.fund-question .field-error')?.textContent.includes('cannot be read')",
+    "Money page: an amount that cannot be read stops the way on and is explained at its fund",
   );
   await check(
     "[...document.querySelectorAll('.cash-movements label')].every(n=>/Money (added to|received from) this fund/.test(n.textContent))",
-    "Cash review: plain-language labels identify money direction",
+    "Money page: plain-language labels identify money direction",
   );
   await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length>0&&document.querySelectorAll('.questions [id$=\"-movement-help\"]').length===1&&inputs.every(input=>(input.getAttribute('aria-describedby')??'').split(' ').some(id=>document.getElementById(id)?.textContent.includes('Money received')))})()",
-    "Cash review: money added and received are explained once and every amount field points to that explanation",
-  );
-  await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];const wrong=inputs.filter(input=>input.getAttribute('aria-invalid')==='true');const says=(input,text)=>input.getAttribute('aria-describedby').split(' ').some(id=>{const n=document.getElementById(id);return n?.classList.contains('field-error')&&n.textContent.includes(text)});return inputs.length===4&&wrong.length===3&&!wrong.includes(inputs[1])&&says(inputs[0],'cannot be read')&&says(inputs[2],'If nothing moved here')&&says(inputs[3],'If nothing moved here')&&inputs.every(input=>input.getAttribute('aria-describedby').split(' ').every(id=>document.getElementById(id)!==null))})()",
-    "Cash review: the unreadable amount and the fund with no amount are marked, and each points to the message that says why",
+    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length===2&&document.querySelectorAll('.money-page [id$=\"-help\"]').length===1&&inputs.every(input=>(input.getAttribute('aria-describedby')??'').split(' ').some(id=>document.getElementById(id)?.textContent.includes('Money received')))})()",
+    "Money page: money added and received are explained once and every amount field points to that explanation",
   );
   await evaluate(
-    "(()=>{const fields=document.querySelectorAll('.cash-movements input');['200','50'].forEach((v,i)=>{fields[i].value=v;fields[i].dispatchEvent(new Event('input',{bubbles:true}))});document.querySelectorAll('.cash-movements button')[1].click()})()",
+    "['200','50'].forEach((v,i)=>{const n=document.querySelectorAll('.cash-movements input')[i];n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}))})",
   );
   await delay(WAIT.click);
-  await check(
-    "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50|0|0'",
-    "Cash review: the per-fund no-movement action explicitly fills both zeroes",
-  );
-  await check(
-    "document.querySelector('.fund-summary li').textContent.includes('1.150,00') && document.querySelector('.fund-summary').textContent.includes('Still held')",
-    "Cash review: preview preserves full money in/out and canonical net invested",
-  );
   await survey("History / money added and received / desktop");
-  await evaluate("document.querySelectorAll('.questions .choice input')[1].click()");
-  // The amount fields leave once their notice has collapsed. The collapse ends on a transition or a fallback timer, so wait
-  // for the state rather than a fixed time: a slower renderer can finish after any fixed delay.
+  await evaluate("document.querySelector('.money-page input[type=checkbox]').click()");
+  await delay(WAIT.click);
+  await evaluate("[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').click()");
   await waitFor(
-    async () => (await evaluate("!document.querySelector('.cash-movements')")) === true,
-    "Cash review: no-movement selection collapses the amount fields",
+    async () => (await evaluate("!!document.querySelector('.excel-order')")) === true,
+    "summary before saving",
   );
   await check(
-    "document.querySelector('.fund-summary li').textContent.includes('1.000,00') && !document.querySelector('.fund-summary li').textContent.includes('1.150,00')",
-    "Cash review: hidden draft movements do not affect a no-movement preview",
+    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2.500,00€')&&lines[1].includes('Money added: 200,00€')&&lines[1].includes('Money received: 50,00€')&&!lines[2].includes('Money')})()",
+    "Money page: the summary names the money of each statement, and none where none moved",
   );
-  await evaluate("document.querySelector('.questions .choice input').click()");
-  await delay(WAIT.expand);
-  await check(
-    "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50|0|0'",
-    "Cash review: changing the global answer retains the edited amounts",
+  await evaluate(
+    "[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('Back to the money')).click()",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50'",
+      )) === true,
+    "Money page: going back keeps every answer",
   );
   await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 1000, deviceScaleFactor: 1, mobile: true });
   await call("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -117,17 +120,17 @@ export async function historyJourney({
   await evaluate("document.documentElement.style.fontSize='200%'");
   await check(
     "document.documentElement.scrollWidth<=innerWidth",
-    "Cash review: phone layout has no horizontal overflow at 200% text",
+    "Money page: phone layout has no horizontal overflow at 200% text",
   );
   await evaluate("document.documentElement.style.fontSize=''");
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await evaluate("document.querySelectorAll('.questions .choice input')[1].click()");
-  await delay(WAIT.click);
-  await evaluate("document.querySelector('.questions .choice input').click()");
+  await evaluate(
+    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Remove this movement').click()",
+  );
   await delay(WAIT.click);
   await check(
-    "document.querySelectorAll('.cash-movements input').length===4 && [...document.querySelectorAll('.cash-movements')].every(n=>n.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
-    "Cash review: reduced motion keeps the same fields without moving them",
+    "!document.querySelector('.cash-movements:not([inert] *)') && [...document.querySelectorAll('.money-page')].every(n=>n.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
+    "Money page: a removed movement leaves at once with reduced motion",
   );
   await evaluate(
     "[...document.querySelectorAll('button')].find(b=>b.textContent==='Return to statement selection (reset answers)').click()",

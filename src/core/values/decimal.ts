@@ -41,3 +41,10 @@ export function decimalsEqual(left: Decimal, right: Decimal): boolean {
 export function decimalToNumber(value: Decimal): number {
   return Number(value.units) / 10 ** value.scale;
 }
+
+/** One positive number divided by another, rounded half up to `places` decimals. */
+export function dividedBy(value: Decimal, divisor: Decimal, places = 6): Decimal {
+  const top = value.units * TEN ** BigInt(divisor.scale + places);
+  const bottom = divisor.units * TEN ** BigInt(value.scale);
+  return { units: (top * BigInt(2) + bottom) / (bottom * BigInt(2)), scale: places };
+}

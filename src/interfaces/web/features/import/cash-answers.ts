@@ -30,7 +30,8 @@ export const BLANK: Answer = {
   cost: "",
 };
 export interface CashReviewDraft {
-  readonly answers: Readonly<Record<string, Answer>>;
+  /** What was typed. A field nobody touched is not here, so it shows what the file offers. */
+  readonly answers: Readonly<Record<string, Partial<Answer>>>;
   readonly moneyMoved: "yes" | "no" | "";
   /** Whether the person agreed to leave out the categories the reader does not know. */
   readonly leaveOut: boolean;

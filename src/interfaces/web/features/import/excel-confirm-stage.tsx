@@ -1,6 +1,8 @@
 import type { JSX } from "preact";
 import type { HistoryStatement } from "../../../../applications/import/history-import";
 import type { RemoteSave } from "../../../../applications/import/import-model";
+import type { FundCommand } from "../../../../core/statements/import-plan";
+import { type EuroCents, toEuroCents } from "../../../../core/values/money";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { Amount } from "../../presentation/privacy/privacy";
 import type { Failure, Stage } from "./excel-history-types";
@@ -13,6 +15,28 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
+
+/** The money one statement records, said where there is some, so a purchase or a sale is seen again before it is saved. */
+function MoneyMoved(props: { readonly commands: readonly FundCommand[] }): JSX.Element {
+  const sum = (part: (command: FundCommand) => number): EuroCents | null =>
+    toEuroCents(props.commands.reduce((total, command) => total + part(command), 0));
+  const parts = [
+    ["Put in until then", sum((command) => command.openingNetInvested ?? 0)],
+    ["Money added", sum((command) => command.moneyIn)],
+    ["Money received", sum((command) => command.moneyOut)],
+  ] as const;
+  return (
+    <>
+      {parts.map(([label, cents]) =>
+        cents === 0 ? null : (
+          <span key={label}>
+            {label}: <Amount cents={cents} />.{" "}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
 
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
@@ -45,7 +69,7 @@ export function ExcelConfirmStage(props: {
         {statements.map((statement, index) => (
           <li key={statement.commandId}>
             {formatDateLong(statement.date)}: {statement.statement.funds.length} funds,{" "}
-            <Amount cents={statement.statement.fundsSubtotal} />.{" "}
+            <Amount cents={statement.statement.fundsSubtotal} />. <MoneyMoved commands={statement.commands} />
             {index < saved ? saveText.excelImport.statementSaved : saveText.excelImport.statementNotConfirmed}
           </li>
         ))}

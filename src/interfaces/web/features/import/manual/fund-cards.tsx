@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { type EuroCents, formatEuro } from "../../../../../core/values/money";
+import type { EuroCents } from "../../../../../core/values/money";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { maskNumbers } from "../../../presentation/privacy/privacy-choice";
@@ -9,6 +9,7 @@ import { Button } from "../../../shared/controls/actions/button";
 import { Field } from "../../../shared/controls/field";
 import { Presence } from "../../../shared/ui/presence";
 import { ShowWhen } from "../../../shared/ui/show-when";
+import { typedAmount } from "../shares/italian-decimal";
 import { OfferedFigure } from "../shares/offered-figure";
 import type { SharePosition } from "../shares/share-answers";
 import { NamedCard } from "../steps/named-card";
@@ -16,7 +17,6 @@ import { FundDraftFields } from "./fund-draft-fields";
 import type { EntryPart, EntryReading, FreshDraft, FreshEntry, HeldDraft, HeldEntry } from "./manual-path";
 
 /** An amount as a person types it: no sign for the currency. */
-const asTyped = (cents: EuroCents): string => formatEuro(cents).replace("€", "");
 
 interface CardProps {
   readonly reading: EntryReading;
@@ -223,7 +223,7 @@ export function HeldCard(
           <AmountField
             id={`${id}-value`}
             label={`Worth ${when}`}
-            placeholder={moved ? "" : asTyped(entry.before)}
+            placeholder={moved ? "" : typedAmount(entry.before)}
             value={entry.amount}
             onInput={(amount) => {
               onChange({ amount });
@@ -232,12 +232,12 @@ export function HeldCard(
               <ShowWhen value={entry.amount.trim() === "" ? samePrice : null}>
                 {(cents) => (
                   <OfferedFigure
-                    figure={asTyped(cents)}
+                    figure={typedAmount(cents)}
                     after="if the price is the same"
                     label={`Use it: what ${fund.name} is worth if its price is the same`}
                     onUse={() => {
                       document.getElementById(`${id}-value`)?.focus();
-                      onChange({ amount: asTyped(cents) });
+                      onChange({ amount: typedAmount(cents) });
                     }}
                   />
                 )}

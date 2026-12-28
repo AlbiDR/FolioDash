@@ -1,0 +1,330 @@
+import type { ComponentChildren, JSX } from "preact";
+import { useId, useMemo, useRef, useState } from "preact/hooks";
+import type { StatementUnits } from "../../../../../core/portfolio/share-price";
+import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import type { FundCommand } from "../../../../../core/statements/import-plan";
+import { formatDateLong } from "../../../../../core/values/iso-date";
+import { countOf, titleCountOf } from "../../../presentation/count-text";
+import { Button } from "../../../shared/controls/actions/button";
+import { CheckField } from "../../../shared/controls/check-field";
+import { IssueList } from "../../../shared/controls/issue-list";
+import { LiveStatus } from "../../../shared/controls/live-status";
+import { RadioChoices } from "../../../shared/controls/radio-choices";
+import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
+import { Presence } from "../../../shared/ui/presence";
+import { ShowWhen } from "../../../shared/ui/show-when";
+import type { Answer } from "../cash-answers";
+import { FundQuestion } from "../cash-fund-question";
+import { LeftOutQuestion } from "../steps/left-out-question";
+import { SameFundQuestion } from "../steps/same-fund-question";
+import { betweenDates } from "./between-dates";
+import { unusable } from "./found-money";
+import { MoneyAmount } from "./money-amount";
+import {
+  type FundMoney,
+  type FundPlace,
+  type MoneyDraft,
+  type MoneyEntry,
+  type StatementMoney,
+  planMoney,
+} from "./money-plan";
+import { MovedElsewhere } from "./moved-elsewhere";
+import { ShareWords } from "./share-words";
+import "../styles/review.css";
+import "../styles/money.css";
+
+const MOVED_CHOICES = [
+  ["no", "No money moved"],
+  ["yes", "Yes, money went in or out"],
+] as const;
+
+function Part(props: { readonly title: string; readonly lead?: string; readonly children: ComponentChildren }) {
+  const id = useId();
+  return (
+    <section class="money-part" aria-labelledby={id}>
+      <div>
+        <h4 id={id}>{props.title}</h4>
+        {props.lead !== undefined && <p class="money-lead">{props.lead}</p>}
+      </div>
+      {props.children}
+    </section>
+  );
+}
+
+/** What the start says of itself: that it was worked out, or for how many funds it cannot be. */
+function startLead(funds: readonly FundMoney[]): string {
+  const unknown = funds.filter(({ found }) => found.paid === null).length;
+  if (unknown === 0)
+    return "Worked out from the shares and the average cost in your file. Correct it if you paid fees.";
+  const which = unknown === funds.length ? "" : ` for ${unknown === 1 ? "one fund" : countOf(unknown, "fund")}`;
+  return `Your file has no cost${which}, so FolioDash cannot work it out. Enter everything you paid in, minus anything you took out.`;
+}
+
+/** What stands behind "nothing moved": the statements whose share counts are the same. */
+function quietLead(quiet: number, alone: boolean): string {
+  if (quiet === 0) return "The share counts show no other change.";
+  if (alone)
+    return quiet === 1 ? "The share counts did not change." : "The share counts are the same in every statement.";
+  return `The share counts are the same in the other ${quiet === 1 ? "statement" : countOf(quiet, "statement")}.`;
+}
+
+/**
+ * The money of a whole history on one page (FD-040): what the files show, filled in to confirm, and only what they cannot
+ * say asked. Nothing is taken as an answer until the person continues, and nothing is saved here.
+ */
+export function MoneyPage(props: {
+  readonly ledger: LedgerState;
+  /** The shares of the statements already saved. */
+  readonly saved: readonly StatementUnits[];
+  readonly entries: readonly MoneyEntry[];
+  readonly draft: MoneyDraft;
+  /** Takes a change and not a result, so two answers given in one moment are both kept. */
+  readonly onDraft: (change: (draft: MoneyDraft) => MoneyDraft) => void;
+  /** The decisions of every statement, in date order. Answers what stops them, or nothing. */
+  readonly onContinue: (commands: readonly (readonly FundCommand[])[]) => readonly string[];
+}): JSX.Element {
+  const { ledger, saved, entries, draft, onDraft } = props;
+  const prefix = useId();
+  const help = `${prefix}-help`;
+  const page = useRef<HTMLDivElement>(null);
+  const focusAfterRender = useFocusAfterRender();
+  const leaveOutBox = useRef<HTMLInputElement>(null);
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const plan = useMemo(() => planMoney(ledger, saved, entries, draft), [ledger, saved, entries, draft]);
+
+  function change(next: (current: MoneyDraft) => Partial<MoneyDraft>): void {
+    setProblems([]);
+    onDraft((current) => ({ ...current, ...next(current) }));
+  }
+  function answer(key: string, patch: Partial<Answer>): void {
+    change(({ answers }) => ({ answers: { ...answers, [key]: { ...answers[key], ...patch } } }));
+  }
+  function add(key: string): void {
+    change(({ elsewhere }) => ({ elsewhere: [...elsewhere, key] }));
+    focusAfterRender(() => page.current?.querySelector<HTMLElement>(`[data-fund="${CSS.escape(key)}"] input`) ?? null);
+  }
+  function remove(key: string): void {
+    change(({ elsewhere, answers }) => ({
+      elsewhere: elsewhere.filter((item) => item !== key),
+      answers: Object.fromEntries(Object.entries(answers).filter(([item]) => item !== key)),
+    }));
+  }
+
+  const asked = (place: FundPlace): readonly StatementMoney[] =>
+    plan.statements.flatMap((statement) => {
+      const funds = statement.funds.filter((fund) => fund.place === place);
+      return funds.length === 0 ? [] : [{ ...statement, funds }];
+    });
+  const inside = (statements: readonly StatementMoney[], from: string, to: string) =>
+    statements.filter(({ entry }) => entry.date > from && entry.date <= to);
+
+  const card = (fund: FundMoney): JSX.Element => (
+    <div key={fund.key} class="money-card" data-fund={fund.key}>
+      <FundQuestion
+        row={fund.row}
+        listedAs={fund.listedAs}
+        answer={fund.answer}
+        error={fund.error}
+        showMoney={fund.both}
+        attempted={[fund.answer.moneyIn, fund.answer.moneyOut].some(unusable)}
+        locked={false}
+        prefix={`${prefix}-${fund.key.split("|")[0] ?? ""}`}
+        found={fund.found}
+        before={fund.before}
+        help={help}
+        update={(_, patch) => {
+          answer(fund.key, patch);
+        }}
+      />
+      {fund.elsewhere && (
+        <Button
+          level="quiet"
+          onClick={() => {
+            remove(fund.key);
+          }}
+        >
+          Remove this movement
+        </Button>
+      )}
+    </div>
+  );
+  const list = (statements: readonly StatementMoney[], dated = true): JSX.Element[] =>
+    statements.map(({ entry, since, funds }) => (
+      <div key={entry.id} class="money-between">
+        {dated && since !== null && <p class="money-lead">{betweenDates(since, entry.date)}.</p>}
+        <div class="money-funds">
+          {funds.map((fund) =>
+            fund.single ? <MoneyAmount key={fund.key} fund={fund} onAnswer={answer} /> : card(fund),
+          )}
+        </div>
+      </div>
+    ));
+
+  /** Said once, in the first part that asks for both amounts of a fund. */
+  const explained = (["change", "stretch", "elsewhere"] as const).find((place) =>
+    plan.statements.some(({ funds }) => funds.some((fund) => fund.both && fund.place === place)),
+  );
+  const explain = (place: FundPlace): JSX.Element | null =>
+    explained === place ? (
+      <p id={help} class="hint">
+        <strong>Money added</strong> is contributions and money switched into a fund. <strong>Money received</strong> is
+        the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.
+      </p>
+    ) : null;
+
+  const start = asked("start");
+  const changes = asked("change");
+  const elsewhere = asked("elsewhere");
+  const stretch = asked("stretch");
+  const changed = changes.reduce((sum, { funds }) => sum + funds.length, 0);
+  const without = plan.stretches.reduce((sum, item) => sum + item.without, 0);
+  const alone = changed === 0 && plan.stretches.length === 0 && elsewhere.length === 0;
+  const uncrossed = plan.crossed.length === 0;
+  const stopped = [...plan.crossed.map(({ date, issue }) => `${formatDateLong(date)}: ${issue.message}`), ...problems];
+
+  return (
+    <div class="money-page" ref={page}>
+      {plan.unknown.length > 0 && (
+        <LeftOutQuestion
+          categories={plan.unknown}
+          checked={draft.leaveOut}
+          onCheck={(leaveOut) => {
+            change(() => ({ leaveOut }));
+          }}
+          refused={false}
+          locked={false}
+          inputRef={leaveOutBox}
+        />
+      )}
+      {plan.same.map((fund) => (
+        <SameFundQuestion
+          key={fund.isin}
+          fund={fund}
+          refused={false}
+          locked={false}
+          onAnswer={(said) => {
+            change(({ same }) => ({ same: { ...same, [fund.isin]: said } }));
+          }}
+        />
+      ))}
+      <Presence show={!plan.sameWaits}>
+        <div class="money-parts">
+          {start.map(({ entry, funds }) => (
+            <Part key="start" title={`What you had put in by ${formatDateLong(entry.date)}`} lead={startLead(funds)}>
+              {list(start, false)}
+            </Part>
+          ))}
+          <ShowWhen value={changed > 0}>
+            {() => (
+              <Part title={`${titleCountOf(changed, "change")} found`}>
+                {explain("change")}
+                {list(changes)}
+              </Part>
+            )}
+          </ShowWhen>
+          <ShowWhen value={plan.stretches}>
+            {(stretches) => (
+              <Part
+                title={
+                  without === 0
+                    ? "No share counts to compare with"
+                    : `${titleCountOf(without, "statement")} without share counts`
+                }
+                lead="FolioDash cannot tell whether money moved here, so it asks."
+              >
+                {stretches.map((item) => (
+                  <div key={item.key} class="money-stretch">
+                    <fieldset class="choice">
+                      <legend>
+                        Did money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
+                      </legend>
+                      <div class="radio-pair">
+                        <RadioChoices
+                          name={`${prefix}-moved-${item.key}`}
+                          value={item.answer}
+                          choices={MOVED_CHOICES}
+                          onChoose={(said) => {
+                            change(({ moved }) => ({ moved: { ...moved, [item.key]: said } }));
+                          }}
+                        />
+                      </div>
+                    </fieldset>
+                    {item.seen.map((seen) => (
+                      <div key={seen.key} class="money-seen">
+                        <p class="money-amount-name">{seen.name}</p>
+                        <ShareWords found={{ move: seen.move, paid: null, shares: null, cost: null }} />
+                      </div>
+                    ))}
+                    <ShowWhen value={inside(stretch, item.from, item.to)}>
+                      {(statements) => (
+                        <div class="money-between">
+                          {explain("stretch")}
+                          {list(statements)}
+                        </div>
+                      )}
+                    </ShowWhen>
+                  </div>
+                ))}
+              </Part>
+            )}
+          </ShowWhen>
+          <ShowWhen value={elsewhere}>
+            {(statements) => (
+              <Part title="Money you said moved somewhere else">
+                {explain("elsewhere")}
+                {list(statements)}
+              </Part>
+            )}
+          </ShowWhen>
+          {plan.needsNothingElse && (
+            <Part
+              title={alone ? "Nothing seems to have moved" : "Everywhere else, nothing seems to have moved"}
+              lead={quietLead(plan.quiet, alone)}
+            >
+              <CheckField
+                checked={draft.nothingElse}
+                onCheck={(nothingElse) => {
+                  change(() => ({ nothingElse }));
+                }}
+              >
+                {alone
+                  ? "No money went in or out, payouts included"
+                  : "No other money went in or out, payouts included"}
+              </CheckField>
+              <MovedElsewhere statements={plan.statements} onAdd={add} />
+            </Part>
+          )}
+        </div>
+      </Presence>
+      <ShowWhen value={stopped}>
+        {(messages) => (
+          <LiveStatus as="div" class="review-problem" urgent>
+            <h4>This cannot be recorded yet</h4>
+            <IssueList items={messages} />
+          </LiveStatus>
+        )}
+      </ShowWhen>
+      <div class="money-foot">
+        <LiveStatus class="rail-status" quietAtFirst>
+          {plan.sameWaits
+            ? "First say whether the funds are the same."
+            : plan.missing > 0
+              ? `${countOf(plan.missing, "answer is", "answers are")} still missing.`
+              : "Everything is answered."}
+        </LiveStatus>
+        <div class="step-actions">
+          <Button
+            level="primary"
+            disabled={plan.missing > 0 || !uncrossed}
+            onClick={() => {
+              setProblems(props.onContinue(plan.statements.map(({ commands }) => commands)));
+            }}
+          >
+            Continue
+          </Button>
+        </div>
+        <p class="hint">Nothing is saved until you review the complete history and confirm.</p>
+      </div>
+    </div>
+  );
+}

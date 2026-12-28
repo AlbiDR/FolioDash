@@ -393,7 +393,7 @@ export function ImportView(props: {
               key={fileSelection.current}
               review={phase.review}
               prepare={props.prepare}
-              listed={listed}
+              {...(props.units === undefined ? {} : { units: props.units })}
               ledger={ledger}
               onRecord={props.onRecord}
               onLock={setBatchLocked}
@@ -416,6 +416,7 @@ export function ImportView(props: {
                   fileName={phase.fileName}
                   correcting={replacing !== null}
                   listed={listed}
+                  {...(props.units === undefined ? {} : { units: props.units })}
                   onEarlier={earlierAvailable ? startEarlier : undefined}
                   sheetIndex={sheetIndex}
                   onSheet={setSheetIndex}

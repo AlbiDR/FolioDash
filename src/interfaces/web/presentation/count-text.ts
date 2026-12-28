@@ -8,3 +8,15 @@
 export function countOf(count: number, one: string, many = `${one}s`): string {
   return `${String(count)} ${count === 1 ? one : many}`;
 }
+
+const SPELLED = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+/**
+ * The same count at the start of a title, where a small number is a word: "One change", "Two statements", "12 changes".
+ *
+ * @catalogue Words
+ * @instead a digit at the start of a title
+ */
+export function titleCountOf(count: number, one: string, many?: string): string {
+  return countOf(count, one, many).replace(/^\d+/u, (digits) => SPELLED[count] ?? digits);
+}

@@ -133,7 +133,7 @@ export function questions(parent, phone, o) {
   P.divider(main);
   P.h(main, mode === "opening" ? "How much have you put in?" : "Money in and out", "body/semibold");
   P.para(main, mode === "opening"
-    ? `For each fund, enter everything you paid in up to ${date}, minus anything you took out. This is not what the fund is worth: the values are already filled in.`
+    ? `For each fund, enter everything you paid in up to ${date}, minus anything you took out. This is not what the fund is worth: the values are already filled in.${o.found ? " Amounts already there are worked out from the shares and the average cost in the file: correct them if you paid fees." : ""}`
     : `Since ${since}, count money paid in or received. Exclude price changes.`);
   if (mode === "quick") {
     text(main, `Did money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });

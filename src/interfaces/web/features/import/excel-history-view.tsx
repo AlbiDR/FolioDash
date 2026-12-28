@@ -1,9 +1,10 @@
 import { saveText } from "../../presentation/save-text";
 import { todayOnDevice } from "../../presentation/date-field";
 import { type SentSave, useSaveCheck } from "../../presentation/use-save-check";
+import { countOf } from "../../presentation/count-text";
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   EXCEL_HISTORY_LIMITS,
   historyRows,
@@ -19,8 +20,11 @@ import type { ImportPreparer, RecordResult, RemoteSave } from "../../../../appli
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../core/statements/import-plan";
-import { CashQuestions } from "./cash-questions";
-import type { CashReviewDraft } from "./cash-answers";
+import { EMPTY_DRAFT, type MoneyDraft } from "./money/money-plan";
+import { withoutShares } from "./money/found-money";
+import { MoneyPage } from "./money/money-page";
+import type { FundCommand } from "../../../../core/statements/import-plan";
+import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
 import type { DatedEntry, Failure, Stage } from "./excel-history-types";
@@ -38,12 +42,14 @@ import { Button } from "../../shared/controls/actions/button";
 
 const STEP: Readonly<Record<Stage, Step>> = { dates: 2, questions: 2, confirm: 2, saving: 3, stopped: 3, done: 4 };
 
+const NO_UNITS: readonly StatementUnits[] = [];
+
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
   /** Reads a file chosen in the place of one that cannot be used. */
   readonly prepare?: ImportPreparer;
-  /** Funds the history knows by name, by the ISIN the bank lists them under. */
-  readonly listed?: Readonly<Record<string, string>>;
+  /** The shares of the statements already saved, and the ISIN a bank file lists a fund typed by name under. */
+  readonly units?: readonly StatementUnits[];
   readonly ledger: LedgerState;
   readonly save?: RemoteSave;
   /** The spreadsheet connected now. Each save keeps the one it was sent to, so a check never looks in another. */
@@ -60,10 +66,8 @@ export function ExcelHistoryView(props: {
   const [stage, setStage] = useState<Stage>("dates");
   const [ordered, setOrdered] = useState<readonly DatedEntry[]>([]);
   const [base, setBase] = useState(props.ledger);
-  const [preview, setPreview] = useState(props.ledger);
   const [statements, setStatements] = useState<readonly HistoryStatement[]>([]);
-  const [reviewIndex, setReviewIndex] = useState(0);
-  const drafts = useRef<Record<string, CashReviewDraft>>({});
+  const [draft, setDraft] = useState<MoneyDraft>(EMPTY_DRAFT);
   const [saved, setSaved] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [message, setMessage] = useState("");
@@ -72,22 +76,34 @@ export function ExcelHistoryView(props: {
   const { checking, check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
   // One save run at a time: a second press while one runs does nothing, and the guard always ends.
   const { run: saveOnce } = usePendingAction();
-  const heading = useStageFocus<HTMLHeadingElement>(`${stage} ${String(reviewIndex)}`);
+  const heading = useStageFocus<HTMLHeadingElement>(stage);
   const cadence = props.save?.cadence ?? "monthly";
   const sheet = useRef<HTMLElement>(null);
-  // The dates, then each statement's questions, then the summary, which stays while it is saved. A part that says the same
-  // in the next stage stays where it is.
-  const question = String(reviewIndex).padStart(4, "0");
-  const place = stage === "dates" ? "1" : stage === "questions" ? `2 ${question}` : "3";
+  // The dates, then the money of all of them, then the summary, which stays while it is saved. A part that says the same in
+  // the next stage stays where it is.
+  const place = stage === "dates" ? "1" : stage === "questions" ? "2" : "3";
   useImportStep(sheet, place, ":scope > *");
+  const money = useMemo(
+    () =>
+      ordered.flatMap(({ id, date, sheet: { name, raw, outcome } }) =>
+        outcome.ok ? [{ id, date, statement: outcome.statement, source: { sheetName: name, sheet: raw } }] : [],
+      ),
+    [ordered],
+  );
+  const adjustments = money.flatMap(({ date, statement }) =>
+    statement.adjustments.map(({ message: words, cell }) => ({
+      message: `${formatDateLong(date)}: ${words}`,
+      cells: cell === null ? [] : [cell],
+    })),
+  );
   const rows = historyRows(entries, props.ledger, cadence, todayOnDevice());
   const plan = planExcelHistory(rows);
   const locked = stage !== "dates" && stage !== "done";
 
   // Before the new step is drawn: told after, the sheet showed it at full size for one frame and then went back to glide.
   useLayoutEffect(() => {
-    props.onPlace?.({ step: STEP[stage], stage: `${stage} ${String(reviewIndex)}` });
-  }, [stage, reviewIndex, props.onPlace]);
+    props.onPlace?.({ step: STEP[stage], stage });
+  }, [stage, props.onPlace]);
   useLeaveGuard(locked, props.onLock);
   useEffect(() => {
     if (!locked) return;
@@ -130,33 +146,29 @@ export function ExcelHistoryView(props: {
     if (!plan.ok) return;
     setOrdered(plan.entries);
     setBase(props.ledger);
-    setPreview(props.ledger);
     setStatements([]);
-    drafts.current = {};
-    setReviewIndex(0);
+    setDraft(EMPTY_DRAFT);
     setSaved(0);
     setMessage("");
     setStage("questions");
   }
 
-  function previous(): void {
-    const index = stage === "confirm" ? ordered.length - 1 : reviewIndex - 1;
+  /** Records every statement in this tab, oldest first, and goes on to the summary. Answers what stops it, or nothing. */
+  function review(commands: readonly (readonly FundCommand[])[]): readonly string[] {
     let state = base;
-    for (const statement of statements.slice(0, index)) {
-      const applied = applyImport(
-        state,
-        statement.statement,
-        statement.date,
-        statement.commands,
-        statement.commandId,
-        cadence,
-      );
-      if (!applied.ok) return;
+    const reviewed: HistoryStatement[] = [];
+    for (const [index, { date, statement, source }] of money.entries()) {
+      const decided = commands[index];
+      if (decided === undefined) return [];
+      const commandId = crypto.randomUUID();
+      const applied = applyImport(state, statement, date, decided, commandId, cadence);
+      if (!applied.ok) return applied.issues.map((issue) => `${formatDateLong(date)}: ${issue.message}`);
       state = applied.state;
+      reviewed.push({ date, statement: withoutShares(statement), commands: decided, source, commandId });
     }
-    setPreview(state);
-    setReviewIndex(index);
-    setStage("questions");
+    setStatements(reviewed);
+    setStage("confirm");
+    return [];
   }
 
   async function saveRemaining(save: RemoteSave): Promise<void> {
@@ -236,9 +248,16 @@ export function ExcelHistoryView(props: {
     });
   }
 
-  const current = ordered[reviewIndex];
   const uncertain = failure !== null && isUncertainSave(failure);
-  const back = <Button onClick={previous}>Previous statement (keep answers)</Button>;
+  const back = (
+    <Button
+      onClick={() => {
+        setStage("questions");
+      }}
+    >
+      Back to the money (keep answers)
+    </Button>
+  );
   const leave = (
     <Button
       level={stage === "done" ? "secondary" : "quiet"}
@@ -256,7 +275,7 @@ export function ExcelHistoryView(props: {
         {stage === "dates"
           ? "Your history"
           : stage === "questions"
-            ? `Review statement ${String(reviewIndex + 1)} of ${String(ordered.length)}`
+            ? "Money in and out"
             : stage === "done"
               ? "Your history is ready"
               : "Review and save your history"}
@@ -294,55 +313,24 @@ export function ExcelHistoryView(props: {
           begin={begin}
         />
       )}
-      {stage === "questions" && current?.sheet.outcome.ok && (
+      {stage === "questions" && (
         <>
           <p class="hint">
-            {current.fileName} / {current.sheet.name}. Statement date: {formatDateLong(current.date)}. {reviewIndex}{" "}
-            reviewed; nothing saved yet.
+            {countOf(money.length, "statement")}, nothing saved yet. FolioDash compares the share counts in your files
+            and asks only what they do not say.
           </p>
-          {current.sheet.outcome.statement.adjustments.length > 0 && (
-            <InlineDisclosure summary="Checked readings from this sheet">
-              <IssueList
-                items={current.sheet.outcome.statement.adjustments.map((item) => ({
-                  message: item.message,
-                  cells: item.cell === null ? [] : [item.cell],
-                }))}
-              />
+          {adjustments.length > 0 && (
+            <InlineDisclosure summary="Checked readings from these files">
+              <IssueList items={adjustments} />
             </InlineDisclosure>
           )}
-          <CashQuestions
-            key={current.id}
-            statement={current.sheet.outcome.statement}
-            date={current.date}
-            ledger={preview}
-            cadence={cadence}
-            createRevision={() => crypto.randomUUID()}
-            source={{ sheetName: current.sheet.name, sheet: current.sheet.raw }}
-            listed={{
-              ...props.listed,
-              ...Object.fromEntries(
-                statements
-                  .slice(0, reviewIndex)
-                  .flatMap(({ commands }) =>
-                    commands.flatMap(({ isin, listedAs }) => (listedAs === undefined ? [] : [[listedAs, isin]])),
-                  ),
-              ),
-            }}
-            onRecord={() => undefined}
-            workbookId={props.workbookId}
-            {...(drafts.current[current.id] === undefined ? {} : { initialDraft: drafts.current[current.id] })}
-            onDraft={(draft) => {
-              drafts.current[current.id] = draft;
-            }}
-            onReview={(request, next) => {
-              setStatements((previous) => [
-                ...previous.slice(0, reviewIndex),
-                { ...request, commandId: crypto.randomUUID() },
-              ]);
-              setPreview(next);
-              setReviewIndex(reviewIndex + 1);
-              if (reviewIndex + 1 === ordered.length) setStage("confirm");
-            }}
+          <MoneyPage
+            ledger={base}
+            saved={props.units ?? NO_UNITS}
+            entries={money}
+            draft={draft}
+            onDraft={setDraft}
+            onContinue={review}
           />
         </>
       )}
@@ -359,7 +347,6 @@ export function ExcelHistoryView(props: {
           after={stage === "confirm" ? back : stage === "done" ? leave : null}
         />
       )}
-      {stage === "questions" && reviewIndex > 0 && <div class="step-actions">{back}</div>}
       {stage !== "dates" && stage !== "saving" && stage !== "done" && !uncertain && leave}
     </section>
   );

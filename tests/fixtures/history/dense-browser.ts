@@ -66,6 +66,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         createRevision: () => crypto.randomUUID(),
         save: session.save,
         workbookId: state.workbook?.id,
+        ...(state.units === undefined ? {} : { units: state.units }),
         onRecord: () => undefined,
       }),
     });

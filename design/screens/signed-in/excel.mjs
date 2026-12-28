@@ -1,8 +1,9 @@
-// The Excel history steps (excel-history-view.tsx, excel-dates-step.tsx, excel-confirm-stage.tsx). Mock values.
+// The Excel history steps (excel-history-view.tsx, excel-dates-step.tsx, money/, excel-confirm-stage.tsx). Mock values.
 import * as P from "./parts.mjs";
 import { again, head } from "./import.mjs";
 import { historyList } from "./history-list.mjs";
-import { questions, TOTAL } from "./review.mjs";
+import { money } from "./money.mjs";
+import { TOTAL } from "./review.mjs";
 
 const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]]; // the sheet's name, its date, its total
 const step = (title, trail, inner, newest) => (body, phone) => {
@@ -17,22 +18,22 @@ function dates(s, phone) {
   historyList({ phone }, s, "2 statements ready. Nothing is saved until you confirm at the end.",
     SHEETS.map(([, date]) => [date, "demo-history.xlsx · 3 funds", "ready"]), true);
 }
-function review(s, phone) {
-  P.para(s, "demo-history.xlsx / 17-12-2026. Statement date: 17 December 2026. 0 reviewed; nothing saved yet.", "color/text");
-  questions(s, phone, { mode: "answered", review: true });
+const review = (answered) => (s, phone) => {
+  money(s, phone, { answered });
   reset(s);
-}
+};
 function list(s, saved) {
   P.para(s, `2 statements reviewed. ${saved} saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.`, "color/text");
+  const moved = ["Put in until then: 32.250,00€.", "Money added: 200,00€."];
   SHEETS.forEach(([, date, total], i) => {
     P.divider(s);
-    P.para(s, `${i + 1}. ${date}: 3 funds, ${total}. ${i < saved ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`, "color/text");
+    P.para(s, `${i + 1}. ${date}: 3 funds, ${total}. ${moved[i]} ${i < saved ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`, "color/text");
   });
 }
 function confirm(s, phone) {
   list(s, 0);
   P.para(s, "Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to your connected Google Sheet.");
-  P.actions(s, phone, [["Confirm and save 2 statements", "Accent", 280], ["Previous statement (keep answers)", "Secondary", 300]]);
+  P.actions(s, phone, [["Confirm and save 2 statements", "Accent", 280], ["Back to the money (keep answers)", "Secondary", 300]]);
   reset(s);
 }
 function saving(s, phone) {
@@ -48,7 +49,8 @@ function done(s, phone) {
 
 export const states = [
   { page: "Import", title: "Excel, your history", draw: step("Your history", "Money", dates) },
-  { page: "Import", title: "Excel, review statement 1 of 2", draw: step("Review statement 1 of 2", "Money", review) },
+  { page: "Import", title: "Excel, the money of every statement", draw: step("Money in and out", "Money", review(false)) },
+  { page: "Import", title: "Excel, the money answered", draw: step("Money in and out", "Money", review(true)) },
   { page: "Import", title: "Excel, confirm", draw: step("Review and save your history", "Money", confirm) },
   { page: "Import", title: "Excel, saving", draw: step("Review and save your history", "Saving", saving, SHEETS[0][1]) },
   { page: "Import", title: "Excel, done", draw: step("Your history is ready", "Done", done, SHEETS[1][1]) },

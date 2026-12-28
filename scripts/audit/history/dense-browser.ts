@@ -50,49 +50,56 @@ try {
         await evaluate(`window.denseAudit.select(${String(offset)}, ${String(size)})`);
         await waitText("Continue");
         await click("Continue");
-        for (let index = 0; index < size; index += 30) {
-          await evaluateWith(
-            async (from, to, number, first) => {
-              // A step that slides away stays for a moment as a picture nobody can answer.
-              const inputs = (selector: string): HTMLInputElement[] =>
-                [...document.querySelectorAll<HTMLInputElement>(selector)].filter(
-                  (item) => item.closest(".step-copy") === null,
-                );
-              for (let step = from; step < to; step++) {
-                const expected = `Review statement ${String(step + 1)} of ${String(number)}`;
-                const heading = document.getElementById("excel-history-heading");
-                const choice = inputs(".questions .choice input")[1];
-                if (heading?.textContent.trim() !== expected || choice === undefined)
-                  throw new Error(`Expected ${expected}, found ${heading?.textContent ?? "no heading"}.`);
-                const index = first + step;
-                const cash = index === 59 || index === 60;
-                if (cash) {
-                  inputs(".questions .choice input")[0]?.click();
-                  await Promise.resolve();
-                  const amounts = inputs(".questions .cash-movement-fields input");
-                  if (amounts.length !== 4) throw new Error("Expected both sets of cash fields.");
-                  amounts.forEach((input, slot) => {
-                    input.value = index === 59 && slot === 0 ? "120" : index === 60 && slot === 1 ? "30" : "0";
-                    input.dispatchEvent(new Event("input", { bubbles: true }));
+        // The share counts never change, so one answer covers the group. The two payouts they cannot show are added (FD-040).
+        await waitText("The share counts are the same in every statement.");
+        await evaluateWith(
+          async (first, last) => {
+            const settle = (): Promise<void> =>
+              new Promise((done) => {
+                requestAnimationFrame(() => {
+                  requestAnimationFrame(() => {
+                    done();
                   });
-                } else choice.click();
-                await Promise.resolve();
-                const review = [...document.querySelectorAll("button")].find(
-                  (item) =>
-                    item.closest(".step-copy") === null &&
-                    item.textContent.trim() === "Keep these answers and continue",
-                );
-                if (review === undefined || review.disabled) throw new Error("Cash review control is unavailable.");
-                review.click();
-                await Promise.resolve();
-              }
-            },
-            index,
-            Math.min(index + 30, size),
-            size,
-            offset,
-          );
-        }
+                });
+              });
+            const page = (): Element => {
+              const found = [...document.querySelectorAll(".money-page")].find(
+                (item) => item.closest(".step-copy") === null,
+              );
+              if (found === undefined) throw new Error("The money page is missing.");
+              return found;
+            };
+            const pick = async (at: number, option: number): Promise<void> => {
+              const select = page().querySelectorAll<HTMLSelectElement>(".money-where select")[at];
+              if (select === undefined) throw new Error("The list of statements is missing.");
+              select.selectedIndex = option;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+              await settle();
+            };
+            for (const [day, slot, amount] of [
+              [59, 0, "120"],
+              [60, 1, "30"],
+            ] as const) {
+              if (day < first || day >= last) continue;
+              await pick(0, day - first + 1);
+              await pick(1, 1);
+              [...page().querySelectorAll("button")].find((item) => item.textContent === "Add the amounts")?.click();
+              await settle();
+              const input = [...page().querySelectorAll(".money-card")]
+                .at(-1)
+                ?.querySelectorAll<HTMLInputElement>(".cash-movement-fields input")[slot];
+              if (input === undefined) throw new Error("Expected both cash fields.");
+              input.value = amount;
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+              await settle();
+            }
+            page().querySelector<HTMLInputElement>("input[type=checkbox]")?.click();
+          },
+          offset,
+          offset + size,
+        );
+        await waitText("Everything is answered.");
+        await click("Continue");
         assert.equal(await evaluate("window.denseAudit.writes()"), offset, "completed review does not write");
         if (offset === 1) await evaluate("window.denseAudit.fault(true)");
         console.log(`Reviewed statements ${String(offset + 1)} through ${String(offset + size)}.`);

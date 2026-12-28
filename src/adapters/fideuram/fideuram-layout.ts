@@ -1,4 +1,4 @@
-import type { Decimal } from "../../core/values/decimal";
+import { type Decimal, dividedBy } from "../../core/values/decimal";
 import { fundIdFor, shownIsin } from "../../core/values/isin";
 import { isSafeFundName } from "../../core/portfolio/ledger";
 import type { EuroCents } from "../../core/values/money";
@@ -44,7 +44,10 @@ export interface FundPosition {
   readonly price: Decimal | null;
   readonly priceCurrency: Currency | null;
   readonly exchangeRate: Decimal | null;
-  /** The average cost of one unit when the file gives it in euros; null for a fund bought in another currency. */
+  /**
+   * The average cost of one unit in euros: as the file gives it, or, for a fund bought in another currency, at the exchange
+   * rate the file says it was bought at. Null where the file gives neither.
+   */
   readonly costInEuros: Decimal | null;
 }
 
@@ -102,9 +105,13 @@ function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null
   const cost = readPrice(cellAt(sheet, row, COLUMN.J));
   if (cost.status === "unreadable") return "unreadable";
   const reading = cost.status === "ok" && cost.candidates.length === 1 ? cost.candidates[0]?.value : undefined;
-  if (reading === undefined || readRate(cellAt(sheet, row, COLUMN.K)).status !== "missing") return null;
+  if (reading === undefined) return null;
+  const rate = readRate(cellAt(sheet, row, COLUMN.K));
   // A cost written without a symbol is in the currency of the fund's price.
-  return (reading.currency ?? fundCurrency ?? "EUR") === "EUR" ? reading.value : null;
+  const inEuros = (reading.currency ?? fundCurrency ?? "EUR") === "EUR";
+  if (rate.status === "missing") return inEuros ? reading.value : null;
+  const boughtAt = rate.status === "ok" && rate.candidates.length === 1 ? rate.candidates[0]?.value : undefined;
+  return inEuros || boughtAt === undefined ? null : dividedBy(reading.value, boughtAt);
 }
 
 /**

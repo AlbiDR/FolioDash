@@ -87,6 +87,8 @@ src/
         │   ├── import/
         │   │   ├── browser/
         │   │   ├── manual/
+        │   │   ├── money/
+        │   │   │   └── browser/
         │   │   ├── saved/
         │   │   ├── shares/
         │   │   ├── steps/

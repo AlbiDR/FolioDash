@@ -85,10 +85,8 @@ async function saveWith(
   connect(true);
   await settle();
   await press(host, "Continue");
-  for (let reviewed = 0; reviewed < REVIEW.entries.length; reviewed += 1) {
-    await choose(host, "No money moved");
-    await press(host, "Keep these answers and continue");
-  }
+  await choose(host, "No money moved");
+  await press(host, "Continue");
   await press(host, "Confirm and save 2 statements");
   return { connect };
 }

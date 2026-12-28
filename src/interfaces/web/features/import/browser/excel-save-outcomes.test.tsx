@@ -81,10 +81,8 @@ async function saveWith(
   connect(WORKBOOK);
   await settle();
   await press(host, "Continue");
-  for (let reviewed = 0; reviewed < review.entries.length; reviewed += 1) {
-    await choose(host, "No money moved");
-    await press(host, "Keep these answers and continue");
-  }
+  await choose(host, "No money moved");
+  await press(host, "Continue");
   await confirm(host, `Confirm and save ${String(review.entries.length)} statements`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
 }

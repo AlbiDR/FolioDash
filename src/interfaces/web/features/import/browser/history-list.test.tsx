@@ -91,7 +91,7 @@ it("sets a bad file aside, names it, and goes on with the good ones", async () =
   await settle();
   expect(lines()[1]).toBe("notes.xlsxThis is not a Fideuram list of holdings.Left out");
   await press(host, "Continue");
-  expect(host.textContent).toContain("Review statement 1 of 1");
+  expect(host.textContent).toContain("1 statement, nothing saved yet");
 });
 
 it("opens what waits, says both figures, and goes on once it is left out", async () => {

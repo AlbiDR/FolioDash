@@ -16,6 +16,7 @@ const ZERO = { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "0,00€", net: 
 const BACK = { name: "Tech Growth", isin: "XSDEMOTC0007", value: "2.500,00€", net: "−1.077,61€" };
 
 const ADDED = "Include money switched in from another fund.";
+const BOUGHT = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.";
 const EMPTY = "Left empty counts as 0,00.";
 const PAID = "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.";
 const SOLD = "Total money received from the sale (EUR)";
@@ -65,6 +66,8 @@ const step = (c, p) => {
 export const cashQuestions = [
   [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money you put in (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
    ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "Money you put in (EUR)", "1.000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
+  [["More shares than last time: the money, worked out", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "120 more shares"); moved("Filled", "2.400,00", BOUGHT)(p, phone); } })],
+   ["Fewer shares: the money is asked", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "20 fewer shares, worth about 485,00€ at the statement's price"); money(p, "Rest", "Money added to this fund (EUR)", "0,00"); money(p, "Rest", "Money received from this fund (EUR)", "0,00"); P.button(p, phone, "No money moved for this fund", "Secondary", 260); } })]],
   [["A fund the file does not list, asked", fund(GONE, "Not included in this update", { ask: gone() })],
    ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone(0), sale("4.612,75")) })]],
   [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero(0) })],

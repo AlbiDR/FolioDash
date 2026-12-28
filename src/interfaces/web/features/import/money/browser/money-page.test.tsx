@@ -1,0 +1,170 @@
+// First, as in the app: it changes how fields report what is typed.
+import "preact/compat";
+import { render } from "preact";
+import { useState } from "preact/hooks";
+import { afterEach, expect, it } from "vitest";
+import { date, fundStatement, syntheticIsin } from "../../../../../../../tests/fixtures/ledger-builders";
+import { choose, offers, press, settle } from "../../../../../../../tests/fixtures/saves/screen";
+import { EMPTY_LEDGER } from "../../../../../../core/portfolio/ledger";
+import type { FundCommand } from "../../../../../../core/statements/import-plan";
+import "../../../../shared/tokens.css";
+import { PrivacyProvider } from "../../../../presentation/privacy/privacy";
+import { MoneyPage } from "../money-page";
+import { EMPTY_DRAFT, type MoneyEntry } from "../money-plan";
+
+const A = syntheticIsin("FUNDA");
+const B = syntheticIsin("FUNDB");
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  host.replaceChildren();
+});
+
+/** Funds A and B at 12 and 26 euros a share. */
+const entry = (
+  day: string,
+  a: number,
+  b: number,
+  costs: Record<string, string> = { [A]: "10", [B]: "24" },
+): MoneyEntry => ({
+  id: day,
+  date: date(day),
+  statement: {
+    ...fundStatement([
+      [A, a * 12],
+      [B, b * 26],
+    ]),
+    categories: [],
+    total: null,
+    adjustments: [],
+    shares: { units: { [A]: String(a), [B]: String(b) }, costs },
+  },
+});
+
+const NO_UNITS: never[] = [];
+function show(entries: readonly MoneyEntry[], hidden = false): FundCommand[][] {
+  const sent: FundCommand[][] = [];
+  function Page() {
+    const [draft, setDraft] = useState(EMPTY_DRAFT);
+    return (
+      <PrivacyProvider hidden={hidden}>
+        <MoneyPage
+          ledger={EMPTY_LEDGER}
+          saved={NO_UNITS}
+          entries={entries}
+          draft={draft}
+          onDraft={setDraft}
+          onContinue={(commands) => {
+            sent.push(...commands.map((statement) => [...statement]));
+            return [];
+          }}
+        />
+      </PrivacyProvider>
+    );
+  }
+  render(<Page />, host);
+  return sent;
+}
+const words = (): string => host.textContent;
+/** The amount fields in reach, in page order. */
+const amounts = (): HTMLInputElement[] =>
+  [...host.querySelectorAll<HTMLInputElement>("input[type=text]")].filter((item) => item.closest("[inert]") === null);
+async function enter(at: number, text: string): Promise<void> {
+  const input = amounts()[at];
+  if (input === undefined) throw new Error(`No amount ${String(at)}.`);
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+}
+
+it("fills in the start and the purchase, and needs one tick for all the rest", async () => {
+  const sent = show([entry("2026-01-31", 100, 50), entry("2026-02-28", 100, 50), entry("2026-03-31", 150, 50)]);
+  await settle();
+  expect(words()).toContain("What you had put in by 31 January 2026");
+  expect(words()).toContain("100 shares at an average cost of 10,00€");
+  expect(words()).toContain("One change found");
+  expect(words()).toContain("Between 28 February and 31 March 2026.");
+  expect(words()).toContain("50 more shares");
+  expect(words()).toContain("The share counts are the same in the other statement.");
+  expect(amounts().map((item) => item.value)).toEqual(["1.000,00", "1.200,00", "500,00"]);
+  expect(offers(host)).not.toContain("Continue");
+  await choose(host, "No other money went in or out");
+  await press(host, "Continue");
+  expect(
+    sent.map((commands) => commands.map((item) => [item.action, item.openingNetInvested ?? item.moneyIn])),
+  ).toEqual([
+    [
+      ["Start", 100_000],
+      ["Start", 120_000],
+    ],
+    [
+      ["Keep", 0],
+      ["Keep", 0],
+    ],
+    [
+      ["Keep", 50_000],
+      ["Keep", 0],
+    ],
+  ]);
+});
+
+it("asks for a missing start amount and for the money of a sale, and never takes them as zero", async () => {
+  show([entry("2026-01-31", 100, 50, { [A]: "10" }), entry("2026-02-28", 100, 30)]);
+  await settle();
+  expect(words()).toContain("Your file has no cost for one fund, so FolioDash cannot work it out.");
+  expect(words()).toMatch(/20 fewer shares, worth about 520,00€ at the statement's price/u);
+  await choose(host, "No other money went in or out");
+  expect(words()).toContain("2 answers are still missing.");
+  await enter(1, "1.200");
+  await enter(2, "abc");
+  expect(host.querySelector(".money-amount .field-error")?.textContent).toBeTruthy();
+  expect(offers(host)).not.toContain("Continue");
+  await enter(2, "515");
+  expect(words()).toContain("Everything is answered.");
+  expect(offers(host)).toContain("Continue");
+});
+
+it("keeps two answers given in the same moment", async () => {
+  show([entry("2026-01-31", 100, 50)]);
+  await settle();
+  for (const input of amounts()) {
+    input.value = "900";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  await settle();
+  expect(amounts().map((item) => item.value)).toEqual(["900", "900"]);
+});
+
+it("takes a payout the files do not show, and lets it be taken back", async () => {
+  const sent = show([entry("2026-01-31", 100, 50), entry("2026-02-28", 100, 50)]);
+  await settle();
+  const pick = async (at: number, value: string): Promise<void> => {
+    const select = host.querySelectorAll("select")[at];
+    if (select === undefined) throw new Error("No such list.");
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+  };
+  const row = host.querySelector("details");
+  if (row !== null) row.open = true;
+  await pick(0, "2026-02-28");
+  await pick(1, `2026-02-28|${B}`);
+  await press(host, "Add the amounts");
+  await choose(host, "No other money went in or out");
+  expect(offers(host)).not.toContain("Continue");
+  await expect.poll(() => document.activeElement?.closest(".money-card")).not.toBeNull();
+  await enter(3, "30");
+  await press(host, "Continue");
+  expect(sent[1]?.map((item) => item.moneyOut)).toEqual([0, 3000]);
+  await press(host, "Remove this movement");
+  await press(host, "Continue");
+  expect(sent[3]?.map((item) => item.moneyOut)).toEqual([0, 0]);
+});
+
+it("hides every amount it filled in, and the share counts, with the rest of the money", async () => {
+  show([entry("2026-01-31", 100, 50), entry("2026-02-28", 150, 30)], true);
+  await settle();
+  expect(words()).not.toMatch(/100 shares|50 more|20 fewer|10,00€|520/u);
+  expect(amounts().some((item) => /\d/u.test(item.value))).toBe(false);
+});

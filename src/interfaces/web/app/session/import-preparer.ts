@@ -10,6 +10,7 @@ import type {
   ImportReview,
   ReviewedSheet,
 } from "../../../../applications/import/import-model";
+import { listedShares } from "./interpret-statement";
 import { browserLocalDate } from "./local-date";
 
 /**
@@ -46,6 +47,7 @@ export function createImportPreparer(localDateOf: (milliseconds: number) => IsoD
                 categories: interpreted.statement.categories,
                 total: interpreted.statement.total,
                 adjustments: interpreted.statement.adjustments,
+                shares: listedShares(interpreted.statement.funds),
               },
             }
           : { ok: false, issues: interpreted.issues },

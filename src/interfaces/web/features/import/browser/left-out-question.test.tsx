@@ -135,7 +135,7 @@ it("asks nothing for categories it knows, or for one worth exactly zero", async 
   expect(sent).toEqual(["2026-02-28"]);
 });
 
-it("asks for each statement of several, and keeps the answer when going back", async () => {
+it("asks once for several statements, names each one, and keeps the answer when going back", async () => {
   render(
     <PrivacyProvider hidden={false}>
       <ExcelHistoryView
@@ -163,15 +163,14 @@ it("asks for each statement of several, and keeps the answer when going back", a
     host,
   );
   await press(host, "Continue");
+  expect(host.textContent).toContain("Synthetic plans, 28 February 2026");
   await choose(host, "No money moved");
-  await press(host, "Keep these answers and continue");
-  expect(host.textContent).toContain("Review statement 1 of 2");
+  expect(offers(host)).not.toContain("Continue");
+  expect(host.textContent).toContain("1 answer is still missing.");
   await choose(host, TICK);
-  await press(host, "Keep these answers and continue");
-  expect(host.textContent).toContain("Review statement 2 of 2");
-  await expect.poll(() => offers(host)).toContain("Previous statement (keep answers)");
-  expect(field(host, "input[type=checkbox]").checked).toBe(false);
-  await press(host, "Previous statement (keep answers)");
+  await press(host, "Continue");
+  await expect.poll(() => offers(host)).toContain("Back to the money (keep answers)");
+  await press(host, "Back to the money (keep answers)");
   await settle();
   expect(field(host, "input[type=checkbox]").checked).toBe(true);
 });

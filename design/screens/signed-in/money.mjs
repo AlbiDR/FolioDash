@@ -1,0 +1,69 @@
+// The money of several files on one page (features/import/money/). Mock values, word for word.
+import * as P from "./parts.mjs";
+import { fundCard, FUNDS } from "./review.mjs";
+
+const FEE = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.";
+const NEEDED = "Needed: without it, everything would look like gain. Enter 0 only if you paid nothing.";
+const RECEIVED = "The whole amount paid to you. The file does not say it.";
+const part = (p, title, lead) => {
+  P.divider(p);
+  const s = P.group(p, title, "space/3"), words = P.group(s, "Words", "space/1");
+  P.h(words, title, "body/semibold");
+  if (lead) P.para(words, lead);
+  return s;
+};
+/** One fund with its one amount (money-amount.tsx): what the file says of its shares, the field, then what it leads to. */
+function amount(p, name, shares, label, value, help, gain) {
+  const s = P.group(p, name, "space/2"), words = P.group(s, "Words", "space/0");
+  P.h(words, name, "small/semibold");
+  P.para(words, shares);
+  P.field(s, `${label} (EUR)`, value ?? "0,00", { muted: value === undefined, help });
+  if (gain) P.fact(s, "Your gain so far", gain);
+}
+/** Two columns where two funds fit, one on a phone. */
+const side = (p, phone, draws) => {
+  const at = phone ? p : P.columns(p, "Funds");
+  draws.forEach((draw) => draw(phone ? at : P.group(at, "Fund")));
+};
+
+/** answered: every amount is there and the one tick is given. */
+export function money(s, phone, { answered = false } = {}) {
+  P.para(s, "12 statements, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
+  const start = part(s, "What you had put in by 10 January 2025", answered
+    ? "Worked out from the shares and the average cost in your file. Correct it if you paid fees."
+    : "Your file has no cost for one fund, so FolioDash cannot work it out. Enter everything you paid in, minus anything you took out.");
+  side(start, phone, [
+    (p) => amount(p, "Global Equity", "1.200 shares at an average cost of 15,60€", "Money you have put in so far", "18.720,00", undefined, "+3.480,00€"),
+    (p) => answered
+      ? amount(p, "Euro Bonds", "90 shares at an average cost of 98,00€", "Money you have put in so far", "8.820,00", undefined, "+610,00€")
+      : amount(p, "Euro Bonds", "90 shares, no cost in euros in the file", "Money you have put in so far", undefined, NEEDED),
+  ]);
+  const changes = part(s, "Two changes found");
+  P.para(changes, "Between 10 April and 10 May 2025.");
+  side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "Money added", "2.400,00", FEE), () => {}]);
+  P.para(changes, "Between 10 August and 10 September 2025.");
+  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2.092,00€ at the statement's price", "Money received", answered ? "2.085,00" : undefined, RECEIVED), () => {}]);
+  const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
+  P.h(none, "Did money go in or out between 10 October and 10 December 2025?", "small/semibold");
+  P.radios(none, phone, ["No money moved", "Yes, money went in or out"], answered ? 0 : -1);
+  if (answered) {
+    const said = part(s, "Money you said moved somewhere else");
+    P.para(said, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.");
+    P.para(said, "Between 10 June and 10 July 2025.");
+    side(said, phone, [
+      (p) => {
+        fundCard(p, FUNDS[0], { amounts: ["", "30,00"] }, phone);
+        P.link(p, "Remove this movement");
+      },
+      () => {},
+    ]);
+  }
+  const rest = part(s, "Everywhere else, nothing seems to have moved", "The share counts are the same in the other 6 statements.");
+  P.check(rest, "No other money went in or out, payouts included", answered);
+  P.disclosure(rest, "Money moved somewhere else", phone);
+  P.divider(s);
+  const foot = P.group(s, "Foot", "space/2");
+  P.h(foot, answered ? "Everything is answered." : "4 answers are still missing.", "small/semibold");
+  P.actions(foot, phone, [["Continue", "Accent", 200, answered ? {} : { Interaction: "Disabled" }]]);
+  P.para(foot, "Nothing is saved until you review the complete history and confirm.");
+}
