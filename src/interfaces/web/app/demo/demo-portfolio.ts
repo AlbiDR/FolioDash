@@ -84,6 +84,11 @@ function growthFactor(spec: DemoFundSpec, from: number, index: number): number {
   );
 }
 
+/** The payments in or out that fell due after the statement at `previous` and up to the one at `month`. */
+function flowsDue(spec: DemoFundSpec, previous: number, month: number): readonly DemoFlow[] {
+  return (spec.flows ?? []).filter((flow) => flow.month > previous && flow.month <= month);
+}
+
 /** The value at `index`: the opening amount grown, plus every payment in or out so far grown from the month it was made. */
 function valueAt(spec: DemoFundSpec, index: number): number {
   const paid = (spec.flows ?? [])
@@ -111,7 +116,7 @@ function ledgerFor(
   recorded: (statement: DemoStatement) => void = () => undefined,
 ): LedgerState {
   let ledger = EMPTY_LEDGER;
-  const paid = new Set<DemoFlow>();
+  let previous = -Infinity;
   dates.forEach((date, index) => {
     const month = monthsAt(index);
     const listed = specs.filter((spec) => isListed(spec, month));
@@ -134,8 +139,7 @@ function ledgerFor(
         comment: "",
       };
       // Payments in or out that fell due since the last statement are recorded on this one, as a person would.
-      const due = (spec?.flows ?? []).filter((flow) => flow.month <= month && !paid.has(flow));
-      for (const flow of due) paid.add(flow);
+      const due = spec === undefined ? [] : flowsDue(spec, previous, month);
       const paidIn = cents(due.reduce((sum, flow) => sum + Math.max(flow.amount, 0), 0));
       const paidOut = cents(due.reduce((sum, flow) => sum + Math.max(-flow.amount, 0), 0));
       switch (row.detected) {
@@ -164,6 +168,7 @@ function ledgerFor(
     const result = applyImport(ledger, statement, date, commands, `demo-${String(index)}`, cadence);
     if (!result.ok) throw new Error(`demo ledger rejected: ${JSON.stringify(result.issues)}`);
     ledger = result.state;
+    previous = month;
     recorded({ date, statement, commands });
   });
   return ledger;
@@ -232,7 +237,7 @@ export function demoStatements(variant: DemoVariant): DemoStatement[] {
   return statements;
 }
 
-/** A synthetic price for one share: a starting price drawn from the fund's code, moving as the fund's own growth. */
+/** What one share cost when the fund was bought at `month`: a price drawn from its code, moved as the fund's own growth. */
 function demoPriceAt(spec: DemoFundSpec, month: number): number {
   let codes = 0;
   for (let index = 0; index < spec.code.length; index++) codes += spec.code.charCodeAt(index);
@@ -240,20 +245,36 @@ function demoPriceAt(spec: DemoFundSpec, month: number): number {
 }
 
 /**
- * The units a demo statement lists (FD-034), as a bank statement would: the value over a synthetic price, to three
- * places. The demo's value per share is then read from them through the same path as a person's statements.
+ * The shares held after the statement at `month`. They change only when money does: a purchase or a part-sale trades them
+ * at the price the shares already held have that day, and any other statement keeps the count as it was.
+ */
+function sharesAt(spec: DemoFundSpec, held: string | undefined, previous: number, month: number): string {
+  const value = valueAt(spec, month);
+  if (held === undefined) return (value / demoPriceAt(spec, month)).toFixed(3);
+  const due = flowsDue(spec, previous, month);
+  if (due.length === 0) return held;
+  const paid = due.reduce((sum, flow) => sum + flow.amount, 0);
+  return ((Number(held) * value) / (value - paid)).toFixed(3);
+}
+
+/**
+ * The units a demo statement lists (FD-034), as a bank statement would, to three places. The demo's value per share is
+ * then read from them through the same path as a person's statements.
  */
 export function demoUnits(variant: DemoVariant): StatementUnits[] {
   const setup = setupOf(variant);
   if (setup === null) return [];
+  let held = new Map<string, string>();
+  let previous = -Infinity;
   return setup.dates.map((date, index) => {
     const month = setup.monthsAt?.(index) ?? index;
     const listed = setup.specs.filter((spec) => isListed(spec, month) && valueAt(spec, month) > 0);
+    // Only what this statement lists is carried on, so a fund bought again after a sale starts from a new count.
+    held = new Map(listed.map((spec) => [spec.code, sharesAt(spec, held.get(spec.code), previous, month)]));
+    previous = month;
     return {
       date,
-      units: Object.fromEntries(
-        listed.map((spec) => [demoIsin(spec.code), (valueAt(spec, month) / demoPriceAt(spec, month)).toFixed(3)]),
-      ),
+      units: Object.fromEntries(listed.map((spec) => [demoIsin(spec.code), held.get(spec.code) ?? ""])),
       costs: Object.fromEntries(
         listed.map((spec) => [demoIsin(spec.code), demoPriceAt(spec, spec.startIndex).toFixed(2)]),
       ),

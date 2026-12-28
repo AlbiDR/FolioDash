@@ -87,7 +87,7 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
 const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "28.952,39€"], ["Net invested", NET, true]], LIVE[layout][0], o);
-const price = (p, layout, o) => chart(p, "Value per share", [["Value per share", "16,4652€"]], LIVE[layout][1], o);
+const price = (p, layout, o) => chart(p, "Value per share", [["Value per share", "16,4381€"]], LIVE[layout][1], o);
 
 function table(parent, rows) {
   const t = frame(parent, { name: "Table", layout: "v", gap: "space/0", sizingH: "fill" });

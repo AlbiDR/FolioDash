@@ -28,7 +28,10 @@ export const countChangeName = (name: ObservationName): ObservationName => ({
   kind: "Shares changed, no money",
 });
 
-/** Says under the chart's title when it starts again and why. The counts are the person's own, so they go when amounts are hidden. */
+/** The most changes named one by one: more would push the chart down the page, and each point already says its own. */
+const MOST_NAMED = 2;
+
+/** Says under the chart's title when it starts again and why, or only how often when that would be a list. The counts are the person's own, so they go when amounts are hidden. */
 export function countChangeNote(
   dates: readonly IsoDate[],
   changes: readonly (CountChange | null)[],
@@ -41,7 +44,8 @@ export function countChangeNote(
     const counts = hidden ? "" : ` (${italianDecimal(change.from)} → ${italianDecimal(change.to)})`;
     return [`${formatDateLong(date)}${counts}`];
   });
-  return found.length === 0
-    ? undefined
-    : `Your shares changed with no money moved on ${found.join(", ")}, so the line starts again there.`;
+  if (found.length === 0) return undefined;
+  if (found.length > MOST_NAMED)
+    return `Your shares changed ${String(found.length)} times with no money moved, so the line starts again each time.`;
+  return `Your shares changed with no money moved on ${found.join(", ")}, so the line starts again there.`;
 }

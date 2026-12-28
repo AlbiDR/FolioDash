@@ -75,7 +75,7 @@ function savedNotice(body, phone) {
 
 /* ---------- typed by hand (manual/*.tsx): 500,00€ went into the first fund, and only the prices of the others changed ---------- */
 const TODAY = "17/12/2026", BEFORE = ["28.952,39", "10.257,52", "4.589,69"], NOW = ["29.604,20", "10.257,52", "4.602,10"];
-const COUNTS = ["1.758,398", "261,614", "97,215"];
+const COUNTS = ["1.761,294", "261,300", "96,250"];
 function manualStep(body, phone, step, title, words, above) {
   head(body, step, "Hand");
   const s = P.sheet(body, "Typed by hand", phone);
@@ -132,7 +132,7 @@ function valueRow(list, f, i, typed) {
   const well = instance(line, C["Search field"], { Placeholder: typed ? NOW[i] : BEFORE[i] }, { width: 144 });
   P.fix(well, { name: "Placeholder" }, { sizingH: "fill", textAlign: "right", ...(typed && { fill: { $var: "color/text" } }) });
   if (!typed) return;
-  outcome(row, "Gain since 15 Dec", "+12,41€", "47,34€ a share, was 47,21€");
+  outcome(row, "Gain since 15 Dec", "+12,41€", "47,81€ a share, was 47,69€");
 }
 function manualValues(body, phone) {
   const s = manualStep(body, phone, "Values", "What is each fund worth now?", "Copy the values from your bank for 17 December 2026.");
@@ -142,10 +142,10 @@ function manualValues(body, phone) {
     P.track(c, HAPPENED, 0);
     P.field(c, "You paid (EUR)", "500,00", { help: "With fees, if there were any." });
     P.field(c, "Worth now (EUR)", NOW[0]);
-    P.field(c, "Shares you have now", "1.788,1", { help: "You had 1.758,398." });
+    P.field(c, "Shares you have now", "1.791,0", { help: "You had 1.761,294." });
     P.hint(c, "Average paid is now 15,23€ a share, worked out for you.");
     P.link(c, "Correct it");
-    fundFoot(c, "Gain since 15 Dec", "+151,81€", "16,56€ a share, was 16,47€");
+    fundFoot(c, "Gain since 15 Dec", "+151,81€", "16,53€ a share, was 16,44€");
   });
   const rest = P.group(s, "Nothing bought or sold", "space/2-5");
   text(rest, "Nothing bought or sold", "body/semibold", "color/text", { fill: true });
@@ -204,7 +204,7 @@ function manualCheck(body, phone) {
   const words = P.group(both, "Told", "space/3");
   const changed = P.group(words, "What changed", "space/0");
   text(changed, "What changed", "body/semibold", "color/text", { fill: true });
-  told(changed, FUNDS[0].name, "+151,81€", "Bought for 500,00€. Shares 1.758,398 → 1.788,1. Average paid 15,23€ a share, worked out", true);
+  told(changed, FUNDS[0].name, "+151,81€", "Bought for 500,00€. Shares 1.761,294 → 1.791,0. Average paid 15,23€ a share, worked out", true);
   told(changed, FUNDS[2].name, "+12,41€", "Only the price changed");
   const same = frame(words, { name: "What stays the same", layout: "v", gap: "space/1", pad: "space/3", radius: "shape/md", stroke: "edge/raised", fill: "color/surface-2" });
   text(same, "What stays the same", "body/semibold", "color/text", { fill: true });

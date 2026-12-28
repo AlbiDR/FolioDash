@@ -25,6 +25,15 @@ describe("overviewFromLedger", () => {
     }
   });
 
+  it("changes a demo fund's shares only when money moves", () => {
+    for (const { id } of DEMO_VARIANTS)
+      for (const fund of demoPortfolio(id).funds)
+        expect(
+          (fund.countChanges ?? []).filter((change) => change !== null),
+          `${id}: ${fund.name}`,
+        ).toEqual([]);
+  });
+
   it("shows no value before a fund was held nor after the statement that closed it", () => {
     const model = demoPortfolio("typical");
     const closed = model.funds.find((fund) => fund.name === "Tech Growth");

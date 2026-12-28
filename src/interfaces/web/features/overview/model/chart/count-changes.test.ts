@@ -22,4 +22,11 @@ describe("a share count that changed with no money", () => {
     expect(hidden).toContain("14 February 2026");
     expect(hidden).not.toContain("100");
   });
+  it("names two changes, and only counts them from three on, so the note stays one sentence", () => {
+    const change = { from: "100", to: "101" };
+    expect(countChangeNote(dates, [null, change, change, null], 0, false)).toContain("28 February 2026 (100 → 101)");
+    expect(countChangeNote(dates, [null, change, change, change], 0, false)).toBe(
+      "Your shares changed 3 times with no money moved, so the line starts again each time.",
+    );
+  });
 });
