@@ -55,7 +55,7 @@ it("moves an axis label to the next unit when rounding reaches it, and never pri
   expect(euroAxisLabel(999_950)).toBe("1M");
   expect(euroAxisLabel(999_949)).toBe("999,9k");
   expect(euroAxisLabel(-999_999)).toBe("−1M");
-  expect(euroAxisLabel(999_999_999)).toBe("1000M");
+  expect(euroAxisLabel(999_999_999)).toBe("1.000M");
   expect(euroAxisLabel(999.6)).toBe("1k");
   expect(euroAxisLabel(-0.4)).toBe("0");
   expect(euroAxisLabel(1500)).toBe("1,5k");
@@ -91,8 +91,8 @@ describe("value per share text (FD-034)", () => {
     expect(priceAxisLabel(11.5)).toBe("11,5");
     expect(priceAxisLabel(12)).toBe("12");
     expect(priceAxisLabel(9.25)).toBe("9,25");
-    // Italian notation groups thousands from five digits, as on the amount axis.
-    expect(priceAxisLabel(1250)).toBe("1250");
+    // Thousands are marked from four digits on, as in every amount beside the axis.
+    expect(priceAxisLabel(1250)).toBe("1.250");
     expect(priceAxisLabel(12500)).toBe("12.500");
     expect(priceAxisLabel(0)).toBe("0");
     expect(priceAxisLabel(Number.POSITIVE_INFINITY)).toBe("");

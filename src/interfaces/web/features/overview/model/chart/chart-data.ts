@@ -45,7 +45,12 @@ function axisFormat(digits: number, least: number): Intl.NumberFormat {
   const key = `${String(least)}-${String(digits)}`;
   let format = axisFormats.get(key);
   if (format === undefined) {
-    format = new Intl.NumberFormat("it-IT", { minimumFractionDigits: least, maximumFractionDigits: digits });
+    format = new Intl.NumberFormat("it-IT", {
+      minimumFractionDigits: least,
+      maximumFractionDigits: digits,
+      // Italian leaves 1250 unmarked by itself, and every amount beside the axis is written 1.250.
+      useGrouping: "always",
+    });
     axisFormats.set(key, format);
   }
   return format;
