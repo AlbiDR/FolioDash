@@ -25,6 +25,24 @@ describe("overviewFromLedger", () => {
     }
   });
 
+  it("gives every demo fund at least one good move and one bad one", () => {
+    for (const { id } of DEMO_VARIANTS)
+      for (const fund of demoPortfolio(id).funds) {
+        const held = fund.prices?.filter((price) => price !== null) ?? [];
+        const last = held.at(-1) ?? 0;
+        // Money in pays off below the last price and money out above it; the other way round it cost something.
+        const moves = demoLedger(id).snapshots.flatMap((snapshot, index) => {
+          const holding = snapshot.holdings[fund.isin];
+          const price = fund.prices?.[index] ?? null;
+          if (holding?.action !== "Keep" || price === null) return [];
+          const paid = holding.moneyIn - holding.moneyOut;
+          return paid === 0 ? [] : [Math.sign(paid) * Math.sign(last - price)];
+        });
+        expect(moves, `${id}: ${fund.name}`).toContain(1);
+        expect(moves, `${id}: ${fund.name}`).toContain(-1);
+      }
+  });
+
   it("changes a demo fund's shares only when money moves", () => {
     for (const { id } of DEMO_VARIANTS)
       for (const fund of demoPortfolio(id).funds)

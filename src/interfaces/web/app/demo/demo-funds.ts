@@ -83,6 +83,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     marketExposure: 0.1,
     uneven: true,
     flows: [
+      { month: 22.5, amount: -650 },
       { month: 9.4, amount: 1120 },
       { month: 17.2, amount: 750 },
       { month: 29.6, amount: 1850 },
@@ -99,6 +100,10 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 4500,
     swing: 0.025,
     marketExposure: 1.25,
+    flows: [
+      { month: 1.6, amount: 900 },
+      { month: 3, amount: -1200 },
+    ],
   },
   {
     name: "Emerging Markets",
@@ -184,7 +189,10 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     invested: 7200,
     swing: 0.02,
     marketExposure: 0.8,
-    flows: [{ month: 28.6, amount: -2760 }],
+    flows: [
+      { month: 16.3, amount: 1100 },
+      { month: 28.6, amount: -2760 },
+    ],
   },
   {
     name: "Short-Term Bonds",
@@ -238,6 +246,7 @@ export const TYPICAL: readonly DemoFundSpec[] = [
     marketExposure: 0.8,
     uneven: true,
     flows: [
+      { month: 54.6, amount: -700 },
       { month: 45.4, amount: 580 },
       { month: 47.2, amount: 880 },
       { month: 49.3, amount: 1400 },
@@ -259,6 +268,10 @@ export const LONG: readonly DemoFundSpec[] = [
     monthlyGrowth: 0.006,
     invested: 11000,
     swing: 0.03,
+    flows: [
+      { month: 7, amount: 2500 },
+      { month: 19, amount: -1800 },
+    ],
   },
   {
     name: "Demo Euro Bonds",
@@ -269,6 +282,10 @@ export const LONG: readonly DemoFundSpec[] = [
     monthlyGrowth: 0.002,
     invested: 8000,
     swing: 0.008,
+    flows: [
+      { month: 11, amount: -1200 },
+      { month: 23, amount: -900 },
+    ],
   },
   {
     name: "Demo Small Caps",
@@ -279,12 +296,25 @@ export const LONG: readonly DemoFundSpec[] = [
     monthlyGrowth: 0.004,
     invested: 3800,
     swing: 0.045,
+    flows: [
+      { month: 18, amount: 700 },
+      { month: 25, amount: -1100 },
+    ],
   },
 ];
 
 /** Three funds held throughout, recorded every week: the one demo where a month holds several statements. */
 export const FREQUENT: readonly DemoFundSpec[] = [
-  { ...GLOBAL_EQUITY, monthlyGrowth: 0.006, swing: 0.012, marketExposure: 1 },
+  {
+    ...GLOBAL_EQUITY,
+    monthlyGrowth: 0.006,
+    swing: 0.012,
+    marketExposure: 1,
+    flows: [
+      { month: 4.3, amount: 2200 },
+      { month: 11.2, amount: 1600 },
+    ],
+  },
   {
     name: "Demo Euro Bonds",
     code: "DEMOBD",
@@ -295,6 +325,10 @@ export const FREQUENT: readonly DemoFundSpec[] = [
     invested: 8000,
     swing: 0.004,
     marketExposure: 0.25,
+    flows: [
+      { month: 3, amount: -900 },
+      { month: 9.5, amount: -1400 },
+    ],
   },
   {
     name: "Demo Emerging Markets",
@@ -306,6 +340,10 @@ export const FREQUENT: readonly DemoFundSpec[] = [
     invested: 6800,
     swing: 0.03,
     marketExposure: 1.2,
+    flows: [
+      { month: 5.5, amount: 1300 },
+      { month: 12, amount: 800 },
+    ],
   },
 ];
 
@@ -318,15 +356,23 @@ export const DIFFERENT: readonly DemoFundSpec[] = [
     startValue: 30000,
     monthlyGrowth: 0.004,
     invested: 28000,
+    flows: [
+      { month: 2, amount: -4000 },
+      { month: 6, amount: 2500 },
+    ],
   },
   {
     name: "Example Emerging Markets",
     code: "EXEMK",
-    startIndex: 1,
+    startIndex: 0,
     endIndex: 3,
     startValue: 9000,
     monthlyGrowth: -0.006,
     invested: 9500,
+    flows: [
+      { month: 1, amount: 1500 },
+      { month: 2, amount: -2500 },
+    ],
   },
   {
     name: "Example Short Duration",
@@ -336,6 +382,10 @@ export const DIFFERENT: readonly DemoFundSpec[] = [
     startValue: 15000,
     monthlyGrowth: 0.002,
     invested: 15000,
+    flows: [
+      { month: 5, amount: 3000 },
+      { month: 7, amount: -1800 },
+    ],
   },
   {
     name: "Example Climate Fund",
@@ -345,8 +395,25 @@ export const DIFFERENT: readonly DemoFundSpec[] = [
     startValue: 6000,
     monthlyGrowth: 0.011,
     invested: 5800,
+    flows: [
+      { month: 6, amount: -1100 },
+      { month: 7, amount: 800 },
+    ],
   },
 ];
+
+/** One purchase and one sale each, of different sizes and months, so no fund's line is only its price. */
+function twoMoves(index: number): DemoFlow[] {
+  const start = index % 4;
+  const bought = { month: start + 1 + (index % 2), amount: 400 + index * 170 };
+  const sold = { month: start + 3, amount: -(300 + ((index * 5) % 12) * 90) };
+  return index % 3 === 0
+    ? [bought, sold]
+    : [
+        { ...bought, month: sold.month },
+        { ...sold, month: bought.month },
+      ];
+}
 
 export const MANY: readonly DemoFundSpec[] = Array.from({ length: 12 }, (_, index) => ({
   name: `Demo Fund ${String.fromCharCode(65 + index)}`,
@@ -356,4 +423,5 @@ export const MANY: readonly DemoFundSpec[] = Array.from({ length: 12 }, (_, inde
   startValue: 3000 + index * 1500,
   monthlyGrowth: (index % 3) * 0.004 - 0.002,
   invested: 3000 + index * 1400,
+  flows: twoMoves(index),
 }));

@@ -1,3 +1,4 @@
+import { type EuroCents, ZERO_CENTS } from "../../../../../core/values/money";
 import { describe, expect, it } from "vitest";
 import * as fc from "fast-check";
 import type { FundColor } from "../../../presentation/fund-color";
@@ -7,7 +8,6 @@ import { type FundCommand, type StatementInput, applyImport } from "../../../../
 import { decisionsFor } from "../../../../../core/statements/statement-change";
 import { demoLedger, demoPortfolio } from "../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import type { EuroCents } from "../../../../../core/values/money";
 import { SORT_CHOICES, sortHoldings } from "./holdings-sort";
 import type { OverviewFund } from "./overview-model";
 import { FUND_COLOR_SETS, FUND_COLOR_SLOTS, fundColors, soldShades } from "./fund-colors";
@@ -187,7 +187,7 @@ describe("statements that arrive out of order", () => {
       const commands = decisionsFor(snapshot, []).map((command): FundCommand => {
         const opening = snapshot.holdings[command.isin]?.netInvested;
         return index === from && opening !== undefined
-          ? { ...command, action: "Start", openingNetInvested: opening }
+          ? { ...command, action: "Start", openingNetInvested: opening, moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS }
           : command;
       });
       const applied = applyImport(late, statementAt(inOrder, index), snapshot.date, commands, "late");

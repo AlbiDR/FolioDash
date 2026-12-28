@@ -211,7 +211,18 @@ function setupOf(variant: DemoVariant): DemoSetup | null {
       return { specs: TYPICAL, dates, monthsAt: (index) => months[index] ?? index, cadence: "valuation-date" };
     }
     case "single":
-      return { specs: [GLOBAL_EQUITY], dates: statementDates(6, 2025) };
+      return {
+        specs: [
+          {
+            ...GLOBAL_EQUITY,
+            flows: [
+              { month: 2, amount: 1800 },
+              { month: 4, amount: -900 },
+            ],
+          },
+        ],
+        dates: statementDates(6, 2025),
+      };
     case "many":
       return { specs: MANY, dates: statementDates(10, 2025) };
     case "different":
