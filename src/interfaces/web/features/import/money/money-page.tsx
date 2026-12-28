@@ -21,7 +21,7 @@ import { betweenDates } from "./between-dates";
 import { unusable } from "./found-money";
 import { MoneyAmount } from "./money-amount";
 import { type MoneyDraft, type MoneyEntry } from "./money-draft";
-import { type FundMoney, type FundPlace, type StatementMoney, planMoney } from "./money-plan";
+import { type FundMoney, type FundPlace, type StatementMoney, type UncountedStretch, planMoney } from "./money-plan";
 import { MovedElsewhere } from "./moved-elsewhere";
 import { ShareWords } from "./share-words";
 import "../styles/review.css";
@@ -39,6 +39,23 @@ function Part(props: { readonly title: string; readonly lead?: string; readonly 
     </section>
   );
 }
+
+/** What is missing at a question that was left out, said where it is asked. */
+function Missing(props: { readonly id: string; readonly show: boolean; readonly children: string }): JSX.Element {
+  return (
+    <ShowWhen value={props.show}>
+      <LiveStatus id={props.id} class="field-error" urgent>
+        {props.children}
+      </LiveStatus>
+    </ShowWhen>
+  );
+}
+
+/** The first question that is marked as missing, in the order of the page. */
+const FIRST_MISSING =
+  ":is(input, select)[aria-invalid='true'], fieldset[aria-invalid='true'] :is(input, button[tabindex='0']), [data-invalid='true'] :is(input, select, button[tabindex='0'])";
+const LEAVE_OUT = "leave-out";
+const NOTHING_ELSE = "nothing-else";
 
 /** What the start says of itself: that it was worked out, or for how many funds it cannot be. */
 function startLead(funds: readonly FundMoney[]): string {
@@ -71,6 +88,8 @@ export function MoneyPage(props: {
   readonly onDraft: (change: (draft: MoneyDraft) => MoneyDraft) => void;
   /** A fund typed without its ISIN is the one the bank lists under this ISIN. */
   readonly onTypedIsin?: ((fund: string, isin: string) => void) | undefined;
+  /** The way back to the list, beside the way on. */
+  readonly back: JSX.Element;
   /** Every statement with its decisions, in date order, saved ones that follow included. Answers what stops them. */
   readonly onContinue: (statements: readonly StatementMoney[]) => readonly string[];
 }): JSX.Element {
@@ -81,6 +100,8 @@ export function MoneyPage(props: {
   const focusAfterRender = useFocusAfterRender();
   const leaveOutBox = useRef<HTMLInputElement>(null);
   const [problems, setProblems] = useState<readonly string[]>([]);
+  /** What was on the page when it was refused. A question that comes later is not marked before it was seen. */
+  const [refused, setRefused] = useState<ReadonlySet<string>>(new Set());
   const plan = useMemo(() => planMoney(ledger, saved, entries, draft), [ledger, saved, entries, draft]);
 
   function change(next: (current: MoneyDraft) => Partial<MoneyDraft>): void {
@@ -101,6 +122,23 @@ export function MoneyPage(props: {
     }));
   }
 
+  function goOn(): void {
+    if (plan.missing === 0) {
+      setProblems(props.onContinue(plan.statements));
+      return;
+    }
+    setRefused(
+      new Set([
+        LEAVE_OUT,
+        NOTHING_ELSE,
+        ...plan.same.map((fund) => fund.isin),
+        ...plan.stretches.map((item) => item.key),
+        ...plan.statements.flatMap(({ funds }) => funds.map((fund) => fund.key)),
+      ]),
+    );
+    focusAfterRender(() => page.current?.querySelector<HTMLElement>(FIRST_MISSING));
+  }
+
   const asked = (place: FundPlace): readonly StatementMoney[] =>
     plan.statements.flatMap((statement) => {
       const funds = statement.funds.filter((fund) => fund.place === place);
@@ -117,7 +155,7 @@ export function MoneyPage(props: {
         answer={fund.answer}
         error={fund.error}
         showMoney={fund.both}
-        attempted={[fund.answer.moneyIn, fund.answer.moneyOut].some(unusable)}
+        attempted={refused.has(fund.key) || [fund.answer.moneyIn, fund.answer.moneyOut].some(unusable)}
         locked={false}
         prefix={`${prefix}-${fund.key.split("|")[0] ?? ""}`}
         found={fund.found}
@@ -145,7 +183,11 @@ export function MoneyPage(props: {
         {dated && since !== null && <p class="money-lead">{betweenDates(since, entry.date)}.</p>}
         <div class="money-funds">
           {funds.map((fund) =>
-            fund.single ? <MoneyAmount key={fund.key} fund={fund} onAnswer={answer} /> : card(fund),
+            fund.single ? (
+              <MoneyAmount key={fund.key} fund={fund} refused={refused.has(fund.key)} onAnswer={answer} />
+            ) : (
+              card(fund)
+            ),
           )}
         </div>
       </div>
@@ -170,6 +212,8 @@ export function MoneyPage(props: {
   const changed = changes.reduce((sum, { funds }) => sum + funds.length, 0);
   const without = plan.stretches.reduce((sum, item) => sum + item.without, 0);
   const alone = asked("saved").length === 0 && changed === 0 && plan.stretches.length === 0 && elsewhere.length === 0;
+  const unanswered = (item: UncountedStretch): boolean => refused.has(item.key) && item.answer === "";
+  const unticked = refused.has(NOTHING_ELSE) && draft.nothingElse !== plan.days;
   const uncrossed = plan.crossed.length === 0;
   const stopped = [...plan.crossed.map(({ date, issue }) => `${formatDateLong(date)}: ${issue.message}`), ...problems];
 
@@ -182,7 +226,7 @@ export function MoneyPage(props: {
           onCheck={(leaveOut) => {
             change(() => ({ leaveOut: leaveOut ? plan.leftOut : "" }));
           }}
-          refused={false}
+          refused={refused.has(LEAVE_OUT)}
           locked={false}
           inputRef={leaveOutBox}
         />
@@ -191,7 +235,7 @@ export function MoneyPage(props: {
         <SameFundQuestion
           key={fund.isin}
           fund={fund}
-          refused={false}
+          refused={refused.has(fund.isin)}
           locked={false}
           onAnswer={(said) => {
             if (fund.typed === true && said !== TWO_FUNDS) props.onTypedIsin?.(fund.isin, said);
@@ -226,7 +270,11 @@ export function MoneyPage(props: {
               >
                 {stretches.map((item) => (
                   <div key={item.key} class="money-stretch">
-                    <fieldset class="choice">
+                    <fieldset
+                      class="choice"
+                      aria-invalid={unanswered(item) ? "true" : undefined}
+                      aria-describedby={unanswered(item) ? `${prefix}-${item.key}` : undefined}
+                    >
                       <legend>
                         Did money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
@@ -243,6 +291,9 @@ export function MoneyPage(props: {
                           }));
                         }}
                       />
+                      <Missing id={`${prefix}-${item.key}`} show={unanswered(item)}>
+                        Choose an answer to continue.
+                      </Missing>
                     </fieldset>
                     {item.seen.map((seen) => (
                       <div key={seen.key} class="money-seen">
@@ -288,6 +339,8 @@ export function MoneyPage(props: {
             >
               <CheckField
                 checked={draft.nothingElse === plan.days}
+                invalid={unticked}
+                describedBy={unticked ? `${prefix}-nothing` : undefined}
                 onCheck={(nothingElse) => {
                   change(() => ({ nothingElse: nothingElse ? plan.days : "" }));
                 }}
@@ -296,6 +349,9 @@ export function MoneyPage(props: {
                   ? "No money went in or out, payouts included"
                   : "No other money went in or out, payouts included"}
               </CheckField>
+              <Missing id={`${prefix}-nothing`} show={unticked}>
+                Tick the box to continue, or say below where money moved.
+              </Missing>
               <MovedElsewhere statements={plan.statements.filter((statement) => !statement.saved)} onAdd={add} />
             </Part>
           )}
@@ -320,15 +376,15 @@ export function MoneyPage(props: {
         <div class="step-actions">
           <Button
             level="primary"
-            disabled={plan.missing > 0 || !uncrossed}
-            onClick={() => {
-              setProblems(props.onContinue(plan.statements));
-            }}
+            // Only what no answer can settle holds the button. Anything missing is shown at its place instead.
+            disabled={!uncrossed}
+            onClick={goOn}
           >
             Continue
           </Button>
+          {props.back}
         </div>
-        <p class="hint">Nothing is saved until you review the complete history and confirm.</p>
+        <p class="hint">Nothing is saved yet. Your answers are kept if you go back.</p>
       </div>
     </div>
   );

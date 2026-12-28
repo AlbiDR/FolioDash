@@ -256,6 +256,7 @@ export function CashQuestions(props: {
   /** A correction the later statements cannot follow is never sent. */
   const blocked = outcome?.ok === false;
   const unanswered = Object.keys(built.errors).length;
+  const workedOut = (row: PlanRow): boolean => found.get(row.isin)?.paid != null;
   const answered = sameWaits ? 0 : Math.max(0, rows.length - unanswered);
 
   return (
@@ -277,10 +278,11 @@ export function CashQuestions(props: {
           </h4>
           {latest === undefined ? (
             <p id={`${prefix}-opening-help`}>
-              For each fund, enter everything you paid in up to {formatDateLong(props.date)}, minus anything you took
-              out. This is not what the fund is worth: the values are already filled in.
-              {rows.some((row) => found.get(row.isin)?.paid != null) &&
-                " Amounts already there are worked out from the shares and the average cost in the file: correct them if you paid fees."}
+              {rows.every(workedOut)
+                ? `Worked out up to ${formatDateLong(props.date)}, from the shares and the average cost in the file. Correct an amount if you paid fees.`
+                : `For each fund, enter everything you paid in up to ${formatDateLong(props.date)}, minus anything you took out. What it is worth is already filled in.${
+                    rows.some(workedOut) ? " Amounts already there are worked out from the file." : ""
+                  }`}
             </p>
           ) : (
             <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
@@ -416,7 +418,7 @@ export function CashQuestions(props: {
                 : quickOffered
                   ? "Same funds as your last statement. Nothing else to answer."
                   : result?.ok === true
-                    ? "Every fund is answered. Ready to continue."
+                    ? "Every fund is answered."
                     : rows.length === 0
                       ? "No funds to answer."
                       : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
@@ -452,7 +454,7 @@ export function CashQuestions(props: {
             <PendingButton
               level="primary"
               busy={busy}
-              label={props.onReview === undefined ? "Confirm and record" : "Keep these answers and continue"}
+              label={props.onReview === undefined ? "Yes, save it" : "Keep these answers and continue"}
               busyLabel={sending.busyLabel}
               onClick={record}
               disabled={locked || stale || blocked}
@@ -463,7 +465,7 @@ export function CashQuestions(props: {
               ? "Nothing is saved until you review the complete history and confirm."
               : props.save === undefined
                 ? saveText.notConnected
-                : "Saves to your connected Google Sheet."}
+                : "Saves to your own Google Sheet."}
           </p>
         </aside>
       </section>

@@ -57,7 +57,7 @@ import { fileBytesLater } from "../../shared/controls/file-picker";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Button } from "../../shared/controls/actions/button";
 
-const STEP: Readonly<Record<Stage, Step>> = { dates: 1, questions: 2, confirm: 2, saving: 3, stopped: 3, done: 4 };
+const STEP: Readonly<Record<Stage, Step>> = { dates: 1, questions: 2, confirm: 3, saving: 4, stopped: 4, done: 5 };
 
 const NO_UNITS: readonly StatementUnits[] = [];
 
@@ -343,12 +343,12 @@ export function ExcelHistoryView(props: {
         setStage("questions");
       }}
     >
-      Back to the money (keep answers)
+      No, go back
     </Button>
   );
   const leave = (
     <Button
-      level={stage === "done" ? "secondary" : "quiet"}
+      level={stage === "stopped" ? "quiet" : "secondary"}
       onClick={() => {
         if (stage === "done") {
           setEntries([]);
@@ -361,7 +361,7 @@ export function ExcelHistoryView(props: {
         setMessage("");
       }}
     >
-      {stage === "done" ? "Import more statements" : "Back to the list (keep answers)"}
+      {stage === "done" ? "Add more statements" : "Back to the list"}
     </Button>
   );
   return (
@@ -376,8 +376,10 @@ export function ExcelHistoryView(props: {
           : stage === "questions"
             ? "Money in and out"
             : stage === "done"
-              ? "Your history is ready"
-              : "Review and save your history"}
+              ? "Your history is saved"
+              : stage === "confirm"
+                ? "Is this right?"
+                : "Saving your history"}
       </h3>
       <ShowWhen value={message}>
         <Notice tone="info">
@@ -448,7 +450,7 @@ export function ExcelHistoryView(props: {
             and asks only what they do not say.
           </p>
           {adjustments.length > 0 && (
-            <InlineDisclosure summary="Checked readings from these files">
+            <InlineDisclosure summary="Figures FolioDash had to interpret">
               <IssueList items={adjustments} />
             </InlineDisclosure>
           )}
@@ -465,6 +467,7 @@ export function ExcelHistoryView(props: {
               setOrdered((current) => withIsin(current, fund, isin, buildSheet));
             }}
             onContinue={review}
+            back={leave}
           />
         </>
       )}
@@ -482,7 +485,7 @@ export function ExcelHistoryView(props: {
           after={stage === "confirm" ? back : stage === "done" ? leave : null}
         />
       )}
-      {stage !== "dates" && stage !== "saving" && stage !== "done" && !uncertain && leave}
+      {stage === "stopped" && !uncertain && leave}
     </section>
   );
 }

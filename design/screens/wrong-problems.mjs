@@ -122,7 +122,8 @@ export const confirms = [
     answers(c, s, [["Keep editing"], ["Save this day", { kind: "Accent" }], ["Discard and open day"]]);
   }], ["Confirm a whole run", (p, c) => {
     const s = card(c, p, "Confirm");
-    words(s, "Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to your connected Google Sheet.");
-    button(c, s, "Confirm and save 12 statements", { kind: "Accent" });
+    heading(s, "Is this right?");
+    words(s, "Nothing is saved yet. Each statement is saved on its own, so if saving stops, those already saved stay saved.");
+    answers(c, s, [["Yes, save 12 statements", { kind: "Accent" }], ["No, go back"]]);
   }]],
 ];

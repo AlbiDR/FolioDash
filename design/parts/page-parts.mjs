@@ -38,7 +38,7 @@ export function expenseParts(track) {
   const cl = [];
   set("Checkbox", each(["No", "Yes"]).map(([on, state]) => {
     const f = control(null, "flat", state, { name: `Checked=${on}, Interaction=${state}`, layout: "h", sizingH: "hug", h: 40, gap: "space/2", pad: ["space/0", "space/2"], radius: "shape/sm" });
-    const tick = frame(f, { name: "Box", w: 20, h: 20, ...centered, radius: "shape/sm", ...(on === "Yes" ? { fill: "color/accent" } : box) });
+    const tick = frame(f, { name: "Box", w: 20, h: 20, ...centered, radius: "shape/xs", ...(on === "Yes" ? { fill: "color/accent" } : box) });
     if (on === "Yes") icon(tick, "check", "size/icon-small", "color/on-accent");
     cl.push(text(f, "Needs attention only", "small/regular", "color/text", { name: "Label" }));
     return f;
@@ -208,7 +208,7 @@ export function importParts() {
     const f = frame(null, { name: "Way=" + way, w: 326, layout: "v", gap: "space/3", pad: "space/3", radius: "shape/md", stroke: "edge/card", fill: "color/surface-2" });
     const words = frame(f, { name: "Words", layout: "v", gap: "space/2" });
     titles.push(text(words, bank ? "I have my bank's Excel file" : "I want to type it myself", "body/semibold", "color/text", { name: "Title" }));
-    bodies.push(text(words, bank ? "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet." : "Good after adding or taking out money. You need each fund's value from your bank.", "small/regular", "color/muted", { name: "Body", fill: true }));
+    bodies.push(text(words, bank ? "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser and never uploaded. Only what you confirm is saved, to your own Google Sheet." : "Good after adding or taking out money. You need each fund's value from your bank.", "small/regular", "color/muted", { name: "Body", fill: true }));
     instance(f, C.Button, { Kind: bank ? "Accent" : "Secondary", Label: bank ? "Choose Excel files" : "Enter values" }, { sizingH: "fill", height: 48 });
     return f;
   }), 1);
@@ -308,7 +308,7 @@ export function monthParts() {
 }
 // where a longer import stands: it informs, so it stays flat
 export function trailParts() {
-  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["Hand", ["Funds", "Values", "Check", "Saving", "Done"], ["Funds", "Values", "Check", "Saved"]]];
+  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["List", ["Values", "Money", "Check", "Saving", "Done"], ["Values", "Money in and out", "Check", "Saved"]], ["Hand", ["Funds", "Values", "Check", "Saving", "Done"], ["Funds", "Values", "Check", "Saved"]]];
   set("Step trail", WAYS.flatMap(([way, steps, labels]) => steps.map((at, current) => {
     const t = frame(null, { name: `Way=${way}, Step=${at}`, layout: "h", sizingH: "hug", h: 24, gap: "space/3", cross: "center" });
     labels.forEach((label, i) => {

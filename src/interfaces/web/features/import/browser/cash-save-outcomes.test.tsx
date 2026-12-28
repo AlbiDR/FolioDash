@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 const SAVE = "No money moved, save";
-const RECORD = "Confirm and record";
+const RECORD = "Yes, save it";
 const CHECK = "Check what happened";
 
 async function saveWith(

@@ -8,14 +8,14 @@ import { savedNext } from "./money.mjs";
 
 /** The list and what it opens to, in the card where one statement is added otherwise. */
 const listed = (title, trail, inner) => (body, phone) => {
-  head(body, trail);
+  head(body, trail, "List");
   const s = P.sheet(body, title, phone);
   P.h(s, title);
   inner(s, phone);
-  if (title === "Add your history") P.link(s, "Back to adding one statement");
+  if (title !== "Type a month" && trail === "Values") P.link(s, "Back to adding one statement");
 };
 const OCTOBER = ["31 October 2021", "Typed by you · 2 funds", "ready"];
-const NOVEMBER = ["November 2021", "Between two months you have", "missing"];
+const NOVEMBER = ["November 2021", "Between two statements", "missing"];
 function empty(s, phone) {
   P.hint(s, "Start with what you have, in any order. You can use both ways.");
   twoWays({ phone }, s, "Two ways");
@@ -33,7 +33,7 @@ function typing(s, phone) {
   P.dateField(P.group(s, "Day"), "Statement date", "31/10/2021");
   const row = frame(s, { name: "Funds", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   for (const [name, then, value] of FIRST) {
-    const c = frame(row, { name: "Fund · " + name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
+    const c = frame(row, { name: "Fund · " + name, layout: "v", gap: "space/2-5", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
     text(c, name, "body/semibold", "color/text", { fill: true });
     P.hint(c, `${then} on 15 December 2021`);
     P.field(c, "Worth on 31 October 2021 (EUR)", value);

@@ -1,14 +1,22 @@
 import type { JSX } from "preact";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Signed } from "../../../presentation/figures/signed-figures";
+import { ShowWhen } from "../../../shared/ui/show-when";
 import type { EntryPart } from "./held-fund";
 
-/** The last line of a fund: what one share is worth, or what is still missing, and what the fund gained or lost. */
-export function FundFoot(props: { readonly words: string; readonly result: EuroCents | null }): JSX.Element {
+/** The last lines of a fund: what it gained or lost, or what is still missing, and under it what one share is worth. */
+export function FundFoot(props: {
+  readonly words: string;
+  readonly result: EuroCents | null;
+  readonly price?: string | null;
+}): JSX.Element {
   return (
     <div class="manual-fund-foot">
       <span class="manual-fund-result">{props.words}</span>
       {props.result !== null && <Signed cents={props.result} />}
+      <ShowWhen value={props.price} class="manual-fund-price">
+        {(price) => <p class="hint">{price}</p>}
+      </ShowWhen>
     </div>
   );
 }

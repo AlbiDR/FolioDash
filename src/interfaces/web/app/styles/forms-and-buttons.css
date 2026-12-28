@@ -88,7 +88,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-2-5);
   background: var(--color-surface-2);
   border-radius: var(--shape-md);
   font-size: var(--text-small);
@@ -274,12 +274,12 @@ fieldset label {
 .field-error {
   margin: var(--space-2) 0 0;
   color: var(--color-error);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
 }
 /* A field's own error sits close under its control, as its hint does. */
 .field .field-error {
   margin: 0;
-  font-size: var(--text-small);
-  line-height: var(--leading-body);
 }
 
 /* ---------- Buttons ----------

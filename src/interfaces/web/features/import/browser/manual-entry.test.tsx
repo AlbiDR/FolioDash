@@ -2,6 +2,7 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { interpretFideuramSheet } from "../../../../../adapters/fideuram/fideuram-layout";
 import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
 import type { RecordRequest, RecordResult, RemoteSave } from "../../../../../applications/import/import-model";
@@ -188,6 +189,20 @@ describe("money", () => {
 });
 
 describe("values", () => {
+  it("shows a share count as it was read, and stops saying what an empty one costs", async () => {
+    await draw();
+    await answer(["Synthetic Equity"]);
+    await press(host, "Bought");
+    const box = field(host, `#held-${A}-shares`);
+    const help = () => box.closest(".field")?.textContent;
+    await expect.poll(help).toContain("Without it, this date has no price per share.");
+    await userEvent.fill(box, "1245,5");
+    await userEvent.tab();
+    await expect.poll(() => box.value).toBe("1.245,5");
+    expect(help()).toContain("You had 245,318.");
+    expect(help()).not.toContain("Without it");
+  });
+
   it("asks only the value of a fund nothing happened in, and never its shares", async () => {
     await draw();
     await answer([]);
@@ -199,7 +214,7 @@ describe("values", () => {
     await type(host, `#held-${A}-value`, "10.020,50");
     await expect
       .poll(() => row(A).querySelector(".manual-fund-foot")?.textContent)
-      .toMatch(/40,85€ a share, was 40,76€.*20,50/u);
+      .toMatch(/^Gain since.*20,50.*40,85€ a share, was 40,76€$/u);
   });
 
   it("offers a count only where none is known, and saves it", async () => {
@@ -408,7 +423,7 @@ describe("check and save", () => {
     await type(host, `#held-${A}-cost`, "46,1");
     await check();
     await press(host, "Yes, save it");
-    expect(saved(A)).toEqual({ units: "257.5", cost: "46.1" });
+    expect(saved(A)).toEqual({ units: "257.5", cost: "46.10" });
   });
 
   it("saves no count when money moved and it was left empty", async () => {

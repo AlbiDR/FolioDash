@@ -49,11 +49,8 @@ export function start(body, phone) {
   P.para(body, "Latest statement: 15 December 2026.");
   entry(body, phone);
 }
-/** The head of a step once something is chosen: the newest statement saved so far, and where the import stands. */
-export function head(body, step, newest = "15 December 2026", way) {
-  P.para(body, `Latest statement: ${newest}.`);
-  P.trail(body, step, way);
-}
+/** The head of a step once something is chosen: where the import stands. What is saved so far is said before that. */
+export const head = P.trail;
 /** A file with something to review stands alone: one button back to another file, and nothing else beside the review. */
 export const again = (body, phone, label = "Choose Excel files") => P.button(body, phone, label);
 function reviewTop(s, phone, date = ["17/12/2026", "17 December 2026, from the file name."], funds, total) {
@@ -71,7 +68,6 @@ const review = (mode) => (body, phone) => {
   questions(s, phone, { mode });
 };
 function savedNotice(body, phone) {
-  P.para(body, "Latest statement: 17 December 2026.");
   P.trail(body, "Done", "Hand");
   P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "41.951,41€"], ["Net invested", "31.250,00€"], ["Gain", "10.701,41€"]], hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
   entry(body, phone, { first: "17 December 2026", count: 249 });
@@ -81,14 +77,15 @@ function savedNotice(body, phone) {
 const TODAY = "17/12/2026", BEFORE = ["28.952,39", "10.257,52", "4.589,69"], NOW = ["29.604,20", "10.257,52", "4.602,10"];
 const COUNTS = ["1.758,398", "261,614", "97,215"];
 function manualStep(body, phone, step, title, words, above) {
-  head(body, step, undefined, "Hand");
+  head(body, step, "Hand");
   const s = P.sheet(body, "Typed by hand", phone);
-  P.link(s, "Use an Excel file instead");
   above?.(s);
   P.h(s, title);
   P.para(s, words);
   return s;
 }
+/** The other way in, under the steps that are filled in. The check has none: it asks one thing. */
+const otherWay = (s) => P.link(s, "Use an Excel file instead");
 /** An entry that was left and opened again: every answer is back, and it says so (kept-entry.tsx). */
 const manualKept = (body, phone) => manualFunds(body, phone, true);
 function manualFunds(body, phone, kept) {
@@ -103,17 +100,23 @@ function manualFunds(body, phone, kept) {
   P.hint(which, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
   day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
   P.actions(s, phone, [["Continue", "Accent", 200]]);
+  otherWay(s);
 }
-/** The last line of a fund: the price of a share, and what the fund gained. */
-function fundFoot(c, words, amount) {
+/** The last lines of a fund: what it gained, or what is still missing, and under it the price of a share. */
+function outcome(p, words, amount, price) {
+  const foot = frame(p, { name: "Foot", layout: "v", gap: "space/1" });
+  const line = frame(foot, { name: "Outcome", layout: "h", main: "spaceBetween", cross: "baseline" });
+  text(line, words, "small/regular", "color/muted");
+  if (amount) text(line, amount, "small/semibold", "color/gain");
+  if (price) P.hint(foot, price);
+}
+function fundFoot(c, ...said) {
   P.divider(c);
-  const foot = frame(c, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
-  text(foot, words, "small/regular", "color/muted");
-  if (amount) text(foot, amount, "small/semibold", "color/gain");
+  outcome(c, ...said);
 }
 const HAPPENED = ["Bought", "Sold", "Sold all", "Other"];
 function fundCard(p, f, i, asks) {
-  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
+  const c = frame(p, { name: "Fund · " + f.name, layout: "v", gap: "space/2-5", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   text(c, f.name, "body/semibold", "color/text", { fill: true });
   P.hint(c, `${BEFORE[i]}€ on 15 Dec`);
   asks(c);
@@ -129,9 +132,7 @@ function valueRow(list, f, i, typed) {
   const well = instance(line, C["Search field"], { Placeholder: typed ? NOW[i] : BEFORE[i] }, { width: 144 });
   P.fix(well, { name: "Placeholder" }, { sizingH: "fill", textAlign: "right", ...(typed && { fill: { $var: "color/text" } }) });
   if (!typed) return;
-  const foot = frame(row, { name: "Foot", layout: "h", main: "spaceBetween", cross: "center" });
-  text(foot, "47,34€ a share, was 47,21€", "small/regular", "color/muted");
-  text(foot, "+12,41€", "small/semibold", "color/gain");
+  outcome(row, "Gain since 15 Dec", "+12,41€", "47,34€ a share, was 47,21€");
 }
 function manualValues(body, phone) {
   const s = manualStep(body, phone, "Values", "What is each fund worth now?", "Copy the values from your bank for 17 December 2026.");
@@ -141,35 +142,36 @@ function manualValues(body, phone) {
     P.track(c, HAPPENED, 0);
     P.field(c, "You paid (EUR)", "500,00", { help: "With fees, if there were any." });
     P.field(c, "Worth now (EUR)", NOW[0]);
-    P.field(c, "Shares you have now", "1.788,1", { help: "You had 1.758,398. Without it, this date has no price per share." });
+    P.field(c, "Shares you have now", "1.788,1", { help: "You had 1.758,398." });
     P.hint(c, "Average paid is now 15,23€ a share, worked out for you.");
     P.link(c, "Correct it");
-    fundFoot(c, "16,56€ a share, was 16,47€", "+151,81€");
+    fundFoot(c, "Gain since 15 Dec", "+151,81€", "16,56€ a share, was 16,47€");
   });
-  const rest = P.group(s, "Only the price", "space/2-5");
-  text(rest, "Only the price changed", "body/semibold", "color/text", { fill: true });
-  P.hint(rest, "Same shares as last time, so only the value is asked. Empty means the value is the same too.");
-  const list = frame(rest, { name: "Values", layout: "v", gap: "space/0", pad: ["space/0", "space/3"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
+  const rest = P.group(s, "Nothing bought or sold", "space/2-5");
+  text(rest, "Nothing bought or sold", "body/semibold", "color/text", { fill: true });
+  P.hint(rest, "The shares are the same, so only the value is asked. Leave a box empty if the value did not change.");
+  const list = frame(rest, { name: "Values", layout: "v", gap: "space/0", pad: ["space/0", "space/2-5"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
   FUNDS.slice(1).forEach((f, i) => valueRow(list, f, i + 1, i === 1));
-  const total = frame(s, { name: "Total", layout: "h", main: "spaceBetween", cross: "baseline", pad: "space/3", radius: "shape/md", stroke: "color/accent", fill: "color/surface-2" }); // ringed once every value is in
+  const total = frame(s, { name: "Total", layout: "h", main: "spaceBetween", cross: "baseline", pad: "space/2-5", radius: "shape/md", stroke: "color/accent", fill: "color/surface-2" }); // ringed once every value is in
   const words = frame(total, { name: "Words", layout: "v", gap: "space/0", sizingH: "hug" });
   text(words, "Your portfolio", "small/semibold", "color/text");
   text(words, "43.799,60€ on 15 Dec", "caption/regular", "color/muted");
   text(total, "44.463,82€", "body/semibold", "color/text");
   P.actions(s, phone, [["Check before saving", "Accent", 200], ["Back"]]);
   P.hint(s, "Nothing is saved yet. What you typed is kept if you leave this page.");
+  otherWay(s);
 }
 /** The card before anything is said, with the rare answers open, and with a count that goes against what was said. */
 function manualCards(body, phone) {
   const s = manualStep(body, phone, "Values", "What is each fund worth now?", "Copy the values from your bank for 17 December 2026.");
   const told = P.group(s, "Bought or sold", "space/2-5");
   text(told, "You bought or sold", "body/semibold", "color/text", { fill: true });
-  fundCard(told, FUNDS[0], 0, (c) => { P.track(c, HAPPENED, -1); fundFoot(c, "Say what you did"); });
+  fundCard(told, FUNDS[0], 0, (c) => { P.track(c, HAPPENED, -1); fundFoot(c, "Waiting for your answer"); });
   fundCard(told, FUNDS[1], 1, (c) => {
     P.track(c, HAPPENED, 3);
     P.track(c, ["Got cash", "Got shares", "Both"], -1);
     P.hint(c, "A payout, a split, or buying and selling in one go.");
-    fundFoot(c, "Say what you did");
+    fundFoot(c, "Waiting for your answer");
   });
   fundCard(told, FUNDS[2], 2, (c) => {
     P.track(c, HAPPENED, 1);
@@ -194,7 +196,7 @@ function manualCheck(body, phone) {
   const result = P.group(both, "Result", "space/2");
   P.fact(result, "On 15 December 2026", "43.799,60€");
   P.fact(result, "You paid in", "+500,00€");
-  P.fact(result, "Your funds gained", "+164,22€");
+  P.gainFact(result, "Your funds gained", "+164,22€");
   const now = frame(result, { name: "Now", layout: "h", main: "spaceBetween", cross: "baseline", pad: ["space/2", "space/0"] });
   text(now, "On 17 December 2026", "small/semibold", "color/text");
   text(now, "44.463,82€", "lead/semibold", "color/text");

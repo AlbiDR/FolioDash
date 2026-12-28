@@ -54,11 +54,11 @@ const assertions = await runSyntheticJourney({
     );
     await shows("Everything is answered.");
     await click("Continue");
-    await shows("Confirm and save 1 statement");
+    await shows("Yes, save 1 statement");
     await evaluate("window.syntheticHistory.loseNextAnswer()");
-    await click("Confirm and save 1 statement");
+    await click("Yes, save 1 statement");
     // The answer is lost, so the save is looked for in the spreadsheet and found: it is never sent twice.
-    await shows("All selected statements are saved");
+    await shows("The statement is saved");
     await check(
       "window.syntheticHistory.dates().join(',')==='2025-11-30,2026-01-31'",
       "the older month is saved once, before the saved one",

@@ -39,9 +39,14 @@ export async function historyJourney({
     "document.querySelector('#excel-history-heading').textContent==='Money in and out' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1.200,00|1.500,00'",
     "Money page: the starting amounts are worked out from the shares and the average cost, in euros for a dollar fund",
   );
+  const goOn = async (): Promise<void> => {
+    await evaluate("[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').click()");
+    await delay(WAIT.expand);
+  };
+  await goOn();
   await check(
-    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').disabled && document.querySelector('.money-foot').textContent.includes('1 answer is still missing')",
-    "Money page: nothing goes on until the person says that no other money moved, and the page says so",
+    "document.activeElement.matches('.money-page input[type=checkbox][aria-invalid=true]') && document.querySelector('.money-foot').textContent.includes('1 answer is still missing')",
+    "Money page: nothing goes on until the person says that no other money moved, and the button leads to that question",
   );
   // Clearing a worked-out amount makes it a question again: it is never taken as zero.
   await evaluate(
@@ -76,8 +81,9 @@ export async function historyJourney({
     "(()=>{const n=document.querySelector('.cash-movements input');n.value='abc';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.expand);
+  await goOn();
   await check(
-    "[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').disabled && document.querySelector('.fund-question .field-error')?.textContent.includes('cannot be read')",
+    "document.activeElement.matches('.money-page .cash-movements input') && document.querySelector('.fund-question .field-error')?.textContent.includes('cannot be read')",
     "Money page: an amount that cannot be read stops the way on and is explained at its fund",
   );
   await check(
@@ -89,7 +95,7 @@ export async function historyJourney({
     "Money page: money added and received are explained once and every amount field points to that explanation",
   );
   await evaluate(
-    "['200','50'].forEach((v,i)=>{const n=document.querySelectorAll('.cash-movements input')[i];n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}))})",
+    "['200','50'].forEach((v,i)=>{const n=document.querySelectorAll('.cash-movements input')[i];n.focus();n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));n.blur()})",
   );
   await delay(WAIT.click);
   await survey("History / money added and received / desktop");
@@ -104,15 +110,13 @@ export async function historyJourney({
     "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2.500,00€')&&lines[1].includes('Money added: 200,00€')&&lines[1].includes('Money received: 50,00€')&&!lines[2].includes('Money')})()",
     "Money page: the summary names the money of each statement, and none where none moved",
   );
-  await evaluate(
-    "[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('Back to the money')).click()",
-  );
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='No, go back').click()");
   await waitFor(
     async () =>
       (await evaluate(
-        "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200|50'",
+        "[...document.querySelectorAll('.cash-movements input')].map(n=>n.value).join('|')==='200,00|50,00'",
       )) === true,
-    "Money page: going back keeps every answer",
+    "Money page: going back keeps every answer, each amount as it was read",
   );
   await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 1000, deviceScaleFactor: 1, mobile: true });
   await call("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -132,9 +136,7 @@ export async function historyJourney({
     "!document.querySelector('.cash-movements:not([inert] *)') && [...document.querySelectorAll('.money-page')].every(n=>n.getAnimations({subtree:true}).every(a=>a.playState!=='running'))",
     "Money page: a removed movement leaves at once with reduced motion",
   );
-  await evaluate(
-    "[...document.querySelectorAll('button')].find(b=>b.textContent==='Back to the list (keep answers)').click()",
-  );
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Back to the list').click()");
   await delay(WAIT.expand);
   await visit("connection");
   await openDetails();

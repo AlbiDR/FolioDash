@@ -33,7 +33,7 @@ export function ImportWays(props: {
       <ImportChoice
         usual
         title="I have my bank's Excel file"
-        words="The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet."
+        words="The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser and never uploaded. Only what you confirm is saved, to your own Google Sheet."
         wordsId="file-entry-privacy"
       >
         {props.picker}

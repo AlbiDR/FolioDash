@@ -121,6 +121,13 @@ export function ExcelDatesStep(props: {
     focusAfterRender(() => document.getElementById(summaryId(id))?.closest("summary"));
   }
 
+  /** Goes on, or to the first statement that waits for the person. */
+  function goOn(): void {
+    if (plan.ok) props.begin();
+    else if (firstWaiting !== undefined)
+      focusAfterRender(() => document.getElementById(summaryId(firstWaiting))?.closest("summary"));
+  }
+
   return (
     <>
       <LiveStatus class="hint" quietAtFirst>
@@ -141,7 +148,7 @@ export function ExcelDatesStep(props: {
                   <Line
                     id={item.id}
                     title={monthsOf(item.gap)}
-                    detail="Between two months you have"
+                    detail="Between two statements"
                     tone="quiet"
                     word="No statement"
                     quiet
@@ -218,7 +225,7 @@ export function ExcelDatesStep(props: {
       )}
       {!empty && (
         <div class="step-actions">
-          <Button level="primary" disabled={!plan.ok || reading} onClick={props.begin}>
+          <Button level="primary" disabled={(!plan.ok && firstWaiting === undefined) || reading} onClick={goOn}>
             Continue
           </Button>
         </div>

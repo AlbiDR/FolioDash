@@ -15,7 +15,7 @@
 /* The day over its file, and where it stands at the right, before the row's chevron. */
 .history-line {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
@@ -73,8 +73,8 @@
 .statement-day {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2-5) var(--space-3);
 }
 .history-answer > :is(.statement-day, .review-problem, .notice),
 .statement-day > :is(.field, .notice) {

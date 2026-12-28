@@ -58,7 +58,13 @@ export function ValueRow(
         error={problem("amount")}
       />
       <ShowWhen value={told}>
-        {() => <FundFoot words={price ?? `Gain since ${props.since}`} result={reading.result} />}
+        {() => (
+          <FundFoot
+            words={reading.result === null ? (price ?? "") : `Gain since ${props.since}`}
+            result={reading.result}
+            price={reading.result === null ? null : price}
+          />
+        )}
       </ShowWhen>
       <ShowWhen value={worthNothing(entry.amount)}>
         <div class="value-row-gone">

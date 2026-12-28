@@ -128,7 +128,7 @@ export async function oneListJourney({
     "[...document.querySelectorAll('.money-page input[type=text]')].some(n=>n.value==='950,00')",
     "the answer given before the app was closed",
   );
-  await press("Back to the list (keep answers)");
+  await press("Back to the list");
   await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 1000, deviceScaleFactor: 1, mobile: true });
   await call("Emulation.setTouchEmulationEnabled", { enabled: true });
   await openDetails();

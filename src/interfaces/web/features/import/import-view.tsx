@@ -223,7 +223,7 @@ export function ImportView(props: {
   }, [beginning, onBeginning]);
   useLeaveGuard(reviewReady || (manualStarted && manualUnsaved), props.onUnsaved);
   // A save under way, or one nobody can answer for yet, is still on the last step: only a confirmed one is past it.
-  const way: StepWay = recorded !== null ? recordedWay : method === "manual" ? "hand" : "file";
+  const way: StepWay = recorded !== null ? recordedWay : method === "manual" ? "hand" : batch ? "list" : "file";
   const step: Step =
     recorded !== null
       ? ALL_DONE[way]
@@ -302,19 +302,6 @@ export function ImportView(props: {
       </ShowWhen>
       <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
-          {!props.historyMode && (
-            <Button
-              level="quiet"
-              class="method-switch"
-              disabled={saveLocked || batchLocked}
-              aria-controls="file-entry-panel"
-              onClick={() => {
-                setMethod("file");
-              }}
-            >
-              Use an Excel file instead
-            </Button>
-          )}
           {manualStarted && (
             <ManualEntry
               ledger={ledger}
@@ -339,6 +326,20 @@ export function ImportView(props: {
               {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
             />
+          )}
+          {/* The last step asks one thing, so nothing leads away from it but its own way back. */}
+          {!props.historyMode && manualStage < 3 && (
+            <Button
+              level="quiet"
+              class="method-switch"
+              disabled={saveLocked || batchLocked}
+              aria-controls="file-entry-panel"
+              onClick={() => {
+                setMethod("file");
+              }}
+            >
+              Use an Excel file instead
+            </Button>
           )}
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
@@ -436,7 +437,7 @@ export function ImportView(props: {
             </div>
           )}
         </div>
-        {replacing === null && batch && (
+        {replacing === null && batch && batchPlace.stage === "dates" && (
           <Button
             level="quiet"
             class="list-back"

@@ -4,7 +4,10 @@
  * where there is room. */
 .import-header {
   display: grid;
-  gap: var(--space-3);
+}
+/* Only a title that stays needs room before the steps: the line about the history leaves as they come. */
+.import-header:has(.import-heading) {
+  row-gap: var(--space-3);
 }
 .import-header .import-context {
   margin: 0;

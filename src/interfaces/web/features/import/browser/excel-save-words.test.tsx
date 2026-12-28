@@ -87,7 +87,7 @@ async function saveWith(
   await press(host, "Continue");
   await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
-  await press(host, "Confirm and save 2 statements");
+  await press(host, "Yes, save 2 statements");
   return { connect };
 }
 const now = (): string[][] => notices(host);
@@ -97,7 +97,8 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
   recorded: [
     [
       "notice notice-success (static)",
-      "p (status): All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
+      "h3: Your portfolio is up to date",
+      "p (status): Both statements are saved to your spreadsheet and checked.",
     ],
   ],
   "saved-not-reloaded": [NOT_RELOADED],

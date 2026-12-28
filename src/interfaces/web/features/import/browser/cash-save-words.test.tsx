@@ -151,6 +151,6 @@ describe("an unknown save, with no spreadsheet connected any more", () => {
     await expect.poll(now).toEqual([[...WORDS, DO_NOT_REPEAT, CHECK]]);
     await press(host, "Check what happened");
     await expect.poll(now).toEqual(AFTER_CHECK["not-recorded"]);
-    expect(offers(host)).toEqual(["Confirm and record"]);
+    expect(offers(host)).toEqual(["Yes, save it"]);
   });
 });

@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 /** The steps of each way of adding a statement. A bank file brings the values, so its one question comes after them. */
 const STEPS = {
   file: ["Values", "Money in and out", "Saved"],
+  list: ["Values", "Money in and out", "Check", "Saved"],
   hand: ["Funds", "Values", "Check", "Saved"],
 } as const;
 
@@ -10,8 +11,8 @@ export type StepWay = keyof typeof STEPS;
 
 /** The step being done, from 1. One past the last means every step is done, which only a confirmed save says. */
 export type Step = 1 | 2 | 3 | 4 | 5;
-export const LAST_STEP = { file: 3, hand: 4 } as const satisfies Record<StepWay, Step>;
-export const ALL_DONE = { file: 4, hand: 5 } as const satisfies Record<StepWay, Step>;
+export const LAST_STEP = { file: 3, list: 4, hand: 4 } as const satisfies Record<StepWay, Step>;
+export const ALL_DONE = { file: 4, list: 5, hand: 5 } as const satisfies Record<StepWay, Step>;
 
 /** Where a way of adding statements stands: its step, and the name of the stage on screen, which changes more often. */
 export interface StepPlace {

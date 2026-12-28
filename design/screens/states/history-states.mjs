@@ -31,6 +31,6 @@ export const historyFile = [
   }]],
   [["Attached and saved", (p, c) => section(c, p, { file: FILE, after: (s) => words(s, "Done: 4 bank statements attached, 8 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.") })],
    ["The section starts closed", (p, c) => {
-    instance(p, C["Disclosure row"], { Label: "Import an existing FolioDash JSON history file", Chevron: "Down" }, c.phone ? { ...full, sizingV: "fixed", height: 64 } : full);
+    instance(p, C["Disclosure row"], { Label: "Import a FolioDash history file", Chevron: "Down" }, full);
   }]],
 ];

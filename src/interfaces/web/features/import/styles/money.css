@@ -43,6 +43,10 @@
 .money-amount .field {
   margin: 0;
 }
+/* Brought into view by its page, it comes with the name of its fund. */
+.money-amount .field input {
+  scroll-margin-top: 8.5rem;
+}
 .money-amount .field input,
 .money-where .select-box {
   max-width: none;

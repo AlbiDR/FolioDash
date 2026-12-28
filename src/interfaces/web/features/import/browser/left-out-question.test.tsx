@@ -91,16 +91,16 @@ it("shows the amount and holds the one-press save until the money may be left ou
 it("holds the full review of a first statement too", async () => {
   const sent = show([UNKNOWN], EMPTY_LEDGER);
   await type(host, ".fund-question input[type=text]", "900,00");
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual([]);
   await choose(host, TICK);
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });
 
 it("does not record a first statement until its starting amount is given, and points at the field", async () => {
   const sent = show([ACCOUNT], EMPTY_LEDGER);
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual([]);
   const amount = field(host, ".fund-question input[type=text]");
   await expect.poll(() => document.activeElement).toBe(amount);
@@ -112,7 +112,7 @@ it("does not record a first statement until its starting amount is given, and po
   expect(host.querySelector(".fund-question .facts")?.textContent).toMatch(/Your gain so far.*100,00/);
   expect(host.querySelector(".summary")?.textContent).toContain("You have put in");
   await type(host, ".fund-question input[type=text]", "0");
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });
 
@@ -165,12 +165,14 @@ it("asks once for several statements, names each one, and keeps the answer when 
   await press(host, "Continue");
   expect(host.textContent).toContain("Synthetic plans, 28 February 2026");
   await answerTo(host, "Did money go in or out", "No");
-  expect(offers(host)).not.toContain("Continue");
   expect(host.textContent).toContain("1 answer is still missing.");
+  await press(host, "Continue");
+  expect(host.textContent).toContain("Tick the box to continue without this money.");
+  expect(offers(host)).not.toContain("No, go back");
   await choose(host, TICK);
   await press(host, "Continue");
-  await expect.poll(() => offers(host)).toContain("Back to the money (keep answers)");
-  await press(host, "Back to the money (keep answers)");
+  await expect.poll(() => offers(host)).toContain("No, go back");
+  await press(host, "No, go back");
   await settle();
   expect(field(host, "input[type=checkbox]").checked).toBe(true);
 });
@@ -179,11 +181,11 @@ it("never takes a fund without any amount as nothing moved, once money moved", a
   const sent = show([ACCOUNT]);
   await press(host, "Yes, money went in or out");
   expect(host.textContent).not.toContain("Left empty counts as");
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual([]);
   expect(host.querySelector(".fund-question .field-error")?.textContent).toContain("If nothing moved here");
   await type(host, ".cash-movement-fields input", "50");
   expect(host.textContent).toContain("Left empty counts as 0,00.");
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });

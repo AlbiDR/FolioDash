@@ -44,7 +44,7 @@ export function ways(parent, phone, choose = "Choose Excel files") {
   const row = frame(parent, { name: "Ways in", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   // each way states its own words: a text property's default is shared by both variants
   const way = (name, body) => instance(row, C["Import choice"], { Way: name === TYPED ? "By hand" : "Bank file", Title: name, Body: body }, full);
-  const bank = way("I have my bank's Excel file", "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.");
+  const bank = way("I have my bank's Excel file", "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser and never uploaded. Only what you confirm is saved, to your own Google Sheet.");
   const hand = way(TYPED, "Good after adding or taking out money. You need each fund's value from your bank.");
   if (choose !== "Choose Excel files") fix(bank, { name: "Label", type: "TEXT" }, { characters: choose }); // a replacement is one file
   if (!phone) for (const c of [bank, hand]) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
@@ -62,7 +62,7 @@ export function fileField(parent, phone, chosen, busy = false) {
   const f = instance(parent, C["File field"], { Chosen: chosen ? "Yes" : "No", Interaction: busy ? "Disabled" : "Rest" }, phone ? full : { width: 420 });
   if (chosen) fix(f, { name: "File name" }, { characters: chosen });
 }
-export const JSON_ROW = "Import an existing FolioDash JSON history file";
+export const JSON_ROW = "Import a FolioDash history file";
 /** The JSON history section, open: the same card signed out and signed in. Gives back the card, for what follows the file. above(card): a notice over the file field. */
 export function history(parent, phone, chosen, busy, above) {
   const h = sheet(parent, "History file", { pad: phone ? "space/3" : "space/4" });

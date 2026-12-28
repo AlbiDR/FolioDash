@@ -92,7 +92,7 @@ describe("the step trail", () => {
     expect(seen(".journey-steps")).toBe(false);
     await press(host, "Add several or older statements");
     await expect.poll(() => seen(".journey-steps")).toBe(true);
-    expect(trail()).toEqual(["now", "later", "later"]);
+    expect(trail()).toEqual(["now", "later", "later", "later"]);
   });
 });
 
@@ -182,7 +182,7 @@ it("sets both typed amounts to nothing on No money moved for this fund, and send
     [...host.querySelectorAll<HTMLInputElement>(".cash-movement-fields input")].map((input) => input.value),
   ).toEqual(["0", "0"]);
   expect(asked.writes).toEqual([]);
-  expect(offers(host)).toContain("Confirm and record");
+  expect(offers(host)).toContain("Yes, save it");
 });
 
 describe("from one step to the next", () => {

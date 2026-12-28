@@ -152,11 +152,17 @@ export const saveText = {
       unknown: passed,
     }),
     progress: (total: number, saved: number): string =>
-      `${countOf(total, "statement")} reviewed. ${String(saved)} saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.`,
-    statementSaved: SAVED,
-    statementNotConfirmed: "Not yet confirmed saved.",
+      saved === 0
+        ? // The first one may be uncertain, so nothing is claimed about it.
+          "Each statement is saved on its own, so if saving stops, those already saved stay saved."
+        : `${String(saved)} of ${countOf(total, "statement")} saved and checked. If saving stops, those stay saved.`,
+    statementSaved: "Saved and checked",
+    statementNotConfirmed: "Not confirmed yet",
     stoppedAfter: pausedAfter,
-    done: "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
+    done: (total: number): string =>
+      total === 1
+        ? "The statement is saved to your spreadsheet and checked."
+        : `${total === 2 ? "Both" : `All ${String(total)}`} statements are saved to your spreadsheet and checked.`,
     changedBeforeSave: `${STALE} Go back to the list.`,
     lost: LOST,
     checked: byStatus<CheckResult>({

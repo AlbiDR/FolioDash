@@ -60,6 +60,10 @@ export function statusLine(p, color, words) {
   text(row, words, "small/regular", "color/muted", { name: "Status", fill: true });
 }
 export const fact = (p, label, value, layout = "Row", o = full) => instance(p, C.Fact, { Layout: layout, Label: label, Value: value }, o);
+/** A gain or a loss is told by its color as well as its sign, wherever it stands. */
+export function gainFact(p, label, value) {
+  fix(fact(p, label, value), { name: "Value" }, { fill: { $var: value.startsWith("+") ? "color/gain" : "color/loss" } });
+}
 /** Facts side by side on desktop (label over value), ruled rows on a phone. */
 export function facts(p, phone, list) {
   const box = frame(p, { name: "Facts", layout: phone ? "v" : "h", gap: phone ? "space/0" : "space/3", cross: "min" });
@@ -70,18 +74,32 @@ export function facts(p, phone, list) {
 /** The app's words under every ISIN field. */
 export const ISIN_HELP = "Optional: the fund's 12-character code, if it has one";
 /** A labeled field with a value in it, on the library's well. */
-export function field(p, label, value, { muted = false, help, box = {} } = {}) {
+export function field(p, label, value, { muted = false, help, error, box = {} } = {}) {
   const f = frame(p, { name: label, layout: "v", gap: "space/1", ...box });
-  text(f, label, "small/semibold", "color/text", { name: "Label", fill: true });
-  const well = instance(f, C["Search field"], { Placeholder: value }, full);
+  text(f, label, "small/semibold", error ? "color/loss" : "color/text", { name: "Label", fill: true });
+  const well = instance(f, C["Search field"], { Placeholder: value }, error ? { ...full, stroke: { $var: "color/loss" } } : full);
   if (!muted) fix(well, { name: "Placeholder" }, { fill: { $var: "color/text" } });
-  if (help) hint(f, help);
+  if (error) wrong(f, error);
+  else if (help) hint(f, help);
   return f;
 }
+/** Words in the color of a loss under what they are about: what is missing or cannot be read. */
+export const wrong = (p, s) => text(p, s, "small/regular", "color/loss", { name: "Error", fill: true });
 /** The app's one date field, on every screen that asks for a day. */
 export const dateField = (p, label, value, help, state = "Filled") => kit.field(p, "Date field", state, label, value, help);
 export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
 export function trail(p, step, way = "File") { return instance(p, C["Step trail"], { Way: way, Step: step }); }
+
+/** One row of a list that is only read (ListRow): a name over a quiet line, with a figure and a state at the right. */
+export function listRow(p, title, detail, figure, state) {
+  const row = frame(p, { name: "Row · " + title, layout: "h", gap: "space/3", cross: "min", pad: ["space/2-5", "space/0"] });
+  const words = group(row, "Words");
+  text(words, title, "small/semibold", "color/text", { fill: true });
+  hint(words, detail);
+  const end = frame(row, { name: "Figure and state", layout: "v", gap: "space/1", sizingH: "hug", cross: "max" });
+  text(end, figure, "body/semibold", "color/text");
+  if (state) status(end, ...state);
+}
 
 /* ---------- the shared parts from the states work (parts-states.mjs) ---------- */
 export function message(p, tone, { title, body = [], facts, consent, hintText, actions: list = [] } = {}, phone) {
@@ -89,14 +107,14 @@ export function message(p, tone, { title, body = [], facts, consent, hintText, a
     actions: list.map(([label, kind = "Secondary", , more = {}]) => [label, { kind, state: more.Interaction ?? "Rest" }]) });
 }
 /** What a card's track chooses between (RangeSelector); chosen is -1 before any. */
-export function track(p, labels, chosen) {
-  const t = frame(p, { name: "Track", layout: "h", h: 44, gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+export function track(p, labels, chosen, box) {
+  const t = frame(p, { name: "Track", layout: "h", h: 44, gap: "space/0", pad: "space/1", radius: "shape/md", ...well, ...box });
   labels.forEach((label, i) => instance(t, C.Segment, { State: i === chosen ? "Selected" : "Idle", Size: "Small", Label: label }, { sizingH: "fill", sizingV: "fill" }));
   return t;
 }
 /** The answer to a question of yes or no (YesOrNo): the same track, two buttons wide, and as wide as the sheet on a phone. */
-export function yesNo(p, phone, answer) {
-  const t = track(p, ["Yes", "No"], ["Yes", "No"].indexOf(answer));
+export function yesNo(p, phone, answer, wrong) {
+  const t = track(p, ["Yes", "No"], ["Yes", "No"].indexOf(answer), wrong && { stroke: "color/loss" });
   if (!phone) add("node.set", { ids: [ref(t)], sizingH: "fixed", width: 320 });
   return t;
 }

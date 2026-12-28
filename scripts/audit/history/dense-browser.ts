@@ -41,7 +41,7 @@ try {
           input.dispatchEvent(new Event("input", { bubbles: true }));
         });
       });
-      await click("Confirm and record");
+      await click("Yes, save it");
       await waitText("saved to your spreadsheet and checked");
 
       console.log("Confirmed the first statement through the single-file import.");
@@ -103,9 +103,9 @@ try {
         assert.equal(await evaluate("window.denseAudit.writes()"), offset, "completed review does not write");
         if (offset === 1) await evaluate("window.denseAudit.fault(true)");
         console.log(`Reviewed statements ${String(offset + 1)} through ${String(offset + size)}.`);
-        await click(`Confirm and save ${String(size)} statements`);
+        await click(`Yes, save ${String(size)} statements`);
         const deadline = Date.now() + 8 * 60_000;
-        while (!(await visible("All selected statements are saved"))) {
+        while (!(await visible(`All ${String(size)} statements are saved`))) {
           if (await visible("Paused a"))
             throw new Error(
               (await evaluate(

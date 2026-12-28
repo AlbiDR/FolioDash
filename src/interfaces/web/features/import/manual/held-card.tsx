@@ -145,12 +145,13 @@ export function HeldCard(
       <FundFoot
         words={
           happened === null
-            ? "Say what you did"
+            ? "Waiting for your answer"
             : reading.result === null
               ? "Fill in the amounts"
-              : (price ?? `Gain since ${since}`)
+              : `Gain since ${since}`
         }
         result={reading.result}
+        price={reading.result === null ? null : price}
       />
     </NamedCard>
   );

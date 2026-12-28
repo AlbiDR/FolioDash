@@ -181,3 +181,30 @@ it("says what empty means only while the field is empty", async () => {
     expect(host.querySelector(".amount-empty-note")).toBeNull();
   });
 });
+
+it("shows the amount as it was read once the person leaves it, and leaves alone what it cannot read", async () => {
+  render(<Screen />, host);
+  await userEvent.type(input(), "1500");
+  // Never under the person's hands.
+  expect(input().value).toBe("1500");
+  await userEvent.tab();
+  await expect.poll(() => input().value).toBe("1.500,00");
+  await userEvent.clear(input());
+  await userEvent.type(input(), "1.5");
+  await userEvent.tab();
+  expect(input().value).toBe("1.5");
+  await userEvent.clear(input());
+  await userEvent.tab();
+  expect(input().value).toBe("");
+});
+
+it("reads what the box holds, even when it was left before that was drawn", async () => {
+  render(<Screen start="5" />, host);
+  const box = input();
+  box.focus();
+  box.value = "52";
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+  box.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  box.dispatchEvent(new FocusEvent("blur"));
+  await expect.poll(() => input().value).toBe("52,00");
+});

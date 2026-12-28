@@ -105,8 +105,10 @@ it("opens what waits, says both figures, and goes on once it is left out", async
   );
   await settle();
   expect(host.textContent).toContain("1 of 2 statements ready. 1 needs you.");
-  expect(button("Continue")?.disabled).toBe(true);
   const open = host.querySelector("details[open]");
+  // It goes to the statement that waits, and not on.
+  await press(host, "Continue");
+  await expect.poll(() => document.activeElement).toBe(open?.querySelector("summary"));
   expect(open?.textContent).toMatch(/Global Equity do not make its value.*1\.450,00.*1\.540,00/u);
   await press(open as HTMLElement, "Leave it out");
   expect(button("Continue")?.disabled).toBe(false);
@@ -120,10 +122,11 @@ it("takes a doubtful day only when the person presses the button", async () => {
   await settle();
   expect(lines()[0]).toContain("Date to confirm");
   expect(host.textContent).toContain("Its name points to March 2026, but the file was made on 27 April 2026.");
-  expect(button("Continue")?.disabled).toBe(true);
+  await press(host, "Continue");
+  await expect.poll(() => document.activeElement?.textContent).toContain("Date to confirm");
   await press(host, "Use this date");
   // February has no statement, and the list says so between the two it stands between.
-  expect(lines()[0]).toContain("February 2026Between two months you have");
+  expect(lines()[0]).toContain("February 2026Between two statements");
   expect(lines()[1]).toContain("31 March 2026");
   expect(button("Continue")?.disabled).toBe(false);
 });
@@ -204,7 +207,7 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   await settle();
   expect(host.textContent).toContain("Is this the same fund?");
   expect(host.textContent).not.toContain("Did you sell all of it?");
-  await press(host, "Confirm and record");
+  await press(host, "Yes, save it");
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
   await answerTo(host, "Is this the same fund?", "Yes");

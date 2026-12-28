@@ -137,9 +137,9 @@ export function ValuesStep(props: {
       <Presence show={still.length > 0}>
         <section class="manual-section" aria-label="Funds with the same shares">
           <header>
-            <h4>{told.length > 0 ? "Only the price changed" : "Your funds"}</h4>
+            <h4>{told.length > 0 ? "Nothing bought or sold" : "Your funds"}</h4>
             <p class="hint">
-              Same shares as last time, so only the value is asked. Empty means the value is the same too.
+              The shares are the same, so only the value is asked. Leave a box empty if the value did not change.
             </p>
           </header>
           <div class="value-rows" ref={rest}>

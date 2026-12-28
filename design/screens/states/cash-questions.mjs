@@ -48,7 +48,7 @@ const moved = (state, added, note) => (p, phone) => {
   P.button(p, phone, "No money moved for this fund", "Secondary", 260);
 };
 const held = (on) => (p) => consent(p, "This fund is held again", on);
-const RAIL = { head: "Ready to save?", date: DATE, before: "31.172,39€", button: "Confirm and record", foot: "Saves to your connected Google Sheet." };
+const RAIL = { head: "Ready to save?", date: DATE, before: "31.172,39€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
 
 // a fund typed by name, then found in the bank's file under its ISIN (steps/same-fund-question.tsx)
 const WHY = "You typed Global Equity without an ISIN, so FolioDash cannot tell which fund of the bank file it is.";
@@ -97,7 +97,7 @@ export const cashQuestions = [
     const s = card(c, p, "Summary");
     summary(s, c.phone, DATE, [[HELD, "Still held", "0,00€", "0,00€", "19.250,00€"], [NEW, "New fund", "1.000,00€", "0,00€", "1.000,00€"], [ZERO, "Still held", "0,00€", "0,00€", "9.000,00€"],
       [BACK, "Held again", "2.500,00€", "0,00€", "1.422,39€"], [GONE, "Fully sold", "0,00€", "4.612,75€", "−612,75€"]]);
-    rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered. Ready to continue.", after: "30.059,64€" });
+    rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered.", after: "30.059,64€" });
   }]],
   [["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy was removed from this entry. Nothing has been saved.", actions: [["Undo removal"]] })]],
   [["Typed by name, then in the bank's file: asked before anything about money", (p, c) => {

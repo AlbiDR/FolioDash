@@ -104,18 +104,20 @@ describe("statements from Excel", () => {
   });
 
   it("says how far the import got", () => {
-    expect(excelImport.progress(5, 2)).toBe(
-      "5 statements reviewed. 2 saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.",
+    expect(excelImport.progress(5, 2)).toBe("2 of 5 statements saved and checked. If saving stops, those stay saved.");
+    // The first one may be uncertain, so nothing is said about it.
+    expect(excelImport.progress(5, 0)).toBe(
+      "Each statement is saved on its own, so if saving stops, those already saved stay saved.",
     );
-    expect(excelImport.statementSaved).toBe("Saved to your spreadsheet and checked.");
-    expect(excelImport.statementNotConfirmed).toBe("Not yet confirmed saved.");
+    expect(excelImport.statementSaved).toBe("Saved and checked");
+    expect(excelImport.statementNotConfirmed).toBe("Not confirmed yet");
     expect(excelImport.stoppedAfter(2)).toBe("Paused after 2 statements were saved");
     expect(excelImport.stoppedAfter(1)).toBe("Paused after 1 statement was saved");
     // That one may be uncertain, so it is not counted as unsaved either.
     expect(excelImport.stoppedAfter(0)).toBe("Paused at the first statement");
-    expect(excelImport.done).toBe(
-      "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
-    );
+    expect(excelImport.done(5)).toBe("All 5 statements are saved to your spreadsheet and checked.");
+    expect(excelImport.done(2)).toBe("Both statements are saved to your spreadsheet and checked.");
+    expect(excelImport.done(1)).toBe("The statement is saved to your spreadsheet and checked.");
     expect(excelImport.changedBeforeSave).toBe(
       "Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list.",
     );

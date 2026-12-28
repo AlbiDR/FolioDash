@@ -31,7 +31,7 @@ export function ImportHeader(props: {
             </h2>
           )}
         </ShowWhen>
-        <ShowWhen value={title === "" && !props.replacing}>
+        <ShowWhen value={title === "" && !props.replacing && props.step === null}>
           {() => (
             <ScreenIntro class="import-context">
               {latest !== undefined

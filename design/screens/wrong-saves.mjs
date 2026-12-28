@@ -1,5 +1,5 @@
 // Saves: known failures, unknown outcomes, and long runs. Sentences are presentation/save-text.ts, word for word.
-import { divider } from "./signed-in/parts.mjs";
+import { divider, listRow } from "./signed-in/parts.mjs";
 import { message, card, words, heading, progress } from "./wrong-kit.mjs";
 
 const NOT_KNOWN = "The result is not known yet";
@@ -31,9 +31,9 @@ function run(c, p, done, line) {
   progress(c, s, done, 8, c.phone ? 324 : 514);
 }
 // three of the run's month ends, the last saved one first; the totals are the sample portfolio's in those months
-const statements = (s, saved) => [["30 April 2026", "74.287,89€"], ["31 May 2026", "76.532,62€"], ["30 June 2026", "77.972,76€"]].forEach(([date, total], i) => {
+const statements = (s) => [["30 April 2026", "74.287,89€"], ["31 May 2026", "76.532,62€"], ["30 June 2026", "77.972,76€"]].forEach(([date, total], i) => {
   divider(s);
-  words(s, `${i + saved}. ${date}: 8 funds, ${total}. ${i === 0 ? "Saved to your spreadsheet and checked." : "Not yet confirmed saved."}`);
+  listRow(s, date, "8 funds", total, i === 0 ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);
 });
 const PAUSED = "Paused after 4 statements were saved";
 
@@ -46,15 +46,15 @@ export const longSaves = [
    ["History file: the run itself failed", (p, c) => message(c, p, "Error", { title: "This cannot be imported", body: "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume." })]],
   [["Excel files: saving one by one (3 of the 12 shown)", (p, c) => {
     const s = card(c, p, "Saving");
-    words(s, "12 statements reviewed. 4 saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.");
-    statements(s, 4);
+    words(s, "4 of 12 statements saved and checked. If saving stops, those stay saved.");
+    statements(s);
     words(s, "Saving and checking statement 5 of 12. Keep this page open.");
     progress(c, s, 4, 12, c.phone ? 324 : 514);
   }], ["Excel files: paused with nothing uncertain", (p, c) => message(c, p, "Error", { title: PAUSED, actions: [["Resume remaining statements"]] })]],
   [["Excel files: interrupted, being checked", (p, c) => message(c, p, "Busy", { body: "Checking the interrupted save. Nothing more is being written." })],
    ["Excel files: not connected", (p, c) => message(c, p, "Warning", { body: "Connect to Google before saving. No history has been saved." })]],
   [["Excel files: all saved", (p, c) => {
-    message(c, p, "Success", { body: "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.", actions: [["View your portfolio", { kind: "Accent" }]] });
+    message(c, p, "Success", { title: "Your portfolio is up to date", body: "All 12 statements are saved to your spreadsheet and checked.", actions: [["See my portfolio", { kind: "Accent" }]] });
   }], ["Bank statements not attached", (p, c) => message(c, p, "Error", { title: "The bank statements were not attached", body: "Your spreadsheet did not accept this, so nothing was saved.", extra: "Choose the file again to try again." })]],
   [["History file: ready to save", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your spreadsheet already holds 4; 8 new months will be saved.", actions: [["Save 8 new months and attach bank statements", { kind: "Accent" }]] })],
    ["History file: nothing to do", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your spreadsheet already holds 12; 0 new months will be saved.", extra: "Nothing to do: the spreadsheet already holds this whole history." })]],

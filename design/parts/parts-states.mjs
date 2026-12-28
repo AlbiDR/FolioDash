@@ -51,7 +51,7 @@ export function stateParts() {
 
   const tick = (on, list) => list.map((state) => {
     const f = control(null, "flat", state, { name: `Checked=${on}, Interaction=${state}`, w: 296, layout: "h", gap: "space/2-5", cross: "min", pad: ["space/2", "space/2"], radius: "shape/sm" });
-    const box = frame(f, { name: "Box", w: 20, h: 20, layout: "h", main: "center", radius: "shape/sm", ...(on === "Yes" ? { fill: "color/accent" } : tickBox) });
+    const box = frame(f, { name: "Box", w: 20, h: 20, layout: "h", main: "center", radius: "shape/xs", ...(on === "Yes" ? { fill: "color/accent" } : tickBox) });
     if (on === "Yes") icon(box, "check", "size/icon-small", "color/on-accent");
     consent.push(text(f, "I understand that this replaces the current portfolio history.", "small/regular", "color/text", { name: "Sentence", fill: true }));
     return f;

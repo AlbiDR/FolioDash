@@ -67,7 +67,7 @@ export function ImportRoutes(props: {
       )}
       {(route.name === "import" || route.name === "history") && (
         <StandAside aside={!beginning}>
-          <Disclosure summary="Import an existing FolioDash JSON history file" inert={statementLocked}>
+          <Disclosure summary="Import a FolioDash history file" inert={statementLocked}>
             <HistoryView
               ledger={data.ledger}
               onLedger={() => undefined}

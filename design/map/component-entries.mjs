@@ -390,9 +390,9 @@ export const components = {
   "Step trail": {
     app: "StepTrail",
     code: ["features/import/steps/step-trail.tsx", "features/import/import-view.tsx", "features/import/styles/steps.css"],
-    variants: { Way: ["File", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Funds", "Check"] }, states: [],
+    variants: { Way: ["File", "List", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Check", "Funds"] }, states: [],
     status: "same",
-    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, the funds that were bought or sold come first and the result is checked before it is saved. Only the hand way has a Funds and a Check step.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
+    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, the funds that were bought or sold come first and the result is checked before it is saved. Only the hand way has a Funds step. Several statements in one list have a Check step as well; one file is checked on the page of its question.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
   },
   "Fact": {
     app: "dl.facts (.stacked for the ruled rows)",

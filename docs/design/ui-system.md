@@ -86,6 +86,18 @@ Every choice of one of several is a raised thumb in a sunken track (since 2026-1
 - **Words.** Each word is drawn twice, quiet in the track and again over the thumb, cut to the thumb's own edges. So the accent ends exactly where the thumb does and no word moves. The second drawing is hidden from assistive technology and has no text of its own.
 - **Point step.** The letters D W M stand at the right end of the chart's title line, each named in full. A step picked by hand holds until another period is picked, then the period's own step is back (owner, 2026-12-26).
 
+### Steps that end in a save (2026-12-28)
+
+Adding a statement is one path for a typed entry, one file and a whole history. These rules keep the three alike.
+
+- **Same steps, same words.** The step before a save is headed "Is this right?" and offers "Yes, save it" (or "Yes, save 3 statements") beside "No, go back". What is saved, and where, stands under the buttons once.
+- **The button always answers.** Continue is never dead because an answer is missing: it goes to the first missing one, marks every one that was on the page, and lets nothing through. It is disabled only where no answer can help, and the reason stands above it.
+- **Nothing is marked before the person tried.** A question that appears after a refusal is not marked until the next try.
+- **An amount is shown as it was read.** Leaving the box rewrites `1500` as `1.500,00`, so a misread amount is seen at once. What cannot be read stays as it was typed.
+- **One way back at a time.** It leads to the step before. The other way in stands under the entry and is gone on the check.
+- **A gain is named.** "Gain since 15 Dec" stands beside its amount, and the price of a share is a quiet line under it.
+- **A card closes with a line that is always there.** Its words change; its room does not, so nothing below jumps while boxes open.
+
 ### Content parts
 
 - **Key and value list**: `.facts` is a grid of label-over-value pairs; `.facts.stacked` is the single label-left, value-right list with hairlines. A label is small and muted, its value small and semibold. Account facts, month summary rows, review totals and per-fund results all use it.

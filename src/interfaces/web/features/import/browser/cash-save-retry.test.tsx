@@ -28,7 +28,7 @@ afterEach(() => {
 
 const LEDGER = oneMonth();
 const CHECK = "Check what happened";
-const AGAIN = "Confirm and record";
+const AGAIN = "Yes, save it";
 
 async function saveWith(result: RecordResult, check?: CheckResult): Promise<readonly string[]> {
   const { save, asked } = answeringSave(

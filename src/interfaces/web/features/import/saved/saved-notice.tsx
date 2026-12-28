@@ -3,6 +3,7 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { statementAmounts } from "../../../../../core/portfolio/metrics";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import { Amount } from "../../../presentation/privacy/privacy";
+import { Signed } from "../../../presentation/figures/signed-figures";
 import { saveText } from "../../../presentation/save-text";
 import { Button } from "../../../shared/controls/actions/button";
 import { ButtonLink } from "../../../shared/controls/actions/button-link";
@@ -65,7 +66,7 @@ export function SavedNotice(props: {
           <div>
             <dt>Gain</dt>
             <dd>
-              <Amount cents={figures.gain} />
+              <Signed cents={figures.gain} />
             </dd>
           </div>
         </dl>

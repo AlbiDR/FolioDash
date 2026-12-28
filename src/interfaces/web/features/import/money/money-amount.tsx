@@ -14,6 +14,8 @@ const NEEDED = "Needed: without it, everything would look like gain. Enter 0 onl
 /** One fund with one amount: what was put in at the start, or what a changed share count stands for (FD-040). */
 export function MoneyAmount(props: {
   readonly fund: FundMoney;
+  /** The person tried to go on without it. */
+  readonly refused: boolean;
   readonly onAnswer: (key: string, patch: Partial<Answer>) => void;
 }): JSX.Element {
   const { row, found, answer, error, key } = props.fund;
@@ -42,7 +44,7 @@ export function MoneyAmount(props: {
         label={{ opening: "Money you have put in so far", moneyIn: "Money added", moneyOut: "Money received" }[field]}
         value={typed}
         {...(hint === undefined ? {} : { hint })}
-        error={wrong ? error : undefined}
+        error={wrong || props.refused ? error : undefined}
         onInput={(value) => {
           props.onAnswer(key, { [field]: value });
         }}

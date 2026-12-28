@@ -23,8 +23,14 @@
   max-width: 65ch;
   margin-top: var(--space-2);
 }
-.manual-entry .manual-part .field {
+.manual-entry .manual-part .field,
+.manual-fund .field {
   margin: 0;
+}
+/* One gap between all parts of a fund's card, whether or not a part has a line of help under it. */
+.manual-fund > .named-card-body,
+.manual-fund .manual-shares {
+  gap: var(--space-2-5);
 }
 /* The room of a part that is not there takes its gap along. */
 .manual-check > .manual-outcome:not(:has(.status:not(:empty), .presence)) {
@@ -102,7 +108,8 @@
   align-content: start;
   column-gap: var(--space-5);
   overflow: clip;
-  padding-inline: var(--space-3);
+  /* On the text edge of the cards above it. */
+  padding-inline: var(--space-2-5);
   border: 1px solid var(--edge-raised);
   border-radius: var(--shape-md);
   background: var(--color-surface);
@@ -142,8 +149,6 @@
   text-align: end;
 }
 .value-row .manual-fund-foot {
-  flex-wrap: nowrap;
-  font-size: var(--text-small);
   padding-top: var(--space-2);
 }
 .value-row .manual-shares {
@@ -160,11 +165,30 @@
   color: var(--color-muted);
   font-size: var(--text-small);
 }
-.manual-fund .manual-fund-foot:has(> .manual-fund-result) {
-  min-height: var(--touch-target);
-  border-top: 1px solid var(--edge-divider);
+/* The words give way and the amount never does, so the amounts of all funds end on one line at the right. */
+.manual-fund-foot:has(> .manual-fund-result) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  row-gap: 0;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
+}
+.manual-fund-foot .amount {
+  min-width: 0;
+}
+.manual-fund-price {
+  grid-column: 1 / -1;
+}
+.manual-fund-price .hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+}
+/* At least as high as the gaps of the three boxes that can arrive above it, which it gives back as they do (presence.tsx). */
+.manual-fund .manual-fund-foot:has(> .manual-fund-result) {
+  padding-block: var(--space-2-5) var(--space-1);
+  border-top: 1px solid var(--edge-divider);
 }
 .manual-fund-foot > .manual-fund-result {
   font-weight: var(--weight-regular);

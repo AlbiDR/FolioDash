@@ -4,7 +4,7 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, expect, it } from "vitest";
 import { date, fundStatement, syntheticIsin } from "../../../../../../../tests/fixtures/ledger-builders";
-import { choose, offers, press, settle } from "../../../../../../../tests/fixtures/saves/screen";
+import { choose, press, settle } from "../../../../../../../tests/fixtures/saves/screen";
 import { EMPTY_LEDGER } from "../../../../../../core/portfolio/ledger";
 import type { FundCommand } from "../../../../../../core/statements/import-plan";
 import "../../../../shared/tokens.css";
@@ -55,6 +55,7 @@ function show(entries: readonly MoneyEntry[], hidden = false): FundCommand[][] {
           entries={entries}
           draft={draft}
           onDraft={setDraft}
+          back={<button type="button">Back to the list</button>}
           onContinue={(statements) => {
             sent.push(...statements.map(({ commands }) => [...commands]));
             return [];
@@ -88,8 +89,14 @@ it("fills in the start and the purchase, and needs one tick for all the rest", a
   expect(words()).toContain("50 more shares");
   expect(words()).toContain("The share counts are the same in the other statement.");
   expect(amounts().map((item) => item.value)).toEqual(["1.000,00", "1.200,00", "500,00"]);
-  expect(offers(host)).not.toContain("Continue");
+  // Pressed too early, it sends nothing and goes to what is missing, which says so.
+  await press(host, "Continue");
+  expect(sent).toEqual([]);
+  await expect.poll(() => document.activeElement?.getAttribute("type")).toBe("checkbox");
+  expect(document.activeElement?.getAttribute("aria-invalid")).toBe("true");
+  expect(words()).toContain("Tick the box to continue, or say below where money moved.");
   await choose(host, "No other money went in or out");
+  expect(document.activeElement?.getAttribute("aria-invalid")).toBeNull();
   await press(host, "Continue");
   expect(
     sent.map((commands) => commands.map((item) => [item.action, item.openingNetInvested ?? item.moneyIn])),
@@ -110,19 +117,28 @@ it("fills in the start and the purchase, and needs one tick for all the rest", a
 });
 
 it("asks for a missing start amount and for the money of a sale, and never takes them as zero", async () => {
-  show([entry("2026-01-31", 100, 50, { [A]: "10" }), entry("2026-02-28", 100, 30)]);
+  const sent = show([entry("2026-01-31", 100, 50, { [A]: "10" }), entry("2026-02-28", 100, 30)]);
   await settle();
   expect(words()).toContain("The average cost is not known for one fund, so FolioDash cannot work this out.");
   expect(words()).toMatch(/20 fewer shares, worth about 520,00€ at the statement's price/u);
   await choose(host, "No other money went in or out");
   expect(words()).toContain("2 answers are still missing.");
+  // Nothing is marked before the person tried to go on. Then both are, and the first one has the focus.
+  const marked = (): (string | null)[] => amounts().map((item) => item.getAttribute("aria-invalid"));
+  expect(marked()).toEqual(["false", "false", "false"]);
+  await press(host, "Continue");
+  await expect.poll(() => document.activeElement).toBe(amounts()[1]);
+  expect(marked()).toEqual(["false", "true", "true"]);
   await enter(1, "1.200");
+  expect(marked()).toEqual(["false", "false", "true"]);
   await enter(2, "abc");
   expect(host.querySelector(".money-amount .field-error")?.textContent).toBeTruthy();
-  expect(offers(host)).not.toContain("Continue");
+  await press(host, "Continue");
+  expect(sent).toEqual([]);
   await enter(2, "515");
   expect(words()).toContain("Everything is answered.");
-  expect(offers(host)).toContain("Continue");
+  await press(host, "Continue");
+  expect(sent).toHaveLength(2);
 });
 
 it("keeps two answers given in the same moment", async () => {
@@ -152,8 +168,11 @@ it("takes a payout the files do not show, and lets it be taken back", async () =
   await pick(1, "FUNDB");
   await press(host, "Add the amounts");
   await choose(host, "No other money went in or out");
-  expect(offers(host)).not.toContain("Continue");
   await expect.poll(() => document.activeElement?.closest(".money-card")).not.toBeNull();
+  const before = sent.length;
+  await press(host, "Continue");
+  expect(sent).toHaveLength(before);
+  expect(host.querySelector(".money-card .field-error")?.textContent).toBeTruthy();
   await enter(3, "30");
   await press(host, "Continue");
   expect(sent[1]?.map((item) => item.moneyOut)).toEqual([0, 3000]);

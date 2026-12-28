@@ -121,14 +121,16 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
   await typedMonth("2025-11-30", "950,00");
   expect(lines()).toEqual([
     "30 November 2025Typed by you · 1 fundReady",
-    "December 2025Between two months you haveNo statement",
+    "December 2025Between two statementsNo statement",
   ]);
   await chooseFile(host, "#history-more", "synthetic", "february.xlsx");
   await expect.poll(lines).toHaveLength(3);
   expect(lines()[2]).toContain("28 February 2026");
   await press(host, "Continue");
   expect(host.textContent).toContain("Money in and out");
-  expect(offers(host)).not.toContain("Continue");
+  await press(host, "Continue");
+  expect(host.querySelector(".money-page h4")).not.toBeNull();
+  await expect.poll(() => document.activeElement).toBe(host.querySelector(".money-page input[type=text]"));
   await type(host, ".money-page input[type=text]", "880,00");
   if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did money go in or out", "No");
   // What was put in by January stays what it was, so what is left of it moved in January.
@@ -136,8 +138,8 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
     [...host.querySelectorAll<HTMLInputElement>(".money-page input[type=text]")].map((input) => input.value),
   ).toContain("880,00");
   await press(host, "Continue");
-  await press(host, "Confirm and save 2 statements");
-  await expect.poll(() => host.textContent).toContain("All selected statements are saved");
+  await press(host, "Yes, save 2 statements");
+  await expect.poll(() => host.textContent).toContain("Both statements are saved");
   expect(sent).toEqual(["insert 2025-11-30", "record 2026-02-28"]);
   expect(ledger.snapshots.map(({ date }) => date)).toEqual(["2025-11-30", "2026-01-31", "2026-02-28"]);
   expect(Object.values(ledger.snapshots[1]?.holdings ?? {})[0]?.value).toBe(100_000);
@@ -159,7 +161,10 @@ it("goes on where it was left, with the answers given, and is gone once discarde
   await press(host, "Go on");
   await expect.poll(() => host.textContent).toContain("Money in and out");
   expect(field(host, ".money-page input[type=text]").value).toBe("880,00");
-  await press(host, "Back to the list (keep answers)");
+  // One way back at a time: from the money to the list, and only from the list out of it.
+  expect(offers(host)).not.toContain("Back to adding one statement");
+  await press(host, "Back to the list");
+  expect(offers(host)).toContain("Back to adding one statement");
   expect(lines()[0]).toContain("31 December 2025");
   await press(host, "Continue");
   expect(field(host, ".money-page input[type=text]").value).toBe("880,00");
@@ -225,7 +230,8 @@ it("asks which of two versions of a day to use, and takes the bank's", async () 
   await chooseFile(host, "#history-more", "synthetic", "february.xlsx");
   await expect.poll(() => host.textContent).toContain("Two versions of this day");
   expect(host.textContent).toMatch(/1\.100,00.*in february\.xlsx and.*1\.200,00.*in what you typed/u);
-  expect(offers(host)).not.toContain("Continue");
+  await press(host, "Continue");
+  await expect.poll(() => document.activeElement?.textContent).toContain("Needs you");
   await press(host, "Use the bank's file");
   await press(host, "Continue");
   expect(host.textContent).toContain("1 statement, nothing saved yet");
@@ -277,9 +283,9 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   await press(host, "Continue");
   await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
-  await press(host, "Confirm and save 1 statement");
+  await press(host, "Yes, save 1 statement");
   await expect.poll(() => offers(host)).toContain("Check what happened");
-  expect(offers(host)).not.toContain("Back to the list (keep answers)");
+  expect(offers(host)).not.toContain("Back to the list");
   expect(sent).toHaveLength(1);
   // The answer was lost, the statement was not: read again, it is saved, so nothing of it is left to add.
   await open(port);

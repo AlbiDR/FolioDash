@@ -53,7 +53,7 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   }
   ask?.(foot, phone);
   if (opening) P.field(foot, "Money you have put in so far (EUR)", opening, { help: undefined });
-  if (opening && f.gain) P.fact(foot, "Your gain so far", f.gain);
+  if (opening && f.gain) P.gainFact(foot, "Your gain so far", f.gain);
   if (amounts) {
     const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
     ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
@@ -86,7 +86,7 @@ function firstResult(p, date, funds, opening, invested, gain, worth) {
   P.h(s, `What will be recorded for ${date}`, "body/semibold");
   const facts = P.group(s, "Facts", "space/0");
   P.fact(facts, "You have put in", invested);
-  P.fact(facts, "Your gain so far", gain);
+  P.gainFact(facts, "Your gain so far", gain);
   P.fact(facts, "On " + date, worth);
   const t = frame(s, { name: "Each fund", layout: "v", gap: "space/0" });
   instance(t, C["Table row"], { Kind: "Head", First: "Fund", Second: "Put in", Third: "Worth" }, P.full);
@@ -103,7 +103,7 @@ export function rail(p, phone, o) {
   const facts = P.group(r, "Facts", "space/0");
   if (!o.gain) P.fact(facts, "Net invested before", o.before);
   const after = P.fact(facts, o.gain ? "You have put in" : "Net invested after", o.after ?? "Pending");
-  if (o.gain) P.fact(facts, "Your gain so far", o.gain);
+  if (o.gain) P.gainFact(facts, "Your gain so far", o.gain);
   if (!o.after) P.fix(after, { name: "Value" }, { fill: { $var: "color/muted" } });
   if (o.outlook) P.hint(r, o.outlook);
   if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
@@ -121,7 +121,9 @@ export function questions(parent, phone, o) {
   P.divider(main);
   P.h(main, mode === "opening" ? "How much have you put in?" : "Money in and out", "body/semibold");
   P.para(main, mode === "opening"
-    ? `For each fund, enter everything you paid in up to ${date}, minus anything you took out. This is not what the fund is worth: the values are already filled in.${o.found ? " Amounts already there are worked out from the shares and the average cost in the file: correct them if you paid fees." : ""}`
+    ? o.found
+      ? `Worked out up to ${date}, from the shares and the average cost in the file. Correct an amount if you paid fees.`
+      : `For each fund, enter everything you paid in up to ${date}, minus anything you took out. What it is worth is already filled in.`
     : `Since ${since}, count money paid in or received. Exclude price changes.`);
   if (mode === "quick") {
     text(main, `Did money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });
@@ -156,12 +158,12 @@ export function questions(parent, phone, o) {
   rail(cols, phone, {
     head: review ? "Ready to continue?" : "Ready to save?", date,
     share: mode === "quick" ? undefined : answered / funds.length,
-    status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : asking ? `${answered} of ${funds.length} funds answered.` : "Every fund is answered. Ready to continue.",
+    status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : asking ? `${answered} of ${funds.length} funds answered.` : "Every fund is answered.",
     gain: first ? o.gain ?? "+11.698,00€" : undefined,
     before: o.total ?? "32.250,00€",
     after: asking ? undefined : first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
-    button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Confirm and record",
+    button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Yes, save it",
     outlook: o.outlook,
-    foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your connected Google Sheet.",
+    foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your own Google Sheet.",
   });
 }

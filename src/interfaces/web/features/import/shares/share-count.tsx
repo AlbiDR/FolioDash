@@ -36,9 +36,10 @@ export function ShareCount(props: {
   const hidden = usePrivacy();
   const [typing, setTyping] = useState(false);
   const before = readable(had);
-  const without = props.needed === true ? "" : "Without it, this date has no price per share.";
   const odd = typing ? null : doubt;
   const counted = plainDecimal(props.shares) !== null;
+  // What an empty box costs is no longer worth saying once there is a count in it.
+  const without = props.needed === true || counted ? "" : "Without it, this date has no price per share.";
   return (
     <div class="manual-shares">
       <Field
@@ -70,8 +71,12 @@ export function ShareCount(props: {
               setTyping(true);
               props.onChange({ shares: event.currentTarget.value });
             }}
-            onBlur={() => {
+            onBlur={(event) => {
               setTyping(false);
+              // The count as it was read, so a slip is seen at once.
+              const typed = event.currentTarget.value;
+              const read = readable(typed);
+              if (read !== null && read !== typed) props.onChange({ shares: read });
             }}
           />
         )}

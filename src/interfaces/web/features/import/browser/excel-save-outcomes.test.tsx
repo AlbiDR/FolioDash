@@ -50,7 +50,7 @@ const REVIEW = reviewOf("2026-02-28");
 
 const CHECK = "Check what happened";
 const RESUME = "Resume remaining statements";
-const LEAVE = "Back to the list (keep answers)";
+const LEAVE = "Back to the list";
 
 async function saveWith(
   result: () => RecordResult | Promise<RecordResult>,
@@ -84,14 +84,14 @@ async function saveWith(
   await press(host, "Continue");
   await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
-  await confirm(host, `Confirm and save ${countOf(review.entries.length, "statement")}`);
+  await confirm(host, `Yes, save ${countOf(review.entries.length, "statement")}`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
 }
 
 const HELD = { locked: true, offers: [CHECK] };
 const RESUMABLE = { locked: true, offers: [RESUME, LEAVE] };
 const LEAVE_ONLY = { locked: true, offers: [LEAVE] };
-const DONE = { locked: false, offers: ["Import more statements"] };
+const DONE = { locked: false, offers: ["Add more statements"] };
 
 const AFTER_SAVE: Readonly<Record<RecordResult["status"], unknown>> = {
   recorded: DONE,
@@ -174,7 +174,7 @@ describe("an error outside a save, once the answers are in", () => {
   it("is done, and lets go, when every statement was saved", async () => {
     const { now } = await stopAt(FIRST_SAVED);
     await expect.poll(now).toEqual(DONE);
-    expect(host.textContent).toContain("2 saved and checked.");
+    expect(host.textContent).toContain("Both statements are saved to your spreadsheet and checked.");
   });
   it("can be resumed when the last answer says nothing was saved", async () => {
     const { now } = await stopAt(RECORD_RESULTS["not-saved"]);

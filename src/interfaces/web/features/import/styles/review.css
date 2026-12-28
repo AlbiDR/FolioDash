@@ -306,18 +306,6 @@ section.questions,
 /* ---------- Several statements at once ---------- */
 
 /* An amount inside a sentence takes its own width, so the words around it keep one space. */
-:is(.excel-order, .manual-review-summary) .amount {
+.excel-order .amount {
   min-width: 0;
-}
-/* What will be saved, in the order it is saved. */
-.excel-order {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-}
-.excel-order > li {
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--edge-divider);
 }

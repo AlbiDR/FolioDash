@@ -13,12 +13,12 @@ const part = (p, title, lead) => {
   return s;
 };
 /** One fund with its one amount (money-amount.tsx): what the file says of its shares, the field, then what it leads to. */
-function amount(p, name, shares, label, value, help, gain) {
+function amount(p, name, shares, label, value, help, gain, error) {
   const s = P.group(p, name, "space/2"), words = P.group(s, "Words", "space/0");
   P.h(words, name, "small/semibold");
   P.para(words, shares);
-  P.field(s, `${label} (EUR)`, value ?? "0,00", { muted: value === undefined, help });
-  if (gain) P.fact(s, "Your gain so far", gain);
+  P.field(s, `${label} (EUR)`, value ?? "0,00", { muted: value === undefined, help, error });
+  if (gain) P.gainFact(s, "Your gain so far", gain);
 }
 /** Two columns where two funds fit, one on a phone. */
 const side = (p, phone, draws) => {
@@ -26,8 +26,8 @@ const side = (p, phone, draws) => {
   draws.forEach((draw) => draw(phone ? at : P.group(at, "Fund")));
 };
 
-/** answered: every amount is there and the one tick is given. */
-export function money(s, phone, { answered = false } = {}) {
+/** answered: every amount is there and the one tick is given. refused: Continue was pressed before that, so what is missing says so. */
+export function money(s, phone, { answered = false, refused = false } = {}) {
   P.para(s, "12 statements, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
   const start = part(s, "What you had put in by 10 January 2025", answered
     ? "Worked out from the shares and the average cost in your file. Correct it if you paid fees."
@@ -36,16 +36,17 @@ export function money(s, phone, { answered = false } = {}) {
     (p) => amount(p, "Global Equity", "1.200 shares at an average cost of 15,60€", "Money you have put in so far", "18.720,00", undefined, "+3.480,00€"),
     (p) => answered
       ? amount(p, "Euro Bonds", "90 shares at an average cost of 98,00€", "Money you have put in so far", "8.820,00", undefined, "+610,00€")
-      : amount(p, "Euro Bonds", "90 shares, no cost in euros in the file", "Money you have put in so far", undefined, NEEDED),
+      : amount(p, "Euro Bonds", "90 shares, no cost in euros in the file", "Money you have put in so far", undefined, NEEDED, undefined, refused && "Enter how much you have put in so far. Enter 0 if it was nothing."),
   ]);
   const changes = part(s, "Two changes found");
   P.para(changes, "Between 10 April and 10 May 2025.");
   side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "Money added", "2.400,00", FEE), () => {}]);
   P.para(changes, "Between 10 August and 10 September 2025.");
-  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2.092,00€ at the statement's price", "Money received", answered ? "2.085,00" : undefined, RECEIVED), () => {}]);
+  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2.092,00€ at the statement's price", "Money received", answered ? "2.085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
   const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
   P.h(none, "Did money go in or out between 10 October and 10 December 2025?", "small/semibold");
-  P.yesNo(none, phone, answered ? "No" : undefined);
+  P.yesNo(none, phone, answered ? "No" : undefined, refused);
+  if (refused) P.wrong(none, "Choose an answer to continue.");
   if (answered) {
     const said = part(s, "Money you said moved somewhere else");
     P.para(said, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.");
@@ -60,12 +61,13 @@ export function money(s, phone, { answered = false } = {}) {
   }
   const rest = part(s, "Everywhere else, nothing seems to have moved", "The share counts are the same in the other 6 statements.");
   P.check(rest, "No other money went in or out, payouts included", answered);
+  if (refused) P.wrong(rest, "Tick the box to continue, or say below where money moved.");
   P.disclosure(rest, "Money moved somewhere else", phone);
   P.divider(s);
   const foot = P.group(s, "Foot", "space/2");
   P.h(foot, answered ? "Everything is answered." : "4 answers are still missing.", "small/semibold");
-  P.actions(foot, phone, [["Continue", "Accent", 200, answered ? {} : { Interaction: "Disabled" }]]);
-  P.para(foot, "Nothing is saved until you review the complete history and confirm.");
+  P.actions(foot, phone, [["Continue", "Accent", 200], ["Back to the list"]]);
+  P.para(foot, "Nothing is saved yet. Your answers are kept if you go back.");
 }
 
 /** The saved statement that follows an older one: what is left of its money, now that the older one holds the rest. */
@@ -82,6 +84,6 @@ export function savedNext(s, phone) {
   P.divider(s);
   const foot = P.group(s, "Foot", "space/2");
   P.h(foot, "Everything is answered.", "small/semibold");
-  P.actions(foot, phone, [["Continue", "Accent", 200], ["Back to the list (keep answers)", "Secondary", 280]]);
-  P.para(foot, "Nothing is saved until you review the complete history and confirm.");
+  P.actions(foot, phone, [["Continue", "Accent", 200], ["Back to the list"]]);
+  P.para(foot, "Nothing is saved yet. Your answers are kept if you go back.");
 }

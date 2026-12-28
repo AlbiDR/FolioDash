@@ -1,5 +1,5 @@
 import { countOf } from "../../presentation/count-text";
-import type { JSX } from "preact";
+import { Fragment, type JSX } from "preact";
 import type { HistoryStep, NetChange } from "../../../../applications/import/history-steps";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { FundCommand } from "../../../../core/statements/import-plan";
@@ -14,6 +14,8 @@ import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
+import { ListRow } from "../../shared/controls/rows/list-row";
+import { StatusTag } from "../../shared/controls/status-tag";
 import { Button } from "../../shared/controls/actions/button";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
 
@@ -30,9 +32,9 @@ function MoneyMoved(props: { readonly commands: readonly FundCommand[] }): JSX.E
     <>
       {parts.map(([label, cents]) =>
         cents === 0 ? null : (
-          <span key={label}>
-            {label}: <Amount cents={cents} />.{" "}
-          </span>
+          <Fragment key={label}>
+            . {label}: <Amount cents={cents} />
+          </Fragment>
         ),
       )}
     </>
@@ -67,14 +69,37 @@ export function ExcelConfirmStage(props: {
   );
   return (
     <>
-      <p>{saveText.excelImport.progress(statements.length, saved)}</p>
-      <ol class="excel-order">
+      {stage === "done" ? (
+        <Notice tone="success" role="static" title="Your portfolio is up to date">
+          <LiveStatus>{saveText.excelImport.done(statements.length)}</LiveStatus>
+        </Notice>
+      ) : (
+        <p class="hint">
+          {stage === "confirm" && "Nothing is saved yet. "}
+          {saveText.excelImport.progress(statements.length, saved)}
+        </p>
+      )}
+      <ol class="list-rows excel-order">
         {statements.map((statement, index) => (
-          <li key={statement.commandId}>
-            {formatDateLong(statement.date)}: {countOf(statement.statement.funds.length, "fund")},{" "}
-            <Amount cents={statement.statement.fundsSubtotal} />. <MoneyMoved commands={statement.commands} />
-            {index < saved ? saveText.excelImport.statementSaved : saveText.excelImport.statementNotConfirmed}
-          </li>
+          <ListRow
+            key={statement.commandId}
+            title={formatDateLong(statement.date)}
+            detail={
+              <>
+                {countOf(statement.statement.funds.length, "fund")}
+                <MoneyMoved commands={statement.commands} />
+              </>
+            }
+            state={
+              // Before anything is sent the line above says it of all of them.
+              stage === "confirm" ? undefined : (
+                <StatusTag tone={index < saved ? "done" : "open"}>
+                  {index < saved ? saveText.excelImport.statementSaved : saveText.excelImport.statementNotConfirmed}
+                </StatusTag>
+              )
+            }
+            figure={<Amount cents={statement.statement.fundsSubtotal} />}
+          />
         ))}
       </ol>
       <ShowWhen value={stage === "confirm" ? props.changes : []}>
@@ -91,10 +116,6 @@ export function ExcelConfirmStage(props: {
       </ShowWhen>
       {stage === "confirm" && (
         <>
-          <p class="hint">
-            Confirm to save these statements, including their bank-sheet contents and your reviewed cash decisions, to
-            your connected Google Sheet.
-          </p>
           {save === undefined ? (
             <Notice tone="warning" role="static">
               <p>Connect to Google before saving. No history has been saved.</p>
@@ -108,11 +129,16 @@ export function ExcelConfirmStage(props: {
                   void saveRemaining(save);
                 }}
               >
-                Confirm and save {countOf(statements.length, "statement")}
+                Yes, save {countOf(statements.length, "statement")}
               </Button>
             )}
             {after}
           </div>
+          {save !== undefined && (
+            <p class="hint">
+              Saves the values, the lists from your bank and your answers about money to your own Google Sheet.
+            </p>
+          )}
         </>
       )}
       {stage === "saving" && (
@@ -148,17 +174,12 @@ export function ExcelConfirmStage(props: {
         <Notice tone="error" level={4} title={pausedTitle} action={resume} />
       </ShowWhen>
       {stage === "done" && (
-        <>
-          <Notice tone="success" role="static">
-            <LiveStatus>{saveText.excelImport.done}</LiveStatus>
-          </Notice>
-          <div class="step-actions">
-            <ButtonLink level="primary" href="#overview">
-              View your portfolio
-            </ButtonLink>
-            {after}
-          </div>
-        </>
+        <div class="step-actions">
+          <ButtonLink level="primary" href="#overview">
+            See my portfolio
+          </ButtonLink>
+          {after}
+        </div>
       )}
     </>
   );

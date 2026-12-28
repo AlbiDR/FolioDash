@@ -7,7 +7,7 @@ import { openHead, guide, history } from "./import.mjs";
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample import history. Continue with Google to import your own history.";
-const BANK = "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser, never uploaded. Saving stores what you reviewed in your own Google Sheet.";
+const BANK = "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser and never uploaded. Only what you confirm is saved, to your own Google Sheet.";
 
 function notice(p, layout) {
   const note = instance(p, C.Notice, { Layout: layout }, full);
