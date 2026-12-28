@@ -31,7 +31,7 @@ export function money(s, phone, { answered = false } = {}) {
   P.para(s, "12 statements, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
   const start = part(s, "What you had put in by 10 January 2025", answered
     ? "Worked out from the shares and the average cost in your file. Correct it if you paid fees."
-    : "Your file has no cost for one fund, so FolioDash cannot work it out. Enter everything you paid in, minus anything you took out.");
+    : "The average cost is not known for one fund, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
   side(start, phone, [
     (p) => amount(p, "Global Equity", "1.200 shares at an average cost of 15,60€", "Money you have put in so far", "18.720,00", undefined, "+3.480,00€"),
     (p) => answered
@@ -65,5 +65,23 @@ export function money(s, phone, { answered = false } = {}) {
   const foot = P.group(s, "Foot", "space/2");
   P.h(foot, answered ? "Everything is answered." : "4 answers are still missing.", "small/semibold");
   P.actions(foot, phone, [["Continue", "Accent", 200, answered ? {} : { Interaction: "Disabled" }]]);
+  P.para(foot, "Nothing is saved until you review the complete history and confirm.");
+}
+
+/** The saved statement that follows an older one: what is left of its money, now that the older one holds the rest. */
+export function savedNext(s, phone) {
+  P.para(s, "1 statement, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
+  const start = part(s, "What you had put in by 31 October 2021", "The average cost is not known for these funds, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
+  side(start, phone, [["Global Equity", "18.000,00", "+420,00€"], ["Euro Bonds", "9.000,00", "−90,00€"]].map(([name, value, gain]) =>
+    (p) => amount(p, name, "No share count for this day", "Money you have put in so far", value, undefined, gain)));
+  const next = part(s, "15 December 2021, already saved", "Its values stay as they are. Its money in and out now counts from 31 October 2021, so check what is left of it.");
+  side(next, phone, [
+    (p) => fundCard(p, { ...FUNDS[0], value: "19.640,00€", net: "18.000,00€", gain: "+640,00€" }, { amounts: ["1.000,00", "0,00"] }, phone),
+    (p) => fundCard(p, { ...FUNDS[1], value: "8.705,00€", net: "9.000,00€", gain: "−295,00€" }, { amounts: ["0,00", "0,00"] }, phone),
+  ]);
+  P.divider(s);
+  const foot = P.group(s, "Foot", "space/2");
+  P.h(foot, "Everything is answered.", "small/semibold");
+  P.actions(foot, phone, [["Continue", "Accent", 200], ["Back to the list (keep answers)", "Secondary", 280]]);
   P.para(foot, "Nothing is saved until you review the complete history and confirm.");
 }

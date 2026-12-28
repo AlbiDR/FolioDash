@@ -13,6 +13,7 @@ import type {
   RestoreBackupOutcome,
 } from "../../../../applications/session/backup-model";
 import { signInFailed } from "../../presentation/google-text";
+import type { ImportDrafts } from "../../../../applications/import/import-draft";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { ExpenseSaveOutcome } from "../../../../applications/session/expense-model";
 import { FRESH_RENEWAL } from "../../../../applications/session/renewal-policy";
@@ -33,6 +34,7 @@ import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
 import { deviceToday } from "./local-date";
+import { readAgain } from "./review-sheet";
 
 /** A throwaway store for a session built without one (tests, previews): nothing survives it. */
 function memoryCheckpointStore(): CheckpointStore {
@@ -65,6 +67,8 @@ export class Session {
   readonly checkpoints: CheckpointSession;
   /** The save port the import screens use. It saves to the spreadsheet and reads the result back. */
   readonly save: RemoteSave;
+  /** The unfinished import on this device. A screen that outlives its spreadsheet can no longer write to it. */
+  readonly importDrafts: ImportDrafts;
   private readonly core: SessionCore;
   private readonly access: SessionAccess;
   private readonly tidy: SessionTidy;
@@ -88,6 +92,12 @@ export class Session {
     this.backups = new SessionBackups(this.core, this.access, this.folder, this);
     this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this.backups, this);
     this.save = new SessionRecords(this.core, this.access, this.sync, this.backups).save;
+    this.importDrafts = {
+      load: (workbookId) => readAgain(deps.importDrafts?.load(workbookId) ?? null),
+      save: (workbookId, draft) =>
+        workbookId === this.core.current.workbook?.id && (deps.importDrafts?.save(workbookId, draft) ?? false),
+      clear: () => deps.importDrafts?.clear(),
+    };
     this.restore = new SessionRestore(this.core, this.access, this.sync, this.backups, this);
     this.access.hint = deps.accountHint?.load(deps.clientId) ?? null;
     const { workbook } = this.core.current;
@@ -379,6 +389,7 @@ export class Session {
     this.expenses.forget();
     this.checkpoints.forget();
     this.core.deps.cache.clear();
+    this.core.deps.importDrafts?.clear();
     if (this.access.token !== null && announce && revoke) this.core.deps.revoke?.(this.access.token.accessToken);
     this.access.token = null;
     if (this.tidy.quietTimer !== null) clearTimeout(this.tidy.quietTimer);

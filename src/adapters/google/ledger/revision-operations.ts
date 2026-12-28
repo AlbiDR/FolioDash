@@ -1,14 +1,12 @@
-import { prepareBackfillReview, type BackfillStatement } from "../../../applications/import/backfill-review";
-import type { InterpretStatement } from "../../../applications/import/rebuild";
 import type { LedgerStore, ServiceEnvironment } from "../../../applications/ledger/ledger-service";
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
-import type { FundCommand } from "../../../core/statements/import-plan";
 import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
-import type { StatementChange } from "../../../applications/import/import-model";
+import type { RecordRequest, StatementChange } from "../../../applications/import/import-model";
 import type { SourceRecord } from "../../../applications/import/statement-source";
 import { type LedgerState, validateLedger } from "../../../core/portfolio/ledger";
+import { insertStatement } from "../../../core/statements/insertion";
 import { changeStatement, historyBefore } from "../../../core/statements/statement-change";
 import { applyImport } from "../../../core/statements/import-plan";
 import { DenseStore } from "./dense-store";
@@ -97,69 +95,15 @@ export function recoverOperation(
   };
 }
 
-export function backfillOperation(
-  deps: { readonly newRevision: () => string },
-  request: {
-    readonly commandId: string;
-    readonly expectedRevision: string;
-    readonly earlier: readonly BackfillStatement[];
-    readonly boundary: readonly FundCommand[];
-  },
-  interpret: InterpretStatement,
-): Operation {
-  return (environment) => {
-    const open = openLedger(environment);
-    if ("result" in open) return open;
-    const { store, state } = open;
-    const normalized = request.earlier.map((item) => ({
-      date: item.date,
-      statement: item.statement,
-      commands: item.commands,
-      ...(item.source === undefined
-        ? {}
-        : {
-            source: {
-              sheetName: item.source.sheetName,
-              sheet: toStoredSheet(item.source.sheet),
-            },
-          }),
-    }));
-    const hash = sha256Hex(
-      canonicalJson({
-        kind: "backfill",
-        expectedRevision: request.expectedRevision,
-        earlier: normalized,
-        boundary: request.boundary,
-      }),
-    );
-    const early = settled(open, request, hash, "This import identifier was already used for another request.");
-    if (early !== null) return early;
-    if (request.commandId.trim() === "") return rejected("The import identifier is missing.");
-    const sources = store.loadSources();
-    if (sources.status !== "ok") return unreadable(sources);
-    const revision = deps.newRevision();
-    const candidate = prepareBackfillReview(
-      state,
-      sources.sources,
-      request.earlier,
-      request.boundary,
-      revision,
-      request.commandId,
-      interpret,
-    );
-    if (!candidate.ok) return rejected(candidate.message);
-    return publishing(revision, "The import could not be prepared. Nothing was sent.", () => {
-      store.publishWithSources(
-        candidate.ledger,
-        { commandId: request.commandId, revision, requestHash: hash },
-        candidate.sources,
-        state.revision,
-      );
-    });
-  };
+/** The bank statement kept with a statement that was reviewed, where it has one. */
+function sourceOf(request: RecordRequest, commandId: string): SourceRecord | undefined {
+  const { date, source, commands } = request;
+  return source === undefined
+    ? undefined
+    : { date, commandId, sheetName: source.sheetName, commands, sheet: toStoredSheet(source.sheet) };
 }
 
-/** Deletes or corrects a saved statement, or puts back what the last such change took out. */
+/** Adds a statement before a saved one, deletes or corrects a saved one, or puts back what the last such change took out. */
 export function reviseOperation(
   deps: { readonly newRevision: () => string },
   request: {
@@ -180,7 +124,7 @@ export function reviseOperation(
         kind: "revise-statement",
         expectedRevision: request.expectedRevision,
         change:
-          change.kind === "replace" && change.source !== undefined
+          (change.kind === "replace" || change.kind === "insert") && change.source !== undefined
             ? {
                 ...change,
                 source: { sheetName: change.source.sheetName, sheet: toStoredSheet(change.source.sheet) },
@@ -223,6 +167,13 @@ export function reviseOperation(
       });
     }
 
+    if (change.kind === "insert") {
+      const inserted = insertStatement(state, change, revision);
+      return inserted.ok
+        ? revise(inserted.state, inserted.index, false, sourceOf(change, commandId))
+        : unwritten({ status: "rejected", messages: inserted.messages.slice(0, 10) });
+    }
+
     const index = state.snapshots.findIndex((snapshot) => snapshot.date === change.of);
     if (index < 0) return rejected("That statement is no longer saved.");
     let replacement: LedgerState | null = null;
@@ -238,19 +189,6 @@ export function reviseOperation(
     }
     const changed = changeStatement(state, change.of, replacement, revision);
     if (!changed.ok) return rejected(changed.message);
-    return revise(
-      changed.state,
-      index,
-      true,
-      change.kind !== "replace" || change.source === undefined
-        ? undefined
-        : {
-            date: change.date,
-            commandId,
-            sheetName: change.source.sheetName,
-            commands: change.commands,
-            sheet: toStoredSheet(change.source.sheet),
-          },
-    );
+    return revise(changed.state, index, true, change.kind === "replace" ? sourceOf(change, commandId) : undefined);
   };
 }

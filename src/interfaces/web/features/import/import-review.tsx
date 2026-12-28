@@ -6,7 +6,7 @@ import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/val
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount } from "../../presentation/privacy/privacy";
 import { dateDoubt, dateDoubtText } from "../../../../core/statements/statement-date-doubt";
-import { savedDayText } from "../../../../applications/import/excel-history";
+import { isOlderDay, savedDayText } from "../../../../applications/import/excel-history";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Button } from "../../shared/controls/actions/button";
@@ -33,8 +33,8 @@ export function Review(props: {
   readonly listed: Readonly<Record<string, string>>;
   /** The shares of the statements already saved. */
   readonly units?: readonly StatementUnits[];
-  /** Opens the way to older statements, where there is one. */
-  readonly onEarlier?: (() => void) | undefined;
+  /** Puts a statement from before the latest saved one in the list. */
+  readonly onEarlier: () => void;
   readonly sheetIndex: number;
   readonly onSheet: (index: number) => void;
   readonly date: string;
@@ -61,6 +61,7 @@ export function Review(props: {
   const sheet = review.sheets[sheetIndex];
   const cadence = props.save?.cadence ?? "monthly";
   const previous = reviewedLedger.snapshots.at(-1)?.date;
+  const older = !props.correcting && chosen !== null && isOlderDay(chosen, reviewedLedger);
   /** Said here, before any question: the save would refuse this day whatever the answers are. */
   const refusal =
     chosen === null
@@ -147,17 +148,17 @@ export function Review(props: {
               {doubt !== null ? (
                 <p class="hint">Say which day it is from to continue.</p>
               ) : refusal !== null ? (
-                <Notice
-                  tone="warning"
-                  level={4}
-                  title="This statement cannot be added here"
-                  action={
-                    props.onEarlier !== undefined && previous !== undefined && chosen !== null && chosen < previous ? (
-                      <Button onClick={props.onEarlier}>Add earlier history</Button>
-                    ) : undefined
-                  }
-                >
+                <Notice tone="warning" level={4} title="This statement cannot be added here">
                   <p>{refusal}</p>
+                </Notice>
+              ) : older ? (
+                <Notice
+                  tone="info"
+                  level={4}
+                  title="This day is before your last statement"
+                  action={<Button onClick={props.onEarlier}>Add it to your history</Button>}
+                >
+                  <p>It goes into your history at its own place, and FolioDash asks about its money there.</p>
                 </Notice>
               ) : chosen === null ? (
                 <p class="hint">Choose the statement date above to continue.</p>

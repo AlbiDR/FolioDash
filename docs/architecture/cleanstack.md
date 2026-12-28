@@ -230,7 +230,7 @@ The ledger is a versioned, coherent set of committed facts in the person's workb
 - **WRI-4** Success is shown only after authoritative acknowledgement or reconciliation. A failure of a chart or a refresh after a commit says **saved; view needs attention**, never **import failed; try again**.
 - **WRI-5** Retries, deadlines and file sizes have named, bounded configuration, and only an operation with a known safe protocol is retried.
 - **WRI-6** An unsupported edit made directly in the spreadsheet is detected, never assumed safe.
-- **WRI-7** A correction supersedes a prior revision and keeps its provenance. A backfill or earlier-history correction replays and revalidates affected balances and lifecycle, and shows its impact before committing.
+- **WRI-7** A correction supersedes a prior revision and keeps its provenance. A statement added before a saved one, or an older correction, replays and revalidates affected balances and lifecycle, and shows its impact before committing.
 - **WRI-8** Deletion is not a correction. Deleting removes user-controlled active records and device caches under an approved retention policy (FD-009, Open), and a closed fund is never pruned as stale application data.
 
 ## 8. Privacy, authentication and storage

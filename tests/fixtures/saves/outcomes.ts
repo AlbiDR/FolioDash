@@ -119,7 +119,6 @@ export function answeringSave(
       newCommandId: () => `synthetic-command-${String(++ids)}`,
       record: (_request, id) => write(id),
       attach: (_items, id) => write(id),
-      backfill: (_earlier, _boundary, id) => write(id),
       recoverRevision: (_target, id) => write(id),
       check: async (id, workbookId) => {
         asked.checks.push(id);

@@ -14,6 +14,8 @@ export interface SameFund {
   readonly lastValue: EuroCents;
   readonly candidates: readonly ReviewFund[];
   readonly answer: string;
+  /** It is on a month typed by hand, whose fund takes the ISIN once the person says that they are the same. */
+  readonly typed?: boolean;
 }
 
 /**

@@ -1,7 +1,4 @@
 import type { SourceRecord } from "../../applications/import/statement-source";
-import type { BackfillStatement } from "../../applications/import/backfill-review";
-import type { InterpretStatement } from "../../applications/import/rebuild";
-import type { FundCommand } from "../../core/statements/import-plan";
 import type { CallFailure, Workbook } from "../../applications/session/session-model";
 import {
   type AttachRequest,
@@ -22,7 +19,7 @@ import { RowLedgerStore } from "../ledger/row-ledger-store";
 import { type GridTab, createWorkbook, findWorkbook, writeGridTabs, type WorkbookIdentity } from "./google-workbook";
 import { readLedgerRows, tidyLedgerTab as tidyTab } from "./workbook/ledger-rows";
 import { storeOf } from "./ledger/buffered-row-sheet";
-import { backfillOperation, recoverOperation, reviseOperation } from "./ledger/revision-operations";
+import { recoverOperation, reviseOperation } from "./ledger/revision-operations";
 import { DenseStore, compatibleStore } from "./ledger/dense-store";
 import { outcomeOf, rejected, unwritten, written } from "./ledger/operation-outcome";
 import { writeOnce } from "./ledger/write-once";
@@ -180,22 +177,6 @@ export function recoverRevisionDirect(
   request: { readonly commandId: string; readonly expectedRevision: string; readonly targetRevision: string },
 ): Promise<RemoteCommit> {
   return writeOnce(deps, accessToken, workbookId, recoverOperation(deps, request));
-}
-
-/** Save a reviewed prefix and its replacement source decisions as one guarded revision. */
-export function backfillDirect(
-  deps: DirectDeps,
-  accessToken: string,
-  workbookId: string,
-  request: {
-    readonly commandId: string;
-    readonly expectedRevision: string;
-    readonly earlier: readonly BackfillStatement[];
-    readonly boundary: readonly FundCommand[];
-  },
-  interpret: InterpretStatement,
-): Promise<RemoteCommit> {
-  return writeOnce(deps, accessToken, workbookId, backfillOperation(deps, request, interpret));
 }
 
 /** Removes, replaces or puts back the latest statement as one guarded revision. */

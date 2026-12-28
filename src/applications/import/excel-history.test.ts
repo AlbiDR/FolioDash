@@ -255,7 +255,7 @@ describe("where each statement of the list stands", () => {
     expect(ready.ok && ready.entries.map((entry) => entry.date)).toEqual(["2026-03-31", "2026-04-30"]);
   });
 
-  it("leaves out a day that is saved or older, and says where it goes instead", async () => {
+  it("leaves out a saved day, takes an older one, and without a spreadsheet only later ones", async () => {
     const { ledger } = twoSavedMonths();
     const { entries } = await read(
       ["feb.xlsx", "2026-02-28"],
@@ -263,9 +263,15 @@ describe("where each statement of the list stands", () => {
       ["new.xlsx", "2026-03-31", other],
     );
     const rows = historyRows(entries, ledger, "valuation-date");
-    expect(rows.map((row) => row.state)).toEqual(["out", "out", "ready"]);
-    expect(rows[0]).toMatchObject({ message: expect.stringContaining("Add earlier history") as string });
-    expect(rows[1]).toMatchObject({ message: expect.stringContaining("Replace") as string });
+    expect(rows.map((row) => row.state)).toEqual(["ready", "out", "ready"]);
+    const alone = historyRows(entries, ledger, "monthly");
+    expect(alone.map((row) => row.state)).toEqual(["out", "out", "ready"]);
+    expect(alone[0]).toMatchObject({
+      message: expect.stringMatching(/connect/iu) as string,
+    });
+    expect(rows[1]).toMatchObject({
+      message: expect.stringContaining("Replace") as string,
+    });
     expect(planExcelHistory(rows).ok).toBe(true);
   });
 

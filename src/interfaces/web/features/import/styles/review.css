@@ -19,8 +19,7 @@
 .review > .hint ~ .hint {
   font-size: var(--text-caption);
 }
-.review > p:not(.hint),
-.backfill-entry > p {
+.review > p:not(.hint) {
   font-size: var(--text-small);
 }
 .review > .field {

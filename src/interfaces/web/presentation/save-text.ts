@@ -61,7 +61,6 @@ const STALE = "Your history changed after this review, so this was not saved. Re
 const STALE_RESTORE =
   "Your history changed after this review, so this was not restored. Review it again with the latest data.";
 const SAVED = "Saved to your spreadsheet and checked.";
-const RESTORED = "Restored in your spreadsheet and checked.";
 const SAVE_NOTHING_ELSE = "Do not save anything else until your history is restored.";
 
 /** In a run of several statements earlier ones may be saved, so only this one is spoken for. */
@@ -146,21 +145,19 @@ export const saveText = {
     /** The messages of a rejection are listed by the screen, below this sentence. */
     text: byStatus<SaveProblem>({
       "not-saved": passed,
-      stale: `${STALE} Return to statement selection for the remaining statements. Reconnect in Your data if Google could not be checked.`,
+      stale: `${STALE} Go back to the list for the remaining statements. Reconnect in Your data if Google could not be checked.`,
       rejected: REFUSED_IN_RUN,
       damaged: ({ message }) => `${message} ${NOTHING_OF_IT_SAVED} ${SAVE_NOTHING_ELSE}`,
       "saved-not-reloaded": NOT_RELOADED,
       unknown: passed,
     }),
     progress: (total: number, saved: number): string =>
-      `${String(total)} statements reviewed. ${String(saved)} saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.`,
+      `${countOf(total, "statement")} reviewed. ${String(saved)} saved and checked. Each statement is saved separately; if saving stops, earlier confirmed statements remain saved.`,
     statementSaved: SAVED,
     statementNotConfirmed: "Not yet confirmed saved.",
     stoppedAfter: pausedAfter,
     done: "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
-    changedBeforeSave: `${STALE} Return to statement selection.`,
-    returnedToSelection:
-      "Returned to statement selection. Reviewed answers will need to be entered again. Confirmed saves remain in your spreadsheet; exclude those dates before continuing.",
+    changedBeforeSave: `${STALE} Go back to the list.`,
     lost: LOST,
     checked: byStatus<CheckResult>({
       recorded: `${SAVED} You can continue with the remaining statements.`,
@@ -221,51 +218,7 @@ export const saveText = {
     notChecked: NOT_CHECKED,
   },
 
-  /** Earlier months inserted before the first saved one. */
-  earlierHistory: {
-    text: byStatus<RecordResult>({
-      recorded: SAVED,
-      "not-saved": passed,
-      stale: STALE,
-      rejected: (result) => `${REFUSED} ${joined(result)}`,
-      damaged: ({ message }) => `${message} Nothing was saved. ${SAVE_NOTHING_ELSE}`,
-      "saved-not-reloaded": NOT_RELOADED,
-      unknown: passed,
-    }),
-    saved: SAVED,
-    lost: LOST,
-    checked: byStatus<CheckResult>({
-      recorded: SAVED,
-      "saved-not-reloaded": NOT_RELOADED,
-      "not-recorded": `${NOT_SAVED_AFTER_ALL} Start the review again.`,
-      "cannot-tell": passed,
-    }),
-    notChecked: NOT_CHECKED,
-  },
-
-  /** The way back offered straight after earlier months were inserted. */
-  earlierHistoryUndo: {
-    text: byStatus<RecordResult>({
-      recorded: RESTORED,
-      "not-saved": passed,
-      stale: STALE_RESTORE,
-      rejected: (result) => `${REFUSED_RESTORE} ${joined(result)}`,
-      damaged: ({ message }) => `${message} Nothing was restored.`,
-      "saved-not-reloaded": NOT_RELOADED_RESTORE,
-      unknown: LOST_RESTORE,
-    }),
-    saved: RESTORED,
-    lost: LOST_RESTORE,
-    checked: byStatus<CheckResult>({
-      recorded: RESTORED,
-      "saved-not-reloaded": NOT_RELOADED_RESTORE,
-      "not-recorded": `${NOT_RESTORED_AFTER_ALL} Open Your data to look at your history first.`,
-      "cannot-tell": passed,
-    }),
-    notChecked: NOT_CHECKED,
-  },
-
-  /** The same way back, offered in Your data. */
+  /** The way back to the history from before an older app version added earlier months, offered in Your data. */
   previousHistory: {
     title: {
       recorded: "Previous history restored",

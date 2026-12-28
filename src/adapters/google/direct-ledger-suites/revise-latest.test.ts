@@ -9,6 +9,8 @@ import {
 } from "../../../../tests/fixtures/google-adapters/direct-ledger-support";
 import type { RawSheet } from "../../../core/statements/raw-sheet";
 import type { StatementChange } from "../../../applications/import/import-model";
+import { savedStatement } from "../../../core/statements/insertion";
+import { decisionsFor } from "../../../core/statements/statement-change";
 import { commitDirect, readAllDirect, readDirect, reviseDirect } from "../direct-ledger";
 import { LEDGER_TAB } from "../sheets-layout";
 
@@ -190,4 +192,104 @@ describe("changing a saved statement", () => {
     expect(all.sources[0]?.commands[0]?.openingNetInvested).toBe(all.state.snapshots[0]?.holdings[ISIN]?.netInvested);
     expect(google.tab(workbook.id, LEDGER_TAB)).toBeDefined();
   });
+
+  it.each([
+    { where: "between two saved ones", of: "2026-01-02", at: 1 },
+    { where: "before the first saved one", of: "2026-01-01", at: 0 },
+  ])("adds a statement $where in one write, with its own bank statement", async ({ of, at }) => {
+    const { google, read, change, workbook, deps, token } = await savedThrice();
+    const full = await read();
+    const all = await readAllDirect(deps.rest, token, workbook.id, true);
+    if (all.status !== "ok") throw new Error(all.status);
+    const source = all.sources[at];
+    const [snapshot, following] = [full.state.snapshots[at], full.state.snapshots[at + 1]];
+    if (snapshot === undefined || following === undefined || source === undefined) throw new Error("Nothing saved.");
+    const removed = await change("remove-1", full.state.revision, drop(of));
+    if (removed.status !== "committed") throw new Error(JSON.stringify(removed));
+    const without = await read();
+    const rows = google.tab(workbook.id, LEDGER_TAB)?.rows.length ?? 0;
+
+    const insert: StatementChange = {
+      kind: "insert",
+      date: snapshot.date,
+      statement: savedStatement(full.state.funds, snapshot),
+      commands: decisionsFor(snapshot, source.commands),
+      next: decisionsFor(following, []),
+      source: { sheetName: source.sheetName, sheet: bankSheet },
+    };
+    const added = await change("insert-1", removed.revision, insert);
+    if (added.status !== "committed") throw new Error(JSON.stringify(added));
+    const after = await read();
+    expect(after.state.snapshots).toEqual(full.state.snapshots);
+    expect(after.state.funds).toEqual(full.state.funds);
+    expect(after.sourceDates).toEqual(full.sourceDates);
+    // It is taken out again by deleting it, not by an undo of a deletion that is no longer the latest change.
+    expect(after.takenBack).toBeUndefined();
+    const written = google.tab(workbook.id, LEDGER_TAB)?.rows.slice(rows) ?? [];
+    expect(written.filter((row) => row[1] === "COMMIT")).toHaveLength(1);
+
+    expect(await change("insert-1", removed.revision, insert)).toEqual({
+      status: "already-committed",
+      revision: added.revision,
+    });
+    expect(await change("insert-2", removed.revision, insert)).toEqual({ status: "stale" });
+    expect(await change("insert-3", added.revision, insert)).toEqual({
+      status: "rejected",
+      messages: ["A statement of this day is already saved."],
+    });
+    const again = await change("remove-2", added.revision, drop(of));
+    expect(again.status).toBe("committed");
+    expect((await read()).state.snapshots).toEqual(without.state.snapshots);
+  });
+
+  it.each(["insert", "save"])(
+    "elects one change when an insertion and a new statement race, %s first",
+    async (winner) => {
+      const { google, read, change, workbook, deps, token, following } = await savedThrice();
+      const full = await read();
+      const [, middle, last] = full.state.snapshots;
+      if (middle === undefined || last === undefined) throw new Error("Nothing saved.");
+      const removed = await change("remove-1", full.state.revision, drop("2026-01-02"));
+      if (removed.status !== "committed") throw new Error(JSON.stringify(removed));
+
+      let release: (() => void) | undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let waiting = 0;
+      // Both have passed their last look at the sheet before either is written.
+      const rest: typeof deps.rest = async (request) => {
+        if (request.body?.includes('"appendCells"')) {
+          waiting++;
+          if (waiting === 2) release?.();
+          await gate;
+        }
+        return google.client(request);
+      };
+      const insert = () =>
+        reviseDirect({ ...deps, rest }, token, workbook.id, {
+          commandId: "insert-race",
+          expectedRevision: removed.revision,
+          change: {
+            kind: "insert",
+            date: middle.date,
+            statement: savedStatement(full.state.funds, middle),
+            commands: decisionsFor(middle, []),
+            next: decisionsFor(last, []),
+          },
+        });
+      const { statement, commands } = following;
+      const next = { commandId: "save-race", expectedRevision: removed.revision, statement, commands };
+      const save = () =>
+        commitDirect({ ...deps, rest }, token, workbook.id, { ...next, date: date("2026-01-04") }, true);
+      const results = await Promise.all(winner === "insert" ? [insert(), save()] : [save(), insert()]);
+      expect(waiting).toBe(2);
+      expect(results.map((result) => result.status)).toEqual(["committed", "stale"]);
+      const days = (await read()).state.snapshots.map((item) => item.date);
+      expect(days).toEqual([
+        "2026-01-01",
+        ...(winner === "insert" ? ["2026-01-02", "2026-01-03"] : ["2026-01-03", "2026-01-04"]),
+      ]);
+    },
+  );
 });

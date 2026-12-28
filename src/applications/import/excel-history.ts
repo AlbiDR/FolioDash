@@ -25,8 +25,17 @@ export interface ExcelHistoryEntry {
   readonly dayGiven?: boolean;
   /** The whole sheet as text, to find a copy of it. */
   readonly content?: string;
+  /** The person typed this month: each fund with what it was worth. `sheet` is made from it, as a bank file would be. */
+  readonly typed?: readonly TypedFund[];
   /** The person says that this and an identical statement of another day are both right. */
   readonly keptBoth?: boolean;
+}
+
+/** One fund of a month typed by hand, as it was typed. Without an ISIN the fund is known by its name. */
+export interface TypedFund {
+  readonly name: string;
+  readonly isin: string;
+  readonly amount: string;
 }
 
 /** A file or sheet that gives no statement. It never stops the others. */
@@ -110,6 +119,11 @@ export async function prepareExcelHistory(
   return { entries: inDateOrder(entries), setAside, problems: [] };
 }
 
+/** A number no statement of the list was given yet, for the next files that join it. */
+export function nextRound(entries: readonly ExcelHistoryEntry[]): number {
+  return 1 + Math.max(0, ...entries.map(({ id }) => Number.parseInt(id, 10) || 0));
+}
+
 /** Oldest first, and what has no date yet at the end. */
 export function inDateOrder(entries: readonly ExcelHistoryEntry[]): readonly ExcelHistoryEntry[] {
   const key = (entry: ExcelHistoryEntry): string => entry.doubt?.suggested ?? (entry.date === "" ? "9999" : entry.date);
@@ -122,6 +136,8 @@ export type HistoryRowState =
   | {
       readonly state: "needs";
       readonly why: "date" | "sheet" | "clash" | "copy";
+      /** The other statement of the same day or month. */
+      readonly other?: ExcelHistoryEntry;
       readonly title: string;
       readonly message: string;
     }
@@ -129,7 +145,13 @@ export type HistoryRowState =
 
 export type HistoryRow = { readonly entry: ExcelHistoryEntry } & HistoryRowState;
 
-/** Why a statement of this day cannot be added after the saved ones, and where it goes instead. Null when it can. */
+/** Whether a statement of this day goes before one that is saved, which takes its place in the list of the history. */
+export function isOlderDay(date: IsoDate, ledger: LedgerState): boolean {
+  const latest = ledger.snapshots.at(-1)?.date;
+  return latest !== undefined && date < latest;
+}
+
+/** Why a statement of this day cannot be added. Null when it can: any day that no saved statement has (FD-041). */
 export function savedDayText(date: IsoDate, ledger: LedgerState, cadence: StatementCadence): string | null {
   const latest = ledger.snapshots.at(-1)?.date;
   if (latest === undefined || statementDateIssue(date, latest, cadence) === null) return null;
@@ -139,10 +161,12 @@ export function savedDayText(date: IsoDate, ledger: LedgerState, cadence: Statem
   );
   return known
     ? `You already have a statement for this ${month ? "month" : "day"}. To correct it, use Replace under Saved statements.`
-    : `It is older than your latest statement, of ${formatDateLong(latest)}. Use Add earlier history for it.`;
+    : month
+      ? `It is older than your latest statement, of ${formatDateLong(latest)}. Connect your Google Sheet to add older ones.`
+      : null;
 }
 
-const labelOf = (entry: ExcelHistoryEntry): string => entry.fileName;
+const labelOf = (entry: ExcelHistoryEntry): string => (entry.typed === undefined ? entry.fileName : "what you typed");
 
 /**
  * Where every statement of the list stands, before any question about money. What is certain is settled here and said:
@@ -202,8 +226,12 @@ export function historyRows(
       entry: row.entry,
       state: "needs",
       why: "clash",
-      title: other.date === row.date ? "Two statements for one day" : "Two statements for one month",
-      message: `${labelOf(other.entry)} is of ${formatDateLong(other.date)} too. Leave one out, or change its date.`,
+      other: other.entry,
+      title: other.date === row.date ? "Two versions of this day" : "Two statements for one month",
+      message:
+        other.date === row.date
+          ? `There is also ${labelOf(other.entry)}. Choose which one to use, or change its date.`
+          : `${other.entry.typed === undefined ? other.entry.fileName : "What you typed"} is of ${formatDateLong(other.date)}. Leave one out, or change its date.`,
     };
   });
 }

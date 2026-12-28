@@ -20,7 +20,7 @@ export function AppUpdateNotices(props: {
       <Notice tone="info" action={<Button disabled>Reload to update</Button>}>
         <p>
           A new version of FolioDash is ready.
-          {importLocked && <> Finish the import or return to statement selection before updating.</>}
+          {importLocked && <> Finish the import or go back to the list before updating.</>}
           {expenseLocked && <> Save or discard the expense draft, or check its uncertain save, before updating.</>}
         </p>
       </Notice>

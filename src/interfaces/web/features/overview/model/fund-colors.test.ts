@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as fc from "fast-check";
 import type { FundColor } from "../../../presentation/fund-color";
 import { type LedgerState, EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
-import { prepareBackfill } from "../../../../../core/statements/backfill";
+import { insertStatement, insertionSteps } from "../../../../../core/statements/insertion";
 import { type FundCommand, type StatementInput, applyImport } from "../../../../../core/statements/import-plan";
 import { decisionsFor } from "../../../../../core/statements/statement-change";
 import { demoLedger, demoPortfolio } from "../../../app/demo/demo-portfolio";
@@ -202,11 +202,15 @@ describe("statements that arrive out of order", () => {
       statement: statementAt(inOrder, index),
       commands: decisionsFor(snapshot, []),
     }));
-    const filled = prepareBackfill(late, earlier, decisionsFor(first, []), "filled");
-    if (!filled.ok) throw new Error(filled.message);
+    let filled = late;
+    for (const step of insertionSteps(late, earlier, decisionsFor(first, []))) {
+      const inserted = insertStatement(filled, step, "filled");
+      if (!inserted.ok) throw new Error(inserted.messages.join(" "));
+      filled = inserted.state;
+    }
     const colorsOf = (ledger: LedgerState) => [...fundColors(overviewFromLedger(ledger, "demo").funds)].sort();
-    expect(filled.ledger.snapshots).toHaveLength(inOrder.snapshots.length);
-    expect(colorsOf(filled.ledger)).toEqual(colorsOf(inOrder));
+    expect(filled.snapshots).toHaveLength(inOrder.snapshots.length);
+    expect(colorsOf(filled)).toEqual(colorsOf(inOrder));
     expect(colorsOf(inOrder).map(([, color]) => shown(color))).toContain("gray 0.00");
   });
 });

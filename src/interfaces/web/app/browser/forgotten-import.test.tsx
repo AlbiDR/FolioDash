@@ -1,0 +1,66 @@
+// First, as in the app: it changes how fields report what is typed.
+import { Suspense } from "preact/compat";
+import { render } from "preact";
+import { afterEach, expect, it } from "vitest";
+import { press, settle, type } from "../../../../../tests/fixtures/saves/screen";
+import { january, saved, world } from "../../../../../tests/fixtures/session/session-test-support";
+import { createImportDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
+import { PrivacyProvider } from "../../presentation/privacy/privacy";
+import "../../shared/tokens.css";
+import { ImportRoutes } from "../app-import-routes";
+import type { Session } from "../session/session";
+
+const KEY = "synthetic-forgotten-draft";
+const host = document.createElement("div");
+document.body.append(host);
+afterEach(() => {
+  render(null, host);
+  localStorage.removeItem(KEY);
+});
+
+async function show(session: Session, name: "import" | "history"): Promise<void> {
+  render(
+    <PrivacyProvider hidden={false}>
+      <Suspense fallback={null}>
+        <ImportRoutes
+          route={{ name }}
+          data={session.state}
+          jsonImportLocked={false}
+          statementLocked={false}
+          setStatementLocked={() => undefined}
+          setJsonImportLocked={() => undefined}
+          setImportUnsaved={() => undefined}
+          session={session}
+        />
+      </Suspense>
+    </PrivacyProvider>,
+    host,
+  );
+  await settle();
+}
+
+/** The app's own two ways to the import, each open in one window while another one forgets the device. */
+it.each(["import", "history"] as const)("writes nothing back once the device is forgotten, on #%s", async (name) => {
+  const session = world().make({ importDrafts: createImportDraftStore(() => localStorage, KEY) });
+  await session.connect();
+  await saved(session, january);
+  await session.idle();
+  await show(session, "import");
+  await expect.poll(() => host.textContent).toContain("Add several or older statements");
+  await press(host, "Add several or older statements");
+  await press(host, "Type a month");
+  await type(host, ".type-month input[type=date]", "2026-02-28");
+  await type(host, ".type-month input[type=text]", "950,00");
+  await press(host, "Add to your history");
+  await expect.poll(() => localStorage.getItem(KEY)).not.toBeNull();
+  await show(session, name);
+  if (name === "history") await press(host, "Go on");
+  await expect.poll(() => host.textContent).toContain("28 February 2026");
+
+  session.forgetFromElsewhere();
+  expect(localStorage.getItem(KEY)).toBeNull();
+  await show(session, name);
+  await new Promise((done) => setTimeout(done, 600));
+  expect(localStorage.getItem(KEY)).toBeNull();
+  expect(host.textContent).not.toContain("28 February 2026");
+});

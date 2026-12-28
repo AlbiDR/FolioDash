@@ -54,7 +54,7 @@ describe("the CI lanes", () => {
         "run audit:portfolio-polish",
         "run audit:reduced-motion",
         "run audit:choreography",
-        "run audit:backfill-recovery",
+        "run audit:unfinished-import",
         "run audit:expense-recovery",
         "run audit:expense-restore",
         "run audit:sale-closure",

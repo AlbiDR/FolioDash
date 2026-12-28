@@ -17,6 +17,7 @@ import {
 } from "../../../../../../tests/fixtures/saves/outcomes";
 import { choose, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
+import { countOf } from "../../../presentation/count-text";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExcelHistoryView } from "../excel-history-view";
 
@@ -49,7 +50,7 @@ const REVIEW = reviewOf("2026-02-28");
 
 const CHECK = "Check what happened";
 const RESUME = "Resume remaining statements";
-const LEAVE = "Return to statement selection (reset answers)";
+const LEAVE = "Back to the list (keep answers)";
 
 async function saveWith(
   result: () => RecordResult | Promise<RecordResult>,
@@ -83,7 +84,7 @@ async function saveWith(
   await press(host, "Continue");
   await choose(host, "No money moved");
   await press(host, "Continue");
-  await confirm(host, `Confirm and save ${String(review.entries.length)} statements`);
+  await confirm(host, `Confirm and save ${countOf(review.entries.length, "statement")}`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };
 }
 

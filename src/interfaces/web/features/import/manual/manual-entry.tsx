@@ -45,6 +45,8 @@ export function ManualEntry(props: {
   readonly onSaveLock?: (locked: boolean) => void;
   /** Whether anything typed here is not saved yet. */
   readonly onUnsaved?: (unsaved: boolean) => void;
+  /** Opens the list for a day before the latest saved statement. */
+  readonly onOlder?: ((day: string) => void) | undefined;
   readonly onStage?: (stage: ManualStage) => void;
   /** Tells the page a statement was recorded, which then says so once for every way of adding one. */
   readonly onSaved?: (date: IsoDate) => void;
@@ -143,6 +145,7 @@ export function ManualEntry(props: {
           draft={draft}
           path={path}
           since={latest?.date}
+          onOlder={path.date !== null && latest !== undefined && path.date < latest.date ? props.onOlder : undefined}
           refused={refused.money}
           change={(patch) => {
             setDraft((current) => ({ ...current, ...patch }));

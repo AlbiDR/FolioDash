@@ -16,23 +16,13 @@ describe("a save that is not known to have failed", () => {
     excelImport,
     historyFile,
     attachment,
-    earlierHistory,
-    earlierHistoryUndo,
     previousHistory,
     deviceRestore,
     expense,
     expenseRestore,
     checkpoint,
   } = saveText;
-  const imports = [
-    statement,
-    excelImport,
-    historyFile,
-    attachment,
-    earlierHistory,
-    earlierHistoryUndo,
-    previousHistory,
-  ];
+  const imports = [statement, excelImport, historyFile, attachment, previousHistory];
   const uncertain = [
     statement.title.unknown,
     statement.title["saved-not-reloaded"],
@@ -65,7 +55,7 @@ describe("a save that is not known to have failed", () => {
     const denial =
       /\b(nothing (?!more|new)(\S+ )*(saved|recorded|written|sent|submitted|changed|attached|restored)|not (been )?(saved|recorded|written|sent|submitted|attached|restored|performed)|did not (occur|happen)|safe to try again|try again now)\b/iu;
     // The pattern does catch the sentences that rightly say it.
-    for (const text of [statement.text(stale), statement.text(rejected), earlierHistory.checked(notRecorded)])
+    for (const text of [statement.text(stale), statement.text(rejected), excelImport.checked(notRecorded)])
       expect(text).toMatch(denial);
     for (const text of uncertain) {
       expect(text).not.toBe("");
@@ -74,7 +64,7 @@ describe("a save that is not known to have failed", () => {
   });
 
   it("tells a save that is in the spreadsheet from one that may not be", () => {
-    for (const save of [statement, excelImport, historyFile, attachment, earlierHistory]) {
+    for (const save of [statement, excelImport, historyFile, attachment]) {
       expect(save.text(notReloaded)).not.toBe(save.text(unknown));
       expect(save.text(notReloaded)).toMatch(/\b(saved|recorded)\b/u);
       expect(save.lost).not.toMatch(/\bwas (saved|recorded)\b/u);

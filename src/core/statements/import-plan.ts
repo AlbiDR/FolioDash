@@ -190,7 +190,7 @@ export function statementDateIssue(
         message:
           cadence === "monthly"
             ? "That month is already recorded. A statement must fall in a later calendar month."
-            : "Choose a day later than the latest saved statement. For an older one, use Add earlier history.",
+            : "Choose a day later than the latest saved statement.",
       }
     : null;
 }

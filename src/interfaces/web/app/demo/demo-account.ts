@@ -3,6 +3,7 @@ import { createGoogleSessionStore } from "../../../../adapters/browser/connectio
 import { createCheckpointStore } from "../../../../adapters/browser/storage/checkpoint-store";
 import { createExpenseCache } from "../../../../adapters/browser/storage/expense-cache";
 import { type KeyValueStore, createLedgerCache } from "../../../../adapters/browser/storage/ledger-cache";
+import { createImportDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
 import { createRevisionPendingStore } from "../../../../adapters/browser/storage/revision-pending";
 import { buildManualSheet } from "../../../../adapters/fideuram/fideuram-manual-sheet";
 import { presentStatement } from "../../../../adapters/fideuram/fideuram-presentation";
@@ -69,6 +70,7 @@ function sessionOn(google: FakeGoogle, device: KeyValueStore, line: Line): Sessi
     accountHint: createAccountHintStore(open),
     cache: createLedgerCache(open),
     revisionPending: createRevisionPendingStore(open),
+    importDrafts: createImportDraftStore(open),
     checkpointStore: createCheckpointStore(open, "demo."),
     checkpointLock: { run: async (work) => ({ status: "held", value: await work() }) },
     expenseCache: createExpenseCache(open),

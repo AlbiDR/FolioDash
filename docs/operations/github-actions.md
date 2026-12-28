@@ -189,9 +189,9 @@ The first run, CI #1 on `b37425a`, passed every lane, the screenshots, verify an
 | ----------- | -------------------------------------- | --------------- | ---------- | --------------- |
 | `portfolio` | portfolio, range selector, disclosures | 4               | 75         | 300             |
 | `records`   | holdings, expenses and import, history | 12              | 50         | 490             |
-| `phone`     | phone, earlier history                 | 11              | 35         | 341             |
+| `phone`     | phone, one list                        | 13              | 46         | 354             |
 
-Every journey belongs to exactly one part, because the parts are the only list of journeys, and the order within a part is the order the full audit used. The disclosures journey depends on the Portfolio that the range selector journey leaves open, so the two share a part. The other parts start with their own navigation, and each passed alone. Each part checks every control it renders against the same rules and fails on the same problems. Measured locally on 2026-11-26, the three parts made 160 journey assertions and 1,131 control samples across 27 states, exactly what the full audit made in one browser, and took 46, 37 and 49 seconds against 86 for the whole audit.
+Every journey belongs to exactly one part, because the parts are the only list of journeys, and the order within a part is the order the full audit used. The disclosures journey depends on the Portfolio that the range selector journey leaves open, so the two share a part. The other parts start with their own navigation, and each passed alone. Each part checks every control it renders against the same rules and fails on the same problems. The `phone` row is from 2026-12-28, when the one list took the place of earlier history. Measured locally on 2026-11-26, the three parts made 160 journey assertions and 1,131 control samples across 27 states, exactly what the full audit made in one browser, and took 46, 37 and 49 seconds against 86 for the whole audit.
 
 ## Cross-engine and page overflow audits
 

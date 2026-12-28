@@ -13,9 +13,9 @@ const step = (title, trail, inner, newest) => (body, phone) => {
   P.h(s, title);
   inner(s, phone);
 };
-const reset = (s) => P.link(s, "Return to statement selection (reset answers)");
+const reset = (s) => P.link(s, "Back to the list (keep answers)");
 function dates(s, phone) {
-  historyList({ phone }, s, "2 statements ready. Nothing is saved until you confirm at the end.",
+  historyList({ phone }, s, "2 statements are ready, December 2026.",
     SHEETS.map(([, date]) => [date, "demo-history.xlsx · 3 funds", "ready"]), true);
 }
 const review = (answered) => (s, phone) => {
@@ -48,7 +48,7 @@ function done(s, phone) {
 }
 
 export const states = [
-  { page: "Import", title: "Excel, your history", draw: step("Your history", "Money", dates) },
+  { page: "Import", title: "Excel, your history", draw: step("Your history", "Values", dates) },
   { page: "Import", title: "Excel, the money of every statement", draw: step("Money in and out", "Money", review(false)) },
   { page: "Import", title: "Excel, the money answered", draw: step("Money in and out", "Money", review(true)) },
   { page: "Import", title: "Excel, confirm", draw: step("Review and save your history", "Money", confirm) },

@@ -9,25 +9,42 @@ import {
   EXCEL_HISTORY_LIMITS,
   historyRows,
   inDateOrder,
+  nextRound,
   planExcelHistory,
   prepareExcelHistory,
   type ExcelHistoryEntry,
   type ExcelHistoryReview,
 } from "../../../../applications/import/excel-history";
 import { useImportStep } from "./steps/use-import-step";
-import { runHistory, type HistoryStatement } from "../../../../applications/import/history-import";
-import type { ImportPreparer, RecordResult, RemoteSave } from "../../../../applications/import/import-model";
+import { runHistory } from "../../../../applications/import/history-import";
+import {
+  type HistoryStep,
+  type NetChange,
+  type ReviewedStatement,
+  planHistorySteps,
+} from "../../../../applications/import/history-steps";
+import type { ImportDraft, ImportDrafts } from "../../../../applications/import/import-draft";
+import type {
+  ImportPreparer,
+  ManualSheetBuilder,
+  RecordResult,
+  RemoteSave,
+} from "../../../../applications/import/import-model";
+import { stillToAdd } from "../../../../applications/import/typed-month";
+import { missingMonths } from "../../../../applications/import/missing-months";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { applyImport } from "../../../../core/statements/import-plan";
-import { EMPTY_DRAFT, type MoneyDraft } from "./money/money-plan";
+import { EMPTY_DRAFT, type MoneyDraft } from "./money/money-draft";
+import { type StatementMoney } from "./money/money-plan";
 import { withoutShares } from "./money/found-money";
 import { MoneyPage } from "./money/money-page";
-import type { FundCommand } from "../../../../core/statements/import-plan";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { ExcelConfirmStage } from "./excel-confirm-stage";
 import { ExcelDatesStep } from "./excel-dates-step";
-import type { DatedEntry, Failure, Stage } from "./excel-history-types";
+import type { DatedEntry, Failure, Stage, Typing } from "./excel-history-types";
+import { TypeMonth } from "./history/type-month";
+import { withIsin } from "./history/typed-entry";
+import { useKeptDraft } from "./history/use-kept-draft";
 import type { Step, StepPlace } from "./steps/step-trail";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
@@ -40,7 +57,7 @@ import { fileBytesLater } from "../../shared/controls/file-picker";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Button } from "../../shared/controls/actions/button";
 
-const STEP: Readonly<Record<Stage, Step>> = { dates: 2, questions: 2, confirm: 2, saving: 3, stopped: 3, done: 4 };
+const STEP: Readonly<Record<Stage, Step>> = { dates: 1, questions: 2, confirm: 2, saving: 3, stopped: 3, done: 4 };
 
 const NO_UNITS: readonly StatementUnits[] = [];
 
@@ -48,6 +65,14 @@ export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
   /** Reads a file chosen in the place of one that cannot be used. */
   readonly prepare?: ImportPreparer;
+  /** Lays a typed month out as the bank's own sheet. Without it no month can be typed here. */
+  readonly buildSheet?: ManualSheetBuilder;
+  /** Keeps the list and the answers on this device until they are saved. */
+  readonly drafts?: ImportDrafts;
+  /** What the person had said of this list before they left it. */
+  readonly resumed?: Pick<ImportDraft, "answers" | "asking"> | undefined;
+  /** The form for a month is what this opens on. */
+  readonly typing?: Typing | undefined;
   /** The shares of the statements already saved, and the ISIN a bank file lists a fund typed by name under. */
   readonly units?: readonly StatementUnits[];
   readonly ledger: LedgerState;
@@ -61,13 +86,15 @@ export function ExcelHistoryView(props: {
 }): JSX.Element {
   const [entries, setEntries] = useState(props.review.entries);
   const [setAside, setSetAside] = useState(props.review.setAside);
-  const round = useRef(0);
+  const round = useRef(nextRound(props.review.entries) - 1);
   const { run: readOnce, busy: reading } = usePendingAction();
   const [stage, setStage] = useState<Stage>("dates");
+  const [typing, setTyping] = useState<Typing | null>(props.typing ?? null);
   const [ordered, setOrdered] = useState<readonly DatedEntry[]>([]);
   const [base, setBase] = useState(props.ledger);
-  const [statements, setStatements] = useState<readonly HistoryStatement[]>([]);
-  const [draft, setDraft] = useState<MoneyDraft>(EMPTY_DRAFT);
+  const [statements, setStatements] = useState<readonly HistoryStep[]>([]);
+  const [changes, setChanges] = useState<readonly NetChange[]>([]);
+  const [draft, setDraft] = useState<MoneyDraft>((props.resumed?.answers as MoneyDraft | undefined) ?? EMPTY_DRAFT);
   const [saved, setSaved] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [message, setMessage] = useState("");
@@ -76,12 +103,14 @@ export function ExcelHistoryView(props: {
   const { checking, check } = useSaveCheck({ save: props.save, workbookId: props.workbookId, sent });
   // One save run at a time: a second press while one runs does nothing, and the guard always ends.
   const { run: saveOnce } = usePendingAction();
-  const heading = useStageFocus<HTMLHeadingElement>(stage);
+  /** What is on the sheet: the form for a month takes the place of the list. */
+  const shown = typing === null ? stage : "typing";
+  const heading = useStageFocus<HTMLHeadingElement>(shown);
   const cadence = props.save?.cadence ?? "monthly";
   const sheet = useRef<HTMLElement>(null);
   // The dates, then the money of all of them, then the summary, which stays while it is saved. A part that says the same in
   // the next stage stays where it is.
-  const place = stage === "dates" ? "1" : stage === "questions" ? "2" : "3";
+  const place = stage === "dates" ? (typing === null ? "1" : "1 typing") : stage === "questions" ? "2" : "3";
   useImportStep(sheet, place, ":scope > *");
   const money = useMemo(
     () =>
@@ -98,12 +127,31 @@ export function ExcelHistoryView(props: {
   );
   const rows = historyRows(entries, props.ledger, cadence, todayOnDevice());
   const plan = planExcelHistory(rows);
-  const locked = stage !== "dates" && stage !== "done";
+  const known = props.ledger.snapshots.map(({ date }) => date);
+  const gaps = missingMonths([...known, ...rows.flatMap((row) => (row.state === "ready" ? [row.date] : []))]).filter(
+    // In this browser alone a statement can only come after the saved ones.
+    (gap) => cadence !== "monthly" || gap.from > (known.at(-1) ?? ""),
+  );
+  const asked = stage === "questions" || stage === "confirm";
+  const unfinished = useMemo(
+    (): ImportDraft | null =>
+      stage === "done" || entries.length === 0
+        ? null
+        : { entries, setAside, answers: draft, asking: stage !== "dates" },
+    [entries, setAside, draft, stage],
+  );
+  const kept = useKeptDraft(props.drafts, props.workbookId, unfinished);
+  // What is kept can be left at any time. A save under way, or one nobody can answer for yet, never can.
+  const locked = stage === "saving" || stage === "stopped" || (asked && kept !== true);
 
   // Before the new step is drawn: told after, the sheet showed it at full size for one frame and then went back to glide.
   useLayoutEffect(() => {
-    props.onPlace?.({ step: STEP[stage], stage });
-  }, [stage, props.onPlace]);
+    props.onPlace?.({ step: STEP[stage], stage: shown });
+  }, [stage, shown, props.onPlace]);
+  // Straight on to the money, where the person was when they left.
+  useLayoutEffect(() => {
+    if (props.resumed?.asking === true) begin();
+  }, []);
   useLeaveGuard(locked, props.onLock);
   useEffect(() => {
     if (!locked) return;
@@ -142,33 +190,73 @@ export function ExcelHistoryView(props: {
     heading.current?.focus({ preventScroll: true });
   }
 
+  async function addFiles(prepare: ImportPreparer, files: readonly File[]): Promise<void> {
+    setMessage("");
+    round.current += 1;
+    const next = await prepareExcelHistory(files.map(fileBytesLater), prepare, round.current);
+    if (next.problems.length > 0 || entries.length + next.entries.length > EXCEL_HISTORY_LIMITS.sheets) {
+      setMessage(
+        next.problems[0] ?? "Up to 240 statements can be added at once. Save these first, then add the others.",
+      );
+      return;
+    }
+    setEntries((current) => inDateOrder([...current, ...next.entries]));
+    setSetAside((current) => [...current, ...next.setAside]);
+  }
+
+  /** Puts a typed month in the list, for the one it changes or in the place of a file that cannot be used. */
+  function addTyped(entry: ExcelHistoryEntry): void {
+    const of = typing?.of;
+    setEntries((current) => inDateOrder([...current.filter(({ id }) => id !== entry.id && id !== of), entry]));
+    setTyping(null);
+    setMessage("");
+  }
+
+  /** The answers stay as they are: each one knows the days it was given for. */
   function begin(): void {
     if (!plan.ok) return;
     setOrdered(plan.entries);
     setBase(props.ledger);
     setStatements([]);
-    setDraft(EMPTY_DRAFT);
     setSaved(0);
     setMessage("");
     setStage("questions");
   }
 
-  /** Records every statement in this tab, oldest first, and goes on to the summary. Answers what stops it, or nothing. */
-  function review(commands: readonly (readonly FundCommand[])[]): readonly string[] {
-    let state = base;
-    const reviewed: HistoryStatement[] = [];
-    for (const [index, { date, statement, source }] of money.entries()) {
-      const decided = commands[index];
-      if (decided === undefined) return [];
-      const commandId = crypto.randomUUID();
-      const applied = applyImport(state, statement, date, decided, commandId, cadence);
-      if (!applied.ok) return applied.issues.map((issue) => `${formatDateLong(date)}: ${issue.message}`);
-      state = applied.state;
-      reviewed.push({ date, statement: withoutShares(statement), commands: decided, source, commandId });
-    }
-    setStatements(reviewed);
+  /** Tries every save in this tab, oldest first, and goes on to the summary. Answers what stops it, or nothing. */
+  function review(answered: readonly StatementMoney[]): readonly string[] {
+    const reviewed = answered.flatMap(
+      ({ saved: already, entry: { id, date, statement }, commands }): ReviewedStatement[] => {
+        if (already) return [{ saved: true, commands }];
+        const source = money.find((item) => item.id === id)?.source;
+        return source === undefined
+          ? []
+          : [
+              {
+                saved: false,
+                date,
+                statement: withoutShares(statement),
+                commands,
+                source,
+                commandId: crypto.randomUUID(),
+              },
+            ];
+      },
+    );
+    const planned = planHistorySteps(base, reviewed, cadence);
+    if (!planned.ok) return planned.messages;
+    setStatements(planned.steps);
+    setChanges(planned.changes);
     setStage("confirm");
     return [];
+  }
+
+  /** One statement as its own save: after the saved ones, or before the one that then counts from it. */
+  function send(save: RemoteSave, step: HistoryStep, revision: string): Promise<RecordResult> {
+    const { next, commandId, ...statement } = step;
+    if (next === undefined) return save.record(step, commandId, revision);
+    if (save.revise === undefined) throw new Error("This spreadsheet takes no statement before a saved one.");
+    return save.revise({ kind: "insert", ...statement, next }, commandId, revision);
   }
 
   async function saveRemaining(save: RemoteSave): Promise<void> {
@@ -191,11 +279,11 @@ export function ExcelHistoryView(props: {
       stopped: { readonly failure: Failure; readonly sent: SentSave } | null;
     } = { ledger: base, saved, stopped: null };
     try {
-      await runHistory<Failure>(
+      await runHistory<Failure, HistoryStep>(
         async (statement, revision) => {
           let outcome: RecordResult;
           try {
-            outcome = await save.record(statement, statement.commandId, revision);
+            outcome = await send(save, statement, revision);
           } catch {
             outcome = { status: "unknown", message: saveText.excelImport.lost };
           }
@@ -262,18 +350,29 @@ export function ExcelHistoryView(props: {
     <Button
       level={stage === "done" ? "secondary" : "quiet"}
       onClick={() => {
+        if (stage === "done") {
+          setEntries([]);
+          setSetAside([]);
+          setDraft(EMPTY_DRAFT);
+        }
+        // What is saved by now is not offered again.
+        else setEntries((current) => stillToAdd(current, props.ledger));
         setStage("dates");
-        setMessage(saveText.excelImport.returnedToSelection);
+        setMessage("");
       }}
     >
-      {stage === "done" ? "Import more statements" : "Return to statement selection (reset answers)"}
+      {stage === "done" ? "Import more statements" : "Back to the list (keep answers)"}
     </Button>
   );
   return (
     <section ref={sheet} class="review" aria-labelledby="excel-history-heading">
       <h3 id="excel-history-heading" ref={heading} tabIndex={-1}>
         {stage === "dates"
-          ? "Your history"
+          ? typing !== null
+            ? "Type a month"
+            : entries.length + setAside.length === 0
+              ? "Add your history"
+              : "Your history"
           : stage === "questions"
             ? "Money in and out"
             : stage === "done"
@@ -295,9 +394,38 @@ export function ExcelHistoryView(props: {
       <LiveStatus as="div" class="status" busy={checking}>
         {checking && <p>Checking the interrupted save. Nothing more is being written.</p>}
       </LiveStatus>
-      {stage === "dates" && props.review.problems.length === 0 && (
+      <ShowWhen value={kept === false && props.drafts !== undefined && unfinished !== null}>
+        <Notice tone="info">
+          <p>This device cannot keep this import for later. Finish it before you close FolioDash.</p>
+        </Notice>
+      </ShowWhen>
+      {stage === "dates" && typing !== null && props.buildSheet !== undefined && (
+        <TypeMonth
+          ledger={props.ledger}
+          cadence={cadence}
+          entries={entries}
+          editing={entries.find((entry) => entry.id === typing.of && entry.typed !== undefined)}
+          day={typing.day}
+          buildSheet={props.buildSheet}
+          onAdd={addTyped}
+          onCancel={() => {
+            setTyping(null);
+          }}
+        />
+      )}
+      {stage === "dates" && typing === null && (
         <ExcelDatesStep
           rows={rows}
+          gaps={gaps}
+          onFiles={
+            props.prepare === undefined
+              ? undefined
+              : (files) => {
+                  const { prepare } = props;
+                  if (prepare !== undefined) void readOnce(() => addFiles(prepare, files));
+                }
+          }
+          onType={props.buildSheet === undefined ? undefined : setTyping}
           setAside={setAside}
           change={change}
           plan={plan}
@@ -330,6 +458,12 @@ export function ExcelHistoryView(props: {
             entries={money}
             draft={draft}
             onDraft={setDraft}
+            onTypedIsin={(fund, isin) => {
+              const { buildSheet } = props;
+              if (buildSheet === undefined) return;
+              setEntries((current) => withIsin(current, fund, isin, buildSheet));
+              setOrdered((current) => withIsin(current, fund, isin, buildSheet));
+            }}
             onContinue={review}
           />
         </>
@@ -338,6 +472,7 @@ export function ExcelHistoryView(props: {
         <ExcelConfirmStage
           stage={stage}
           statements={statements}
+          changes={changes}
           saved={saved}
           save={props.save}
           saveRemaining={saveRemaining}

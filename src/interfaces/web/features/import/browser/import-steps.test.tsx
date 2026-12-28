@@ -83,16 +83,15 @@ describe("the step trail", () => {
     await press(host, "No money moved, save");
     await expect.poll(trail).toEqual(AFTER[status]);
   });
-  it("starts at the values of an earlier month, and is not shown before a way in is chosen", async () => {
+  it("starts at the statements of the list, and is not shown before a way in is chosen", async () => {
     show(
       () => RECORD_RESULTS.recorded,
       () => Promise.resolve(reviewedFile(true)),
     );
     await settle();
     expect(seen(".journey-steps")).toBe(false);
-    host.querySelector<HTMLElement>("[aria-controls='earlier-entry-panel']")?.click();
-    await settle();
-    expect(seen(".journey-steps")).toBe(true);
+    await press(host, "Add several or older statements");
+    await expect.poll(() => seen(".journey-steps")).toBe(true);
     expect(trail()).toEqual(["now", "later", "later"]);
   });
 });

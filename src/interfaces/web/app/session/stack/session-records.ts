@@ -3,7 +3,6 @@ import { signInFailed } from "../../../presentation/google-text";
 import {
   type DirectDeps,
   attachDirect,
-  backfillDirect,
   commitDirect,
   fenceRevisionDirect,
   outcomeDirect,
@@ -13,8 +12,6 @@ import {
 } from "../../../../../adapters/google/direct-ledger";
 import type { RemoteCommit } from "../../../../../adapters/google/ledger-results";
 import type { AttachItem } from "../../../../../applications/ledger/ledger-service";
-import type { BackfillStatement } from "../../../../../applications/import/backfill-review";
-import type { FundCommand } from "../../../../../core/statements/import-plan";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { RawSheet } from "../../../../../core/statements/raw-sheet";
 import type {
@@ -86,27 +83,6 @@ export class SessionRecords {
       cadence: this.core.deps.allowDenseWrites === true ? "valuation-date" : "monthly",
       newCommandId: () => this.core.deps.newId(),
 
-      backfill: (
-        earlier: readonly BackfillStatement[],
-        boundary: readonly FundCommand[],
-        commandId: string,
-        expectedRevision: string,
-        expectedWorkbookId: string,
-      ): Promise<RecordResult> =>
-        this.writeRevision(
-          commandId,
-          (deps, token, workbook) =>
-            backfillDirect(
-              deps,
-              token,
-              workbook.id,
-              { earlier, boundary, commandId, expectedRevision },
-              this.core.deps.interpret,
-            ),
-          earlier.flatMap((item) => (item.source === undefined ? [] : [{ date: item.date, sheet: item.source.sheet }])),
-          expectedWorkbookId,
-        ),
-
       recoverRevision: (
         targetRevision: string,
         commandId: string,
@@ -117,7 +93,6 @@ export class SessionRecords {
           commandId,
           (deps, token, workbook) =>
             recoverRevisionDirect(deps, token, workbook.id, { targetRevision, commandId, expectedRevision }),
-          [],
           expectedWorkbookId,
           `recover ${targetRevision} ${expectedRevision}`,
         ),
@@ -129,10 +104,13 @@ export class SessionRecords {
                 "Check the previous history change before changing a statement.",
                 (deps, token, workbookId) =>
                   reviseDirect(deps, token, workbookId, { commandId, expectedRevision, change }),
-                change.kind === "replace" && change.source !== undefined
+                (change.kind === "replace" || change.kind === "insert") && change.source !== undefined
                   ? [{ date: change.date, sheet: change.source.sheet }]
                   : [],
-                change.kind === "undo" ? undefined : `${change.kind} ${change.of} ${expectedRevision}`,
+                // Taking an added statement out again is one press, so it needs no backup first.
+                change.kind === "undo" || change.kind === "insert"
+                  ? undefined
+                  : `${change.kind} ${change.of} ${expectedRevision}`,
               ),
           }
         : {}),
@@ -318,16 +296,15 @@ export class SessionRecords {
 
   private async writeRevision(
     commandId: string,
-    action: (deps: DirectDeps, token: string, workbook: Workbook) => ReturnType<typeof backfillDirect>,
-    mirror: readonly Mirror[] = [],
-    expectedWorkbookId?: string,
-    hardToUndo?: string,
+    action: (deps: DirectDeps, token: string, workbook: Workbook) => Promise<RemoteCommit>,
+    expectedWorkbookId: string,
+    hardToUndo: string,
   ): Promise<RecordResult> {
     const generation = this.core.generation;
     const { workbook } = this.core.current;
     if (workbook === null)
       return { status: "not-saved", message: "Continue with Google first, so there is somewhere to save to." };
-    if (expectedWorkbookId !== undefined && workbook.id !== expectedWorkbookId) return { status: "stale" };
+    if (workbook.id !== expectedWorkbookId) return { status: "stale" };
     const signed = await this.access.accessToken(WRITE_MINIMUM_MILLISECONDS);
     if (!signed.ok) return { status: "not-saved", message: signInFailed(signed.reason, "Nothing was saved.") };
     if (generation !== this.core.generation)
@@ -373,7 +350,7 @@ export class SessionRecords {
       return { status: "stale" };
     }
     if (!landed(result)) return notCommitted(result);
-    const read = await this.sync.readBack(workbook, signed.token, mirror);
+    const read = await this.sync.readBack(workbook, signed.token, []);
     if (read.status !== "recorded") return read;
     if (!this.core.deps.revisionPending.clear(workbook.id, commandId))
       return {

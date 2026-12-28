@@ -66,8 +66,8 @@ export function AccountPlaceCard(p: { readonly shared: AccountShared }): JSX.Ele
               showAnswer();
             }}
           >
-            This removes the saved copy, Google access and the remembered account from this device and signs you out.
-            Your Google Sheet is not touched, and you can continue with Google again any time.
+            This removes the saved copy, any unfinished import, Google access and the remembered account from this
+            device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.
           </ConfirmAction>
         )}
       </div>

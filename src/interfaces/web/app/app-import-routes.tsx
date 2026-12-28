@@ -35,6 +35,7 @@ export function ImportRoutes(props: {
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
+            drafts={session.importDrafts}
             takenBack={data.takenBack ?? null}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
@@ -46,6 +47,7 @@ export function ImportRoutes(props: {
       {route.name === "history" && (
         <div class="route-frame" inert={jsonImportLocked}>
           <ImportView
+            key={data.workbook?.id ?? "signed-out"}
             historyMode
             prepare={prepareImport}
             buildSheet={buildManualSheet}
@@ -54,6 +56,7 @@ export function ImportRoutes(props: {
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
+            drafts={session.importDrafts}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}

@@ -1,22 +1,25 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { IsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
+import { historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import { type StatementUnits, listedFunds } from "../../../../core/portfolio/share-price";
 import { ManualEntry, type ManualStage } from "./manual/manual-entry";
-import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
 import { SavedStatements } from "./saved/saved-statements";
 import { SavedNotice } from "./saved/saved-notice";
+import { replacingSave } from "./saved/replacing-save";
 import { ReplacingNotice } from "./saved/replacing-notice";
-import { prepareExcelHistory } from "../../../../applications/import/excel-history";
+import type { ImportDrafts } from "../../../../applications/import/import-draft";
+import { NOTHING_FOUND, listPhase, useUnfinished } from "./history/open-list";
+import { UnfinishedImport } from "./history/unfinished-import";
 import type {
   ImportFile,
   ImportPreparer,
+  ImportReview,
   ManualSheetBuilder,
   RemoteSave,
 } from "../../../../applications/import/import-model";
@@ -39,6 +42,8 @@ import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import "./styles/steps.css";
 
+const NO_UNITS: readonly StatementUnits[] = [];
+
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
   readonly buildSheet: ManualSheetBuilder;
@@ -53,6 +58,8 @@ export function ImportView(props: {
   readonly save?: RemoteSave;
   /** The statement the latest change removed or replaced, which can still be put back. */
   readonly takenBack?: TakenBackStatement | null;
+  /** Keeps an unfinished list on this device until it is saved or discarded. */
+  readonly drafts?: ImportDrafts;
   readonly initialPhase?: ImportPhase;
   readonly historyMode?: boolean;
   readonly onWorkflowLock?: (locked: boolean) => void;
@@ -64,15 +71,12 @@ export function ImportView(props: {
   const [phase, setPhase] = useState<ImportPhase>(props.initialPhase ?? { name: "idle" });
   const [sheetIndex, setSheetIndex] = useState(0);
   const [date, setDate] = useState("");
-  const [method, setMethod] = useState<"file" | "manual" | "earlier">("file");
+  const [method, setMethod] = useState<"file" | "manual">("file");
   const [manualStarted, setManualStarted] = useState(false);
   const [manualStage, setManualStage] = useState<ManualStage>(1);
-  const [backfillStarted, setBackfillStarted] = useState(false);
   const [fileSaveLocked, setFileSaveLocked] = useState(false);
   const [manualSaveLocked, setManualSaveLocked] = useState(false);
-  const [backfillSaveLocked, setBackfillSaveLocked] = useState(false);
   const [manualUnsaved, setManualUnsaved] = useState(false);
-  const [backfillUnsaved, setBackfillUnsaved] = useState(false);
   const [latestLocked, setLatestLocked] = useState(false);
   /**
    * The statement being corrected, and the history as it was when that started. The new statement is reviewed against
@@ -84,11 +88,10 @@ export function ImportView(props: {
   } | null>(null);
   /** Counts the corrections that ended: the list of saved statements starts afresh after each. */
   const [corrections, setCorrections] = useState(0);
-  const saveLocked = fileSaveLocked || manualSaveLocked || backfillSaveLocked || latestLocked;
+  const saveLocked = fileSaveLocked || manualSaveLocked || latestLocked;
   const [batchLocked, setBatchLocked] = useState(false);
-  // What each longer way in says of itself. Both can be on the page at once, so each keeps its own.
-  const [batchPlace, setBatchPlace] = useState<StepPlace>({ step: 2, stage: "dates" });
-  const [earlierPlace, setEarlierPlace] = useState<StepPlace>({ step: 1, stage: "values" });
+  /** What the list says of itself. */
+  const [batchPlace, setBatchPlace] = useState<StepPlace>({ step: 1, stage: "dates" });
   const [recorded, setRecorded] = useState<IsoDate | null>(null);
   /** The way the last statement was added, whose steps stay on the page while it says that all of them are done. */
   const [recordedWay, setRecordedWay] = useState<StepWay>("file");
@@ -102,23 +105,7 @@ export function ImportView(props: {
 
   const replaced = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
   const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, replaced);
-  const revise = props.save?.revise?.bind(props.save);
-  const save: RemoteSave | undefined =
-    replacing === null || props.save === undefined || revise === undefined
-      ? props.save
-      : {
-          ...props.save,
-          record: (request, commandId, expectedRevision) =>
-            revise({ kind: "replace", of: replacing.of, ...request }, commandId, expectedRevision),
-          ...(replaced === replacing.ledger.snapshots.length - 1
-            ? {}
-            : {
-                outlook: {
-                  current: replacing.ledger,
-                  after: (reviewed) => changeStatement(replacing.ledger, replacing.of, reviewed, "preview"),
-                },
-              }),
-        };
+  const save = replacing === null ? props.save : replacingSave(props.save, replacing);
 
   /** Starts over with an empty entry, either to correct a saved statement or to leave it. */
   function restart(next: typeof replacing): void {
@@ -141,10 +128,22 @@ export function ImportView(props: {
     setRecorded(date);
   }
 
-  function startEarlier(): void {
+  function openList(list: ImportPhase): void {
+    fileSelection.current++;
     setRecorded(null);
-    setBackfillStarted(true);
-    setMethod("earlier");
+    setMethod("file");
+    setBatchPlace({ step: 1, stage: "dates" });
+    setPhase(list);
+  }
+
+  /** One statement that is older than a saved one goes into the list, on the day the person gave it. */
+  async function openWith(review: ImportReview, fileName: string): Promise<void> {
+    const file = { name: fileName, size: 0, lastModified: 0, read: () => Promise.resolve(new Uint8Array()) };
+    const dated: ImportReview =
+      review.status === "reviewed"
+        ? { ...review, sheets: review.sheets.map((entry) => ({ ...entry, dateCandidate: parseIsoDate(date) })) }
+        : review;
+    openList(await list.files([file], () => Promise.resolve(dated)));
   }
 
   /** Starts the correction of a saved statement, from the top of the page. */
@@ -161,8 +160,8 @@ export function ImportView(props: {
     const wrapped: ImportFile[] = files.map((file) => fileBytesLater(file));
     try {
       if (props.historyMode || wrapped.length > 1) {
-        const review = await prepareExcelHistory(wrapped, props.prepare);
-        if (selection === fileSelection.current) setPhase({ name: "batch", review });
+        const next = await list.files(wrapped, props.prepare);
+        if (selection === fileSelection.current) openList(next);
         return;
       }
       const first = wrapped[0];
@@ -173,8 +172,8 @@ export function ImportView(props: {
         review.status === "reviewed" &&
         (review.sheets.length > 1 || (review.workbookSheetCount ?? 0) > 1)
       ) {
-        const batch = await prepareExcelHistory(wrapped, () => Promise.resolve(review));
-        if (selection === fileSelection.current) setPhase({ name: "batch", review: batch });
+        const next = await list.files(wrapped, () => Promise.resolve(review));
+        if (selection === fileSelection.current) openList(next);
         return;
       }
       if (selection !== fileSelection.current) return;
@@ -194,34 +193,32 @@ export function ImportView(props: {
   const reviewReady =
     reviewed && phase.review.status === "reviewed" && phase.review.sheets.some((entry) => entry.outcome.ok);
   const reviewProblems = reviewed && !reviewReady;
-  const usable =
-    reviewReady || (phase.name === "batch" && phase.review.entries.some((entry) => entry.sheet.outcome.ok));
+  const batch = phase.name === "batch";
+  const usable = reviewReady || batch;
   // A file with something to review stands alone on the page, with one button back to another file. A file with nothing
   // to review leaves both ways in.
   const alone = method === "file" && (usable || (phase.name === "reading" && rereading));
   const beginning = method === "file" && !alone;
+  const list = useUnfinished(props.drafts, props.workbookId, props.ledger, beginning && replacing === null);
   // The picker above a review comes in with its motion and goes at once, because the page then has its other place for it.
   const left = useRef({ alone, round: 0 });
   if (left.current.alone !== alone) left.current = { alone, round: left.current.round + (alone ? 0 : 1) };
   // The sheet stays and takes the size of the step it shows next. A long review is simply there.
   const sheet = useRef<HTMLElement | null>(null);
-  const stage = method === "manual" ? manualStage : method === "earlier" ? earlierPlace.stage : batchPlace.stage;
+  const stage = method === "manual" ? manualStage : batchPlace.stage;
   useHeightGlide(sheet, [method, phase.name, stage, replacing === null].join(), 1.5, ["--time-notice", "--ease-morph"]);
   // The ways in come first, and one statement is a step further. Once it is saved the ways in are what comes next.
   const place = recorded !== null ? "3" : method !== "file" ? `2 ${method}` : alone ? "2 file" : "1";
   useImportStep(sheet, place, ":scope > .entry-panel:not([hidden])");
-  // The way to earlier history and back stands under every stage, and a correction takes it away as well.
+  // The way into the list and back stands under every stage, and a correction takes it away as well.
   const below = replacing === null ? place : `${place} replacing`;
-  useImportStep(sheet, below, ":scope > :is(.earlier-row, .earlier-back)");
+  useImportStep(sheet, below, ":scope > :is(.list-row, .list-back)");
   const { onBeginning } = props;
   // Before the paint, so what stands under the sheet leaves with it.
   useLayoutEffect(() => {
     onBeginning?.(beginning);
   }, [beginning, onBeginning]);
-  useLeaveGuard(
-    reviewReady || (manualStarted && manualUnsaved) || (backfillStarted && backfillUnsaved),
-    props.onUnsaved,
-  );
+  useLeaveGuard(reviewReady || (manualStarted && manualUnsaved), props.onUnsaved);
   // A save under way, or one nobody can answer for yet, is still on the last step: only a confirmed one is past it.
   const way: StepWay = recorded !== null ? recordedWay : method === "manual" ? "hand" : "file";
   const step: Step =
@@ -231,19 +228,12 @@ export function ImportView(props: {
         ? LAST_STEP[way]
         : method === "manual"
           ? manualStage
-          : method === "earlier"
-            ? earlierPlace.step
-            : phase.name === "batch"
-              ? batchPlace.step
-              : phase.name === "reviewed"
-                ? 2
-                : 1;
-  const title = props.historyMode ? "Choose your history files" : method === "earlier" ? "Add earlier history" : "";
-  const earlierAvailable =
-    replacing === null &&
-    props.ledger.snapshots.length > 0 &&
-    props.workbookId !== undefined &&
-    props.save?.backfill !== undefined;
+          : phase.name === "batch"
+            ? batchPlace.step
+            : phase.name === "reviewed"
+              ? 2
+              : 1;
+  const title = props.historyMode ? "Choose your history files" : "";
   const anySaved =
     props.ledger.snapshots.length > 0 ||
     (props.save?.revise !== undefined && props.workbookId !== undefined && (props.takenBack ?? null) !== null);
@@ -283,7 +273,7 @@ export function ImportView(props: {
               setRecorded(null);
             }}
             onChange={
-              revise === undefined || props.workbookId === undefined
+              props.save?.revise === undefined || props.workbookId === undefined
                 ? undefined
                 : () => {
                     replace(savedDate);
@@ -304,7 +294,7 @@ export function ImportView(props: {
           />
         )}
       </ShowWhen>
-      <ShowWhen key={left.current.round} value={alone}>
+      <ShowWhen key={left.current.round} value={alone && !batch}>
         <div class="import-again">{picker}</div>
       </ShowWhen>
       <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
@@ -332,6 +322,13 @@ export function ImportView(props: {
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
               onStage={setManualStage}
+              onOlder={
+                replacing === null && save?.revise !== undefined
+                  ? (day) => {
+                      openList(listPhase(NOTHING_FOUND, list.read(), { day }));
+                    }
+                  : undefined
+              }
               onSaved={(on) => {
                 saved(on, "hand");
               }}
@@ -340,23 +337,23 @@ export function ImportView(props: {
             />
           )}
         </div>
-        <div id="earlier-entry-panel" class="entry-panel" hidden={method !== "earlier"}>
-          {backfillStarted && props.save !== undefined && props.workbookId !== undefined && (
-            <BackfillEntry
-              ledger={ledger}
-              workbookId={props.workbookId}
-              save={props.save}
-              prepare={props.prepare}
-              onRecord={props.onRecord}
-              onLock={setBackfillSaveLocked}
-              onUnsaved={setBackfillUnsaved}
-              onPlace={setEarlierPlace}
-            />
-          )}
-        </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>
           {!alone && (
             <>
+              <ShowWhen value={list.shown}>
+                {(draft) => (
+                  <UnfinishedImport
+                    draft={draft}
+                    ledger={props.ledger}
+                    units={props.units ?? NO_UNITS}
+                    disabled={saveLocked || phase.name === "reading"}
+                    onGoOn={() => {
+                      openList(listPhase(NOTHING_FOUND, list.read()));
+                    }}
+                    onDiscard={list.discard}
+                  />
+                )}
+              </ShowWhen>
               <ImportWays
                 picker={picker}
                 connected={props.workbookId !== undefined}
@@ -393,6 +390,10 @@ export function ImportView(props: {
               key={fileSelection.current}
               review={phase.review}
               prepare={props.prepare}
+              buildSheet={props.buildSheet}
+              {...(props.drafts === undefined ? {} : { drafts: props.drafts })}
+              resumed={phase.resumed}
+              typing={phase.typing}
               {...(props.units === undefined ? {} : { units: props.units })}
               ledger={ledger}
               onRecord={props.onRecord}
@@ -417,7 +418,7 @@ export function ImportView(props: {
                   correcting={replacing !== null}
                   listed={listed}
                   {...(props.units === undefined ? {} : { units: props.units })}
-                  onEarlier={earlierAvailable ? startEarlier : undefined}
+                  onEarlier={() => void openWith(phase.review, phase.fileName)}
                   sheetIndex={sheetIndex}
                   onSheet={setSheetIndex}
                   date={date}
@@ -439,31 +440,30 @@ export function ImportView(props: {
             </div>
           )}
         </div>
-        {earlierAvailable &&
-          !props.historyMode &&
-          (method === "earlier" ? (
-            <Button
-              level="quiet"
-              class="earlier-back"
-              disabled={saveLocked || batchLocked}
-              onClick={() => {
-                setMethod("file");
-              }}
-            >
-              Back to adding a statement
-            </Button>
-          ) : (
-            beginning && (
-              <OpenRow
-                class="earlier-row"
-                disabled={saveLocked || batchLocked || phase.name === "reading"}
-                controls="earlier-entry-panel"
-                onClick={startEarlier}
-              >
-                <span>Add earlier history</span>
-              </OpenRow>
-            )
-          ))}
+        {replacing === null && batch && (
+          <Button
+            level="quiet"
+            class="list-back"
+            disabled={saveLocked || batchLocked}
+            onClick={() => {
+              setPhase({ name: "idle" });
+            }}
+          >
+            Back to adding one statement
+          </Button>
+        )}
+        {replacing === null && beginning && !props.historyMode && list.shown === null && (
+          <OpenRow
+            class="list-row"
+            disabled={saveLocked || batchLocked || phase.name === "reading"}
+            controls="file-entry-panel"
+            onClick={() => {
+              openList(listPhase(NOTHING_FOUND, list.read()));
+            }}
+          >
+            <span>Add several or older statements</span>
+          </OpenRow>
+        )}
       </Card>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
       {props.save !== undefined && !props.historyMode && anySaved && (

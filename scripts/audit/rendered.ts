@@ -29,7 +29,7 @@ interface Lane {
 const MAX_LANES = 14;
 
 const RECOVERY: readonly Command[] = [
-  ["audit:backfill-recovery"],
+  ["audit:unfinished-import"],
   ["audit:expense-recovery"],
   ["audit:expense-restore"],
   ["audit:sale-closure"],

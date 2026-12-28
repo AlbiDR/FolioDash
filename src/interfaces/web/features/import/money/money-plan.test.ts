@@ -3,7 +3,11 @@ import { command, date, euros, fundStatement, syntheticIsin } from "../../../../
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
-import { EMPTY_DRAFT, type MoneyDraft, type MoneyEntry, type MoneyPlan, fundKey, planMoney } from "./money-plan";
+import { insertStatement } from "../../../../../core/statements/insertion";
+import { fundIdFor } from "../../../../../core/values/isin";
+import { planHistorySteps } from "../../../../../applications/import/history-steps";
+import { EMPTY_DRAFT, type MoneyDraft, type MoneyEntry, fundKey } from "./money-draft";
+import { type MoneyPlan, planMoney } from "./money-plan";
 
 const A = syntheticIsin("FUNDA");
 const B = syntheticIsin("FUNDB");
@@ -27,12 +31,30 @@ function entry(day: string, funds: Readonly<Record<string, Listed>>, extra: Part
     },
   } satisfies MoneyEntry;
 }
+/** What a test says, with each amount named by its statement and fund alone, and "nothing else" by a yes. */
+type Said = Partial<Omit<MoneyDraft, "nothingElse">> & {
+  readonly nothingElse?: boolean;
+};
 const plan = (
   entries: readonly MoneyEntry[],
-  draft: Partial<MoneyDraft> = {},
+  { nothingElse = false, answers = {}, elsewhere = [], ...said }: Said = {},
   base = EMPTY_LEDGER,
   units: StatementUnits[] = [],
-) => planMoney(base, units, entries, { ...EMPTY_DRAFT, ...draft });
+) => {
+  const days = [...new Set([...base.snapshots, ...entries].map((item) => item.date))].toSorted();
+  const counted = (key: string): string => {
+    const [id = "", isin = ""] = key.split("|");
+    const day = entries.find((item) => item.id === id)?.date ?? date(id.replace("saved-", ""));
+    return fundKey(id, isin, days[days.indexOf(day) - 1] ?? null);
+  };
+  return planMoney(base, units, entries, {
+    ...EMPTY_DRAFT,
+    ...said,
+    nothingElse: nothingElse ? days.join() : "",
+    answers: Object.fromEntries(Object.entries(answers).map(([key, answer]) => [counted(key), answer])),
+    elsewhere: elsewhere.map(counted),
+  });
+};
 const fund = (made: MoneyPlan, day: string, isin: string) => {
   const found = made.statements.find((item) => item.entry.id === day)?.funds.find((item) => item.row.isin === isin);
   if (found === undefined) throw new Error(`No ${isin} on ${day}.`);
@@ -127,13 +149,29 @@ describe("statements without share counts", () => {
       { key: "2025-08-01", from: START.date, to: after.date, without: 2, answer: "", seen: [] },
     ]);
     expect(made.missing).toBe(1);
-    const none = plan(entries, { moved: { "2025-08-01": "no" } });
+    const none = plan(entries, {
+      moved: { "2025-08-01": { said: "no", from: START.date, to: after.date } },
+    });
     expect(none.missing).toBe(0);
     expect(invested(recorded(none), A)).toEqual(Array(4).fill(euros(1000)));
   });
+  it("are asked about again once another month joins them, and never answered by what was said before", () => {
+    const moved = {
+      "2025-08-01": { said: "no", from: START.date, to: date("2025-08-01") },
+    } as const;
+    expect(plan([START, bare("2025-08-01")], { moved }).missing).toBe(0);
+    expect(plan([START, bare("2025-08-01"), bare("2025-09-01")], { moved }).stretches[0]?.answer).toBe("");
+  });
   it("say when the shares before and after differ, and offer the difference where it shows", () => {
-    const grown = entry("2025-09-01", { [A]: [1800, "150", "12"], [B]: [1300, "50", "24"] });
-    const made = plan([START, bare("2025-08-01"), grown], { moved: { "2025-08-01": "yes" } });
+    const grown = entry("2025-09-01", {
+      [A]: [1800, "150", "12"],
+      [B]: [1300, "50", "24"],
+    });
+    const made = plan([START, bare("2025-08-01"), grown], {
+      moved: {
+        "2025-08-01": { said: "yes", from: START.date, to: grown.date },
+      },
+    });
     expect(made.stretches[0]?.seen).toMatchObject([{ move: { kind: "more", shares: "50" } }]);
     expect(fund(made, grown.id, A)).toMatchObject({ place: "stretch", answer: { moneyIn: "800,00" } });
     expect(fund(made, "2025-08-01", A).answer).toMatchObject({ moneyIn: "", moneyOut: "" });
@@ -167,6 +205,28 @@ describe("after a saved history", () => {
   });
 });
 
+describe("a list that changes after it was answered", () => {
+  const grown = entry("2025-09-01", {
+    [A]: [1800, "150", "12"],
+    [B]: [1300, "50", "24"],
+  });
+  const said: MoneyDraft = {
+    ...EMPTY_DRAFT,
+    nothingElse: `${START.date},${grown.date}`,
+    answers: { [fundKey(grown.id, A, START.date)]: { moneyIn: "814,00" } },
+  };
+  it("keeps what still holds, and asks again what was counted from another day", () => {
+    expect(fund(planMoney(EMPTY_LEDGER, [], [START, grown], said), grown.id, A).answer.moneyIn).toBe("814,00");
+    const between = entry("2025-08-01", {
+      [A]: [1700, "145", "12"],
+      [B]: [1300, "50", "24"],
+    });
+    const made = planMoney(EMPTY_LEDGER, [], [START, between, grown], said);
+    expect(fund(made, grown.id, A).answer.moneyIn).not.toBe("814,00");
+    expect(made.missing).toBe(1);
+  });
+});
+
 describe("what else a statement asks", () => {
   it("offers what a new fund cost, and asks about one that is gone", () => {
     const next = entry("2025-08-01", { [A]: [1100, "100", "10"], [syntheticIsin("FUNDC")]: [500, "10", "49"] });
@@ -185,6 +245,126 @@ describe("what else a statement asks", () => {
     const made = plan(entries, { nothingElse: true });
     expect(made.unknown.map((item) => item.label)).toEqual(["Bonds, 1 July 2025", "Bonds, 1 August 2025"]);
     expect(made.missing).toBe(1);
+  });
+});
+
+describe("statements before one that is saved", () => {
+  const reviewedOf = (made: MoneyPlan) =>
+    made.statements.map(({ saved: already, commands, entry: { id, date: day, statement } }) =>
+      already
+        ? ({ saved: true, commands } as const)
+        : ({
+            saved: false,
+            commandId: id,
+            date: day,
+            statement,
+            commands,
+          } as const),
+    );
+  const sold = entry("2025-09-01", {
+    [A]: [1100, "100", "10"],
+    [B]: [780, "30", "24"],
+  });
+  const grown = entry("2025-10-01", {
+    [A]: [1900, "150", "12"],
+    [B]: [800, "30", "24"],
+  });
+  /** July is the opening; August and September happened; October is there too. Then only some of them are saved. */
+  const august = entry("2025-08-01", {
+    [A]: [1050, "100", "10"],
+    [B]: [1300, "50", "24"],
+  });
+  const said = { [fundKey(sold.id, B)]: { moneyOut: "500" } };
+  const units = (...entries: readonly MoneyEntry[]): StatementUnits[] =>
+    entries.map(({ date: day, statement }) => ({
+      date: day,
+      units: {},
+      ...statement.shares,
+    }));
+  const full = saveAll([START, august, sold, grown], EMPTY_LEDGER, [], {
+    answers: said,
+  });
+
+  function saveAll(
+    entries: readonly MoneyEntry[],
+    base: LedgerState,
+    known: StatementUnits[],
+    draft: Said = {},
+  ): LedgerState {
+    const made = plan(entries, { nothingElse: true, ...draft }, base, known);
+    expect(made.missing).toBe(0);
+    const steps = planHistorySteps(base, reviewedOf(made), "valuation-date");
+    if (!steps.ok) throw new Error(steps.messages.join(" "));
+    expect(steps.changes).toEqual([]);
+    return steps.steps.reduce((state, step) => {
+      const next =
+        step.next === undefined
+          ? applyImport(state, step.statement, step.date, step.commands, "synthetic", "valuation-date")
+          : insertStatement(state, { ...step, next: step.next }, "synthetic");
+      if (!next.ok) throw new Error(JSON.stringify(next));
+      return next.state;
+    }, base);
+  }
+
+  it("end in the same history whichever of them were saved first", () => {
+    const later = saveAll([sold, grown], EMPTY_LEDGER, [], {});
+    const outer = saveAll([START, grown], EMPTY_LEDGER, [], {
+      answers: { [fundKey(grown.id, B)]: { moneyOut: "500" } },
+    });
+    const orders = [
+      { base: later, known: units(sold, grown), add: [START, august] },
+      { base: outer, known: units(START, grown), add: [august, sold] },
+    ];
+    // The saved September opened with what its shares had cost, 720, and not with 1.200 less the 500 of the sale.
+    const made = plan([START, august], { nothingElse: true }, later, units(sold, grown));
+    expect(fund(made, `saved-${sold.date}`, B)).toMatchObject({
+      place: "saved",
+      answer: { moneyIn: "0,00", moneyOut: "480,00" },
+    });
+    expect(fund(made, `saved-${sold.date}`, A).place).toBe("none");
+    for (const { base, known, add } of orders.slice(1))
+      expect(saveAll(add, base, known, { answers: said }).snapshots).toEqual(full.snapshots);
+    const corrected = plan(
+      [START, august],
+      {
+        nothingElse: true,
+        answers: { [fundKey(`saved-${sold.date}`, B)]: { moneyOut: "500" } },
+      },
+      later,
+      units(sold, grown),
+    );
+    const steps = planHistorySteps(later, reviewedOf(corrected), "valuation-date");
+    expect(steps).toMatchObject({
+      ok: true,
+      changes: [{ isin: B, from: euros(720), to: euros(700) }],
+    });
+  });
+
+  it("asks nothing about a saved statement while an amount before it is missing", () => {
+    const outer = saveAll([START, grown], EMPTY_LEDGER, [], {
+      answers: { [fundKey(grown.id, B)]: { moneyOut: "500" } },
+    });
+    const made = plan([sold], { nothingElse: true }, outer, units(START, grown));
+    expect(made.missing).toBe(1);
+    expect(fund(made, `saved-${grown.date}`, B).place).toBe("none");
+  });
+
+  it("asks which bank fund a saved fund typed by name is, and joins it", () => {
+    const typed = fundIdFor("", "My fund") ?? "";
+    const base = saveAll([entry("2025-09-01", { [typed]: [1000] })], EMPTY_LEDGER, [], {
+      answers: { [fundKey("2025-09-01", typed)]: { opening: "900" } },
+    });
+    const early = entry("2025-08-01", { [A]: [950, "100", "9"] });
+    const asked = plan([early], {}, base);
+    expect(asked).toMatchObject({
+      sameWaits: true,
+      same: [{ isin: typed, answer: "" }],
+    });
+    const made = plan([early], { same: { [typed]: A } }, base);
+    expect(made.statements[0]?.commands).toMatchObject([{ isin: typed, listedAs: A }]);
+    expect(saveAll([early], base, [], { same: { [typed]: A } }).funds).toMatchObject([
+      { isin: typed, firstDate: early.date },
+    ]);
   });
 });
 

@@ -19,6 +19,8 @@ export function FundDraftFields(props: {
   readonly ids: { readonly name: string; readonly isin: string };
   readonly name: string;
   readonly isin: string;
+  /** What to say of the ISIN, where a screen has more to say than what it is. */
+  readonly isinHint?: string;
   readonly marks: { readonly name: DraftMark; readonly isin: DraftMark };
   /** The fund was taken out and is fading. An empty name in it must not stop the form from going on. */
   readonly leaving: boolean;
@@ -39,7 +41,12 @@ export function FundDraftFields(props: {
           />
         )}
       </Field>
-      <Field id={ids.isin} label="ISIN" hint="Optional: the fund's 12-character code, if it has one" {...marks.isin}>
+      <Field
+        id={ids.isin}
+        label="ISIN"
+        hint={props.isinHint ?? "Optional: the fund's 12-character code, if it has one"}
+        {...marks.isin}
+      >
         {(control) => (
           <input
             {...control}

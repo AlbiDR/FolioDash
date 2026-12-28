@@ -106,7 +106,7 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
   stale: [
     [
       ...PAUSED,
-      "p: Your history changed after this review, so this was not saved. Review it again with the latest data. Return to statement selection for the remaining statements. Reconnect in Your data if Google could not be checked.",
+      "p: Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list for the remaining statements. Reconnect in Your data if Google could not be checked.",
     ],
   ],
   rejected: [

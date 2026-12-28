@@ -19,7 +19,6 @@ const unexpected = (name: string) => vi.fn(() => Promise.reject(new Error(`${nam
 /** The whole save port, so that a write would be possible, and seen, if the hook ever tried one. */
 const writes = {
   record: unexpected("record"),
-  backfill: unexpected("backfill"),
   recoverRevision: unexpected("recoverRevision"),
   attach: unexpected("attach"),
 };

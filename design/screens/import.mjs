@@ -8,7 +8,7 @@ const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample import. Continue with Google to save the files you review here.";
 const INTRO = "For your first statement, have ready how much you have put into each fund.";
-const CONNECT = "Statements are saved in a Google Sheet of your own. Without it, what you add stays in this browser tab and is lost when the tab closes.";
+const CONNECT = "Statements are saved in a Google Sheet of your own. Until you connect it, nothing you add here is saved.";
 const HISTORY = "Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is checked with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after what the spreadsheet already holds.";
 
 // an open section: the live screen shows both unfolded

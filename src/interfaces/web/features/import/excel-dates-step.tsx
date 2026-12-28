@@ -6,7 +6,8 @@ import type {
   SetAsideFile,
   planExcelHistory,
 } from "../../../../applications/import/excel-history";
-import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import type { MissingMonths } from "../../../../applications/import/missing-months";
+import { formatDateLong, formatMonthYear, parseIsoDate } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { Button } from "../../shared/controls/actions/button";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
@@ -16,6 +17,8 @@ import { Notice } from "../../shared/controls/notice";
 import { StatusTag, type StatusTone } from "../../shared/controls/status-tag";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { SheetProblems } from "./import-statement";
+import { AddMore } from "./history/add-more";
+import { DayVersions } from "./history/day-versions";
 import { useChangingRows } from "./steps/changing-rows";
 import { StatementDay } from "./steps/statement-day";
 import "./styles/history-list.css";
@@ -28,6 +31,7 @@ const STATE: Readonly<Record<HistoryRow["state"], readonly [tone: StatusTone, wo
 
 type Item =
   | { readonly kind: "statement"; readonly id: string; readonly row: HistoryRow }
+  | { readonly kind: "gap"; readonly id: string; readonly gap: MissingMonths }
   | { readonly kind: "aside"; readonly id: string; readonly file: SetAsideFile };
 
 const summaryId = (id: string): string => `history-line-${id}`;
@@ -38,27 +42,63 @@ function dayOf(row: HistoryRow): string {
   return date === null || (row.state === "needs" && row.why === "date") ? "Date to confirm" : formatDateLong(date);
 }
 
-/** Every statement found, by date, each with where it stands. What waits for the person opens at its own place. */
+/** Where a statement came from, and how many funds it lists. */
+function sourceOf({ fileName, sheet }: ExcelHistoryEntry): string {
+  return `${fileName}${sheet.outcome.ok ? ` · ${countOf(sheet.outcome.statement.funds.length, "fund")}` : ""}`;
+}
+
+/** Where a row stands among the others: at its day, as far as that is known. */
+const placeOf = ({ entry }: HistoryRow): string => entry.doubt?.suggested ?? (entry.date === "" ? "9999" : entry.date);
+
+function monthsOf({ from, to }: MissingMonths): string {
+  return from === to ? formatMonthYear(from) : `${formatMonthYear(from)} to ${formatMonthYear(to)}`;
+}
+
+/** The months the ready statements are from, for the line above the list. */
+function spanOf(rows: readonly HistoryRow[]): string {
+  const days = rows.flatMap((row) => (row.state === "ready" ? [row.date] : [])).toSorted();
+  const [first, last] = [days[0], days.at(-1)];
+  if (first === undefined || last === undefined) return "";
+  const [from, to] = [formatMonthYear(first), formatMonthYear(last)];
+  if (from === to) return `, ${from}`;
+  return first.slice(0, 4) === last.slice(0, 4) ? `, ${from.split(" ")[0] ?? from} to ${to}` : `, ${from} to ${to}`;
+}
+
+/**
+ * Every statement found, by date, each with where it stands, and the months between them that have none (FD-041). What
+ * waits for the person opens at its own place.
+ */
 export function ExcelDatesStep(props: {
   readonly rows: readonly HistoryRow[];
   readonly setAside: readonly SetAsideFile[];
+  readonly gaps: readonly MissingMonths[];
   readonly plan: ReturnType<typeof planExcelHistory>;
   readonly change: (id: string, patch: Partial<ExcelHistoryEntry>) => void;
   /** Takes another file in the place of one that cannot be used. Left out where no file can be read. */
   readonly onReplace?: ((id: string, file: File) => void) | undefined;
+  /** Adds more bank files to the list. */
+  readonly onFiles?: ((files: readonly File[]) => void) | undefined;
+  /** Opens the form for a month, on a day, for a typed one that changes, or in the place of a file. */
+  readonly onType?: ((start: { readonly day: string; readonly of?: string }) => void) | undefined;
   readonly reading: boolean;
   readonly begin: () => void;
 }): JSX.Element {
-  const { rows, plan, reading } = props;
+  const { rows, plan, reading, onType } = props;
   const focusAfterRender = useFocusAfterRender();
   const items: readonly Item[] = [
-    ...rows.map((row): Item => ({ kind: "statement", id: row.entry.id, row })),
+    ...[
+      ...rows.map((row) => ({ at: placeOf(row), item: { kind: "statement", id: row.entry.id, row } as const })),
+      ...props.gaps.map((gap) => ({ at: gap.from, item: { kind: "gap", id: `gap-${gap.from}`, gap } as const })),
+    ]
+      .toSorted((one, other) => one.at.localeCompare(other.at))
+      .map(({ item }): Item => item),
     ...props.setAside.map((file): Item => ({ kind: "aside", id: file.id, file })),
   ];
   const list = useRef<HTMLUListElement>(null);
   const shown = useChangingRows(list, items, (item) => item.id);
   const ready = rows.filter((row) => row.state === "ready").length;
   const waiting = rows.filter((row) => row.state === "needs").length;
+  const empty = rows.length + props.setAside.length === 0;
   const firstWaiting = rows.find((row) => row.state === "needs")?.entry.id;
   const picker = (id: string, label: string, level: "primary" | "secondary"): JSX.Element | null =>
     props.onReplace === undefined ? null : (
@@ -87,13 +127,42 @@ export function ExcelDatesStep(props: {
         {waiting > 0
           ? `${String(ready)} of ${countOf(ready + waiting, "statement")} ready. ${countOf(waiting, "needs you", "need you")}.`
           : ready > 0
-            ? `${countOf(ready, "statement")} ready. Nothing is saved until you confirm at the end.`
-            : "No statement here can be added."}
+            ? `${countOf(ready, "statement is", "statements are")} ready${spanOf(rows)}.`
+            : empty
+              ? "Start with what you have, in any order. You can use both ways."
+              : "No statement here can be added."}
       </LiveStatus>
       <ul class="history-list" ref={list}>
         {shown.map(({ item, leaving }) => (
           <li key={item.id} inert={leaving}>
-            {item.kind === "aside" ? (
+            {item.kind === "gap" ? (
+              <InlineDisclosure
+                summary={
+                  <Line
+                    id={item.id}
+                    title={monthsOf(item.gap)}
+                    detail="Between two months you have"
+                    tone="quiet"
+                    word="No statement"
+                    quiet
+                  />
+                }
+              >
+                <div class="history-answer">
+                  <p>You can go on without it, and add it later.</p>
+                  {onType !== undefined && (
+                    <Button
+                      disabled={reading}
+                      onClick={() => {
+                        onType({ day: item.gap.from });
+                      }}
+                    >
+                      {item.gap.from === item.gap.to ? "Type this month" : `Type ${formatMonthYear(item.gap.from)}`}
+                    </Button>
+                  )}
+                </div>
+              </InlineDisclosure>
+            ) : item.kind === "aside" ? (
               <InlineDisclosure
                 summary={
                   <Line
@@ -120,24 +189,40 @@ export function ExcelDatesStep(props: {
                     detail={
                       item.row.state === "out"
                         ? `${item.row.entry.fileName}. ${item.row.message}`
-                        : `${item.row.entry.fileName}${item.row.entry.sheet.outcome.ok ? ` · ${countOf(item.row.entry.sheet.outcome.statement.funds.length, "fund")}` : ""}`
+                        : sourceOf(item.row.entry)
                     }
                     tone={STATE[item.row.state][0]}
                     word={STATE[item.row.state][1]}
                   />
                 }
               >
-                <RowAnswer row={item.row} disabled={reading} answer={answer} picker={picker} />
+                <RowAnswer row={item.row} disabled={reading} answer={answer} picker={picker} onType={onType} />
               </InlineDisclosure>
             )}
           </li>
         ))}
       </ul>
-      <div class="step-actions">
-        <Button level="primary" disabled={!plan.ok || reading} onClick={props.begin}>
-          Continue
-        </Button>
-      </div>
+      {(props.onFiles !== undefined || onType !== undefined) && (
+        <AddMore
+          first={empty}
+          disabled={reading}
+          onFiles={props.onFiles}
+          onType={
+            onType === undefined
+              ? undefined
+              : () => {
+                  onType({ day: "" });
+                }
+          }
+        />
+      )}
+      {!empty && (
+        <div class="step-actions">
+          <Button level="primary" disabled={!plan.ok || reading} onClick={props.begin}>
+            Continue
+          </Button>
+        </div>
+      )}
     </>
   );
 }
@@ -148,9 +233,11 @@ function Line(props: {
   readonly detail: string;
   readonly tone: StatusTone;
   readonly word: string;
+  /** Nothing stands here, so its name is quieter than those of the statements around it. */
+  readonly quiet?: boolean;
 }): JSX.Element {
   return (
-    <span class="history-line" id={summaryId(props.id)}>
+    <span class="history-line" id={summaryId(props.id)} data-quiet={props.quiet}>
       <span class="history-words">
         <span class="history-day">{props.title}</span>
         <span class="history-file">{props.detail}</span>
@@ -166,8 +253,9 @@ function RowAnswer(props: {
   readonly disabled: boolean;
   readonly answer: (id: string, patch: Partial<ExcelHistoryEntry>) => void;
   readonly picker: (id: string, label: string, level: "primary" | "secondary") => JSX.Element | null;
+  readonly onType: ((start: { readonly day: string; readonly of?: string }) => void) | undefined;
 }): JSX.Element {
-  const { row, disabled, answer } = props;
+  const { row, disabled, answer, onType } = props;
   const { entry } = row;
   const { outcome } = entry.sheet;
   if (row.state === "out" && row.why === "person")
@@ -183,6 +271,31 @@ function RowAnswer(props: {
         </Button>
       </div>
     );
+  const type = (label: string): JSX.Element | null =>
+    onType === undefined ? null : (
+      <Button
+        disabled={disabled}
+        onClick={() => {
+          onType({ day: entry.date, of: entry.id });
+        }}
+      >
+        {label}
+      </Button>
+    );
+  if (row.state === "needs" && row.why === "clash" && row.other?.date === entry.date)
+    return (
+      <div class="history-answer">
+        <DayVersions
+          entry={entry}
+          other={row.other}
+          title={row.title}
+          disabled={disabled}
+          onLeaveOut={(id) => {
+            answer(id, { selected: false });
+          }}
+        />
+      </div>
+    );
   const question =
     row.state === "needs" && row.why !== "sheet" ? { title: row.title, message: row.message } : undefined;
   return (
@@ -194,7 +307,10 @@ function RowAnswer(props: {
             <p>{row.message}</p>
           </Notice>
           {props.picker(entry.id, "Choose the bank's file", "primary")}
+          {type("Type this month")}
         </>
+      ) : entry.typed !== undefined && question === undefined ? (
+        type("Change the values")
       ) : (
         <StatementDay
           // A new question starts from its own proposal.

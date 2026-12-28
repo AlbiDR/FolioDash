@@ -12,15 +12,20 @@ describe("revision-specific bank sources", () => {
     const first = sources[0];
     if (first === undefined) throw new Error("missing fixture");
     const corrected = { ...first, commandId: "reviewed-boundary" };
-    store.publishWithSources({ ...ledger, revision: "backfill" }, receipt("backfill"), [corrected], ledger.revision);
+    store.publishWithSources(
+      { ...ledger, revision: "replacement" },
+      receipt("replacement"),
+      [corrected],
+      ledger.revision,
+    );
     expect(sheet.rows.slice(0, before.length)).toEqual(before);
-    expect(store.load()).toMatchObject({ status: "ok", state: { revision: "backfill" } });
+    expect(store.load()).toMatchObject({ status: "ok", state: { revision: "replacement" } });
     expect(store.loadSources()).toEqual({ status: "ok", sources: [corrected] });
     expect(store.recoveryTarget()).toBe(ledger.revision);
     expect(store.loadRevision(ledger.revision)).toEqual({ status: "ok", state: ledger, sources });
-    expect(store.loadRevision("backfill")).toEqual({
+    expect(store.loadRevision("replacement")).toEqual({
       status: "ok",
-      state: { ...ledger, revision: "backfill" },
+      state: { ...ledger, revision: "replacement" },
       sources: [corrected],
       recoveryTarget: ledger.revision,
     });

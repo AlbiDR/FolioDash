@@ -3,7 +3,6 @@ import type { RawSheet } from "../../../core/statements/raw-sheet";
 import {
   type DirectDeps,
   attachDirect,
-  backfillDirect,
   commitDirect,
   outcomeDirect,
   readAllDirect,
@@ -11,6 +10,7 @@ import {
   recoverRevisionDirect,
 } from "../direct-ledger";
 import { LEDGER_TAB } from "../sheets-layout";
+import { insertedByOlderApp } from "../../../../tests/fixtures/google-adapters/older-insertion";
 import {
   date,
   statement,
@@ -202,101 +202,91 @@ describe("recovery of an earlier revision", () => {
   });
 });
 
-describe("guarded earlier history", () => {
-  it("reports a preparation exception as not committed and sends no ledger append", async () => {
+describe("the guards of a history change", () => {
+  /** January and February saved, January with its bank statement, and the recovery that goes back to January. */
+  async function twoMonths() {
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
     const sheet: RawSheet = { date1904: false, rows: [[{ kind: "text", text: "synthetic" }]] };
-    const initial = await commitDirect(deps, google.token, workbook.id, {
-      ...first(),
-      source: { sheetName: "Synthetic", sheet },
-    });
+    const january = { ...first(), source: { sheetName: "Synthetic", sheet } };
+    const initial = await commitDirect(deps, google.token, workbook.id, january);
     if (initial.status !== "committed") throw new Error("first save failed");
-    const before = google.requests.filter((request) => request["appendCells"] !== undefined).length;
-    const result = await backfillDirect(
-      deps,
-      google.token,
-      workbook.id,
-      {
-        commandId: "invalid-input",
-        expectedRevision: initial.revision,
-        earlier: [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }],
-        boundary: [keep],
+    const later = await commitDirect(deps, google.token, workbook.id, second(initial.revision));
+    if (later.status !== "committed") throw new Error("second save failed");
+    const request = { commandId: "go-back", expectedRevision: later.revision, targetRevision: initial.revision };
+    return { google, deps, workbook, request, latest: later.revision };
+  }
+
+  it("reports a preparation exception as not committed and sends no ledger append", async () => {
+    const { google, deps, workbook, request } = await twoMonths();
+    const before = google.requests.filter((item) => item["appendCells"] !== undefined).length;
+    const failing: DirectDeps = {
+      ...deps,
+      newRevision: () => {
+        throw new Error("no identifier");
       },
-      () => {
-        throw new Error("parser failure");
-      },
-    );
-    expect(result.status).toBe("not-committed");
-    expect(google.requests.filter((request) => request["appendCells"] !== undefined)).toHaveLength(before);
+    };
+    expect((await recoverRevisionDirect(failing, google.token, workbook.id, request)).status).toBe("not-committed");
+    expect(google.requests.filter((item) => item["appendCells"] !== undefined)).toHaveLength(before);
   });
-  it("commits one complete candidate and permits recovery of the prior revision", async () => {
+
+  it("undoes the earlier months an older version of the app added, bank statements included", async () => {
     const { google, deps } = setup();
     const workbook = await readyWorkbook(google);
-    const firstSave = await commitDirect(deps, google.token, workbook.id, first());
-    if (firstSave.status !== "committed") throw new Error("first save failed");
+    const sheet: RawSheet = { date1904: false, rows: [[{ kind: "text", text: "synthetic" }]] };
+    const january = { ...first(), source: { sheetName: "Synthetic", sheet } };
+    const saved = await commitDirect(deps, google.token, workbook.id, january);
+    if (saved.status !== "committed") throw new Error("first save failed");
     const before = await readAllDirect(google.client, google.token, workbook.id);
     if (before.status !== "ok") throw new Error("read failed");
-    const request = {
-      commandId: "insert-december",
-      expectedRevision: firstSave.revision,
-      earlier: [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }],
-      boundary: [keep],
-    };
-    const interpret = () => ({ ok: false as const, message: "no bank sources" });
-    const result = await backfillDirect(deps, google.token, workbook.id, request, interpret);
-    expect(result.status).toBe("committed");
-    if (result.status !== "committed") throw new Error("insertion failed");
+    const history = [
+      { date: date("2025-12-31"), statement: statement(1000), commands: [start] },
+      { date: date("2026-01-31"), statement: statement(1000), commands: [keep] },
+    ];
+    await insertedByOlderApp(google, workbook.id, history, "older-revision");
     const after = await readAllDirect(google.client, google.token, workbook.id);
     if (after.status !== "ok") throw new Error("read failed");
     expect(after.state.snapshots.map((snapshot) => snapshot.date)).toEqual(["2025-12-31", "2026-01-31"]);
-    expect(await backfillDirect(deps, google.token, workbook.id, request, interpret)).toMatchObject({
-      status: "already-committed",
-    });
+    const offered = await readDirect(google.client, google.token, workbook.id);
+    expect(offered.status === "ok" && offered.recoveryTarget).toBe(saved.revision);
     const recovered = await recoverRevisionDirect(deps, google.token, workbook.id, {
       commandId: "undo-insert",
-      expectedRevision: result.revision,
-      targetRevision: firstSave.revision,
+      expectedRevision: "older-revision",
+      targetRevision: saved.revision,
     });
     expect(recovered.status).toBe("committed");
     const restored = await readAllDirect(google.client, google.token, workbook.id);
     if (restored.status !== "ok") throw new Error("recovery read failed");
     expect(restored.state.snapshots).toEqual(before.state.snapshots);
+    expect(before.sources).toHaveLength(1);
     expect(restored.sources).toEqual(before.sources);
   });
 
-  it("elects one revision when earlier-history backfill and a monthly import race", async () => {
-    const { google, deps } = setup();
-    const workbook = await readyWorkbook(google);
-    const initial = await commitDirect(deps, google.token, workbook.id, first());
-    if (initial.status !== "committed") throw new Error("first save failed");
-    let release: (() => void) | undefined;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    let waiting = 0;
-    const rest: DirectDeps["rest"] = async (request) => {
-      if (request.body?.includes('"appendCells"')) {
-        waiting++;
-        if (waiting === 2) release?.();
-        await gate;
-      }
-      return google.client(request);
-    };
-    const candidate = {
-      commandId: "insert-race",
-      expectedRevision: initial.revision,
-      earlier: [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }],
-      boundary: [keep],
-    };
-    const interpret = () => ({ ok: false as const, message: "no source" });
-    const results = await Promise.all([
-      backfillDirect({ ...deps, rest }, google.token, workbook.id, candidate, interpret),
-      commitDirect({ ...deps, rest }, google.token, workbook.id, second(initial.revision, "legacy-race")),
-    ]);
-    expect(results.map((result) => result.status).sort()).toEqual(["committed", "stale"]);
-    const read = await readDirect(google.client, google.token, workbook.id);
-    expect(read.status).toBe("ok");
-    if (read.status === "ok") expect(read.state.snapshots).toHaveLength(2);
-  });
+  it.each(["recovery", "import"])(
+    "elects one revision when a recovery and a monthly import race, %s first",
+    async (winner) => {
+      const { google, deps, workbook, request, latest } = await twoMonths();
+      let release: (() => void) | undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let waiting = 0;
+      const rest: DirectDeps["rest"] = async (sent) => {
+        if (sent.body?.includes('"appendCells"')) {
+          waiting++;
+          if (waiting === 2) release?.();
+          await gate;
+        }
+        return google.client(sent);
+      };
+      const march = { ...second(latest, "import-race"), date: date("2026-03-31") };
+      const recover = () => recoverRevisionDirect({ ...deps, rest }, google.token, workbook.id, request);
+      const record = () => commitDirect({ ...deps, rest }, google.token, workbook.id, march);
+      const results = await Promise.all(winner === "recovery" ? [recover(), record()] : [record(), recover()]);
+      expect(waiting).toBe(2);
+      expect(results.map((result) => result.status)).toEqual(["committed", "stale"]);
+      const read = await readDirect(google.client, google.token, workbook.id);
+      expect(read.status === "ok" && read.state.snapshots.length).toBe(winner === "recovery" ? 1 : 3);
+    },
+  );
 });

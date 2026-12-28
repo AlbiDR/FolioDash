@@ -91,7 +91,7 @@ export const cashQuestions = [
     fundCard(s, HELD, { wrong: WRONG.money }, c.phone);
   }], ["A fund closed earlier: nothing to answer", fund({ ...BACK, value: "No value" }, "Closed earlier", {})]],
   [["Every question answered, and it still cannot be recorded", (p, c) => {
-    message(c, p, "Error", { title: "This cannot be recorded yet", issues: [["", "Choose a day later than the latest saved statement. For an older one, use Add earlier history."], ["", "The fund name must be plain text, up to 160 characters."]] });
+    message(c, p, "Error", { title: "This cannot be recorded yet", issues: [["", "Choose a day later than the latest saved statement."], ["", "The fund name must be plain text, up to 160 characters."]] });
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "5 of 5 funds answered.", after: "Pending" });
   }], ["Every question answered: what each fund becomes", (p, c) => {
     const s = card(c, p, "Summary");
@@ -118,8 +118,8 @@ export const cashQuestions = [
     money(p, "Invalid", "Money added to this fund (EUR)", " ");
     money(p, "Invalid", "Money received from this fund (EUR)", " ");
     P.button(p, phone, "No money moved for this fund", "Secondary", 260);
-  }, wrong: MOVED })], ["One statement that belongs elsewhere", (p, c) =>
-    message(c, p, "Warning", { title: "This statement cannot be added here", body: "It is older than your latest statement, of 17 December 2026. Use Add earlier history for it.", actions: [["Add earlier history"]] })]],
+  }, wrong: MOVED })], ["One statement from before the latest one", (p, c) =>
+    message(c, p, "Info", { title: "This day is before your last statement", body: "It goes into your history at its own place, and FolioDash asks about its money there.", actions: [["Add it to your history"]] })]],
   [["Several files, one of them wrong: the others go on", (p, c) => historyList(c, step(c, p), "1 of 3 statements ready. 2 need you.", [
     ["15 December 2026", "december.xlsx · 3 funds", "ready"],
     ["15 December 2026", "december (1).xlsx. The same statement as december.xlsx.", "out"],

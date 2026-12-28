@@ -39,11 +39,12 @@ const takenBack = (phone, words, asked) => (s) => {
 };
 const json = (body, phone) => P.disclosure(body, JSON_ROW, phone);
 /** What stays on the page before and after a statement is saved: the ways in, the saved statements, the JSON file. */
-function entry(body, phone, list) {
+export function entry(body, phone, list, above) {
   const w = P.sheet(body, "Add a statement", phone);
+  above?.(w);
   ways(w, phone);
   P.disclosure(w, "How it works and what you need");
-  instance(w, C["Disclosure row"], { Label: "Add earlier history" }, P.full);
+  instance(w, C["Disclosure row"], { Label: "Add several or older statements", Chevron: "Right" }, P.full);
   saved(body, phone, list);
   json(body, phone);
 }

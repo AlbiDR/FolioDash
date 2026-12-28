@@ -2,7 +2,6 @@ import type { ComponentChildren, JSX } from "preact";
 import { useId, useMemo, useRef, useState } from "preact/hooks";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
-import type { FundCommand } from "../../../../../core/statements/import-plan";
 import { formatDateLong } from "../../../../../core/values/iso-date";
 import { countOf, titleCountOf } from "../../../presentation/count-text";
 import { Button } from "../../../shared/controls/actions/button";
@@ -16,18 +15,13 @@ import { ShowWhen } from "../../../shared/ui/show-when";
 import type { Answer } from "../cash-answers";
 import { FundQuestion } from "../cash-fund-question";
 import { LeftOutQuestion } from "../steps/left-out-question";
+import { TWO_FUNDS } from "../steps/same-fund";
 import { SameFundQuestion } from "../steps/same-fund-question";
 import { betweenDates } from "./between-dates";
 import { unusable } from "./found-money";
 import { MoneyAmount } from "./money-amount";
-import {
-  type FundMoney,
-  type FundPlace,
-  type MoneyDraft,
-  type MoneyEntry,
-  type StatementMoney,
-  planMoney,
-} from "./money-plan";
+import { type MoneyDraft, type MoneyEntry } from "./money-draft";
+import { type FundMoney, type FundPlace, type StatementMoney, planMoney } from "./money-plan";
 import { MovedElsewhere } from "./moved-elsewhere";
 import { ShareWords } from "./share-words";
 import "../styles/review.css";
@@ -57,7 +51,7 @@ function startLead(funds: readonly FundMoney[]): string {
   if (unknown === 0)
     return "Worked out from the shares and the average cost in your file. Correct it if you paid fees.";
   const which = unknown === funds.length ? "" : ` for ${unknown === 1 ? "one fund" : countOf(unknown, "fund")}`;
-  return `Your file has no cost${which}, so FolioDash cannot work it out. Enter everything you paid in, minus anything you took out.`;
+  return `The average cost is not known${which}, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.`;
 }
 
 /** What stands behind "nothing moved": the statements whose share counts are the same. */
@@ -80,8 +74,10 @@ export function MoneyPage(props: {
   readonly draft: MoneyDraft;
   /** Takes a change and not a result, so two answers given in one moment are both kept. */
   readonly onDraft: (change: (draft: MoneyDraft) => MoneyDraft) => void;
-  /** The decisions of every statement, in date order. Answers what stops them, or nothing. */
-  readonly onContinue: (commands: readonly (readonly FundCommand[])[]) => readonly string[];
+  /** A fund typed without its ISIN is the one the bank lists under this ISIN. */
+  readonly onTypedIsin?: ((fund: string, isin: string) => void) | undefined;
+  /** Every statement with its decisions, in date order, saved ones that follow included. Answers what stops them. */
+  readonly onContinue: (statements: readonly StatementMoney[]) => readonly string[];
 }): JSX.Element {
   const { ledger, saved, entries, draft, onDraft } = props;
   const prefix = useId();
@@ -161,7 +157,7 @@ export function MoneyPage(props: {
     ));
 
   /** Said once, in the first part that asks for both amounts of a fund. */
-  const explained = (["change", "stretch", "elsewhere"] as const).find((place) =>
+  const explained = (["change", "stretch", "elsewhere", "saved"] as const).find((place) =>
     plan.statements.some(({ funds }) => funds.some((fund) => fund.both && fund.place === place)),
   );
   const explain = (place: FundPlace): JSX.Element | null =>
@@ -178,7 +174,7 @@ export function MoneyPage(props: {
   const stretch = asked("stretch");
   const changed = changes.reduce((sum, { funds }) => sum + funds.length, 0);
   const without = plan.stretches.reduce((sum, item) => sum + item.without, 0);
-  const alone = changed === 0 && plan.stretches.length === 0 && elsewhere.length === 0;
+  const alone = asked("saved").length === 0 && changed === 0 && plan.stretches.length === 0 && elsewhere.length === 0;
   const uncrossed = plan.crossed.length === 0;
   const stopped = [...plan.crossed.map(({ date, issue }) => `${formatDateLong(date)}: ${issue.message}`), ...problems];
 
@@ -187,9 +183,9 @@ export function MoneyPage(props: {
       {plan.unknown.length > 0 && (
         <LeftOutQuestion
           categories={plan.unknown}
-          checked={draft.leaveOut}
+          checked={draft.leaveOut === plan.leftOut}
           onCheck={(leaveOut) => {
-            change(() => ({ leaveOut }));
+            change(() => ({ leaveOut: leaveOut ? plan.leftOut : "" }));
           }}
           refused={false}
           locked={false}
@@ -203,7 +199,8 @@ export function MoneyPage(props: {
           refused={false}
           locked={false}
           onAnswer={(said) => {
-            change(({ same }) => ({ same: { ...same, [fund.isin]: said } }));
+            if (fund.typed === true && said !== TWO_FUNDS) props.onTypedIsin?.(fund.isin, said);
+            else change(({ same }) => ({ same: { ...same, [fund.isin]: said } }));
           }}
         />
       ))}
@@ -244,7 +241,13 @@ export function MoneyPage(props: {
                           value={item.answer}
                           choices={MOVED_CHOICES}
                           onChoose={(said) => {
-                            change(({ moved }) => ({ moved: { ...moved, [item.key]: said } }));
+                            const { from, to } = item;
+                            change(({ moved }) => ({
+                              moved: {
+                                ...moved,
+                                [item.key]: { said, from, to },
+                              },
+                            }));
                           }}
                         />
                       </div>
@@ -276,22 +279,32 @@ export function MoneyPage(props: {
               </Part>
             )}
           </ShowWhen>
+          {asked("saved").map(({ entry, since, funds }) => (
+            <Part
+              key={entry.id}
+              title={`${formatDateLong(entry.date)}, already saved`}
+              lead={`Its values stay as they are. Its money in and out now counts ${since === null ? "from the start" : `from ${formatDateLong(since)}`}, so check what is left of it.`}
+            >
+              {explain("saved")}
+              <div class="money-funds">{funds.map(card)}</div>
+            </Part>
+          ))}
           {plan.needsNothingElse && (
             <Part
               title={alone ? "Nothing seems to have moved" : "Everywhere else, nothing seems to have moved"}
               lead={quietLead(plan.quiet, alone)}
             >
               <CheckField
-                checked={draft.nothingElse}
+                checked={draft.nothingElse === plan.days}
                 onCheck={(nothingElse) => {
-                  change(() => ({ nothingElse }));
+                  change(() => ({ nothingElse: nothingElse ? plan.days : "" }));
                 }}
               >
                 {alone
                   ? "No money went in or out, payouts included"
                   : "No other money went in or out, payouts included"}
               </CheckField>
-              <MovedElsewhere statements={plan.statements} onAdd={add} />
+              <MovedElsewhere statements={plan.statements.filter((statement) => !statement.saved)} onAdd={add} />
             </Part>
           )}
         </div>
@@ -317,7 +330,7 @@ export function MoneyPage(props: {
             level="primary"
             disabled={plan.missing > 0 || !uncrossed}
             onClick={() => {
-              setProblems(props.onContinue(plan.statements.map(({ commands }) => commands)));
+              setProblems(props.onContinue(plan.statements));
             }}
           >
             Continue

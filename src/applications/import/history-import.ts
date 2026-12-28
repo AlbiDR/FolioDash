@@ -120,12 +120,15 @@ export function planHistory(ledger: LedgerState, statements: readonly HistorySta
 export type StepResult<Failure> =
   { readonly ok: true; readonly ledger: LedgerState } | { readonly ok: false; readonly failure: Failure };
 
-export interface HistoryRun<Failure> {
+export interface HistoryRun<Failure, Statement = HistoryStatement> {
   /** The ledger as last read back from the spreadsheet. */
   readonly ledger: LedgerState;
   readonly saved: number;
   /** Set when the run stopped early: which statement, and why. Nothing after it was attempted. */
-  readonly stopped: { readonly statement: HistoryStatement; readonly failure: Failure } | null;
+  readonly stopped: {
+    readonly statement: Statement;
+    readonly failure: Failure;
+  } | null;
 }
 
 /**
@@ -134,12 +137,12 @@ export interface HistoryRun<Failure> {
  * confirmed saved, and never retries by itself: an interrupted run is resumed
  * by planning again against what the spreadsheet then holds.
  */
-export async function runHistory<Failure>(
-  save: (statement: HistoryStatement, expectedRevision: string) => Promise<StepResult<Failure>>,
+export async function runHistory<Failure, Statement extends HistoryStatement = HistoryStatement>(
+  save: (statement: Statement, expectedRevision: string) => Promise<StepResult<Failure>>,
   start: LedgerState,
-  toSave: readonly HistoryStatement[],
+  toSave: readonly Statement[],
   onProgress: (saved: number, total: number) => void,
-): Promise<HistoryRun<Failure>> {
+): Promise<HistoryRun<Failure, Statement>> {
   let ledger = start;
   let saved = 0;
   onProgress(0, toSave.length);

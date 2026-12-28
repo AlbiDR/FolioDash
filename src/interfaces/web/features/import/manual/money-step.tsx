@@ -4,6 +4,7 @@ import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-dat
 import { DateField, todayOnDevice } from "../../../presentation/date-field";
 import { Button } from "../../../shared/controls/actions/button";
 import { CheckField } from "../../../shared/controls/check-field";
+import { Notice } from "../../../shared/controls/notice";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { RadioChoices } from "../../../shared/controls/radio-choices";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -22,6 +23,8 @@ export function MoneyStep(props: {
   readonly path: ManualPath;
   /** The last statement's date, or undefined when this is the first one. */
   readonly since: IsoDate | undefined;
+  /** The day is before the last statement, and this opens the list it can be added in. */
+  readonly onOlder?: ((day: string) => void) | undefined;
   /** The step was refused, so what it waits for is said. */
   readonly refused: boolean;
   readonly change: (patch: Partial<Pick<ManualDraft, "date" | "moneyMoved">>) => void;
@@ -66,6 +69,27 @@ export function MoneyStep(props: {
         notAfter={todayOnDevice()}
         error={waiting.date}
       />
+      <ShowWhen value={props.onOlder}>
+        {(open) => (
+          <Notice
+            tone="info"
+            role="static"
+            level={4}
+            title="This day is before your last statement"
+            action={
+              <Button
+                onClick={() => {
+                  open(draft.date);
+                }}
+              >
+                Type this older month
+              </Button>
+            }
+          >
+            <p>It goes into your history at its own place. What you typed here stays.</p>
+          </Notice>
+        )}
+      </ShowWhen>
       {since !== undefined && (
         <fieldset class="choice" {...missing("answer")}>
           <legend class="visually-hidden">Did you add or take out money?</legend>

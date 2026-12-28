@@ -149,18 +149,8 @@
   align-content: start;
 }
 
-/* A field in a room of its own that opens and closes has the measure of the form around it. */
-.backfill-phase > form > .presence > .presence-content > .field {
-  margin: 0;
-}
-@media (min-width: 47.501rem) {
-  .backfill-phase > form > .presence > .presence-content > .field {
-    max-width: 20rem;
-  }
-}
-
 /* A quiet way back stands on the text edge of what is above it, as it does straight on a sheet. */
-:is(.review, .backfill-phase, .backfill-phase > .summary) > .quiet-action {
+.review > .quiet-action {
   justify-self: start;
   margin-inline-start: calc(-1 * var(--space-2));
   text-align: start;

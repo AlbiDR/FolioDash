@@ -64,7 +64,7 @@
     "verify:interactions": "node scripts/verify/output/interactions.ts",
     "audit:interactions": "node scripts/audit/interactions.ts",
     "audit:rendered": "node scripts/audit/rendered.ts",
-    "audit:backfill-recovery": "node scripts/audit/backfill-recovery.ts",
+    "audit:unfinished-import": "node scripts/audit/unfinished-import.ts",
     "audit:expense-recovery": "node scripts/audit/expense-recovery.ts",
     "audit:expense-restore": "node scripts/audit/expense-restore.ts",
     "audit:sale-closure": "node scripts/audit/sale-closure.ts",

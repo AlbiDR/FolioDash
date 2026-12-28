@@ -209,7 +209,7 @@ To reproduce locally, run `npm run build`, `npm run capture:readme`, then `npm r
 
 | Area | Works today | Not yet |
 |---|---|---|
-| **Imports**<br>[Import workflow](docs/operations/importing-history.md) | The supported Fideuram XLSX layout, with one statement per calendar month, appended chronologically. A history import saves statement by statement and preserves confirmed saves if interrupted. | Other bank layouts and earlier-history insertion. |
+| **Imports**<br>[Import workflow](docs/operations/importing-history.md) | The supported Fideuram XLSX layout, by file or typed by hand, in one list and in any order, also before statements that are already saved. An import can be left and continued on the same device. It saves statement by statement and preserves confirmed saves if interrupted. | Other bank layouts. |
 | **Expenses**<br>[Expense definitions](docs/operations/work-expenses.md) | Today and earlier Monday-Friday workdays, stored separately within the same workbook. | Weekend expense entry. |
 | **Backup and recovery**<br>[Expense recovery](docs/operations/work-expenses.md) | Complete expense correction-history backup, and confirmed restoration into a never-initialised expense store. | Portfolio JSON export. Portfolio device recovery omits original bank statements. |
 | **Financial meaning**<br>[Reporting policy](docs/architecture/cleanstack.md#53-reporting-policy) | Exact EUR cents and the `observed-cash-v1` policy: cash counts at the statement that first records it. Period percentages are time-weighted; year to date starts at the previous December's close. | No returns are annualised. |

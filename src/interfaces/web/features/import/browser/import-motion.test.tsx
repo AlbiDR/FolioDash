@@ -80,7 +80,7 @@ function open(): void {
         ledger={LEDGER}
         createRevision={() => "synthetic-preview"}
         onRecord={() => undefined}
-        save={{ ...save, cadence: "valuation-date", revise: refuse, backfill: refuse }}
+        save={{ ...save, cadence: "valuation-date", revise: refuse }}
         workbookId={WORKBOOK}
       />
     </PrivacyProvider>,
@@ -173,15 +173,18 @@ it("a correction opens and closes with what it says", async () => {
   });
 });
 
-it("earlier history takes the place of the ways in, and its two ways of each other", async () => {
+it("the list takes the place of the ways in, and the form for a month that of the list", async () => {
   await glides(() => {
-    pressed("Add earlier history");
+    pressed("Add several or older statements");
   });
   await glides(() => {
-    pressed("Import a bank statement");
+    pressed("Type a month");
   });
   await glides(() => {
-    pressed("Enter manually");
+    pressed("Back to the list");
+  });
+  await glides(() => {
+    pressed("Back to adding one statement");
   });
 });
 
@@ -326,12 +329,13 @@ it("leaves nothing on the page around it when a part that stands aside goes midw
 });
 
 it("a fund that was removed last does not come back with the next one", async () => {
-  await go("Add earlier history");
+  await go("Add several or older statements");
+  await go("Type a month");
+  const held = host.querySelectorAll(".manual-fund").length;
   await go("Add another fund");
-  await go("Remove fund 1");
-  await go("Remove fund 1");
-  expect(host.querySelectorAll(".manual-fund")).toHaveLength(0);
+  await go("Remove this fund");
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(held);
   pressed("Add another fund");
   await rendered();
-  expect(host.querySelectorAll(".manual-fund")).toHaveLength(1);
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(held + 1);
 });

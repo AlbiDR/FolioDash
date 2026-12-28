@@ -5,7 +5,7 @@ import { kept } from "./states/checkpoint-states.mjs";
 import { PREVIOUS, TITLE, restore } from "./states/your-data-states.mjs";
 import { message, card, button, answers, words, strongWords, hint, heading, consent, consentCard, radio, field, full } from "./wrong-kit.mjs";
 
-const NOTHING_LOCKED = "Finish the import or return to statement selection before leaving. Your reviewed answers are still here.";
+const NOTHING_LOCKED = "Finish the import or go back to the list before leaving. Your reviewed answers are still here.";
 const UPDATE = "A new version of FolioDash is ready.";
 const BANNER = (c, p, tail) => message(c, p, "Info", { body: UPDATE + tail, actions: [["Reload to update", { state: "Disabled" }]] });
 
@@ -49,7 +49,7 @@ export const errors = [
   [["Leaving a locked review", (p, c) => message(c, p, "Warning", { body: NOTHING_LOCKED })],
    ["Leaving an expense draft", (p, c) => message(c, p, "Warning", { body: "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first." })]],
   [["Leaving unsaved values", (p, c) => message(c, p, "Warning", { body: "What you entered here is not saved yet. Save it first, or leave without saving and lose it.", actions: [["Leave without saving"]] })],
-   ["An update waits for the review", (p, c) => { BANNER(c, p, " Finish the import or return to statement selection before updating."); BANNER(c, p, " Save or discard the expense draft, or check its uncertain save, before updating."); }]],
+   ["An update waits for the review", (p, c) => { BANNER(c, p, " Finish the import or go back to the list before updating."); BANNER(c, p, " Save or discard the expense draft, or check its uncertain save, before updating."); }]],
   [["A screen that did not load", (p, c) => message(c, p, "Error", { title: "This view could not load", body: "Check your connection before reloading. Reloading discards unsaved entries.", actions: [["Reload view", { kind: "Accent" }]] })],
    ["A screen that stopped working", (p, c) => message(c, p, "Error", { title: "This view stopped working", body: "This is a fault in FolioDash, not in your connection. Entries you had not saved here are lost. Reload to continue.", actions: [["Reload view", { kind: "Accent" }]] })],
    ["History file problems", (p, c) => {
@@ -63,7 +63,7 @@ export const errors = [
 ];
 
 // a question that takes its button's place
-const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
+const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, any unfinished import, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
 const REPLACE = "I understand that this replaces the current portfolio history.";
 const prev = (c, p, on, state) => consentCard(c, p, { title: TITLE, body: PREVIOUS, sentence: REPLACE, label: state === "Busy" ? "Restoring…" : "Restore previous history", on, state });
 

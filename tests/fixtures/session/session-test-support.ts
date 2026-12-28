@@ -36,6 +36,7 @@ export const start: FundCommand = {
 export const keep: FundCommand = { isin: ISIN, action: "Keep", moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "" };
 export const january: RecordRequest = { date: date("2026-01-31"), statement: statement(1000), commands: [start] };
 export const february: RecordRequest = { date: date("2026-02-28"), statement: statement(1100), commands: [keep] };
+export const march: RecordRequest = { date: date("2026-03-31"), statement: statement(1200), commands: [keep] };
 
 export const memory = (): KeyValueStore & { data: Map<string, string> } => {
   const data = new Map<string, string>();

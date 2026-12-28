@@ -1,5 +1,6 @@
+import { countOf } from "../../presentation/count-text";
 import type { JSX } from "preact";
-import type { HistoryStatement } from "../../../../applications/import/history-import";
+import type { HistoryStep, NetChange } from "../../../../applications/import/history-steps";
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { FundCommand } from "../../../../core/statements/import-plan";
 import { type EuroCents, toEuroCents } from "../../../../core/values/money";
@@ -41,7 +42,9 @@ function MoneyMoved(props: { readonly commands: readonly FundCommand[] }): JSX.E
 /** From the final confirmation to the end: the saves in progress, a pause with its way on, or the finished history. */
 export function ExcelConfirmStage(props: {
   readonly stage: Stage;
-  readonly statements: readonly HistoryStatement[];
+  readonly statements: readonly HistoryStep[];
+  /** What the latest saved statement says was put in, where these change it. */
+  readonly changes: readonly NetChange[];
   readonly saved: number;
   readonly save: RemoteSave | undefined;
   readonly saveRemaining: (save: RemoteSave) => Promise<void>;
@@ -68,12 +71,24 @@ export function ExcelConfirmStage(props: {
       <ol class="excel-order">
         {statements.map((statement, index) => (
           <li key={statement.commandId}>
-            {formatDateLong(statement.date)}: {statement.statement.funds.length} funds,{" "}
+            {formatDateLong(statement.date)}: {countOf(statement.statement.funds.length, "fund")},{" "}
             <Amount cents={statement.statement.fundsSubtotal} />. <MoneyMoved commands={statement.commands} />
             {index < saved ? saveText.excelImport.statementSaved : saveText.excelImport.statementNotConfirmed}
           </li>
         ))}
       </ol>
+      <ShowWhen value={stage === "confirm" ? props.changes : []}>
+        {(changes) => (
+          <Notice tone="info" role="static" level={4} title="Money put in changes on a saved statement">
+            {changes.map((change) => (
+              <p key={change.isin}>
+                {change.name}: <Amount cents={change.from} /> becomes <Amount cents={change.to} />. Its gain changes
+                with it.
+              </p>
+            ))}
+          </Notice>
+        )}
+      </ShowWhen>
       {stage === "confirm" && (
         <>
           <p class="hint">
@@ -93,7 +108,7 @@ export function ExcelConfirmStage(props: {
                   void saveRemaining(save);
                 }}
               >
-                Confirm and save {statements.length} statements
+                Confirm and save {countOf(statements.length, "statement")}
               </Button>
             )}
             {after}

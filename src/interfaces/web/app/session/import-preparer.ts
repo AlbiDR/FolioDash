@@ -1,16 +1,14 @@
-import { interpretFideuramSheet } from "../../../../adapters/fideuram/fideuram-layout";
 import { XLSX_LIMITS } from "../../../../adapters/xlsx/xlsx-error";
 import { readXlsx } from "../../../../adapters/xlsx/xlsx-reader";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import { statementDateCandidate } from "../../../../core/statements/statement-date";
-import { dateInName } from "../../../../core/statements/statement-date-doubt";
 import type {
   ImportFile,
   ImportPreparer,
   ImportReview,
   ReviewedSheet,
 } from "../../../../applications/import/import-model";
-import { listedShares } from "./interpret-statement";
+import { reviewSheet } from "./review-sheet";
 import { browserLocalDate } from "./local-date";
 
 /**
@@ -29,29 +27,9 @@ export function createImportPreparer(localDateOf: (milliseconds: number) => IsoD
     const sheets: ReviewedSheet[] = [];
     const ignoredSheets: string[] = [];
     for (const entry of result.sheets) {
-      const interpreted = interpretFideuramSheet(entry.sheet);
-      if (!interpreted.ok && interpreted.issues.every((issue) => issue.code === "layout-not-found")) {
-        ignoredSheets.push(entry.name);
-        continue;
-      }
-      sheets.push({
-        name: entry.name,
-        dateCandidate: dateInName(entry.name),
-        raw: entry.sheet,
-        outcome: interpreted.ok
-          ? {
-              ok: true,
-              statement: {
-                funds: interpreted.statement.funds.map(({ isin, name, marketValue }) => ({ isin, name, marketValue })),
-                fundsSubtotal: interpreted.statement.fundsSubtotal,
-                categories: interpreted.statement.categories,
-                total: interpreted.statement.total,
-                adjustments: interpreted.statement.adjustments,
-                shares: listedShares(interpreted.statement.funds),
-              },
-            }
-          : { ok: false, issues: interpreted.issues },
-      });
+      const sheet = reviewSheet(entry.name, entry.sheet);
+      if (sheet === null) ignoredSheets.push(entry.name);
+      else sheets.push(sheet);
     }
     return {
       status: "reviewed",

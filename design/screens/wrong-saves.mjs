@@ -77,7 +77,7 @@ export const otherSaves = [
     message(c, p, "Success", { body: "Checkpoint saved." });
     message(c, p, "Success", { body: "Saved to your spreadsheet." });
     message(c, p, "Success", { title: "Previous history restored", body: "Your history and its attached bank statements were restored in your spreadsheet and checked." });
-  }], ["Demo and earlier history", (p, c) => {
+  }], ["Demo and the way back", (p, c) => {
     message(c, p, "Info", { body: "Saved to this demo preview only. Your spreadsheet was not changed." });
     message(c, p, "Success", { body: "Saved to your spreadsheet and checked.", consent: ["I understand this restores the previous history and may remove later changes."], actions: [["Restore the history from before this change", { state: "Disabled" }]] });
   }]],

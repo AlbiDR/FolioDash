@@ -122,7 +122,9 @@ it("takes a doubtful day only when the person presses the button", async () => {
   expect(host.textContent).toContain("Its name points to March 2026, but the file was made on 27 April 2026.");
   expect(button("Continue")?.disabled).toBe(true);
   await press(host, "Use this date");
-  expect(lines()[0]).toContain("31 March 2026");
+  // February has no statement, and the list says so between the two it stands between.
+  expect(lines()[0]).toContain("February 2026Between two months you have");
+  expect(lines()[1]).toContain("31 March 2026");
   expect(button("Continue")?.disabled).toBe(false);
 });
 

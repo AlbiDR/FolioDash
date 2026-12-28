@@ -38,6 +38,37 @@
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
+.history-line[data-quiet] .history-day {
+  color: var(--color-muted);
+}
+/* The two ways into the list stand under it, as a part of their own. */
+.history-add {
+  display: grid;
+  gap: var(--space-3);
+}
+.history-add > :is(h4, p) {
+  margin: 0;
+}
+.type-month {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.type-month > .hint,
+.type-month > .field {
+  margin: 0;
+}
+.type-month-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+@media (min-width: 47.501rem) {
+  .type-month > .field {
+    max-width: 20rem;
+  }
+}
 .history-answer,
 .statement-day {
   display: flex;

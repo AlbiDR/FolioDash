@@ -1,7 +1,6 @@
 import type { DirectDeps } from "../../../src/adapters/google/direct-ledger";
 import {
   attachDirect,
-  backfillDirect,
   commitDirect,
   fenceRevisionDirect,
   readDirect,
@@ -13,7 +12,7 @@ import type { RestClient, RestRequest } from "../../../src/adapters/google/rest"
 import { LEDGER_TAB } from "../../../src/adapters/google/sheets-layout";
 import type { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { newTab } from "../../../src/adapters/google/synthetic/fake-google-model";
-import { date, first, keep, readyWorkbook, second, setup, start, statement } from "./direct-ledger-support";
+import { date, first, readyWorkbook, second, setup, start, statement } from "./direct-ledger-support";
 
 /** The three kinds of request one guarded write is made of. */
 export type Kind = "rows" | "tabs" | "append";
@@ -86,17 +85,6 @@ export const WRITES: Readonly<Record<string, () => Promise<Prepared>>> = {
     const world = await savedTwice(false);
     const request = { commandId: "recover-0001", expectedRevision: world.latest, targetRevision: world.opening };
     return { ...world, send: (deps) => recoverRevisionDirect(deps, world.token, world.workbookId, request) };
-  },
-  backfill: async () => {
-    const world = await savedTwice(false);
-    const request = {
-      commandId: "backfill-0001",
-      expectedRevision: world.latest,
-      earlier: [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }],
-      boundary: [keep],
-    };
-    const interpret = () => ({ ok: false as const, message: "no bank sources" });
-    return { ...world, send: (deps) => backfillDirect(deps, world.token, world.workbookId, request, interpret) };
   },
   revise: async () => {
     const world = await savedTwice(true);

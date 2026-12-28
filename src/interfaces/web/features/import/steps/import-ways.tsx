@@ -24,8 +24,7 @@ export function ImportWays(props: {
           action={<RowLink href="#connection">Connect it in Your data</RowLink>}
         >
           <p>
-            Statements are saved in a Google Sheet of your own. Without it, what you add stays in this browser tab and
-            is lost when the tab closes.
+            Statements are saved in a Google Sheet of your own. Until you connect it, nothing you add here is saved.
           </p>
         </Notice>
       )}

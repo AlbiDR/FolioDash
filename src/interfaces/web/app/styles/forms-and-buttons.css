@@ -23,7 +23,6 @@
 .manual-entry,
 .manual-entry form,
 .manual-funds,
-.backfill-phase,
 .questions,
 .questions-head,
 .questions-body,
@@ -31,11 +30,6 @@
   display: grid;
   gap: var(--space-3);
   min-width: 0;
-}
-
-/* Each step takes the focus when it opens; its frame follows the message that fills a step. */
-.backfill-phase {
-  border-radius: var(--shape-lg);
 }
 
 .manual-funds {
@@ -105,12 +99,11 @@
 .manual-entry form > .hint {
   font-size: var(--text-caption);
 }
-.manual-entry form > .field,
-.backfill-phase > form > .field {
+.manual-entry form > .field {
   margin: 0;
 }
 @media (min-width: 47.501rem) {
-  :is(.manual-step, .backfill-phase) > form > .field {
+  .manual-step > form > .field {
     max-width: 20rem;
   }
 }

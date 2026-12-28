@@ -133,7 +133,7 @@ export async function historyJourney({
     "Money page: a removed movement leaves at once with reduced motion",
   );
   await evaluate(
-    "[...document.querySelectorAll('button')].find(b=>b.textContent==='Return to statement selection (reset answers)').click()",
+    "[...document.querySelectorAll('button')].find(b=>b.textContent==='Back to the list (keep answers)').click()",
   );
   await delay(WAIT.expand);
   await visit("connection");

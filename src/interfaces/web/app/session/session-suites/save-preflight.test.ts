@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RestRequest } from "../../../../../adapters/google/rest";
 import type { Session } from "../session";
-import {
-  date,
-  february,
-  january,
-  keep,
-  saved,
-  start,
-  statement,
-  world,
-} from "../../../../../../tests/fixtures/session/session-test-support";
+import { february, january, march, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
 
 const isTabList = (request: RestRequest): boolean => decodeURIComponent(request.url).includes("fields=sheets(");
 const isRows = (request: RestRequest): boolean => request.method === "GET" && request.url.includes("/values/");
@@ -19,13 +10,13 @@ type Trouble = "lost" | 401 | null;
 type Interrupt = (session: Session) => Promise<Trouble>;
 
 /**
- * A session with January saved, whose next save meets `interrupt` once its last look before the write is under way: both
- * requests of that look, or the tab list alone.
+ * A session with January and February saved that goes back to January, a write that meets `interrupt` once its last look
+ * before it is under way: both requests of that look, or the tab list alone.
  */
-async function readyToInsert(interrupt: Interrupt, meets: "both" | "tab list" = "both") {
+async function readyToRecover(interrupt: Interrupt, meets: "both" | "tab list" = "both") {
   const { google, log, make } = world();
   let rows = 0;
-  let inserting = false;
+  let recovering = false;
   let interrupted: ReturnType<typeof interrupt> | undefined;
   const session = make({
     signIn: (_client, _scope, options) => {
@@ -33,9 +24,9 @@ async function readyToInsert(interrupt: Interrupt, meets: "both" | "tab list" = 
       return options?.prompt === "select_account" ? Promise.resolve({ ok: false, reason: "closed" }) : google.signIn();
     },
     rest: async (request) => {
-      if (inserting && isRows(request)) rows++;
+      if (recovering && isRows(request)) rows++;
       // The second look at the rows and the tab list are asked for together; both meet the same trouble.
-      if (inserting && rows === 2 && ((meets === "both" && isRows(request)) || isTabList(request))) {
+      if (recovering && rows === 2 && ((meets === "both" && isRows(request)) || isTabList(request))) {
         const trouble = await (interrupted ??= interrupt(session));
         if (trouble === 401) return { status: 401, json: () => Promise.resolve({}) };
         if (trouble === "lost" && isTabList(request)) throw new Error("connection lost");
@@ -45,20 +36,15 @@ async function readyToInsert(interrupt: Interrupt, meets: "both" | "tab list" = 
   });
   await session.connect();
   await saved(session, january);
+  const target = session.state.ledger.revision;
+  await saved(session, february);
   await session.idle();
   const workbookId = session.state.workbook?.id ?? "";
   const { revision } = session.state.ledger;
-  const insert = session.save.backfill?.bind(session.save);
-  if (insert === undefined) throw new Error("missing capability");
+  const recover = session.save.recoverRevision?.bind(session.save);
+  if (recover === undefined) throw new Error("missing capability");
   const commandId = session.save.newCommandId();
-  const send = () =>
-    insert(
-      [{ date: date("2025-12-31"), statement: statement(1000), commands: [start] }],
-      [keep],
-      commandId,
-      revision,
-      workbookId,
-    );
+  const send = () => recover(target, commandId, revision, workbookId);
   const appends = google.requests.filter((request) => request["appendCells"] !== undefined).length;
   const sent = () => google.requests.filter((request) => request["appendCells"] !== undefined).length - appends;
   return {
@@ -70,9 +56,9 @@ async function readyToInsert(interrupt: Interrupt, meets: "both" | "tab list" = 
     commandId,
     workbookId,
     first: async () => {
-      inserting = true;
+      recovering = true;
       const result = await send();
-      inserting = false;
+      recovering = false;
       return result;
     },
     again: send,
@@ -81,7 +67,7 @@ async function readyToInsert(interrupt: Interrupt, meets: "both" | "tab list" = 
 
 describe("a save interrupted while it takes its last look at the sheet", () => {
   it("says nothing was saved when the sign-in expired for both requests, and saves after signing in again", async () => {
-    const { session, log, sent, first, again } = await readyToInsert(() => Promise.resolve(401));
+    const { session, log, sent, first, again } = await readyToRecover(() => Promise.resolve(401));
     const connections: string[] = [];
     session.subscribe(() => connections.push(String(session.state.connection)));
     expect(await first()).toEqual({
@@ -99,7 +85,7 @@ describe("a save interrupted while it takes its last look at the sheet", () => {
   });
 
   it("leaves nothing to check when only the tab list was lost, so the same change can be sent again", async () => {
-    const { session, sent, first, again } = await readyToInsert(() => Promise.resolve("lost"));
+    const { session, sent, first, again } = await readyToRecover(() => Promise.resolve("lost"));
     expect(await first()).toEqual({
       status: "not-saved",
       message: "Google could not be reached, so nothing was saved. You can safely try again.",
@@ -111,7 +97,7 @@ describe("a save interrupted while it takes its last look at the sheet", () => {
   });
 
   it("does not call a save settled when the account was changed during both requests", async () => {
-    const { session, first } = await readyToInsert(async (current) => {
+    const { session, first } = await readyToRecover(async (current) => {
       await current.reconnect({ differentAccount: true });
       return null;
     });
@@ -139,23 +125,23 @@ describe("a history change that ended before anything was sent", () => {
     "is settled by one check when the app closed while the last look (%s) was unanswered",
     async (meets) => {
       const wait = held();
-      const { sent, first, make, commandId, workbookId } = await readyToInsert(wait.interrupt, meets);
+      const { sent, first, make, commandId, workbookId } = await readyToRecover(wait.interrupt, meets);
       void first();
       await wait.asked;
       const reopened = make();
       await reopened.connect();
       expect(reopened.state.pendingRevision).toBe(commandId);
-      expect((await saved(reopened, february)).status).toBe("not-saved");
+      expect((await saved(reopened, march)).status).toBe("not-saved");
       expect(await reopened.save.check(commandId, workbookId)).toEqual({ status: "not-recorded" });
       expect(reopened.state.pendingRevision).toBeNull();
       expect(sent()).toBe(0);
-      expect((await saved(reopened, february)).status).toBe("recorded");
+      expect((await saved(reopened, march)).status).toBe("recorded");
       await reopened.idle();
     },
   );
 
   it("is settled by one check when the account was switched as the tab list was lost", async () => {
-    const { sent, first, make, commandId, workbookId } = await readyToInsert(async (current) => {
+    const { sent, first, make, commandId, workbookId } = await readyToRecover(async (current) => {
       await current.reconnect({ differentAccount: true });
       return "lost";
     }, "tab list");
@@ -165,13 +151,13 @@ describe("a history change that ended before anything was sent", () => {
     expect(reopened.state.pendingRevision).toBe(commandId);
     expect(await reopened.save.check(commandId, workbookId)).toEqual({ status: "not-recorded" });
     expect(sent()).toBe(0);
-    expect((await saved(reopened, february)).status).toBe("recorded");
+    expect((await saved(reopened, march)).status).toBe("recorded");
     await reopened.idle();
   });
 
   it("sends nothing afterwards when another window had already called it not recorded", async () => {
     const wait = held();
-    const { sent, first, make, commandId, workbookId } = await readyToInsert(wait.interrupt, "tab list");
+    const { sent, first, make, commandId, workbookId } = await readyToRecover(wait.interrupt, "tab list");
     const waiting = first();
     await wait.asked;
     const other = make();
@@ -185,7 +171,7 @@ describe("a history change that ended before anything was sent", () => {
 
   it("is not called unrecorded when it was sent while another window was checking", async () => {
     const wait = held();
-    const { google, sent, first, make, commandId, workbookId } = await readyToInsert(wait.interrupt, "tab list");
+    const { google, sent, first, make, commandId, workbookId } = await readyToRecover(wait.interrupt, "tab list");
     const waiting = first();
     await wait.asked;
     let checking = false;

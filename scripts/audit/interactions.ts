@@ -14,8 +14,8 @@ import { disclosuresJourney } from "./interactions/disclosures-journey.ts";
 import { holdingsJourney } from "./interactions/holdings-journey.ts";
 import { expensesImportJourney } from "./interactions/expenses-import-journey.ts";
 import { historyJourney } from "./interactions/history-journey.ts";
+import { oneListJourney } from "./interactions/one-list-journey.ts";
 import { phoneJourney } from "./interactions/phone-journey.ts";
-import { earlierHistoryJourney } from "./interactions/earlier-history-journey.ts";
 import { repairedRings } from "./interactions/ring-policy.ts";
 import { counters, metRings, problems, recordedRings, report } from "./interactions/state.ts";
 import { surveyStates } from "./interactions/survey.ts";
@@ -34,7 +34,7 @@ const parts = {
     disclosuresJourney,
   ],
   records: [holdingsJourney, expensesImportJourney, historyJourney],
-  phone: [phoneJourney, earlierHistoryJourney],
+  phone: [phoneJourney, oneListJourney],
 };
 const [part] = process.argv.slice(2);
 const journeys =

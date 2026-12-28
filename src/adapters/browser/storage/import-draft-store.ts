@@ -1,0 +1,79 @@
+import type { ExcelHistoryEntry } from "../../../applications/import/excel-history";
+import type { ImportDraft, ImportDrafts } from "../../../applications/import/import-draft";
+import { sha256Hex } from "../../../core/integrity/sha256";
+import { parseStoredSheet, toStoredSheet } from "../../../core/statements/raw-sheet";
+import { asRecord } from "../../../core/values/record";
+import type { KeyValueStore } from "./ledger-cache";
+
+const VERSION = 1;
+/** Shares the browser's storage with the copy of the ledger, so one import may not fill it. */
+const MAX_CHARACTERS = 2_000_000;
+
+/** What a sheet's own cells give again is left out: the text used to find copies of it. */
+const packed = (entry: ExcelHistoryEntry): unknown => ({
+  ...entry,
+  content: undefined,
+  sheet: { ...entry.sheet, raw: toStoredSheet(entry.sheet.raw) },
+});
+
+function unpacked(value: unknown): ExcelHistoryEntry | null {
+  const entry = asRecord(value);
+  const sheet = asRecord(entry?.["sheet"]);
+  const raw = parseStoredSheet(sheet?.["raw"]);
+  if (entry === null || sheet === null || raw === null) return null;
+  // Only a file can be a copy of another one. Two typed months with the same values are two months.
+  const content = entry["typed"] === undefined ? { content: JSON.stringify(raw) } : {};
+  return { ...entry, sheet: { ...sheet, raw }, ...content } as unknown as ExcelHistoryEntry;
+}
+
+/**
+ * An unfinished import, whole or not at all: its checksum refuses a copy that is not exactly what was kept. Another
+ * version's copy, or one for another spreadsheet, is not offered.
+ */
+export function createImportDraftStore(open: () => KeyValueStore, key = "foliodash.import-draft.v1"): ImportDrafts {
+  const clear = (): void => {
+    try {
+      open().removeItem(key);
+    } catch {
+      // Nothing to clear.
+    }
+  };
+  return {
+    load(workbookId) {
+      try {
+        const text = open().getItem(key);
+        const stored = text === null ? null : asRecord(JSON.parse(text));
+        const body = stored?.["body"];
+        if (stored?.["version"] !== VERSION || typeof body !== "string" || stored["checksum"] !== sha256Hex(body))
+          return null;
+        const { workbook } = stored;
+        if (workbook !== "" && workbook !== workbookId) return null;
+        const draft = JSON.parse(body) as Record<string, unknown>;
+        const entries = (draft["entries"] as unknown[]).map(unpacked);
+        return entries.some((entry) => entry === null) ? null : ({ ...draft, entries } as unknown as ImportDraft);
+      } catch {
+        return null;
+      }
+    },
+    save(workbookId, draft) {
+      try {
+        const body = JSON.stringify({ ...draft, entries: draft.entries.map(packed) });
+        const text = JSON.stringify({
+          version: VERSION,
+          workbook: workbookId ?? "",
+          checksum: sha256Hex(body),
+          body,
+        });
+        if (text.length > MAX_CHARACTERS) {
+          clear();
+          return false;
+        }
+        open().setItem(key, text);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    clear,
+  };
+}

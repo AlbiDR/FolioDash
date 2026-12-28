@@ -88,7 +88,9 @@ Stryker changes the kernel in small ways and checks that a test fails. Static mu
 | `ledger.ts`           | 65.9% | 101      | 30          |
 | `backfill.ts`         | 58.0% | 47       | 21          |
 
-**Ranked backlog.** `backfill.ts` and `ledger.ts` come first: they are the least tested business rules and 51 of their mutants are in code no test reaches. Then `work-expenses.ts` (117 survivors) and `import-plan.ts`. A survivor is not always a bug: some are equivalent mutants (a change with no observable effect) or changes to a message string. Each file needs a human reading of its survivors before a test is written, and these gaps are fixed in their own commits, never inside a refactor (`STD-7`). The run included one test-helper file as if it were product code (`work-expenses-builders.ts`, 71%); it is now excluded.
+`backfill.ts` was removed on 2026-12-28 (FD-041); `insertion.ts` took its place and has not been measured yet.
+
+**Ranked backlog.** `backfill.ts` and `ledger.ts` came first: they are the least tested business rules and 51 of their mutants are in code no test reaches. Then `work-expenses.ts` (117 survivors) and `import-plan.ts`. A survivor is not always a bug: some are equivalent mutants (a change with no observable effect) or changes to a message string. Each file needs a human reading of its survivors before a test is written, and these gaps are fixed in their own commits, never inside a refactor (`STD-7`). The run included one test-helper file as if it were product code (`work-expenses-builders.ts`, 71%); it is now excluded.
 
 **Session code.** The session classes in `src/interfaces/web/app/session/` were measured on 2026-11-18 before they were split (57.55%) and again after (57.63%), so the verbatim split did not lose a test's reach. The weakest layers are the readable-view organization (`session-tidy.ts`, 46%) and the save port (`session-records.ts`, 51%, with 139 mutants in code no test reaches). That is a backlog for tests written in their own commits, not a floor yet; the configuration was a one-off and is not part of `npm run audit:mutation`.
 

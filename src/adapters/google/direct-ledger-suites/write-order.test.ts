@@ -23,7 +23,7 @@ const NOTHING = "not-committed: Nothing was saved. You can safely try again." as
 const LOST = "unknown: This may or may not have been saved. Check what happened before trying again." as const;
 
 interface Expected {
-  /** What a statement save, an attach, a recovery, a backfill and a change report. */
+  /** What a statement save, an attach, a recovery and a change report. */
   readonly told: string;
   /** What the writers of the dated format report where they read back after a lost answer. */
   readonly dated?: string;
@@ -226,9 +226,9 @@ describe("the last look before a write", () => {
 
   it("takes four waits for a save and five for a restore or a fence, which read back once more", async () => {
     const waits = async (name: string): Promise<number> => (await runWrite(name, {})).waits;
-    expect(await Promise.all(["record", "dated record", "attach", "recover", "backfill", "revise"].map(waits))).toEqual(
-      [4, 4, 4, 4, 4, 4],
-    );
+    expect(await Promise.all(["record", "dated record", "attach", "recover", "revise"].map(waits))).toEqual([
+      4, 4, 4, 4, 4,
+    ]);
     expect(await Promise.all(["fence", "restore", "dated restore"].map(waits))).toEqual([5, 5, 5]);
   });
 

@@ -10,7 +10,7 @@ import type { FundCommand } from "../../../../../../core/statements/import-plan"
 import "../../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../../presentation/privacy/privacy";
 import { MoneyPage } from "../money-page";
-import { EMPTY_DRAFT, type MoneyEntry } from "../money-plan";
+import { EMPTY_DRAFT, type MoneyEntry } from "../money-draft";
 
 const A = syntheticIsin("FUNDA");
 const B = syntheticIsin("FUNDB");
@@ -55,8 +55,8 @@ function show(entries: readonly MoneyEntry[], hidden = false): FundCommand[][] {
           entries={entries}
           draft={draft}
           onDraft={setDraft}
-          onContinue={(commands) => {
-            sent.push(...commands.map((statement) => [...statement]));
+          onContinue={(statements) => {
+            sent.push(...statements.map(({ commands }) => [...commands]));
             return [];
           }}
         />
@@ -112,7 +112,7 @@ it("fills in the start and the purchase, and needs one tick for all the rest", a
 it("asks for a missing start amount and for the money of a sale, and never takes them as zero", async () => {
   show([entry("2026-01-31", 100, 50, { [A]: "10" }), entry("2026-02-28", 100, 30)]);
   await settle();
-  expect(words()).toContain("Your file has no cost for one fund, so FolioDash cannot work it out.");
+  expect(words()).toContain("The average cost is not known for one fund, so FolioDash cannot work this out.");
   expect(words()).toMatch(/20 fewer shares, worth about 520,00€ at the statement's price/u);
   await choose(host, "No other money went in or out");
   expect(words()).toContain("2 answers are still missing.");
@@ -139,17 +139,17 @@ it("keeps two answers given in the same moment", async () => {
 it("takes a payout the files do not show, and lets it be taken back", async () => {
   const sent = show([entry("2026-01-31", 100, 50), entry("2026-02-28", 100, 50)]);
   await settle();
-  const pick = async (at: number, value: string): Promise<void> => {
+  const pick = async (at: number, says: string): Promise<void> => {
     const select = host.querySelectorAll("select")[at];
     if (select === undefined) throw new Error("No such list.");
-    select.value = value;
+    select.value = [...select.options].find((option) => option.textContent.includes(says))?.value ?? "";
     select.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
   };
   const row = host.querySelector("details");
   if (row !== null) row.open = true;
-  await pick(0, "2026-02-28");
-  await pick(1, `2026-02-28|${B}`);
+  await pick(0, "28 February 2026");
+  await pick(1, "FUNDB");
   await press(host, "Add the amounts");
   await choose(host, "No other money went in or out");
   expect(offers(host)).not.toContain("Continue");

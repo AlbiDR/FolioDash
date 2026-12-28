@@ -7,7 +7,6 @@ import type { RawSheet } from "../../core/statements/raw-sheet";
 import type { AttachItem, StatementSource } from "../ledger/ledger-service";
 import type { EuroCents } from "../../core/values/money";
 import type { DateCandidate } from "../../core/statements/statement-date";
-import type { BackfillStatement } from "./backfill-review";
 
 /** A file the user chose, as the screen needs it. Wrapping the browser's File keeps the logic testable. */
 export interface ImportFile {
@@ -126,13 +125,17 @@ export type CheckResult =
   | { readonly status: "not-recorded" }
   | { readonly status: "cannot-tell"; readonly message: string };
 
-/** Saves to the user's own Google spreadsheet. Offered only once the user has connected. */
-/** A change to the latest saved statement only. `undo` puts back what the last such change took out. */
+/**
+ * A change to the saved history other than a statement after the last one. `undo` puts back what the last removal or
+ * replacement took out. `insert` puts a statement before a saved one, whose own decisions then are `next` (FD-041).
+ */
 export type StatementChange =
   | { readonly kind: "remove"; readonly of: IsoDate }
   | { readonly kind: "undo" }
+  | ({ readonly kind: "insert"; readonly next: readonly FundCommand[] } & RecordRequest)
   | ({ readonly kind: "replace"; readonly of: IsoDate } & RecordRequest);
 
+/** Saves to the user's own Google spreadsheet. Offered only once the user has connected. */
 export interface RemoteSave {
   /** Present where statements are saved by valuation date, which this change needs. */
   revise?(change: StatementChange, commandId: string, expectedRevision: string): Promise<RecordResult>;
@@ -145,13 +148,6 @@ export interface RemoteSave {
   };
   newCommandId(): string;
   record(request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult>;
-  backfill?(
-    earlier: readonly BackfillStatement[],
-    boundary: readonly FundCommand[],
-    commandId: string,
-    expectedRevision: string,
-    expectedWorkbookId: string,
-  ): Promise<RecordResult>;
   recoverRevision?(
     targetRevision: string,
     commandId: string,

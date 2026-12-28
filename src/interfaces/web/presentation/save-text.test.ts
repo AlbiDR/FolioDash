@@ -88,7 +88,7 @@ describe("statements from Excel", () => {
   it("says what each result means", () => {
     expect(excelImport.text(notSaved)).toBe(message);
     expect(excelImport.text(stale)).toBe(
-      "Your history changed after this review, so this was not saved. Review it again with the latest data. Return to statement selection for the remaining statements. Reconnect in Your data if Google could not be checked.",
+      "Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list for the remaining statements. Reconnect in Your data if Google could not be checked.",
     );
     expect(excelImport.text(rejected)).toBe(
       "Your spreadsheet did not accept this, so nothing from this statement was saved.",
@@ -117,10 +117,7 @@ describe("statements from Excel", () => {
       "All selected statements are saved to your spreadsheet and checked. Your portfolio is ready to view.",
     );
     expect(excelImport.changedBeforeSave).toBe(
-      "Your history changed after this review, so this was not saved. Review it again with the latest data. Return to statement selection.",
-    );
-    expect(excelImport.returnedToSelection).toBe(
-      "Returned to statement selection. Reviewed answers will need to be entered again. Confirmed saves remain in your spreadsheet; exclude those dates before continuing.",
+      "Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list.",
     );
   });
 
@@ -209,71 +206,10 @@ describe("a history file and its bank statements", () => {
   });
 });
 
-describe("earlier history and the way back", () => {
-  const { earlierHistory, earlierHistoryUndo, previousHistory } = saveText;
+describe("the way back to the previous history", () => {
+  const { previousHistory } = saveText;
 
-  it("says what each result of adding earlier months means", () => {
-    expect(earlierHistory.text(recorded)).toBe("Saved to your spreadsheet and checked.");
-    expect(earlierHistory.saved).toBe("Saved to your spreadsheet and checked.");
-    expect(earlierHistory.text(notSaved)).toBe(message);
-    expect(earlierHistory.text(stale)).toBe(
-      "Your history changed after this review, so this was not saved. Review it again with the latest data.",
-    );
-    expect(earlierHistory.text(rejected)).toBe(
-      "Your spreadsheet did not accept this, so nothing was saved. First reason. Second reason.",
-    );
-    expect(earlierHistory.text(damaged)).toBe(
-      `${message} Nothing was saved. Do not save anything else until your history is restored.`,
-    );
-    expect(earlierHistory.text(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
-    );
-    expect(earlierHistory.text(unknown)).toBe(message);
-    expect(earlierHistory.lost).toBe("This may or may not have been saved. Check what happened before trying again.");
-  });
-
-  it("says what a check of it found", () => {
-    expect(earlierHistory.checked(recorded)).toBe("Saved to your spreadsheet and checked.");
-    expect(earlierHistory.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not saved. You can safely try again. Start the review again.",
-    );
-    expect(earlierHistory.checked(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
-    );
-    expect(earlierHistory.checked(cannotTell)).toBe(message);
-    expect(earlierHistory.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
-    );
-  });
-
-  it("says what each result of the way back means", () => {
-    expect(earlierHistoryUndo.text(recorded)).toBe("Restored in your spreadsheet and checked.");
-    expect(earlierHistoryUndo.saved).toBe("Restored in your spreadsheet and checked.");
-    expect(earlierHistoryUndo.text(notSaved)).toBe(message);
-    expect(earlierHistoryUndo.text(stale)).toBe(
-      "Your history changed after this review, so this was not restored. Review it again with the latest data.",
-    );
-    expect(earlierHistoryUndo.text(rejected)).toBe(
-      "Your spreadsheet did not accept this, so nothing was restored. First reason. Second reason.",
-    );
-    expect(earlierHistoryUndo.text(damaged)).toBe(`${message} Nothing was restored.`);
-    expect(earlierHistoryUndo.text(notReloaded)).toBe(
-      "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
-    );
-    for (const text of [earlierHistoryUndo.text(unknown), earlierHistoryUndo.lost])
-      expect(text).toBe("This may or may not have been restored. Check what happened before trying again.");
-    expect(earlierHistoryUndo.checked(recorded)).toBe("Restored in your spreadsheet and checked.");
-    expect(earlierHistoryUndo.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not restored. You can safely try again. Open Your data to look at your history first.",
-    );
-    expect(earlierHistoryUndo.checked(notReloaded)).toBe(earlierHistoryUndo.text(notReloaded));
-    expect(earlierHistoryUndo.checked(cannotTell)).toBe(message);
-    expect(earlierHistoryUndo.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
-    );
-  });
-
-  it("says the same way back in Your data's own words", () => {
+  it("says what each result means", () => {
     expect(previousHistory.title).toEqual({
       recorded: "Previous history restored",
       "not-saved": "History not restored",
@@ -294,7 +230,9 @@ describe("earlier history and the way back", () => {
       "Your spreadsheet did not accept this, so nothing was restored. First reason. Second reason.",
     );
     expect(previousHistory.text(damaged)).toBe(`${message} Nothing was restored.`);
-    expect(previousHistory.text(notReloaded)).toBe(earlierHistoryUndo.text(notReloaded));
+    expect(previousHistory.text(notReloaded)).toBe(
+      "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
+    );
     for (const text of [previousHistory.text(unknown), previousHistory.lost])
       expect(text).toBe("This may or may not have been restored. Check what happened before trying again.");
   });

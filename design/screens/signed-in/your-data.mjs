@@ -32,7 +32,7 @@ const OPEN = {
     P.disclosure(p, "Restore an expense backup");
   },
   "Use a different Google account": (p, phone) => {
-    P.para(p, "This first removes the saved copy and Google access from this device, even if you then close Google's window. Your Google Sheet is not touched. Each account has its own.", "color/text");
+    P.para(p, "This first removes the saved copy, any unfinished import and Google access from this device, even if you then close Google's window. Your Google Sheet is not touched. Each account has its own.", "color/text");
     P.actions(p, phone, [["Use a different Google account", "Secondary", 260]]);
   },
 };

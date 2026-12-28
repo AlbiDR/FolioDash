@@ -23,7 +23,7 @@ export function ShareWords(props: { readonly found: FoundMoney }): JSX.Element {
           )}
         </>
       ) : shares === null ? (
-        "No share count in the file"
+        "No share count for this day"
       ) : cost === null ? (
         `${shown(shares)} shares, no cost in euros in the file`
       ) : (

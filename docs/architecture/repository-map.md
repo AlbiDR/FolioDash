@@ -86,6 +86,8 @@ src/
         │   │   └── browser/
         │   ├── import/
         │   │   ├── browser/
+        │   │   ├── history/
+        │   │   │   └── browser/
         │   │   ├── manual/
         │   │   ├── money/
         │   │   │   └── browser/
