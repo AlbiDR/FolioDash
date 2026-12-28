@@ -2,14 +2,13 @@
  * Audit ownership: docs/design/interaction-coverage.md. Data marks never move or resize.
  * `.file-pick` is the label that stands for the browser's file control as a button, and answers like one.
  */
-/* The tint of a pointer and of a press on what is flat, for controls and for the rows of a tick box and a radio. */
+/* The tint of a pointer and of a press on what is flat, for controls and for the row of a tick box. */
 .shell
   :is(
     button,
     a[href],
     summary,
     label.check,
-    label.radio,
     [role="button"],
     [role="tab"],
     [role="switch"],
@@ -231,8 +230,8 @@
   border-color: var(--color-error);
   box-shadow: var(--depth-field-wrong);
 }
-/* A tick box and a radio answer inside their row, which has the hover, the press and the focus ring (state-fields.css). */
-.shell input:is([type="checkbox"], [type="radio"]) {
+/* A tick box answers inside its row, which has the hover, the press and the focus ring (state-fields.css). */
+.shell input[type="checkbox"] {
   --interaction-family: choice;
   outline: none;
   transition:
@@ -241,15 +240,15 @@
     box-shadow var(--duration-short) var(--ease-smooth),
     opacity var(--duration-short) var(--ease-smooth);
 }
-.shell input:is([type="checkbox"], [type="radio"]):not(:disabled):focus-visible {
+.shell input[type="checkbox"]:not(:disabled):focus-visible {
   box-shadow: var(--depth-field);
 }
 /* Pressed, the box goes deeper and its row sinks with it. */
-.shell :is(label.check, label.radio) > input:not(:disabled):active {
+.shell label.check > input:not(:disabled):active {
   border-color: var(--edge-field-hover);
   box-shadow: var(--depth-field-press);
 }
-.shell :is(label.check, label.radio) {
+.shell label.check {
   outline: 0 solid var(--focus-ink, var(--color-accent));
   transition:
     background-color var(--duration-short) var(--ease-smooth),
@@ -258,10 +257,10 @@
     outline-width var(--duration-short) var(--ease-smooth),
     scale var(--time-release) var(--ease-smooth);
 }
-.shell :is(label.check, label.radio):has(> input:focus-visible) {
+.shell label.check:has(> input:focus-visible) {
   outline-width: 2px;
 }
-.shell :is(label.check, label.radio):has(> input:not(:disabled)):active {
+.shell label.check:has(> input:not(:disabled)):active {
   background-color: var(--tint-press);
   box-shadow: var(--depth-well);
   scale: var(--motion-press);
@@ -275,12 +274,12 @@
   .shell :is(input, select, textarea):not(:disabled, :focus-visible, [aria-invalid="true"]):hover {
     border-color: var(--edge-field-hover);
   }
-  .shell :is(label.check, label.radio):has(> input:not(:disabled)):hover:not(:active) {
+  .shell label.check:has(> input:not(:disabled)):hover:not(:active) {
     background-color: var(--tint-hover);
   }
 }
 .shell :is(button, input, select, textarea):disabled,
-.shell :is(label.check, label.radio):has(> input:disabled) {
+.shell label.check:has(> input:disabled) {
   opacity: 0.5;
 }
 /* Safari's engine dims the figures of a disabled date once more, which left them unreadable in dark. */
@@ -288,7 +287,7 @@
   -webkit-text-fill-color: var(--color-text);
 }
 /* Its row is faded as a whole, words and box alike. */
-.shell :is(label.check, label.radio) > input:disabled {
+.shell label.check > input:disabled {
   opacity: 1;
 }
 /* What cannot be pressed has no depth. The blue button turns gray instead of pale: a faded blue still looked pressable. */

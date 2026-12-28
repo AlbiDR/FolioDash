@@ -2,7 +2,7 @@
 import { Suspense } from "preact/compat";
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
-import { choose, press, settle, type } from "../../../../../tests/fixtures/saves/screen";
+import { answerTo, press, settle, type } from "../../../../../tests/fixtures/saves/screen";
 import { january, saved, world } from "../../../../../tests/fixtures/session/session-test-support";
 import { createImportDraftStore, createTypedDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
@@ -73,7 +73,7 @@ it("writes a statement that was being typed back neither, once the device is for
   await show(session, "import");
   await expect.poll(() => host.textContent).toContain("Enter values");
   await press(host, "Enter values");
-  await choose(host, "No, only the prices changed");
+  await answerTo(host, "Did you buy or sell any funds?", "No");
   await expect.poll(() => localStorage.getItem(KEY)).not.toBeNull();
   await press(host, "Use an Excel file instead");
   await expect.poll(() => host.textContent).toContain("Go on typing");

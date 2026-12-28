@@ -9,7 +9,7 @@ import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { command, date, euros, fundStatement, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
 import { RECORD_RESULTS, WORKBOOK, answeringSave, reviewedFile } from "../../../../../../tests/fixtures/saves/outcomes";
-import { chooseFile, choose as ticked, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, chooseFile, choose as ticked, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/forms-and-buttons.css";
@@ -202,7 +202,7 @@ it("older statements come and go under the newest", async () => {
 /** Typing the values, with money moved in the funds that are named. */
 async function toValues(...moved: readonly string[]): Promise<void> {
   await go("Enter values");
-  await ticked(host, moved.length === 0 ? "No, only the prices changed" : "Yes, in some funds");
+  await answerTo(host, "Did you buy or sell any funds?", moved.length === 0 ? "No" : "Yes");
   for (const fund of moved) await ticked(host, fund);
   await go("Continue");
 }
@@ -215,16 +215,16 @@ async function toQuestions(): Promise<void> {
 it("which funds money moved in is asked for in its own time", async () => {
   await go("Enter values");
   await glides(() => {
-    pressed("Yes, in some funds");
+    pressed("Yes");
   });
   await glides(() => {
-    pressed("No, only the prices changed");
+    pressed("No");
   });
 });
 
 it("a step takes the place of the one before it, and gives it back", async () => {
   await go("Enter values");
-  await go("No, only the prices changed");
+  await go("No");
   await glides(() => {
     pressed("Continue");
   });
@@ -290,7 +290,7 @@ it("what happened to a fund brings its boxes, and takes them away, from where it
     pressed("Other");
   });
   await glides(() => {
-    pressed("It paid me cash");
+    pressed("Got cash");
   });
   await glides(() => {
     pressed("Sold all");
@@ -310,24 +310,6 @@ it("a fund that is gone leaves the short list for a card of its own", async () =
   }, 4);
   expect(host.querySelectorAll(".manual-fund")).toHaveLength(1);
   expect(host.querySelectorAll(".value-row")).toHaveLength(1);
-});
-
-it("the edge around an answer flows to the next one, and the last box unfolds with it", async () => {
-  await go("Enter values");
-  await go("No, only the prices changed");
-  const ring = (): DOMRect => find(".answer-ring").getBoundingClientRect();
-  const boxes = (): DOMRect[] => [...host.querySelectorAll(".answer-box")].map((box) => box.getBoundingClientRect());
-  expect(Math.abs(ring().top - (boxes()[0]?.top ?? 0))).toBeLessThan(1);
-  const from = ring();
-  pressed("Yes, in some funds");
-  await rendered();
-  holdAtStart();
-  expect(Math.abs(ring().top - from.top)).toBeLessThan(1);
-  expect(Math.abs(ring().bottom - from.bottom)).toBeLessThan(1);
-  await rested();
-  const last = boxes()[1];
-  expect(Math.abs(ring().top - (last?.top ?? 0))).toBeLessThan(1);
-  expect(Math.abs(ring().bottom - (last?.bottom ?? 0))).toBeLessThan(1);
 });
 
 it("the money questions open from the short one, and what cannot be recorded comes and goes", async () => {

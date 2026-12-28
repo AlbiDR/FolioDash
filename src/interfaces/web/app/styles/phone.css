@@ -101,8 +101,7 @@
   .select-box {
     max-width: 100%;
   }
-  .field input[type="checkbox"],
-  .field input[type="radio"] {
+  .field input[type="checkbox"] {
     width: auto;
   }
   button,
@@ -121,7 +120,6 @@
     padding: var(--space-3);
     border-radius: var(--shape-md);
   }
-  fieldset label:has(input[type="radio"]),
   label:has(input[type="checkbox"]) {
     min-height: var(--touch-target);
     padding-block: var(--space-2);

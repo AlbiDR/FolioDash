@@ -22,7 +22,7 @@ import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
-import { AnswerBoxes } from "../../shared/controls/choices/radio-choices";
+import { YesOrNo } from "../../shared/controls/choices/yes-or-no";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
@@ -35,10 +35,7 @@ import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
 import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
 
-const MONEY_MOVED_CHOICES = [
-  ["yes", "Yes, money went in or out"],
-  ["no", "No money moved"],
-] as const;
+const MONEY_QUESTION = "Did money go in or out?";
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -329,19 +326,14 @@ export function CashQuestions(props: {
               disabled={locked}
               aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}
             >
-              <legend>Did money go in or out?</legend>
+              <legend>{MONEY_QUESTION}</legend>
               {changed && (
                 <p class="hint">
                   Some share counts changed since your last statement. The amounts the file can tell are filled in
                   below: check them, and enter the ones that are missing.
                 </p>
               )}
-              <AnswerBoxes
-                name={`${prefix}-money-moved`}
-                value={moneyMoved}
-                choices={MONEY_MOVED_CHOICES}
-                onChoose={setMoneyMoved}
-              />
+              <YesOrNo question={MONEY_QUESTION} value={moneyMoved} onAnswer={setMoneyMoved} />
               <ShowWhen value={moneyMoved === "yes"}>
                 <EarlierMistake />
               </ShowWhen>

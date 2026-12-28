@@ -12,7 +12,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -164,7 +164,7 @@ it("asks once for several statements, names each one, and keeps the answer when 
   );
   await press(host, "Continue");
   expect(host.textContent).toContain("Synthetic plans, 28 February 2026");
-  await choose(host, "No money moved");
+  await answerTo(host, "Did money go in or out", "No");
   expect(offers(host)).not.toContain("Continue");
   expect(host.textContent).toContain("1 answer is still missing.");
   await choose(host, TICK);

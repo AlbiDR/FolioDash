@@ -106,7 +106,7 @@ section.questions,
     flex: 1 1 100%;
   }
 }
-/* One question with its choices: words and radios on the sheet itself, side by side where both fit. */
+/* One question with its answers. */
 .import fieldset.choice {
   padding: 0;
   background: none;
@@ -118,8 +118,12 @@ section.questions,
 .import fieldset.choice > :nth-child(n + 3) {
   margin-top: var(--space-2);
 }
-.import fieldset.choice[aria-invalid="true"] input[type="radio"] {
-  border-color: var(--color-error);
+/* What unfolds under an answer brings its own space with it, so nothing under it steps down in the first frame. */
+.import fieldset.choice > .presence:nth-child(n + 3) {
+  margin-top: 0;
+}
+.import fieldset.choice > .presence > .presence-content > :first-child {
+  padding-top: var(--space-2);
 }
 @media (min-width: 70rem) {
   .review .questions-body {

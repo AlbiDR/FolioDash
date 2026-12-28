@@ -20,7 +20,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -207,7 +207,7 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   await press(host, "Confirm and record");
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
-  await choose(host, "Yes, the same fund");
+  await answerTo(host, "Is this the same fund?", "Yes");
   expect(host.textContent).toContain("Did money go in or out since");
   await press(host, "No money moved, save");
   expect(sent[0]?.commands).toEqual([expect.objectContaining({ isin: NAMED, action: "Keep", listedAs: LISTED })]);
@@ -218,7 +218,7 @@ it("asks whether a typed fund is the file's before anything about money, and sav
 it("asks about both funds when the person says they are two", async () => {
   askSame({});
   await settle();
-  await choose(host, "No, they are two funds");
+  await answerTo(host, "Is this the same fund?", "No");
   expect(host.textContent).toContain("Did you sell all of it?");
   expect(host.textContent).toContain("Money you put in");
 });

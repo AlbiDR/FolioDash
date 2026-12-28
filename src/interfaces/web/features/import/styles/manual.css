@@ -32,9 +32,9 @@
 }
 
 /* ---------- Bought or sold ---------- */
-/* What the yes goes on to ask, inside its own box and on the text edge of the box's words. */
+/* What the yes goes on to ask, under it. */
 .import fieldset.choice.manual-which {
-  padding: 0 var(--space-3) var(--space-3);
+  padding: 0;
 }
 .manual-which-funds {
   display: grid;
@@ -69,13 +69,8 @@
 .manual-happened .range-selector {
   width: 100%;
 }
-/* What unfolds brings its own space with it, so nothing under it steps down in the first frame. */
-.import fieldset.manual-happened > .presence:nth-child(n + 3) {
-  margin-top: 0;
-}
-.manual-rare,
-.manual-happened .field-error {
-  padding-top: var(--space-2);
+.manual-rare > .hint {
+  margin: var(--space-2) 0 0;
 }
 /* A count that goes against what was said: a question about it, not a mistake. */
 .field-doubt {

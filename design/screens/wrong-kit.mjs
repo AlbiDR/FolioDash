@@ -95,7 +95,6 @@ export function consentCard(c, p, { title, subtitle, body, to, sentence, label, 
   if (hintText) hint(s, hintText);
   button(c, s, label, { kind: "Accent", state });
 }
-export const radio = (parent, label, on = "No", state = "Rest") => instance(parent, C["Radio choice"], { Label: label, Chosen: on, Interaction: state }, full);
 export const none = (parent, s, icon = "None") => instance(parent, C["Empty note"], { Icon: icon, Words: s }, full);
 export function field(parent, set, state, label, value, note) {
   const f = instance(parent, C[set], { State: state, Label: label, Value: value, Note: note ?? " " }, full);

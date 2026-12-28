@@ -104,15 +104,15 @@ button:active > .choice-word {
 .field[data-invalid="true"] > label {
   color: var(--color-error);
 }
-/* 57, 58: The tick and the dot of a choice grow into place and shrink out of it (choices-and-files.css). */
-:is(label.check, label.radio) > input::before {
+/* 57, 58: The tick of a choice grows into place and shrinks out of it (choices-and-files.css). */
+label.check > input::before {
   transition: scale var(--time-state) var(--ease-settle);
 }
 @media (prefers-reduced-motion: reduce) {
   /* Native-control pseudo-elements are not covered by the universal element override. */
   .field input::placeholder,
   .choice-thumb::after,
-  :is(label.check, label.radio) > input::before {
+  label.check > input::before {
     transition: none !important;
   }
 }
@@ -165,8 +165,4 @@ button:active > .choice-word {
 .select-box > select:open ~ svg,
 .holdings-sort:has(> select:open) > .holdings-sort-face > svg {
   rotate: 270deg;
-}
-/* The edge around the first answer that is chosen in a set of boxes; from there it flows (shared/motion/flow/answer-ring.tsx). */
-.answer-ring {
-  transition: opacity var(--time-state) var(--ease-smooth);
 }

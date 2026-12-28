@@ -1,11 +1,10 @@
 /* Tick boxes and file boxes, each with one look on every screen. */
 
-/* A tick box (`CheckField`, shared/controls/choices/check-field.tsx) and one answer of two (`RadioChoices`), beside their words. The
+/* A tick box (`CheckField`, shared/controls/choices/check-field.tsx), beside its words. The
  * whole row is the target, answers a pointer and carries the focus ring; its tint reaches 8px past the box and the words,
  * which stand on the text edge of what is above. The control is the browser's own, drawn here so it looks the same in every
  * browser: sunken while empty, the accent once chosen. */
-label.check,
-label.radio {
+label.check {
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
@@ -19,7 +18,7 @@ label.radio {
 label.check:has(> input:disabled) {
   cursor: default;
 }
-:is(label.check, label.radio) > input {
+label.check > input {
   appearance: none;
   position: relative;
   flex: none;
@@ -33,18 +32,12 @@ label.check:has(> input:disabled) {
   box-shadow: var(--depth-field);
   cursor: inherit;
 }
-label.radio > input {
-  border-radius: 50%;
-}
 label.check > input:checked {
   border-color: var(--color-accent);
   background: var(--color-accent);
 }
-label.radio > input:checked {
-  border-color: var(--color-accent);
-}
-/* The tick and the dot are always there and grow into view, so a choice taken back leaves the way it came. */
-:is(label.check, label.radio) > input::before {
+/* The tick is always there and grows into view, so a choice taken back leaves the way it came. */
+label.check > input::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -57,20 +50,14 @@ label.check > input::before {
   background: var(--color-on-accent);
   mask: var(--shape-check-16) center / contain no-repeat;
 }
-label.radio > input::before {
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-:is(label.check, label.radio) > input:checked::before {
+label.check > input:checked::before {
   scale: 1;
 }
 @media (forced-colors: active) {
-  :is(label.check, label.radio) > input {
+  label.check > input {
     appearance: auto;
   }
-  :is(label.check, label.radio) > input::before {
+  label.check > input::before {
     content: none;
   }
 }

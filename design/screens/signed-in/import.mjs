@@ -92,16 +92,15 @@ function manualStep(body, phone, step, title, words, above) {
 /** An entry that was left and opened again: every answer is back, and it says so (kept-entry.tsx). */
 const manualKept = (body, phone) => manualFunds(body, phone, true);
 function manualFunds(body, phone, kept) {
-  const s = manualStep(body, phone, "Funds", "Did you buy or sell any funds?", "Since your last statement, on 15 December 2026.", (s) => {
+  const s = manualStep(body, phone, "Funds", "Did you buy or sell any funds?", "Since your last statement, on 15 December 2026. A switch or a payout counts too.", (s) => {
     if (kept) kit.message({ phone }, s, "Info", { title: "This is what you typed before", body: "It is not saved yet. Go on from here, or start over with nothing filled in.", link: "Start over" });
   });
-  P.boxes(s, [["No, only the prices changed", "You still have the same shares"], ["Yes, in some funds", "Bought, sold, switched or got a payout"]], 1, (box) => {
-    const which = P.group(box, "Which funds", "space/2");
-    FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
-    P.check(which, "A fund I did not have before", false);
-    P.hint(which, "For a switch, tick both funds.");
-    P.hint(which, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
-  });
+  P.yesNo(s, phone, "Yes");
+  const which = P.group(s, "Which funds", "space/2");
+  FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
+  P.check(which, "A fund I did not have before", false);
+  P.hint(which, "For a switch, tick both funds.");
+  P.hint(which, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
   day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
   P.actions(s, phone, [["Continue", "Accent", 200]]);
 }
@@ -168,10 +167,8 @@ function manualCards(body, phone) {
   fundCard(told, FUNDS[0], 0, (c) => { P.track(c, HAPPENED, -1); fundFoot(c, "Say what you did"); });
   fundCard(told, FUNDS[1], 1, (c) => {
     P.track(c, HAPPENED, 3);
-    for (const [label, detail] of [["It paid me cash", "My shares stayed the same"], ["More shares, no money", "A payout became shares, or a split"], ["I bought and sold", "Both since the last statement"]]) {
-      P.radios(c, true, [label], -1);
-      P.hint(frame(c, { name: "Detail", layout: "h", pad: ["space/0", "space/0", "space/0", "space/5"] }), detail);
-    }
+    P.track(c, ["Got cash", "Got shares", "Both"], -1);
+    P.hint(c, "A payout, a split, or buying and selling in one go.");
     fundFoot(c, "Say what you did");
   });
   fundCard(told, FUNDS[2], 2, (c) => {

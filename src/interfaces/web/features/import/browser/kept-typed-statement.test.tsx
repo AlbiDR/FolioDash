@@ -9,7 +9,7 @@ import { EMPTY_LEDGER, type LedgerState } from "../../../../../core/portfolio/le
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { command, date, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import { RECORD_RESULTS } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, field, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, field, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ManualEntry } from "../manual/manual-entry";
@@ -72,7 +72,7 @@ const leave = async (): Promise<void> => {
 const step = (): HTMLElement | null => host.querySelector<HTMLElement>(".manual-step:not([hidden])");
 const heading = (): string => step()?.querySelector("h3")?.textContent ?? "";
 const typeValue = async (): Promise<void> => {
-  await choose(host, "No, only the prices changed");
+  await answerTo(host, "Did you buy or sell any funds?", "No");
   await press(host, "Continue");
   await type(host, `#held-${FUND}-value`, "10.020,50");
 };

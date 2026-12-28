@@ -61,17 +61,6 @@ export function stateParts() {
   set("Consent check", ["No", "Yes"].flatMap((on) => tick(on, CHECK)), 3);
   prop("Sentence", consent);
 
-  const radios = [];
-  const RADIO = ["Rest", "Hover", "Focus", "Disabled"];
-  set("Radio choice", ["No", "Yes"].flatMap((on) => RADIO.map((state) => {
-    const f = control(null, "flat", state, { name: `Chosen=${on}, Interaction=${state}`, w: 296, layout: "h", gap: "space/2-5", pad: ["space/2", "space/2"], radius: "shape/sm" });
-    const ring = frame(f, { name: "Ring", w: 20, h: 20, layout: "h", main: "center", radius: "shape/full", ...tickBox, ...(on === "Yes" ? { stroke: "color/accent" } : {}) });
-    if (on === "Yes") rect(ring, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "color/accent" });
-    radios.push(text(f, "Yes, money went in or out", "small/regular", "color/text", { name: "Label", fill: true }));
-    return f;
-  })), 4);
-  prop("Label", radios);
-
   const fieldSet = (name, variants, height, extraIcon) => {
     const labels = [], values = [], notes = [], says = FIELDS[name];
     set(name, variants.map((state) => {

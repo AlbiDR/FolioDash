@@ -4,7 +4,7 @@ import { StatusTag } from "../../shared/controls/status-tag";
 import { CheckField } from "../../shared/controls/choices/check-field";
 import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
-import { RadioChoices } from "../../shared/controls/choices/radio-choices";
+import { YesOrNo } from "../../shared/controls/choices/yes-or-no";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
@@ -17,15 +17,6 @@ import { ShareWords } from "./money/share-words";
 import "./styles/fund-cards.css";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Button } from "../../shared/controls/actions/button";
-
-const SOLD_CHOICES = [
-  ["yes", "Yes, fully sold"],
-  ["no", "No, I did not sell it"],
-] as const;
-const ZERO_CHOICES = [
-  ["keep", "Keep it active at zero"],
-  ["close", "It was fully sold"],
-] as const;
 
 /** Said of the empty amount once the other one is given. With both empty the fund is still a question. */
 const LEFT_EMPTY = { emptyMeans: "Left empty counts as 0,00." } as const;
@@ -195,11 +186,10 @@ export function FundQuestion(props: {
         {row.detected === "Missing" && (
           <>
             <p>This fund is not included in your update. Did you sell all of it?</p>
-            <RadioChoices
-              name={id("sold")}
+            <YesOrNo
+              question={`Did you sell all of ${row.name}?`}
               value={answer.sold}
-              choices={SOLD_CHOICES}
-              onChoose={(sold) => {
+              onAnswer={(sold) => {
                 update(row.isin, { sold });
               }}
             />
@@ -209,12 +199,11 @@ export function FundQuestion(props: {
         {row.detected === "Held" && row.value === 0 && (
           <>
             <p>This update lists the fund at zero value. Do you still hold it?</p>
-            <RadioChoices
-              name={id("zero")}
-              value={answer.zero}
-              choices={ZERO_CHOICES}
-              onChoose={(zero) => {
-                update(row.isin, { zero });
+            <YesOrNo
+              question={`Do you still hold ${row.name}?`}
+              value={answer.zero === "keep" ? "yes" : "no"}
+              onAnswer={(held) => {
+                update(row.isin, { zero: held === "yes" ? "keep" : "close" });
               }}
             />
             <Presence show={answer.zero === "close"}>{saleProceeds}</Presence>

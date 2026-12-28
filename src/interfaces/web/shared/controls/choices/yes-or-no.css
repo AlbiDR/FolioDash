@@ -1,0 +1,8 @@
+/* Two short words: the track is no wider than two buttons, and as wide as the sheet on a phone. */
+.yes-or-no {
+  display: grid;
+  max-inline-size: 20rem;
+}
+fieldset[aria-invalid="true"] > .yes-or-no > .range-selector {
+  --edge-well: var(--color-error);
+}

@@ -17,7 +17,7 @@ import {
   statementOf,
 } from "../../../../../../../tests/fixtures/saves/outcomes";
 import {
-  choose,
+  answerTo,
   chooseFile,
   field,
   offers,
@@ -130,9 +130,7 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
   expect(host.textContent).toContain("Money in and out");
   expect(offers(host)).not.toContain("Continue");
   await type(host, ".money-page input[type=text]", "880,00");
-  for (const label of [...host.querySelectorAll("label")].filter((item) => item.textContent.includes("No money moved")))
-    label.querySelector("input")?.click();
-  await settle();
+  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did money go in or out", "No");
   // What was put in by January stays what it was, so what is left of it moved in January.
   expect(
     [...host.querySelectorAll<HTMLInputElement>(".money-page input[type=text]")].map((input) => input.value),
@@ -277,7 +275,7 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   await toList();
   await typedMonth("2026-02-28", "1.100,00");
   await press(host, "Continue");
-  await choose(host, "No money moved");
+  await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
   await press(host, "Confirm and save 1 statement");
   await expect.poll(() => offers(host)).toContain("Check what happened");

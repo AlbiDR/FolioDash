@@ -9,7 +9,7 @@
 /* Keep the same usable hit area with mouse, keyboard and touch. */
 button,
 summary,
-.field input:not([type="checkbox"]):not([type="radio"]),
+.field input:not([type="checkbox"]),
 .field select {
   min-height: var(--touch-target);
 }

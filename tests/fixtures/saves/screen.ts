@@ -12,11 +12,14 @@ function reachable(element: HTMLElement): boolean {
 /**
  * The words on every button that can be pressed, in page order. A notice on its way out is inert, so it is not counted,
  * and neither is a row that opens a card's panel (`open-row` with `aria-controls`): it reads, it does not act, as the
- * disclosures it replaced were summaries and never buttons.
+ * disclosures it replaced were summaries and never buttons. An answer to a question in a track chooses and does not act.
  */
 export function offers(host: HTMLElement): string[] {
   return [...host.querySelectorAll("button")]
-    .filter((button) => !button.matches(":disabled, .open-row[aria-controls]") && reachable(button))
+    .filter(
+      (button) =>
+        !button.matches(":disabled, .open-row[aria-controls], fieldset .choice-track > button") && reachable(button),
+    )
     .map((button) => (button.textContent || "").trim());
 }
 
@@ -56,7 +59,16 @@ export async function type(host: HTMLElement, selector: string, text: string): P
   await settle();
 }
 
-/** Presses the radio button or checkbox whose label holds `words`. */
+/** Answers a question of the shared track (`YesOrNo`, `RangeSelector`): the one whose name starts with `question`. */
+export async function answerTo(host: HTMLElement, question: string, words: string): Promise<void> {
+  const track = [...host.querySelectorAll<HTMLElement>("[role=group][aria-label]")].find(
+    (group) => reachable(group) && (group.getAttribute("aria-label") ?? "").startsWith(question),
+  );
+  if (track === undefined) throw new Error(`No question "${question}"`);
+  await press(track, words);
+}
+
+/** Presses the checkbox whose label holds `words`. */
 export async function choose(host: HTMLElement, words: string): Promise<void> {
   const label = [...host.querySelectorAll("label")].find((item) => item.textContent.includes(words));
   const input = label?.querySelector("input");

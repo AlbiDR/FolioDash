@@ -15,7 +15,7 @@ import {
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { countOf } from "../../../presentation/count-text";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
@@ -82,7 +82,7 @@ async function saveWith(
   connect(WORKBOOK);
   await settle();
   await press(host, "Continue");
-  await choose(host, "No money moved");
+  await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
   await confirm(host, `Confirm and save ${countOf(review.entries.length, "statement")}`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };

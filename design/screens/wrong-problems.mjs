@@ -20,8 +20,8 @@ export const errors = [
   [["Typed by hand: no answer yet", (p, c) => {
     const s = card(c, p, "Typed by hand");
     heading(s, "Did you buy or sell any funds?");
-    P.boxes(s, [["No, only the prices changed", "You still have the same shares"], ["Yes, in some funds", "Bought, sold, switched or got a payout"]], -1);
-    words(s, "Choose yes or no.");
+    P.yesNo(s, c.phone);
+    words(s, "Choose yes or no.", "small/regular", "color/loss");
   }], ["Typed by hand: a value is missing", (p, c) => {
     const s = card(c, p, "Typed by hand");
     heading(s, "Global Equity");
@@ -89,10 +89,10 @@ export const confirms = [
    ["Restore from this device", (p, c) => restore(c, p, { empty: true, expenses: false })]],
   [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", consent: ["Restore this history into my empty expense store"], hintText: "Tick the confirmation above to enable restore once Google is checked.", actions: [["Restore expense history", { kind: "Accent", state: "Disabled" }]] })],
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
-  [["Radio choices: the money question", (p, c) => {
+  [["Yes or no: the money question", (p, c) => {
     const s = card(c, p, "Money in and out");
     words(s, "Did money go in or out?", "small/semibold");
-    P.boxes(s, [["Yes, money went in or out"], ["No money moved"]], 0);
+    P.yesNo(s, c.phone, "Yes");
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
   }], ["The explanation, open", (p, c) => {

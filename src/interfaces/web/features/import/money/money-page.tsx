@@ -8,7 +8,7 @@ import { Button } from "../../../shared/controls/actions/button";
 import { CheckField } from "../../../shared/controls/choices/check-field";
 import { IssueList } from "../../../shared/controls/issue-list";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { AnswerBoxes } from "../../../shared/controls/choices/radio-choices";
+import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Presence } from "../../../shared/ui/presence";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -26,11 +26,6 @@ import { MovedElsewhere } from "./moved-elsewhere";
 import { ShareWords } from "./share-words";
 import "../styles/review.css";
 import "../styles/money.css";
-
-const MOVED_CHOICES = [
-  ["no", "No money moved"],
-  ["yes", "Yes, money went in or out"],
-] as const;
 
 function Part(props: { readonly title: string; readonly lead?: string; readonly children: ComponentChildren }) {
   const id = useId();
@@ -235,11 +230,10 @@ export function MoneyPage(props: {
                       <legend>
                         Did money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
-                      <AnswerBoxes
-                        name={`${prefix}-moved-${item.key}`}
+                      <YesOrNo
+                        question={`Did money go in or out ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
                         value={item.answer}
-                        choices={MOVED_CHOICES}
-                        onChoose={(said) => {
+                        onAnswer={(said) => {
                           const { from, to } = item;
                           change(({ moved }) => ({
                             moved: {

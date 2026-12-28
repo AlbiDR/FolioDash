@@ -6,16 +6,12 @@ import { Button } from "../../../shared/controls/actions/button";
 import { CheckField } from "../../../shared/controls/choices/check-field";
 import { Notice } from "../../../shared/controls/notice";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { AnswerBoxes } from "../../../shared/controls/choices/radio-choices";
+import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { EarlierMistake } from "../steps/earlier-mistake";
 import type { ManualDraft, ManualPath } from "./manual-path";
 
 const QUESTION = "Did you buy or sell any funds?";
-const ANSWERS = [
-  ["no", "No, only the prices changed", "You still have the same shares"],
-  ["yes", "Yes, in some funds", "Bought, sold, switched or got a payout"],
-] as const;
 
 /**
  * The first step: whether anything was bought or sold since the last statement, in which funds, and the day. No answer is
@@ -59,52 +55,52 @@ export function MoneyStep(props: {
         <p class="hint">
           {since === undefined
             ? "Choose the day. Then enter each fund you hold: what you have put in and what it is worth."
-            : `Since your last statement, on ${formatDateLong(since)}.`}
+            : `Since your last statement, on ${formatDateLong(since)}. A switch or a payout counts too.`}
         </p>
       </header>
       {since !== undefined && (
         <fieldset class="choice" {...missing("answer")}>
           <legend class="visually-hidden">{QUESTION}</legend>
-          <AnswerBoxes
-            name={`${id}-moved`}
+          <YesOrNo
+            question={QUESTION}
             value={draft.moneyMoved}
-            choices={ANSWERS}
-            onChoose={(moneyMoved) => {
+            onAnswer={(moneyMoved) => {
               props.change({ moneyMoved });
             }}
-            within={
-              <ShowWhen value={draft.moneyMoved === "yes"}>
-                <fieldset class="choice manual-which" {...missing("funds")}>
-                  <legend class="visually-hidden">In which funds?</legend>
-                  <div class="manual-which-funds">
-                    {held.map((entry) => (
-                      <CheckField
-                        key={entry.id}
-                        checked={entry.moved}
-                        onCheck={(moved) => {
-                          props.onTick(entry.fund.isin, moved);
-                        }}
-                      >
-                        <span data-travels={entry.fund.isin}>{entry.fund.name}</span>
-                      </CheckField>
-                    ))}
-                    <CheckField checked={draft.bought} onCheck={props.onBought}>
-                      A fund I did not have before
-                    </CheckField>
-                  </div>
-                  <ShowWhen value={waiting.funds}>
-                    {(words) => (
-                      <LiveStatus id={`${id}-funds`} class="field-error" urgent>
-                        {words}
-                      </LiveStatus>
-                    )}
-                  </ShowWhen>
-                  <p class="hint">For a switch, tick both funds.</p>
-                  <EarlierMistake />
-                </fieldset>
-              </ShowWhen>
-            }
           />
+          <ShowWhen value={draft.moneyMoved === "no"}>
+            <p class="hint">Then only the prices changed, and you still have the same shares.</p>
+          </ShowWhen>
+          <ShowWhen value={draft.moneyMoved === "yes"}>
+            <fieldset class="choice manual-which" {...missing("funds")}>
+              <legend class="visually-hidden">In which funds?</legend>
+              <div class="manual-which-funds">
+                {held.map((entry) => (
+                  <CheckField
+                    key={entry.id}
+                    checked={entry.moved}
+                    onCheck={(moved) => {
+                      props.onTick(entry.fund.isin, moved);
+                    }}
+                  >
+                    <span data-travels={entry.fund.isin}>{entry.fund.name}</span>
+                  </CheckField>
+                ))}
+                <CheckField checked={draft.bought} onCheck={props.onBought}>
+                  A fund I did not have before
+                </CheckField>
+              </div>
+              <ShowWhen value={waiting.funds}>
+                {(words) => (
+                  <LiveStatus id={`${id}-funds`} class="field-error" urgent>
+                    {words}
+                  </LiveStatus>
+                )}
+              </ShowWhen>
+              <p class="hint">For a switch, tick both funds.</p>
+              <EarlierMistake />
+            </fieldset>
+          </ShowWhen>
           <ShowWhen value={waiting.answer}>
             {(words) => (
               <LiveStatus id={`${id}-answer`} class="field-error" urgent>

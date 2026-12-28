@@ -48,10 +48,9 @@ interface Rule {
 /** Every rule the check knows, by name. Rules are added as the copies of a component are moved onto it. */
 export const RULES: Readonly<Record<string, Rule>> = {
   "field-control": {
-    use: "Draw the control through Field (shared/controls/field.tsx), spreading its `control`, or use AmountField, DateField, SelectField, CheckField, RadioChoices or FilePicker.",
+    use: "Draw the control through Field (shared/controls/field.tsx), spreading its `control`, or use AmountField, DateField, SelectField, CheckField, AnswerTrack or FilePicker.",
     allowed: [
       "shared/controls/choices/check-field.tsx",
-      "shared/controls/choices/radio-choices.tsx",
       "shared/controls/file-picker.tsx",
       // The charts' own date slider: a shared control, read by pointing as well as by keys.
       "presentation/charts/chart-date-control.tsx",
@@ -66,8 +65,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     allowed: ["shared/controls/choices/check-field.tsx"],
   },
   "radio-input": {
-    use: "Use RadioChoices (shared/controls/choices/radio-choices.tsx).",
-    allowed: ["shared/controls/choices/radio-choices.tsx"],
+    use: "Use YesOrNo (shared/controls/choices/yes-or-no.tsx) or RangeSelector (shared/ui/range-selector.tsx).",
+    allowed: [],
   },
   "file-input": {
     use: "Use FilePicker (shared/controls/file-picker.tsx).",

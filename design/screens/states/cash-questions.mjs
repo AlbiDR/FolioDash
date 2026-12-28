@@ -6,7 +6,7 @@ import { C } from "../../parts/components.mjs";
 import { fundCard, summary, rail } from "../signed-in/review.mjs";
 import { askDay, historyList, wrongFile } from "../signed-in/history-list.mjs";
 import * as P from "../signed-in/parts.mjs";
-import { message, card, words, hint, heading, consent, radio, field, fix, full } from "../wrong-kit.mjs";
+import { message, card, words, hint, heading, consent, field, fix, full } from "../wrong-kit.mjs";
 
 const DATE = "17 December 2026";
 const HELD = { name: "Global Equity", isin: "XSDEMOEQ0008", value: "29.104,20€", net: "19.250,00€" };
@@ -37,9 +37,9 @@ function money(p, state, label, value, note) {
   if (note !== undefined) fix(f, { name: "Note", type: "TEXT" }, QUIET);
   if (value === "0,00") fix(f, { name: "Value", type: "TEXT" }, QUIET);
 }
-const choice = (question, options, chosen) => (p) => { words(p, question); options.forEach((o, i) => radio(p, o, i === chosen ? "Yes" : "No")); };
-const gone = (chosen) => choice("This fund is not included in your update. Did you sell all of it?", ["Yes, fully sold", "No, I did not sell it"], chosen);
-const zero = (chosen) => choice("This update lists the fund at zero value. Do you still hold it?", ["Keep it active at zero", "It was fully sold"], chosen);
+const choice = (question, answer) => (p, phone) => { words(p, question); P.yesNo(p, phone, answer); };
+const gone = (answer) => choice("This fund is not included in your update. Did you sell all of it?", answer);
+const zero = (answer) => choice("This update lists the fund at zero value. Do you still hold it?", answer);
 const both = (...draws) => (p, phone) => draws.forEach((d) => d(p, phone));
 const sale = (value, state = "Filled") => (p) => money(p, state, SOLD, value, PAID);
 const moved = (state, added, note) => (p, phone) => {
@@ -69,9 +69,9 @@ export const cashQuestions = [
   [["More shares than last time: the money, worked out", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "120 more shares"); moved("Filled", "2.400,00", BOUGHT)(p, phone); } })],
    ["Fewer shares: the money is asked", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "20 fewer shares, worth about 485,00€ at the statement's price"); money(p, "Rest", "Money added to this fund (EUR)", "0,00"); money(p, "Rest", "Money received from this fund (EUR)", "0,00"); P.button(p, phone, "No money moved for this fund", "Secondary", 260); } })]],
   [["A fund the file does not list, asked", fund(GONE, "Not included in this update", { ask: gone() })],
-   ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone(0), sale("4.612,75")) })]],
-  [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero(0) })],
-   ["Zero value because it was sold", fund(ZERO, "Still held", { ask: both(zero(1), sale("0,00", "Rest")) })]],
+   ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone("Yes"), sale("4.612,75")) })]],
+  [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero("Yes") })],
+   ["Zero value because it was sold", fund(ZERO, "Still held", { ask: both(zero("No"), sale("0,00", "Rest")) })]],
   [["A closed fund with value again, asked", fund(BACK, "Closed before, held again", { ask: held("No") })],
    ["Held again, with the money that went in", fund(BACK, "Closed before, held again", { ask: both(held("Yes"), moved("Filled", "2.500,00")) })]],
   [["Confirm pressed too early: each open question says so", (p, c) => {
@@ -79,13 +79,13 @@ export const cashQuestions = [
     fundCard(p, BACK, { state: "Closed before, held again", ask: held("No"), wrong: WRONG.back }, c.phone);
     words(p, "Some questions above still need an answer.", "small/regular", "color/loss");
   }], ["The panel beside them, on a phone under them", (p, c) => rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 0.6, status: "3 of 5 funds answered.", after: "Pending" })]],
-  [["Sold, but nothing entered", fund(GONE, "Not included in this update", { ask: both(gone(0), sale("0,00", "Invalid")), wrong: WRONG.sale })],
+  [["Sold, but nothing entered", fund(GONE, "Not included in this update", { ask: both(gone("Yes"), sale("0,00", "Invalid")), wrong: WRONG.sale })],
    ["An amount that cannot be read", fund(HELD, "Still held", { ask: moved("Invalid", "1,000.50"), wrong: WRONG.read })]],
   [["A first statement, with no starting amount entered", fund(HELD, undefined, { before: false, ask: (p) => money(p, "Invalid", "Money you have put in so far (EUR)", "0,00"), wrong: WRONG.opening })]],
   [["The money question left open", (p, c) => {
     const s = card(c, p, "Money in and out");
     words(s, "Did money go in or out?", "small/semibold");
-    P.boxes(s, [["Yes, money went in or out"], ["No money moved"]], -1);
+    P.yesNo(s, c.phone);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
     fundCard(s, HELD, { wrong: WRONG.money }, c.phone);
@@ -105,7 +105,7 @@ export const cashQuestions = [
     words(s, "Is this the same fund?", "small/semibold");
     hint(s, WHY);
     typedFacts(s, true);
-    P.boxes(s, [["Yes, the same fund"], ["No, they are two funds"]], -1);
+    P.yesNo(s, c.phone);
     words(s, "Choose an answer to continue.", "small/regular", "color/loss");
   }], ["The same, when more than one fund of the file could be it", (p, c) => {
     const s = card(c, p, "Same fund");

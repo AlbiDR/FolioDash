@@ -3,7 +3,6 @@ import { parseItalianAmount } from "../../../../../core/values/money";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { RadioChoices } from "../../../shared/controls/choices/radio-choices";
 import { Presence } from "../../../shared/ui/presence";
 import { RangeSelector } from "../../../shared/ui/range-selector";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -20,11 +19,13 @@ const USUAL = [
   { id: "other", label: "Other" },
 ] as const;
 
+/** The three rare things, and what each one means once it is chosen. */
 const RARE = [
-  ["paidOut", "It paid me cash", "My shares stayed the same"],
-  ["freeShares", "More shares, no money", "A payout became shares, or a split"],
-  ["both", "I bought and sold", "Both since the last statement"],
+  { id: "paidOut", label: "Got cash", means: "A payout. Your shares stayed the same." },
+  { id: "freeShares", label: "Got shares", means: "A payout that became shares, or a split. No money moved." },
+  { id: "both", label: "Both", means: "You bought and sold since the last statement." },
 ] as const;
+const RARE_KINDS = "A payout, a split, or buying and selling in one go.";
 
 /**
  * A ticked fund: first what happened to it, then only the figures that belong to that. Nothing is chosen for the person,
@@ -66,14 +67,15 @@ export function HeldCard(
         />
         <Presence show={entry.happened === "other"}>
           <div class="manual-rare">
-            <RadioChoices
-              name={`${id}-other`}
+            <RangeSelector
+              label={`What else happened to ${fund.name}?`}
+              options={RARE}
               value={entry.other}
-              choices={RARE}
-              onChoose={(other) => {
+              onChange={(other) => {
                 onChange({ other });
               }}
             />
+            <p class="hint">{RARE.find((rare) => rare.id === entry.other)?.means ?? RARE_KINDS}</p>
           </div>
         </Presence>
         <ShowWhen value={open}>

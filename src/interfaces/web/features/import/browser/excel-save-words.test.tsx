@@ -13,7 +13,7 @@ import {
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, notices, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, notices, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ExcelHistoryView } from "../excel-history-view";
@@ -85,7 +85,7 @@ async function saveWith(
   connect(true);
   await settle();
   await press(host, "Continue");
-  await choose(host, "No money moved");
+  await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");
   await press(host, "Confirm and save 2 statements");
   return { connect };

@@ -45,7 +45,7 @@ export function money(s, phone, { answered = false } = {}) {
   side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2.092,00€ at the statement's price", "Money received", answered ? "2.085,00" : undefined, RECEIVED), () => {}]);
   const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
   P.h(none, "Did money go in or out between 10 October and 10 December 2025?", "small/semibold");
-  P.boxes(none, [["No money moved"], ["Yes, money went in or out"]], answered ? 0 : -1);
+  P.yesNo(none, phone, answered ? "No" : undefined);
   if (answered) {
     const said = part(s, "Money you said moved somewhere else");
     P.para(said, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.");

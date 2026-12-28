@@ -10,7 +10,7 @@ import { applyImport } from "../../../../../core/statements/import-plan";
 import { type Decimal, decimalToString } from "../../../../../core/values/decimal";
 import { command, date, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import { RECORD_RESULTS } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/forms-and-buttons.css";
@@ -27,8 +27,7 @@ afterEach(() => {
 });
 
 const [A, B] = ["US0378331005", "IE0004445015"];
-const NO = "No, only the prices changed";
-const YES = "Yes, in some funds";
+const QUESTION = "Did you buy or sell any funds?";
 
 function ledger(): LedgerState {
   const first = applyImport(
@@ -114,7 +113,7 @@ const row = (isin: string): HTMLElement => {
 /** Says on the card of the one ticked fund what happened to it. */
 const say = async (what: "Bought" | "Sold" | "Sold all" | "Other", rare?: string): Promise<void> => {
   await press(host, what);
-  if (rare !== undefined) await choose(host, rare);
+  if (rare !== undefined) await press(host, rare);
 };
 /** The boxes a card asks for now, by the last part of their ids. A box on its way out is inert and asks nothing. */
 const asked = (isin: string): string[] =>
@@ -122,7 +121,7 @@ const asked = (isin: string): string[] =>
     .filter((input) => input.type === "text" && input.closest("[inert]") === null)
     .map((input) => input.id.replace(`held-${isin}-`, ""));
 const answer = async (moved: readonly string[]): Promise<void> => {
-  await choose(host, moved.length === 0 ? NO : YES);
+  await answerTo(host, QUESTION, moved.length === 0 ? "No" : "Yes");
   for (const fund of moved) await choose(host, fund);
   await press(host, "Continue");
 };
@@ -149,12 +148,12 @@ describe("money", () => {
     expect(field(host, "#manual-date").value).toBe(
       `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`,
     );
-    expect(host.querySelectorAll("input:checked")).toHaveLength(0);
+    expect(host.querySelectorAll("input:checked, [aria-pressed='true']")).toHaveLength(0);
     await press(host, "Continue");
     expect(heading()).toBe("Did you buy or sell any funds?");
     expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no.");
-    expect(document.activeElement?.getAttribute("type")).toBe("radio");
-    await choose(host, YES);
+    expect(document.activeElement?.textContent).toBe("Yes");
+    await answerTo(host, QUESTION, "Yes");
     await press(host, "Continue");
     expect(shown().textContent).toContain("Choose at least one fund.");
     expect(document.activeElement?.getAttribute("type")).toBe("checkbox");
@@ -171,7 +170,7 @@ describe("money", () => {
       expect(heard.unsaved.at(-1)).toBe(false);
     });
     await type(host, "#manual-date", "2999-01-01");
-    await choose(host, NO);
+    await answerTo(host, QUESTION, "No");
     await vi.waitFor(() => {
       expect(heard.unsaved.at(-1)).toBe(true);
     });
@@ -182,7 +181,7 @@ describe("money", () => {
 
   it("asks nothing about money for a first statement", async () => {
     await draw({ from: EMPTY_LEDGER });
-    expect(host.querySelectorAll("[type=radio], [type=checkbox]")).toHaveLength(0);
+    expect(host.querySelectorAll(".choice-track, [type=checkbox]")).toHaveLength(0);
     await press(host, "Continue");
     expect(shown().textContent).toContain("Money you have put in so far");
   });
@@ -227,9 +226,9 @@ describe("values", () => {
       ["Bought", undefined, ["added", "value", "shares"]],
       ["Sold", undefined, ["out", "value", "shares"]],
       ["Sold all", undefined, ["out"]],
-      ["Other", "It paid me cash", ["out", "value"]],
-      ["Other", "More shares, no money", ["value", "shares"]],
-      ["Other", "I bought and sold", ["added", "out", "value", "shares"]],
+      ["Other", "Got cash", ["out", "value"]],
+      ["Other", "Got shares", ["value", "shares"]],
+      ["Other", "Both", ["added", "out", "value", "shares"]],
     ] as const) {
       await say(what, rare);
       expect(asked(A)).toEqual(boxes);
@@ -320,10 +319,8 @@ describe("values", () => {
     expect(shown().textContent).toContain("Sold all for 6.050,00€");
     await press(host, "No, go back");
     await press(host, "Back");
-    const said = [...shown().querySelectorAll("fieldset label:has(input:checked)")].map((each) =>
-      (each.querySelector(".answer-words > span")?.textContent ?? each.textContent).trim(),
-    );
-    expect(said.filter((words) => words !== "")).toEqual([YES, "Synthetic Bond"]);
+    const said = [...shown().querySelectorAll("fieldset [aria-pressed='true'], fieldset label:has(input:checked)")];
+    expect(said.map((each) => each.textContent.trim())).toEqual(["Yes", "Synthetic Bond"]);
   });
 
   it("brings a new fund back as it was typed", async () => {
@@ -449,6 +446,6 @@ describe("check and save", () => {
     await press(host, "Yes, save it");
     expect(heard.recorded).toBe(1);
     expect(heading()).toBe("Did you buy or sell any funds?");
-    expect(host.querySelectorAll("input:checked")).toHaveLength(0);
+    expect(host.querySelectorAll("input:checked, [aria-pressed='true']")).toHaveLength(0);
   });
 });

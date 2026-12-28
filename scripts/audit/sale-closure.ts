@@ -52,7 +52,7 @@ const assertions = await runSyntheticJourney({
     );
 
     // Full sale: the proceeds are required; an explicit zero is a real answer.
-    await choose('input[type=radio][name$="-sold-US0378331005"]:first-of-type');
+    await choose('[role=group][aria-label^="Did you sell all of"] > button:nth-of-type(1)');
     await check(
       "!!document.querySelector('[id$=\"sale-proceeds-US0378331005\"]')",
       "choosing a full sale asks for the total received",
@@ -67,10 +67,10 @@ const assertions = await runSyntheticJourney({
 
     // Zero value: keeping it active is the default; closing it asks for proceeds and drops the money-movement fields.
     await check(
-      "document.querySelector('input[type=radio][name$=\"-zero-AU0000XVGZA3\"]:checked').parentElement.textContent.includes('Keep it active at zero')",
+      "document.querySelector('[role=group][aria-label^=\"Do you still hold\"] > [aria-pressed=true]').textContent.trim()==='Yes'",
       "a zero-value fund defaults to staying active",
     );
-    await choose('input[type=radio][name$="-zero-AU0000XVGZA3"]:not(:checked)');
+    await choose('[role=group][aria-label^="Do you still hold"] > button:nth-of-type(2)');
     await check(
       "!!document.querySelector('[id$=\"sale-proceeds-AU0000XVGZA3\"]')",
       "closing a zero-value fund asks for the total received",
@@ -80,19 +80,19 @@ const assertions = await runSyntheticJourney({
 
     // Reopening is an explicit confirmation, then the shared money question applies.
     await choose("input[type=checkbox][id], fieldset input[type=checkbox]");
-    await choose('input[type=radio][name$="-money-moved"]:not(:checked)');
+    await choose('[role=group][aria-label^="Did money go in or out"] > button:nth-of-type(1)');
     await check(
       "document.querySelectorAll('.fund-question input[id*=\"-in-\"]').length>0",
       "money moved asks reopened and held funds for amounts",
     );
-    await choose('input[type=radio][name$="-money-moved"]:not(:checked)');
+    await choose('[role=group][aria-label^="Did money go in or out"] > button:nth-of-type(2)');
     await waitFor(
       async () =>
         (await evaluate("document.querySelectorAll('.fund-question input[id*=\"-in-\"]').length===0")) === true,
       "money fields leaving",
     );
     await check(
-      "document.querySelector('input[type=radio][name$=\"-money-moved\"]:checked').parentElement.textContent.includes('No money moved')",
+      "document.querySelector('[role=group][aria-label^=\"Did money go in or out\"] > [aria-pressed=true]').textContent.trim()==='No'",
       "no money moved removes those fields",
     );
 
