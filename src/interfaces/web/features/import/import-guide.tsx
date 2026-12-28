@@ -31,7 +31,7 @@ export function ImportGuide(): JSX.Element {
         <div>
           <dt>By hand</dt>
           <dd>
-            First whether you added or took out money, then what each fund is worth. For a new fund add the ISIN, the
+            First whether you bought or sold any funds, then what each fund is worth. For a new fund add the ISIN, the
             fund's 12-character code on your bank statement, if it has one. A fund without one is recognized by its
             name, so write it the same way each time.
           </dd>

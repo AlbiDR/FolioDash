@@ -1,5 +1,5 @@
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
-import { type StatementUnits, sharePrices } from "../../../../core/portfolio/share-price";
+import { type StatementUnits, sharePrices, unpaidCountChanges } from "../../../../core/portfolio/share-price";
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
@@ -108,6 +108,7 @@ export function overviewFromLedger(
       actions: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.action ?? null),
       cashUnmoved: unmoved,
       prices: sharePrices(dates, values, fund.isin, units, unmoved),
+      countChanges: unpaidCountChanges(dates, values, fund.isin, units, unmoved),
       plotted: plottedLines(state, fund.isin, monthOf, metrics),
       latest:
         current === undefined

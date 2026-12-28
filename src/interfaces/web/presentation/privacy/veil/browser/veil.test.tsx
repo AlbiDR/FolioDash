@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import "../../../../shared/tokens.css";
 import "../../../../app/styles/controls-and-charts.css";
 import "../veil.css";
-import { AnimatedFigure } from "../../../animated-figure";
+import { AnimatedFigure } from "../../../figures/animated-figure";
 
 const host = document.createElement("div");
 host.style.cssText = "font: 32px var(--font-body); padding: 40px; color: #111";

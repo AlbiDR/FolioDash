@@ -1,4 +1,4 @@
-import { type EuroCents, bareFigure, formatEuro } from "../../../../../core/values/money";
+import { type EuroCents, bareFigure, formatEuro } from "../../../../core/values/money";
 
 const ITALIAN_DECIMAL = /^(\d{1,3}(?:(?:\.\d{3})+|(?: \d{3})+)|\d+)(?:,(\d{1,6}))?$/u;
 
@@ -16,7 +16,13 @@ export function isUnreadableFigure(typed: string | undefined): boolean {
   return (typed ?? "").trim() !== "" && plainDecimal(typed) === null;
 }
 
-/** Plain decimal text (`1234.50`) in Italian notation (`1.234,5`), with no more decimals than it needs, or `least`. */
+/**
+ * Plain decimal text (`1234.50`) in Italian notation (`1.234,5`), with no more decimals than it needs, or `least`: a share
+ * count, or what one share costs.
+ *
+ * @catalogue Amounts and privacy
+ * @instead `toLocaleString` or a replaced comma for a number that is not an amount of money
+ */
 export function italianDecimal(plain: string, least = 0): string {
   const [whole = "", fraction = ""] = plain.split(".");
   const kept = fraction.replace(/0+$/u, "").padEnd(least, "0");

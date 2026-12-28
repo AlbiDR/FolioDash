@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nameFundId } from "../values/isin";
-import { isStatementUnits, knownUnits, sharePrice, sharePrices } from "./share-price";
+import { isStatementUnits, knownUnits, sharePrice, sharePrices, unpaidCountChanges } from "./share-price";
 import type { EuroCents } from "../values/money";
 import type { IsoDate } from "../values/iso-date";
 
@@ -116,6 +116,43 @@ describe("units known from a neighboring statement", () => {
     const statements = [{ date: day("2026-02-28"), units: { XS1: "100" } }];
     // 1,000.00 € and 1,100.00 € over the same 100 shares.
     expect(sharePrices(dates, [cents(1_000_00), cents(1_100_00)], "XS1", statements, [false, true])).toEqual([10, 11]);
+  });
+});
+
+describe("a count that changed without money", () => {
+  const dates = [day("2026-01-31"), day("2026-02-28"), day("2026-03-31"), day("2026-04-30")];
+  const changes = (
+    counts: readonly (string | undefined)[],
+    unmoved: readonly boolean[] = [false, true, true, true],
+    values: readonly (EuroCents | null)[] = dates.map(() => cents(1_000_00)),
+  ) =>
+    unpaidCountChanges(
+      dates,
+      values,
+      "XS1",
+      dates.flatMap((date, index) => {
+        const count = counts[index];
+        return [{ date, units: count === undefined ? {} : { XS1: count } }];
+      }),
+      unmoved,
+    );
+  const none = [null, null, null, null];
+
+  it("is told at the statement that first lists the new count", () => {
+    expect(changes(["100", "100.0", "200", "200"])).toEqual([null, null, { from: "100.0", to: "200" }, null]);
+  });
+  it("is found across statements that list no count", () => {
+    expect(changes(["100", undefined, undefined, "200"])).toEqual([null, null, null, { from: "100", to: "200" }]);
+  });
+  it("is not told where money explains it, wherever between the two counts it moved", () => {
+    expect(changes(["100", undefined, undefined, "200"], [false, true, false, true])).toEqual(none);
+    expect(changes(["100", undefined, undefined, "200"], [false, false, true, true])).toEqual(none);
+    expect(changes(["100", undefined, undefined, "200"], [])).toEqual(none);
+  });
+  it("is not told across a stretch the fund was not held, or for a count that is no number", () => {
+    const [held, gone] = [cents(1_000_00), null];
+    expect(changes(["100", undefined, "200", "200"], undefined, [held, gone, held, held])).toEqual(none);
+    expect(changes(["100", "0", "1e3", "100"])).toEqual(none);
   });
 });
 

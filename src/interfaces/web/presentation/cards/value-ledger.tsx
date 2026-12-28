@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import type { EuroCents } from "../../../../core/values/money";
 import { Stratum, type StratumStep } from "../../shared/controls/cards/stratum";
-import { Percent, Signed } from "../signed-figures";
+import { Percent, Signed } from "../figures/signed-figures";
 import "./value-ledger.css";
 
 /**

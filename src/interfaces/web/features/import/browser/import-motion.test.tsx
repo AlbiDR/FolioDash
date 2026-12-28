@@ -113,7 +113,7 @@ async function rested(): Promise<void> {
     .poll(() => {
       for (const animation of document.getAnimations()) animation.finish();
       return host.querySelectorAll(
-        "[data-stepping], .step-copy, [data-present='false']:not([hidden]), :is(li, .manual-fund)[inert]",
+        "[data-stepping], .step-copy, [data-present='false']:not([hidden]), :is(li, .manual-fund, .value-row)[inert]",
       ).length;
     })
     .toBe(0);
@@ -202,7 +202,7 @@ it("older statements come and go under the newest", async () => {
 /** Typing the values, with money moved in the funds that are named. */
 async function toValues(...moved: readonly string[]): Promise<void> {
   await go("Enter values");
-  await ticked(host, moved.length === 0 ? "No, only the values changed" : "Yes, I added or took out money");
+  await ticked(host, moved.length === 0 ? "No, only the prices changed" : "Yes, in some funds");
   for (const fund of moved) await ticked(host, fund);
   await go("Continue");
 }
@@ -215,16 +215,16 @@ async function toQuestions(): Promise<void> {
 it("which funds money moved in is asked for in its own time", async () => {
   await go("Enter values");
   await glides(() => {
-    pressed("Yes, I added or took out money");
+    pressed("Yes, in some funds");
   });
   await glides(() => {
-    pressed("No, only the values changed");
+    pressed("No, only the prices changed");
   });
 });
 
 it("a step takes the place of the one before it, and gives it back", async () => {
   await go("Enter values");
-  await go("No, only the values changed");
+  await go("No, only the prices changed");
   await glides(() => {
     pressed("Continue");
   });
@@ -245,7 +245,7 @@ it("a fund added, taken away or brought back moves the page from where it is", a
   await glides(() => {
     pressed("Remove new fund 2");
   });
-  expect(host.querySelectorAll(".manual-fund")).toHaveLength(3);
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(1);
 });
 
 it("a new fund that was taken away does not stop the form from going on while it fades", async () => {
@@ -253,18 +253,18 @@ it("a new fund that was taken away does not stop the form from going on while it
   pressed("Remove new fund");
   await rendered();
   holdAtStart();
-  expect(host.querySelector(".manual-fund[inert]")).not.toBeNull();
+  expect(host.querySelector("[inert] .manual-fund, .manual-fund[inert]")).not.toBeNull();
   // It was the only fund money had moved in, so the first question is open again.
   pressed("Check before saving");
   await rested();
-  expect(find(".manual-step:not([hidden]) h3").textContent).toBe("Did you add or take out money?");
+  expect(find(".manual-step:not([hidden]) h3").textContent).toBe("Did you buy or sell any funds?");
 });
 
 it("a fund that is taken away fades at its place, out of reach, while the next one goes there", async () => {
   await page.viewport(414, 2000);
   await toValues("A fund I did not have before");
   await go("Add another fund");
-  const [first, second] = [...host.querySelectorAll<HTMLElement>(".manual-fund")].slice(2);
+  const [first, second] = [...host.querySelectorAll<HTMLElement>(".manual-fund")];
   if (first === undefined || second === undefined) throw new Error("No two new funds");
   // Against the page: the window may go to the field that is typed in next.
   const top = (part: HTMLElement): number => part.getBoundingClientRect().top - host.getBoundingClientRect().top;
@@ -281,17 +281,53 @@ it("a fund that is taken away fades at its place, out of reach, while the next o
   await expect.poll(() => Math.abs(top(second) - at)).toBeLessThan(1);
 });
 
-it("selling all of a fund, and asking for its shares, change its card from where it is", async () => {
+it("what happened to a fund brings its boxes, and takes them away, from where its card is", async () => {
   await toValues("Fund FUNDA");
   await glides(() => {
-    pressed("I sold all of Fund FUNDA");
+    pressed("Bought");
   });
   await glides(() => {
-    pressed("I still hold some of Fund FUNDA");
+    pressed("Other");
   });
   await glides(() => {
-    pressed("Shares of Fund FUNDB");
+    pressed("It paid me cash");
   });
+  await glides(() => {
+    pressed("Sold all");
+  });
+});
+
+it("a fund that is gone leaves the short list for a card of its own", async () => {
+  await toValues();
+  await glides(() => {
+    pressed("Add the shares of Fund FUNDB");
+  });
+  await glides(() => {
+    typed(`#held-${SECOND}-value`, "0");
+  });
+  await glides(() => {
+    pressed("I sold all of Fund FUNDB");
+  }, 4);
+  expect(host.querySelectorAll(".manual-fund")).toHaveLength(1);
+  expect(host.querySelectorAll(".value-row")).toHaveLength(1);
+});
+
+it("the edge around an answer flows to the next one, and the last box unfolds with it", async () => {
+  await go("Enter values");
+  await go("No, only the prices changed");
+  const ring = (): DOMRect => find(".answer-ring").getBoundingClientRect();
+  const boxes = (): DOMRect[] => [...host.querySelectorAll(".answer-box")].map((box) => box.getBoundingClientRect());
+  expect(Math.abs(ring().top - (boxes()[0]?.top ?? 0))).toBeLessThan(1);
+  const from = ring();
+  pressed("Yes, in some funds");
+  await rendered();
+  holdAtStart();
+  expect(Math.abs(ring().top - from.top)).toBeLessThan(1);
+  expect(Math.abs(ring().bottom - from.bottom)).toBeLessThan(1);
+  await rested();
+  const last = boxes()[1];
+  expect(Math.abs(ring().top - (last?.top ?? 0))).toBeLessThan(1);
+  expect(Math.abs(ring().bottom - (last?.bottom ?? 0))).toBeLessThan(1);
 });
 
 it("the money questions open from the short one, and what cannot be recorded comes and goes", async () => {

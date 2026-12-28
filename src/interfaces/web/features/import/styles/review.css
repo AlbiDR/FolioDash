@@ -118,18 +118,8 @@ section.questions,
 .import fieldset.choice > :nth-child(n + 3) {
   margin-top: var(--space-2);
 }
-.radio-pair {
-  display: grid;
-  gap: var(--space-1);
-}
 .import fieldset.choice[aria-invalid="true"] input[type="radio"] {
   border-color: var(--color-error);
-}
-@media (min-width: 47.501rem) {
-  .radio-pair {
-    grid-template-columns: repeat(2, minmax(0, 18.5rem));
-    gap: var(--space-3);
-  }
 }
 @media (min-width: 70rem) {
   .review .questions-body {

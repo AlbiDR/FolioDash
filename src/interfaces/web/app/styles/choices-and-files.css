@@ -1,6 +1,6 @@
 /* Tick boxes and file boxes, each with one look on every screen. */
 
-/* A tick box (`CheckField`, shared/controls/check-field.tsx) and one answer of two (`RadioChoices`), beside their words. The
+/* A tick box (`CheckField`, shared/controls/choices/check-field.tsx) and one answer of two (`RadioChoices`), beside their words. The
  * whole row is the target, answers a pointer and carries the focus ring; its tint reaches 8px past the box and the words,
  * which stand on the text edge of what is above. The control is the browser's own, drawn here so it looks the same in every
  * browser: sunken while empty, the accent once chosen. */

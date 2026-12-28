@@ -6,7 +6,7 @@ import { interpretStatement } from "./interpret-statement";
 import { Session } from "./session";
 import { revokeToken, signIn } from "../../../../adapters/browser/connection/google-identity";
 import { createExpenseCache } from "../../../../adapters/browser/storage/expense-cache";
-import { createImportDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
+import { createImportDraftStore, createTypedDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
 import { createRevisionPendingStore } from "../../../../adapters/browser/storage/revision-pending";
 import { createAccountHintStore } from "../../../../adapters/browser/connection/connection-memory";
 import { createDurableStore } from "../../../../adapters/browser/storage/durable-store";
@@ -74,6 +74,7 @@ export function createBrowserSession(clientId: string): Session {
       : browserLedgerCache,
     revisionPending: createRevisionPendingStore(() => window.localStorage, `${PREFIX}revision-pending.v1.`),
     importDrafts: createImportDraftStore(() => window.localStorage, `${PREFIX}import-draft.v1`),
+    typedDrafts: createTypedDraftStore(() => window.localStorage, `${PREFIX}typed-statement.v1`),
     // Checkpoint copies, receipts and the cross-window lock all carry the build prefix, so the synthetic build never meets real ones.
     checkpointStore: createCheckpointStore(() => window.localStorage, PREFIX),
     checkpointLock: createCheckpointLock(

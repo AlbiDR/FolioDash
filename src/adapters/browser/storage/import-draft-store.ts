@@ -1,5 +1,11 @@
 import type { ExcelHistoryEntry } from "../../../applications/import/excel-history";
-import type { ImportDraft, ImportDrafts } from "../../../applications/import/import-draft";
+import type {
+  ImportDraft,
+  ImportDrafts,
+  KeptDrafts,
+  TypedStatementDraft,
+  TypedStatementDrafts,
+} from "../../../applications/import/import-draft";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { parseStoredSheet, toStoredSheet } from "../../../core/statements/raw-sheet";
 import { asRecord } from "../../../core/values/record";
@@ -27,10 +33,14 @@ function unpacked(value: unknown): ExcelHistoryEntry | null {
 }
 
 /**
- * An unfinished import, whole or not at all: its checksum refuses a copy that is not exactly what was kept. Another
+ * One unfinished entry, whole or not at all: its checksum refuses a copy that is not exactly what was kept. Another
  * version's copy, or one for another spreadsheet, is not offered.
  */
-export function createImportDraftStore(open: () => KeyValueStore, key = "foliodash.import-draft.v1"): ImportDrafts {
+function createKeptDrafts<Draft>(
+  open: () => KeyValueStore,
+  key: string,
+  form: { readonly pack: (draft: Draft) => unknown; readonly unpack: (body: Record<string, unknown>) => Draft | null },
+): KeptDrafts<Draft> {
   const clear = (): void => {
     try {
       open().removeItem(key);
@@ -48,16 +58,14 @@ export function createImportDraftStore(open: () => KeyValueStore, key = "folioda
           return null;
         const { workbook } = stored;
         if (workbook !== "" && workbook !== workbookId) return null;
-        const draft = JSON.parse(body) as Record<string, unknown>;
-        const entries = (draft["entries"] as unknown[]).map(unpacked);
-        return entries.some((entry) => entry === null) ? null : ({ ...draft, entries } as unknown as ImportDraft);
+        return form.unpack(JSON.parse(body) as Record<string, unknown>);
       } catch {
         return null;
       }
     },
     save(workbookId, draft) {
       try {
-        const body = JSON.stringify({ ...draft, entries: draft.entries.map(packed) });
+        const body = JSON.stringify(form.pack(draft));
         const text = JSON.stringify({
           version: VERSION,
           workbook: workbookId ?? "",
@@ -76,4 +84,26 @@ export function createImportDraftStore(open: () => KeyValueStore, key = "folioda
     },
     clear,
   };
+}
+
+/** The unfinished import: its list of files and typed months, with their answers. */
+export function createImportDraftStore(open: () => KeyValueStore, key = "foliodash.import-draft.v1"): ImportDrafts {
+  return createKeptDrafts<ImportDraft>(open, key, {
+    pack: (draft) => ({ ...draft, entries: draft.entries.map(packed) }),
+    unpack: (draft) => {
+      const entries = (draft["entries"] as unknown[]).map(unpacked);
+      return entries.some((entry) => entry === null) ? null : ({ ...draft, entries } as unknown as ImportDraft);
+    },
+  });
+}
+
+/** The one statement being typed by hand. */
+export function createTypedDraftStore(
+  open: () => KeyValueStore,
+  key = "foliodash.typed-statement.v1",
+): TypedStatementDrafts {
+  return createKeptDrafts<TypedStatementDraft>(open, key, {
+    pack: (draft) => draft,
+    unpack: (draft) => draft as unknown as TypedStatementDraft,
+  });
 }

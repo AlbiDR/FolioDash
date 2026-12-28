@@ -1,9 +1,9 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { createMotion } from "../shared/motion/animate";
-import { cueBeforePaint } from "../shared/ui/change-cue";
-import { MASK } from "./privacy/privacy-choice";
-import { createVeil } from "./privacy/veil/veil";
+import { createMotion } from "../../shared/motion/animate";
+import { cueBeforePaint } from "../../shared/ui/change-cue";
+import { MASK } from "../privacy/privacy-choice";
+import { createVeil } from "../privacy/veil/veil";
 
 interface AnimatedFigureProps {
   readonly text: string;

@@ -1,17 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { ImportDraft, ImportDrafts } from "../../../../../applications/import/import-draft";
+import type { KeptDrafts } from "../../../../../applications/import/import-draft";
 
 /** Typing rests this long before what was typed is written down. */
 const REST_MS = 400;
 
 /**
- * Keeps an unfinished import on this device while it changes, and at once when the page is left. Null forgets it. Answers
+ * Keeps an unfinished import or typed statement on this device while it changes, and at once when the page is left. Null forgets it. Answers
  * whether what is on screen is kept, or null before that is known.
  */
-export function useKeptDraft(
-  drafts: ImportDrafts | undefined,
+export function useKeptDraft<Draft>(
+  drafts: KeptDrafts<Draft> | undefined,
   workbookId: string | undefined,
-  draft: ImportDraft | null,
+  draft: Draft | null,
 ): boolean | null {
   const [kept, setKept] = useState<boolean | null>(null);
   const waiting = useRef<(() => boolean) | null>(null);

@@ -46,11 +46,6 @@
   border-color: var(--color-error);
 }
 
-/* A fund left empty keeps the last statement's value. It reads as unchanged at a glance: a quieter box, the last value in
- * gray inside the field, and its state in words (color is never the only cue). Typing a value brings it forward. */
-.manual-fund[data-same="true"] > * {
-  background: var(--color-surface-2);
-}
 .manual-fund .named-card-name {
   font-size: var(--text-body);
 }
@@ -60,26 +55,6 @@
 .manual-fund input::placeholder {
   color: var(--color-muted);
   opacity: 0.85;
-}
-/* A figure that can be typed with one press stands under the box as a hint does, one hint line high. The press area reaches past
- * the line on both sides without moving anything, and the box above keeps the presses that land on it. */
-.offered-figure {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-1);
-  font-size: var(--text-caption);
-}
-.offered-figure > .reveal-gate {
-  block-size: 1lh;
-  align-content: center;
-  justify-items: start;
-  /* Its words, not its press area, stand on the text edge when it wraps. */
-  margin-inline-start: calc(-1 * var(--space-2));
-}
-.field:has(.offered-figure) > input {
-  position: relative;
-  z-index: 1;
 }
 /* What the figures mean and the one rare action share a line. */
 .manual-fund-foot {

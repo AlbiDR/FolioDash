@@ -5,7 +5,7 @@ import { Field } from "../../shared/controls/field";
 import { SelectField } from "../../shared/controls/select-field";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
-import { AnimatedFigure } from "../../presentation/animated-figure";
+import { AnimatedFigure } from "../../presentation/figures/animated-figure";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { useRowGlide } from "../../shared/ui/use-row-glide";

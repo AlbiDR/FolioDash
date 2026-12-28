@@ -9,7 +9,7 @@ import type { ReviewStatement } from "../../../../../applications/import/import-
 import type { EuroCents } from "../../../../../core/values/money";
 import { isUnusableAmount } from "../../../presentation/amount-field";
 import type { Answer } from "../cash-answers";
-import { typedAmount } from "../shares/italian-decimal";
+import { typedAmount } from "../../../presentation/figures/italian-decimal";
 
 /** What the files say about the money of one fund on one statement. Offered in its fields, never saved unasked (FD-040). */
 export interface FoundMoney {

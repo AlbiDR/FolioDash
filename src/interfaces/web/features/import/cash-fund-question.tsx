@@ -1,15 +1,15 @@
 import type { JSX } from "preact";
 import { shownIsin } from "../../../../core/values/isin";
 import { StatusTag } from "../../shared/controls/status-tag";
-import { CheckField } from "../../shared/controls/check-field";
+import { CheckField } from "../../shared/controls/choices/check-field";
 import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
-import { RadioChoices } from "../../shared/controls/radio-choices";
+import { RadioChoices } from "../../shared/controls/choices/radio-choices";
 import { Presence } from "../../shared/ui/presence";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
-import { Signed } from "../../presentation/signed-figures";
+import { Signed } from "../../presentation/figures/signed-figures";
 import { type EuroCents, subtractCents } from "../../../../core/values/money";
 import { type Answer, amount } from "./cash-answers";
 import { type FoundMoney, FOUND_TEXT, countChanged, offeredAnswer } from "./money/found-money";

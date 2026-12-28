@@ -1,5 +1,6 @@
 // Shared pieces of the signed-in screens. All figures and dates on them are mock values from the synthetic demo.
 import { frame, text, rect, instance, mark } from "../../file/lib.mjs";
+import { well } from "../../parts/kit.mjs";
 import { C, card } from "../../parts/components.mjs";
 import * as D from "../../system/data.mjs";
 import * as kit from "../wrong-kit.mjs";
@@ -90,6 +91,27 @@ export function message(p, tone, { title, body = [], facts, consent, hintText, a
 export function radios(p, phone, choices, chosen) {
   const row = frame(p, { name: "Choices", layout: phone ? "v" : "h", gap: phone ? "space/1" : "space/3", cross: "min" });
   choices.forEach((label, i) => instance(row, C["Radio choice"], { Label: label, Chosen: i === chosen ? "Yes" : "No", Interaction: "Rest" }, phone ? full : { width: 296 }));
+}
+/**
+ * The answers to a question a step hangs on, one box each (AnswerBoxes): the chosen one has the accent edge. A choice is
+ * [words, what they mean]. within(box): what the last answer goes on to ask, inside its box.
+ */
+export function boxes(p, choices, chosen, within) {
+  const list = frame(p, { name: "Answers", layout: "v", gap: "space/2" });
+  choices.forEach(([label, detail], i) => {
+    const on = i === chosen;
+    const box = frame(list, { name: "Answer · " + label, layout: "v", gap: "space/2", pad: ["space/2", "space/3"], radius: "shape/md", stroke: on ? "color/accent" : "edge/raised", fill: "color/surface-2" });
+    const answer = group(box, "Words", "space/0");
+    const radio = instance(answer, C["Radio choice"], { Label: label, Chosen: on ? "Yes" : "No", Interaction: "Rest" }, full);
+    fix(radio, { name: "Label" }, { textStyle: "body/semibold" });
+    if (detail) hint(frame(answer, { name: "Detail", layout: "h", pad: ["space/0", "space/0", "space/1", "space/5"] }), detail);
+    if (on) within?.(box);
+  });
+}
+/** What a card's track chooses between (RangeSelector); chosen is -1 before any. */
+export function track(p, labels, chosen) {
+  const t = frame(p, { name: "Track", layout: "h", h: 44, gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+  labels.forEach((label, i) => instance(t, C.Segment, { State: i === chosen ? "Selected" : "Idle", Size: "Small", Label: label }, { sizingH: "fill", sizingV: "fill" }));
 }
 export function progress(p, width, share) {
   const bar = instance(p, C["Save progress"], {}, { width });

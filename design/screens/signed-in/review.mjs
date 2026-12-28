@@ -36,7 +36,7 @@ export function found(p, funds = FUNDS, total = TOTAL) {
 /**
  * One fund's card: the names and value on top, then its one question. ask(foot) draws a question of its own, wrong is the card's one message.
  * fresh on a fund: the last statement did not have it. */
-export function fundCard(p, f, { state = "Still held", before = true, amounts, asked, opening, ask, wrong } = {}, phone) {
+export function fundCard(p, f, { state = "Still held", before = true, amounts, opening, ask, wrong } = {}, phone) {
   const c = frame(p, { name: "Fund question · " + f.name, layout: "v", gap: "space/0", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
   const top = frame(c, { name: "Top", layout: "h", gap: "space/2", main: "spaceBetween", pad: "space/2-5", cross: "min", fill: "color/surface-2", radius: "shape/md" });
   const id = P.group(top, "Identity");
@@ -59,24 +59,12 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, a
     ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
       P.field(pair, l, amounts[i] || "0,00", { muted: !amounts[i], help: amounts[i] ? undefined : "Left empty counts as 0,00." }));
     P.button(foot, phone, "No money moved for this fund", "Secondary", 260);
-    if (asked) askShares(foot, phone, Boolean(amounts[0]));
   }
   if (f.fresh) {
     P.field(foot, "Money you put in (EUR)", "0,00", { muted: true, help: "Include money switched in from another fund." });
     P.field(foot, "Short name (optional)", " ");
   }
   if (wrong) text(foot, wrong, "small/regular", "color/loss", { name: "Error", fill: true });
-}
-
-/** Typed by hand, once money moved for a fund: its count, and after buying its average cost too (cash-fund-question.tsx). */
-function askShares(foot, phone, bought) {
-  const pair = frame(foot, { name: "Shares after the movement", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
-  const shares = P.field(pair, "Shares held now", " ");
-  const line = frame(shares, { name: "Last statement", layout: "h", cross: "center", gap: "space/3" });
-  text(line, "Last statement: 245,318", "caption/regular", "color/muted");
-  P.link(line, "Use it", "Action", 18); // one hint line high: the press area reaches past it
-  P.hint(shares, "Money moved, so this may have changed. Left empty, this date shows no value per share.");
-  if (bought) P.field(pair, "Cost per share now (EUR)", " ", { help: "What one share cost you on average, in euros, after what you added." });
 }
 
 export function summary(p, phone, date, rows) {
@@ -142,7 +130,7 @@ export function questions(parent, phone, o) {
   }
   if (mode === "answered" || mode === "asking") {
     text(main, "Did money go in or out?", "small/semibold", "color/text", { fill: true });
-    P.radios(main, phone, ["Yes, money went in or out", "No money moved"], mode === "asking" ? -1 : 0);
+    P.boxes(main, [["Yes, money went in or out"], ["No money moved"]], mode === "asking" ? -1 : 0);
     if (mode === "answered") P.hint(main, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
     (mode === "asking" ? P.disclosure : openHead)(main, "What counts as money in or out");
     P.hint(main, "Extra investments, partial sales, distributions, switches.");

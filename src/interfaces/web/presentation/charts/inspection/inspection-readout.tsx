@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
 import type { IsoDate } from "../../../../../core/values/iso-date";
-import { AnimatedFigure } from "../../animated-figure";
+import { AnimatedFigure } from "../../figures/animated-figure";
 import { ChartDay } from "./chart-day";
 import type { Tone } from "../../tone";
 

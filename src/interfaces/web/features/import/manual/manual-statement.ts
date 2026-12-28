@@ -6,8 +6,14 @@ import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { ManualSheetBuilder, ReviewStatement } from "../../../../../applications/import/import-model";
 import type { StatementSource } from "../../../../../applications/ledger/ledger-service";
 import type { IsoDate } from "../../../../../core/values/iso-date";
-import { isUnreadableFigure, plainDecimal } from "../shares/italian-decimal";
-import type { SharePosition, SharePositions } from "../shares/share-answers";
+import { isUnreadableFigure, plainDecimal } from "../../../presentation/figures/italian-decimal";
+
+/** How many shares of a fund are held and what one cost on average, as a person types them; null where not known. */
+export interface SharePosition {
+  readonly shares: string | null;
+  readonly cost: string | null;
+}
+export type SharePositions = Readonly<Record<string, SharePosition>>;
 
 export interface ManualRow {
   readonly name: string;
@@ -42,7 +48,7 @@ export function lastPositions(ledger: LedgerState, statements: readonly Statemen
 }
 
 /** The shares and cost typed for each fund, null where the box was left empty. */
-export function typedPositions(rows: readonly ManualRow[]): SharePositions {
+function typedPositions(rows: readonly ManualRow[]): SharePositions {
   const typed = (text: string | undefined): string | null => (plainDecimal(text) === null ? null : (text ?? null));
   const positions: Record<string, SharePosition> = {};
   for (const row of rows) {
@@ -118,8 +124,8 @@ export function prepareManualStatement(
 
 /**
  * The same bank-style sheet an Excel import keeps, built from what was typed, so a typed statement is saved with a
- * source of its own and its value per share is read from it exactly as for a file. The review settles the shares that
- * were left empty (share-answers.ts); a fund worth nothing carries none.
+ * source of its own and its value per share is read from it exactly as for a file. `positions` gives
+ * the shares where what was typed is not all there is to know (held-fund.ts); a fund worth nothing carries none.
  */
 export function manualSource(
   rows: readonly ManualRow[],

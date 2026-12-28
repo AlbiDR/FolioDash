@@ -115,6 +115,39 @@ export function sharePrices(
   });
 }
 
+/** What a changed count did to the price line: `from` shares became `to`, with no money between them. */
+export interface CountChange {
+  readonly from: string;
+  readonly to: string;
+}
+
+/**
+ * At each date, the change of the share count since the last date it was known, where no money moved all the way between
+ * them: a split, a payout taken as shares, or a count typed wrong. The prices on both sides are then of different shares,
+ * so they may not be joined. Null everywhere else, also where money explains the change.
+ */
+export function unpaidCountChanges(
+  dates: readonly IsoDate[],
+  values: readonly (EuroCents | null)[],
+  isin: string,
+  statements: readonly StatementUnits[],
+  cashUnmoved: readonly boolean[],
+): (CountChange | null)[] {
+  const byDate = new Map(statements.map((statement) => [statement.date, statement.units[isin]]));
+  let last: Decimal | null = null;
+  return dates.map((date, index) => {
+    if (!((values[index] ?? 0) > 0) || cashUnmoved[index] !== true) last = null;
+    const text = byDate.get(date);
+    const read = text === undefined ? null : parseDecimal(text);
+    if (read === null || read.units <= ZERO) return null;
+    const before = last;
+    last = read;
+    return before === null || decimalsEqual(before, read)
+      ? null
+      : { from: decimalToString(before), to: decimalToString(read) };
+  });
+}
+
 /** Whether a value read from storage or the device has the StatementUnits shape: an ISO date and decimal texts. */
 export function isStatementUnits(value: unknown): value is StatementUnits {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;

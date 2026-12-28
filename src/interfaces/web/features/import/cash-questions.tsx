@@ -17,12 +17,12 @@ import { CashSummary } from "./cash-summary";
 import { sameFunds } from "./steps/same-fund";
 import { SameFundQuestion } from "./steps/same-fund-question";
 import { EarlierMistake } from "./steps/earlier-mistake";
-import { Signed } from "../../presentation/signed-figures";
+import { Signed } from "../../presentation/figures/signed-figures";
 import { ChangeOutlook } from "./saved/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";
-import { RadioChoices } from "../../shared/controls/radio-choices";
+import { AnswerBoxes } from "../../shared/controls/choices/radio-choices";
 import { countOf } from "../../presentation/count-text";
 import { saveText } from "../../presentation/save-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
@@ -336,14 +336,12 @@ export function CashQuestions(props: {
                   below: check them, and enter the ones that are missing.
                 </p>
               )}
-              <div class="radio-pair">
-                <RadioChoices
-                  name={`${prefix}-money-moved`}
-                  value={moneyMoved}
-                  choices={MONEY_MOVED_CHOICES}
-                  onChoose={setMoneyMoved}
-                />
-              </div>
+              <AnswerBoxes
+                name={`${prefix}-money-moved`}
+                value={moneyMoved}
+                choices={MONEY_MOVED_CHOICES}
+                onChoose={setMoneyMoved}
+              />
               <ShowWhen value={moneyMoved === "yes"}>
                 <EarlierMistake />
               </ShowWhen>

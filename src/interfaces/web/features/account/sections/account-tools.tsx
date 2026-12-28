@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
-import { CheckField } from "../../../shared/controls/check-field";
+import { CheckField } from "../../../shared/controls/choices/check-field";
 import { Disclosure } from "../../../shared/controls/disclosure";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Notice } from "../../../shared/controls/notice";
@@ -138,8 +138,8 @@ function OtherAccount(p: { readonly shared: AccountShared }): JSX.Element {
   return (
     <ToolRow name="Use a different Google account" description="Switch to another one">
       <p>
-        This first removes the saved copy, any unfinished import and Google access from this device, even if you then
-        close Google's window. Your Google Sheet is not touched. Each account has its own.
+        This first removes the saved copy, any unfinished import or typed statement and Google access from this device,
+        even if you then close Google's window. Your Google Sheet is not touched. Each account has its own.
       </p>
       <Button
         disabled={x.busy || !props.clientConfigured}

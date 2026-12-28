@@ -6,6 +6,7 @@ import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import { type StatementUnits, listedFunds } from "../../../../core/portfolio/share-price";
+import { keptEntry } from "./manual/kept-entry";
 import { ManualEntry, type ManualStage } from "./manual/manual-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
@@ -13,7 +14,7 @@ import { SavedStatements } from "./saved/saved-statements";
 import { SavedNotice } from "./saved/saved-notice";
 import { replacingSave } from "./saved/replacing-save";
 import { ReplacingNotice } from "./saved/replacing-notice";
-import type { ImportDrafts } from "../../../../applications/import/import-draft";
+import type { ImportDrafts, TypedStatementDrafts } from "../../../../applications/import/import-draft";
 import { NOTHING_FOUND, listPhase, useUnfinished } from "./history/open-list";
 import { UnfinishedImport } from "./history/unfinished-import";
 import type {
@@ -36,7 +37,7 @@ import { ImportWays } from "./steps/import-ways";
 import { ImportHeader } from "./steps/import-header";
 import { type ImportPhase, UNREADABLE } from "./steps/import-phase";
 import { ALL_DONE, LAST_STEP, type Step, type StepPlace, type StepWay } from "./steps/step-trail";
-import { LiveStatus } from "../../shared/controls/live-status";
+import { ReadingStatus } from "./steps/reading-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
@@ -60,6 +61,8 @@ export function ImportView(props: {
   readonly takenBack?: TakenBackStatement | null;
   /** Keeps an unfinished list on this device until it is saved or discarded. */
   readonly drafts?: ImportDrafts;
+  /** Keeps the statement being typed in the same way. */
+  readonly typed?: TypedStatementDrafts;
   readonly initialPhase?: ImportPhase;
   readonly historyMode?: boolean;
   readonly onWorkflowLock?: (locked: boolean) => void;
@@ -322,6 +325,7 @@ export function ImportView(props: {
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
               onStage={setManualStage}
+              drafts={replacing === null ? props.typed : undefined}
               onOlder={
                 replacing === null && save?.revise !== undefined
                   ? (day) => {
@@ -358,6 +362,9 @@ export function ImportView(props: {
                 picker={picker}
                 connected={props.workbookId !== undefined}
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
+                typed={
+                  replacing === null && (manualUnsaved || keptEntry(props.typed, props.workbookId, ledger) !== null)
+                }
                 onHand={
                   props.historyMode
                     ? undefined
@@ -372,18 +379,7 @@ export function ImportView(props: {
             </>
           )}
 
-          <LiveStatus as="div" busy={phase.name === "reading"} class="status">
-            <ShowWhen value={phase.name === "reading"}>
-              <Notice tone="busy" role="static">
-                <p>Reading and checking the file…</p>
-              </Notice>
-            </ShowWhen>
-            <ShowWhen value={reviewProblems}>
-              <Notice tone="warning" role="static">
-                <p>The file was checked. It has problems, described below.</p>
-              </Notice>
-            </ShowWhen>
-          </LiveStatus>
+          <ReadingStatus reading={phase.name === "reading"} problems={reviewProblems} />
 
           {phase.name === "batch" && (
             <ExcelHistoryView

@@ -85,7 +85,7 @@ export const cashQuestions = [
   [["The money question left open", (p, c) => {
     const s = card(c, p, "Money in and out");
     words(s, "Did money go in or out?", "small/semibold");
-    radio(s, "Yes, money went in or out"); radio(s, "No money moved");
+    P.boxes(s, [["Yes, money went in or out"], ["No money moved"]], -1);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
     fundCard(s, HELD, { wrong: WRONG.money }, c.phone);
@@ -105,7 +105,7 @@ export const cashQuestions = [
     words(s, "Is this the same fund?", "small/semibold");
     hint(s, WHY);
     typedFacts(s, true);
-    radio(s, "Yes, the same fund"); radio(s, "No, they are two funds");
+    P.boxes(s, [["Yes, the same fund"], ["No, they are two funds"]], -1);
     words(s, "Choose an answer to continue.", "small/regular", "color/loss");
   }], ["The same, when more than one fund of the file could be it", (p, c) => {
     const s = card(c, p, "Same fund");

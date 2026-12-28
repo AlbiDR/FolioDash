@@ -4,7 +4,7 @@ import { statementAmounts } from "../../../../../core/portfolio/metrics";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { Signed } from "../../../presentation/signed-figures";
+import { Signed } from "../../../presentation/figures/signed-figures";
 import "../styles/manual.css";
 
 export function FundTable(props: {

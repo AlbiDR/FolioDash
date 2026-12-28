@@ -27,6 +27,13 @@ const DEC = "15 Dec 2026";
 
 export const CLEAN = [["Fund value", "8.559,83€"], ["Net invested", "6.223,95€", true]], CLEAN_PRICE = [["Value per share", "66,4666€"]];
 const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TECH_PRICE = [["Value per share", "12,7238€"]];
+// A split, drawn by hand: the demo funds have none. The line stops and starts again, because the prices are of different shares.
+const SPLIT = {
+  value: ["M8,38C40,36 70,30 100,29", "M146,118C176,116 200,110 228,108C246,107 262,104 276,102"],
+  rings: [[8, 38, 4], [54, 33, 4], [100, 29, 4], [146, 118, 4], [192, 112, 4], [228, 108, 4], [276, 102, 4.5]], diamonds: [],
+  ticks: [[172, "0"], [118.67, "5"], [65.33, "10"], [12, "15"]], left: 8, right: 276, xlabels: [[54, "Aug 26"], [146, "Oct 26"], [228, "Nov 26"]],
+};
+const split = (hidden) => (p, c) => chart(p, "Value per share", [["Value per share", "6,56€"]], SPLIT, { ...size(c), says: `Your shares changed with no money moved on 31 October 2026${hidden ? "" : " (100 → 200)"}, so the line starts again there.` });
 /** One of the charts at rest, or being read at a date (its name in chart-readings.json). */
 export const line = (name, figures, key, { reading, hidden, focus } = {}) => (p, c) => chart(p, name, figures, on(c).charts[key], { ...size(c), hidden, ...(reading ? { reading: read(c, reading, { hidden, focus }), pinned: true } : {}) });
 
@@ -42,5 +49,6 @@ export const fundStates = [
   [["ISIN not copied", deep("Clean Energy", DEC, {}, "failed")]],
   [["Sold in May 2024, bought again in June 2025: both lines at zero", line("Performance", CLEAN, "clean")], ["Reading a date while it was sold", line("Performance", CLEAN, "clean", { reading: "cleanIdle" })]],
   [["Value per share: a gap while it was sold", line("Value per share", CLEAN_PRICE, "cleanPrice")], ["Reading a date in the gap", line("Value per share", CLEAN_PRICE, "cleanPrice", { reading: "priceIdle" })]],
+  [["Value per share: the shares doubled, and no money moved", split()], ["The same with amounts hidden", split(true)]],
   [["A fund that is sold: the charts end at the sale", line("Performance", TECH, "tech")], ["Its value per share", line("Value per share", TECH_PRICE, "techPrice")]],
 ];

@@ -1,6 +1,10 @@
 /* ---------- A statement typed by hand (manual/manual-entry.tsx) ---------- */
 
 /* Every step is one column of parts, one gap apart. */
+/* The names that go from one step to the next are placed in it (traveling-names.ts). */
+.manual-entry {
+  position: relative;
+}
 .manual-step[hidden] {
   display: none;
 }
@@ -27,26 +31,134 @@
   display: none;
 }
 
-/* ---------- Money ---------- */
+/* ---------- Bought or sold ---------- */
+/* What the yes goes on to ask, inside its own box and on the text edge of the box's words. */
+.import fieldset.choice.manual-which {
+  padding: 0 var(--space-3) var(--space-3);
+}
+.manual-which-funds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  column-gap: var(--space-3);
+}
 .manual-which > .hint {
-  margin: 0 0 var(--space-1);
+  margin: var(--space-2) 0 0;
 }
 .import fieldset.choice[aria-invalid="true"] input[type="checkbox"] {
   border-color: var(--color-error);
 }
 
 /* ---------- Values ---------- */
-/* What was added and what was taken out are one question, so they stay side by side on a phone as well. */
-.manual-money {
+.manual-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-  align-items: start;
-  gap: var(--space-2);
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+.manual-section h4 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.manual-section > header > .hint {
+  margin-top: var(--space-1);
+}
+.manual-happened {
+  min-width: 0;
+  margin: 0;
+}
+.manual-happened .range-selector {
+  width: 100%;
+}
+/* What unfolds brings its own space with it, so nothing under it steps down in the first frame. */
+.import fieldset.manual-happened > .presence:nth-child(n + 3) {
+  margin-top: 0;
+}
+.manual-rare,
+.manual-happened .field-error {
+  padding-top: var(--space-2);
+}
+/* A count that goes against what was said: a question about it, not a mistake. */
+.field-doubt {
+  margin: 0;
+  color: var(--color-notice-text);
+  font-size: var(--text-small);
+}
+.average-paid,
+.average-paid-line {
+  min-width: 0;
+}
+.average-paid-line > .hint {
+  margin: 0;
 }
 /* A quiet press inside a card starts on the card's own text edge. */
-.manual-fund .manual-inline {
+.manual-fund .manual-inline,
+.average-paid-line > button,
+.value-row-add,
+.value-row-gone > button {
   justify-self: start;
   margin-inline: calc(-1 * var(--space-2)) auto;
+}
+
+/* The funds nothing happened in are one list on one surface: a name, its shares, and the one box. */
+.value-rows {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-content: start;
+  column-gap: var(--space-5);
+  overflow: clip;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: var(--color-surface);
+}
+/* Every row draws the line above it, and the first ones lie under the edge of the list. */
+.value-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 9.5rem);
+  align-content: start;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-width: 0;
+  margin-top: -1px;
+  padding-block: var(--space-2-5);
+  border-top: 1px solid var(--edge-divider);
+}
+.value-row > :not(.value-row-fund, .field) {
+  grid-column: 1 / -1;
+}
+.value-row-fund {
+  margin: 0;
+  line-height: var(--leading-title);
+}
+.value-row-fund > strong {
+  display: block;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.value-row > .field {
+  margin: 0;
+}
+.value-row > .field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  text-align: end;
+}
+.value-row .manual-fund-foot {
+  flex-wrap: nowrap;
+  font-size: var(--text-small);
+  padding-top: var(--space-2);
+}
+.value-row .manual-shares {
+  padding-top: var(--space-2);
+}
+.value-row .manual-shares .field {
+  margin: 0;
+}
+.value-row-gone > .hint {
+  margin: var(--space-2) 0 0;
 }
 /* What the figures mean, under everything that was typed. */
 .manual-fund-result {
@@ -103,13 +215,55 @@
 .manual-now .amount {
   min-width: 0;
 }
-/* A full stop stays with its amount: Safari would start a line with it. */
-.manual-gain {
-  white-space: nowrap;
-}
 .manual-now > strong {
   font-size: var(--text-figure);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
+}
+/* What was told of each fund, in the person's own order, and under it what nobody touched. */
+.manual-told {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+:is(.told, .told-same) > h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.told > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.told li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--edge-divider);
+}
+.told li:first-child {
+  border-top: 0;
+}
+.told-fund {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-small);
+}
+.told-fund > strong {
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.told-same {
+  padding: var(--space-3);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: var(--color-surface-2);
+}
+.told-same > .hint {
+  margin: 0;
 }

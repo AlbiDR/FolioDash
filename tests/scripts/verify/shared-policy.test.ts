@@ -43,8 +43,8 @@ describe("shared component contract", () => {
   });
 
   it("lets each component write what it owns, and nothing else", () => {
-    expect(check("shared/controls/check-field.tsx", 'const box = <input type="checkbox" />;')).toEqual([]);
-    expect(rules(check("shared/controls/check-field.tsx", 'const box = <input type="date" />;'))).toEqual([
+    expect(check("shared/controls/choices/check-field.tsx", 'const box = <input type="checkbox" />;')).toEqual([]);
+    expect(rules(check("shared/controls/choices/check-field.tsx", 'const box = <input type="date" />;'))).toEqual([
       "date-input",
     ]);
   });

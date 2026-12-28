@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { euros } from "../../../tests/fixtures/ledger-builders";
-import { paidForShares, shareMove } from "./share-moves";
+import { averagePaid, paidForShares, shareMove } from "./share-moves";
 
 const listed = (shares: string, cost?: string) => ({
   units: { A: shares },
@@ -43,5 +43,28 @@ describe("what happened between two statements", () => {
   it("cannot tell without both counts", () => {
     expect(move(undefined, listed("50"))).toEqual({ kind: "unknown" });
     expect(shareMove(listed("50"), { units: {} }, "A", euros(1))).toEqual({ kind: "unknown" });
+  });
+});
+
+describe("the average paid for one share", () => {
+  const held = { shares: "100", cost: "10" };
+  it("takes what was paid into the shares held before", () => {
+    // 1.000,00 for 100 shares and 600,00 for 50 more: 1.600,00 over 150.
+    expect(averagePaid(held, euros(600), "150")).toBe("10.6667");
+    expect(averagePaid({ shares: "120.345", cost: "31.207" }, euros(250), "128.4")).toBe("31.1963");
+  });
+  it("spreads the same money over shares that came without any, as in a split", () => {
+    expect(averagePaid(held, euros(0), "200")).toBe("5.0000");
+    expect(averagePaid(held, euros(0), "102")).toBe("9.8039");
+  });
+  it("is what was paid over the shares for a fund not held before", () => {
+    expect(averagePaid(null, euros(1_000), "80")).toBe("12.5000");
+  });
+  it("is unknown without money, a count or a cost that can be read", () => {
+    expect(averagePaid(null, euros(0), "80")).toBeNull();
+    expect(averagePaid(held, euros(600), "0")).toBeNull();
+    expect(averagePaid(held, euros(600), "many")).toBeNull();
+    expect(averagePaid({ shares: "100", cost: "" }, euros(600), "150")).toBeNull();
+    expect(averagePaid(null, euros(0.01), "1000000")).toBeNull();
   });
 });

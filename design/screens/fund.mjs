@@ -63,9 +63,10 @@ export function shortRange(parent, ranges) {
 }
 /**
  * A card with one line chart. figures: [series, amount, dashed]. reading: a date being read; pinned shows the reset
- * button. hidden masks the axis (the figures are the caller's). ranges: the ones a short history can fill, when not all seven.
+ * button. hidden masks the axis (the figures are the caller's). ranges: the ones a short history can fill, when not all seven. says: the sentence under
+ * the title.
  */
-export function chart(parent, name, figures, live, { width, pad, height, box, reading, pinned, hidden, step = true, ranges }) {
+export function chart(parent, name, figures, live, { width, pad, height, box, reading, pinned, hidden, step = true, ranges, says }) {
   const s = sheet(parent, name, { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34);
   const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "center" });
@@ -73,6 +74,7 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
   const tools = pinned ? frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" }) : head;
   if (pinned) reset(tools);
   if (step) instance(tools, C["Step picker"], { Open: "No", Interaction: "Rest", Label: "Monthly" });
+  if (says) text(s, says, "small/regular", "color/muted", { name: "Subtitle", fill: true });
   const row = frame(s, { name: "Figures", layout: "h", gap: "space/0" });
   for (const [series, amount, dashed] of figures) {
     const f = instance(row, C["Series figure"], { Series: series, Amount: amount });

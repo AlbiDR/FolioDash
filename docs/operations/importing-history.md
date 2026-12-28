@@ -95,6 +95,15 @@ An older statement is put into its place among the saved ones. `insertStatement`
 
 Up to FD-041 older months had their own way in, Add earlier history, which wrote a whole new revision of the history in the version 2 format. Its writer is removed. A history written by it is still read, and Your data still offers to go back to the revision before it. A device that holds a pending receipt of such a change still checks it, and still proposes the safety revision described in [ordered monthly proposals](../architecture/google-sheets-backend.md#74-ordered-monthly-proposals).
 
+## A statement typed by hand
+
+- **What happened comes first (FD-042).** The person says whether any fund was bought or sold since the last statement, and in which ones. Only those funds ask what happened, and only for the figures that belong to it.
+- **A known share count is locked** in every other fund. It is shown and carried over. Where none is known yet, one can be added.
+- **Three rare things stand behind Other:** a payout in cash, more shares with no money (a payout taken as shares, or a split), and buying and selling in one go.
+- **The average paid is worked out:** what the old shares cost plus what was paid, over the new count; for more shares with no money, the old cost over the new count. The person can correct it. Where the old count or cost is not known it is left open and never guessed.
+- **A count against the answer is questioned, never refused:** fewer or as many shares after a purchase, more after a sale. The size of a change is never judged.
+- **It is kept while it is typed** (`foliodash.typed-statement.v1`), for its own spreadsheet, until it is saved, started over or the device is forgotten. It is not offered once another statement was saved after it was typed: its answers would be about the wrong time. A correction of a saved statement is not kept.
+
 ## An import left unfinished
 
 The list, the typed months, the bank files as read and every answer are kept in this browser while they change (`foliodash.import-draft.v1`), and Import offers them again: **Go on** opens where the person was, **Discard it** asks first. They are gone once everything is saved, once they are discarded, and with Forget this device.

@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
-import { italianDecimal } from "../shares/italian-decimal";
+import { italianDecimal } from "../../../presentation/figures/italian-decimal";
 import type { FoundMoney } from "./found-money";
 
 /** What the file says about a fund's shares: how many and at what cost, or how many more or fewer than before. */

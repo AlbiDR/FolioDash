@@ -7,7 +7,7 @@ import { TurningIcon } from "../../../shared/ui/drawings/turning-icon";
 import type { OverviewFund } from "../model/overview-model";
 import { fundInvested } from "../../../presentation/cards/fund-invested";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
-import { Percent, Signed } from "../../../presentation/signed-figures";
+import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { ChangeFigures, FactRow, LedgerRow } from "../../../presentation/cards/value-ledger";
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { ValueCard } from "./value-card";

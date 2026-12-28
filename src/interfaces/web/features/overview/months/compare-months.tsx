@@ -4,7 +4,7 @@ import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { OverviewModel } from "../model/overview-model";
 import { historyRow } from "../model/history/history-row";
-import { Percent, Signed } from "../../../presentation/signed-figures";
+import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { columnClass } from "../model/month-columns";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { ColumnSelection } from "./column-selection";

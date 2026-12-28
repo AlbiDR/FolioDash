@@ -1,47 +1,31 @@
-import type { Fund, LedgerState, StatementCadence } from "../../../../../core/portfolio/ledger";
+import type { LedgerState, StatementCadence } from "../../../../../core/portfolio/ledger";
 import { isSafeFundName } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
-import { stepResult, valueAtSamePrice } from "../../../../../core/statements/statement-step";
-import { applyImport, type PlanRow, planImport, statementDateIssue } from "../../../../../core/statements/import-plan";
+import { averagePaid } from "../../../../../core/statements/share-moves";
+import { applyImport, planImport, statementDateIssue } from "../../../../../core/statements/import-plan";
 import { fundIdFor } from "../../../../../core/values/isin";
 import { formatDateBrief, formatDayMonth, type IsoDate, parseIsoDate } from "../../../../../core/values/iso-date";
-import { type EuroCents, parseItalianAmount, subtractCents, ZERO_CENTS } from "../../../../../core/values/money";
+import { type EuroCents, subtractCents } from "../../../../../core/values/money";
 import type { ManualSheetBuilder, RecordRequest } from "../../../../../applications/import/import-model";
 import { isLateDate } from "../../../presentation/date-field";
 import { type Answer, BLANK, build, MISSING_PAID } from "../cash-answers";
-import { isUnreadableFigure } from "../shares/italian-decimal";
+import { italianDecimal, plainDecimal } from "../../../presentation/figures/italian-decimal";
 import {
-  type SharePosition,
-  type SharePositions,
-  type ShareReview,
-  settleShares,
-  sharesToAsk,
-} from "../shares/share-answers";
-import {
-  lastPositions,
-  type ManualRow,
-  manualSource,
-  prepareManualStatement,
-  typedPositions,
-} from "./manual-statement";
-
-/** What is typed for one fund, whichever kind. */
-interface TypedFigures {
-  /** What the fund is worth on the statement's date. */
-  readonly amount: string;
-  readonly shares: string;
-  readonly cost: string;
-}
-
-/** What is typed for a fund the portfolio already holds. */
-export interface HeldDraft extends TypedFigures {
-  /** Ticked on the first step: money went in or out of this fund. */
-  readonly moved: boolean;
-  /** All of it was sold, so `takenOut` is everything received and it is worth nothing any more. */
-  readonly sold: boolean;
-  readonly added: string;
-  readonly takenOut: string;
-}
+  amountOf,
+  amountProblem,
+  type EntryPart,
+  type EntryReading,
+  figureProblems,
+  happenedTo,
+  heldAnswer,
+  type HeldDraft,
+  type HeldEntry,
+  isAmount,
+  readHeld,
+  type TypedFigures,
+  UNTOUCHED,
+} from "./held-fund";
+import { lastPositions, type ManualRow, manualSource, prepareManualStatement } from "./manual-statement";
 
 /** What is typed for a fund the portfolio does not hold. */
 export interface FreshDraft extends TypedFigures {
@@ -55,23 +39,13 @@ export interface FreshDraft extends TypedFigures {
 /** Everything a person has said so far. What an answer rules out is kept, so a change of mind loses nothing. */
 export interface ManualDraft {
   readonly date: string;
-  /** Whether money was added or taken out. Never chosen for the person. */
+  /** Whether anything was bought, sold or paid out. Never chosen for the person. */
   readonly moneyMoved: "yes" | "no" | "";
   /** Ticked on the first step: a fund that was not held before. */
   readonly bought: boolean;
   readonly held: Readonly<Record<string, HeldDraft>>;
   readonly fresh: readonly FreshDraft[];
 }
-
-export const UNTOUCHED: HeldDraft = {
-  moved: false,
-  sold: false,
-  added: "",
-  takenOut: "",
-  amount: "",
-  shares: "",
-  cost: "",
-};
 
 export const freshFund = (id: string): FreshDraft => ({
   id,
@@ -88,7 +62,7 @@ export function isStarted(draft: ManualDraft): boolean {
   const typed = (...texts: readonly string[]): boolean => texts.some((text) => text.trim() !== "");
   return (
     draft.moneyMoved !== "" ||
-    Object.values(draft.held).some((fund) => typed(fund.added, fund.takenOut, fund.amount, fund.shares, fund.cost)) ||
+    Object.values(draft.held).some((fund) => typed(fund.added, fund.takenOut, fund.amount, fund.shares)) ||
     draft.fresh.some((fund) => typed(fund.name, fund.isin, fund.paid, fund.amount, fund.shares, fund.cost))
   );
 }
@@ -98,35 +72,12 @@ export function dayBeside(date: IsoDate, other: IsoDate | undefined): string {
   return other === undefined || date.slice(0, 4) !== other.slice(0, 4) ? formatDateBrief(date) : formatDayMonth(date);
 }
 
-/** One fund of the last statement and what is said about it now. */
-export interface HeldEntry extends HeldDraft {
-  readonly kind: "held";
-  readonly id: string;
-  readonly fund: Fund;
-  /** Its value, shares and cost on the last statement. */
-  readonly before: EuroCents;
-  readonly position: SharePosition;
-}
 export interface FreshEntry extends FreshDraft {
   readonly kind: "fresh";
   /** What its card is called, with a number only where there are several. */
   readonly title: string;
 }
 export type FundEntry = HeldEntry | FreshEntry;
-
-/** The part of a card that something is wrong with or missing from. */
-export type EntryPart = "name" | "isin" | "added" | "takenOut" | "paid" | "amount" | "shares" | "cost";
-
-/** What the figures typed for one fund come to. */
-export interface EntryReading {
-  readonly problems: Readonly<Partial<Record<EntryPart, string>>>;
-  /** The value the fund would have had its price stayed the same, once money moved. */
-  readonly samePrice: EuroCents | null;
-  /** What the fund gained or lost itself. Null while a figure is missing. */
-  readonly result: EuroCents | null;
-  /** The figures of the last statement that the money moved, so they are asked for again. */
-  readonly asks: ReturnType<typeof sharesToAsk>;
-}
 
 export interface ManualPath {
   /** No statement comes before this one, so there is nothing to compare with. */
@@ -152,71 +103,9 @@ export type ManualOutcome =
       readonly request: RecordRequest;
       /** The history as it would stand with this statement, for showing it before anything is saved. */
       readonly state: LedgerState;
-      readonly rows: readonly PlanRow[];
-      /** The share counts and costs that stay as the last statement listed them. */
-      readonly kept: SharePositions;
+      /** Every fund with what was said about it and what that comes to, for telling it back. */
+      readonly funds: readonly { readonly entry: FundEntry; readonly reading: EntryReading }[];
     };
-
-const AMOUNT = "Use a comma for cents, for example 1.000,50.";
-
-/** An amount as typed: nothing, unreadable, or a figure. */
-function amountOf(text: string, belowZero = false): EuroCents | "none" | "unreadable" {
-  if (text.trim() === "") return "none";
-  const cents = parseItalianAmount(text);
-  return cents === null || (cents < 0 && !belowZero) ? "unreadable" : cents;
-}
-const NOT_ASKED = { shares: false, cost: false };
-const isAmount = (read: EuroCents | "none" | "unreadable"): read is EuroCents => typeof read === "number";
-
-function figureProblems(entry: TypedFigures): Partial<Record<EntryPart, string>> {
-  return {
-    ...(isUnreadableFigure(entry.shares) && { shares: "Enter a number above zero, for example 12,5." }),
-    ...(isUnreadableFigure(entry.cost) && { cost: "Enter an amount above zero, for example 45,67." }),
-  };
-}
-
-function readHeld(entry: HeldEntry): EntryReading {
-  const problems: Partial<Record<EntryPart, string>> = {};
-  const [added, takenOut, amount] = [amountOf(entry.added), amountOf(entry.takenOut), amountOf(entry.amount)];
-  if (entry.moved && entry.sold) {
-    if (takenOut === "none") problems.takenOut = "Enter how much you received. Enter 0 if it was nothing.";
-    if (takenOut === "unreadable") problems.takenOut = AMOUNT;
-    return {
-      problems,
-      samePrice: null,
-      result: isAmount(takenOut)
-        ? stepResult({ before: entry.before, moneyIn: ZERO_CENTS, moneyOut: takenOut, now: ZERO_CENTS })
-        : null,
-      asks: NOT_ASKED,
-    };
-  }
-  let [moneyIn, moneyOut]: [EuroCents | null, EuroCents | null] = [ZERO_CENTS, ZERO_CENTS];
-  if (entry.moved) {
-    if (added === "unreadable") problems.added = AMOUNT;
-    if (takenOut === "unreadable") problems.takenOut = AMOUNT;
-    const said = added !== "none" || takenOut !== "none";
-    if (!said) problems.added = "Enter how much you added or took out.";
-    moneyIn = isAmount(added) ? added : added === "none" && said ? ZERO_CENTS : null;
-    moneyOut = isAmount(takenOut) ? takenOut : takenOut === "none" && said ? ZERO_CENTS : null;
-  }
-  // Only a fund no money moved in may keep its value unsaid: it is then the same as on the last statement.
-  if (amount === "none" && entry.moved) problems.amount = "Enter what this fund is worth.";
-  if (amount === "unreadable") problems.amount = AMOUNT;
-  const now = amount === "none" && !entry.moved ? entry.before : isAmount(amount) ? amount : null;
-  const moved = moneyIn !== null && moneyOut !== null && moneyIn + moneyOut > 0 ? { moneyIn, moneyOut } : null;
-  return {
-    problems: { ...problems, ...figureProblems(entry) },
-    samePrice: moved === null ? null : valueAtSamePrice({ before: entry.before, ...moved }),
-    result:
-      now === null || moneyIn === null || moneyOut === null
-        ? null
-        : stepResult({ before: entry.before, moneyIn, moneyOut, now }),
-    asks: sharesToAsk({ typed: {}, last: { [entry.fund.isin]: entry.position } }, entry.fund.isin, {
-      bought: (moneyIn ?? 0) > 0,
-      sold: (moneyOut ?? 0) > 0,
-    }),
-  };
-}
 
 function readFresh(
   entry: FreshEntry,
@@ -237,29 +126,43 @@ function readFresh(
     problems[entry.isin.trim() === "" ? "name" : "isin"] = "You already hold this fund. Go back and tick it instead.";
   else if (context.taken.has(isin))
     problems[entry.isin.trim() === "" ? "name" : "isin"] = "This fund is already on this page.";
-  if (paid === "none") problems.paid = first ? MISSING_PAID.first : MISSING_PAID.later;
-  if (paid === "unreadable") problems.paid = AMOUNT;
-  if (amount === "none") problems.amount = "Enter what this fund is worth.";
-  if (amount === "unreadable") problems.amount = AMOUNT;
+  const missingPaid = amountProblem(paid, first ? MISSING_PAID.first : MISSING_PAID.later);
+  if (missingPaid !== undefined) problems.paid = missingPaid;
+  const missingAmount = amountProblem(amount, "Enter what it is worth now.");
+  if (missingAmount !== undefined) problems.amount = missingAmount;
   if (amount === 0 && before?.status === "closed")
     problems.amount = "You sold this fund before. Enter a value above zero, or remove it.";
+  const shares = plainDecimal(entry.shares);
+  // What was put in so far is not what the shares cost: some may have been sold since. A fund bought now has no before.
+  const worked = first || shares === null || !isAmount(paid) ? null : averagePaid(null, paid, shares);
+  const average = worked === null ? null : italianDecimal(worked, 2);
+  const { shares: wrongShares, cost: wrongCost } = figureProblems(entry);
   return {
-    problems: { ...problems, ...figureProblems(entry) },
-    samePrice: null,
+    problems: {
+      ...problems,
+      ...(wrongShares !== undefined && { shares: wrongShares }),
+      ...(shares !== null && wrongCost !== undefined && { cost: wrongCost }),
+    },
     result: isAmount(paid) && isAmount(amount) ? subtractCents(amount, paid) : null,
-    asks: NOT_ASKED,
+    position: {
+      shares: shares === null ? null : entry.shares.trim(),
+      cost: shares === null ? null : plainDecimal(entry.cost) === null ? average : entry.cost.trim(),
+    },
+    average,
+    doubt: null,
   };
 }
 
-const isSold = (entry: FundEntry): boolean => entry.kind === "held" && entry.moved && entry.sold;
+const isSold = (entry: FundEntry): boolean => entry.kind === "held" && happenedTo(entry) === "soldAll";
+const isinOf = (entry: FundEntry): string =>
+  entry.kind === "held" ? entry.fund.isin : (fundIdFor(entry.isin, entry.name.trim()) ?? entry.id);
 
 /** The statement's own line for a fund that is still held. */
 function rowOf(entry: FundEntry): ManualRow {
-  const figures = { amount: entry.amount, shares: entry.shares, cost: entry.cost };
   return entry.kind === "fresh"
-    ? { ...figures, name: entry.name, isin: entry.isin }
+    ? { amount: entry.amount, name: entry.name, isin: entry.isin }
     : {
-        ...figures,
+        amount: entry.amount,
         name: entry.fund.name,
         isin: entry.fund.isin,
         ...(entry.moved ? {} : { last: entry.before }),
@@ -268,22 +171,13 @@ function rowOf(entry: FundEntry): ManualRow {
 
 /** The same answers the review of a bank file asks for, already given on the way here. */
 function answerOf(entry: FundEntry): Answer {
-  if (entry.kind === "fresh")
-    return { ...BLANK, opening: entry.paid, moneyIn: entry.paid, reopen: true, shares: entry.shares, cost: entry.cost };
-  // Not ticked as a fund where money moved: that is the answer.
-  if (!entry.moved) return { ...BLANK, moneyIn: "0", moneyOut: "0" };
-  return {
-    ...BLANK,
-    sold: entry.sold ? "yes" : "",
-    moneyIn: entry.sold ? "" : entry.added,
-    moneyOut: entry.takenOut,
-    shares: entry.shares,
-    cost: entry.cost,
-  };
+  return entry.kind === "held"
+    ? heldAnswer(entry)
+    : { ...BLANK, opening: entry.paid, moneyIn: entry.paid, reopen: true };
 }
 
 /**
- * Reads a statement typed by hand from everything said so far. The path is the same every time: whether money moved, what
+ * Reads a statement typed by hand from everything said so far. The path is the same every time: whether anything was bought or sold, what
  * each fund is worth, then the result. It waits only for what is missing or cannot be read, and never judges whether a
  * figure is likely: what the figures mean is shown before they are saved, and the person decides.
  */
@@ -348,10 +242,8 @@ export function readManualPath(props: {
       : dateIssue !== null && !late
         ? { date: dateIssue.message }
         : {}),
-    ...(first || draft.moneyMoved !== "" ? {} : { answer: "Choose yes or no to continue." }),
-    ...(moved && !draft.bought && !held.some((entry) => entry.moved)
-      ? { funds: "Choose at least one fund to continue." }
-      : {}),
+    ...(first || draft.moneyMoved !== "" ? {} : { answer: "Choose yes or no." }),
+    ...(moved && !draft.bought && !held.some((entry) => entry.moved) ? { funds: "Choose at least one fund." } : {}),
   };
 
   const unfinished = entries.flatMap((entry) =>
@@ -385,24 +277,18 @@ export function readManualPath(props: {
 
   function settle(on: IsoDate): ManualOutcome {
     if (!prepared.ok) return { ok: false, problems: prepared.errors };
-    const shares: ShareReview = {
-      typed: typedPositions(rows),
-      last,
-      source: (settled) => manualSource(rows, on, props.buildSheet, settled),
-    };
-    const answers = Object.fromEntries(
-      entries.map((entry) => [
-        entry.kind === "held" ? entry.fund.isin : (fundIdFor(entry.isin, entry.name.trim()) ?? entry.id),
-        answerOf(entry),
-      ]),
-    );
+    const answers = Object.fromEntries(entries.map((entry) => [isinOf(entry), answerOf(entry)]));
     const plan = planImport(ledger, prepared.statement);
-    const built = build(plan, answers, "yes", shares);
+    const built = build(plan, answers, "yes");
     if (Object.keys(built.errors).length > 0) return { ok: false, problems: Object.values(built.errors) };
     const applied = applyImport(ledger, prepared.statement, on, built.commands, "preview", cadence);
     if (!applied.ok) return { ok: false, problems: applied.issues.map((issue) => issue.message) };
-    const { settled, kept } = settleShares(shares, built.commands, answers);
-    const source = shares.source(settled);
+    const funds = entries.flatMap((entry) => {
+      const reading = readings[entry.id];
+      return reading === undefined ? [] : [{ entry, reading }];
+    });
+    const positions = Object.fromEntries(funds.map(({ entry, reading }) => [isinOf(entry), reading.position]));
+    const source = manualSource(rows, on, props.buildSheet, positions);
     return {
       ok: true,
       request: {
@@ -412,8 +298,7 @@ export function readManualPath(props: {
         ...(source === null ? {} : { source }),
       },
       state: applied.state,
-      rows: plan,
-      kept,
+      funds,
     };
   }
 }

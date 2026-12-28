@@ -1,35 +1,44 @@
 import type { JSX } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { ManualSheetBuilder, RemoteSave } from "../../../../../applications/import/import-model";
+import type { TypedStatementDrafts } from "../../../../../applications/import/import-draft";
+import { ShowWhen } from "../../../shared/ui/show-when";
+import { useKeptDraft } from "../history/use-kept-draft";
+import { KeptEntryNotice, keptEntry } from "./kept-entry";
 import { todayOnDevice } from "../../../presentation/date-field";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
+import { useTravelingNames } from "../../../shared/motion/step/traveling-names";
 import { useImportStep } from "../steps/use-import-step";
 import { CheckStep } from "./check-step";
+import { type HeldDraft, UNTOUCHED } from "./held-fund";
 import {
   type FreshDraft,
   freshFund,
-  type HeldDraft,
   isStarted,
   type ManualDraft,
   type ManualOutcome,
   readManualPath,
-  UNTOUCHED,
 } from "./manual-path";
 import { MoneyStep } from "./money-step";
-import { ValuesStep } from "./values-step";
+import { seenParts, ValuesStep } from "./values-step";
 import "../styles/manual.css";
 
-/** 1 says whether money moved, 2 types the values, 3 checks the result. */
+/** 1 says whether anything was bought or sold, 2 types the values, 3 checks the result. */
 export type ManualStage = 1 | 2 | 3;
+/** The steps that were refused, and of the second one the parts that were on it. */
+const NOT_REFUSED: { readonly money: boolean; readonly values: ReadonlySet<string> } = {
+  money: false,
+  values: new Set(),
+};
 const HEADING = { 1: "manual-money-heading", 2: "manual-values-heading", 3: "manual-check-heading" } as const;
 
 /**
- * A statement typed by hand, on one path that is the same every time: whether money moved, what each fund is worth, then
- * the result. Every answer is kept while the person goes back and forth.
+ * A statement typed by hand, on one path that is the same every time: whether anything was bought or sold, what each
+ * fund is worth, then the result. Every answer is kept while the person goes back and forth.
  */
 export function ManualEntry(props: {
   readonly ledger: LedgerState;
@@ -47,6 +56,8 @@ export function ManualEntry(props: {
   readonly onUnsaved?: (unsaved: boolean) => void;
   /** Opens the list for a day before the latest saved statement. */
   readonly onOlder?: ((day: string) => void) | undefined;
+  /** Keeps what is typed on this device until it is saved. Left out for a correction. */
+  readonly drafts?: TypedStatementDrafts | undefined;
   readonly onStage?: (stage: ManualStage) => void;
   /** Tells the page a statement was recorded, which then says so once for every way of adding one. */
   readonly onSaved?: (date: IsoDate) => void;
@@ -55,6 +66,14 @@ export function ManualEntry(props: {
   const sequence = useRef(0);
   const focusAfterRender = useFocusAfterRender();
   const blank = (): FreshDraft => freshFund(`new-${String(++sequence.current)}`);
+  const latest = ledger.snapshots.at(-1);
+  const [found, setFound] = useState(() => {
+    const kept = keptEntry(props.drafts, props.workbookId, ledger);
+    // The next new fund must not take the name of one that is back.
+    for (const { id } of kept?.draft.fresh ?? [])
+      sequence.current = Math.max(sequence.current, Number(id.replace("new-", "")) || 0);
+    return kept;
+  });
   const begin = (): ManualDraft => ({
     date: todayOnDevice(),
     moneyMoved: "",
@@ -62,14 +81,22 @@ export function ManualEntry(props: {
     held: {},
     fresh: [blank()],
   });
-  const [draft, setDraft] = useState<ManualDraft>(begin);
-  const [stage, setStage] = useState<ManualStage>(1);
+  const [draft, setDraft] = useState<ManualDraft>(() => found?.draft ?? begin());
+  const [stage, setStage] = useState<ManualStage>(() => ((found?.step ?? 1) > 1 ? 2 : 1));
   /** The steps that were refused, so each says what it waits for from then on. */
-  const [refused, setRefused] = useState({ money: false, values: false });
+  const [refused, setRefused] = useState(NOT_REFUSED);
   const [removed, setRemoved] = useState<{ readonly fund: FreshDraft; readonly index: number } | null>(null);
   const entry = useRef<HTMLElement>(null);
   useImportStep(entry, String(stage), ":scope > .manual-step:not([hidden])");
-  useReportedLock(isStarted(draft), props.onUnsaved);
+  useTravelingNames(entry, String(stage));
+  const unsaved = isStarted(draft);
+  const after = latest?.date ?? null;
+  const keeping = useMemo(
+    () => (unsaved && props.drafts !== undefined ? { after, step: stage, draft } : null),
+    [unsaved, props.drafts, after, stage, draft],
+  );
+  const kept = useKeptDraft(props.drafts, props.workbookId, keeping) === true;
+  useReportedLock(unsaved && !kept, props.onUnsaved);
   // Before the next step is drawn, or the sheet would show it at full size for one frame and then go back to glide.
   useLayoutEffect(() => {
     props.onStage?.(stage);
@@ -84,7 +111,6 @@ export function ManualEntry(props: {
     today: todayOnDevice(),
     buildSheet: props.buildSheet,
   });
-  const latest = ledger.snapshots.at(-1);
   // Kept while a save is on its way: the history can change under it, and its outcome must still be told and checked.
   const checked = useRef<Extract<ManualOutcome, { readonly ok: true }> | null>(null);
   if (path.outcome.ok) checked.current = path.outcome;
@@ -95,10 +121,12 @@ export function ManualEntry(props: {
   };
   /** Stays, and goes to the first thing that is missing or wrong. */
   const refuse = (step: "money" | "values"): void => {
-    setRefused((current) => ({ ...current, [step]: true }));
+    setRefused((current) =>
+      step === "money" ? { ...current, money: true } : { ...current, values: seenParts(path.entries) },
+    );
     focusAfterRender(() =>
       entry.current?.querySelector<HTMLElement>(
-        ".manual-step:not([hidden]) :is(input[aria-invalid='true'], fieldset[aria-invalid='true'] input)",
+        ".manual-step:not([hidden]) :is(input[aria-invalid='true'], fieldset[aria-invalid='true'] :is(input, button[tabindex='0']))",
       ),
     );
   };
@@ -123,22 +151,34 @@ export function ManualEntry(props: {
         ...current,
         moneyMoved: "yes",
         bought: said && current.bought,
-        held: { ...held, [isin]: { ...(held[isin] ?? UNTOUCHED), moved: true, sold: true } },
+        held: { ...held, [isin]: { ...(held[isin] ?? UNTOUCHED), moved: true, happened: "soldAll" } },
       };
     });
   }
-  function recorded(next: LedgerState): void {
-    const savedOn = path.date;
+  function startOver(): void {
+    setFound(null);
     setDraft(begin());
     setStage(1);
-    setRefused({ money: false, values: false });
+    setRefused(NOT_REFUSED);
     setRemoved(null);
+  }
+  function recorded(next: LedgerState): void {
+    const savedOn = path.date;
+    startOver();
     props.onRecord(next);
     if (savedOn !== null) props.onSaved?.(savedOn);
   }
 
   return (
     <section ref={entry} class="manual-entry" aria-label="Enter values by hand">
+      <ShowWhen value={found !== null && stage < 3}>
+        <KeptEntryNotice
+          onStartOver={() => {
+            focusAfterRender(HEADING[1]);
+            startOver();
+          }}
+        />
+      </ShowWhen>
       <div class="manual-step" hidden={stage !== 1}>
         <MoneyStep
           headingId={HEADING[1]}
@@ -172,12 +212,13 @@ export function ManualEntry(props: {
           path={path}
           last={latest === undefined ? undefined : { date: latest.date, total: latest.fundsSubtotal }}
           refused={refused.values}
+          kept={kept}
           removed={removed?.fund ?? null}
           changeHeld={changeHeld}
           changeFresh={(id, patch) => {
             setFresh((funds) => funds.map((fund) => (fund.id === id ? { ...fund, ...patch } : fund)));
           }}
-          onSold={soldAll}
+          onSoldAll={soldAll}
           onAdd={() => {
             const fund = blank();
             focusAfterRender(`${fund.id}-name`);

@@ -37,6 +37,13 @@ export function decimalsEqual(left: Decimal, right: Decimal): boolean {
   return left.units * TEN ** BigInt(scale - left.scale) === right.units * TEN ** BigInt(scale - right.scale);
 }
 
+/** Below zero when `left` is the smaller, above zero when it is the larger, 0 when both are the same amount. */
+export function compareDecimals(left: Decimal, right: Decimal): number {
+  const scale = Math.max(left.scale, right.scale);
+  const apart = left.units * TEN ** BigInt(scale - left.scale) - right.units * TEN ** BigInt(scale - right.scale);
+  return apart < ZERO ? -1 : apart > ZERO ? 1 : 0;
+}
+
 /** Approximate value, for plausibility checks only. Never store the result. */
 export function decimalToNumber(value: Decimal): number {
   return Number(value.units) / 10 ** value.scale;

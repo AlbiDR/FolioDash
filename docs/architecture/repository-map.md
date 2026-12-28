@@ -116,6 +116,7 @@ src/
         │   │   ├── motion/
         │   │   ├── plot/
         │   │   └── sizing/
+        │   ├── figures/
         │   └── privacy/
         │       └── veil/
         │           └── browser/
@@ -130,6 +131,7 @@ src/
             │   ├── actions/
             │   ├── browser/
             │   ├── cards/
+            │   ├── choices/
             │   ├── dialog/
             │   └── rows/
             ├── hooks/

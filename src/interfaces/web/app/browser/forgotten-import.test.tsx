@@ -2,9 +2,9 @@
 import { Suspense } from "preact/compat";
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
-import { press, settle, type } from "../../../../../tests/fixtures/saves/screen";
+import { choose, press, settle, type } from "../../../../../tests/fixtures/saves/screen";
 import { january, saved, world } from "../../../../../tests/fixtures/session/session-test-support";
-import { createImportDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
+import { createImportDraftStore, createTypedDraftStore } from "../../../../adapters/browser/storage/import-draft-store";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import "../../shared/tokens.css";
 import { ImportRoutes } from "../app-import-routes";
@@ -63,4 +63,25 @@ it.each(["import", "history"] as const)("writes nothing back once the device is 
   await new Promise((done) => setTimeout(done, 600));
   expect(localStorage.getItem(KEY)).toBeNull();
   expect(host.textContent).not.toContain("28 February 2026");
+});
+
+it("writes a statement that was being typed back neither, once the device is forgotten", async () => {
+  const session = world().make({ typedDrafts: createTypedDraftStore(() => localStorage, KEY) });
+  await session.connect();
+  await saved(session, january);
+  await session.idle();
+  await show(session, "import");
+  await expect.poll(() => host.textContent).toContain("Enter values");
+  await press(host, "Enter values");
+  await choose(host, "No, only the prices changed");
+  await expect.poll(() => localStorage.getItem(KEY)).not.toBeNull();
+  await press(host, "Use an Excel file instead");
+  await expect.poll(() => host.textContent).toContain("Go on typing");
+
+  session.forgetFromElsewhere();
+  expect(localStorage.getItem(KEY)).toBeNull();
+  await show(session, "import");
+  await new Promise((done) => setTimeout(done, 600));
+  expect(localStorage.getItem(KEY)).toBeNull();
+  expect(host.textContent).not.toContain("Go on typing");
 });

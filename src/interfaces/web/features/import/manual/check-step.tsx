@@ -1,72 +1,37 @@
 import type { JSX } from "preact";
 import type { LedgerState, StatementCadence } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
-import { latestStep, type StatementStep } from "../../../../../core/statements/statement-step";
+import { latestStep } from "../../../../../core/statements/statement-step";
 import { formatDateLong } from "../../../../../core/values/iso-date";
 import { type EuroCents, subtractCents, ZERO_CENTS } from "../../../../../core/values/money";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { saveText } from "../../../presentation/save-text";
-import { Signed } from "../../../presentation/signed-figures";
+import { Signed } from "../../../presentation/figures/signed-figures";
 import { Button } from "../../../shared/controls/actions/button";
 import { IssueList } from "../../../shared/controls/issue-list";
 import { Notice } from "../../../shared/controls/notice";
 import { PendingButton } from "../../../shared/controls/pending-button";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { ChangeOutlook } from "../saved/change-outlook";
-import { KeptShares } from "../shares/kept-shares";
 import { useStatementSave } from "../steps/use-statement-save";
-import { Fact, FirstResult, FundTable, WorthNow } from "../steps/first-result";
-import { dayBeside, type ManualOutcome } from "./manual-path";
+import { Fact, FirstResult, WorthNow } from "../steps/first-result";
+import type { ManualOutcome } from "./manual-path";
+import { OddShares, SameFunds, ToldFunds } from "./told-funds";
+
+type Checked = Extract<ManualOutcome, { readonly ok: true }>;
 
 const less = (cents: EuroCents): EuroCents | null => subtractCents(ZERO_CENTS, cents);
-const size = (cents: EuroCents): EuroCents | null => (cents < 0 ? less(cents) : cents);
-
-/** Whether the funds gained or lost, in a word that says neither while amounts are hidden. */
-function gainWord(cents: EuroCents, hidden: boolean): string {
-  return hidden ? "Gain or loss" : cents < 0 ? "Lost" : "Gained";
-}
-
-/** What happened to one fund, in the order it was told: the money first, then what the fund did itself. */
-function FundNote(props: {
-  readonly step: StatementStep;
-  readonly fresh: boolean;
-  readonly sold: boolean;
-}): JSX.Element {
-  const { step, fresh, sold } = props;
-  const hidden = usePrivacy();
-  const parts: [string, EuroCents | null][] = [
-    ...(fresh || step.moneyIn > 0 ? [[fresh ? "New, put in" : "Added", step.moneyIn] as [string, EuroCents]] : []),
-    ...(sold || step.moneyOut > 0 ? [[sold ? "Sold for" : "Took out", step.moneyOut] as [string, EuroCents]] : []),
-    ...(step.result === 0 ? [] : [[gainWord(step.result, hidden), size(step.result)] as [string, EuroCents | null]]),
-  ];
-  if (parts.length === 0) return <span class="table-note">No change</span>;
-  return (
-    <>
-      {parts.map(([word, cents]) => (
-        <span key={word} class="table-note">
-          {word} <Amount cents={cents} />
-        </span>
-      ))}
-    </>
-  );
-}
-
 /** What the statement comes to: where the portfolio was, the money that moved, what the funds did, and where it is now. */
-function Result(props: { readonly state: LedgerState }): JSX.Element | null {
-  const { state } = props;
+function Result(props: { readonly state: LedgerState; readonly funds: Checked["funds"] }): JSX.Element | null {
+  const { state, funds } = props;
   const hidden = usePrivacy();
   const now = state.snapshots.at(-1);
   if (now === undefined) return null;
   const step = latestStep(state);
   const before = state.snapshots.at(-2);
-  const held = state.funds.flatMap((fund) => {
-    const holding = now.holdings[fund.isin];
-    // A fund that was sold earlier has nothing to say here.
-    return holding === undefined || holding.action === "Closed" ? [] : [{ fund, holding }];
-  });
   if (step === null || before === undefined) return <FirstResult state={state} />;
-  const { portfolio, gain } = step;
+  const { portfolio } = step;
   return (
     <div class="manual-result">
       <div>
@@ -75,16 +40,15 @@ function Result(props: { readonly state: LedgerState }): JSX.Element | null {
             <Amount cents={portfolio.before} />
           </Fact>
           {portfolio.moneyIn > 0 && (
-            <Fact label="You added">
+            <Fact label="You paid in">
               <Amount cents={portfolio.moneyIn} signed />
             </Fact>
           )}
           {portfolio.moneyOut > 0 && (
-            <Fact label="You took out">
+            <Fact label="You received">
               <Amount cents={less(portfolio.moneyOut)} signed />
             </Fact>
           )}
-          {portfolio.moneyIn === 0 && portfolio.moneyOut === 0 && <Fact label="You added or took out">Nothing</Fact>}
           <Fact
             label={
               hidden ? "Your funds gained or lost" : portfolio.result < 0 ? "Your funds lost" : "Your funds gained"
@@ -94,34 +58,15 @@ function Result(props: { readonly state: LedgerState }): JSX.Element | null {
           </Fact>
         </dl>
         <WorthNow date={now.date} cents={now.fundsSubtotal} />
-        <p class="hint">
-          Your gain goes from <Amount cents={gain.before} /> to{" "}
-          <span class="manual-gain">
-            <Amount cents={gain.now} />.
-          </span>
-          {portfolio.moneyOut > 0 && " Money you take out is not a loss."}
-          {portfolio.moneyIn > 0 && " Money you add is not a gain."}
-        </p>
+        {portfolio.moneyIn + portfolio.moneyOut > 0 && (
+          <p class="hint">Money you pay in or take out is not a gain or a loss.</p>
+        )}
       </div>
-      <FundTable
-        label="What changed in each fund"
-        heads={[dayBeside(before.date, now.date), dayBeside(now.date, before.date)]}
-        rows={held.map(({ fund, holding }) => {
-          const own = step.funds[fund.isin];
-          return {
-            isin: fund.isin,
-            name: fund.name,
-            note: own !== undefined && (
-              <FundNote
-                step={own}
-                fresh={holding.action === "Add" || holding.action === "Reopen"}
-                sold={holding.action === "Close"}
-              />
-            ),
-            cells: [own?.before ?? ZERO_CENTS, holding.value],
-          };
-        })}
-      />
+      <div class="manual-told">
+        <OddShares funds={funds} />
+        <ToldFunds funds={funds} />
+        <SameFunds funds={funds} />
+      </div>
     </div>
   );
 }
@@ -132,7 +77,7 @@ function Result(props: { readonly state: LedgerState }): JSX.Element | null {
  */
 export function CheckStep(props: {
   readonly headingId: string;
-  readonly outcome: Extract<ManualOutcome, { readonly ok: true }>;
+  readonly outcome: Checked;
   /** Why it can no longer be recorded, once the spreadsheet holds something newer. */
   readonly problems: readonly string[];
   readonly ledger: LedgerState;
@@ -174,8 +119,7 @@ export function CheckStep(props: {
         </h3>
         <p class="hint">Nothing is saved yet.</p>
       </header>
-      <Result state={outcome.state} />
-      {Object.keys(outcome.kept).length > 0 && <KeptShares rows={outcome.rows} kept={outcome.kept} />}
+      <Result state={outcome.state} funds={outcome.funds} />
       {outlook !== undefined && changed !== undefined && <ChangeOutlook current={outlook.current} changed={changed} />}
       <ShowWhen value={!sending.locked && props.problems}>
         {(problems) => (

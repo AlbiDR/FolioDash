@@ -11,7 +11,9 @@ import {
   priceAxisLabel,
   priceLabel,
 } from "./model/chart/chart-data";
+import { countBreaks, countChangeName, countChangeNote } from "./model/chart/count-changes";
 import type { OverviewModel } from "./model/overview-model";
+import { usePrivacy } from "../../presentation/privacy/privacy";
 import { countOf } from "../../presentation/count-text";
 import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { type EuroCents, centsToEuros } from "../../../../core/values/money";
@@ -68,6 +70,7 @@ export function FundView(props: {
   readonly onRangeChange: (range: ChartRange) => void;
 }): JSX.Element {
   const step = usePointStep(props.model.dates, props.range);
+  const hidden = usePrivacy();
   const fund = props.model.funds.find((entry) => entry.isin === props.isin);
   if (fund === undefined) {
     return (
@@ -138,6 +141,22 @@ export function FundView(props: {
   const series = seriesOf(indexes);
   // What one share was worth on each statement whose units are known (FD-034, core `knownUnits`); elsewhere a gap.
   const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
+  // The line stops and starts again where the shares were counted anew with no money moved: the prices on both sides are
+  // of different shares.
+  const countChanges = fund.countChanges ?? [];
+  const restarts = countBreaks(countChanges, start, indexes);
+  const restartTimes = new Set([...restarts].map(timeAt));
+  const restartNote = countChangeNote(dates, countChanges, start, hidden);
+  const nameOf = observationName(dates, props.model.labels);
+  const priceEndpoints = steppedEndpoints(
+    shown.map((date, offset) => ({
+      time: utcMidnight(date),
+      price: priceAt(start + offset),
+      breakBefore: estimateEndpoints[offset]?.breakBefore ?? true,
+    })),
+    start,
+    indexes,
+  ).map((endpoint, at) => (restarts.has(indexes[at] ?? -1) ? { ...endpoint, breakBefore: true } : endpoint));
   const priceSeries: ChartSeries[] = [
     {
       // The one filled line of a chart is the series named "value", so the price takes that name here.
@@ -146,22 +165,12 @@ export function FundView(props: {
       points: indexes.map((index) => ({
         time: timeAt(index),
         value: priceAt(index),
-        breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
+        breakBefore: restarts.has(index) || (estimateEndpoints[index - start]?.breakBefore ?? true),
         role: closes.has(dates[index] as IsoDate) ? ("close" as const) : ("statement" as const),
       })),
     },
   ];
-  const priceIntervals = estimatedPriceGaps(
-    steppedEndpoints(
-      shown.map((date, offset) => ({
-        time: utcMidnight(date),
-        price: priceAt(start + offset),
-        breakBefore: estimateEndpoints[offset]?.breakBefore ?? true,
-      })),
-      start,
-      indexes,
-    ),
-  );
+  const priceIntervals = estimatedPriceGaps(priceEndpoints);
   // Without a price in any period there is no other period to choose, so that chart is only its note.
   const priced = fund.prices?.some((price) => price !== null) === true;
   const priceBuckets: ReadonlyMap<number, PointBucket> =
@@ -240,6 +249,7 @@ export function FundView(props: {
           inspectionTooltip
           updateKey={props.range}
           title="Value per share"
+          {...(restartNote === undefined ? {} : { subtitle: restartNote })}
           rings="always"
           revealsNoAmount
           {...(priced
@@ -259,7 +269,7 @@ export function FundView(props: {
           estimateObservations={priceSeries}
           fillFirst
           formatTime={monthLabel}
-          nameObservation={observationName(props.model.dates, props.model.labels)}
+          nameObservation={(time) => (restartTimes.has(time) ? countChangeName(nameOf(time)) : nameOf(time))}
           formatValue={priceLabel}
           formatAxisValue={priceAxisLabel}
           emptyMessage="No saved statement gives this fund's number of shares yet, so there is no value per share to plot."

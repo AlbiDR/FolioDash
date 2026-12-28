@@ -152,6 +152,20 @@ describe("overviewFromLedger", () => {
     expect(overviewFromLedger(ledger, "recorded").funds[0]?.prices?.every((price) => price === null)).toBe(true);
   });
 
+  it("says where a share count changed with no money, so the line of prices starts again there", () => {
+    const ledger = demoLedger("single");
+    const isin = ledger.funds[0]?.isin;
+    const [first, second] = ledger.snapshots;
+    if (first === undefined || second === undefined || isin === undefined)
+      throw new Error("the demo has two statements");
+    const units = [
+      { date: first.date, units: { [isin]: "4" } },
+      { date: second.date, units: { [isin]: "8" } },
+    ];
+    const changes = overviewFromLedger(ledger, "recorded", units).funds[0]?.countChanges;
+    expect(changes?.slice(0, 2)).toEqual([null, { from: "4", to: "8" }]);
+  });
+
   it("draws a sold fund at zero until it is bought again, and through the month of a sale that is final", () => {
     const model = demoPortfolio("typical");
     const fund = (name: string) => {

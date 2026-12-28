@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import "../../shared/tokens.css";
-import { AnimatedFigure } from "../animated-figure";
+import { AnimatedFigure } from "../figures/animated-figure";
 
 const host = document.createElement("div");
 document.body.append(host);

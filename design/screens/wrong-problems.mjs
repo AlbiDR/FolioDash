@@ -3,7 +3,8 @@ import { instance } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
 import { kept } from "./states/checkpoint-states.mjs";
 import { PREVIOUS, TITLE, restore } from "./states/your-data-states.mjs";
-import { message, card, button, answers, words, strongWords, hint, heading, consent, consentCard, radio, field, full } from "./wrong-kit.mjs";
+import * as P from "./signed-in/parts.mjs";
+import { message, card, button, answers, words, strongWords, hint, heading, consent, consentCard, field, full } from "./wrong-kit.mjs";
 
 const NOTHING_LOCKED = "Finish the import or go back to the list before leaving. Your reviewed answers are still here.";
 const UPDATE = "A new version of FolioDash is ready.";
@@ -18,9 +19,9 @@ export const errors = [
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Below is what was different and what was left out. Nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
   [["Typed by hand: no answer yet", (p, c) => {
     const s = card(c, p, "Typed by hand");
-    heading(s, "Did you add or take out money?");
-    radio(s, "No, only the values changed"); radio(s, "Yes, I added or took out money");
-    words(s, "Choose yes or no to continue.");
+    heading(s, "Did you buy or sell any funds?");
+    P.boxes(s, [["No, only the prices changed", "You still have the same shares"], ["Yes, in some funds", "Bought, sold, switched or got a payout"]], -1);
+    words(s, "Choose yes or no.");
   }], ["Typed by hand: a value is missing", (p, c) => {
     const s = card(c, p, "Typed by hand");
     heading(s, "Global Equity");
@@ -63,7 +64,7 @@ export const errors = [
 ];
 
 // a question that takes its button's place
-const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, any unfinished import, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
+const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, any unfinished import or typed statement, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
 const REPLACE = "I understand that this replaces the current portfolio history.";
 const prev = (c, p, on, state) => consentCard(c, p, { title: TITLE, body: PREVIOUS, sentence: REPLACE, label: state === "Busy" ? "Restoring…" : "Restore previous history", on, state });
 
@@ -91,8 +92,7 @@ export const confirms = [
   [["Radio choices: the money question", (p, c) => {
     const s = card(c, p, "Money in and out");
     words(s, "Did money go in or out?", "small/semibold");
-    radio(s, "Yes, money went in or out", "Yes");
-    radio(s, "No money moved");
+    P.boxes(s, [["Yes, money went in or out"], ["No money moved"]], 0);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
   }], ["The explanation, open", (p, c) => {

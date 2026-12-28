@@ -166,3 +166,7 @@ button:active > .choice-word {
 .holdings-sort:has(> select:open) > .holdings-sort-face > svg {
   rotate: 270deg;
 }
+/* The edge around the first answer that is chosen in a set of boxes; from there it flows (shared/motion/flow/answer-ring.tsx). */
+.answer-ring {
+  transition: opacity var(--time-state) var(--ease-smooth);
+}

@@ -308,7 +308,7 @@ export function monthParts() {
 }
 // where a longer import stands: it informs, so it stays flat
 export function trailParts() {
-  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["Hand", ["Money", "Values", "Check", "Saving", "Done"], ["Money", "Values", "Check", "Saved"]]];
+  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["Hand", ["Funds", "Values", "Check", "Saving", "Done"], ["Funds", "Values", "Check", "Saved"]]];
   set("Step trail", WAYS.flatMap(([way, steps, labels]) => steps.map((at, current) => {
     const t = frame(null, { name: `Way=${way}, Step=${at}`, layout: "h", sizingH: "hug", h: 24, gap: "space/3", cross: "center" });
     labels.forEach((label, i) => {

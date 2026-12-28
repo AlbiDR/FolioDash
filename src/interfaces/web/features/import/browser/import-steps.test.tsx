@@ -237,12 +237,12 @@ describe("from one step to the next", () => {
   it("keeps what was typed, and shows it in the picture that leaves", async () => {
     open();
     await go("Enter values");
-    await type(host, ".manual-fund input", "1234");
+    await type(host, ".value-row input", "1234");
     await go("Use an Excel file instead");
     const typed = (part: ParentNode | undefined): string | undefined =>
-      part?.querySelector<HTMLInputElement>(".manual-fund input")?.value;
-    expect(typed(copies().find((copy) => copy.id === "" && copy.querySelector(".manual-fund") !== null))).toBe("1234");
-    await go("Enter values");
+      part?.querySelector<HTMLInputElement>(".value-row input")?.value;
+    expect(typed(copies().find((copy) => copy.id === "" && copy.querySelector(".value-row") !== null))).toBe("1234");
+    await go("Go on typing");
     expect(typed(host.querySelector("#manual-entry-panel") ?? undefined)).toBe("1234");
   });
 

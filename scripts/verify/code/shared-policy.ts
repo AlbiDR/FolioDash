@@ -50,8 +50,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
   "field-control": {
     use: "Draw the control through Field (shared/controls/field.tsx), spreading its `control`, or use AmountField, DateField, SelectField, CheckField, RadioChoices or FilePicker.",
     allowed: [
-      "shared/controls/check-field.tsx",
-      "shared/controls/radio-choices.tsx",
+      "shared/controls/choices/check-field.tsx",
+      "shared/controls/choices/radio-choices.tsx",
       "shared/controls/file-picker.tsx",
       // The charts' own date slider: a shared control, read by pointing as well as by keys.
       "presentation/charts/chart-date-control.tsx",
@@ -62,12 +62,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
     allowed: ["presentation/date-field.tsx"],
   },
   "checkbox-input": {
-    use: "Use CheckField (shared/controls/check-field.tsx), or ConsentAction when the tick unlocks an action.",
-    allowed: ["shared/controls/check-field.tsx"],
+    use: "Use CheckField (shared/controls/choices/check-field.tsx), or ConsentAction when the tick unlocks an action.",
+    allowed: ["shared/controls/choices/check-field.tsx"],
   },
   "radio-input": {
-    use: "Use RadioChoices (shared/controls/radio-choices.tsx).",
-    allowed: ["shared/controls/radio-choices.tsx"],
+    use: "Use RadioChoices (shared/controls/choices/radio-choices.tsx).",
+    allowed: ["shared/controls/choices/radio-choices.tsx"],
   },
   "file-input": {
     use: "Use FilePicker (shared/controls/file-picker.tsx).",

@@ -11,6 +11,8 @@ export function ImportWays(props: {
   /** Without a spreadsheet nothing can be kept, which is said before anything is typed or chosen. */
   readonly connected: boolean;
   readonly disabled: boolean;
+  /** A statement was typed before and is not saved yet. */
+  readonly typed: boolean;
   /** Left out where only files are taken. */
   readonly onHand?: (() => void) | undefined;
 }): JSX.Element {
@@ -39,7 +41,11 @@ export function ImportWays(props: {
       {props.onHand !== undefined && (
         <ImportChoice
           title="I want to type it myself"
-          words="Good after adding or taking out money. You need each fund's value from your bank."
+          words={
+            props.typed
+              ? "You typed a statement that is not saved yet. It is still here."
+              : "Good after adding or taking out money. You need each fund's value from your bank."
+          }
         >
           <Button
             class="method-switch"
@@ -47,7 +53,7 @@ export function ImportWays(props: {
             aria-controls="manual-entry-panel"
             onClick={props.onHand}
           >
-            Enter values
+            {props.typed ? "Go on typing" : "Enter values"}
           </Button>
         </ImportChoice>
       )}

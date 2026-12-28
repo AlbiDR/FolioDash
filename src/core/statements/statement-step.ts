@@ -22,13 +22,6 @@ export function stepResult(step: Omit<StatementStep, "result">): EuroCents | nul
   return kept === null ? null : subtractCents(step.now, kept);
 }
 
-/** What the value would be had the price stayed as it was. Null when more was taken out than there was. */
-export function valueAtSamePrice(step: Omit<StatementStep, "now" | "result">): EuroCents | null {
-  const added = addCents(step.before, step.moneyIn);
-  const kept = added === null ? null : subtractCents(added, step.moneyOut);
-  return kept === null || kept < 0 ? null : kept;
-}
-
 export interface LatestStep {
   readonly portfolio: StatementStep;
   readonly gain: { readonly before: EuroCents; readonly now: EuroCents };

@@ -5,10 +5,10 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { formatDateLong } from "../../../../../core/values/iso-date";
 import { countOf, titleCountOf } from "../../../presentation/count-text";
 import { Button } from "../../../shared/controls/actions/button";
-import { CheckField } from "../../../shared/controls/check-field";
+import { CheckField } from "../../../shared/controls/choices/check-field";
 import { IssueList } from "../../../shared/controls/issue-list";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { RadioChoices } from "../../../shared/controls/radio-choices";
+import { AnswerBoxes } from "../../../shared/controls/choices/radio-choices";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { Presence } from "../../../shared/ui/presence";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -235,22 +235,20 @@ export function MoneyPage(props: {
                       <legend>
                         Did money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
-                      <div class="radio-pair">
-                        <RadioChoices
-                          name={`${prefix}-moved-${item.key}`}
-                          value={item.answer}
-                          choices={MOVED_CHOICES}
-                          onChoose={(said) => {
-                            const { from, to } = item;
-                            change(({ moved }) => ({
-                              moved: {
-                                ...moved,
-                                [item.key]: { said, from, to },
-                              },
-                            }));
-                          }}
-                        />
-                      </div>
+                      <AnswerBoxes
+                        name={`${prefix}-moved-${item.key}`}
+                        value={item.answer}
+                        choices={MOVED_CHOICES}
+                        onChoose={(said) => {
+                          const { from, to } = item;
+                          change(({ moved }) => ({
+                            moved: {
+                              ...moved,
+                              [item.key]: { said, from, to },
+                            },
+                          }));
+                        }}
+                      />
                     </fieldset>
                     {item.seen.map((seen) => (
                       <div key={seen.key} class="money-seen">

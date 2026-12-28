@@ -36,7 +36,7 @@ export function guide(p, phone) {
   });
   para(steps, "Nothing is saved before you confirm.");
   para(part("The bank file"), "The holdings file exactly as Fideuram exports it (.xlsx, with a sheet named Il Mio Patrimonio). Do not rearrange its columns. You can choose several files at once, or one workbook with a statement on each sheet. Files from other banks, .xls, .csv and PDF are not read: enter those values by hand.");
-  para(part("By hand"), "First whether you added or took out money, then what each fund is worth. For a new fund add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
+  para(part("By hand"), "First whether you bought or sold any funds, then what each fund is worth. For a new fund add the ISIN, the fund's 12-character code on your bank statement, if it has one. A fund without one is recognised by its name, so write it the same way each time.");
 }
 const TYPED = "I want to type it myself";
 /** The two ways to add a statement, signed out and signed in. */

@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useId } from "preact/hooks";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { RadioChoices } from "../../../shared/controls/radio-choices";
+import { AnswerBoxes } from "../../../shared/controls/choices/radio-choices";
 import { SelectField } from "../../../shared/controls/select-field";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { type SameFund, TWO_FUNDS } from "./same-fund";
@@ -77,17 +77,15 @@ export function SameFundQuestion(props: {
       <legend>Is this the same fund?</legend>
       <p class="hint">{why}</p>
       {facts}
-      <div class="radio-pair">
-        <RadioChoices
-          name={`${id}-same`}
-          value={fund.answer}
-          choices={[
-            [only.isin, "Yes, the same fund"],
-            [TWO_FUNDS, "No, they are two funds"],
-          ]}
-          onChoose={onAnswer}
-        />
-      </div>
+      <AnswerBoxes
+        name={`${id}-same`}
+        value={fund.answer}
+        choices={[
+          [only.isin, "Yes, the same fund"],
+          [TWO_FUNDS, "No, they are two funds"],
+        ]}
+        onChoose={onAnswer}
+      />
       <ShowWhen value={missing}>
         <LiveStatus id={`${id}-error`} class="field-error" urgent>
           {MISSING}

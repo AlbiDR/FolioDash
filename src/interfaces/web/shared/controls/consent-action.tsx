@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { usePendingAction } from "../hooks/use-pending-action";
 import { ShowWhen } from "../ui/show-when";
-import { CheckField } from "./check-field";
+import { CheckField } from "./choices/check-field";
 import type { ButtonLevel } from "./actions/button";
 import { PendingButton } from "./pending-button";
 

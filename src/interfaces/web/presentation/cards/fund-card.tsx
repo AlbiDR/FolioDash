@@ -5,7 +5,7 @@ import { Icon } from "../../shared/ui/icons";
 import { type FundColor, fundClass, fundStyle } from "../fund-color";
 import { MissingValue } from "../missing-value";
 import { Amount } from "../privacy/privacy";
-import { Percent, Signed } from "../signed-figures";
+import { Percent, Signed } from "../figures/signed-figures";
 import { fundInvested } from "./fund-invested";
 import "./fund-card.css";
 

@@ -10,7 +10,7 @@ import { parseStoredSheet, toStoredSheet } from "../../../../../core/statements/
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { nameFundId } from "../../../../../core/values/isin";
 import { lastPositions, manualSource, prepareManualStatement, wrongParts } from "./manual-statement";
-import { plainDecimal } from "../shares/italian-decimal";
+import { plainDecimal } from "../../../presentation/figures/italian-decimal";
 const row = { name: "Synthetic fund", isin: "IE0004445015", amount: "10.000,25" };
 describe("manual statement validation", () => {
   it("says which part of a fund is wrong, and takes a blank known value as unchanged", () => {

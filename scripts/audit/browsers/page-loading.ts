@@ -137,9 +137,20 @@ async function slowPageSaysSo(browser: Browser, where: string): Promise<void> {
   await close();
 }
 
-/** Import with a fund to type in, and Expenses not loaded yet. Its name can be typed while amounts are hidden. */
+/**
+ * Import with a fund to type in, and Expenses not loaded yet. Its name can be typed while amounts are hidden. A typed
+ * statement is kept on the device, and then leaving asks nothing. This device has no room for it, so leaving would lose it.
+ */
 async function draft(browser: Browser) {
   const opened = await open(browser, "import", "Add a statement", 1440, true);
+  await opened.page.evaluate(() => {
+    const local = localStorage.setItem.bind(localStorage);
+    const session = sessionStorage.setItem.bind(sessionStorage);
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "foliodash.typed-statement.v1") throw new DOMException("No room", "QuotaExceededError");
+      (this === localStorage ? local : session)(key, value);
+    };
+  });
   await opened.page.getByRole("button", { name: "Enter values" }).click();
   await opened.page.getByRole("button", { name: "Continue", exact: true }).click();
   return { ...opened, field: opened.page.locator("main .manual-fund input[id$='-name']:visible") };

@@ -12,14 +12,14 @@ export const stateComponents = {
     status: "same", notes: ["IssueList reads \"Cell\" or \"Cells\" aloud before the reference."],
   },
   "Consent check": {
-    app: "CheckField as ConsentAction and the import reviews use it", code: ["shared/controls/consent-action.tsx", "shared/controls/check-field.tsx"],
+    app: "CheckField as ConsentAction and the import reviews use it", code: ["shared/controls/consent-action.tsx", "shared/controls/choices/check-field.tsx"],
     variants: { Checked: ["No", "Yes"] }, states: ["Rest", "Focus", "Disabled"],
     status: "same", notes: ["The tick is forgotten when what it was given for changes.", "After a keyboard confirm, focus returns to the box."],
   },
   "Radio choice": {
-    app: "one option of RadioChoices", code: ["shared/controls/radio-choices.tsx"],
+    app: "one option of RadioChoices, and of AnswerBoxes in a box of its own", code: ["shared/controls/choices/radio-choices.tsx", "shared/controls/choices/answer-boxes.css", "shared/motion/flow/answer-ring.tsx", "shared/motion/flow/answer-ring.css"],
     variants: { Chosen: ["No", "Yes"] }, states: ["Rest", "Hover", "Focus", "Disabled"],
-    status: "same", notes: ["Keep the native radio group and its arrow keys."],
+    status: "same", notes: ["Keep the native radio group and its arrow keys.", "In AnswerBoxes the whole box is the target, and one accent edge flows from box to box."],
   },
   "Text field": {
     app: "Field, and AmountField for money", code: ["shared/controls/field.tsx", "presentation/amount-field.tsx"],

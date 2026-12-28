@@ -7,7 +7,7 @@ import {
   sumExpenseAmounts,
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
-import { CheckField } from "../../shared/controls/check-field";
+import { CheckField } from "../../shared/controls/choices/check-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";

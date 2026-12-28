@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { IsoDate } from "../../../core/values/iso-date";
 import type { ImportDraft } from "../../../applications/import/import-draft";
 import { createMemoryStore } from "./durable-store";
-import { createImportDraftStore } from "./import-draft-store";
+import { createImportDraftStore, createTypedDraftStore } from "./import-draft-store";
 
 const KEY = "foliodash.import-draft.v1";
 const raw = { rows: [[undefined, { kind: "text" as const, text: "Synthetic" }]], date1904: false };
@@ -79,5 +80,21 @@ describe("an unfinished import on this device", () => {
     expect(() => {
       blocked.clear();
     }).not.toThrow();
+  });
+});
+
+describe("a statement being typed on this device", () => {
+  it("comes back for its own spreadsheet, beside an unfinished import and never instead of it", () => {
+    const { device, drafts } = setup();
+    const typed = createTypedDraftStore(() => device);
+    const entry = { after: "2026-01-31" as IsoDate, step: 2, draft: { date: "2026-02-28" } };
+    drafts.save("one", DRAFT);
+    expect(typed.load("one")).toBeNull();
+    expect(typed.save("one", entry)).toBe(true);
+    expect(typed.load("one")).toEqual(entry);
+    expect(typed.load("two")).toBeNull();
+    typed.clear();
+    expect(typed.load("one")).toBeNull();
+    expect(drafts.load("one")).toEqual(DRAFT);
   });
 });

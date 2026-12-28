@@ -2,7 +2,7 @@ import type { JSX, RefObject } from "preact";
 import { useId } from "preact/hooks";
 import type { ReviewCategory } from "../../../../../applications/import/import-model";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { CheckField } from "../../../shared/controls/check-field";
+import { CheckField } from "../../../shared/controls/choices/check-field";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Notice } from "../../../shared/controls/notice";
 import { ShowWhen } from "../../../shared/ui/show-when";

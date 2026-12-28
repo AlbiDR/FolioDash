@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useId } from "preact/hooks";
 import { subtractCents } from "../../../../../core/values/money";
 import { AmountField } from "../../../presentation/amount-field";
-import { Signed } from "../../../presentation/signed-figures";
+import { Signed } from "../../../presentation/figures/signed-figures";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { type Answer, amount } from "../cash-answers";
 import { FOUND_TEXT, offeredAnswer, unusable } from "./found-money";

@@ -3,7 +3,7 @@ import { command, date, euros, fundStatement, syntheticIsin } from "../../../tes
 import { applyImport, type FundCommand } from "./import-plan";
 import { EMPTY_LEDGER, type LedgerState } from "../portfolio/ledger";
 import { computeMetrics } from "../portfolio/metrics";
-import { latestStep, stepResult, valueAtSamePrice } from "./statement-step";
+import { latestStep, stepResult } from "./statement-step";
 
 const [A, B, C] = [syntheticIsin("AAA"), syntheticIsin("BBB"), syntheticIsin("CCC")];
 
@@ -33,11 +33,6 @@ describe("what a value means once money moved", () => {
     // The value that was left as it was, although 2.000 had been taken out, is a gain of 2.000 and is shown as one.
     expect(stepResult({ ...step, now: euros(10_000) })).toBe(euros(2_000));
     expect(stepResult({ ...step, moneyIn: euros(500), now: euros(8_400) })).toBe(euros(-100));
-  });
-  it("offers the value at the same price, and none when more was taken out than there was", () => {
-    expect(valueAtSamePrice({ before: euros(100), moneyIn: euros(20), moneyOut: euros(50) })).toBe(euros(70));
-    expect(valueAtSamePrice({ before: euros(100), moneyIn: euros(0), moneyOut: euros(100) })).toBe(0);
-    expect(valueAtSamePrice({ before: euros(100), moneyIn: euros(0), moneyOut: euros(101) })).toBeNull();
   });
 });
 

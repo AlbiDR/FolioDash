@@ -5,7 +5,7 @@ import { historyBefore } from "../../../../../core/statements/statement-change";
 import { shownIsin } from "../../../../../core/values/isin";
 import { type EuroCents, ZERO_CENTS, subtractCents, toEuroCents } from "../../../../../core/values/money";
 import type { Answer } from "../cash-answers";
-import { typedAmount } from "../shares/italian-decimal";
+import { typedAmount } from "../../../presentation/figures/italian-decimal";
 import type { SameFund } from "../steps/same-fund";
 import { TWO_FUNDS } from "../steps/same-fund";
 import type { MoneyEntry } from "./money-draft";

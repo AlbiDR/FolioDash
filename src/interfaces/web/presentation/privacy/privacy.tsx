@@ -2,7 +2,7 @@ import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 import type { EuroCents } from "../../../../core/values/money";
-import { AnimatedFigure } from "../animated-figure";
+import { AnimatedFigure } from "../figures/animated-figure";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
 import { PrivacyEye, useEyeMotion } from "./privacy-eye";
 import { NO_AMOUNT } from "../missing-value";

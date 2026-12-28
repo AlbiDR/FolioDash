@@ -1,0 +1,12 @@
+/* The drawing of a name on its way from one stage to the next (traveling-names.ts). Its words come from an attribute, so
+ * what is read, searched and copied is only the name itself. */
+.traveling-name {
+  position: absolute;
+  z-index: 1;
+  transform-origin: 0 0;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.traveling-name::before {
+  content: attr(data-words);
+}

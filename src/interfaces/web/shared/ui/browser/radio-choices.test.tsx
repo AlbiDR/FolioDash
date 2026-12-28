@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import { RadioChoices } from "../../controls/radio-choices";
+import { RadioChoices } from "../../controls/choices/radio-choices";
 
 const host = document.createElement("div");
 document.body.append(host);

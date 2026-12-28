@@ -1,4 +1,4 @@
-import type { ImportDrafts } from "../../../../../applications/import/import-draft";
+import type { ImportDrafts, TypedStatementDrafts } from "../../../../../applications/import/import-draft";
 import type {
   AccountHintStore,
   GoogleSessionStore,
@@ -45,6 +45,8 @@ export interface SessionDeps {
   readonly revisionPending?: RevisionPendingStore;
   /** Keeps an import that is not finished. Without it, one lasts only as long as its screen. */
   readonly importDrafts?: ImportDrafts;
+  /** Keeps a statement that is being typed, in the same way. */
+  readonly typedDrafts?: TypedStatementDrafts;
   readonly now: () => number;
   readonly newId: () => string;
   /** How long to wait for quiet before writing the readable tabs, so a run of saves writes them once. */

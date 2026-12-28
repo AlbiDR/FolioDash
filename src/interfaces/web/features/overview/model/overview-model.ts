@@ -1,3 +1,4 @@
+import type { CountChange } from "../../../../../core/portfolio/share-price";
 import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
@@ -61,6 +62,8 @@ export interface OverviewFund {
    * or that a neighboring one lists when no money moved between them. Null where the units are not known. Not a personal amount, so it is shown when amounts are hidden.
    */
   readonly prices?: readonly (number | null)[];
+  /** At each date, the change of the share count that no money explains (core `unpaidCountChanges`). The line of prices starts again there. */
+  readonly countChanges?: readonly (CountChange | null)[];
   /**
    * The fund's lines as a chart draws them: `values` and `netInvested`, except that a sold fund stays at zero value, with
    * the net invested it was left with, until it is bought again, and up to the end of the month or week it was sold in

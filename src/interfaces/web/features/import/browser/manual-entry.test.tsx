@@ -17,7 +17,7 @@ import "../../../app/styles/forms-and-buttons.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ManualEntry } from "../manual/manual-entry";
 
-// A statement typed by hand is one path that is the same every time: money, values, check. What it asks never depends on
+// A statement typed by hand is one path that is the same every time: what was bought or sold, values, check. What it asks never depends on
 // how large a figure is.
 const host = document.createElement("div");
 document.body.append(host);
@@ -27,8 +27,8 @@ afterEach(() => {
 });
 
 const [A, B] = ["US0378331005", "IE0004445015"];
-const NO = "No, only the values changed";
-const YES = "Yes, I added or took out money";
+const NO = "No, only the prices changed";
+const YES = "Yes, in some funds";
 
 function ledger(): LedgerState {
   const first = applyImport(
@@ -106,6 +106,21 @@ const card = (isin: string): HTMLElement => {
   if (found === null || found === undefined) throw new Error("No card");
   return found;
 };
+const row = (isin: string): HTMLElement => {
+  const found = host.querySelector(`#held-${isin}-value`)?.closest<HTMLElement>(".value-row");
+  if (found === null || found === undefined) throw new Error("No row");
+  return found;
+};
+/** Says on the card of the one ticked fund what happened to it. */
+const say = async (what: "Bought" | "Sold" | "Sold all" | "Other", rare?: string): Promise<void> => {
+  await press(host, what);
+  if (rare !== undefined) await choose(host, rare);
+};
+/** The boxes a card asks for now, by the last part of their ids. A box on its way out is inert and asks nothing. */
+const asked = (isin: string): string[] =>
+  [...shown().querySelectorAll<HTMLInputElement>(`input[id^='held-${isin}-']`)]
+    .filter((input) => input.type === "text" && input.closest("[inert]") === null)
+    .map((input) => input.id.replace(`held-${isin}-`, ""));
 const answer = async (moved: readonly string[]): Promise<void> => {
   await choose(host, moved.length === 0 ? NO : YES);
   for (const fund of moved) await choose(host, fund);
@@ -136,12 +151,12 @@ describe("money", () => {
     );
     expect(host.querySelectorAll("input:checked")).toHaveLength(0);
     await press(host, "Continue");
-    expect(heading()).toBe("Did you add or take out money?");
-    expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no to continue.");
+    expect(heading()).toBe("Did you buy or sell any funds?");
+    expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no.");
     expect(document.activeElement?.getAttribute("type")).toBe("radio");
     await choose(host, YES);
     await press(host, "Continue");
-    expect(shown().textContent).toContain("Choose at least one fund to continue.");
+    expect(shown().textContent).toContain("Choose at least one fund.");
     expect(document.activeElement?.getAttribute("type")).toBe("checkbox");
     await choose(host, "Synthetic Equity");
     await press(host, "Continue");
@@ -161,7 +176,7 @@ describe("money", () => {
       expect(heard.unsaved.at(-1)).toBe(true);
     });
     await press(host, "Continue");
-    expect(heading()).toBe("Did you add or take out money?");
+    expect(heading()).toBe("Did you buy or sell any funds?");
     expect(field(host, "#manual-date").getAttribute("aria-invalid")).toBe("true");
   });
 
@@ -174,21 +189,57 @@ describe("money", () => {
 });
 
 describe("values", () => {
-  it("shows a fund left empty as unchanged, with its last value in gray, and what a new value means", async () => {
+  it("asks only the value of a fund nothing happened in, and never its shares", async () => {
     await draw();
     await answer([]);
     const value = field(host, `#held-${A}-value`);
     expect([value.value, value.placeholder]).toEqual(["", "10.000,00"]);
-    expect(card(A).dataset["same"]).toBe("true");
-    expect(card(A).querySelector(".manual-fund-foot")?.textContent).toContain("No change since 31 Oct");
+    expect(asked(A)).toEqual(["value"]);
+    expect(row(A).textContent).toContain("245,318 shares");
+    expect(row(A).querySelector("button")).toBeNull();
     await type(host, `#held-${A}-value`, "10.020,50");
-    expect(card(A).dataset["same"]).toBeUndefined();
-    expect(card(A).querySelector(".manual-fund-foot")?.textContent).toMatch(/Gain since 31 Oct.*20,50/u);
+    await expect
+      .poll(() => row(A).querySelector(".manual-fund-foot")?.textContent)
+      .toMatch(/40,85€ a share, was 40,76€.*20,50/u);
   });
 
-  it("never keeps the old value of a fund money was taken from: it waits, and offers the value at the same price", async () => {
+  it("offers a count only where none is known, and saves it", async () => {
+    await draw();
+    await answer([]);
+    expect(row(B).textContent).toContain("Shares not known yet");
+    await press(host, "Add shares");
+    await expect.poll(() => document.activeElement?.id).toBe(`held-${B}-shares`);
+    await type(host, `#held-${B}-shares`, "410");
+    await check();
+    expect(shown().textContent).toContain("Shares: 410");
+    await press(host, "Yes, save it");
+    expect([saved(A).units, saved(B).units]).toEqual(["245.318", "410"]);
+  });
+
+  it("chooses nothing for a ticked fund, and asks only what belongs to the answer", async () => {
     await draw();
     await answer(["Synthetic Equity"]);
+    expect(host.querySelectorAll(".manual-happened [aria-pressed='true']")).toHaveLength(0);
+    await press(host, "Check before saving");
+    expect(heading()).toBe("What is each fund worth now?");
+    expect(document.activeElement?.textContent).toBe("Bought");
+    for (const [what, rare, boxes] of [
+      ["Bought", undefined, ["added", "value", "shares"]],
+      ["Sold", undefined, ["out", "value", "shares"]],
+      ["Sold all", undefined, ["out"]],
+      ["Other", "It paid me cash", ["out", "value"]],
+      ["Other", "More shares, no money", ["value", "shares"]],
+      ["Other", "I bought and sold", ["added", "out", "value", "shares"]],
+    ] as const) {
+      await say(what, rare);
+      expect(asked(A)).toEqual(boxes);
+    }
+  });
+
+  it("never keeps the old value of a fund something happened in: it waits for one", async () => {
+    await draw();
+    await answer(["Synthetic Equity"]);
+    await say("Sold");
     await type(host, `#held-${A}-out`, "2.000,00");
     expect(field(host, `#held-${A}-value`).placeholder).toBe("");
     expect(shown().querySelector(".manual-total")?.textContent).toContain("Synthetic Equity");
@@ -196,15 +247,20 @@ describe("values", () => {
     expect(heading()).toBe("What is each fund worth now?");
     expect(invalid()).toEqual([`held-${A}-value`]);
     expect(document.activeElement?.id).toBe(`held-${A}-value`);
-    card(A).querySelector<HTMLElement>("[aria-label^='Use it: what']")?.click();
-    await settle();
-    expect(field(host, `#held-${A}-value`).value).toBe("8.000,00");
+  });
+
+  it("calls nothing wrong that came after the step was refused", async () => {
+    await draw();
+    await answer(["Synthetic Equity"]);
+    await press(host, "Check before saving");
+    await say("Bought");
     expect(invalid()).toEqual([]);
   });
 
   it("warns about no value, however far from the last one", async () => {
     await draw();
     await answer(["Synthetic Equity"]);
+    await say("Sold");
     await type(host, `#held-${A}-out`, "2.000,00");
     for (const amount of ["1,00", "10.000,00", "900.000,00"]) {
       await type(host, `#held-${A}-value`, amount);
@@ -215,6 +271,24 @@ describe("values", () => {
     }
   });
 
+  it("questions a count that goes against what was said, once it is typed, and stops nothing", async () => {
+    await draw();
+    await answer(["Synthetic Equity"]);
+    await say("Bought");
+    await type(host, `#held-${A}-added`, "500");
+    await type(host, `#held-${A}-value`, "10.500,00");
+    await type(host, `#held-${A}-shares`, "2");
+    expect(card(A).querySelector(".field-doubt")).toBeNull();
+    field(host, `#held-${A}-shares`).dispatchEvent(new FocusEvent("blur"));
+    field(host, `#held-${A}-shares`).dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    await expect
+      .poll(() => card(A).querySelector(".field-doubt")?.textContent)
+      .toBe("You bought, so this is usually more than 245,318. Check it.");
+    await check();
+    expect(shown().querySelector(".notice")?.textContent).toContain("Synthetic Equity");
+    expect(offers(host)).toContain("Yes, save it");
+  });
+
   it("marks each part for its own mistake: a wrong ISIN never marks the amount", async () => {
     await draw({ from: EMPTY_LEDGER });
     await press(host, "Continue");
@@ -223,7 +297,7 @@ describe("values", () => {
     await type(host, `#${id}-isin`, "IE0004445016");
     await type(host, `#${id}-paid`, "9,00");
     await type(host, `#${id}-value`, "10,00");
-    await press(host, "Shares");
+    await press(host, "Add shares");
     await type(host, `#${id}-shares`, "abc");
     await press(host, "Check before saving");
     expect(invalid()).toEqual([`${id}-isin`, `${id}-shares`]);
@@ -238,15 +312,17 @@ describe("values", () => {
     await draw();
     await answer([]);
     await type(host, `#held-${B}-value`, "0");
-    expect(card(B).textContent).toContain("At 0,00 the fund stays in your list");
+    expect(row(B).textContent).toContain("At 0,00 the fund stays in your list");
     await press(host, "I sold all of it");
-    await expect.poll(() => document.activeElement?.id).toBe(`held-${B}-received`);
-    await type(host, `#held-${B}-received`, "6.050,00");
+    await expect.poll(() => document.activeElement?.id).toBe(`held-${B}-out`);
+    await type(host, `#held-${B}-out`, "6.050,00");
     await check();
-    expect(shown().textContent).toContain("Sold for 6.050,00€");
+    expect(shown().textContent).toContain("Sold all for 6.050,00€");
     await press(host, "No, go back");
     await press(host, "Back");
-    const said = [...host.querySelectorAll("fieldset label:has(input:checked)")].map((each) => each.textContent.trim());
+    const said = [...shown().querySelectorAll("fieldset label:has(input:checked)")].map((each) =>
+      (each.querySelector(".answer-words > span")?.textContent ?? each.textContent).trim(),
+    );
     expect(said.filter((words) => words !== "")).toEqual([YES, "Synthetic Bond"]);
   });
 
@@ -261,14 +337,18 @@ describe("values", () => {
     await expect.poll(() => host.querySelector<HTMLInputElement>(`#${id}`)?.value).toBe("Synthetic Gold");
   });
 
-  it("masks the last figures while amounts are hidden, and shows them before one can be used", async () => {
+  it("masks the last figures while amounts are hidden, the counts and the average among them", async () => {
     await draw({ hidden: true });
     await answer(["Synthetic Equity"]);
-    await type(host, `#held-${A}-out`, "2.000,00");
+    await say("Bought");
+    await type(host, `#held-${A}-added`, "500");
+    await type(host, `#held-${A}-value`, "10.500,00");
+    await type(host, `#held-${A}-shares`, "257,5");
     expect(field(host, `#held-${B}-value`).placeholder).toBe("••••");
-    expect(card(A).textContent).not.toContain("8.000,00");
-    expect(card(A).querySelector("[aria-label^='Use it: what']")?.getAttribute("aria-hidden")).toBe("true");
-    expect(offers(host)).toContain("Show it");
+    expect(card(A).querySelector(".average-paid")?.textContent).toContain("••••");
+    expect(card(A).textContent).not.toMatch(/245,318|10\.000,00|45,/u);
+    await check();
+    expect(shown().textContent).not.toMatch(/245,318|257,5/u);
   });
 });
 
@@ -276,15 +356,17 @@ describe("check and save", () => {
   it("says the money apart from what the funds did, and saves nothing before the yes", async () => {
     await draw();
     await answer(["Synthetic Equity"]);
+    await say("Sold");
     await type(host, `#held-${A}-out`, "2.000,00");
     await type(host, `#held-${A}-value`, "8.050,00");
     await check();
     const facts = [...shown().querySelectorAll(".facts > div")].map((fact) => fact.textContent);
     expect(facts[0]).toContain("16.000,00€");
-    expect(facts[1]).toMatch(/You took out.*2\.000,00€/u);
+    expect(facts[1]).toMatch(/You received.*2\.000,00€/u);
     expect(facts[2]).toMatch(/Your funds gained.*50,00€/u);
     expect(shown().querySelector(".manual-now")?.textContent).toContain("14.050,00€");
-    expect(shown().textContent).toContain("from 3.000,00€ to 3.050,00€. Money you take out is not a loss.");
+    expect(shown().textContent).toContain("Money you pay in or take out is not a gain or a loss.");
+    expect(shown().textContent).toContain("Shares left empty, so no price per share for this date");
     expect(heard.sent).toEqual([]);
     await press(host, "Yes, save it");
     expect(heard.sent).toHaveLength(1);
@@ -304,34 +386,38 @@ describe("check and save", () => {
     await answer([]);
     await type(host, `#held-${A}-value`, "10.020,50");
     await check();
-    expect(shown().textContent).toContain("245,318 shares at 45,67€");
+    expect(shown().querySelector(".told-same")?.textContent).toContain("Shares: 1 of 2 funds.");
     await press(host, "Yes, save it");
     expect(saved(A)).toEqual({ units: "245.318", cost: "45.67" });
   });
 
-  it("asks for the count once some was sold and for the cost too once some was added, beside the money", async () => {
+  it("works out the average paid, saves it, and takes the bank's own once it is corrected", async () => {
     await draw();
     await answer(["Synthetic Equity"]);
-    await type(host, `#held-${A}-value`, "10.500,00");
-    await type(host, `#held-${A}-out`, "100");
-    await expect.poll(() => card(A).querySelector("[id$='-shares']")).not.toBeNull();
-    expect(card(A).querySelector("[id$='-cost']")).toBeNull();
+    await say("Bought");
     await type(host, `#held-${A}-added`, "500");
-    await expect.poll(() => card(A).querySelector("[id$='-cost']")).not.toBeNull();
-    // The count of the last statement is one press away, for a payout that sold nothing.
-    card(A).querySelector<HTMLElement>("[aria-label^='Use it: the shares']")?.click();
-    await settle();
-    expect(field(host, `#held-${A}-shares`).value).toBe("245,318");
-    await type(host, `#held-${A}-shares`, "255,5");
+    await type(host, `#held-${A}-value`, "10.500,00");
+    await type(host, `#held-${A}-shares`, "257,5");
+    // (245,318 x 45,67 + 500) / 257,5
+    await expect.poll(() => card(A).querySelector(".average-paid")?.textContent).toContain("45,4512€ a share");
+    await check();
+    expect(shown().textContent).toContain("Shares 245,318 → 257,5. Average paid 45,4512€ a share, worked out");
+    await press(host, "Yes, save it");
+    expect(saved(A)).toEqual({ units: "257.5", cost: "45.4512" });
+    await expect.poll(() => shown().textContent).toContain("Synthetic refusal.");
+    await press(host, "No, go back");
+    await press(host, "Correct it");
+    await expect.poll(() => document.activeElement?.id).toBe(`held-${A}-cost`);
     await type(host, `#held-${A}-cost`, "46,1");
     await check();
     await press(host, "Yes, save it");
-    expect(saved(A)).toEqual({ units: "255.5", cost: "46.1" });
+    expect(saved(A)).toEqual({ units: "257.5", cost: "46.1" });
   });
 
   it("saves no count when money moved and it was left empty", async () => {
     await draw();
     await answer(["Synthetic Equity"]);
+    await say("Bought");
     await type(host, `#held-${A}-added`, "500");
     await type(host, `#held-${A}-value`, "10.500,00");
     await check();
@@ -362,7 +448,7 @@ describe("check and save", () => {
     await check();
     await press(host, "Yes, save it");
     expect(heard.recorded).toBe(1);
-    expect(heading()).toBe("Did you add or take out money?");
+    expect(heading()).toBe("Did you buy or sell any funds?");
     expect(host.querySelectorAll("input:checked")).toHaveLength(0);
   });
 });

@@ -36,6 +36,7 @@ export function ImportRoutes(props: {
             onRecord={() => undefined}
             save={session.save}
             drafts={session.importDrafts}
+            typed={session.typedDrafts}
             takenBack={data.takenBack ?? null}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}

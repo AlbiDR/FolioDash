@@ -1,0 +1,19 @@
+/* The accent edge around the chosen answer box (answer-ring.tsx). It lies over the boxes and takes no press. How it comes and goes is in
+ * shared/ui/motion/state-fields.css. */
+.answer-ring {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--shape-md);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.answer-ring[data-on="true"] {
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  .answer-ring {
+    border: 2px solid Highlight;
+  }
+}

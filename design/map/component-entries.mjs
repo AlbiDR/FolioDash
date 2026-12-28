@@ -169,7 +169,7 @@ export const components = {
   },
   "Checkbox": {
     app: "CheckField",
-    code: ["shared/controls/check-field.tsx", "app/styles/choices-and-files.css", "shared/ui/motion/state-fields.css"],
+    code: ["shared/controls/choices/check-field.tsx", "app/styles/choices-and-files.css", "shared/ui/motion/state-fields.css"],
     variants: { Checked: ["No", "Yes"] }, states: RFPD,
     status: "same",
     notes: ["The real control with appearance: none, so its keys, its name and its form stay; under forced colors the browser draws its own box again.", "The tick grows into place and shrinks out of it; at once under reduced motion.", "Also used in the app on Import and inside ConsentAction."],
@@ -390,9 +390,9 @@ export const components = {
   "Step trail": {
     app: "StepTrail",
     code: ["features/import/steps/step-trail.tsx", "features/import/import-view.tsx", "features/import/styles/steps.css"],
-    variants: { Way: ["File", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Check"] }, states: [],
+    variants: { Way: ["File", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Funds", "Check"] }, states: [],
     status: "same",
-    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, money comes first and the result is checked before it is saved. Only the hand way has a Check step.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
+    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, the funds that were bought or sold come first and the result is checked before it is saved. Only the hand way has a Funds and a Check step.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
   },
   "Fact": {
     app: "dl.facts (.stacked for the ruled rows)",

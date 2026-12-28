@@ -89,3 +89,30 @@ export function shareMove(
       : toEuroCents(Number(rounded(BigInt(value) * scaled(gone, change.scale), scaled(has, change.scale))));
   return { kind: "fewer", shares: decimalToString(gone), worth };
 }
+
+/** An average is worked out to this many decimals of a euro, so what is shown of it is all of it. */
+const AVERAGE_DECIMALS = 4;
+
+/**
+ * What one share cost on average once `paid` went into the shares held before, as exact decimal text. Shares that came
+ * without money cost nothing, so they only spread what was paid over more of them. Selling never changes an average.
+ * `before` is null where nothing was held. Null where a count or a cost is missing or cannot be read, or nothing was paid.
+ */
+export function averagePaid(
+  before: { readonly shares: string; readonly cost: string } | null,
+  paid: EuroCents,
+  now: string,
+): string | null {
+  const nothing = decimalFromParts(ZERO, 0);
+  const [shares, cost] =
+    before === null ? [nothing, nothing] : [parseDecimal(before.shares), parseDecimal(before.cost)];
+  const count = parseDecimal(now);
+  if (shares === null || cost === null || count === null || count.units <= ZERO) return null;
+  const scale = Math.max(shares.scale + cost.scale, CENT_SCALE);
+  const total =
+    scaled(decimalFromParts(shares.units * cost.units, shares.scale + cost.scale), scale) +
+    scaled(decimalFromParts(BigInt(paid), CENT_SCALE), scale);
+  if (total <= ZERO) return null;
+  const average = rounded(total * TEN ** BigInt(count.scale + AVERAGE_DECIMALS), count.units * TEN ** BigInt(scale));
+  return average === ZERO ? null : decimalToString(decimalFromParts(average, AVERAGE_DECIMALS));
+}

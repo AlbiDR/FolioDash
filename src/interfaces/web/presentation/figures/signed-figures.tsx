@@ -1,10 +1,10 @@
 import type { JSX } from "preact";
-import type { EuroCents } from "../../../core/values/money";
-import { formatPercent } from "../../../core/values/percent";
+import type { EuroCents } from "../../../../core/values/money";
+import { formatPercent } from "../../../../core/values/percent";
 import { AnimatedFigure } from "./animated-figure";
-import { Amount } from "./privacy/privacy";
-import { toneClass } from "./tone";
-import { NO_PERCENTAGE } from "./missing-value";
+import { Amount } from "../privacy/privacy";
+import { toneClass } from "../tone";
+import { NO_PERCENTAGE } from "../missing-value";
 
 /**
  * An amount with its sign, in the color of a gain or a loss.
