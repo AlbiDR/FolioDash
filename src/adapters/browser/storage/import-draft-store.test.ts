@@ -72,6 +72,19 @@ describe("an unfinished import on this device", () => {
     drafts.save("one", DRAFT);
     expect(drafts.save("one", { ...DRAFT, answers: "x".repeat(2_000_000) })).toBe(false);
     expect(device.getItem(KEY)).toBeNull();
+    // A full device refuses the newer copy, and the older one may not come back as if it were the latest.
+    drafts.save("one", DRAFT);
+    const full = createImportDraftStore(() => ({
+      getItem: (key) => device.getItem(key),
+      removeItem: (key) => {
+        device.removeItem(key);
+      },
+      setItem: () => {
+        throw new Error("full");
+      },
+    }));
+    expect(full.save("one", { ...DRAFT, asking: false })).toBe(false);
+    expect(drafts.load("one")).toBeNull();
     const blocked = createImportDraftStore(() => {
       throw new Error("blocked");
     });

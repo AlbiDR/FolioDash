@@ -79,6 +79,8 @@ function createKeptDrafts<Draft>(
         open().setItem(key, text);
         return true;
       } catch {
+        // An older copy left behind would later be offered as if it were the latest.
+        clear();
         return false;
       }
     },
