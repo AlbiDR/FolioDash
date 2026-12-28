@@ -37,6 +37,17 @@ describe("parseCommitRequest", () => {
     }
   });
 
+  it("keeps the ISIN a fund known by name is listed under, and refuses one that is not valid", () => {
+    const listed = (listedAs: unknown) =>
+      parseCommitRequest({
+        ...valid(),
+        commands: [{ isin: "NAME-0123456789ABCDEF", action: "Keep", moneyIn: 0, moneyOut: 0, comment: "", listedAs }],
+      });
+    const parsed = listed(A.toLowerCase());
+    expect(parsed.ok && parsed.request.commands[0]?.listedAs).toBe(A);
+    for (const wrong of ["XS1", 5, null]) expect(listed(wrong).ok).toBe(false);
+  });
+
   it("normalises an ISIN written in lower case", () => {
     const body = valid();
     body["statement"] = { funds: [{ isin: A.toLowerCase(), name: "Fund A", marketValue: 1 }], fundsSubtotal: 1 };

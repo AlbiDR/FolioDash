@@ -1,7 +1,7 @@
 import { parseStoredSheet } from "../../core/statements/raw-sheet";
 import type { CommitRequest, StatementSource } from "./ledger-service";
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
-import { parseFundId } from "../../core/values/isin";
+import { parseFundId, parseIsin } from "../../core/values/isin";
 import { parseIsoDate } from "../../core/values/iso-date";
 import type { HoldingAction } from "../../core/portfolio/ledger";
 import { type EuroCents, toEuroCents } from "../../core/values/money";
@@ -82,6 +82,9 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
     if (opening !== undefined && openingNetInvested === null) return fail("An opening amount is invalid.");
     const name = item?.["name"] === undefined ? undefined : text(item["name"], 160);
     if (item?.["name"] !== undefined && name === null) return fail("A fund name is invalid.");
+    const given = item?.["listedAs"];
+    const listedAs = typeof given === "string" ? parseIsin(given) : null;
+    if (given !== undefined && listedAs === null) return fail("The ISIN a fund is listed under is invalid.");
     commands.push({
       isin,
       action: action as HoldingAction,
@@ -90,6 +93,7 @@ export function parseCommitRequest(input: unknown): ParsedRequest {
       comment,
       ...(openingNetInvested === undefined || openingNetInvested === null ? {} : { openingNetInvested }),
       ...(name === undefined || name === null ? {} : { name }),
+      ...(listedAs === null ? {} : { listedAs }),
     });
   }
 

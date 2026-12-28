@@ -152,7 +152,7 @@ it("asks for each statement of several, and keeps the answer when going back", a
             },
           })),
           problems: [],
-          notices: [],
+          setAside: [],
         }}
         ledger={oneMonth()}
         workbookId={WORKBOOK}
@@ -162,7 +162,7 @@ it("asks for each statement of several, and keeps the answer when going back", a
     </PrivacyProvider>,
     host,
   );
-  await press(host, "Review selected statements in date order");
+  await press(host, "Continue");
   await choose(host, "No money moved");
   await press(host, "Keep these answers and continue");
   expect(host.textContent).toContain("Review statement 1 of 2");
@@ -174,4 +174,17 @@ it("asks for each statement of several, and keeps the answer when going back", a
   await press(host, "Previous statement (keep answers)");
   await settle();
   expect(field(host, "input[type=checkbox]").checked).toBe(true);
+});
+
+it("never takes a fund without any amount as nothing moved, once money moved", async () => {
+  const sent = show([ACCOUNT]);
+  await press(host, "Yes, money went in or out");
+  expect(host.textContent).not.toContain("Left empty counts as");
+  await press(host, "Confirm and record");
+  expect(sent).toEqual([]);
+  expect(host.querySelector(".fund-question .field-error")?.textContent).toContain("If nothing moved here");
+  await type(host, ".cash-movement-fields input", "50");
+  expect(host.textContent).toContain("Left empty counts as 0,00.");
+  await press(host, "Confirm and record");
+  expect(sent).toEqual(["2026-02-28"]);
 });

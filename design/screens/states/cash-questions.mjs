@@ -1,11 +1,12 @@
 // The questions a statement can raise about a fund, and the answers that stop it (features/import/cash-*.tsx,
-// excel-dates-step.tsx, manual/manual-entry.tsx), word for word. Mock values: the three funds of the signed-in import,
+// excel-dates-step.tsx, steps/same-fund-question.tsx, manual/manual-entry.tsx), word for word. Mock values: the three funds of the signed-in import,
 // one new fund, and one the demo portfolio closed before.
-import { frame, text, instance } from "../../file/lib.mjs";
+import { instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { fundCard, summary, rail } from "../signed-in/review.mjs";
+import { askDay, historyList, wrongFile } from "../signed-in/history-list.mjs";
 import * as P from "../signed-in/parts.mjs";
-import { message, card, button, words, hint, heading, consent, radio, field, fix, full } from "../wrong-kit.mjs";
+import { message, card, words, hint, heading, consent, radio, field, fix, full } from "../wrong-kit.mjs";
 
 const DATE = "17 December 2026";
 const HELD = { name: "Global Equity", isin: "XSDEMOEQ0008", value: "29.104,20€", net: "19.250,00€" };
@@ -48,21 +49,18 @@ const moved = (state, added, note) => (p, phone) => {
 const held = (on) => (p) => consent(p, "This fund is held again", on);
 const RAIL = { head: "Ready to save?", date: DATE, before: "31.172,39€", button: "Confirm and record", foot: "Saves to your connected Google Sheet." };
 
-const UNREADABLE = "No reading of quantity, price and exchange rate matches the market value.";
+// a fund typed by name, then found in the bank's file under its ISIN (steps/same-fund-question.tsx)
+const WHY = "You typed Global Equity without an ISIN, so FolioDash cannot tell which fund of the bank file it is.";
+const typedFacts = (p, found) => {
+  P.fact(p, "You typed: Global Equity", "28.952,39€");
+  if (found) P.fact(p, "In the file: Global Equity A, XSDEMOEQ0008", "29.104,20€");
+};
+const MOVED = "Enter what you added to this fund or received from it. If nothing moved here, press \"No money moved for this fund\".";
 const step = (c, p) => {
-  const s = card(c, p, "Check your statements");
-  heading(s, "Check your statements");
+  const s = card(c, p, "Your history");
+  heading(s, "Your history");
   return s;
 };
-const BEGIN = "Review selected statements in date order";
-const begin = (c, s) => button(c, s, BEGIN, { kind: "Accent", state: "Disabled" });
-function sheetOf(p, name, date, inner) {
-  const f = frame(p, { name, layout: "v", gap: "space/2", pad: "space/2-5", radius: "shape/md", stroke: "edge/card", fill: "color/surface" });
-  text(f, "demo-history.xlsx / " + name, "small/semibold", "color/text", { fill: true });
-  consent(f, "Include this statement", "Yes");
-  field(f, "Date field", "Filled", "Statement date", date);
-  inner(f);
-}
 
 export const cashQuestions = [
   [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money you put in (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
@@ -90,7 +88,7 @@ export const cashQuestions = [
     fundCard(s, HELD, { wrong: WRONG.money }, c.phone);
   }], ["A fund closed earlier: nothing to answer", fund({ ...BACK, value: "No value" }, "Closed earlier", {})]],
   [["Every question answered, and it still cannot be recorded", (p, c) => {
-    message(c, p, "Error", { title: "This cannot be recorded yet", issues: [["", "A new statement must have a valuation date later than the latest saved statement."], ["", "The fund name must be plain text, up to 160 characters."]] });
+    message(c, p, "Error", { title: "This cannot be recorded yet", issues: [["", "Choose a day later than the latest saved statement. For an older one, use Add earlier history."], ["", "The fund name must be plain text, up to 160 characters."]] });
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "5 of 5 funds answered.", after: "Pending" });
   }], ["Every question answered: what each fund becomes", (p, c) => {
     const s = card(c, p, "Summary");
@@ -99,18 +97,38 @@ export const cashQuestions = [
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered. Ready to continue.", after: "30.059,64€" });
   }]],
   [["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy was removed from this entry. Nothing has been saved.", actions: [["Undo removal"]] })]],
-  [["Several files, and one cannot be used", (p, c) => {
-    const s = step(c, p);
-    message(c, s, "Error", { title: "Choose the files again to resolve these problems", issues: [["", "demo.xlsx: no supported Fideuram holdings sheet was found."]] });
-    message(c, s, "Warning", { title: "Sheets not included", body: "Check that none of these sheets contain statements you need.", issues: [["", "demo-history.xlsx / Notes: no supported holdings layout; this sheet is not included."]] });
-    sheetOf(s, "17-12-2026", "17/12/2026", (f) => words(f, "3 funds. Funds subtotal: 43.948,00€."));
-    hint(s, "1 of 1 statements selected.");
-    begin(c, s);
-  }], ["One sheet cannot be read", (p, c) => {
-    const s = step(c, p);
-    sheetOf(s, "17-12-2026", "17/12/2026", (f) => message(c, f, "Error", { issues: [["M5", UNREADABLE]], hintText: "Choose a fresh bank export, or exclude this statement." }));
-    message(c, s, "Error", { issues: [["", "demo-history.xlsx / 17-12-2026: fix the reported sheet problems or exclude this statement."]] });
-    hint(s, "1 of 1 statements selected.");
-    begin(c, s);
+  [["Typed by name, then in the bank's file: asked before anything about money", (p, c) => {
+    const s = card(c, p, "Same fund");
+    words(s, "Is this the same fund?", "small/semibold");
+    hint(s, WHY);
+    typedFacts(s, true);
+    radio(s, "Yes, the same fund"); radio(s, "No, they are two funds");
+    words(s, "Choose an answer to continue.", "small/regular", "color/loss");
+  }], ["The same, when more than one fund of the file could be it", (p, c) => {
+    const s = card(c, p, "Same fund");
+    words(s, "Which fund in the file is Global Equity?", "small/semibold");
+    instance(s, C["Select field"], { Value: "Choose a fund" }, full);
+    hint(s, WHY);
+    typedFacts(s, false);
   }]],
+  [["Money moved, but nothing entered for a fund that is held", fund(HELD, "Still held", { ask: (p, phone) => {
+    money(p, "Invalid", "Money added to this fund (EUR)", " ");
+    money(p, "Invalid", "Money received from this fund (EUR)", " ");
+    P.button(p, phone, "No money moved for this fund", "Secondary", 260);
+  }, wrong: MOVED })], ["One statement that belongs elsewhere", (p, c) =>
+    message(c, p, "Warning", { title: "This statement cannot be added here", body: "It is older than your latest statement, of 17 December 2026. Use Add earlier history for it.", actions: [["Add earlier history"]] })]],
+  [["Several files, one of them wrong: the others go on", (p, c) => historyList(c, step(c, p), "1 of 3 statements ready. 2 need you.", [
+    ["15 December 2026", "december.xlsx · 3 funds", "ready"],
+    ["15 December 2026", "december (1).xlsx. The same statement as december.xlsx.", "out"],
+    ["17 December 2026", "edited.xlsx", "needs", wrongFile(c, [["M5", "The shares and price of Global Equity do not make its value. They make 27.104,20€, but the file says 29.104,20€."]])],
+    ["Date to confirm", "saved again.xlsx · 3 funds", "needs"],
+    ["notes.xlsx", "This is not an Excel file, or it is damaged.", "out"],
+  ])], ["A day only you can say", (p, c) => historyList(c, step(c, p), "1 of 2 statements ready. 1 needs you.", [
+    ["15 December 2026", "december.xlsx · 3 funds", "ready"],
+    ["Date to confirm", "19 december.xlsx · 3 funds", "needs", askDay(c, "Which day is this statement from?", "Its name points to 19 December 2026, but the file was made on 21 December 2026.", "19/12/2026")],
+  ])]],
+  [["Two days with the same figures", (p, c) => historyList(c, step(c, p), "1 of 2 statements ready. 1 needs you.", [
+    ["15 December 2026", "december.xlsx · 3 funds", "ready"],
+    ["17 December 2026", "copy.xlsx · 3 funds", "needs", askDay(c, "Two days with exactly the same figures", "It is identical to december.xlsx, of 15 December 2026. That is right only if nothing changed between the two days.", "17/12/2026", ["Both days are right"])],
+  ])]],
 ];

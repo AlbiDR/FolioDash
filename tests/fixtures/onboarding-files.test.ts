@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createOnboardingFixtures, ONBOARDING_EXPECTED } from "./onboarding-files";
 import { createImportPreparer } from "../../src/interfaces/web/app/session/import-preparer";
 import { browserLocalDate } from "../../src/interfaces/web/app/session/local-date";
-import { prepareExcelHistory, planExcelHistory } from "../../src/applications/import/excel-history";
+import { historyRows, prepareExcelHistory, planExcelHistory } from "../../src/applications/import/excel-history";
 import { EMPTY_LEDGER } from "../../src/core/portfolio/ledger";
 import { applyImport } from "../../src/core/statements/import-plan";
 import { ZERO_CENTS, toEuroCents } from "../../src/core/values/money";
@@ -18,7 +18,7 @@ it("generates equivalent individual and combined histories with independent expe
       .map(([name, bytes]) => ({ name, size: bytes.length, lastModified: null, read: () => Promise.resolve(bytes) }));
     const review = await prepareExcelHistory(selected, prepare);
     expect(review.problems).toEqual([]);
-    const plan = planExcelHistory(review.entries, EMPTY_LEDGER);
+    const plan = planExcelHistory(historyRows(review.entries, EMPTY_LEDGER));
     expect(plan.ok).toBe(true);
     if (!plan.ok) throw new Error("Generated acceptance files did not pass preflight");
     expect(plan.entries.map((entry) => entry.date)).toEqual(ONBOARDING_EXPECTED.dates);
@@ -63,7 +63,7 @@ it("generates validation files that actually exercise missing dates, duplicate m
       [{ name, size: bytes.length, lastModified: null, read: () => Promise.resolve(bytes) }],
       prepare,
     );
-    expect(planExcelHistory(review.entries, EMPTY_LEDGER).ok).toBe(false);
+    expect(planExcelHistory(historyRows(review.entries, EMPTY_LEDGER)).ok).toBe(false);
     if (name.includes("missing-date")) expect(review.entries.map((entry) => entry.date)).toEqual(["2026-01-31", ""]);
     if (name.includes("invalid-formula")) {
       expect(review.entries).toHaveLength(1);
@@ -83,7 +83,7 @@ it("commits parsed Excel review objects through the real JSON/checksum path and 
     .filter(([name]) => name.startsWith("individual/"))
     .map(([name, bytes]) => ({ name, size: bytes.length, lastModified: null, read: () => Promise.resolve(bytes) }));
   const review = await prepareExcelHistory(selected, createImportPreparer(browserLocalDate));
-  const plan = planExcelHistory(review.entries, EMPTY_LEDGER);
+  const plan = planExcelHistory(historyRows(review.entries, EMPTY_LEDGER));
   if (!plan.ok) throw new Error("Generated history failed preflight");
   let revision = "";
   for (const [index, entry] of plan.entries.entries()) {

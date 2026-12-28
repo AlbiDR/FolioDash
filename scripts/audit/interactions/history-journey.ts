@@ -25,14 +25,12 @@ export async function historyJourney({
     files: [resolve("dist/acceptance/onboarding/combined/synthetic-history.xlsx")],
   });
   await waitFor(
-    async () => (await evaluate("document.body.innerText.includes('Check your statements')")) === true,
+    async () => (await evaluate("document.body.innerText.includes('Your history')")) === true,
     "synthetic history review",
   );
   await openDetails();
   await survey("History / generated synthetic XLSX selection review");
-  await evaluate(
-    "[...document.querySelectorAll('button')].find(b=>b.textContent==='Review selected statements in date order').click()",
-  );
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Continue').click()");
   await waitFor(
     async () => (await evaluate("document.querySelectorAll('.fund-question input[type=text]').length===2")) === true,
     "opening-balance review",
@@ -53,7 +51,7 @@ export async function historyJourney({
     async () => (await evaluate("document.querySelectorAll('.cash-movements input').length===4")) === true,
     "movement fields revealed",
   );
-  // An empty amount means nothing (owner, 2026-12-14); something typed that cannot be read still blocks the preview.
+  // Something typed that cannot be read blocks the preview. So does a fund with neither amount, once money moved (FD-039).
   await evaluate(
     "(()=>{const n=document.querySelector('.cash-movements input');n.value='abc';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
@@ -80,8 +78,8 @@ export async function historyJourney({
     "Cash review: money added and received are explained once and every amount field points to that explanation",
   );
   await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];const wrong=inputs.filter(input=>input.getAttribute('aria-invalid')==='true');return wrong.length===1&&wrong[0]===inputs[0]&&wrong[0].getAttribute('aria-describedby').split(' ').some(id=>document.getElementById(id)?.classList.contains('field-error'))&&inputs.every(input=>input.getAttribute('aria-describedby').split(' ').every(id=>document.getElementById(id)!==null))})()",
-    "Cash review: only the unreadable amount is marked wrong, and it points to the message that says why",
+    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];const wrong=inputs.filter(input=>input.getAttribute('aria-invalid')==='true');const says=(input,text)=>input.getAttribute('aria-describedby').split(' ').some(id=>{const n=document.getElementById(id);return n?.classList.contains('field-error')&&n.textContent.includes(text)});return inputs.length===4&&wrong.length===3&&!wrong.includes(inputs[1])&&says(inputs[0],'cannot be read')&&says(inputs[2],'If nothing moved here')&&says(inputs[3],'If nothing moved here')&&inputs.every(input=>input.getAttribute('aria-describedby').split(' ').every(id=>document.getElementById(id)!==null))})()",
+    "Cash review: the unreadable amount and the fund with no amount are marked, and each points to the message that says why",
   );
   await evaluate(
     "(()=>{const fields=document.querySelectorAll('.cash-movements input');['200','50'].forEach((v,i)=>{fields[i].value=v;fields[i].dispatchEvent(new Event('input',{bubbles:true}))});document.querySelectorAll('.cash-movements button')[1].click()})()",

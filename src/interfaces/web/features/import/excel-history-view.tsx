@@ -5,13 +5,17 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import {
+  EXCEL_HISTORY_LIMITS,
+  historyRows,
+  inDateOrder,
   planExcelHistory,
+  prepareExcelHistory,
   type ExcelHistoryEntry,
   type ExcelHistoryReview,
 } from "../../../../applications/import/excel-history";
 import { useImportStep } from "./steps/use-import-step";
 import { runHistory, type HistoryStatement } from "../../../../applications/import/history-import";
-import type { RecordResult, RemoteSave } from "../../../../applications/import/import-model";
+import type { ImportPreparer, RecordResult, RemoteSave } from "../../../../applications/import/import-model";
 import { isUncertainSave } from "../../../../applications/session/uncertain-save";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../core/statements/import-plan";
@@ -28,6 +32,7 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
 import { IssueList } from "../../shared/controls/issue-list";
 import { formatDateLong } from "../../../../core/values/iso-date";
+import { fileBytesLater } from "../../shared/controls/file-picker";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { Button } from "../../shared/controls/actions/button";
 
@@ -35,6 +40,10 @@ const STEP: Readonly<Record<Stage, Step>> = { dates: 2, questions: 2, confirm: 2
 
 export function ExcelHistoryView(props: {
   readonly review: ExcelHistoryReview;
+  /** Reads a file chosen in the place of one that cannot be used. */
+  readonly prepare?: ImportPreparer;
+  /** Funds the history knows by name, by the ISIN the bank lists them under. */
+  readonly listed?: Readonly<Record<string, string>>;
   readonly ledger: LedgerState;
   readonly save?: RemoteSave;
   /** The spreadsheet connected now. Each save keeps the one it was sent to, so a check never looks in another. */
@@ -45,6 +54,9 @@ export function ExcelHistoryView(props: {
   readonly onPlace?: (place: StepPlace) => void;
 }): JSX.Element {
   const [entries, setEntries] = useState(props.review.entries);
+  const [setAside, setSetAside] = useState(props.review.setAside);
+  const round = useRef(0);
+  const { run: readOnce, busy: reading } = usePendingAction();
   const [stage, setStage] = useState<Stage>("dates");
   const [ordered, setOrdered] = useState<readonly DatedEntry[]>([]);
   const [base, setBase] = useState(props.ledger);
@@ -68,7 +80,8 @@ export function ExcelHistoryView(props: {
   const question = String(reviewIndex).padStart(4, "0");
   const place = stage === "dates" ? "1" : stage === "questions" ? `2 ${question}` : "3";
   useImportStep(sheet, place, ":scope > *");
-  const plan = planExcelHistory(entries, props.ledger, cadence, todayOnDevice());
+  const rows = historyRows(entries, props.ledger, cadence, todayOnDevice());
+  const plan = planExcelHistory(rows);
   const locked = stage !== "dates" && stage !== "done";
 
   // Before the new step is drawn: told after, the sheet showed it at full size for one frame and then went back to glide.
@@ -95,11 +108,26 @@ export function ExcelHistoryView(props: {
   }, [locked]);
 
   function change(id: string, patch: Partial<ExcelHistoryEntry>): void {
-    setEntries((current) => current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+    setEntries((current) => inDateOrder(current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry))));
+  }
+
+  async function replaceFile(prepare: ImportPreparer, id: string, file: File): Promise<void> {
+    setMessage("");
+    round.current += 1;
+    const next = await prepareExcelHistory([fileBytesLater(file)], prepare, round.current);
+    const kept = entries.filter((entry) => entry.id !== id);
+    if (next.problems.length > 0 || kept.length + next.entries.length > EXCEL_HISTORY_LIMITS.sheets) {
+      setMessage(next.problems[0] ?? "This file holds more statements than can be added at once. Choose another file.");
+      return;
+    }
+    setEntries(inDateOrder([...kept, ...next.entries]));
+    setSetAside((current) => [...current.filter((item) => item.id !== id), ...next.setAside]);
+    // The button that was pressed left with the file it replaced.
+    heading.current?.focus({ preventScroll: true });
   }
 
   function begin(): void {
-    if (!plan.ok || props.review.problems.length > 0) return;
+    if (!plan.ok) return;
     setOrdered(plan.entries);
     setBase(props.ledger);
     setPreview(props.ledger);
@@ -226,7 +254,7 @@ export function ExcelHistoryView(props: {
     <section ref={sheet} class="review" aria-labelledby="excel-history-heading">
       <h3 id="excel-history-heading" ref={heading} tabIndex={-1}>
         {stage === "dates"
-          ? "Check your statements"
+          ? "Your history"
           : stage === "questions"
             ? `Review statement ${String(reviewIndex + 1)} of ${String(ordered.length)}`
             : stage === "done"
@@ -238,18 +266,31 @@ export function ExcelHistoryView(props: {
           <p>{message}</p>
         </Notice>
       </ShowWhen>
+      <ShowWhen value={props.review.problems}>
+        {(problems) => (
+          <Notice tone="error" level={4} title="These files cannot be read together">
+            <IssueList items={problems} />
+          </Notice>
+        )}
+      </ShowWhen>
       <LiveStatus as="div" class="status" busy={checking}>
         {checking && <p>Checking the interrupted save. Nothing more is being written.</p>}
       </LiveStatus>
-      {stage === "dates" && (
+      {stage === "dates" && props.review.problems.length === 0 && (
         <ExcelDatesStep
-          review={props.review}
-          ledger={props.ledger}
-          entries={entries}
-          setEntries={setEntries}
+          rows={rows}
+          setAside={setAside}
           change={change}
           plan={plan}
-          cadence={cadence}
+          reading={reading}
+          onReplace={
+            props.prepare === undefined
+              ? undefined
+              : (id, file) => {
+                  const { prepare } = props;
+                  if (prepare !== undefined) void readOnce(() => replaceFile(prepare, id, file));
+                }
+          }
           begin={begin}
         />
       )}
@@ -277,6 +318,16 @@ export function ExcelHistoryView(props: {
             cadence={cadence}
             createRevision={() => crypto.randomUUID()}
             source={{ sheetName: current.sheet.name, sheet: current.sheet.raw }}
+            listed={{
+              ...props.listed,
+              ...Object.fromEntries(
+                statements
+                  .slice(0, reviewIndex)
+                  .flatMap(({ commands }) =>
+                    commands.flatMap(({ isin, listedAs }) => (listedAs === undefined ? [] : [[listedAs, isin]])),
+                  ),
+              ),
+            }}
             onRecord={() => undefined}
             workbookId={props.workbookId}
             {...(drafts.current[current.id] === undefined ? {} : { initialDraft: drafts.current[current.id] })}

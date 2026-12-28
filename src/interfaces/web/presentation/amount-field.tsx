@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
 import { parseItalianAmount } from "../../../core/values/money";
 import { Field } from "../shared/controls/field";
-import { Presence } from "../shared/ui/presence";
+import { ShowWhen } from "../shared/ui/show-when";
 import { maskNumbers } from "./privacy/privacy-choice";
 import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
 
@@ -76,11 +76,9 @@ export function AmountField(props: {
       }
       note={
         <>
-          {emptyMeans !== undefined && (
-            <Presence show={value.trim() === ""}>
-              <p class="hint amount-empty-note">{emptyMeans}</p>
-            </Presence>
-          )}
+          <ShowWhen value={value.trim() === "" ? emptyMeans : undefined}>
+            {(words) => <p class="hint amount-empty-note">{words}</p>}
+          </ShowWhen>
           {note}
         </>
       }

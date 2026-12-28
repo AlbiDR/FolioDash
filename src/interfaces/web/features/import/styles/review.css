@@ -312,21 +312,8 @@ section.questions,
 
 /* ---------- Several statements at once ---------- */
 
-/* One card for each statement found, two beside each other where both fit. */
-.excel-statements {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: var(--space-3);
-}
-.excel-statement[data-included="false"] {
-  background: var(--color-surface-2);
-}
-.excel-statement p {
-  font-size: var(--text-small);
-  overflow-wrap: anywhere;
-}
 /* An amount inside a sentence takes its own width, so the words around it keep one space. */
-:is(.excel-order, .excel-statement, .manual-review-summary) .amount {
+:is(.excel-order, .manual-review-summary) .amount {
   min-width: 0;
 }
 /* What will be saved, in the order it is saved. */

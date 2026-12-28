@@ -48,8 +48,8 @@ try {
       for (let offset = 1; offset < count; offset += 180) {
         const size = Math.min(180, count - offset);
         await evaluate(`window.denseAudit.select(${String(offset)}, ${String(size)})`);
-        await waitText("Review selected statements in date order");
-        await click("Review selected statements in date order");
+        await waitText("Continue");
+        await click("Continue");
         for (let index = 0; index < size; index += 30) {
           await evaluateWith(
             async (from, to, number, first) => {

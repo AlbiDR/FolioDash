@@ -34,6 +34,8 @@ export interface CashReviewDraft {
   readonly moneyMoved: "yes" | "no" | "";
   /** Whether the person agreed to leave out the categories the reader does not know. */
   readonly leaveOut: boolean;
+  /** For a fund typed by name: the ISIN the bank file lists it under, or that it is another fund. */
+  readonly same?: Readonly<Record<string, string>>;
 }
 const AMOUNT_HINT = "Use Italian notation, for example 1.000,50. Enter 0 if there was none.";
 const UNREADABLE_AMOUNT = "That amount cannot be read. Use Italian notation, for example 1.000,50.";
@@ -43,6 +45,10 @@ export const MISSING_PAID = {
   first: "Enter how much you have put in so far. Enter 0 if it was nothing.",
   later: "Enter how much you put in. Enter 0 if it was nothing.",
 } as const;
+
+/** Money moved, and nothing is said about this fund. Never taken as "nothing moved here". */
+const MISSING_MOVED =
+  'Enter what you added to this fund or received from it. If nothing moved here, press "No money moved for this fund".';
 
 export function amount(text: string): EuroCents | null {
   return text.trim() === "" ? null : parseItalianAmount(text);
@@ -71,7 +77,7 @@ export function build(
       if (value === null) fail(`${what}. ${AMOUNT_HINT}`);
       return value;
     };
-    /** An amount a person may leave empty: empty means nothing (0,00); something typed must still be readable. */
+    /** The other amount of a fund whose first one is given: empty means nothing (0,00), and the field says so. */
     const optional = (text: string): EuroCents | null => {
       if (text.trim() === "") return ZERO_CENTS;
       const value = amount(text);
@@ -142,6 +148,10 @@ export function build(
       let moneyIn: EuroCents | null = ZERO_CENTS;
       let moneyOut: EuroCents | null = ZERO_CENTS;
       if (moneyMoved === "yes") {
+        if (answer.moneyIn.trim() === "" && answer.moneyOut.trim() === "") {
+          fail(MISSING_MOVED);
+          continue;
+        }
         moneyIn = optional(answer.moneyIn);
         moneyOut = moneyIn === null ? null : optional(answer.moneyOut);
         const asked = sharesToAsk(shares, row.isin, { bought: (moneyIn ?? 0) > 0, sold: (moneyOut ?? 0) > 0 });

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { dateInSheetName, EXCEL_HISTORY_LIMITS, planExcelHistory, prepareExcelHistory } from "./excel-history";
+import { EXCEL_HISTORY_LIMITS, historyRows, planExcelHistory, prepareExcelHistory } from "./excel-history";
 import type { ImportFile, ImportPreparer, ImportReview } from "./import-model";
-import { EMPTY_LEDGER } from "../../core/portfolio/ledger";
+import { EMPTY_LEDGER, type LedgerState, type StatementCadence } from "../../core/portfolio/ledger";
 import { date, twoSavedMonths } from "../../../tests/fixtures/saved-months";
 import { syntheticSheet } from "../../../tests/fixtures/synthetic-fideuram-sheet";
 import { interpretFideuramSheet } from "../../adapters/fideuram/fideuram-layout";
@@ -22,20 +22,13 @@ const review: ImportReview = {
 };
 const prepare: ImportPreparer = () => Promise.resolve(review);
 
-describe("sheet dates", () => {
-  it.each([
-    ["Bank 2026-03-31", "2026-03-31"],
-    ["31-03-2026", "2026-03-31"],
-    ["31.03.2026", "2026-03-31"],
-    ["2026-02-30", null],
-    ["March 2026", null],
-    ["2026-03", null],
-    ["2026-03-31 to 2026-04-30", null],
-    ["2026-03-31 and 31-03-2026", null],
-  ])("proposes a date only for one unambiguous full date in %s", (name, expected) => {
-    expect(dateInSheetName(name)).toBe(expected);
-  });
-});
+/** The list as the screen reads it, and what it can go on with. */
+const plan = (
+  entries: Parameters<typeof historyRows>[0],
+  ledger: LedgerState,
+  cadence?: StatementCadence,
+  today?: ReturnType<typeof date>,
+) => planExcelHistory(historyRows(entries, ledger, cadence, today));
 
 describe("Excel history preparation", () => {
   it("keeps the original sheet and independent file dates for multiple bank exports", async () => {
@@ -72,7 +65,7 @@ describe("Excel history preparation", () => {
       Promise.resolve({ ...review, workbookSheetCount: 2, ignoredSheets: ["Unrecognized"] }),
     );
     expect(result.entries[0]?.date).toBe("");
-    expect(result.notices[0]).toContain("Unrecognized");
+    expect(result.setAside[0]?.message).toContain("Unrecognized");
   });
 
   it("reports unreadable, unsupported and thrown file failures without hiding valid files", async () => {
@@ -86,8 +79,9 @@ describe("Excel history preparation", () => {
       },
     );
     expect(result.entries).toHaveLength(1);
-    expect(result.problems).toHaveLength(3);
-    expect(result.problems.join(" ")).not.toContain("private implementation detail");
+    expect(result.problems).toEqual([]);
+    expect(result.setAside.map((item) => item.fileName)).toEqual(["bad.xlsx", "notes.xlsx", "throws.xlsx"]);
+    expect(JSON.stringify(result.setAside)).not.toContain("private implementation detail");
   });
 
   it("bounds files and total compressed bytes before parsing", async () => {
@@ -134,15 +128,20 @@ describe("Excel history preflight", () => {
       ...entry,
       date: index === 0 ? "2026-06-30" : "2026-03-31",
     }));
-    const plan = planExcelHistory(entries, EMPTY_LEDGER);
-    expect(plan.ok && plan.entries.map((entry) => entry.date)).toEqual(["2026-03-31", "2026-06-30"]);
+    const ready = plan(entries, EMPTY_LEDGER);
+    expect(ready.ok && ready.entries.map((entry) => entry.date)).toEqual(["2026-03-31", "2026-06-30"]);
   });
 
   it("blocks duplicates, missing dates, invalid sheets and dates already in the ledger", async () => {
     const { entries } = await prepareExcelHistory([file("x.xlsx"), file("y.xlsx")], prepare);
-    expect(planExcelHistory(entries, EMPTY_LEDGER).ok).toBe(false);
     expect(
-      planExcelHistory(
+      plan(
+        entries.map((entry) => ({ ...entry, content: entry.id })),
+        EMPTY_LEDGER,
+      ).ok,
+    ).toBe(false);
+    expect(
+      plan(
         entries.map((entry) => ({ ...entry, date: "" })),
         EMPTY_LEDGER,
       ).ok,
@@ -154,9 +153,9 @@ describe("Excel history preflight", () => {
         outcome: { ok: false as const, issues: [{ code: "does-not-reconcile", cell: "M5", message: "Mismatch" }] },
       },
     }));
-    expect(planExcelHistory(invalid.slice(0, 1), EMPTY_LEDGER).ok).toBe(false);
+    expect(plan(invalid.slice(0, 1), EMPTY_LEDGER).ok).toBe(false);
     expect(
-      planExcelHistory(
+      plan(
         entries.slice(0, 1).map((entry) => ({ ...entry, date: "2026-02-28" })),
         twoSavedMonths().ledger,
       ).ok,
@@ -166,13 +165,13 @@ describe("Excel history preflight", () => {
   it("requires explicit exclusion and at least one selected statement", async () => {
     const { entries } = await prepareExcelHistory([file("x.xlsx"), file("duplicate.xlsx")], prepare);
     expect(
-      planExcelHistory(
+      plan(
         entries.map((entry, index) => ({ ...entry, selected: index === 0 })),
         EMPTY_LEDGER,
       ).ok,
     ).toBe(true);
     expect(
-      planExcelHistory(
+      plan(
         entries.map((entry) => ({ ...entry, selected: false })),
         EMPTY_LEDGER,
       ).ok,
@@ -182,19 +181,102 @@ describe("Excel history preflight", () => {
   it("applies the kernel's existing monthly rule before asking any cash questions", async () => {
     const { entries } = await prepareExcelHistory([file("x.xlsx"), file("y.xlsx")], prepare);
     const sameMonth = entries.map((entry, index) => ({ ...entry, date: index === 0 ? "2026-03-01" : "2026-03-31" }));
-    expect(planExcelHistory(sameMonth, EMPTY_LEDGER).ok).toBe(false);
+    expect(plan(sameMonth, EMPTY_LEDGER).ok).toBe(false);
     const alreadyRecordedMonth = entries.slice(0, 1).map((entry) => ({ ...entry, date: "2026-02-28" }));
-    expect(planExcelHistory(alreadyRecordedMonth, twoSavedMonths().ledger).ok).toBe(false);
+    expect(plan(alreadyRecordedMonth, twoSavedMonths().ledger).ok).toBe(false);
   });
   it("refuses a statement dated after today, and accepts one dated today", async () => {
     const [entry] = (await prepareExcelHistory([file("x.xlsx")], prepare)).entries;
     if (entry === undefined) throw new Error("The synthetic file gave no statement.");
-    const late = planExcelHistory([{ ...entry, date: "2026-06-02" }], EMPTY_LEDGER, "monthly", date("2026-06-01"));
-    expect(late.ok ? [] : late.messages).toEqual([
-      "x.xlsx / Bank: 2026-06-02 is after today. Choose the day the statement was exported.",
-    ]);
-    expect(planExcelHistory([{ ...entry, date: "2026-06-01" }], EMPTY_LEDGER, "monthly", date("2026-06-01")).ok).toBe(
-      true,
+    const [late] = historyRows([{ ...entry, date: "2026-06-02" }], EMPTY_LEDGER, "monthly", date("2026-06-01"));
+    expect(late).toMatchObject({ state: "needs", why: "date", message: "2 June 2026 is after today." });
+    expect(plan([{ ...entry, date: "2026-06-01" }], EMPTY_LEDGER, "monthly", date("2026-06-01")).ok).toBe(true);
+  });
+});
+
+describe("where each statement of the list stands", () => {
+  const read = (...files: readonly (readonly [name: string, day: string, raw?: typeof sheet.raw])[]) =>
+    prepareExcelHistory(
+      files.map(([name]) => file(name)),
+      (input) => {
+        const [, day = "", raw = sheet.raw] = files.find(([name]) => name === input.name) ?? [];
+        return Promise.resolve({
+          ...review,
+          sheets: [{ ...sheet, raw }],
+          dateCandidate: { date: date(day), source: "file-created" as const },
+        });
+      },
     );
+  const other = { ...sheet.raw, rows: [...sheet.raw.rows, []] };
+  const states = (rows: ReturnType<typeof historyRows>) => rows.map((row) => [row.entry.fileName, row.state]);
+
+  it("leaves out an identical copy of the same day by itself, and goes on", async () => {
+    const { entries } = await read(["a.xlsx", "2026-03-31"], ["a (1).xlsx", "2026-03-31"]);
+    const rows = historyRows(entries, EMPTY_LEDGER);
+    expect(states(rows)).toEqual([
+      ["a.xlsx", "ready"],
+      ["a (1).xlsx", "out"],
+    ]);
+    expect(rows[1]).toMatchObject({ why: "copy", message: "The same statement as a.xlsx." });
+    expect(planExcelHistory(rows)).toMatchObject({ ok: true, entries: [{ fileName: "a.xlsx" }] });
+  });
+
+  it("asks about two different statements of one day, never choosing between them", async () => {
+    const { entries } = await read(["a.xlsx", "2026-03-31"], ["b.xlsx", "2026-03-31", other]);
+    const rows = historyRows(entries, EMPTY_LEDGER, "valuation-date");
+    expect(rows.map((row) => row.state === "needs" && row.why)).toEqual(["clash", "clash"]);
+    expect(planExcelHistory(rows)).toEqual({ ok: false, waiting: 2 });
+  });
+
+  it("asks about the same figures on two days only when the person gave a day, until they say both are right", async () => {
+    const { entries } = await read(["a.xlsx", "2026-03-30"], ["b.xlsx", "2026-03-31"]);
+    // A weekend: the files give both days, and nothing moved between them.
+    expect(plan(entries, EMPTY_LEDGER, "valuation-date").ok).toBe(true);
+    for (const given of [0, 1])
+      expect(
+        historyRows(
+          entries.map((entry, index) => (index === given ? { ...entry, dayGiven: true } : entry)),
+          EMPTY_LEDGER,
+          "valuation-date",
+        )[1],
+      ).toMatchObject({ state: "needs", why: "copy" });
+    const kept = entries.map((entry, index) => (index === 1 ? { ...entry, dayGiven: true, keptBoth: true } : entry));
+    expect(plan(kept, EMPTY_LEDGER, "valuation-date").ok).toBe(true);
+  });
+
+  it("asks for the day when the name and the file disagree, and places the statement by its name", async () => {
+    const { entries } = await read(["april.xlsx", "2026-04-30", other], ["march again.xlsx", "2026-12-27"]);
+    expect(entries.map((entry) => entry.fileName)).toEqual(["march again.xlsx", "april.xlsx"]);
+    expect(historyRows(entries, EMPTY_LEDGER)[0]).toMatchObject({ state: "needs", why: "date" });
+    const answered = entries.map((entry) =>
+      entry.doubt == null ? entry : { ...entry, date: entry.doubt.suggested, doubt: null },
+    );
+    const ready = plan(answered, EMPTY_LEDGER);
+    expect(ready.ok && ready.entries.map((entry) => entry.date)).toEqual(["2026-03-31", "2026-04-30"]);
+  });
+
+  it("leaves out a day that is saved or older, and says where it goes instead", async () => {
+    const { ledger } = twoSavedMonths();
+    const { entries } = await read(
+      ["feb.xlsx", "2026-02-28"],
+      ["old.xlsx", "2025-12-31"],
+      ["new.xlsx", "2026-03-31", other],
+    );
+    const rows = historyRows(entries, ledger, "valuation-date");
+    expect(rows.map((row) => row.state)).toEqual(["out", "out", "ready"]);
+    expect(rows[0]).toMatchObject({ message: expect.stringContaining("Add earlier history") as string });
+    expect(rows[1]).toMatchObject({ message: expect.stringContaining("Replace") as string });
+    expect(planExcelHistory(rows).ok).toBe(true);
+  });
+
+  it("lets the good statements go on once a bad one is left out", async () => {
+    const { entries } = await read(["a.xlsx", "2026-03-31"], ["b.xlsx", "2026-04-30", other]);
+    const bad = { ok: false as const, issues: [{ code: "does-not-reconcile", cell: "M5", message: "Mismatch" }] };
+    const mixed = entries.map((entry, index) =>
+      index === 1 ? { ...entry, sheet: { ...entry.sheet, outcome: bad } } : entry,
+    );
+    expect(plan(mixed, EMPTY_LEDGER)).toEqual({ ok: false, waiting: 1 });
+    const left = mixed.map((entry, index) => (index === 1 ? { ...entry, selected: false } : entry));
+    expect(plan(left, EMPTY_LEDGER).ok).toBe(true);
   });
 });

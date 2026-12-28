@@ -1,6 +1,12 @@
 import { type Decimal, decimalFromParts, decimalsEqual, parseDecimal } from "../../core/values/decimal";
 import { type IsoDate, fromSpreadsheetSerial, parseBankDate } from "../../core/values/iso-date";
-import { type EuroCents, parseDecimalAsCents, parseItalianAmount, parseUsAmount } from "../../core/values/money";
+import {
+  type EuroCents,
+  parseDecimalAsCents,
+  parseItalianAmount,
+  parseUsAmount,
+  toEuroCents,
+} from "../../core/values/money";
 import type { RawCell } from "../../core/statements/raw-sheet";
 
 export type Currency = "EUR" | "USD" | "OTHER";
@@ -261,6 +267,21 @@ export function reconciles(quantity: Decimal, price: Decimal, rate: Decimal | nu
   return atMost(absolute(plus(expected, times([-ONE, ONE], actual))), allowance);
 }
 
+/** What the shares, price and exchange rate make in euros, to the cent, when each has one reading. */
+function madeBy(
+  quantity: ReadResult<Decimal>,
+  price: ReadResult<PriceReading>,
+  rate: ReadResult<Decimal>,
+): EuroCents | null {
+  const only = <T>(result: ReadResult<T>): T | null =>
+    result.status === "ok" && result.candidates.length === 1 ? (result.candidates[0]?.value ?? null) : null;
+  const [shares, each, exchange] = [only(quantity), only(price), only(rate)];
+  if (shares === null || each === null || (exchange === null && rate.status !== "missing")) return null;
+  const product = times(fraction(shares), fraction(each.value));
+  const [amount, whole] = times(exchange === null ? product : over(product, fraction(exchange)), [HUNDRED, ONE]);
+  return toEuroCents(Number((TWO * amount + whole) / (TWO * whole)));
+}
+
 export interface FundValues {
   readonly quantity: Decimal | null;
   readonly price: Decimal | null;
@@ -275,6 +296,8 @@ export type ResolveOutcome =
       readonly status: "failed";
       readonly code: "ambiguous-reading" | "does-not-reconcile" | "currency-mismatch";
       readonly message: string;
+      /** What the figures make, when that is what disagrees with the value. */
+      readonly made: EuroCents | null;
     };
 
 function candidatesOrAbsent<T>(result: ReadResult<T>): readonly Candidate<T | null>[] {
@@ -290,6 +313,7 @@ function key(value: Decimal | null): string {
  * market value and with the currency symbol. Fails when none or several qualify.
  */
 export function resolveFundValues(input: {
+  readonly name: string;
   readonly quantity: ReadResult<Decimal>;
   readonly price: ReadResult<PriceReading>;
   readonly rate: ReadResult<Decimal>;
@@ -333,19 +357,22 @@ export function resolveFundValues(input: {
       ? {
           status: "failed",
           code: "currency-mismatch",
-          message: "The price currency symbol disagrees with the exchange-rate cell.",
+          message: `The price and the exchange rate of ${input.name} are not in the same currency.`,
+          made: null,
         }
       : {
           status: "failed",
           code: "does-not-reconcile",
-          message: "No reading of quantity, price and exchange rate matches the market value.",
+          message: `The shares and price of ${input.name} do not make its value.`,
+          made: madeBy(input.quantity, input.price, input.rate),
         };
   }
   if (others.length > 0) {
     return {
       status: "failed",
       code: "ambiguous-reading",
-      message: "More than one reading of quantity, price and exchange rate matches the market value.",
+      message: `The shares, price and exchange rate of ${input.name} can be read in more than one way.`,
+      made: null,
     };
   }
   return { status: "ok", values: only };

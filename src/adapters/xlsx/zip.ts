@@ -52,7 +52,7 @@ function findEndOfCentralDirectory(bytes: Uint8Array): number {
   for (let offset = bytes.length - EOCD_MIN_LENGTH; offset >= lowest; offset--) {
     if (data.getUint32(offset, true) === EOCD_SIGNATURE) return offset;
   }
-  throw new XlsxError("not-a-zip", "The file is not a valid .xlsx (zip) file.");
+  throw new XlsxError("not-a-zip", "This is not an Excel file, or it is damaged.");
 }
 
 async function inflate(data: Uint8Array, expectedSize: number): Promise<Uint8Array> {
@@ -89,7 +89,7 @@ export function openZip(bytes: Uint8Array, limits: XlsxLimits): ZipArchive {
   if (bytes.length > limits.maxFileBytes) {
     throw new XlsxError("limit-exceeded", "The file is larger than the supported size.");
   }
-  if (bytes.length < EOCD_MIN_LENGTH) throw new XlsxError("not-a-zip", "The file is not a valid .xlsx (zip) file.");
+  if (bytes.length < EOCD_MIN_LENGTH) throw new XlsxError("not-a-zip", "This is not an Excel file, or it is damaged.");
   const data = view(bytes);
   const eocd = findEndOfCentralDirectory(bytes);
   const entryCount = data.getUint16(eocd + 10, true);

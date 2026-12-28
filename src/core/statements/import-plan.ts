@@ -14,7 +14,7 @@ import {
   violatesStatementOrder,
 } from "../portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents, toEuroCents } from "../values/money";
-import { parseFundId } from "../values/isin";
+import { parseFundId, parseIsin, shownIsin } from "../values/isin";
 import { isRecord } from "../values/record";
 
 /** What the bank statement says, reduced to what the ledger needs. */
@@ -47,6 +47,11 @@ export interface FundCommand {
   readonly openingNetInvested?: EuroCents;
   /** A preferred display name for a fund seen for the first time. */
   readonly name?: string;
+  /**
+   * The ISIN the bank's statement gives this fund, when the history knows the fund only by its name (FD-039). The person
+   * said that both are the same fund. The statement is kept as the bank wrote it, so this is what joins the two.
+   */
+  readonly listedAs?: string;
   readonly comment: string;
 }
 
@@ -56,7 +61,7 @@ export interface FundCommand {
  */
 export function isFundCommand(value: unknown): value is FundCommand {
   if (!isRecord(value)) return false;
-  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name } = value;
+  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name, listedAs } = value;
   const whole = (amount: unknown): boolean => typeof amount === "number" && toEuroCents(amount) !== null;
   return (
     typeof isin === "string" &&
@@ -66,8 +71,48 @@ export function isFundCommand(value: unknown): value is FundCommand {
     whole(moneyOut) &&
     typeof comment === "string" &&
     (openingNetInvested === undefined || whole(openingNetInvested)) &&
-    (name === undefined || typeof name === "string")
+    (name === undefined || typeof name === "string") &&
+    (listedAs === undefined || (typeof listedAs === "string" && parseIsin(listedAs) === listedAs))
   );
+}
+
+/**
+ * The statement with each fund under the identity the history knows it by: a fund a decision says is `listedAs` an ISIN
+ * takes that decision's identity. A statement already told apart this way comes back unchanged.
+ */
+export function underKnownFunds<Statement extends { readonly funds: readonly { readonly isin: string }[] }>(
+  statement: Statement,
+  commands: readonly Pick<FundCommand, "isin" | "listedAs">[],
+): Statement {
+  const known = new Map(
+    commands.flatMap(({ isin, listedAs }) => (listedAs === undefined ? [] : [[listedAs, isin] as const])),
+  );
+  if (known.size === 0) return statement;
+  return {
+    ...statement,
+    funds: statement.funds.map((fund) => ({
+      ...fund,
+      isin: known.get(fund.isin) ?? fund.isin,
+    })),
+  };
+}
+
+/** Why the funds a person joined cannot be joined, or null. Only a fund without an ISIN can turn out to have one. */
+function joiningIssue(
+  latest: Snapshot | undefined,
+  statement: StatementInput,
+  commands: readonly FundCommand[],
+): string | null {
+  const listed = commands.flatMap(({ listedAs }) => (listedAs === undefined ? [] : [listedAs]));
+  const wrong = commands.some(
+    ({ isin, listedAs }) =>
+      listedAs !== undefined &&
+      (parseIsin(listedAs) !== listedAs || shownIsin(isin) !== null || latest?.holdings[listedAs] !== undefined),
+  );
+  const funds = underKnownFunds(statement, commands).funds.map((fund) => fund.isin);
+  return wrong || new Set(listed).size !== listed.length || new Set(funds).size !== funds.length
+    ? "Two funds in this statement cannot be joined into one. Prepare the import again."
+    : null;
 }
 
 export type ApplyResult =
@@ -145,7 +190,7 @@ export function statementDateIssue(
         message:
           cadence === "monthly"
             ? "That month is already recorded. A statement must fall in a later calendar month."
-            : "A new statement must have a valuation date later than the latest saved statement.",
+            : "Choose a day later than the latest saved statement. For an older one, use Add earlier history.",
       }
     : null;
 }
@@ -157,7 +202,7 @@ export function statementDateIssue(
  */
 export function applyImport(
   state: LedgerState,
-  statement: StatementInput,
+  listed: StatementInput,
   date: IsoDate,
   commands: readonly FundCommand[],
   revision: string,
@@ -175,6 +220,12 @@ export function applyImport(
   const dateIssue = statementDateIssue(date, latest?.date, cadence);
   if (dateIssue !== null) issues.push(dateIssue);
 
+  const joining = joiningIssue(latest, listed, commands);
+  if (joining !== null) {
+    add("invalid-command", null, joining);
+    return { ok: false, issues };
+  }
+  const statement = underKnownFunds(listed, commands);
   const plan = planImport(state, statement);
   const byIsin = new Map(commands.map((command) => [command.isin, command]));
   if (

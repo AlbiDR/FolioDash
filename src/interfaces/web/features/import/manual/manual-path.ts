@@ -270,7 +270,8 @@ function rowOf(entry: FundEntry): ManualRow {
 function answerOf(entry: FundEntry): Answer {
   if (entry.kind === "fresh")
     return { ...BLANK, opening: entry.paid, moneyIn: entry.paid, reopen: true, shares: entry.shares, cost: entry.cost };
-  if (!entry.moved) return BLANK;
+  // Not ticked as a fund where money moved: that is the answer.
+  if (!entry.moved) return { ...BLANK, moneyIn: "0", moneyOut: "0" };
   return {
     ...BLANK,
     sold: entry.sold ? "yes" : "",

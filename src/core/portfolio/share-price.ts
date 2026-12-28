@@ -1,4 +1,5 @@
 import type { EuroCents } from "../values/money";
+import { parseFundId, parseIsin } from "../values/isin";
 import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import { type Decimal, decimalToString, decimalsEqual, parseDecimal } from "../values/decimal";
 
@@ -11,6 +12,18 @@ export interface StatementUnits {
   readonly units: Readonly<Record<string, string>>;
   /** What one unit cost on average, by ISIN, for the funds whose cost the statement gives in euros. */
   readonly costs?: Readonly<Record<string, string>>;
+  /** Funds the history knows by name, by the ISIN this statement lists them under (FD-039). */
+  readonly listed?: Readonly<Record<string, string>>;
+}
+
+/** Every fund known by its name that some statement lists under an ISIN, by that ISIN. The latest statement decides. */
+export function listedFunds(statements: readonly StatementUnits[]): Readonly<Record<string, string>> {
+  return Object.assign(
+    {},
+    ...statements
+      .toSorted((one, other) => one.date.localeCompare(other.date))
+      .map((statement) => statement.listed ?? {}),
+  ) as Record<string, string>;
 }
 
 /** Value per share is kept to this many decimal places of a euro, well past what any statement prints. */
@@ -105,12 +118,24 @@ export function sharePrices(
 /** Whether a value read from storage or the device has the StatementUnits shape: an ISO date and decimal texts. */
 export function isStatementUnits(value: unknown): value is StatementUnits {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const { date, units, costs } = value as Record<string, unknown>;
+  const { date, units, costs, listed } = value as Record<string, unknown>;
   return (
     typeof date === "string" &&
     parseIsoDate(date) === date &&
     isDecimalTexts(units) &&
-    (costs === undefined || isDecimalTexts(costs))
+    (costs === undefined || isDecimalTexts(costs)) &&
+    (listed === undefined || isListed(listed))
+  );
+}
+
+function isListed(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(
+      ([isin, known]) => parseIsin(isin) === isin && typeof known === "string" && parseFundId(known) === known,
+    )
   );
 }
 

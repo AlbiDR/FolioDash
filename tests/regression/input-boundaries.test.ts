@@ -10,7 +10,7 @@ import { interpretFideuramSheet } from "../../src/adapters/fideuram/fideuram-lay
 import { buildXlsx } from "../fixtures/synthetic-xlsx";
 import { COL, ROW, syntheticSheet, text, number, withCell, withRowsBefore } from "../fixtures/synthetic-fideuram-sheet";
 import { createDurableStore, createMemoryStore } from "../../src/adapters/browser/storage/durable-store";
-import { dateInSheetName } from "../../src/applications/import/excel-history";
+import { dateInName } from "../../src/core/statements/statement-date-doubt";
 import { statementDateCandidate } from "../../src/core/statements/statement-date";
 import { RowLedgerStore, type LedgerRow, type RowSheet } from "../../src/adapters/ledger/row-ledger-store";
 import { commitStatement, type ServiceEnvironment } from "../../src/applications/ledger/ledger-service";
@@ -197,7 +197,7 @@ describe("input boundaries", () => {
       "2025-7-31",
       "20250731",
     ])
-      console.log("DSN", n, dateInSheetName(n));
+      console.log("DSN", n, dateInName(n));
     console.log(
       "SDC",
       statementDateCandidate({

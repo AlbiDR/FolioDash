@@ -8,20 +8,6 @@ import { countOf } from "../../presentation/count-text";
 import { Notice } from "../../shared/controls/notice";
 import { IssueList } from "../../shared/controls/issue-list";
 
-const ISSUE_TITLE: Readonly<Record<string, string>> = {
-  "layout-not-found": "Not a supported holdings sheet",
-  "unsupported-layout": "Unsupported layout",
-  "unsupported-structure": "Unexpected row",
-  "formula-cell": "Formula not allowed",
-  "unreadable-value": "Value cannot be read",
-  "missing-value": "Value missing",
-  "invalid-identifier": "Invalid ISIN",
-  "duplicate-identifier": "Duplicate ISIN",
-  "ambiguous-reading": "More than one possible reading",
-  "currency-mismatch": "Currency does not match",
-  "does-not-reconcile": "Numbers do not add up",
-};
-
 function groupAdjustments(adjustments: readonly ReviewAdjustment[]): { message: string; cells: string[] }[] {
   return [...groupBy(adjustments, (adjustment) => adjustment.message)].map(([message, items]) => ({
     message,
@@ -29,17 +15,34 @@ function groupAdjustments(adjustments: readonly ReviewAdjustment[]): { message: 
   }));
 }
 
+/** What is wrong in a sheet, each with its cell and, where figures do not agree, both of them. */
+export function SheetProblems(props: { readonly issues: readonly ReviewIssue[] }): JSX.Element {
+  return (
+    <IssueList
+      items={props.issues.map(({ message, cell, figures }) => ({
+        message,
+        cells: cell === null ? [] : [cell],
+        ...(figures === undefined
+          ? {}
+          : {
+              detail: (
+                <>
+                  They make <Amount cents={figures.made} />, but the file says <Amount cents={figures.says} />.
+                </>
+              ),
+            }),
+      }))}
+    />
+  );
+}
+
 export function Issues(props: { readonly issues: readonly ReviewIssue[] }): JSX.Element {
   return (
-    <Notice tone="error" level={4} title="This sheet cannot be imported">
-      <IssueList
-        items={props.issues.map((issue) => ({
-          title: ISSUE_TITLE[issue.code] ?? "Problem",
-          message: issue.message,
-          cells: issue.cell === null ? [] : [issue.cell],
-        }))}
-      />
-      <p class="hint">If you changed this file by hand, export it again from the bank and choose the new file.</p>
+    <Notice tone="error" level={4} title="This file cannot be used as it is">
+      <SheetProblems issues={props.issues} />
+      <p class="hint">
+        The file was probably changed after the bank made it. Download it again and choose the new file.
+      </p>
     </Notice>
   );
 }

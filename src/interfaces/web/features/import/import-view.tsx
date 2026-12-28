@@ -1,11 +1,11 @@
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { JSX } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { changeStatement, historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
-import type { StatementUnits } from "../../../../core/portfolio/share-price";
+import { type StatementUnits, listedFunds } from "../../../../core/portfolio/share-price";
 import { ManualEntry, type ManualStage } from "./manual/manual-entry";
 import { BackfillEntry } from "./backfill-entry";
 import { ExcelHistoryView } from "./excel-history-view";
@@ -13,12 +13,11 @@ import { Review, RecordedSummary } from "./import-review";
 import { SavedStatements } from "./saved/saved-statements";
 import { SavedNotice } from "./saved/saved-notice";
 import { ReplacingNotice } from "./saved/replacing-notice";
-import { prepareExcelHistory, type ExcelHistoryReview } from "../../../../applications/import/excel-history";
+import { prepareExcelHistory } from "../../../../applications/import/excel-history";
 import type {
   ImportFile,
   ImportPreparer,
   ManualSheetBuilder,
-  ImportReview,
   RemoteSave,
 } from "../../../../applications/import/import-model";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
@@ -32,18 +31,13 @@ import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
 import { ImportWays } from "./steps/import-ways";
 import { ImportHeader } from "./steps/import-header";
+import { type ImportPhase, UNREADABLE } from "./steps/import-phase";
 import { ALL_DONE, LAST_STEP, type Step, type StepPlace, type StepWay } from "./steps/step-trail";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { OpenRow } from "../../shared/controls/open-row";
 import { Button } from "../../shared/controls/actions/button";
 import { Card } from "../../shared/controls/cards/card";
 import "./styles/steps.css";
-
-type Phase =
-  | { readonly name: "idle" }
-  | { readonly name: "reading" }
-  | { readonly name: "batch"; readonly review: ExcelHistoryReview }
-  | { readonly name: "reviewed"; readonly review: ImportReview };
 
 export function ImportView(props: {
   readonly prepare: ImportPreparer;
@@ -59,7 +53,7 @@ export function ImportView(props: {
   readonly save?: RemoteSave;
   /** The statement the latest change removed or replaced, which can still be put back. */
   readonly takenBack?: TakenBackStatement | null;
-  readonly initialPhase?: Phase;
+  readonly initialPhase?: ImportPhase;
   readonly historyMode?: boolean;
   readonly onWorkflowLock?: (locked: boolean) => void;
   /** Whether values entered here would be lost by leaving now. */
@@ -67,7 +61,7 @@ export function ImportView(props: {
   /** Whether the ways in are on screen, and not one statement that is being entered or reviewed. */
   readonly onBeginning?: (beginning: boolean) => void;
 }): JSX.Element {
-  const [phase, setPhase] = useState<Phase>(props.initialPhase ?? { name: "idle" });
+  const [phase, setPhase] = useState<ImportPhase>(props.initialPhase ?? { name: "idle" });
   const [sheetIndex, setSheetIndex] = useState(0);
   const [date, setDate] = useState("");
   const [method, setMethod] = useState<"file" | "manual" | "earlier">("file");
@@ -147,6 +141,12 @@ export function ImportView(props: {
     setRecorded(date);
   }
 
+  function startEarlier(): void {
+    setRecorded(null);
+    setBackfillStarted(true);
+    setMethod("earlier");
+  }
+
   /** Starts the correction of a saved statement, from the top of the page. */
   function replace(of: IsoDate): void {
     restart({ ledger: props.ledger, of });
@@ -182,13 +182,14 @@ export function ImportView(props: {
         Math.max(0, review.status === "reviewed" ? review.sheets.findIndex((entry) => entry.outcome.ok) : 0),
       );
       setDate(review.status === "reviewed" ? (review.dateCandidate?.date ?? "") : "");
-      setPhase({ name: "reviewed", review });
+      setPhase({ name: "reviewed", review, fileName: first.name });
     } catch {
       if (selection !== fileSelection.current) return;
-      setPhase({ name: "reviewed", review: { status: "unreadable-file", message: "The file could not be read." } });
+      setPhase({ name: "reviewed", review: UNREADABLE, fileName: "" });
     }
   }
 
+  const listed = useMemo(() => listedFunds(props.units ?? []), [props.units]);
   const reviewed = phase.name === "reviewed";
   const reviewReady =
     reviewed && phase.review.status === "reviewed" && phase.review.sheets.some((entry) => entry.outcome.ok);
@@ -358,6 +359,7 @@ export function ImportView(props: {
             <>
               <ImportWays
                 picker={picker}
+                connected={props.workbookId !== undefined}
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 onHand={
                   props.historyMode
@@ -390,6 +392,8 @@ export function ImportView(props: {
             <ExcelHistoryView
               key={fileSelection.current}
               review={phase.review}
+              prepare={props.prepare}
+              listed={listed}
               ledger={ledger}
               onRecord={props.onRecord}
               onLock={setBatchLocked}
@@ -409,6 +413,10 @@ export function ImportView(props: {
               ) : (
                 <Review
                   review={phase.review}
+                  fileName={phase.fileName}
+                  correcting={replacing !== null}
+                  listed={listed}
+                  onEarlier={earlierAvailable ? startEarlier : undefined}
                   sheetIndex={sheetIndex}
                   onSheet={setSheetIndex}
                   date={date}
@@ -449,11 +457,7 @@ export function ImportView(props: {
                 class="earlier-row"
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 controls="earlier-entry-panel"
-                onClick={() => {
-                  setRecorded(null);
-                  setBackfillStarted(true);
-                  setMethod("earlier");
-                }}
+                onClick={startEarlier}
               >
                 <span>Add earlier history</span>
               </OpenRow>

@@ -201,6 +201,10 @@ html:has(.page-nav) {
   grid-template-columns: fit-content(6rem) minmax(0, 1fr);
   column-gap: var(--space-2);
 }
+/* An amount inside a sentence takes its own width, so the words around it keep one space. */
+.issue-list .amount {
+  min-width: 0;
+}
 .issue-list strong {
   font-weight: inherit;
 }

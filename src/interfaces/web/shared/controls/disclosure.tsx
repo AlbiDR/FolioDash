@@ -58,12 +58,14 @@ export function Disclosure(props: {
  */
 export function InlineDisclosure(props: {
   readonly summary: ComponentChildren;
+  /** Whether it starts open. It opens and closes again when this changes, and between changes it is the person's. */
+  readonly open?: boolean;
   /** An extra class on the `<details>` element. */
   readonly class?: string | undefined;
   readonly children: ComponentChildren;
 }) {
   return (
-    <details class={unfolding(props.class)}>
+    <details class={unfolding(props.class)} open={props.open}>
       <UnfoldHead>{props.summary}</UnfoldHead>
       {props.children}
     </details>

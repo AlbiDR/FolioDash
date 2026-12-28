@@ -5,6 +5,11 @@ import { useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount } from "../../presentation/privacy/privacy";
+import { dateDoubt, dateDoubtText } from "../../../../core/statements/statement-date-doubt";
+import { savedDayText } from "../../../../applications/import/excel-history";
+import { statementDateIssue } from "../../../../core/statements/import-plan";
+import { Button } from "../../shared/controls/actions/button";
+import { StatementDay } from "./steps/statement-day";
 import type { DateSource } from "../../../../core/statements/statement-date";
 import type { ImportReview, RemoteSave } from "../../../../applications/import/import-model";
 import { CashQuestions } from "./cash-questions";
@@ -21,6 +26,12 @@ const SOURCE_TEXT: Readonly<Record<DateSource, string>> = {
 
 export function Review(props: {
   readonly review: Extract<ImportReview, { status: "reviewed" }>;
+  readonly fileName: string;
+  /** A saved statement is being replaced, so the ways to add another one do not apply. */
+  readonly correcting: boolean;
+  readonly listed: Readonly<Record<string, string>>;
+  /** Opens the way to older statements, where there is one. */
+  readonly onEarlier?: (() => void) | undefined;
   readonly sheetIndex: number;
   readonly onSheet: (index: number) => void;
   readonly date: string;
@@ -37,9 +48,23 @@ export function Review(props: {
   const { review, sheetIndex, date } = props;
   // This file review and its answers belong to the ledger the reviewer started from.
   const [reviewedLedger] = useState(props.ledger);
+  const [doubt, setDoubt] = useState(() =>
+    review.dateCandidate === null
+      ? null
+      : dateDoubt(review.dateCandidate, [props.fileName, ...review.sheets.map((entry) => entry.name)]),
+  );
   const today = todayOnDevice();
   const chosen = isLateDate(date, today) ? null : parseIsoDate(date);
   const sheet = review.sheets[sheetIndex];
+  const cadence = props.save?.cadence ?? "monthly";
+  const previous = reviewedLedger.snapshots.at(-1)?.date;
+  /** Said here, before any question: the save would refuse this day whatever the answers are. */
+  const refusal =
+    chosen === null
+      ? null
+      : props.correcting
+        ? (statementDateIssue(chosen, previous, cadence)?.message ?? null)
+        : savedDayText(chosen, reviewedLedger, cadence);
 
   return (
     <div class="review">
@@ -48,21 +73,40 @@ export function Review(props: {
         <p>Check the date, then answer the one question below.</p>
       </div>
 
-      <DateField
-        id="statement-date"
-        label="Statement date"
-        class="statement-date"
-        hint={
-          <>
-            {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
-            {review.dateCandidate === null ? "" : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}.
-          </>
-        }
-        value={date}
-        onDate={props.onDate}
-        notAfter={today}
-        disabled={props.locked}
-      />
+      {doubt !== null && review.dateCandidate !== null ? (
+        <StatementDay
+          id="statement-date"
+          question={{
+            title: "Which day is this statement from?",
+            message: dateDoubtText(doubt, review.dateCandidate.date),
+          }}
+          proposed={doubt.suggested}
+          disabled={props.locked}
+          onDay={(day) => {
+            setDoubt(null);
+            props.onDate(day);
+          }}
+        />
+      ) : (
+        <DateField
+          id="statement-date"
+          label="Statement date"
+          class="statement-date"
+          hint={
+            <>
+              {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
+              {review.dateCandidate === null || review.dateCandidate.date !== chosen
+                ? ""
+                : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}
+              .
+            </>
+          }
+          value={date}
+          onDate={props.onDate}
+          notAfter={today}
+          disabled={props.locked}
+        />
+      )}
 
       {review.sheets.length === 0 ? (
         <Notice tone="error" level={4} title="No holdings sheet found">
@@ -97,7 +141,22 @@ export function Review(props: {
               <section class="review-holdings" aria-label="Statement holdings">
                 <Statement statement={sheet.outcome.statement} />
               </section>
-              {chosen === null ? (
+              {doubt !== null ? (
+                <p class="hint">Say which day it is from to continue.</p>
+              ) : refusal !== null ? (
+                <Notice
+                  tone="warning"
+                  level={4}
+                  title="This statement cannot be added here"
+                  action={
+                    props.onEarlier !== undefined && previous !== undefined && chosen !== null && chosen < previous ? (
+                      <Button onClick={props.onEarlier}>Add earlier history</Button>
+                    ) : undefined
+                  }
+                >
+                  <p>{refusal}</p>
+                </Notice>
+              ) : chosen === null ? (
                 <p class="hint">Choose the statement date above to continue.</p>
               ) : (
                 <CashQuestions
@@ -105,6 +164,7 @@ export function Review(props: {
                   statement={sheet.outcome.statement}
                   date={chosen}
                   ledger={reviewedLedger}
+                  listed={props.listed}
                   createRevision={props.createRevision}
                   source={{ sheetName: sheet.name, sheet: sheet.raw }}
                   {...(props.save === undefined ? {} : { save: props.save })}

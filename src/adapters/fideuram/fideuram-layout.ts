@@ -16,12 +16,13 @@ import {
   resolveFundValues,
 } from "./fideuram-values";
 import {
+  type AddIssue,
   type CategoryState,
   type ContractSummary,
   type Issue,
-  type IssueCode,
   COLUMN,
   checkCategory,
+  figuresOf,
   sumOf,
 } from "./fideuram-reconcile";
 
@@ -138,8 +139,8 @@ function costInEuros(sheet: RawSheet, row: number, fundCurrency: Currency | null
 export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
   const issues: Issue[] = [];
   const adjustments: Adjustment[] = [];
-  const addIssue = (code: IssueCode, cell: string | null, message: string): void => {
-    issues.push({ code, cell, message });
+  const addIssue: AddIssue = (code, cell, message, figures) => {
+    issues.push({ code, cell, message, ...(figures === undefined ? {} : { figures }) });
   };
 
   const header = findHeader(sheet);
@@ -150,7 +151,7 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
         {
           code: "layout-not-found",
           cell: null,
-          message: "The header row of the supported Fideuram holdings layout was not found.",
+          message: "This sheet is not a Fideuram list of holdings.",
         },
       ],
     };
@@ -164,13 +165,13 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       return null;
     }
     if (result.status === "unreadable") {
-      addIssue("unreadable-value", ref, `${label} cannot be read in any supported form.`);
+      addIssue("unreadable-value", ref, `${label} cannot be read.`);
       return null;
     }
     const [first, ...others] = result.candidates;
     if (first === undefined) return null;
     if (others.length > 0) {
-      addIssue("ambiguous-reading", ref, `${label} has more than one possible reading.`);
+      addIssue("ambiguous-reading", ref, `${label} can be read in more than one way.`);
       return null;
     }
     if (first.adjustment !== null) adjustments.push({ cell: ref, message: first.adjustment });
@@ -205,7 +206,11 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     for (let column = 0; column <= LAST_COLUMN; column++) {
       if (cellAt(sheet, row, column)?.kind === "formula") {
         hasFormula = true;
-        addIssue("formula-cell", cellRef(row, column), "Formula cells are not supported.");
+        addIssue(
+          "formula-cell",
+          cellRef(row, column),
+          "This cell holds a formula. The bank writes only values, so the file was changed.",
+        );
       }
     }
     if (hasFormula) {
@@ -245,7 +250,11 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     }
 
     if (current === null) {
-      addIssue("unsupported-structure", cellRef(row, COLUMN.B), "A data row appears before any category row.");
+      addIssue(
+        "unsupported-structure",
+        cellRef(row, COLUMN.B),
+        "This row stands where the bank writes a category, such as Fondi.",
+      );
       continue;
     }
 
@@ -271,7 +280,7 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
       (present(sheet, row, COLUMN.E) || present(sheet, row, COLUMN.M))
     ) {
       if (contract === null) {
-        addIssue("unsupported-structure", cellRef(row, COLUMN.B), "A product row has no contract row above it.");
+        addIssue("unsupported-structure", cellRef(row, COLUMN.B), "This fund has no contract above it.");
         continue;
       }
       const product = readProduct(sheet, row, pick, lenientRisk, addIssue, seenIsins);
@@ -294,7 +303,7 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     }
 
     if (contract !== null) contract.incomplete = true;
-    addIssue("unsupported-structure", cellRef(row, COLUMN.B), "This row does not match any supported row type.");
+    addIssue("unsupported-structure", cellRef(row, COLUMN.B), "This row is not one the bank writes.");
   }
 
   const summaries: CategorySummary[] = [];
@@ -306,7 +315,7 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
   const tracked = categories.filter((category) => category.tracked);
   const holdingsTotal = sumOf(tracked.flatMap((category) => (category.subtotal === null ? [] : [category.subtotal])));
   if (tracked.length === 0) {
-    addIssue("unsupported-layout", null, "No funds category was found.");
+    addIssue("unsupported-layout", null, "This sheet lists no funds.");
   }
   if (total === null) {
     adjustments.push({ cell: null, message: "the file has no grand total line" });
@@ -314,8 +323,10 @@ export function interpretFideuramSheet(sheet: RawSheet): InterpretResult {
     const subtotals = summaries.map((entry) => entry.subtotal);
     if (subtotals.some((entry) => entry === null)) {
       adjustments.push({ cell: null, message: "the grand total was not checked because a category has no subtotal" });
-    } else if (sumOf(subtotals as EuroCents[]) !== total) {
-      addIssue("does-not-reconcile", null, "The category subtotals do not add up to the grand total.");
+    } else {
+      const made = sumOf(subtotals as EuroCents[]);
+      if (made !== total)
+        addIssue("does-not-reconcile", null, "The subtotals do not add up to the grand total.", figuresOf(made, total));
     }
   }
 
@@ -339,7 +350,7 @@ function readProduct(
   row: number,
   pick: Pick,
   lenientRisk: (row: number) => Decimal | null,
-  addIssue: (code: IssueCode, cell: string | null, message: string) => void,
+  addIssue: AddIssue,
   seenIsins: Set<string>,
 ): { fund: FundPosition; risk: Decimal | null; adjustments: readonly string[] } | null {
   const name = textOf(sheet, row, COLUMN.B);
@@ -347,7 +358,7 @@ function readProduct(
     addIssue(
       "unreadable-value",
       cellRef(row, COLUMN.B),
-      "The product name is empty, too long or starts with a formula character.",
+      "The name of this fund is empty, too long or starts with a sign a name cannot start with.",
     );
     return null;
   }
@@ -358,38 +369,38 @@ function readProduct(
       ? fundIdFor(rawIsin.text, name)
       : null;
   if (isin === null) {
-    addIssue("invalid-identifier", cellRef(row, COLUMN.E), "The ISIN is malformed or its check digit is wrong.");
-    return null;
-  }
-  if (seenIsins.has(isin)) {
     addIssue(
-      "duplicate-identifier",
+      "invalid-identifier",
       cellRef(row, COLUMN.E),
-      "This fund appears more than once: the same ISIN, or the same name without an ISIN.",
+      `The ISIN of ${name} is not valid. One of its letters or numbers is wrong.`,
     );
     return null;
   }
-  const marketValue = pick(readMoney(cellAt(sheet, row, COLUMN.M), false), row, COLUMN.M, "The market value", true);
+  if (seenIsins.has(isin)) {
+    addIssue("duplicate-identifier", cellRef(row, COLUMN.E), `${name} is in this file twice.`);
+    return null;
+  }
+  const marketValue = pick(readMoney(cellAt(sheet, row, COLUMN.M), false), row, COLUMN.M, `The value of ${name}`, true);
   if (marketValue === null) return null;
 
   const quantity = readQuantity(cellAt(sheet, row, COLUMN.G));
   const price = readPrice(cellAt(sheet, row, COLUMN.H));
   const rate = readRate(cellAt(sheet, row, COLUMN.I));
   for (const [result, column, label] of [
-    [quantity, COLUMN.G, "The quantity"],
-    [price, COLUMN.H, "The price"],
-    [rate, COLUMN.I, "The exchange rate"],
+    [quantity, COLUMN.G, `The number of shares of ${name}`],
+    [price, COLUMN.H, `The price of ${name}`],
+    [rate, COLUMN.I, `The exchange rate of ${name}`],
   ] as const) {
     if (result.status === "unreadable") {
-      addIssue("unreadable-value", cellRef(row, column), `${label} cannot be read in any supported form.`);
+      addIssue("unreadable-value", cellRef(row, column), `${label} cannot be read.`);
       return null;
     }
   }
   const risk = lenientRisk(row);
 
-  const outcome = resolveFundValues({ quantity, price, rate, marketValue });
+  const outcome = resolveFundValues({ name, quantity, price, rate, marketValue });
   if (outcome.status === "failed") {
-    addIssue(outcome.code, cellRef(row, COLUMN.M), outcome.message);
+    addIssue(outcome.code, cellRef(row, COLUMN.M), outcome.message, figuresOf(outcome.made, marketValue));
     return null;
   }
   seenIsins.add(isin);

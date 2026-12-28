@@ -58,7 +58,7 @@ const REVIEW: ExcelHistoryReview = {
     },
   })),
   problems: [],
-  notices: [],
+  setAside: [],
 };
 
 /** Both statements reviewed and sent; the first one is answered with `result`. */
@@ -84,7 +84,7 @@ async function saveWith(
   };
   connect(true);
   await settle();
-  await press(host, "Review selected statements in date order");
+  await press(host, "Continue");
   for (let reviewed = 0; reviewed < REVIEW.entries.length; reviewed += 1) {
     await choose(host, "No money moved");
     await press(host, "Keep these answers and continue");

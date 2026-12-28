@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
-import { applyImport, planImport } from "../../../../core/statements/import-plan";
+import { applyImport, planImport, underKnownFunds } from "../../../../core/statements/import-plan";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
 import type { RecordRequest, RemoteSave } from "../../../../applications/import/import-model";
 import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
@@ -11,6 +11,8 @@ import type { ReviewStatement } from "../../../../applications/import/import-mod
 import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers";
 import { FundQuestion } from "./cash-fund-question";
 import { CashSummary } from "./cash-summary";
+import { sameFunds } from "./steps/same-fund";
+import { SameFundQuestion } from "./steps/same-fund-question";
 import { EarlierMistake } from "./steps/earlier-mistake";
 import { Signed } from "../../presentation/signed-figures";
 import { ChangeOutlook } from "./saved/change-outlook";
@@ -53,6 +55,11 @@ export function CashQuestions(props: {
   /** The bank statement being imported, saved with the month so the ledger can always be rebuilt from it. */
   readonly source?: StatementSource;
   readonly onSaveLock?: (locked: boolean) => void;
+  /**
+   * Funds the history knows by name, by the ISIN the bank listed them under before. Given, a fund typed by name and one
+   * the file lists can be joined (FD-039); left out where they cannot, as when earlier history is put before the saved one.
+   */
+  readonly listed?: Readonly<Record<string, string>>;
 }): JSX.Element {
   const prefix = useId();
   const questions = useRef<HTMLElement>(null);
@@ -69,22 +76,38 @@ export function CashQuestions(props: {
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>(props.initialDraft?.answers ?? {});
   const [moneyMoved, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
   const unknown = unknownCategories(props.statement.categories);
+  const [same, setSame] = useState(props.initialDraft?.same ?? {});
   const [leaveOut, setLeaveOut] = useState(props.initialDraft?.leaveOut ?? false);
   const [leaveOutRefused, setLeaveOutRefused] = useState(false);
   const leaveOutBox = useRef<HTMLInputElement>(null);
   /** Money the reader has no rule for is left out only on the person's word, whichever button is pressed. */
   const leaveOutWaits = unknown.length > 0 && !leaveOut;
   useEffect(() => {
-    props.onDraft?.({ answers, moneyMoved, leaveOut });
-  }, [answers, moneyMoved, leaveOut, props.onDraft]);
+    props.onDraft?.({ answers, moneyMoved, leaveOut, same });
+  }, [answers, moneyMoved, leaveOut, same, props.onDraft]);
   const [attempted, setAttempted] = useState(false);
 
   const cadence = props.cadence ?? props.save?.cadence ?? "monthly";
-  const rows = planImport(props.ledger, props.statement);
+  const { asked, joined } =
+    props.listed === undefined
+      ? { asked: [], joined: [] }
+      : sameFunds(props.ledger, props.statement, props.listed, same);
+  /** Which funds the file lists comes first: every question about money depends on it. */
+  const sameWaits = asked.some((fund) => fund.answer === "");
+  const rows = planImport(props.ledger, underKnownFunds(props.statement, joined));
+  const listedAs = (isin: string): string | undefined => joined.find((fund) => fund.isin === isin)?.listedAs;
+  const buildAnswers = (given: typeof answers, moved: typeof moneyMoved): ReturnType<typeof build> => {
+    const built = build(rows, given, moved);
+    const commands = built.commands.map((command) => {
+      const isin = listedAs(command.isin);
+      return isin === undefined ? command : { ...command, listedAs: isin };
+    });
+    return { ...built, commands };
+  };
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
   const needsMoneyQuestion = rows.some((row) => row.detected === "Held" || row.detected === "Reappeared");
-  const built = build(rows, answers, needsMoneyQuestion ? moneyMoved : "no");
-  const hasErrors = Object.keys(built.errors).length > 0;
+  const built = buildAnswers(answers, needsMoneyQuestion ? moneyMoved : "no");
+  const hasErrors = sameWaits || Object.keys(built.errors).length > 0;
   const result = hasErrors
     ? null
     : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
@@ -130,6 +153,14 @@ export function CashQuestions(props: {
       askLeaveOut();
       return;
     }
+    if (sameWaits) {
+      focusAfterRender(() =>
+        questions.current?.querySelector<HTMLElement>(
+          '.same-fund[aria-invalid] input, .same-fund [aria-invalid="true"]',
+        ),
+      );
+      return;
+    }
     if (result === null || !result.ok) {
       focusAfterRender(() =>
         needsMoneyQuestion && moneyMoved === ""
@@ -145,7 +176,7 @@ export function CashQuestions(props: {
   const quick = useMemo(() => {
     if (props.onReview !== undefined || !needsMoneyQuestion || !rows.every((row) => row.detected === "Held"))
       return null;
-    const none = build(rows, {}, "no");
+    const none = buildAnswers({}, "no");
     if (Object.keys(none.errors).length > 0) return null;
     const preview = applyImport(props.ledger, props.statement, props.date, none.commands, "preview", cadence);
     return preview.ok ? { commands: none.commands, state: preview.state } : null;
@@ -186,7 +217,7 @@ export function CashQuestions(props: {
   /** A correction the later statements cannot follow is never sent. */
   const blocked = changed?.ok === false;
   const unanswered = Object.keys(built.errors).length;
-  const answered = Math.max(0, rows.length - unanswered);
+  const answered = sameWaits ? 0 : Math.max(0, rows.length - unanswered);
 
   return (
     <>
@@ -214,6 +245,18 @@ export function CashQuestions(props: {
             <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
           )}
 
+          {asked.map((fund) => (
+            <SameFundQuestion
+              key={fund.isin}
+              fund={fund}
+              refused={attempted}
+              locked={locked}
+              onAnswer={(answer) => {
+                setSame((current) => ({ ...current, [fund.isin]: answer }));
+              }}
+            />
+          ))}
+
           {quickOffered && latest !== undefined && (
             <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
               <p id={`${prefix}-quick-question`} class="quick-question">
@@ -236,7 +279,7 @@ export function CashQuestions(props: {
             </div>
           )}
 
-          {needsMoneyQuestion && !quickOffered && (
+          {needsMoneyQuestion && !quickOffered && !sameWaits && (
             <fieldset
               class="choice"
               disabled={locked}
@@ -273,7 +316,7 @@ export function CashQuestions(props: {
           )}
         </div>
         <div class="questions-body">
-          {rows.map((row) => {
+          {(sameWaits ? [] : rows).map((row) => {
             const answer = answers[row.isin] ?? BLANK;
             const error = built.errors[row.isin];
             const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
@@ -281,6 +324,7 @@ export function CashQuestions(props: {
               <FundQuestion
                 key={row.isin}
                 row={row}
+                listedAs={listedAs(row.isin)}
                 answer={answer}
                 error={error}
                 showMoney={showMoney}
@@ -318,7 +362,7 @@ export function CashQuestions(props: {
             {props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}
           </h4>
           <p class="rail-date">{formatDateLong(props.date)}</p>
-          <ShowWhen value={rows.length > 0 && !quickOffered}>
+          <ShowWhen value={rows.length > 0 && !quickOffered && !sameWaits}>
             <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
               {answered} of {rows.length}
             </progress>
@@ -326,13 +370,15 @@ export function CashQuestions(props: {
           <LiveStatus class="rail-status" quietAtFirst>
             {leaveOutWaits
               ? "First say whether the money not counted can be left out."
-              : quickOffered
-                ? "Same funds as your last statement. Nothing else to answer."
-                : result?.ok === true
-                  ? "Every fund is answered. Ready to continue."
-                  : rows.length === 0
-                    ? "No funds to answer."
-                    : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
+              : sameWaits
+                ? "First say whether the funds are the same."
+                : quickOffered
+                  ? "Same funds as your last statement. Nothing else to answer."
+                  : result?.ok === true
+                    ? "Every fund is answered. Ready to continue."
+                    : rows.length === 0
+                      ? "No funds to answer."
+                      : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
           </LiveStatus>
           <dl class="facts stacked">
             {latest !== undefined && (

@@ -25,6 +25,9 @@ const ZERO_CHOICES = [
   ["close", "It was fully sold"],
 ] as const;
 
+/** Said of the empty amount once the other one is given. With both empty the fund is still a question. */
+const LEFT_EMPTY = { emptyMeans: "Left empty counts as 0,00." } as const;
+
 const DETECTION_TEXT: Readonly<Record<PlanRow["detected"], string>> = {
   Opening: "Starting balance",
   New: "New fund",
@@ -36,6 +39,8 @@ const DETECTION_TEXT: Readonly<Record<PlanRow["detected"], string>> = {
 
 export function FundQuestion(props: {
   readonly row: PlanRow;
+  /** The ISIN the bank lists a fund under that the history knows by name. */
+  readonly listedAs?: string | undefined;
   readonly answer: Answer;
   readonly error: string | undefined;
   readonly showMoney: boolean;
@@ -53,7 +58,8 @@ export function FundQuestion(props: {
   // The fund's one message sits at its foot; each amount that caused it is marked and points there.
   const wrong = attempted && error !== undefined;
   const checked = (text: string, mayBeEmpty: boolean, help?: string) => {
-    const invalid = wrong && !(mayBeEmpty && text.trim() === "") && isUnusableAmount(text);
+    const bothEmpty = answer.moneyIn.trim() === "" && answer.moneyOut.trim() === "";
+    const invalid = wrong && !(mayBeEmpty && text.trim() === "" && !bothEmpty) && isUnusableAmount(text);
     return {
       invalid,
       placeholder: "0,00",
@@ -89,7 +95,7 @@ export function FundQuestion(props: {
           <span class="fund-card-name" id={id("title")}>
             {row.name}
           </span>
-          <span class="fund-card-meta">{shownIsin(row.isin) ?? "No ISIN"}</span>
+          <span class="fund-card-meta">{shownIsin(row.isin) ?? props.listedAs ?? "No ISIN"}</span>
         </span>
         <span class="fund-card-headline">
           <span class="fund-card-value">
@@ -213,7 +219,7 @@ export function FundQuestion(props: {
             <div class="cash-movement-fields">
               <AmountField
                 id={id("in")}
-                emptyMeans="Left empty counts as 0,00."
+                {...(answer.moneyOut.trim() === "" ? {} : LEFT_EMPTY)}
                 label="Money added to this fund"
                 value={answer.moneyIn}
                 {...checked(answer.moneyIn, true, `${prefix}-movement-help`)}
@@ -223,7 +229,7 @@ export function FundQuestion(props: {
               />
               <AmountField
                 id={id("out")}
-                emptyMeans="Left empty counts as 0,00."
+                {...(answer.moneyIn.trim() === "" ? {} : LEFT_EMPTY)}
                 label="Money received from this fund"
                 value={answer.moneyOut}
                 {...checked(answer.moneyOut, true, `${prefix}-movement-help`)}

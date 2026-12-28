@@ -150,7 +150,7 @@ The root is the first thing a visitor sees, so it is an entry and control surfac
 
 ### 5.1 Identity, money and dates
 
-- **FIN-1** Identity is the validated ISIN within a portfolio, never row position or display name. A fund that has no ISIN is identified by its name as it was first given, ignoring capitals and spacing (FD-035). A closed fund stays in historical records, and absence from an extract is not proof of sale.
+- **FIN-1** Identity is the validated ISIN within a portfolio, never row position or display name. A fund that has no ISIN is identified by its name as it was first given, ignoring capitals and spacing (FD-035). When a statement lists such a fund under an ISIN and the person confirms it is the same, it stays one fund under its first identity, and the retained decision names the ISIN it is listed under (FD-039). A closed fund stays in historical records, and absence from an extract is not proof of sale.
 - **FIN-2** EUR money is stored as exact integer cents with checked arithmetic and explicit bounds. Stored cash is never a binary floating-point number.
 - **FIN-3** A rate is a calculated ratio with an explicit denominator and a finite-result check. Unknown is not zero, and a UI dash means an unavailable result, never a persisted number.
 - **FIN-4** A statement date is a date-only ISO value. Import and commit times are stored separately as instants. Import time is never used as valuation time, and a date is never shifted by a time-zone conversion.
@@ -218,7 +218,7 @@ User-selected XLSX
 ### 6.3 Explicit consent
 
 - **IMP-10** Preview never mutates. Choosing a file, recognising its name or calculating a preview does not save history.
-- **IMP-11** A review ends with one clear confirmation, never a second hidden-menu save. New identities, missing funds, reopening, opening capital and movements are handled inside that workflow, and a missing financial fact is asked for, never guessed.
+- **IMP-11** A review ends with one clear confirmation, never a second hidden-menu save. New identities, missing funds, reopening, opening capital and movements are handled inside that workflow, and a missing financial fact is asked for, never guessed. A doubtful statement date, two statements for one day, and two days with the same figures where a person gave the day, are asked about; only an identical copy of the same day is left out by itself, and that is said (FD-039).
 
 ## 7. Writes, integrity and cross-device consistency
 
@@ -397,6 +397,7 @@ Open decisions that gate work: FD-004, FD-005, FD-009 and FD-011. Real-data migr
 | 2026-12-26 | Owner-approved speedups of the gate | GAT-3: the checks that only read the source run side by side and all report before the gate stops. Every check it ran before still runs. |
 | 2026-12-26 | Owner-approved smaller startup file | ARC-7: `d3-array` replaces `d3-scale` and `d3-shape`, which brought seven more packages into the startup file for a linear scale, short-period dates and two path styles. The charts are unchanged. |
 | 2026-12-24 | New look, stage 2: Flow                   | UXC-12 names one exception: the empty raised thumb of a "one of several" control changes its own size and place while it travels, each edge on its own path. `verify:style` now also reads the keyframes a script writes, so a size animated from script needs the same reasoned waiver as one in a stylesheet, and a drawn `linear(…)` curve counts as a literal outside the token file. Nothing is loosened. |
+| 2026-12-28 | FD-039: the import says what is wrong (owner approval) | FIN-1: a fund typed by name and later listed under an ISIN is joined only on the person's word. IMP-11: doubtful dates and repeated statements are asked about where they stand; one wrong file no longer stops the others. |
 | 2026-12-27 | FD-038: a sold fund's percentage (owner decision) | Section 5.3: a sold-out fund's gain percentage is over all the money paid into it, shown as Total invested. Euro gain, held funds and the portfolio are unchanged. |
 | 2026-12-27 | FD-037: unknown money is asked about (owner decision) | IMP-6: a bank category the reader has no rule for is shown with its amount, and nothing is saved until the person agrees to leave it out. |
 | 2026-12-27 | FD-036: Fogli count as holdings (owner decision) | IMP-6: the products of the bank's "Fogli" category are holdings beside the funds, and the statement total is the sum of both subtotals. They have no ISIN, quantity or price in the export, so FD-035 identifies them by name. |

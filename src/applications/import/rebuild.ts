@@ -26,9 +26,22 @@ export function statementUnits(sources: readonly SourceRecord[], interpret: Inte
   return sources.flatMap((source) => {
     const sheet = parseStoredSheet(source.sheet);
     const read = sheet === null ? null : interpret(sheet);
-    return read?.ok === true && read.units !== undefined
-      ? [{ date: source.date, units: read.units, ...(read.costs === undefined ? {} : { costs: read.costs }) }]
-      : [];
+    if (read?.ok !== true) return [];
+    const listed = Object.fromEntries(
+      source.commands.flatMap(({ isin, listedAs }) => (listedAs === undefined ? [] : [[listedAs, isin]])),
+    );
+    const joined = Object.keys(listed).length > 0;
+    if (read.units === undefined && !joined) return [];
+    const known = (figures: Readonly<Record<string, string>>): Record<string, string> =>
+      Object.fromEntries(Object.entries(figures).map(([isin, figure]) => [listed[isin] ?? isin, figure]));
+    return [
+      {
+        date: source.date,
+        units: known(read.units ?? {}),
+        ...(read.costs === undefined ? {} : { costs: known(read.costs) }),
+        ...(joined ? { listed } : {}),
+      },
+    ];
   });
 }
 

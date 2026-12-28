@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type FundCommand, type StatementInput, applyImport, planImport } from "./import-plan";
 import { EMPTY_LEDGER, type LedgerState, validateLedger } from "../portfolio/ledger";
+import { nameFundId } from "../values/isin";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../values/money";
 import { command, date, euros, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
@@ -238,6 +239,43 @@ describe("a closed fund", () => {
       command(B, "Closed", { moneyOut: euros(5), comment: "final settlement" }),
     ]);
     expect(next.snapshots[2]?.holdings[B]?.netInvested).toBe(euros(-65));
+  });
+});
+
+describe("a fund typed by name that the bank lists under its ISIN", () => {
+  const NAMED = nameFundId("Fund A");
+  const typed = (): LedgerState =>
+    applied(EMPTY_LEDGER, statement([[NAMED, "Fund A", 1000]]), "2026-01-15", [
+      command(NAMED, "Start", { openingNetInvested: euros(900) }),
+    ]);
+
+  it("stays one fund with its history", () => {
+    const next = applied(typed(), statement([[A, "FUND A CLASS B", 1100]]), "2026-02-15", [
+      command(NAMED, "Keep", { listedAs: A }),
+    ]);
+    expect(next.funds.map((fund) => [fund.isin, fund.name])).toEqual([[NAMED, "Fund A"]]);
+    expect(next.snapshots[1]?.holdings[NAMED]).toMatchObject({ value: euros(1100), netInvested: euros(900) });
+  });
+
+  it("is never joined with a fund the statement also lists, a fund with an ISIN, or one held apart", () => {
+    const both = statement([
+      [A, "Fund A", 1100],
+      [NAMED, "Fund A", 1000],
+    ]);
+    expect(rejected(typed(), both, "2026-02-15", [command(NAMED, "Keep", { listedAs: A })])[0]?.code).toBe(
+      "invalid-command",
+    );
+    expect(
+      rejected(january(), statement([[C, "Fund C", 1]]), "2026-02-15", [command(A, "Keep", { listedAs: C })])[0]?.code,
+    ).toBe("invalid-command");
+    const apart = applied(typed(), both, "2026-02-15", [
+      command(NAMED, "Keep"),
+      command(A, "Add", { moneyIn: euros(1) }),
+    ]);
+    expect(
+      rejected(apart, statement([[A, "Fund A", 1100]]), "2026-03-15", [command(NAMED, "Keep", { listedAs: A })])[0]
+        ?.code,
+    ).toBe("invalid-command");
   });
 });
 

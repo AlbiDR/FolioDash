@@ -43,7 +43,7 @@ const reviewOf = (...dates: readonly string[]): ExcelHistoryReview => ({
     },
   })),
   problems: [],
-  notices: [],
+  setAside: [],
 });
 const REVIEW = reviewOf("2026-02-28");
 
@@ -80,7 +80,7 @@ async function saveWith(
   };
   connect(WORKBOOK);
   await settle();
-  await press(host, "Review selected statements in date order");
+  await press(host, "Continue");
   for (let reviewed = 0; reviewed < review.entries.length; reviewed += 1) {
     await choose(host, "No money moved");
     await press(host, "Keep these answers and continue");

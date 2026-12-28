@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 
 /** One thing found: what it is, the cells of the sheet it was found in, and a short name when the list has several kinds. */
 export interface Issue {
@@ -6,6 +6,8 @@ export interface Issue {
   /** Spreadsheet cells, such as `B4`. Only the first few are written out; the rest are counted. */
   readonly cells?: readonly string[];
   readonly title?: string;
+  /** What belongs to the message and cannot be plain text, such as amounts, which can be hidden. */
+  readonly detail?: ComponentChildren;
 }
 
 /** How many cells one item writes out before it counts the rest. */
@@ -45,6 +47,7 @@ export function IssueList(props: {
             <span>
               {issue.title !== undefined && <strong>{issue.title}: </strong>}
               {issue.message}
+              {issue.detail !== undefined && <> {issue.detail}</>}
             </span>
           </li>
         );

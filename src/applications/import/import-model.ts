@@ -40,6 +40,8 @@ export interface ReviewIssue {
   readonly code: string;
   readonly cell: string | null;
   readonly message: string;
+  /** For figures that do not agree: what the parts make, and what the file says. Shown as amounts, so they can be hidden. */
+  readonly figures?: { readonly made: EuroCents; readonly says: EuroCents };
 }
 
 export interface ReviewStatement {

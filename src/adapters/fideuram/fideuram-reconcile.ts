@@ -22,7 +22,21 @@ export interface Issue {
   readonly code: IssueCode;
   readonly cell: string | null;
   readonly message: string;
+  /** For figures that do not agree: what the parts make, and what the file says instead. */
+  readonly figures?: IssueFigures;
 }
+
+export interface IssueFigures {
+  readonly made: EuroCents;
+  readonly says: EuroCents;
+}
+
+/** Two amounts that should be one, or nothing when either is not known. */
+export function figuresOf(made: EuroCents | null, says: EuroCents | null): IssueFigures | undefined {
+  return made === null || says === null ? undefined : { made, says };
+}
+
+export type AddIssue = (code: IssueCode, cell: string | null, message: string, figures?: IssueFigures) => void;
 
 export interface ProductSummary {
   readonly row: number;
@@ -58,28 +72,32 @@ export function sumOf(values: readonly EuroCents[]): EuroCents | null {
 
 export function checkCategory(
   category: CategoryState,
-  addIssue: (code: IssueCode, cell: string | null, message: string) => void,
+  addIssue: AddIssue,
   note: (cell: string | null, message: string) => void,
 ): void {
   if (!category.tracked) return;
-  if (sumOf(category.contracts.map((entry) => entry.value)) !== category.subtotal) {
+  const contracts = sumOf(category.contracts.map((entry) => entry.value));
+  if (contracts !== category.subtotal) {
     addIssue(
       "does-not-reconcile",
       cellRef(category.row, COLUMN.M),
-      `The contracts in ${category.label} do not add up to its subtotal.`,
+      `The contracts under ${category.label} do not add up to its subtotal.`,
+      figuresOf(contracts, category.subtotal),
     );
   }
   for (const contract of category.contracts) {
     if (contract.incomplete) continue;
     if (contract.products.length === 0) {
-      addIssue("unsupported-structure", cellRef(contract.row, COLUMN.B), "A fund contract has no product row.");
+      addIssue("unsupported-structure", cellRef(contract.row, COLUMN.B), "This contract has no fund under it.");
       continue;
     }
-    if (sumOf(contract.products.map((entry) => entry.value)) !== contract.value) {
+    const products = sumOf(contract.products.map((entry) => entry.value));
+    if (products !== contract.value) {
       addIssue(
         "does-not-reconcile",
         cellRef(contract.row, COLUMN.M),
-        "The products of this contract do not add up to the contract value.",
+        "The funds of this contract do not add up to its value.",
+        figuresOf(products, contract.value),
       );
     }
     const [only, ...others] = contract.products;

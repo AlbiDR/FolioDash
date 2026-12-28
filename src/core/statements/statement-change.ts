@@ -201,12 +201,12 @@ function replay(previous: Snapshot | undefined, snapshot: Snapshot, nameOf: (isi
 
 /**
  * The decisions that now describe a recalculated statement, so checking it against its bank statement replays what is
- * saved. A preferred fund name given earlier is kept.
+ * saved. A preferred fund name given earlier is kept, and so is the ISIN the bank lists a fund under.
  */
 export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]): readonly FundCommand[] {
-  const names = new Map(earlier.map((command) => [command.isin, command.name]));
+  const before = new Map(earlier.map((command) => [command.isin, command]));
   return Object.entries(snapshot.holdings).map(([isin, holding]) => {
-    const name = names.get(isin);
+    const { name, listedAs } = before.get(isin) ?? {};
     return {
       isin,
       action: holding.action,
@@ -215,6 +215,7 @@ export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]
       comment: holding.comment,
       ...(holding.action === "Start" ? { openingNetInvested: holding.netInvested } : {}),
       ...(name === undefined ? {} : { name }),
+      ...(listedAs === undefined ? {} : { listedAs }),
     };
   });
 }

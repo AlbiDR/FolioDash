@@ -302,6 +302,8 @@ it("the money questions open from the short one, and what cannot be recorded com
   });
   await glides(() => {
     typed(".cash-movement-fields input", "10");
+    // The other fund has no amount yet, which is a question and never taken as zero.
+    typed(".fund-question + .fund-question .cash-movement-fields input", "0");
   });
 });
 

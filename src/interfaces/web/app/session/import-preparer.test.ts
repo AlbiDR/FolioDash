@@ -12,7 +12,7 @@ import { buildXlsx } from "../../../../../tests/fixtures/synthetic-xlsx";
 import { type IsoDate, toIsoDate } from "../../../../core/values/iso-date";
 import type { ImportFile } from "../../../../applications/import/import-model";
 import { createImportPreparer } from "./import-preparer";
-import { planExcelHistory, prepareExcelHistory } from "../../../../applications/import/excel-history";
+import { historyRows, planExcelHistory, prepareExcelHistory } from "../../../../applications/import/excel-history";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 
 // A fixed UTC clock, so the tests do not depend on the machine's time zone.
@@ -79,16 +79,16 @@ describe("createImportPreparer", () => {
     );
     const batch = await prepareExcelHistory([file(bytes)], prepare);
     expect(batch.problems).toEqual([]);
-    expect(batch.notices).toHaveLength(1);
-    expect(batch.notices[0]).toContain("Notes");
+    expect(batch.setAside).toHaveLength(1);
+    expect(batch.setAside[0]?.message).toContain("Notes");
     expect(batch.entries.map((entry) => [entry.sheet.name, entry.date])).toEqual([
-      ["Bank 2026-03-31", "2026-03-31"],
       ["31-01-2026", "2026-01-31"],
+      ["Bank 2026-03-31", "2026-03-31"],
       ["February", ""],
     ]);
-    expect(planExcelHistory(batch.entries, EMPTY_LEDGER).ok).toBe(false);
+    expect(planExcelHistory(historyRows(batch.entries, EMPTY_LEDGER)).ok).toBe(false);
     const confirmed = batch.entries.map((entry) => (entry.date === "" ? { ...entry, date: "2026-02-28" } : entry));
-    const plan = planExcelHistory(confirmed, EMPTY_LEDGER);
+    const plan = planExcelHistory(historyRows(confirmed, EMPTY_LEDGER));
     expect(plan.ok && plan.entries.map((entry) => entry.date)).toEqual(["2026-01-31", "2026-02-28", "2026-03-31"]);
   });
 
@@ -100,9 +100,9 @@ describe("createImportPreparer", () => {
     ]);
     const batch = await prepareExcelHistory([file(bytes)], prepare);
     expect(batch.entries).toHaveLength(2);
-    expect(planExcelHistory(batch.entries, EMPTY_LEDGER).ok).toBe(false);
+    expect(planExcelHistory(historyRows(batch.entries, EMPTY_LEDGER)).ok).toBe(false);
     const excluded = batch.entries.map((entry) => ({ ...entry, selected: entry.sheet.outcome.ok }));
-    expect(planExcelHistory(excluded, EMPTY_LEDGER).ok).toBe(true);
+    expect(planExcelHistory(historyRows(excluded, EMPTY_LEDGER)).ok).toBe(true);
   });
 
   it("reports a holdings sheet that fails its checks, with the cell", async () => {

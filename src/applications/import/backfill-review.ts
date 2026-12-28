@@ -39,8 +39,17 @@ export function prepareBackfillReview(
   const candidate = prepareBackfill(original, earlier, boundary, revision);
   if (!candidate.ok) return candidate;
   const firstDate = original.snapshots[0]?.date;
-  const revised = sources.map((source) => {
-    if (source.date === firstDate) return { ...source, commands: boundary };
+  const revised = sources.map((source): SourceRecord => {
+    if (source.date === firstDate) {
+      const listed = new Map(source.commands.map((command) => [command.isin, command.listedAs]));
+      return {
+        ...source,
+        commands: boundary.map((command) => {
+          const listedAs = listed.get(command.isin);
+          return listedAs === undefined ? command : { ...command, listedAs };
+        }),
+      };
+    }
     const originalMonth = original.snapshots.find((snapshot) => snapshot.date === source.date);
     const candidateMonth = candidate.ledger.snapshots.find((snapshot) => snapshot.date === source.date);
     const carriedClosed = Object.entries(candidateMonth?.holdings ?? {}).flatMap(([isin, holding]) =>

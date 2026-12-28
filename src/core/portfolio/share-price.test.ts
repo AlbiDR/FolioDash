@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { nameFundId } from "../values/isin";
 import { isStatementUnits, knownUnits, sharePrice, sharePrices } from "./share-price";
 import type { EuroCents } from "../values/money";
 import type { IsoDate } from "../values/iso-date";
@@ -118,6 +119,8 @@ describe("units known from a neighboring statement", () => {
   });
 });
 
+const [ISIN, NAMED] = ["US0378331005", nameFundId("Fund A")];
+
 describe("units read back from the device", () => {
   it("accepts a date and decimal texts", () => {
     expect(
@@ -128,6 +131,7 @@ describe("units read back from the device", () => {
     ).toBe(true);
     expect(isStatementUnits({ date: "2026-01-31", units: {} })).toBe(true);
     expect(isStatementUnits({ date: "2026-01-31", units: {}, costs: { XS1: "45.67" } })).toBe(true);
+    expect(isStatementUnits({ date: "2026-01-31", units: {}, listed: { [ISIN]: NAMED } })).toBe(true);
   });
 
   it("refuses anything else", () => {
@@ -144,6 +148,9 @@ describe("units read back from the device", () => {
       { date: "2026-01-31", units: { XS1: "1,5" } },
       { date: "2026-01-31", units: {}, costs: { XS1: 45 } },
       { date: "2026-01-31", units: {}, costs: null },
+      { date: "2026-01-31", units: {}, listed: null },
+      { date: "2026-01-31", units: {}, listed: { XS1: NAMED } },
+      { date: "2026-01-31", units: {}, listed: { [ISIN]: "a name" } },
     ])
       expect(isStatementUnits(value)).toBe(false);
   });

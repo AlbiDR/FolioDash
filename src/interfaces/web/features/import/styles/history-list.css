@@ -1,0 +1,68 @@
+/* ---------- Your history: every statement found, one row each (excel-dates-step.tsx) ---------- */
+
+.history-list {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history-list > li {
+  min-width: 0;
+}
+/* The day over its file, and where it stands at the right, before the row's chevron. */
+.history-line {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.history-line > .status-tag {
+  flex: none;
+}
+.history-words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.history-day {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.history-file {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+.history-answer,
+.statement-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-3);
+}
+.history-answer > :is(.statement-day, .review-problem, .notice),
+.statement-day > :is(.field, .notice) {
+  inline-size: 100%;
+}
+.statement-day > .field {
+  margin: 0;
+}
+/* In a row of the list the day's button stands beside the row's other answers. */
+.history-answer > .statement-day {
+  display: contents;
+}
+.history-answer > p {
+  margin: 0;
+  font-size: var(--text-small);
+}
+@media (max-width: 47.5rem) {
+  .history-answer > :is(.button, button),
+  .statement-day > button {
+    inline-size: 100%;
+  }
+}

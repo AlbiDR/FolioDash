@@ -3,7 +3,7 @@ import { XLSX_LIMITS } from "../../../../adapters/xlsx/xlsx-error";
 import { readXlsx } from "../../../../adapters/xlsx/xlsx-reader";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import { statementDateCandidate } from "../../../../core/statements/statement-date";
-import { dateInSheetName } from "../../../../applications/import/excel-history";
+import { dateInName } from "../../../../core/statements/statement-date-doubt";
 import type {
   ImportFile,
   ImportPreparer,
@@ -35,7 +35,7 @@ export function createImportPreparer(localDateOf: (milliseconds: number) => IsoD
       }
       sheets.push({
         name: entry.name,
-        dateCandidate: dateInSheetName(entry.name),
+        dateCandidate: dateInName(entry.name),
         raw: entry.sheet,
         outcome: interpreted.ok
           ? {
