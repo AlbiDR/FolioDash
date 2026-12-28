@@ -31,7 +31,7 @@ function run(c, p, done, line) {
   progress(c, s, done, 8, c.phone ? 324 : 514);
 }
 // three of the run's month ends, the last saved one first; the totals are the sample portfolio's in those months
-const statements = (s) => [["30 April 2026", "96.585,28€"], ["31 May 2026", "99.273,65€"], ["30 June 2026", "98.702,78€"]].forEach(([date, total], i) => {
+const statements = (s) => [["30 April 2026", "95.905,30€"], ["31 May 2026", "98.590,32€"], ["30 June 2026", "98.017,67€"]].forEach(([date, total], i) => {
   divider(s);
   listRow(s, date, "8 funds", total, i === 0 ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);
 });

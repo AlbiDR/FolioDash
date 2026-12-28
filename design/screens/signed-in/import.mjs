@@ -69,13 +69,13 @@ const review = (mode) => (body, phone) => {
 };
 function savedNotice(body, phone) {
   P.trail(body, "Done", "Hand");
-  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "42.925,41€"], ["Net invested", "32.900,00€"], ["Gain", "10.025,41€"]], hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
+  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "42.229,17€"], ["Net invested", "32.250,00€"], ["Gain", "9.979,17€"]], hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
   entry(body, phone, { first: "17 December 2026", count: 249 });
 }
 
 /* ---------- typed by hand (manual/*.tsx): 500,00€ went into the first fund, and only the prices of the others changed ---------- */
-const TODAY = "17/12/2026", BEFORE = ["25.185,81", "14.168,56", "2.906,82"], NOW = ["25.837,62", "14.168,56", "2.919,23"];
-const COUNTS = ["1.507,796", "362,026", "60,012"];
+const TODAY = "17/12/2026", BEFORE = ["25.185,81", "13.472,32", "2.906,82"], NOW = ["25.837,62", "13.472,32", "2.919,23"];
+const COUNTS = ["1.507,796", "344,221", "60,012"];
 function manualStep(body, phone, step, title, words, above) {
   head(body, step, "Hand");
   const s = P.sheet(body, "Typed by hand", phone);
@@ -155,8 +155,8 @@ function manualValues(body, phone) {
   const total = frame(s, { name: "Total", layout: "h", main: "spaceBetween", cross: "baseline", pad: "space/2-5", radius: "shape/md", stroke: "color/accent", fill: "color/surface-2" }); // ringed once every value is in
   const words = frame(total, { name: "Words", layout: "v", gap: "space/0", sizingH: "hug" });
   text(words, "Your portfolio", "small/semibold", "color/text");
-  text(words, "42.261,19€ on 15 Dec", "caption/regular", "color/muted");
-  text(total, "42.925,41€", "body/semibold", "color/text");
+  text(words, "41.564,95€ on 15 Dec", "caption/regular", "color/muted");
+  text(total, "42.229,17€", "body/semibold", "color/text");
   P.actions(s, phone, [["Check before saving", "Accent", 200], ["Back"]]);
   P.hint(s, "Nothing is saved yet. What you typed is kept if you leave this page.");
   otherWay(s);
@@ -194,12 +194,12 @@ function manualCheck(body, phone) {
   const s = manualStep(body, phone, "Check", "Is this right?", "Nothing is saved yet.");
   const both = phone ? P.group(s, "Result", "space/4") : P.columns(s, "Result");
   const result = P.group(both, "Result", "space/2");
-  P.fact(result, "On 15 December 2026", "42.261,19€");
+  P.fact(result, "On 15 December 2026", "41.564,95€");
   P.fact(result, "You paid in", "+500,00€");
   P.gainFact(result, "Your funds gained", "+164,22€");
   const now = frame(result, { name: "Now", layout: "h", main: "spaceBetween", cross: "baseline", pad: ["space/2", "space/0"] });
   text(now, "On 17 December 2026", "small/semibold", "color/text");
-  text(now, "42.925,41€", "lead/semibold", "color/text");
+  text(now, "42.229,17€", "lead/semibold", "color/text");
   P.para(result, "Money you pay in or take out is not a gain or a loss.");
   const words = P.group(both, "Told", "space/3");
   const changed = P.group(words, "What changed", "space/0");
@@ -220,13 +220,13 @@ const changing = (list) => (body, phone) => {
   entry(body, phone, list(phone));
 };
 const deleteNewest = changing(() => ({ asking: ["15 December 2026", "Your figures go back to the statement before it. You can put it back afterwards."] }));
-const deleteOlder = changing(() => ({ asking: ["9 December 2026", "3 later statements are recalculated. Money recorded in this one is counted in the next, and you can put it back afterwards.", "Net invested on 15 December 2026 stays 32.400,00€."] }));
+const deleteOlder = changing(() => ({ asking: ["9 December 2026", "3 later statements are recalculated. Money recorded in this one is counted in the next, and you can put it back afterwards.", "Net invested on 15 December 2026 stays 31.750,00€."] }));
 const deleted = changing((phone) => ({ first: "13 December 2026", count: 247, after: takenBack(phone, "The statement of 15 December 2026 was deleted.") }));
 const putBack = changing((phone) => ({ after: takenBack(phone, "The statement of 9 December 2026 was replaced.",
   ["Put back the statement of 9 December 2026?", ["It takes the place of the statement saved instead of it."], "Yes, put it back", "Leave it"]) }));
 
 // the statement of 9 December was saved with a wrong value for Gold; the bank's file has the right one
-const RIGHT = ["25.126,68€", "14.186,16€", "2.931,10€"].map((value, i) => ({ ...FUNDS[i], value })), RIGHT_TOTAL = "42.243,94€";
+const RIGHT = ["25.126,68€", "13.489,05€", "2.931,10€"].map((value, i) => ({ ...FUNDS[i], value })), RIGHT_TOTAL = "41.546,83€";
 const replacing = (body, phone) => P.message(body, "warning", { title: "Replacing the statement of 9 December 2026",
   body: ["Add the right one below. Nothing changes until you save it. The statements after it are recalculated. Saved now:"],
   facts: RIGHT.map((f) => [f.name, f.name === "Gold" ? "2.751,10€" : f.value]), actions: [["Keep it as it is"]] }, phone);
@@ -243,7 +243,7 @@ function replaceReview(body, phone) {
   again(body, phone, "Choose an Excel file");
   const s = P.sheet(body, "Review", phone);
   reviewTop(s, phone, ["09/12/2026", "9 December 2026, from the file name."], RIGHT, RIGHT_TOTAL);
-  questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT, outlook: "Net invested on 15 December 2026 changes from 32.400,00€ to 32.650,00€." });
+  questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT, outlook: "Net invested on 15 December 2026 changes from 31.750,00€ to 32.000,00€." });
 }
 
 export const states = [

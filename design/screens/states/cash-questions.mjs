@@ -12,8 +12,8 @@ const DATE = "17 December 2026";
 const HELD = { name: "Global Equity", isin: "XSDEMOEQ0008", value: "25.337,62€", net: "17.610,00€" };
 const NEW = { name: "Clean Energy", isin: "XSDEMOCE0004", value: "1.000,00€", net: "0,00€" };
 const GONE = { name: "Gold", isin: "XSDEMOGD0001", value: "No value", net: "1.930,00€" };
-const ZERO = { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "0,00€", net: "12.860,00€" };
-const BACK = { name: "Tech Growth", isin: "XSDEMOTC0007", value: "2.500,00€", net: "−1.077,61€" };
+const ZERO = { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "0,00€", net: "12.210,00€" };
+const BACK = { name: "Tech Growth", isin: "XSDEMOTC0007", value: "2.500,00€", net: "−1.100,43€" };
 
 const ADDED = "Include money switched in from another fund.";
 const BOUGHT = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.";
@@ -48,7 +48,7 @@ const moved = (state, added, note) => (p, phone) => {
   P.button(p, phone, "No money moved for this fund", "Secondary", 260);
 };
 const held = (on) => (p) => consent(p, "This fund is held again", on);
-const RAIL = { head: "Ready to save?", date: DATE, before: "31.322,39€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
+const RAIL = { head: "Ready to save?", date: DATE, before: "30.649,57€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
 
 // a fund typed by name, then found in the bank's file under its ISIN (steps/same-fund-question.tsx)
 const WHY = "You typed Global Equity without an ISIN, so FolioDash cannot tell which fund of the bank file it is.";
@@ -95,9 +95,9 @@ export const cashQuestions = [
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "5 of 5 funds answered.", after: "Pending" });
   }], ["Every question answered: what each fund becomes", (p, c) => {
     const s = card(c, p, "Summary");
-    summary(s, c.phone, DATE, [[HELD, "Still held", "0,00€", "0,00€", "17.610,00€"], [NEW, "New fund", "1.000,00€", "0,00€", "1.000,00€"], [ZERO, "Still held", "0,00€", "0,00€", "12.860,00€"],
-      [BACK, "Held again", "2.500,00€", "0,00€", "1.422,39€"], [GONE, "Fully sold", "0,00€", "2.929,88€", "−999,88€"]]);
-    rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered.", after: "31.892,51€" });
+    summary(s, c.phone, DATE, [[HELD, "Still held", "0,00€", "0,00€", "17.610,00€"], [NEW, "New fund", "1.000,00€", "0,00€", "1.000,00€"], [ZERO, "Still held", "0,00€", "0,00€", "12.210,00€"],
+      [BACK, "Held again", "2.500,00€", "0,00€", "1.399,57€"], [GONE, "Fully sold", "0,00€", "2.929,88€", "−999,88€"]]);
+    rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered.", after: "31.219,69€" });
   }]],
   [["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy was removed from this entry. Nothing has been saved.", actions: [["Undo removal"]] })]],
   [["Typed by name, then in the bank's file: asked before anything about money", (p, c) => {

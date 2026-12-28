@@ -23,7 +23,7 @@ const NOTHING = { None: "Nothing needs attention in this view.", Portfolio: "No 
   Statements: "No statements have been imported yet.", Search: "No funds match. Try another name or ISIN.", Checkpoints: "No checkpoints yet." };
 const FIELDS = {
   "Text field": { label: "Shares held", value: "12,5", note: "The number of shares, for example 12,5", wrong: "0", why: "The number of shares must be above zero, in Italian notation, for example 12,5." },
-  "Text area": { label: "The same list as text", value: "2026-08-18  100460.04  Sample\n2025-07-22  82905.93  Sample", note: " " },
+  "Text area": { label: "The same list as text", value: "2026-08-18  99064.71  Sample\n2025-07-22  82220.76  Sample", note: " " },
   "Date field": { label: "Date", value: "18/11/2026", note: "The day these values are from. It is today unless you change it.", wrong: "02/01/2027", why: "Choose 22 December 2026 or earlier." },
 };
 

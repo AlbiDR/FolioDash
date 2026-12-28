@@ -117,7 +117,7 @@ function masked(node, pairs) { for (const [has, to] of pairs) fix(node, { type: 
 export const hidden = [
   [["Portfolio value", (p) => {
     const v = instance(p, C["Value card"], { Figure: M }, full);
-    masked(v, [["98.581", M], ["+18.333", UP], ["+697", UP], ["−595", "−" + M]]);
+    masked(v, [["97.098", M], ["+18.363", UP], ["+690", UP], ["−589", "−" + M]]);
     fix(v, { type: "TEXT", text: "+" }, { textAlign: "right" });
   }], ["Fund cards", (p, c) => {
     for (const name of ["Global Equity", "Emerging Markets"]) fundCard(p, D.model.funds.find((f) => f.name === name), { width: c.width, hidden: true });

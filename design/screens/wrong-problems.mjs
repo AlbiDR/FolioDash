@@ -73,7 +73,7 @@ export const confirms = [
    ["Forget this device: asked", (p, c) => forget(c, p)]],
   [["Remove a checkpoint: asked", (p, c) => {
     const s = card(c, p, "Your checkpoints");
-    words(s, "18 Aug 2026 · 100.460,04€ · Sample", "small/semibold");
+    words(s, "18 Aug 2026 · 99.064,71€ · Sample", "small/semibold");
     words(s, "Take it off the chart? It stays in the log.");
     answers(c, s, [["Remove", { kind: "Accent" }], ["Keep", { state: "Focus" }]]);
   }], ["Removed, with a way back", (p, c) => message(c, p, "Info", { body: "Checkpoint removed.", actions: [["Undo"]] })]],
