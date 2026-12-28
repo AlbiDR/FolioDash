@@ -125,7 +125,7 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
 function fundChart(parent, w, h, { highlight, hidden } = {}) {
   const chart = frame(parent, { name: "Fund chart", w, h });
   hatch(chart, 0, w - AXIS, 8, h - BASE);
-  const { x, y } = axes(chart, w, h, 0, 31000, [0, 5000, 10000, 15000, 20000, 25000, 30000], (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"));
+  const { x, y } = axes(chart, w, h, 0, 40000, [0, 10000, 20000, 30000, 40000], (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"));
   // while a fund is sold both its lines run along zero, until it is bought again (the app's `plotted`); no line goes under it
   const points = (values) => MONTHLY.map((i) => (values[i] == null ? null : [x(D.model.dates[i]), y(Math.max(0, values[i]) / 100)]));
   const funds = D.model.funds; // as in the app, what was put in lies under what it is worth
@@ -149,14 +149,14 @@ function column(chart, name, x, zero, width, value, up, color, opacity) {
 /** chosen: the month tapped on, by its period; it keeps its strength, the others step back, and the reading names it. */
 function changeChart(parent, w, h, { chosen, reading, hidden } = {}) {
   const chart = frame(parent, { name: "Monthly change chart", w, h });
-  const right = w - AXIS, top = 400000, low = -450000, unit = (h - BASE - 8) / (top - low), zero = 8 + top * unit;
+  const right = w - AXIS, top = 300000, low = -250000, unit = (h - BASE - 8) / (top - low), zero = 8 + top * unit;
   // The month still running stands apart: the same clear space on both sides of its dashed line, wider than the space
   // between past months. The past months give up the room, so the chart keeps its width.
   const last = D.model.months.length - 1, FILL = 0.65, air = space["space/1"], apart = 2 * air + 1;
   const step = (right - 2 - apart) / (last - 1 + 2 * FILL), width = step * FILL;
   const now = (last - 1) * step + width + apart; // the current month's left edge
   const read = reading && { ...reading, x: +(D.model.months.findIndex((m) => m.period === chosen) * step + width / 2).toFixed(1) };
-  for (const [v, label] of [[top, "+4k"], [0, "0"], [low, "−4,5k"]]) {
+  for (const [v, label] of [[top, "+3k"], [0, "0"], [low, "−2,5k"]]) {
     guide(chart, Math.round(zero - v * unit), right, v === 0);
     if (!besideReading(read, { w, h, right }, zero - v * unit)) text(chart, hidden ? MASK : label, "caption/regular", "color/muted", { x: right + 2, y: zero - v * unit - 8, w: AXIS - 2, align: "right" });
   }

@@ -6,11 +6,11 @@ import { openHead } from "../import.mjs";
 import * as P from "./parts.mjs";
 
 export const FUNDS = [
-  { name: "Global Equity", isin: "XSDEMOEQ0008", value: "29.104,20€", net: "19.250,00€", gain: "+9.854,20€" },
-  { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "10.231,05€", net: "9.000,00€", gain: "+1.231,05€" },
-  { name: "Gold", isin: "XSDEMOGD0001", value: "4.612,75€", net: "4.000,00€", gain: "+612,75€" },
+  { name: "Global Equity", isin: "XSDEMOEQ0008", value: "25.337,62€", net: "17.610,00€", gain: "+7.727,62€" },
+  { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "14.142,09€", net: "12.860,00€", gain: "+1.282,09€" },
+  { name: "Gold", isin: "XSDEMOGD0001", value: "2.929,88€", net: "1.930,00€", gain: "+999,88€" },
 ];
-export const TOTAL = "43.948,00€";
+export const TOTAL = "42.409,59€";
 
 /** The app's date field; on desktop no wider than a date needs. */
 export function day(p, phone, label, value, help) {
@@ -141,27 +141,27 @@ export function questions(parent, phone, o) {
     P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
     P.hint(main, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
   }
-  const opening = o.openings ?? ["19.250,00", "9.000,00", "4.000,00"], amounts = o.amounts ?? [["500,00", ""], ["", "250,00"], ["", ""]];
+  const opening = o.openings ?? ["17.610,00", "12.860,00", "1.930,00"], amounts = o.amounts ?? [["500,00", ""], ["", "250,00"], ["", ""]];
   funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined, asked: o.shares && i === 0 }, phone));
   const money = amounts.map((pair) => pair.map((x) => `${x || "0,00"}€`));
-  const after = o.after ?? ["19.750,00€", "8.750,00€", "4.000,00€"];
+  const after = o.after ?? ["18.110,00€", "12.610,00€", "1.930,00€"];
   const first = mode === "opening", asking = mode === "asking";
   if (o.shares) { // what stays as the last statement listed it (kept-shares.tsx)
     openHead(main, "Same shares as last time");
     P.hint(main, "2 funds keep the figures of the last statement.");
-    P.fact(main, funds[1].name, "88,42 shares at 98,95€");
-    P.fact(main, funds[2].name, "61,3 shares at 65,25€");
+    P.fact(main, funds[1].name, "362,026 shares at 39,14€");
+    P.fact(main, funds[2].name, "60,012 shares at 48,44€");
   }
   if (mode === "answered") summary(main, phone, date, funds.map((f, i) => [f, "Still held", ...money[i], after[i]]));
-  if (first) firstResult(main, date, funds, opening, o.total ?? "32.250,00€", o.gain ?? "+11.698,00€", o.worth ?? TOTAL);
+  if (first) firstResult(main, date, funds, opening, o.total ?? "32.400,00€", o.gain ?? "+10.009,59€", o.worth ?? TOTAL);
   const answered = asking ? 0 : funds.length;
   rail(cols, phone, {
     head: review ? "Ready to continue?" : "Ready to save?", date,
     share: mode === "quick" ? undefined : answered / funds.length,
     status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : asking ? `${answered} of ${funds.length} funds answered.` : "Every fund is answered.",
-    gain: first ? o.gain ?? "+11.698,00€" : undefined,
-    before: o.total ?? "32.250,00€",
-    after: asking ? undefined : first ? o.total ?? "32.250,00€" : mode === "answered" ? o.totalAfter ?? "32.500,00€" : o.total ?? "32.250,00€",
+    gain: first ? o.gain ?? "+10.009,59€" : undefined,
+    before: o.total ?? "32.400,00€",
+    after: asking ? undefined : first ? o.total ?? "32.400,00€" : mode === "answered" ? o.totalAfter ?? "32.650,00€" : o.total ?? "32.400,00€",
     button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Yes, save it",
     outlook: o.outlook,
     foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your own Google Sheet.",

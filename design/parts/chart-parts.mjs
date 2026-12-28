@@ -6,7 +6,7 @@ import { set, prop } from "./kit.mjs";
 
 export function readingParts() {
   // the values at the date being read: names on the left, figures on the right. A name without room is shortened, a figure never.
-  const ROWS = [["First", "Portfolio value", "73.471,43€"], ["Second", "Net invested", "62.390,52€"], ["Third", "Checkpoint value", "72.924,42€"]];
+  const ROWS = [["First", "Portfolio value", "95.965,80€"], ["Second", "Net invested", "84.281,63€"], ["Third", "Checkpoint value", "82.905,93€"]];
   const made = Object.fromEntries(ROWS.flatMap(([n]) => [[n + " label", []], [n + " value", []]]));
   set("Chart values", ["One", "Two", "Three"].map((count, i) => {
     const f = frame(null, { name: "Rows=" + count, w: 200, layout: "v", gap: "space/1", pad: ["space/1", "space/2"], radius: "shape/sm", fill: "color/surface", stroke: "edge/card", depth: "float" });

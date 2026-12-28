@@ -12,7 +12,7 @@ const MESSAGE = "Sample checkpoint log. Continue with Google to record your own 
 const FORM = "The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain.";
 const TODAY = "18/11/2026"; // the sample's day
 const LIST = "Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.";
-const ROWS = [["18 Aug 2026", "78.136,86€"], ["22 Jul 2025", "72.924,42€"], ["1 Aug 2024", "61.658,24€"], ["18 Jun 2023", "55.792,43€"], ["29 Jul 2022", "31.354,37€"]];
+const ROWS = [["18 Aug 2026", "100.460,04€"], ["22 Jul 2025", "82.905,93€"], ["1 Aug 2024", "78.680,16€"], ["18 Jun 2023", "67.261,68€"], ["29 Jul 2022", "41.055,67€"]];
 
 function notice(p, layout) {
   const note = instance(p, C.Notice, { Layout: layout }, full);

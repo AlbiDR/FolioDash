@@ -372,14 +372,14 @@ export function popupParts() {
     cells.First.push(text(first, h ? "Statement" : "15 December 2026", h ? style : "small/semibold", color, { name: "First", fill: true }));
     if (kind === "Noted") notes.push(text(first, "Statement", "caption/regular", "color/muted", { name: "Note", fill: true }));
     if (kind === "Unconfirmed") { // no figures of its own: the sentence says what was sent, over a dashed line
-      cells.Second.push(text(r, "Save of 18 November 2026, 84.000,00€", style, "color/muted", { name: "Second", fill: true }));
+      cells.Second.push(text(r, "Save of 18 November 2026, 117.000,00€", style, "color/muted", { name: "Second", fill: true }));
       add("node.set", { ids: [ref(first)], sizingH: "fixed", width: 104 });
       add("node.set", { ids: [ref(r)], crossAlign: "min" });
       line(frame(f, { name: "Divider", w: 328, h: 1, sizingH: "fill", clip: true }), "Dashes", "M0 0.5 L1200 0.5", "edge/divider", 1, { dashes: [4, 4], strokeCap: "none" });
       return f;
     }
-    cells.Second.push(text(r, h ? "Value" : "28.952,39€", style, color, { name: "Second", align: "right", w: 84 }));
-    cells.Third.push(text(r, h ? "Net invested" : "19.250,00€", style, color, { name: "Third", align: "right", w: 84 }));
+    cells.Second.push(text(r, h ? "Value" : "25.185,81€", style, color, { name: "Second", align: "right", w: 84 }));
+    cells.Third.push(text(r, h ? "Net invested" : "17.610,00€", style, color, { name: "Third", align: "right", w: 84 }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 328, h: 1, sizingH: "fill" });
     return f;
   }), 1);
@@ -395,7 +395,7 @@ export function popupParts() {
   for (const side of ["First", "Second"]) {
     const g = frame(pair, { name: side, layout: "v", gap: "space/1" });
     values[side + " label"] = text(g, side === "First" ? "Portfolio value" : "Net invested", "caption/regular", "color/muted", { name: side + " label" });
-    values[side + " value"] = text(g, side === "First" ? "24.128,43€" : "22.300,00€", "small/semibold", "color/text", { name: side + " value" });
+    values[side + " value"] = text(g, side === "First" ? "23.650,48€" : "22.300,00€", "small/semibold", "color/text", { name: side + " value" });
   }
   single("Record card", rc); prop("Date", [date]); prop("Note", [note]);
   Object.entries(values).forEach(([n, l]) => prop(n, [l]));

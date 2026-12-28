@@ -16,11 +16,12 @@ const worth = (month) => (p, c) => instance(p, C["Value card"], { Layout: c.phon
 function reminded(p, c) {
   const now = D.at("2026-11-11"), october = D.at("2026-11-01"), gain = now.gain.amount - october.gain.amount; // no money moved in between
   const card = instance(p, C["Value card"], { Layout: c.phone ? "Phone" : "Desktop", Month: "So far", Figure: D.eur(now.value), Meta: `11 Nov 2026 · ${now.funds} funds` }, full);
-  const row = (was, [amount, percent], fell) => [[D.eur(was.amount ?? was.gain, true), D.eur(amount, true)], [D.pct(was.percent), D.pct(percent)]].forEach(([has, characters]) =>
-    fix(card, { type: "TEXT", text: has }, { characters, ...(fell ? { fill: V("color/hero-loss") } : {}) }));
+  // each figure takes the color of its own direction, which can differ from the one the card was drawn with
+  const row = (was, [amount, percent]) => [[D.eur(was.amount ?? was.gain, true), D.eur(amount, true)], [D.pct(was.percent), D.pct(percent)]].forEach(([has, characters]) =>
+    fix(card, { type: "TEXT", text: has }, { characters, fill: V(amount < 0 ? "color/hero-loss" : "color/hero-gain") }));
   row(D.totalGain, [now.gain.amount, now.gain.percent]);
-  row(D.current, [gain, gain / october.value], true);
-  row(D.previous, [october.month.monthlyGain, october.month.monthlyGainPercent], true);
+  row(D.current, [gain, gain / october.value]);
+  row(D.previous, [october.month.monthlyGain, october.month.monthlyGainPercent]);
 }
 const month = (period, o) => (p, c) => monthlyChange(p, { ...size(c), period, ...o });
 const june = D.model.months.find((m) => m.period === "2026-06-01");
@@ -52,8 +53,8 @@ export const portfolioStates = [
     fundShares(s, inner(c), "Emerging Markets");
     fundCard(s, fund("Emerging Markets"), { width: inner(c), state: "Hover" });
   }]],
-  [["An earlier month, chosen by its bar: a fund that fell goes left, in red", month("2025-10-01")], ["A month in which every fund fell", month("2026-10-01")]],
-  [["A fund bought during the month has no percentage, and still opens", month("2025-06-01")], ["A row that opens its fund: pointed at, pressed, and with the keyboard's focus", (p, c) => {
+  [["An earlier month, chosen by its bar: a fund that fell goes left, in red", month("2025-10-01")], ["A month in which every held fund fell", month("2022-11-01")]],
+  [["A fund bought during the month has no percentage, and still opens", month("2022-07-01")], ["A row that opens its fund: pointed at, pressed, and with the keyboard's focus", (p, c) => {
     const s = card(c, p, "By fund"), rows = frame(s, { name: "Rows", layout: "v", gap: "space/4" });
     const row = D.moves(D.model.months.at(-1))[0], side = Math.floor((inner(c) - 4 - 8) / 2);
     for (const state of ["Hover", "Pressed", "Focus"]) {

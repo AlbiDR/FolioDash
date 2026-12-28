@@ -170,8 +170,8 @@ export function components() {
       return f;
     }
     stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : part ? "Open Gain" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
-    stats.amount.push(text(f, total ? "+20.095,65€" : plain ? "64.140,52€" : part ? "+1.202,87€" : "+1.786,33€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
-    stats.percent.push(text(f, plain || part ? " " : total ? "+31,33%" : "+2,17%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
+    stats.amount.push(text(f, total ? "+18.333,75€" : plain ? "98.581,63€" : part ? "+136,42€" : "+697,86€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
+    stats.percent.push(text(f, plain || part ? " " : total ? "+18,60%" : "+0,60%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
     return f;
   }), 1);
   prop("Label", stats.label); prop("Amount", stats.amount); prop("Percent", stats.percent);
@@ -211,8 +211,8 @@ export function components() {
     slot.Name.push(text(l, gain ? "Global Equity" : "Emerging Markets", "body/semibold", "color/text", { name: "Name" }));
     fullNames.push(text(l, gain ? "Demo Global Equity Fund, Class R Accumulating" : "Demo Emerging Markets Fund, Class R Accumulating", "caption/regular", "color/muted", { name: "Full name", w: 160 })); // the bank's own name, when the fund goes by a shorter one
     slot.ISIN.push(text(l, gain ? "XSDEMOEQ0008" : "XSDEMOEM0002", "caption/regular", "color/muted", { name: "ISIN" }));
-    slot.Value.push(text(r, gain ? "28.952,39€" : "6.734,81€", "body/semibold", "color/text", { name: "Value" }));
-    slot.Return.push(text(r, gain ? "+50,40%" : "−13,66%", "small/semibold", c, { name: "Return" }));
+    slot.Value.push(text(r, gain ? "25.185,81€" : "37.908,12€", "body/semibold", "color/text", { name: "Value" }));
+    slot.Return.push(text(r, gain ? "+43,02%" : "−4,03%", "small/semibold", c, { name: "Return" }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 292, h: 1, sizingH: "fill" });
     const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" }); // the two amounts share the width, so a longer one has room
     for (const [label, key, color] of [["Gain", "Gain", c], ["Net invested", "Net invested", "color/text"], ["Share", "Share", "color/text"]]) {
@@ -221,8 +221,8 @@ export function components() {
       if (label === "Share") {
         const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
         rect(s, { name: "Swatch", fill: gain ? "fund/1" : "fund/2", w: 8, h: 8, radius: "shape/full" });
-        slot[key].push(text(s, gain ? "34,37%" : "8,00%", "small/semibold", color, { name: "Share value" }));
-      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+9.702,39€" : "−1.065,19€") : gain ? "19.250,00€" : "7.800,00€", "small/semibold", color, { name: label + " value" }));
+        slot[key].push(text(s, gain ? "21,54%" : "32,42%", "small/semibold", color, { name: "Share value" }));
+      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+7.575,81€" : "−1.591,88€") : gain ? "17.610,00€" : "39.500,00€", "small/semibold", color, { name: label + " value" }));
     }
     icon(bottom, "chevron", "size/icon-small", "color/muted");
     return f;
@@ -257,9 +257,9 @@ export function components() {
     if (state !== "Rest") add("node.set", { ids: [ref(control(mr, "flat", state, { name: "Feedback", w: 312, h: 54, radius: "shape/sm" }))], absolute: true, x: -8, y: -8 });
     const mh = frame(mr, { name: "Top line", layout: "h", gap: "space/2" });
     mover.Name.push(text(mh, fund ? "Global Equity" : "5 others", "small/regular", "color/text", { name: "Name", fill: true }));
-    mover.Amount.push(text(mh, fund ? (up ? "+520,00€" : "−305,69€") : up ? "+214,99€" : "−3,12€", "small/semibold", tone, { name: "Amount" }));
+    mover.Amount.push(text(mh, fund ? (up ? "+8,91€" : "−181,39€") : up ? "+13,24€" : "−20,68€", "small/semibold", tone, { name: "Amount" }));
     if (fund) { // a sum has no percentage and opens nothing, so its amount stands at the edge
-      mover.Percent.push(text(mh, up ? "+1,83%" : "−1,35%", "caption/regular", "color/muted", { name: "Percent", w: 48, align: "right" }));
+      mover.Percent.push(text(mh, up ? "+0,04%" : "−0,72%", "caption/regular", "color/muted", { name: "Percent", w: 48, align: "right" }));
       icon(mh, "chevron", "size/icon-small", "color/muted");
     }
     const bar = frame(mr, { name: "Bar", layout: "h", gap: "space/1" });
@@ -277,7 +277,7 @@ export function components() {
   const slots = [["Invested", [2, 4], "caption/regular", "color/muted"], ["Value", [], "small/semibold", "color/text"]].map(([name, dash, style, color]) => {
     const k = frame(fl, { name: name + " line", layout: "h", gap: "space/1" });
     line(k, name + " key", "M0 0 L14 0", "fund/1", 2, { dashes: dash });
-    return text(k, name === "Invested" ? "19.250,00€" : "28.952,39€", style, color, { name });
+    return text(k, name === "Invested" ? "17.610,00€" : "25.185,81€", style, color, { name });
   });
   single("Fund legend", fl); prop("Name", [fn]); prop("Invested", [slots[0]]); prop("Value", [slots[1]]);
 
@@ -286,7 +286,7 @@ export function components() {
   const lk = frame(lg, { name: "Key", layout: "h", gap: "space/2" });
   line(lk, "Key line", "M0 0 L24 0", "color/accent", 2.5);
   const ll = text(lk, "Portfolio value", "caption/regular", "color/muted", { name: "Series" });
-  const lv = text(lg, "84.236,17€", "title/semibold", "color/text", { name: "Amount" });
+  const lv = text(lg, "116.915,38€", "title/semibold", "color/text", { name: "Amount" });
   single("Series figure", lg); prop("Series", [ll]); prop("Amount", [lv]);
 
   // Navigation

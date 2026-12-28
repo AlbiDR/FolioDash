@@ -5,7 +5,7 @@ import { historyList } from "./history-list.mjs";
 import { money } from "./money.mjs";
 import { TOTAL } from "./review.mjs";
 
-const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "44.102,60€"]]; // the sheet's name, its date, its total
+const SHEETS = [["17-12-2026", "17 December 2026", TOTAL], ["19-12-2026", "19 December 2026", "42.564,19€"]]; // the sheet's name, its date, its total
 const step = (title, trail, inner) => (body, phone) => {
   head(body, trail, "List");
   const s = P.sheet(body, title, phone);
@@ -18,7 +18,7 @@ function dates(s, phone) {
 }
 const review = (o) => (s, phone) => money(s, phone, o);
 function list(s, saved) {
-  const moved = ["Put in until then: 32.250,00€", "Money added: 200,00€"], rows = P.group(s, "Statements", "space/0");
+  const moved = ["Put in until then: 32.400,00€", "Money added: 200,00€"], rows = P.group(s, "Statements", "space/0");
   SHEETS.forEach(([, date, total], i) => {
     P.divider(rows);
     P.listRow(rows, date, `3 funds. ${moved[i]}`, total, saved === undefined ? undefined : i < saved ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);

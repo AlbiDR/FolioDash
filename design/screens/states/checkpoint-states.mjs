@@ -20,9 +20,9 @@ const form = (c, p, { waiting, top, outcome, problem, ...o } = {}) => recordForm
 const KEPT = "These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read only. They are not restored into a new workbook.";
 const UNSENT = " A save from that workbook was never confirmed; it is listed below and included in the copy.";
 const M = "••••€";
-const ROWS = [["18 Aug 2026", "78.136,86€"], ["22 Jul 2025", "72.924,42€"]];
+const ROWS = [["18 Aug 2026", "100.460,04€"], ["22 Jul 2025", "82.905,93€"]];
 /** The copy is what the app writes: the date, the amount with a point, the note, with tabs between them. */
-const copy = (hidden, unconfirmed) => [["2026-08-18", "78136.86"], ["2025-07-22", "72924.42"], ...(unconfirmed ? [["UNCONFIRMED  2026-11-18", "84000.00"]] : [])].map(([d, a]) => `${d}  ${hidden ? "hidden" : a}  Sample`).join("\n");
+const copy = (hidden, unconfirmed) => [["2026-08-18", "100460.04"], ["2025-07-22", "82905.93"], ...(unconfirmed ? [["UNCONFIRMED  2026-11-18", "117000.00"]] : [])].map(([d, a]) => `${d}  ${hidden ? "hidden" : a}  Sample`).join("\n");
 export function kept(c, p, { hidden = false, unconfirmed = false, unreadable = false, empty = false, copied } = {}) {
   const s = card(c, p, "Kept from another workbook");
   heading(s, "Kept from another workbook");
@@ -30,7 +30,7 @@ export function kept(c, p, { hidden = false, unconfirmed = false, unreadable = f
   const table = frame(s, { name: "Kept checkpoints", layout: "v", gap: "space/0" });
   const made = [];
   if (unconfirmed) {
-    const row = instance(table, C["Table row"], { Kind: "Unconfirmed", First: "Unconfirmed", Second: `Save of 18 November 2026, ${hidden ? M : "84.000,00€"}, note "Sample"` }, full);
+    const row = instance(table, C["Table row"], { Kind: "Unconfirmed", First: "Unconfirmed", Second: `Save of 18 November 2026, ${hidden ? M : "117.000,00€"}, note "Sample"` }, full);
     if (!c.phone) fix(row, { name: "First column" }, { width: 120 });
   }
   if (empty) none(table, "No confirmed checkpoints.");
@@ -47,13 +47,13 @@ export function kept(c, p, { hidden = false, unconfirmed = false, unreadable = f
 const checked = [
   [["The earlier save is confirmed", (p, c) => form(c, p, { outcome: "The earlier save is confirmed." })],
    ["The earlier save was never sent", (p, c) => form(c, p, { outcome: "The earlier save was never sent. It is cleared." })]],
-  [["A removal is waiting: the form is off until it is checked", (p, c) => form(c, p, { waiting: "Removal of the checkpoint of 22 July 2025, 72.924,42€" })],
+  [["A removal is waiting: the form is off until it is checked", (p, c) => form(c, p, { waiting: "Removal of the checkpoint of 22 July 2025, 82.905,93€" })],
    ["What else can be waiting", (p, c) => {
-    message(c, p, "Unknown", { body: WAITING, extra: 'Save of 18 November 2026, 84.000,00€, note "Sample"', actions: [["Check outcome", { kind: "Accent" }]] });
+    message(c, p, "Unknown", { body: WAITING, extra: 'Save of 18 November 2026, 117.000,00€, note "Sample"', actions: [["Check outcome", { kind: "Accent" }]] });
     message(c, p, "Unknown", { body: WAITING, extra: "Removal of a checkpoint", actions: [["Check outcome", { kind: "Accent" }]] });
   }]],
-  [["The note breaks its rule", (p, c) => form(c, p, { value: "84.000,00", note: "=Sample", problem: "Keep the note under 120 characters and do not start it with = + - or @." })],
-   ["The value cannot be read", (p, c) => form(c, p, { value: "84,000.00", invalid: true, problem: "Enter the total value as a positive amount in Italian notation, for example 12.345,67." })]],
+  [["The note breaks its rule", (p, c) => form(c, p, { value: "117.000,00", note: "=Sample", problem: "Keep the note under 120 characters and do not start it with = + - or @." })],
+   ["The value cannot be read", (p, c) => form(c, p, { value: "117,000.00", invalid: true, problem: "Enter the total value as a positive amount in Italian notation, for example 12.345,67." })]],
   [["The other refusals, in the same place", (p, c) => {
     for (const body of ["Choose a date.", "A checkpoint can be recorded only when its day has come."]) message(c, p, "Warning", { body });
   }], ["The other answers, one quiet line under the form", (p, c) => {

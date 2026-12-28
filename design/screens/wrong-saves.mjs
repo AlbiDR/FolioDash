@@ -31,7 +31,7 @@ function run(c, p, done, line) {
   progress(c, s, done, 8, c.phone ? 324 : 514);
 }
 // three of the run's month ends, the last saved one first; the totals are the sample portfolio's in those months
-const statements = (s) => [["30 April 2026", "74.287,89€"], ["31 May 2026", "76.532,62€"], ["30 June 2026", "77.972,76€"]].forEach(([date, total], i) => {
+const statements = (s) => [["30 April 2026", "96.585,28€"], ["31 May 2026", "99.273,65€"], ["30 June 2026", "98.702,78€"]].forEach(([date, total], i) => {
   divider(s);
   listRow(s, date, "8 funds", total, i === 0 ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);
 });
@@ -69,7 +69,7 @@ export const otherSaves = [
   }]],
   [["Expenses: an earlier save is waiting", (p, c) => message(c, p, "Unknown", { body: "An earlier save is awaiting confirmation. Check that original save before editing another day.", actions: [["Check original save", { kind: "Accent" }], ["It never arrived"]] })],
    ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed." })]],
-  [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, 84.000,00€", actions: [["Check outcome", { kind: "Accent" }]] })],
+  [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, 117.000,00€", actions: [["Check outcome", { kind: "Accent" }]] })],
    ["Checkpoints: this device cannot read its own record", (p, c) => message(c, p, "Error", { body: "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it." })]],
   [["Portfolio history: a restore that is not known", (p, c) => message(c, p, "Unknown", { title: NOT_KNOWN, body: "This may or may not have been restored. Check what happened before trying again.", actions: [CHECK] })],
    ["Portfolio history: a restore that failed", (p, c) => message(c, p, "Error", { title: "History not restored", body: "Your spreadsheet did not accept this, so nothing was restored." })]],

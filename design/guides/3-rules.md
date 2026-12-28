@@ -17,6 +17,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 - Use an existing component before drawing a new one.
 - Colors, spaces, radii, edges and type come from variables; depth and gradients from styles; icons from the Icons page. Nothing is drawn by hand twice.
 - One deep card per screen, and one filled blue action.
+- Value per share is the fund's own price; Performance is the person's holding, its value and what was put in. Each is drawn from its own data, so their shapes differ and they may move in opposite directions.
 - Fund colors never look like a gain, a loss or the accent; an olive or a wine clearly unlike them is fine. Only a held fund has one; a sold fund is gray. `D.fundColor` asks the app's own rule.
 - A new component needs a group, a name and an entry in the mapping in the same step. The check refuses it otherwise.
 
