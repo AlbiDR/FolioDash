@@ -44,8 +44,8 @@ function noReveal(): void {
 }
 
 /**
- * The attributes of a text field the person types an amount into. While amounts are hidden the field shows the mask,
- * cannot be typed into, and pressing it shows the amounts again, so a typed figure is never on screen under the
+ * The attributes of a text field the person types an amount, or a count that tells one, into. While amounts are hidden the field shows the mask,
+ * cannot be typed into, and a press, Enter or Space shows the amounts again, so a typed figure is never on screen under the
  * privacy choice. `reveal` replaces the provider's, for a screen that already has its own.
  */
 export function useMaskedAmountInput(reveal?: () => void): (value: string) => {
@@ -53,15 +53,25 @@ export function useMaskedAmountInput(reveal?: () => void): (value: string) => {
   readonly readOnly: boolean;
   readonly "aria-readonly": boolean;
   readonly onClick: () => void;
+  readonly onKeyDown: (event: KeyboardEvent) => void;
 } {
   const hidden = usePrivacy();
   const reveals = useContext(RevealContext);
+  const show = (): void => {
+    (reveal ?? reveals)();
+  };
   return (value) => ({
     value: hidden ? MASK : value,
     readOnly: hidden,
     "aria-readonly": hidden,
     onClick: () => {
-      if (hidden) (reveal ?? reveals)();
+      if (hidden) show();
+    },
+    onKeyDown: (event) => {
+      if (!hidden || (event.key !== "Enter" && event.key !== " ")) return;
+      // A hidden figure is shown first, never submitted unseen.
+      event.preventDefault();
+      show();
     },
   });
 }

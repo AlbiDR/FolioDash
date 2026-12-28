@@ -93,6 +93,7 @@ src/
         │   │   │   └── browser/
         │   │   ├── saved/
         │   │   ├── shares/
+        │   │   │   └── browser/
         │   │   ├── steps/
         │   │   └── styles/
         │   └── overview/

@@ -106,12 +106,6 @@ export function AmountField(props: {
               const read = hidden ? null : parseItalianAmount(typed);
               if (read !== null && typedAmount(read) !== typed) props.onInput(typedAmount(read));
             }}
-            onKeyDown={(event) => {
-              if (!hidden || (event.key !== "Enter" && event.key !== " ")) return;
-              // A hidden amount is shown first, never submitted unseen.
-              event.preventDefault();
-              masked.onClick();
-            }}
           />
         );
         if (currency === "label") return input;

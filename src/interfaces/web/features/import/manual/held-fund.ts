@@ -4,7 +4,12 @@ import { stepResult } from "../../../../../core/statements/statement-step";
 import { compareDecimals, parseDecimal } from "../../../../../core/values/decimal";
 import { type EuroCents, parseItalianAmount, ZERO_CENTS } from "../../../../../core/values/money";
 import { type Answer, BLANK } from "../cash-answers";
-import { isUnreadableFigure, italianDecimal, plainDecimal } from "../../../presentation/figures/italian-decimal";
+import {
+  figureProblem,
+  isUnreadableFigure,
+  italianDecimal,
+  plainDecimal,
+} from "../../../presentation/figures/italian-decimal";
 import type { SharePosition } from "./manual-statement";
 
 /** What a person can say happened to a fund they held. Each one asks only for the figures that belong to it. */
@@ -93,8 +98,8 @@ export function amountProblem(read: EuroCents | "none" | "unreadable", missing: 
 
 export function figureProblems(typed: Pick<TypedFigures, "shares" | "cost">): Partial<Record<EntryPart, string>> {
   return {
-    ...(isUnreadableFigure(typed.shares) && { shares: "Enter a number above zero, for example 12,5." }),
-    ...(isUnreadableFigure(typed.cost) && { cost: "Enter an amount above zero, for example 45,67." }),
+    ...(isUnreadableFigure(typed.shares) && { shares: figureProblem(typed.shares, "12,5", "a number") }),
+    ...(isUnreadableFigure(typed.cost) && { cost: figureProblem(typed.cost, "45,67", "an amount") }),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
-import { usePrivacy } from "../../../presentation/privacy/privacy";
+import { useMaskedAmountInput, usePrivacy } from "../../../presentation/privacy/privacy";
 import { Field } from "../../../shared/controls/field";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -12,7 +12,8 @@ import { doubtWords, readable } from "./share-words";
 
 /**
  * How many shares a person has, and under it what one cost on average, which is worked out wherever it can be. A count
- * that goes against what was said is questioned once the person has left the box, never while they type.
+ * that goes against what was said is questioned once the person has left the box, never while they type. The box is
+ * masked like an amount.
  */
 export function ShareCount(props: {
   readonly id: string;
@@ -34,6 +35,8 @@ export function ShareCount(props: {
 }): JSX.Element {
   const { id, had, doubt } = props;
   const hidden = usePrivacy();
+  // The value of one share is never hidden, so a count left on screen beside it would tell the hidden amount.
+  const masked = useMaskedAmountInput()(props.shares);
   const [typing, setTyping] = useState(false);
   const before = readable(had);
   const odd = typing ? null : doubt;
@@ -66,13 +69,14 @@ export function ShareCount(props: {
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            value={props.shares}
+            {...masked}
             onInput={(event) => {
               setTyping(true);
               props.onChange({ shares: event.currentTarget.value });
             }}
             onBlur={(event) => {
               setTyping(false);
+              if (hidden) return;
               // The count as it was read, so a slip is seen at once.
               const typed = event.currentTarget.value;
               const read = readable(typed);
