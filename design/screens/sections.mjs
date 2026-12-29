@@ -36,7 +36,7 @@ const steps = (points) => stretches(points).map((run) => `M${at(...run[0])}` + r
 const AXIS = 36, BASE = 22;
 // hairline guides, far lighter than the data; the lowest one is the baseline
 const guide = (chart, y, width, base) => line(chart, "Grid", `M0 ${y + 0.5} L${width} ${y + 0.5}`, "color/muted", 1, { opacity: base ? 0.4 : 0.13 });
-function axes(chart, w, h, lo, hi, ticks, label, years = ["2023", "2024", "2025", "2026"]) {
+function axes(chart, w, h, lo, hi, ticks, label, years = ["2023", "2024", "2025", "2026"], reading) {
   const right = w - AXIS, bottom = h - BASE;
   const y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - 8);
   const x = (s) => (right * (day(s) - d0)) / (d1 - d0);
@@ -45,7 +45,8 @@ function axes(chart, w, h, lo, hi, ticks, label, years = ["2023", "2024", "2025"
     guide(chart, at, right + 4, t === ticks[0]);
     text(chart, label(t), "caption/regular", "color/muted", { x: right + 6, y: at - 8, w: AXIS - 6, align: "right" });
   }
-  for (const year of years) text(chart, "Jan " + year.slice(2), "caption/regular", "color/muted", { x: Math.round(x(year + "-01-01")) - 24, y: bottom + 6, w: 48, align: "center" });
+  const covered = (at) => underPill(reading && { ...reading, x: x(reading.day) }, w, at);
+  for (const year of years) if (!covered(x(year + "-01-01"))) text(chart, "Jan " + year.slice(2), "caption/regular", "color/muted", { x: Math.round(x(year + "-01-01")) - 24, y: bottom + 6, w: 48, align: "center" });
   return { x, y, right, bottom };
 }
 // The live chart's own geometry (live-chart.py), so every ring, checkpoint and step sits where the app draws it.
@@ -122,17 +123,25 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
   for (const [x, y] of live.diamonds) if (!isRead([x])) checkpoint(chart, X(x), Y(y));
   if (read) drawReading(chart, { w, h, bottom, right }, read);
 }
-function fundChart(parent, w, h, { highlight, hidden } = {}) {
+/** picked: the names of the funds that stand out. read: the month they are read at, as its place in MONTHLY from the end. */
+function fundChart(parent, w, h, { picked = [], read, hidden } = {}) {
   const chart = frame(parent, { name: "Fund chart", w, h });
+  const i = MONTHLY.at(-1 - (read ?? 0)), [year, month, date] = D.model.dates[i].split("-");
+  const reading = read === undefined ? undefined : { day: D.model.dates[i], date: `${+date} ${MONTHS[month - 1]} ${year}`, kind: `${LONG[month - 1]} ${year} close` };
   hatch(chart, 0, w - AXIS, 8, h - BASE);
-  const { x, y } = axes(chart, w, h, 0, 40000, [0, 10000, 20000, 30000, 40000], (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"));
+  const { x, y } = axes(chart, w, h, 0, 40000, [0, 10000, 20000, 30000, 40000], (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"), undefined, reading);
   // while a fund is sold both its lines run along zero, until it is bought again (the app's `plotted`); no line goes under it
   const points = (values) => MONTHLY.map((i) => (values[i] == null ? null : [x(D.model.dates[i]), y(Math.max(0, values[i]) / 100)]));
   const funds = D.model.funds; // as in the app, what was put in lies under what it is worth
-  const back = (f) => highlight && highlight !== f.name; // one line stands out, and the others step back
-  for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.netInvested)), D.fundColor(f), 1, { dashes: [1, 3], opacity: highlight ? 0.25 : 1 });
-  for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), highlight === f.name ? 2.5 : 1.25, { opacity: back(f) ? 0.25 : 1 });
+  const back = (f) => picked.length > 0 && !picked.includes(f.name); // the picked lines stand out, and the others step back
+  for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.netInvested)), D.fundColor(f), 1, { dashes: [1, 3], opacity: picked.length ? 0.25 : 1 });
+  for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), picked.includes(f.name) ? 2.5 : 1.25, { opacity: back(f) ? 0.25 : 1 });
   for (const f of D.held) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates.at(-1)) - 3.5, y: y(f.latest.value / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5, opacity: back(f) ? 0.25 : 1 });
+  if (!reading) return;
+  const shown = funds.filter((f) => picked.includes(f.name));
+  const rows = shown.map((f) => [f.name, hidden ? D.hide() : D.eur(f.values[i]), D.fundColor(f)]);
+  const values = drawReading(chart, { w, h, bottom: h - BASE, right: w - AXIS }, { ...reading, x: +x(reading.day).toFixed(1), dots: shown.map((f) => [+y(f.values[i] / 100).toFixed(1), D.fundColor(f)]), rows });
+  ["First", "Second", "Third"].slice(0, rows.length).forEach((nth, at) => fix(values, { name: nth + " key" }, { visible: true, stroke: V(rows[at][2]) }));
 }
 // A column of the change chart, as the app draws it (plot/bar-shape.ts): GAP clear of the zero line on both sides, flat there
 // with corners eased by FOOT, squircled at the value end.
@@ -277,22 +286,22 @@ export function monthlyChange(parent, { width, pad, box, period, byFund = true, 
   disclosure(s, "Chart details");
 }
 
-export function fundValues(parent, { width, pad, columns, chartHeight, box, highlight, hidden = false }) {
+export function fundValues(parent, { width, pad, columns, chartHeight, box, picked = [], read, hidden = false }) {
   const s = sheet(parent, "Value of each fund", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
-  if (highlight) { const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween" }); title(head, "Value of each fund"); reset(head); }
+  if (picked.length) { const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween" }); title(head, "Value of each fund"); reset(head); }
   else title(s, "Value of each fund");
   const column = (inner - (columns - 1) * 16) / columns, narrow = column < 122; // too narrow for the longest names
   for (let r = 0; r < D.held.length; r += columns) {
     const row = frame(s, { name: "Legend row", layout: "h", gap: "space/3", cross: "min" });
     for (const f of D.held.slice(r, r + columns)) {
-      const i = instance(row, C["Fund legend"], { Name: f.name, Invested: hidden ? D.hide() : D.eur(f.latest.netInvested), Value: hidden ? D.hide() : D.eur(f.latest.value) }, { ...(highlight && highlight !== f.name ? { opacity: 0.4 } : {}), width: column });
+      const i = instance(row, C["Fund legend"], { Name: f.name, Invested: hidden ? D.hide() : D.eur(f.latest.netInvested), Value: hidden ? D.hide() : D.eur(f.latest.value) }, { ...(picked.length && !picked.includes(f.name) ? { opacity: 0.4 } : {}), width: column });
       if (narrow) fix(i, { name: "Name", type: "TEXT" }, { textAutoResize: "none", height: 36 }); // a long name takes two lines, and the figures beside it stay in line
       if (hidden) quiet(i, "Value");
       for (const key of ["Invested key", "Value key"]) fix(i, { name: key }, { stroke: V(D.fundColor(f)) });
     }
   }
-  fundChart(s, inner, chartHeight, { highlight, hidden });
+  fundChart(s, inner, chartHeight, { picked, read, hidden });
   disclosure(s, "Chart lines");
 }
 

@@ -41,8 +41,8 @@ export function AnalysisSection(props: {
             series={props.fundSeries}
             zeroFloor
             inspectionTooltip="line"
-            figures={({ highlight }) => <FundLegend funds={props.model.funds} highlight={highlight} />}
-            highlightNote="Dotted line: net invested. A gap in a line means the fund was not held that month."
+            figures={({ picked }) => <FundLegend funds={props.model.funds} picked={picked} />}
+            linesNote="Dotted line: net invested. A gap in a line means the fund was not held that month."
             formatTime={monthLabel}
             nameObservation={observationName(props.model.dates, props.model.labels)}
             formatValue={euroLabel}

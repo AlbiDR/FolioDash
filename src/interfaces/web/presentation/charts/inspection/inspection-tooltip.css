@@ -1,7 +1,8 @@
 /* The shared inspection card. It never takes a pointer, so the plot underneath keeps reading. */
 .chart-inspection-tooltip {
   position: absolute;
-  inset-block-start: var(--space-1);
+  /* A long card, such as ten funds on a phone, starts higher instead of reaching down over the date. */
+  inset-block-start: min(var(--space-1), calc(100% - 2.5rem - var(--chart-inspection-rows, 1) * 1lh - var(--space-2)));
   left: calc(var(--chart-inspection-anchor) + var(--space-2));
   box-sizing: border-box;
   /* As wide as its words, up to the room on its side of the point, so it stands beside the line and never over it. */
@@ -49,6 +50,18 @@
   min-inline-size: 9.5ch;
   text-align: end;
   white-space: nowrap;
+}
+
+/* Lines read side by side: each row starts with the key to its line, and its name follows it. */
+.chart-inspection-value > .chart-inspection-key {
+  display: flex;
+  flex: none;
+  align-items: center;
+  overflow: visible;
+}
+
+.chart-inspection-key + span {
+  flex: 1;
 }
 
 /* A card that names one line of many (a fund): the whole name, over its value. */

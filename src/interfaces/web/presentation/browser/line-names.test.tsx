@@ -47,7 +47,7 @@ const series: ChartSeries[] = [
   },
 ];
 
-async function draw(hidden = false): Promise<SVGSVGElement> {
+async function draw(hidden = false, lines = series): Promise<SVGSVGElement> {
   await act(() => {
     render(
       <PrivacyProvider hidden={hidden}>
@@ -56,7 +56,7 @@ async function draw(hidden = false): Promise<SVGSVGElement> {
           id="t"
           title="Value of each fund"
           description="Synthetic values of three funds"
-          series={series}
+          series={lines}
           zeroFloor
           inspectionTooltip="line"
           showInspectionDetails={false}
@@ -122,6 +122,83 @@ it.each([
   expect(getComputedStyle(name).whiteSpace).toBe("normal");
 });
 
+/** Picks a line in Chart lines, or lets a picked one go. */
+async function pick(name: string): Promise<HTMLInputElement> {
+  if (host.querySelector("dialog[open]") === null) {
+    await act(() => {
+      host.querySelector<HTMLButtonElement>(".card-dialog > button")?.click();
+    });
+  }
+  const cell = [...host.querySelectorAll("label.pick")].find((label) => label.textContent === name);
+  const box = cell?.querySelector("input");
+  if (box == null) throw new Error(`${name} cannot be picked`);
+  await act(() => {
+    box.click();
+  });
+  return box;
+}
+const standing = (): (string | undefined)[] =>
+  [...host.querySelectorAll<SVGGElement>(".chart-series.focused")].map((line) => line.dataset["series"]);
+
+it("reads every picked line at once, wherever the plot is pointed at", async () => {
+  const svg = await draw();
+  await pick("Held fund");
+  const sold = await pick("A sold fund with a rather long name");
+  expect(standing()).toEqual(["held", "sold"]);
+  // Pointing at a line that is not picked still compares the picked ones.
+  await pointAt(svg, "sold-first", 1, "pointermove", "mouse");
+  expect(rows()).toEqual(["Held fund92 EUR", "A sold fund with a rather long name42 EUR"]);
+  expect(card()?.querySelectorAll(".chart-inspection-key line")).toHaveLength(2);
+  expect(host.querySelectorAll(".chart-inspection-halo")).toHaveLength(2);
+  // A row stays where its line has ended, so the card keeps its size.
+  await pointAt(svg, "held", 4, "pointermove", "mouse");
+  expect(rows()).toEqual(["Held fund98 EUR", "A sold fund with a rather long name-"]);
+  // Letting one go leaves the other, read alone again.
+  await act(() => {
+    sold.click();
+  });
+  expect(standing()).toEqual(["held"]);
+  await pointAt(svg, "held", 1, "pointermove", "mouse");
+  expect(rows()).toEqual(["Held fund92 EUR"]);
+});
+
+it("keeps a card of ten picked lines clear of the date under it", async () => {
+  const many = Array.from({ length: 10 }, (_, index) => ({
+    id: `fund-${String(index)}`,
+    label: `Fund ${String(index)}`,
+    points: points([90, 92, 94, 96, 98].map((value) => value - index)),
+  }));
+  const svg = await draw(false, many);
+  for (const { label } of many) await pick(label);
+  await pointAt(svg, "fund-0", 2, "pointermove", "mouse");
+  expect(rows()).toHaveLength(10);
+  const date = host.querySelector(".chart-reading:not(.leaving) .date-pill");
+  if (date === null) throw new Error("The date is missing");
+  await expect
+    .poll(() => (card()?.getBoundingClientRect().bottom ?? Infinity) - date.getBoundingClientRect().top)
+    .toBeLessThanOrEqual(0);
+});
+
+it("lets every picked line go with the reset", async () => {
+  await draw();
+  await pick("Held fund");
+  await pick("Sold first");
+  await act(() => {
+    host.querySelector<HTMLButtonElement>("[aria-label='Reset chart inspection']")?.click();
+  });
+  expect(standing()).toEqual([]);
+  expect(host.querySelectorAll(".chart-series.unfocused, label.pick input:checked")).toHaveLength(0);
+});
+
+it("hides the values of compared lines while amounts are hidden", async () => {
+  const svg = await draw(true);
+  await pick("Held fund");
+  await pick("Sold first");
+  await pointAt(svg, "held", 0, "pointermove", "mouse");
+  expect(rows()).toHaveLength(2);
+  expect(card()?.textContent).not.toMatch(/[0-9]/);
+});
+
 it("names the line and hides its value while amounts are hidden", async () => {
   const svg = await draw(true);
   await pointAt(svg, "sold", 0, "pointermove", "mouse");
@@ -129,7 +206,7 @@ it("names the line and hides its value while amounts are hidden", async () => {
   expect(card()?.textContent).not.toMatch(/[0-9]/);
 });
 
-it("names the highlighted line while the keyboard explores the dates", async () => {
+it("names the picked line while the keyboard explores the dates", async () => {
   await draw();
   const slider = host.querySelector<HTMLInputElement>("input[type='range']");
   if (slider === null) throw new Error("The date slider is missing");
@@ -143,18 +220,11 @@ it("names the highlighted line while the keyboard explores the dates", async () 
   // Every line's name is spoken; no card guesses which of them is meant.
   expect(slider.getAttribute("aria-valuetext")).toContain("Sold first: 0 EUR");
   expect(card()).toBeNull();
-  await act(() => {
-    host.querySelector<HTMLButtonElement>(".card-dialog > button")?.click();
-  });
-  const highlight = host.querySelector<HTMLButtonElement>("[aria-label='Highlight Sold first']");
-  if (highlight === null) throw new Error("The sold fund cannot be highlighted");
-  await act(() => {
-    highlight.click();
-  });
-  // Escape is the panel's own while it is open: it closes it, and the line stays highlighted.
+  const box = await pick("Sold first");
+  // Escape is the panel's own while it is open: it closes it, and the line stays picked.
   const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
   await act(() => {
-    highlight.dispatchEvent(escape);
+    box.dispatchEvent(escape);
   });
   expect(escape.defaultPrevented).toBe(false);
   expect(rows()).toEqual(["Sold first0 EUR"]);

@@ -14,7 +14,7 @@ import { LAYOUT, latestLineTime, nearestTime, positionsByTime } from "./line-cha
 import { EmptyNote } from "../../shared/ui/empty-note";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { ResetView } from "../../shared/controls/actions/reset-view";
-import { ChartHighlightDetails, ChartLegend } from "./chart-legend";
+import { ChartLegend, ChartLinesDetails } from "./chart-legend";
 import { estimateCoordinates, estimatedInspection } from "./estimate/estimated-gap-layer";
 import { useFilledGeometry, useFilledInputs } from "./estimate/use-filled-line";
 import type { EstimatedGapPath } from "./estimate/estimated-gap";
@@ -35,6 +35,7 @@ import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { useLabelsAside } from "./inspection/use-labels-aside";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { nearestLine } from "./inspection/nearest-line";
+import { type PickedLines, usePickedLines } from "./inspection/use-picked-lines";
 import { NO_HOLDING, type ObservationName, spokenName } from "./inspection/observation-name";
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
@@ -84,10 +85,10 @@ export interface LineChartProps {
   readonly includeZero?: boolean;
   /** Start the axis at zero; lines stay on or above it (line-chart-geometry.ts). */
   readonly zeroFloor?: boolean;
-  /** Drawn in place of the readout, told which line is highlighted, for a legend that always shows the latest figures. */
-  readonly figures?: (state: { readonly highlight: string | null }) => JSX.Element;
-  /** Text under the highlight buttons of a chart without tools. */
-  readonly highlightNote?: string;
+  /** Drawn in place of the readout, told which lines are picked, for a legend that always shows the latest figures. */
+  readonly figures?: (state: { readonly picked: PickedLines }) => JSX.Element;
+  /** Text under the lines to pick from, on a chart without tools. */
+  readonly linesNote?: string;
   /** Fill the area under the first series, as Apple's Stocks does. */
   readonly fillFirst?: boolean;
   /** Grow the plot to use height the card is given beside taller neighbours, never shrinking below the standard height. */
@@ -114,8 +115,8 @@ export interface LineChartProps {
    * Draws a values card beside the observation being read and marks it on every line. The card says what was read, the
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
    *
-   * `"line"`, for a chart of many lines: the card and the mark belong to one line, the one pointed at or tapped, so any
-   * line says its name. While dates are explored from the keyboard it is the highlighted line.
+   * `"line"`, for a chart of many lines: the card and the mark belong to the line pointed at or tapped, so any line says
+   * its name. Once lines are picked they belong to those, all at once, so they are compared at one date.
    */
   readonly inspectionTooltip?: boolean | "line";
   /** What the active point stands for (a week's statements and range), spoken by the date control. `show` masks amounts. */
@@ -138,7 +139,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
   const seriesFrame = useRef<SVGGElement>(null);
-  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const { picked, pick, clear } = usePickedLines(props.series);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, everyDay, chartSeries, listed, times, stops, seriesTimes } = line;
@@ -233,16 +234,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
   useEffect(() => {
     setScrubbed((current) => (current !== null && times.includes(current) ? current : null));
     setHovered(null);
-    setHighlighted((current) => (props.series.some((entry) => entry.id === current) ? current : null));
   }, [props.series, times]);
   const titleId = `${props.id}-title`;
   const descriptionId = `${props.id}-description`;
   const plotted = geometry.empty ? chartSeries.map(unplotted) : geometry.series;
-  const highlight = plotted.some((entry) => entry.id === highlighted) ? highlighted : null;
   // Moving over the chart changes nothing in them. They are drawn again with the plot, whose size their rows follow, and
   // with privacy, which changes how wide an amount is.
   const drawFigures = props.figures;
-  const figures = useMemo(() => drawFigures?.({ highlight }), [drawFigures, highlight, geometry, hidden]);
+  const figures = useMemo(() => drawFigures?.({ picked }), [drawFigures, picked, geometry, hidden]);
   if (geometry.empty && props.range === undefined) {
     return (
       <figure ref={container} class="chart chart-empty">
@@ -271,16 +270,19 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
       : visibleSeries;
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
-  // On a chart of many lines the card and the mark are of one line: the one pointed at, or the highlighted one while the
-  // keyboard explores the dates. They are absent where that line has no value.
-  const readLine = visibleSeries.find((entry) => entry.id === (hoveredTime === null ? highlight : pointedLine));
-  const lineRead = readLine?.points.some((point) => point.time === activeTime) === true ? readLine.id : undefined;
-  const showTooltip = inspection && (namesOneLine ? lineRead !== undefined : props.inspectionTooltip === true);
+  // On a chart of many lines the card and the marks are of the picked lines, or of the one pointed at while none is
+  // picked. They are absent where none of those has a value.
+  const pointedAt = hoveredTime === null || pointedLine === null ? [] : [pointedLine];
+  const linesRead = picked.size > 0 ? [...picked] : pointedAt;
+  const anyRead = visibleSeries.some(
+    (entry) => linesRead.includes(entry.id) && entry.points.some((point) => point.time === activeTime),
+  );
+  const showTooltip = inspection && (namesOneLine ? anyRead : props.inspectionTooltip === true);
   // The date pill follows the inspected observation, and stays while the date control has keyboard focus.
   const pill = activeX !== undefined && activeTime !== undefined && (inspection || dateFocused) ? { x: activeX } : null;
   const baseline = geometry.plot.top + geometry.plot.height;
   const readFrom = [geometry, show];
-  const read = { series: inspectionSeries, only: namesOneLine ? lineRead : undefined };
+  const read = { series: inspectionSeries, only: namesOneLine ? linesRead : undefined };
   // A day between statements is named as a market day or as estimated, in the same shape as a statement or a checkpoint.
   const plainName = (time: number): ObservationName =>
     estimateMode && (!times.includes(time) || marketDayAt(props.estimatedIntervals, time) !== null)
@@ -321,20 +323,12 @@ export function LineChart(props: LineChartProps): JSX.Element {
   function resetInspection(): void {
     setScrubbed(null);
     setHovered(null);
-    setHighlighted(null);
+    clear();
   }
-  // The readout above already names every line, so the legend is only the highlight buttons. They live with the
+  // The readout above already names every line, so the legend is only the lines to pick from. They live with the
   // chart tools, or in a disclosure of their own where a chart offers no tools, never as a second list of names.
   const tools = props.showInspectionDetails ?? true;
-  const legend = (
-    <ChartLegend
-      series={plotted}
-      highlight={highlight}
-      onHighlight={(id) => {
-        setHighlighted((current) => (current === id ? null : id));
-      }}
-    />
-  );
+  const legend = <ChartLegend series={plotted} picked={picked} onPick={pick} />;
   return (
     <figure
       ref={container}
@@ -344,8 +338,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
       class={props.range === undefined && props.interval === undefined ? "chart" : "chart chart-with-controls"}
       tabIndex={-1}
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || (selectedTime === null && hoveredTime === null && highlight === null)) return;
-        // In the panel of the chart's lines, Escape closes the panel and keeps the line just highlighted there.
+        if (event.key !== "Escape" || (selectedTime === null && hoveredTime === null && picked.size === 0)) return;
+        // In the panel of the chart's lines, Escape closes the panel and keeps the lines just picked there.
         if (event.target instanceof Element && event.target.closest("dialog") !== null) return;
         event.preventDefault();
         resetInspection();
@@ -355,10 +349,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
         {props.title}
       </figcaption>
       {props.interval !== undefined && <PointStep interval={props.interval} />}
-      {/* A pinned date or a highlighted line is a chosen view; a passing pointer is not, so it does not raise the reset. */}
+      {/* A pinned date and picked lines are a chosen view; a passing pointer is not, so it does not raise the reset. */}
       <ResetView
         class="chart-reset-view"
-        active={selectedTime !== null || highlight !== null}
+        active={selectedTime !== null || picked.size > 0}
         label="Reset chart inspection"
         onReset={() => {
           resetInspection();
@@ -371,7 +365,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
         <ChartReadout
           series={readoutTime === activeTime ? inspectionSeries : visibleSeries}
           activeTime={readoutTime}
-          highlight={highlight}
+          picked={picked}
           show={show}
           hidden={hidden}
           formatValue={props.formatValue}
@@ -415,7 +409,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   lastTime={lastTime}
                   fillFirst={props.fillFirst === true}
                   hidden={hidden}
-                  highlight={highlight}
+                  picked={picked}
                   many={namesOneLine}
                   {...(props.rings === undefined ? {} : { rings: props.rings })}
                   {...(props.idleAt === undefined ? {} : { idleAt: props.idleAt })}
@@ -424,7 +418,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             </g>
           </g>
           <ReadingFade as="g" show={showTooltip && !idleNow} from={readFrom}>
-            <ChartInspectionDots {...read} time={activeTime} highlight={highlight} />
+            <ChartInspectionDots {...read} time={activeTime} picked={picked} />
           </ReadingFade>
         </svg>
         <AxisVeil axis={valueAxis.group} hidden={hidden} label={axisLabel} />
@@ -481,14 +475,14 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.pageTarget === undefined ? {} : { pageTarget: props.pageTarget })}
         />
       </div>
-      {!tools && <ChartHighlightDetails legend={legend} note={props.highlightNote} />}
+      {!tools && <ChartLinesDetails legend={legend} note={props.linesNote} />}
       {tools && (
         <ChartInspectionDetails
           id={props.id}
           title={props.title}
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
-          toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
+          toolNote="Pick one or more lines to make them stand out. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
           series={listed}
           times={seriesTimes}
           nameObservation={nameOf}

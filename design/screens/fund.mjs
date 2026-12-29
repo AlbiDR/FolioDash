@@ -246,7 +246,7 @@ const PRICES = ["10,9101€", "11,3301€", "11,2831€", "11,4802€", "11,5827
 
 export const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
 // the help and the table's sentence are the ones every line chart has
-const details = (intro, columns, legend, values) => (b, phone) => chartDetails(b, phone, { ...W.performance, intro, rows: DATES.map((date, i) => [...date, ...values[i]]) }, columns, legend);
+const details = (intro, columns, legend, values) => (b, phone, inner) => chartDetails(b, phone, { ...W.performance, intro, rows: DATES.map((date, i) => [...date, ...values[i]]) }, columns, legend, inner);
 
 export function popups() {
   const list = [

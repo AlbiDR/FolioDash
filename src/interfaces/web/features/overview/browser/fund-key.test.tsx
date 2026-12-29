@@ -15,7 +15,7 @@ import "../../../presentation/charts/charts.css";
 import "../../../presentation/charts/chart-inspection.css";
 import "../styles/fund-legend.css";
 
-// The key of "Value of each fund" stands still while the chart is read, and still follows a highlighted line and privacy.
+// The key of "Value of each fund" stands still while the chart is read, and still follows the picked funds and privacy.
 const host = document.createElement("div");
 host.className = "shell";
 host.style.width = "600px";
@@ -51,8 +51,8 @@ const series = funds.map((fund, index) => ({
   label: fund.name,
   points: [0, 1, 2, 3].map((at) => ({ time: START + at * 30 * 86_400_000, value: 1000 * (index + 1) + at })),
 }));
-const figures = vi.fn((state: { readonly highlight: string | null }) => (
-  <FundLegend funds={funds} highlight={state.highlight} />
+const figures = vi.fn((state: { readonly picked: ReadonlySet<string> }) => (
+  <FundLegend funds={funds} picked={state.picked} />
 ));
 const month = (time: number): string => new Date(time).toISOString().slice(0, 7);
 const amount = (value: number): string => `${String(value)} EUR`;
@@ -160,11 +160,21 @@ it("hides every amount in the frame privacy is chosen while the chart is pointed
   expect(key()).toContain("1˙234");
 });
 
-it("steps the other funds back when a line is highlighted, also while pointing", async () => {
+it("steps the funds back that are not picked, also while pointing", async () => {
   await draw(false);
   await settled();
   await pointAt(0.4);
   await press("Chart lines");
-  await press("Demo Fund 0");
-  expect([...find(".fund-legend").children].map((row) => row.hasAttribute("data-dim"))).toEqual([false, true]);
+  const dimmed = (): boolean[] => [...find(".fund-legend").children].map((row) => row.hasAttribute("data-dim"));
+  const boxes = [...host.querySelectorAll<HTMLInputElement>("label.pick input")];
+  const toggle = (index: number): Promise<void> =>
+    act(() => {
+      boxes[index]?.click();
+    });
+  await toggle(0);
+  expect(dimmed()).toEqual([false, true]);
+  await toggle(1);
+  expect(dimmed()).toEqual([false, false]);
+  await toggle(0);
+  expect(dimmed()).toEqual([true, false]);
 });

@@ -4,7 +4,8 @@ import { CHECKPOINT_MARK } from "../../shared/ui/drawings/icon-drawings";
 import type { PlottedSeries } from "./line-chart-geometry";
 import { seriesClass } from "./line-chart-layout";
 import { fundStyle } from "../fund-color";
-import { Button } from "../../shared/controls/actions/button";
+import { PickMany } from "../../shared/controls/choices/pick-many";
+import type { PickedLines } from "./inspection/use-picked-lines";
 import "./chart-legend.css";
 
 /**
@@ -31,46 +32,44 @@ export function SeriesSwatch(props: { readonly markers?: boolean; readonly short
   );
 }
 
+/** The names of a chart's lines, any number of which can be picked to stand out together. */
 export function ChartLegend(props: {
   readonly series: readonly PlottedSeries[];
-  readonly highlight: string | null;
-  readonly onHighlight: (id: string) => void;
+  readonly picked: PickedLines;
+  readonly onPick: (id: string, on: boolean) => void;
 }): JSX.Element {
   return (
-    <ul class="chart-legend">
-      {props.series.map((entry, index) =>
-        entry.muted ? null : (
-          <li
-            key={entry.id}
-            class={`chart-legend-item ${seriesClass(index, entry)}`}
-            style={fundStyle(entry.fundColor)}
-          >
-            <Button
-              level="bare"
-              class="chart-legend-button"
-              aria-pressed={props.highlight === entry.id}
-              aria-label={`Highlight ${entry.label}`}
-              onClick={() => {
-                props.onHighlight(entry.id);
-              }}
-            >
-              <SeriesSwatch markers={entry.markers} short />
-              <span class="chart-legend-name" data-name={entry.label}>
-                {entry.label}
-              </span>
-            </Button>
-          </li>
-        ),
-      )}
-    </ul>
+    <div class="chart-legend">
+      <PickMany
+        picks={props.series.flatMap((entry, index) =>
+          entry.muted
+            ? []
+            : [
+                {
+                  key: entry.id,
+                  picked: props.picked.has(entry.id),
+                  onPick: (on: boolean) => {
+                    props.onPick(entry.id, on);
+                  },
+                  mark: (
+                    <span class={`chart-legend-item ${seriesClass(index, entry)}`} style={fundStyle(entry.fundColor)}>
+                      <SeriesSwatch markers={entry.markers} short />
+                    </span>
+                  ),
+                  words: entry.label,
+                },
+              ],
+        )}
+      />
+    </div>
   );
 }
 
 /**
- * The highlight buttons in a panel of their own, for a chart that offers no tools; the chart's own note follows. A panel
+ * The lines to pick from in a panel of their own, for a chart that offers no tools; the chart's own note follows. A panel
  * above the page, so the long fund list never makes the card, or the card beside it, taller.
  */
-export function ChartHighlightDetails(props: {
+export function ChartLinesDetails(props: {
   readonly legend: JSX.Element;
   readonly note: string | undefined;
 }): JSX.Element {

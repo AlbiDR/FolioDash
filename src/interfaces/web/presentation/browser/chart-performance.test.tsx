@@ -37,7 +37,7 @@ it("retains the selected and last exact points without mounting hidden dense-his
         lastTime={59}
         fillFirst={false}
         hidden={false}
-        highlight={null}
+        picked={new Set()}
       />
     </svg>,
     host,
@@ -64,7 +64,7 @@ it("rings no point where nothing is held, even while it is read, but keeps the l
         lastTime={59}
         fillFirst={false}
         hidden={false}
-        highlight={null}
+        picked={new Set()}
         rings="always"
         idleAt={(time) => time >= 10 && time <= 30}
       />
@@ -124,7 +124,7 @@ it("reads the figures without a date, and names table rows as a day and a kind",
     <ChartReadout
       series={plotted.series}
       activeTime={0}
-      highlight={null}
+      picked={new Set()}
       show={show}
       hidden={false}
       formatValue={show}
@@ -219,7 +219,7 @@ it("brings the checkpoints in with the page, and not once more when the period c
           lastTime={9}
           fillFirst={false}
           hidden={false}
-          highlight={null}
+          picked={new Set()}
         />
       </svg>,
       host,

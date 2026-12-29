@@ -58,13 +58,6 @@ export const components = {
     status: "same",
     notes: ["Right is a link, Down and Up a native disclosure that grows as a Disclosure row does.", "The card is the only surface: a row has a tint under a pointer and a ring on focus, 8px past its words on both sides, and a hairline between rows.", "To do stands beside the name while the task waits on the person, also while the row is closed."],
   },
-  "Line key": {
-    app: "ChartLegend's button, with SeriesSwatch",
-    code: ["presentation/charts/chart-legend.tsx", "presentation/charts/chart-legend.css"],
-    variants: { Mark: ["Line", "Diamond"], Chosen: ["No", "Yes"] }, states: RFPD,
-    status: "same",
-    notes: ["Pressing a key highlights its line (Chosen, aria-pressed) and dims the other lines on the chart, not the other keys; pressing again clears it. The reset button does too.", "The dash of net invested and the diamond of a checkpoint tell series apart without color."],
-  },
   "Attention row": {
     app: "RowLink with tone=\"warning\"",
     code: ["shared/controls/row-link.tsx", "features/expenses/expense-week-card.tsx", "app/styles/rows.css"],
@@ -177,10 +170,10 @@ export const components = {
   },
   "Pick": {
     app: "one row of PickMany",
-    code: ["shared/controls/choices/pick-many.tsx", "shared/controls/choices/pick-many.css", "shared/controls/choices/check-field.tsx", "shared/ui/motion/state-fields.css", "features/import/manual/money-step.tsx"],
+    code: ["shared/controls/choices/pick-many.tsx", "shared/controls/choices/pick-many.css", "shared/controls/choices/check-field.tsx", "shared/ui/motion/state-fields.css", "features/import/manual/money-step.tsx", "presentation/charts/chart-legend.tsx", "presentation/charts/chart-legend.css"],
     variants: { Picked: ["No", "Yes"] }, states: RFPD,
     status: "same",
-    notes: ["A CheckField whose box is not drawn: its keys, its name and its state are the browser's own.", "The figure is seen only where every pick is as wide as the track, as on a phone.", "A picked one rises and its tick grows into place; at once under reduced motion.", "Ruled out by the answer above, the track lies flat and the marks step back. A pick can still be pressed, and is then the answer Yes."],
+    notes: ["A CheckField whose box is not drawn: its keys, its name and its state are the browser's own.", "The figure is seen only where every pick is as wide as the track, as on a phone.", "A picked one rises and its tick grows into place; at once under reduced motion.", "Ruled out by the answer above, the track lies flat and the marks step back. A pick can still be pressed, and is then the answer Yes.", "In Chart lines and Chart details the mark is a length of the line itself, or the diamond of a checkpoint; the dash of net invested and the diamond tell series apart without color. Any number of lines can be picked: they stand out on the chart and the others step back. The reset button lets them all go."],
   },
 
   // Cards
@@ -299,7 +292,7 @@ export const components = {
     code: ["features/overview/fund-legend.tsx", "features/overview/styles/fund-legend.css"],
     variants: {}, states: [],
     status: "same",
-    notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not highlighted dim with the chart.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
+    notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not picked dim with the chart, while any is.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
   },
   "Table row": {
     app: "a row of table.data-table (ChartValuesTable, HistoryTable, the tables of a file's funds and categories) and of the Checkpoints list",

@@ -70,7 +70,7 @@ label.check.pick > span {
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 0.625rem;
+  inline-size: var(--pick-mark, 0.625rem);
 }
 .pick-words {
   flex: 1;

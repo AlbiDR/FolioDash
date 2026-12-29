@@ -3,12 +3,13 @@ import { V, frame, text, rect, instance } from "../../file/lib.mjs";
 import { C, glass } from "../../parts/components.mjs";
 import * as D from "../../system/data.mjs";
 import { intro, tabs, demos, fundCard, fundShares, monthlyChange, monthlyReturns, fundValues } from "../sections.mjs";
-import { compareAll } from "../popups.mjs";
+import { compareAll, keys } from "../popups.mjs";
 import * as W from "../popup-text.mjs";
 import { portfolioAttention } from "../wrong-connect.mjs";
 import { size } from "./fund-states.mjs";
 import { card, heading, words, hint, none, fix, full } from "../wrong-kit.mjs";
 
+const COMPARED = ["Global Equity", "Emerging Markets", "Euro Bonds"];
 const fund = (name) => D.model.funds.find((f) => f.name === name);
 const inner = (c) => c.width - (c.phone ? 34 : 50); // the sheet's pads and its edge
 const worth = (month) => (p, c) => instance(p, C["Value card"], { Layout: c.phone ? "Phone" : "Desktop", Month: month }, full);
@@ -67,11 +68,10 @@ export const portfolioStates = [
     heading(s, "Monthly change in gain");
     none(s, "No month has a figure to show yet.");
   }]],
-  [["One fund's line highlighted: the others step back, in the names too", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, highlight: "Clean Energy" })], ["Chart lines, with its key chosen", (p, c) => {
+  [["Three funds picked and read together: the others step back, in the names too", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, read: 30 })], ["Chart lines, with those three picked", (p, c) => {
     const s = card(c, p, "Chart lines");
     heading(s, "Chart lines");
-    const keys = frame(s, { name: "Line keys", layout: "h", gap: "space/2", wrap: true, cross: "min" });
-    for (const f of D.model.funds) fix(instance(keys, C["Line key"], { Mark: "Line", Chosen: f.name === "Clean Energy" ? "Yes" : "No", Label: f.name }), { name: "Key line" }, { stroke: V(D.fundColor(f)) });
+    keys(s, D.model.funds.map((f) => [f.name, D.fundColor(f)]), inner(c), COMPARED);
     hint(s, W.chartLinesNote);
   }]],
   [["The eight orders: the words of the list the system opens", (p, c) => {

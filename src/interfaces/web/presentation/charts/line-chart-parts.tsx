@@ -15,6 +15,7 @@ import { NOT_KNOWN } from "./inspection/observation-name";
 import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import { useFirstArrival } from "./motion/use-first-arrival";
+import type { PickedLines } from "./inspection/use-picked-lines";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
@@ -40,12 +41,12 @@ export function describeValues(
 export function ChartReadout(props: {
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;
-  readonly highlight: string | null;
+  readonly picked: PickedLines;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
   readonly formatValue: (value: number) => string;
 }): JSX.Element {
-  const { activeTime, highlight, show } = props;
+  const { activeTime, picked, show } = props;
   // The figures are the lines' values (portfolio-mobile-redesign.md, Performance): a quiet companion line and the
   // checkpoint markers are read in the tooltip and the values table instead.
   const items = props.series.flatMap((entry, index) => {
@@ -58,7 +59,7 @@ export function ChartReadout(props: {
         mark: <SeriesSwatch />,
         className: seriesClass(index, entry),
         style: fundStyle(entry.fundColor),
-        highlighted: highlight === entry.id,
+        highlighted: picked.has(entry.id),
         value: point?.value ?? null,
         text: point === undefined ? "-" : show(point.value),
         note: point?.detail == null || point.role !== null ? null : point.detail,
@@ -77,7 +78,7 @@ export function ChartSeriesLayer(props: {
   readonly lastTime: number | undefined;
   readonly fillFirst: boolean;
   readonly hidden: boolean;
-  readonly highlight: string | null;
+  readonly picked: PickedLines;
   /** A chart of many lines, which are drawn thinner and with a smaller latest dot. */
   readonly many?: boolean;
   /** The value line drawn through every statement with the days between them filled; null when not offered. */
@@ -101,7 +102,7 @@ export function ChartSeriesLayer(props: {
         return (
           <g
             key={entry.id}
-            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.highlight === null ? "" : props.highlight === entry.id ? " focused" : " unfocused"}`}
+            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.picked.size === 0 ? "" : props.picked.has(entry.id) ? " focused" : " unfocused"}`}
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
@@ -209,20 +210,20 @@ export function ChartValueAxis(props: {
 export function ChartInspectionDots(props: {
   readonly series: readonly PlottedSeries[];
   readonly time: number | undefined;
-  readonly highlight: string | null;
-  /** Mark this line alone, on a chart whose card names one line. */
-  readonly only?: string | undefined;
+  readonly picked: PickedLines;
+  /** Mark these lines alone, on a chart whose card names only some of them. */
+  readonly only?: readonly string[] | undefined;
 }): JSX.Element {
   const read = (entry: PlottedSeries) => entry.points.find(({ time }) => time === props.time);
   return (
     <g class="chart-inspection-dots" aria-hidden="true">
       {props.series.map((entry, index) =>
-        entry.muted || entry.markers || (props.only !== undefined && props.only !== entry.id) ? null : (
+        entry.muted || entry.markers || props.only?.includes(entry.id) === false ? null : (
           <InspectionDot
             key={entry.id}
             className={seriesClass(index, entry)}
             style={fundStyle(entry.fundColor)}
-            highlighted={props.only !== undefined || props.highlight === null || props.highlight === entry.id}
+            highlighted={props.only !== undefined || props.picked.size === 0 || props.picked.has(entry.id)}
             point={read(entry)}
           />
         ),
@@ -247,23 +248,36 @@ export function ChartInspectionTooltip(props: {
   readonly time: number;
   readonly anchor: number;
   readonly show: (value: number) => string;
-  /** Read this line alone: its name on a line of its own, never shortened, over its value. */
-  readonly only?: string | undefined;
+  /**
+   * Read these lines alone. One has its name on a line of its own, never shortened, over its value. More are a row each,
+   * with the key to the line, and a row stays where its line has no value, so the card keeps its size.
+   */
+  readonly only?: readonly string[] | undefined;
 }): JSX.Element {
-  const rows = props.series.flatMap((entry) => {
-    if (entry.muted || (props.only !== undefined && props.only !== entry.id)) return [];
+  const compared = props.only !== undefined && props.only.length > 1;
+  const rows = props.series.flatMap((entry, index) => {
+    if (entry.muted || props.only?.includes(entry.id) === false) return [];
     const point = entry.points.find(({ time }) => time === props.time);
     // A checkpoint's row is kept where it has no value, drawn invisible, so the tooltip never changes size.
     return [
       {
         key: entry.id,
         label: entry.label,
-        value: point === undefined ? NOT_KNOWN : props.show(point.value),
+        value: point === undefined ? (compared ? "-" : NOT_KNOWN) : props.show(point.value),
         reserved: entry.markers && point === undefined,
+        ...(compared
+          ? {
+              mark: (
+                <span class={`chart-inspection-key ${seriesClass(index, entry)}`} style={fundStyle(entry.fundColor)}>
+                  <SeriesSwatch short />
+                </span>
+              ),
+            }
+          : {}),
       },
     ];
   });
-  return <InspectionTooltip anchor={props.anchor} rows={rows} stacked={props.only !== undefined} />;
+  return <InspectionTooltip anchor={props.anchor} rows={rows} stacked={props.only !== undefined && !compared} />;
 }
 
 /** The plot's rectangle, padded above and to the right for the marks on its edge, that the series are clipped to while the camera moves. */

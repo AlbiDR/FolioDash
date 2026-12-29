@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { glideOffset, useGlide, type GlidePosition } from "../motion/use-glide";
 import "./inspection-tooltip.css";
@@ -8,6 +8,8 @@ export interface InspectionRow {
   readonly key: string;
   readonly label: string;
   readonly value: string;
+  /** The key to its line, where several lines are read side by side. */
+  readonly mark?: ComponentChildren;
   /** Kept in place but never seen or read, so the tooltip keeps one size where a row has no value. */
   readonly reserved?: boolean;
 }
@@ -32,7 +34,7 @@ export function InspectionTooltip(props: {
   /** Position along the plot, 0 to 1. The card sits on whichever side has more room. */
   readonly anchor: number;
   readonly rows: readonly InspectionRow[];
-  /** Each label on a line of its own over its value, for a card that names one line of many: a name is never cut. */
+  /** Each label on a line of its own over its value, for a card that names one line of many: its name is never cut. */
   readonly stacked?: boolean;
 }): JSX.Element {
   const tip = useRef<HTMLDivElement>(null);
@@ -64,10 +66,14 @@ export function InspectionTooltip(props: {
       aria-hidden="true"
       data-side={side.current}
       data-stacked={props.stacked === true ? "" : undefined}
-      style={{ "--chart-inspection-anchor": `${String(props.anchor * 100)}%` }}
+      style={{
+        "--chart-inspection-anchor": `${String(props.anchor * 100)}%`,
+        "--chart-inspection-rows": props.stacked === true ? 1 : props.rows.length,
+      }}
     >
       {props.rows.map((row) => (
         <div key={row.key} class={row.reserved === true ? "chart-inspection-value reserved" : "chart-inspection-value"}>
+          {row.mark}
           <span>{row.label}</span>
           <strong>{row.value}</strong>
         </div>

@@ -12,13 +12,13 @@ import type { OverviewFund } from "./model/overview-model";
  * The key to "Value of each fund" (portfolio-mobile-redesign.md, Value of each fund): as many columns as the card holds, and per held fund the
  * nickname, a dotted key beside what was put in, and a solid key beside what it is worth now. It reads "put in this,
  * now worth that" and always shows the latest statement; the chart's values card shows the point being read. It is not
- * interactive: the buttons that highlight one line are in the chart's own "Chart lines", and highlighting one steps
+ * interactive: funds are picked in the chart's own "Chart lines", and picking some steps
  * the other funds back here too.
  */
 export function FundLegend(props: {
   readonly funds: readonly OverviewFund[];
-  /** The line highlighted in the chart (a fund's ISIN, or its net-invested companion), if any. */
-  readonly highlight: string | null;
+  /** The funds picked in the chart, by ISIN; empty while none is. */
+  readonly picked: ReadonlySet<string>;
 }): JSX.Element | null {
   const colors = fundColors(props.funds);
   const held = props.funds.filter((fund) => fund.status === "active" && fund.latest !== null);
@@ -42,7 +42,7 @@ export function FundLegend(props: {
           key={fund.isin}
           class={`${fundClass(colors.get(fund.isin))} ${chartArrivalClass("rise")}`}
           style={{ ...fundStyle(colors.get(fund.isin)), ...chartArrivalOrder(index) }}
-          data-dim={props.highlight !== null && props.highlight !== fund.isin ? "" : undefined}
+          data-dim={props.picked.size > 0 && !props.picked.has(fund.isin) ? "" : undefined}
         >
           <span class="fund-legend-name">{fund.name}</span>
           <span class="fund-legend-invested">

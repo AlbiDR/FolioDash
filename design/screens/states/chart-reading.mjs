@@ -11,10 +11,11 @@ const wide = (s) => [...s].reduce((a, c) => a + (/[.,:il]/.test(c) ? 3.4 : /[frt
 const ROW = 20, COUNT = ["One", "Two", "Three"], NTH = ["First", "Second", "Third"], PILL = 40, GAP = 8;
 
 /**
- * r: { x, dots: [[y, color]], checkpoint, rows: [[label, value]], date, kind, focus, drop }. checkpoint: the height of the one being read. x and y are in the chart's own pixels.
+ * r: { x, dots: [[y, color]], checkpoint, rows: [[label, value, color of its key, if it has one]], date, kind, focus, drop }. checkpoint: the height of the one being read. x and y are in the chart's own pixels.
  * drop lowers the pill's lower edge under the chart's, into the space before the next row.
  */
 export function drawReading(chart, { w, h, bottom, right }, r) {
+  let card;
   line(chart, "Reading line", `M${r.x} 8 L${r.x} ${bottom}`, "color/muted", 1);
   for (const [y, color] of r.dots ?? []) {
     rect(chart, { name: "Reading halo", ellipse: true, fill: color, x: r.x - 8, y: y - 8, w: 16, h: 16, opacity: 0.22 });
@@ -23,10 +24,11 @@ export function drawReading(chart, { w, h, bottom, right }, r) {
   if (r.checkpoint !== undefined) checkpoint(chart, r.x, r.checkpoint, true); // last: a checkpoint sits on the value's line, so that line's dot would cover it
   if (r.rows) {
     const { x, width, height } = valuesAt(r, w);
-    instance(chart, C["Chart values"], { Rows: COUNT[r.rows.length - 1], ...Object.fromEntries(r.rows.flatMap(([a, b], i) => [[NTH[i] + " label", a], [NTH[i] + " value", b]])) }, { x, y: 4, width, sizingV: "fixed", height });
+    card = instance(chart, C["Chart values"], { Rows: COUNT[r.rows.length - 1], ...Object.fromEntries(r.rows.flatMap(([a, b], i) => [[NTH[i] + " label", a], [NTH[i] + " value", b]])) }, { x, y: 4, width, sizingV: "fixed", height });
   }
   const width = Math.ceil(Math.max(128, wide(r.kind) + 18));
   instance(chart, C["Date pill"], { Interaction: r.focus ? "Focus" : "Rest", Date: r.date, Kind: r.kind }, { x: pillAt(r, w, width), y: h + (r.drop ?? 8) - PILL, width });
+  return card; // the caller shows the keys of its rows
 }
 /** A checkpoint's diamond. The one being read is a step larger and outlined in the text color. */
 export function checkpoint(chart, x, y, read) {
@@ -36,7 +38,7 @@ export function checkpoint(chart, x, y, read) {
 /** Always beside the line, on the side with more room and never wider than it: a name that has no room is shortened, a figure never. */
 function valuesAt(r, w) {
   const after = r.x < w / 2, room = Math.floor(after ? w - r.x - GAP : r.x - GAP);
-  const width = Math.min(room, Math.ceil(Math.max(...r.rows.map(([a, b]) => wide(a) + wide(b))) + 8 + 18)); // the gap between them, the pads and the edge
+  const width = Math.min(room, Math.ceil(Math.max(...r.rows.map(([a, b, key]) => wide(a) + wide(b) + (key ? 22 : 0))) + 8 + 18)); // the gap between them, the pads and the edge
   return { x: Math.round(after ? r.x + GAP : r.x - GAP - width), width, height: 4 + ROW * r.rows.length };
 }
 const pillAt = (r, w, width) => Math.round(Math.max(0, Math.min(r.x - width / 2, w - width)));
@@ -55,5 +57,5 @@ export const besideReading = (r, { w, h, right }, y) => {
   return (pillAt(r, w, width) + width > right && y + 8 > h + (r.drop ?? 8) - PILL) || (!!card && card.x + card.width > right + 6 && y - 8 < 4 + card.height);
 };
 
-/** Beside a chart's name while a date is pinned or a line is highlighted. One size on every chart: as tall as the picker it can stand next to. */
+/** Beside a chart's name while a date is pinned or lines are picked. One size on every chart: as tall as the picker it can stand next to. */
 export const reset = (parent) => instance(parent, C["Icon button"], { Icon: "reset" }, { name: RESET, width: 36, height: 36 });

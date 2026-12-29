@@ -1,6 +1,6 @@
 // Portfolio's popups: a sheet from the bottom on phone, a centered dialog on desktop.
 import { add, ref, V, frame, text, rect, instance } from "../file/lib.mjs";
-import { C, floating } from "../parts/components.mjs";
+import { C, floating, well } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import * as W from "./popup-text.mjs";
 import { fixes } from "./sections.mjs";
@@ -26,12 +26,15 @@ export function popup(parent, device, title, fill, { tall = true, top = {}, head
 const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
 const head = (p, s) => text(p, s, "small/semibold", "color/text", { name: "Subheading" });
 const rows = (p, name) => frame(p, { name, layout: "v", gap: "space/0" });
-const keys = (p, list) => {
-  const k = frame(p, { name: "Line keys", layout: "h", gap: "space/2", wrap: true, cross: "min" });
+/** The lines of a chart to pick from, in the track of a PickMany: one under the other on a phone, side by side where they fit. */
+export const keys = (p, list, inner, picked = []) => {
+  const columns = Math.min(list.length, Math.max(1, Math.floor(inner / 172))), width = Math.floor((inner - 10 - (columns - 1) * 4) / columns); // the pads and the edge, and the gaps between
+  const k = frame(p, { name: "Chart lines", layout: columns > 1 ? "h" : "v", wrap: columns > 1, gap: "space/1", pad: "space/1", radius: "shape/md", ...well });
   for (const [label, color, dash] of list) {
     const diamond = color === "color/checkpoint";
-    const i = instance(k, C["Line key"], { Mark: diamond ? "Diamond" : "Line", Label: label });
-    if (!diamond) fix(i, { name: "Key line" }, { stroke: V(color), ...(dash ? { dashes: dash } : {}) });
+    const i = instance(k, C.Pick, { Picked: picked.includes(label) ? "Yes" : "No", Label: label, "Has figure": false }, { width });
+    fix(i, { name: "Swatch" }, { visible: false });
+    fix(i, { name: diamond ? "Key diamond" : "Key line" }, { visible: true, ...(diamond ? {} : { stroke: V(color), ...(dash ? { dashes: dash } : {}) }) });
   }
 };
 
@@ -41,10 +44,10 @@ const part = (p, name, gap = "space/2-5") => frame(p, { name, layout: "v", gap }
 const titled = (p, s, words) => { const t = part(p, "Title", "space/1"); head(t, s); para(t, words); };
 
 /** What a chart's lines are, how to read it, and the values behind it. t is in popup-text.mjs's shape. */
-export function chartDetails(body, phone, t, columns, legend) {
+export function chartDetails(body, phone, t, columns, legend, inner) {
   const all = parts(body, phone && legend), tools = part(all, "Chart tools"); // a legend takes room, so on a phone the parts then stand closer
   titled(tools, "Chart tools", t.intro);
-  if (legend) keys(tools, legend);
+  if (legend) keys(tools, legend, inner);
   t.help.forEach((h) => para(tools, h));
   rect(all, { name: "Divider", fill: "edge/divider", w: 328, h: 1, sizingH: "fill" });
   const recorded = part(all, "Recorded values", "space/2");
@@ -82,8 +85,8 @@ function history(body, phone) {
 export const compareAll = (body) => instance(body, C["Disclosure row"], { Label: "Compare all statements" }, { sizingH: "fill" });
 
 const lineOrder = ["Global Equity", "Tech Growth", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Listed Property", "Short-Term Bonds", "Gold", "AI and Robotics"];
-function chartLines(body) {
-  keys(body, lineOrder.map((n) => [n, D.fundColor(D.model.funds.find((f) => f.name === n))]));
+function chartLines(body, inner) {
+  keys(body, lineOrder.map((n) => [n, D.fundColor(D.model.funds.find((f) => f.name === n))]), inner);
   para(body, W.chartLinesNote);
 }
 
@@ -105,10 +108,10 @@ function definitions(body, phone, inner) {
 export function popups() {
   const perf = [["Portfolio value", "color/accent"], ["Net invested", "color/muted", [5, 3]], ["Checkpoint value", "color/checkpoint"]];
   const list = [
-    [W.performance.title, (b, p) => chartDetails(b, p, W.performance, ["Portfolio value", "Net invested"], perf)],
+    [W.performance.title, (b, p, inner) => chartDetails(b, p, W.performance, ["Portfolio value", "Net invested"], perf, inner)],
     ["Recent fund history", history],
     [W.change.title, (b, p) => chartDetails(b, p, W.change, ["Change in gain"])],
-    ["Chart lines", (b) => chartLines(b), { tall: false }],
+    ["Chart lines", (b, p, inner) => chartLines(b, inner), { tall: false }],
     [W.returns.title, (b) => para(b, W.returns.body), { tall: false }],
     ["Definitions", definitions],
   ];

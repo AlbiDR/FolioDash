@@ -46,18 +46,23 @@ export function expenseParts(track) {
   prop("Label", cl);
 
   // one of several that can be picked: flat in the track until it is, then raised like a chosen segment, with its tick
-  const pickNames = [], pickFigures = [];
+  const pickNames = [], pickFigures = [], pickKeys = [];
   set("Pick", each(["No", "Yes"]).map(([on, state]) => {
     const chosen = on === "Yes";
     const f = control(null, chosen ? "surface" : "flat", state, { name: `Picked=${on}, Interaction=${state}`, w: 184, h: 48, layout: "h", gap: "space/2", pad: ["space/1", "space/2"], cross: "center", radius: "shape/sm" });
     if (chosen && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
     rect(f, { name: "Swatch", fill: "fund/1", w: 10, h: 10, radius: "shape/xs" });
+    // the line of a chart, or its checkpoints, in place of the swatch
+    const diamond = line(f, "Key diamond", "M4 0 L8 4 L4 8 L0 4 Z", "color/checkpoint", 1);
+    add("node.set", { ids: [ref(diamond)], fill: { $var: "color/checkpoint" } });
+    pickKeys.push(line(f, "Key line", "M0 0 L14 0", "fund/1", 2), diamond);
     pickNames.push(text(f, "Global Equity", chosen ? "small/semibold" : "small/regular", chosen ? "color/accent" : "color/muted", { name: "Label", fill: true }));
     pickFigures.push(text(f, "25˙185,81€", "small/regular", "color/text", { name: "Figure" }));
     const tick = frame(f, { name: "Tick", w: 14, h: 14, ...centered });
     if (chosen) icon(tick, "check", "size/icon-small", "color/accent");
     return f;
   }));
+  add("node.set", { ids: pickKeys.map(ref), visible: false });
   prop("Label", pickNames); prop("Figure", pickFigures); optional("Has figure", pickFigures);
 
   // a status is a dot and its words; the dot is hollow when nothing was saved
@@ -356,23 +361,6 @@ export function popupParts() {
   instance(bar, C["Icon button"], { Icon: "close" });
   rect(header, { name: "Divider", fill: "edge/divider", w: 360, h: 1, sizingH: "fill" });
   single("Popup header", header); prop("Title", [t]);
-
-  // a selectable legend name, so raised
-  const keyLabels = [];
-  set("Line key", each([["Line", "No"], ["Diamond", "No"], ["Line", "Yes"], ["Diamond", "Yes"]]).map(([[mark, chosen], state]) => {
-    // the chosen key's line is highlighted on the chart: sunken and tinted like the chosen option of a menu, with an accent edge
-    const on = chosen === "Yes";
-    const key = control(null, "raised", state, { name: `Mark=${mark}, Chosen=${chosen}, Interaction=${state}`, h: 36, sizingH: "hug", layout: "h", gap: "space/2", pad: ["space/0", "space/2-5"], radius: "shape/md" });
-    if (mark === "Line") line(key, "Key line", "M0 0 L14 0", "color/accent", 2);
-    else statusMark(key, "checkpoint");
-    if (on) {
-      add("node.set", { ids: [ref(key)], fill: { $var: "column/chosen" }, stroke: { $var: "color/accent" } });
-      if (state !== "Focus" && state !== "Disabled") decorate(key, { depth: "well" }); // a raised edge would show through the tint
-    }
-    keyLabels.push(text(key, mark === "Line" ? "Portfolio value" : "Checkpoint value", on ? "caption/semibold" : "caption/regular", on ? "color/accent" : "color/text", { name: "Label" }));
-    return key;
-  }));
-  prop("Label", keyLabels);
 
   // table rows inform, so flat with a divider
   const cells = { First: [], Second: [], Third: [] };

@@ -112,7 +112,7 @@ export function statesPage() {
   states("Segment", "Segment", { State: "Idle", Size: "Tab", Label: "Holdings" });
   states("Segment, chosen", "Segment", { State: "Selected", Size: "Tab", Label: "Performance" }, null, { width: 112 });
   states("Sort control", "Sort control", { Value: "Default" });
-  states("Line key", "Line key", { Mark: "Line", Label: "Portfolio value" });
+  states("Pick", "Pick", { Picked: "No", Label: "Global Equity" });
   states("Sidebar item", "Nav item", { Item: "Expenses", Place: "Sidebar", Current: "No", Label: "Expenses" });
   states("Sidebar, current", "Nav item", { Item: "Portfolio", Place: "Sidebar", Current: "Yes", Label: "Portfolio" });
   states("Tab item", "Nav item", { Item: "Expenses", Place: "Tab", Current: "No", Label: "Expenses" });

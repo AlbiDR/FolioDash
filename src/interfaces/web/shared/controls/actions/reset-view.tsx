@@ -19,7 +19,7 @@ const DEPART: Keyframe[] = [
 const RIPPLE_KEPT_MS = 1200;
 
 /**
- * A small squircle icon that puts a view back to its default: a chart's pinned date or highlighted line, a list's chosen
+ * A small squircle icon that puts a view back to its default: a chart's pinned date or picked lines, a list's chosen
  * filter. It shows only while the view is not at its default, so its appearance is itself the sign that what is on
  * screen is a chosen view; at rest it takes no space of its own in the reading order and cannot be focused.
  *
