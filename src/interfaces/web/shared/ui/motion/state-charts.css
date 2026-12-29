@@ -1,7 +1,7 @@
 /* State, chart family: legends, readouts, marks and inspection.
  * Role owner under docs/design/polished-by-default.md; rules keep their original relative order (phase 3). */
 
-/* 30: The chart's other lines step back while some are picked (bounds and every plotted observation stay unchanged). */
+/* 30: The chart's other lines step back while some are picked (every plotted observation stays unchanged). */
 .chart-series {
   transition:
     opacity var(--duration-short) var(--ease-smooth),
@@ -9,6 +9,10 @@
 }
 .chart-series.unfocused {
   opacity: 0.25;
+}
+/* Where the axis fits the picked lines, the others may lie outside the plot: they go, before the axis has moved. */
+[data-fitted] .chart-series.unfocused {
+  opacity: 0;
 }
 /* 31: Active chart observations gain emphasis without tweening financial coordinates. */
 .chart-series circle {

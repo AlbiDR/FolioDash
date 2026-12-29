@@ -116,7 +116,8 @@ export interface LineChartProps {
    * date pill when, and the readout above keeps the latest observation, so each fact is shown once.
    *
    * `"line"`, for a chart of many lines: the card and the mark belong to the line pointed at or tapped, so any line says
-   * its name. Once lines are picked they belong to those, all at once, so they are compared at one date.
+   * its name. Once lines are picked they belong to those, all at once, so they are compared at one date, and the value
+   * axis fits them alone.
    */
   readonly inspectionTooltip?: boolean | "line";
   /** What the active point stands for (a week's statements and range), spoken by the date control. `show` masks amounts. */
@@ -139,7 +140,8 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const plot = useRef<SVGSVGElement>(null);
   const seriesLayer = useRef<SVGGElement>(null);
   const seriesFrame = useRef<SVGGElement>(null);
-  const { picked, pick, clear } = usePickedLines(props.series);
+  const namesOneLine = props.inspectionTooltip === "line";
+  const { picked, pick, clear, fit } = usePickedLines(props.series, namesOneLine);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, everyDay, chartSeries, listed, times, stops, seriesTimes } = line;
@@ -162,8 +164,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
       series: chartSeries,
       includeZero: includeZero || zeroFloor,
       formatAxisValue,
+      fit,
     }),
-    [chartSeries, includeZero, zeroFloor, formatAxisValue],
+    [chartSeries, includeZero, zeroFloor, formatAxisValue, fit],
   );
   const valueAxis = useValueAxis(valueAxisKey);
   const geometry = useMemo(
@@ -173,10 +176,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
         height: drawnHeight,
         includeZero,
         zeroFloor,
+        fit,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
         rounded: !line.offered,
       }),
-    [chartSeries, width, plotHeight, includeZero, zeroFloor, valueAxis.margin, line.offered],
+    [chartSeries, width, plotHeight, includeZero, zeroFloor, fit, valueAxis.margin, line.offered],
   );
   // A period with nothing to plot has no drawing of its own: the last one stays, unseen, so it can fade out and the next
   // period goes on from it.
@@ -198,12 +202,12 @@ export function LineChart(props: LineChartProps): JSX.Element {
     drawn.plot.left + drawn.plot.width,
     !drawn.empty,
   );
-  // Another point step is another line, on axes of its own, so it morphs like a period change.
+  // Another point step is another line, on axes of its own, so it morphs like a period change; so do other picked lines.
   const clipId = `${props.id}-plot-clip`;
   useGeometryMorph(
     seriesLayer,
     drawn,
-    `${props.updateKey ?? ""} ${props.interval?.value ?? ""}`,
+    `${props.updateKey ?? ""} ${props.interval?.value ?? ""} ${[...(fit ?? [])].join()}`,
     drawn.empty || valueAxis.ready,
     seriesFrame,
     clipId,
@@ -214,7 +218,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
   if (!geometry.empty) filled.current = along.filled;
   const xByTime = positionsByTime(geometry.series);
   // A filled line reads the day under the pointer; otherwise the reading lands on the nearest recorded point.
-  const namesOneLine = props.inspectionTooltip === "line";
   const [pointedLine, setPointedLine] = useState<string | null>(null);
   const scrub = usePlotScrub<number>({
     width: layout.width,
@@ -319,7 +322,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ]
     : undefined;
   const bucket = activeTime === undefined ? null : (props.bucketNote?.(activeTime, show) ?? null);
-  const valueSummary = idleNow ? NO_HOLDING : describeValues(inspectionSeries, activeTime, show);
+  const valueSummary = idleNow ? NO_HOLDING : describeValues(inspectionSeries, activeTime, show, fit);
   function resetInspection(): void {
     setScrubbed(null);
     setHovered(null);
@@ -397,7 +400,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             {inspection && <ChartCrosshair x={activeX} top={geometry.plot.top} bottom={baseline} />}
           </ReadingFade>
           <PlotClip id={clipId} plot={geometry.plot} />
-          <g ref={seriesFrame} class="chart-lines">
+          <g ref={seriesFrame} class="chart-lines" data-fitted={fit === undefined ? undefined : ""}>
             <g ref={seriesLayer}>
               <g class="plot-sweep">
                 <ChartSeriesLayer
@@ -409,7 +412,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   lastTime={lastTime}
                   fillFirst={props.fillFirst === true}
                   hidden={hidden}
-                  picked={picked}
+                  picked={fit ?? picked}
                   many={namesOneLine}
                   {...(props.rings === undefined ? {} : { rings: props.rings })}
                   {...(props.idleAt === undefined ? {} : { idleAt: props.idleAt })}

@@ -58,6 +58,24 @@ describe("dashboardFor", () => {
     expect(dashboard.heroTrend).toHaveLength(model.dates.length);
   });
 
+  it("runs a sold fund's money line along zero, as its own page does, never at what the sale left", () => {
+    const model = demoPortfolio("typical");
+    const series = computeDashboard(model, "All").fundSeries;
+    let sold = 0;
+    for (const fund of model.funds) {
+      const money = series.find((entry) => entry.companionOf === fund.isin);
+      expect(money?.id).toBe(`${fund.isin}-invested`);
+      for (const [index, idle] of (fund.plotted?.idle ?? []).entries()) {
+        const time = Date.parse(`${model.dates[index] ?? ""}T00:00:00Z`);
+        const point = money?.points.find((candidate) => candidate.time === time);
+        if (!idle || point === undefined) continue;
+        sold++;
+        expect(point.value).toBe(0);
+      }
+    }
+    expect(sold).toBeGreaterThan(0);
+  });
+
   it("limits the series to the range but keeps each fund's trend over the whole history", async () => {
     const { computeDashboard } = await import("./dashboard-data");
     const model = demoPortfolio("typical");

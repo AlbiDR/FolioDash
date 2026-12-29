@@ -155,16 +155,18 @@ export function computeDashboard(
         return extra === null ? [] : [extra];
       })(),
     ],
-    // Each fund's money invested is drawn beneath its value, in the same color, dotted and faded.
+    // Each fund's money invested is drawn beneath its value, in the same color, dotted and faded, and along zero while the
+    // fund is sold, as on the fund's own page.
     fundSeries: [
       ...funds.map((fund) => ({
         id: `${fund.isin}-invested`,
         label: `${fund.name}: net invested`,
         fundColor: colors.get(fund.isin),
         muted: true,
+        companionOf: fund.isin,
         points: indexes.map((index) => ({
           time: timeAt(index),
-          value: centsToEuros((fund.plotted?.netInvested ?? fund.netInvested)[index] ?? null),
+          value: centsToEuros((fund.plotted?.shownNetInvested ?? fund.netInvested)[index] ?? null),
         })),
       })),
       ...funds.map((fund) => ({

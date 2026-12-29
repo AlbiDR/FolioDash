@@ -23,14 +23,18 @@ import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { ValueLabel } from "./axis/value-label";
 
-/** The values at one time, spoken: each plain line's label and figure, or "Not known" where it has no point there. */
+/**
+ * The values at one time, spoken: each plain line's label and figure, or "Not known" where it has no point there. While
+ * the axis fits some lines (`fit`), the others are not drawn, so they are not spoken either.
+ */
 export function describeValues(
   series: readonly PlottedSeries[],
   time: number | undefined,
   show: (value: number) => string,
+  fit?: PickedLines,
 ): string {
   return series
-    .filter((entry) => !entry.muted)
+    .filter((entry) => !entry.muted && fit?.has(entry.id) !== false)
     .map((entry) => {
       const point = entry.points.find((candidate) => candidate.time === time);
       return `${entry.label}: ${point === undefined ? NOT_KNOWN : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;

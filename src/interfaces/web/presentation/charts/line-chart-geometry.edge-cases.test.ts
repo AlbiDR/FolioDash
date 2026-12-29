@@ -67,4 +67,17 @@ describe("chart geometry", () => {
     const chart = computeLineChart([line("a", [9000, 9500])], { ...LAYOUT, zeroFloor: true });
     expect(chart.domain?.value[0]).toBe(0);
   });
+
+  it("fits the axis to the named lines alone, lowest to highest, and keeps the others in place on it", () => {
+    const lines = [line("small", [400, 500]), line("beside", [450, 900]), line("large", [9000, 9500])];
+    const whole = computeLineChart(lines, { ...LAYOUT, zeroFloor: true });
+    const fitted = computeLineChart(lines, { ...LAYOUT, zeroFloor: true, fit: new Set(["small", "beside"]) });
+    const own = computeLineChart(lines.slice(0, 2), { ...LAYOUT, includeZero: false });
+    expect(whole.domain?.value[0]).toBe(0);
+    expect(fitted.domain).toEqual(own.domain);
+    expect(fitted.series.slice(0, 2)).toEqual(own.series);
+    // The large line is exactly where the scale puts it, above the plot, never squeezed into it.
+    expect(fitted.series[2]?.points[0]?.y).toBeLessThan(fitted.plot.top);
+    expect(fitted.xTicks).toEqual(whole.xTicks);
+  });
 });

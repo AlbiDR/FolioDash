@@ -21,7 +21,7 @@ export const change = {
     ["28 July 2022", "July 2022 close", "−764,16€"], ["26 August 2022", "August 2022 close", "−127,52€"],
     ["19 September 2022", "Statement", "−819,84€"], ["28 October 2022", "October 2022 close", "−1˙001,33€"], ["28 November 2022", "November 2022 close", "−1˙519,60€"]],
 };
-export const chartLinesNote = "Dotted line: net invested. A gap in a line means the fund was not held that month.";
+export const chartLinesNote = "Dotted line: net invested. A gap in a line means the fund was not held that month. With funds picked, the scale fits those funds and may not start at zero.";
 export const returns = { title: "Returns: how they’re measured", body: "Each month is measured from the previous month’s close. Money paid in or taken out counts at the statement that records it, so when it moved during a month, its percentage is an estimate." };
 export const definitions = [
   ["Portfolio value", "What your funds are worth on the latest bank statement. Cash in the account is not included."],

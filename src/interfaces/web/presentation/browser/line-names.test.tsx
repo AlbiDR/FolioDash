@@ -9,6 +9,7 @@ import "../../shared/tokens.css";
 import "../../app/styles/controls-and-charts.css";
 import "../charts/charts.css";
 import "../charts/chart-inspection.css";
+import "../../shared/ui/motion/state-charts.css";
 
 const host = document.createElement("div");
 host.style.width = "360px";
@@ -29,6 +30,7 @@ const series: ChartSeries[] = [
     id: "held-invested",
     label: "Held fund: net invested",
     muted: true,
+    companionOf: "held",
     fundColor: { kind: "held", of: 8, slot: 1 },
     points: points([80, 80, 80, 80, 80]),
   },
@@ -138,13 +140,15 @@ async function pick(name: string): Promise<HTMLInputElement> {
   return box;
 }
 const standing = (): (string | undefined)[] =>
-  [...host.querySelectorAll<SVGGElement>(".chart-series.focused")].map((line) => line.dataset["series"]);
+  [...host.querySelectorAll<SVGGElement>(":not(.camera-ghost) > .plot-sweep .chart-series.focused")].map(
+    (line) => line.dataset["series"],
+  );
 
 it("reads every picked line at once, wherever the plot is pointed at", async () => {
   const svg = await draw();
   await pick("Held fund");
   const sold = await pick("A sold fund with a rather long name");
-  expect(standing()).toEqual(["held", "sold"]);
+  expect(standing()).toEqual(["held-invested", "held", "sold"]);
   // Pointing at a line that is not picked still compares the picked ones.
   await pointAt(svg, "sold-first", 1, "pointermove", "mouse");
   expect(rows()).toEqual(["Held fund92 EUR", "A sold fund with a rather long name42 EUR"]);
@@ -157,7 +161,7 @@ it("reads every picked line at once, wherever the plot is pointed at", async () 
   await act(() => {
     sold.click();
   });
-  expect(standing()).toEqual(["held"]);
+  expect(standing()).toEqual(["held-invested", "held"]);
   await pointAt(svg, "held", 1, "pointermove", "mouse");
   expect(rows()).toEqual(["Held fund92 EUR"]);
 });
@@ -187,7 +191,65 @@ it("lets every picked line go with the reset", async () => {
     host.querySelector<HTMLButtonElement>("[aria-label='Reset chart inspection']")?.click();
   });
   expect(standing()).toEqual([]);
-  expect(host.querySelectorAll(".chart-series.unfocused, label.pick input:checked")).toHaveLength(0);
+  expect(host.querySelectorAll(":not(.camera-ghost) > .plot-sweep .unfocused, label.pick input:checked")).toHaveLength(
+    0,
+  );
+});
+
+const ticks = (): number[] =>
+  [...host.querySelectorAll<SVGGElement>(".chart-value-axis:not([aria-hidden]) [data-tick]")].map((tick) =>
+    Number(tick.dataset["tick"]),
+  );
+const line = (id: string): SVGGElement => {
+  const found = [...host.querySelectorAll<SVGGElement>(`[data-series="${id}"]`)].at(-1);
+  if (found === undefined) throw new Error("The line is missing");
+  return found;
+};
+
+it("fits the axis to the picked lines, shows them alone, and goes back to all of them", async () => {
+  await draw();
+  const whole = ticks();
+  expect(whole[0]).toBe(0);
+  await pick("Held fund");
+  // From the money put in (80) to the highest value (98), as on the fund's own page.
+  await expect.poll(() => ticks()[0]).toBeGreaterThanOrEqual(75);
+  expect(ticks().at(-1)).toBeLessThanOrEqual(100);
+  await expect.poll(() => getComputedStyle(line("sold")).opacity).toBe("0");
+  expect(getComputedStyle(line("held-invested")).opacity).toBe("1");
+  // Another fund widens it, down to the zero it was sold to.
+  await pick("A sold fund with a rather long name");
+  await expect.poll(() => ticks()[0]).toBe(0);
+  await expect.poll(() => getComputedStyle(line("sold")).opacity).toBe("1");
+  expect(host.querySelector<HTMLInputElement>("input[type='range']")?.getAttribute("aria-valuetext")).not.toContain(
+    "Sold first",
+  );
+  await act(() => {
+    host.querySelector<HTMLButtonElement>("[aria-label='Reset chart inspection']")?.click();
+  });
+  await expect.poll(ticks).toEqual(whole);
+  await expect.poll(() => getComputedStyle(line("sold-first")).opacity).toBe("1");
+});
+
+it("moves to the picked lines' scale as one glide, with no step at its start or its end", async () => {
+  await draw();
+  const box = await pick("A sold fund with a rather long name");
+  await act(() => {
+    box.click();
+  });
+  await expect.poll(() => host.querySelector("[data-morphing]")).toBeNull();
+  const height = (): number => line("held").querySelector("path.line")?.getBoundingClientRect().top ?? NaN;
+  const before = height();
+  await pick("Held fund");
+  const seen = [before];
+  while (host.querySelector("[data-morphing]") !== null) {
+    seen.push(height());
+    await new Promise((done) => requestAnimationFrame(done));
+  }
+  seen.push(height());
+  const way = Math.abs((seen.at(-1) ?? 0) - before);
+  expect(seen.length).toBeGreaterThan(4);
+  expect(Math.abs((seen[1] ?? NaN) - before)).toBeLessThan(2);
+  expect(Math.abs((seen.at(-1) ?? NaN) - (seen.at(-2) ?? NaN))).toBeLessThan(Math.max(2, way * 0.05));
 });
 
 it("hides the values of compared lines while amounts are hidden", async () => {

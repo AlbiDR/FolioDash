@@ -9,7 +9,7 @@ import { portfolioAttention } from "../wrong-connect.mjs";
 import { size } from "./fund-states.mjs";
 import { card, heading, words, hint, none, fix, full } from "../wrong-kit.mjs";
 
-const COMPARED = ["Global Equity", "Emerging Markets", "Euro Bonds"];
+const COMPARED = ["Global Equity", "Emerging Markets", "Euro Bonds"], COMPARED_SCALE = [2000, 40000, [2000, 10000, 20000, 30000, 40000]]; // the scale is the app's for these three
 const fund = (name) => D.model.funds.find((f) => f.name === name);
 const inner = (c) => c.width - (c.phone ? 34 : 50); // the sheet's pads and its edge
 const worth = (month) => (p, c) => instance(p, C["Value card"], { Layout: c.phone ? "Phone" : "Desktop", Month: month }, full);
@@ -68,7 +68,7 @@ export const portfolioStates = [
     heading(s, "Monthly change in gain");
     none(s, "No month has a figure to show yet.");
   }]],
-  [["Three funds picked and read together: the others step back, in the names too", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, read: 30 })], ["Compare funds, with those three picked", (p, c) => {
+  [["Three funds picked and read together: the scale fits them, the other lines go and their names step back", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, scale: COMPARED_SCALE, read: 30 })], ["Compare funds, with those three picked", (p, c) => {
     const s = card(c, p, "Compare funds");
     heading(s, "Compare funds");
     keys(s, D.model.funds.map((f) => [f.name, D.fundColor(f)]), inner(c), COMPARED);

@@ -36,6 +36,8 @@ export interface ChartSeries {
    * invested). It is left out of the legend and the readout.
    */
   readonly muted?: boolean;
+  /** The id of the line this one goes with, such as a fund's net invested with its value: picked with it, they stand out together. */
+  readonly companionOf?: string;
   /** Observations to read, not a line to follow: drawn as separate markers, never joined, and left out of the inline legend. */
   readonly markers?: boolean;
   readonly points: readonly ChartPoint[];
@@ -53,6 +55,12 @@ export interface ChartLayout {
    * zero start is the honest baseline.
    */
   readonly zeroFloor?: boolean;
+  /**
+   * Fit the value axis to these lines alone, by id, from the lowest to the highest value among them, whatever
+   * `includeZero` and `zeroFloor` say for the whole chart. The other lines keep their exact place on that axis, which may
+   * be outside the plot, so the chart does not show them.
+   */
+  readonly fit?: ReadonlySet<string> | undefined;
   /**
    * Draw plain value lines as the decided monotone curve (design-studies.md, Curve; portfolio-mobile-redesign.md,
    * Settled conflicts). Off where the chart offers the Recorded line, which joins its statements straight (owner,
@@ -208,6 +216,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
       observed = true;
       minTime = Math.min(minTime, point.time);
       maxTime = Math.max(maxTime, point.time);
+      if (layout.fit?.has(entry.id) === false) continue;
       minValue = Math.min(minValue, point.value);
       maxValue = Math.max(maxValue, point.value);
     }
@@ -218,10 +227,11 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     minTime -= DAY_MS;
     maxTime += DAY_MS;
   }
-  if (layout.zeroFloor === true) {
+  const zeroFloor = layout.zeroFloor === true && layout.fit === undefined;
+  if (zeroFloor) {
     minValue = 0;
     maxValue = Math.max(maxValue, 0);
-  } else if (layout.includeZero) {
+  } else if (layout.includeZero && layout.fit === undefined) {
     minValue = Math.min(minValue, 0);
     maxValue = Math.max(maxValue, 0);
   }
@@ -299,7 +309,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
         detail: point.detail ?? null,
         role: point.role ?? null,
         x: round(xScale(point.time)),
-        y: round(yScale(layout.zeroFloor === true ? Math.max(0, point.value) : point.value)),
+        y: round(yScale(zeroFloor ? Math.max(0, point.value) : point.value)),
       };
       points.push(placed);
       run.push(placed);
