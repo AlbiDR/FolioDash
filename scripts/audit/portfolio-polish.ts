@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
 import { assertPortfolioLayout } from "./portfolio-layout.ts";
-import { assertFundContinuity } from "./motion/continuity.ts";
+import { assertFundContinuity, assertPlaceKept } from "./motion/continuity.ts";
 import { assertVeil } from "./motion/veil.ts";
 import { assertSidebarCollapse } from "./sidebar-collapse.ts";
 import { ANIMATIONS } from "./browsers/page-overflow-probes.ts";
@@ -230,6 +230,8 @@ await withLocalBrowser(async (browser) => {
   );
   results.push({ name: "sidebar collapse and reopen", result: await assertSidebarCollapse(browser) });
   results.push({ name: "holding row opens its fund as one transition", result: await assertFundContinuity(browser) });
+  await visit("overview", 1440, "many");
+  results.push({ name: "going back keeps the place", result: await assertPlaceKept(browser) });
   await visit("overview", 1440, "many");
   await waitFor(
     async () => (await evaluate(`${TIME_DRIVEN_MOTION}.every(a=>a.playState!=='running')`)) === true,

@@ -1,3 +1,4 @@
+import { isReturnedToFurtherDown } from "./page-return";
 import { useLayoutEffect, useState } from "preact/hooks";
 
 /** The movement a press starts has ended by then: the longest one, a thumb with its hold, takes 520ms. */
@@ -6,9 +7,12 @@ export const REST_MS = 600;
 /** What shows that a person already uses the page: then nothing of it may be missing. */
 const USED = ["scroll", "wheel", "touchmove", "pointerdown", "keydown"] as const;
 
-/** False on the page the app opens or reloads with: that one is whole from its first frame, so nothing in it moves later. */
+/**
+ * False on the page the app opens or reloads with, and on one returned to at the place where it was left: those are whole
+ * from their first frame, so nothing in them moves later and the place is there.
+ */
 export function cameFromAnotherPage(): boolean {
-  return document.getElementById("main-content")?.dataset["arrival"] === "entered";
+  return document.getElementById("main-content")?.dataset["arrival"] === "entered" && !isReturnedToFurtherDown();
 }
 
 /**

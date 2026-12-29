@@ -10,6 +10,7 @@ import type { Corrections } from "../../../presentation/statement-fix/correction
 import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { usePrivacy } from "../../../presentation/privacy/privacy";
+import { useKept } from "../../../shared/hooks/use-kept";
 import { useStepCamera } from "../../../shared/motion/step/step-camera";
 import { Icon } from "../../../shared/ui/icons";
 import { Card } from "../../../shared/controls/cards/card";
@@ -53,7 +54,7 @@ export function MonthsView(props: {
 function Months(props: { readonly model: OverviewModel; readonly corrections?: Corrections | undefined }): JSX.Element {
   const { months } = props.model;
   const dates = months.map((month) => month.date);
-  const [selected, setSelected] = useState<IsoDate | "">("");
+  const [selected, setSelected] = useKept<IsoDate | "">("months-statement", "");
   // A deleted statement gives its place to the one after it, or to the one before it where it was the newest.
   const date =
     dates.find((entry) => entry === selected) ??

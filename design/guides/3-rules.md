@@ -12,6 +12,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 - What senses a pointer stays put: a hover never moves or resizes a control, and a press shrinks it only by the shared tokens (UXC-14).
 - The second half of a double click or tap does nothing where the first half changed the screen (UXC-15).
 - An item of a list lights up for a mouse or the keyboard, never for a passing finger, and stays lit across the gap to the next (UXC-16).
+- Going back leads to where the person was: the same place, order, filter and search (UXC-17).
 - Never change the meaning of a word, label or figure. The app's words are the reference.
 - The app's own contracts for money, privacy, motion and accessibility come before this file.
 

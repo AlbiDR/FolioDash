@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef, useState } from "preact/hooks";
+import { useKept } from "../../shared/hooks/use-kept";
 import { EmptyNote } from "../../shared/ui/empty-note";
 import { Icon } from "../../shared/ui/icons";
 import { HoldingsList } from "./holdings-list";
@@ -94,8 +95,8 @@ export function HoldingsCard(props: {
   readonly closed: readonly OverviewFund[];
 }): JSX.Element {
   const { funds, dates, held } = props;
-  const [fundQuery, setFundQuery] = useState("");
-  const [holdingsSort, setHoldingsSort] = useState<HoldingsSort | null>(null);
+  const [fundQuery, setFundQuery] = useKept("holdings-search", "");
+  const [holdingsSort, setHoldingsSort] = useKept<HoldingsSort | null>("holdings-sort", null);
   const searchInput = useRef<HTMLInputElement>(null);
   function clearSearch(): void {
     setFundQuery("");

@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useMemo, useRef, useState } from "preact/hooks";
+import { useMemo, useRef } from "preact/hooks";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import { MonthlyBars } from "../../presentation/charts/monthly-bars";
 import { euroAxisLabel, euroLabel } from "./model/chart/chart-data";
@@ -10,6 +10,7 @@ import type { OverviewModel } from "./model/overview-model";
 import { MonthByFund, MonthChangeHeader } from "./month-change-rows";
 import { useFirstArrival } from "../../presentation/charts/motion/use-first-arrival";
 import { usePrivacy } from "../../presentation/privacy/privacy";
+import { useKept } from "../../shared/hooks/use-kept";
 import { Card } from "../../shared/controls/cards/card";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useStepCamera } from "../../shared/motion/step/step-camera";
@@ -30,7 +31,7 @@ export function MonthlyChangeCard(props: {
   readonly range: ChartRange;
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
 }): JSX.Element {
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useKept<string | null>("monthly-change", null);
   const change = useMemo(() => monthChange(props.model, chosen as IsoDate | null), [props.model, chosen]);
   const month = change?.key ?? "";
   const card = useRef<HTMLElement>(null);

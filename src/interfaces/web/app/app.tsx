@@ -38,6 +38,7 @@ import { correctionsFor } from "./corrections";
 import { ImportRoutes, type HandedFile } from "./app-import-routes";
 import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
 import { createPageGate } from "./platform/background-loading";
+import { useReadPlaces } from "./platform/use-read-places";
 import { activityDaysFor } from "../features/activity/activity-model";
 import {
   NO_CHECKPOINTS,
@@ -66,6 +67,7 @@ export function App(): JSX.Element {
   const [route, setRoute] = useState<Route>(routeFrom(window.location.hash));
   // The screens that led here, so the title bar's arrow goes one of them back.
   const [trail, setTrail] = useState<readonly Route[]>([route]);
+  const places = useReadPlaces(page, hrefOf(route));
   const [navigationEntry, setNavigationEntry] = useState(() => navEntryOf(route));
   const [statementLocked, setStatementLocked] = useState(false);
   const [jsonImportLocked, setJsonImportLocked] = useState(false);
@@ -110,7 +112,7 @@ export function App(): JSX.Element {
         setRoute(routeFrom("#overview"));
         setTrail([routeFrom("#overview")]);
       }
-      window.scrollTo(0, 0);
+      places.openAnew();
     });
   });
   const settleDemo = demo.settle;
@@ -123,6 +125,7 @@ export function App(): JSX.Element {
     setImportUnsaved(false);
     // The way here may hold a fund of that session.
     setTrail((way) => way.slice(-1));
+    places.forget();
   }, [demoId]);
   const inDemo = demo.open !== null;
   const session = demo.open?.session ?? own;
@@ -228,7 +231,7 @@ export function App(): JSX.Element {
         settleDemo();
         setRoute(destination);
         setTrail((way) => trailTo(way, destination));
-        window.scrollTo(0, 0);
+        places.turn(hrefOf(destination), trail.map(hrefOf));
         // shared-allow focus-after-frame: the page takes focus inside the page change's own transition, timed by the motion layer
         requestAnimationFrame(() => page.current?.focus({ preventScroll: true }));
       });
@@ -241,7 +244,7 @@ export function App(): JSX.Element {
     return () => {
       window.removeEventListener("hashchange", moved);
     };
-  }, [lock, route, pageMotion, settleDemo]);
+  }, [lock, route, trail, places, pageMotion, settleDemo]);
 
   // A newer version of the app swaps in by itself when nobody could notice; otherwise it waits for the person's choice.
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);

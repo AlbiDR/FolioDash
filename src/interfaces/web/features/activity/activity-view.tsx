@@ -1,9 +1,10 @@
 import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import { ScreenIntro } from "../../presentation/screen-intro";
+import { useKept } from "../../shared/hooks/use-kept";
 import { Field } from "../../shared/controls/field";
 import { SelectField } from "../../shared/controls/select-field";
-import { useMemo, useRef, useState } from "preact/hooks";
+import { useMemo, useRef } from "preact/hooks";
 import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { AnimatedFigure } from "../../presentation/figures/animated-figure";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
@@ -129,10 +130,10 @@ const DayRow = memo(
 /** Read-only browsing of recorded expense days. Totals and completeness come from the canonical expense model. */
 export function ActivityView(props: ActivityViewProps): JSX.Element {
   const { days } = props;
-  const [status, setStatus] = useState<ActivityStatus>("all");
-  const [chosenMonth, setMonth] = useState("");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<ActivitySort>("newest");
+  const [status, setStatus] = useKept<ActivityStatus>("activity-status", "all");
+  const [chosenMonth, setMonth] = useKept("activity-month", "");
+  const [query, setQuery] = useKept("activity-search", "");
+  const [sort, setSort] = useKept<ActivitySort>("activity-sort", "newest");
   const hidden = usePrivacy();
   // While amounts are hidden the chosen sort is kept, and comes back once they are shown.
   const order = shownSort(sort, hidden);

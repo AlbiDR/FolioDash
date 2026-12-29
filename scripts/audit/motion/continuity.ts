@@ -41,3 +41,32 @@ export async function assertFundContinuity(
   );
   return { title: seen.name, groups: seen.pseudo };
 }
+
+/** Going back from a fund leads to the same place on Portfolio, with the same order of funds (UXC-17). */
+export async function assertPlaceKept(browser: Pick<LocalBrowser, "evaluate" | "waitFor">): Promise<string> {
+  const { evaluate, waitFor } = browser;
+  const where = `(() => {
+    const cards = [...document.querySelectorAll('.holdings-list a[href^="#fund/"]')];
+    return JSON.stringify([document.getElementById('holdings-sort')?.value, cards[3]?.getAttribute('href'), Math.round(cards[3]?.getBoundingClientRect().top)]);
+  })()`;
+  await evaluate(`(() => {
+    const sort = document.getElementById('holdings-sort');
+    sort.value = 'value:desc';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelectorAll('.holdings-list a[href^="#fund/"]')[3].scrollIntoView({ block: 'center', behavior: 'instant' });
+  })()`);
+  await waitFor(async () => {
+    const first = await evaluate(where);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return first === (await evaluate(where));
+  }, "the sorted funds are at rest");
+  const left = String(await evaluate(where));
+  await evaluate(`document.querySelectorAll('.holdings-list a[href^="#fund/"]')[3].click()`);
+  await waitFor(
+    async () => (await evaluate("document.querySelector('.fund-page') !== null && scrollY === 0")) === true,
+    "the fund opens at its top",
+  );
+  await evaluate("history.back()");
+  await waitFor(async () => (await evaluate(where)) === left, "going back returns to the same place and order");
+  return left;
+}
