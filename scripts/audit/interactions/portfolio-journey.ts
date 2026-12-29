@@ -2,6 +2,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { DOUBLE_PRESS_MS } from "../../../src/interfaces/web/shared/controls/actions/stray-press.ts";
 
 export async function portfolioJourney({
   call,
@@ -214,18 +215,20 @@ export async function portfolioJourney({
     monthCard,
     "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",
   );
-  // Tapping a bar chooses its month and the figures follow; tapping it again returns to the latest month.
+  // Tapping a bar chooses its month and the figures follow; a double click chooses it as well (UXC-15), and tapping it
+  // again later returns to the latest month.
   await evaluate(
-    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();window.__monthLabel=document.querySelector('.month-change-label').textContent;svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
+    "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();window.__monthLabel=document.querySelector('.month-change-label').textContent;for(let half=0;half<2;half++)svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
   );
   await waitFor(
     async () =>
       (await evaluate(
         "/^[A-Z][a-z]+ \\d{4}$/.test(document.querySelector('.month-change-label')?.textContent??'')&&document.querySelector('.month-change-label').textContent!==window.__monthLabel",
       )) === true,
-    "tapping a bar chooses its month",
+    "double-clicking a bar chooses its month",
   );
   await check(monthCard, "a chosen month's rows still add up to its figure");
+  await delay(DOUBLE_PRESS_MS);
   await evaluate(
     "(()=>{const svg=document.querySelector('.monthly-card .bars-svg');const bars=[...svg.querySelectorAll('.bar')];const box=bars[bars.length-8].getBoundingClientRect();const frame=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:box.left+box.width/2,clientY:frame.top+frame.height/2}))})()",
   );
