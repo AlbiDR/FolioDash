@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { navEntryOf, routeFrom } from "./routes";
+import { behind, hrefOf, navEntryOf, type Route, routeFrom, trailTo } from "./routes";
 
 describe("routeFrom", () => {
   it("reads the main screens", () => {
@@ -44,5 +44,31 @@ describe("checkpoints route", () => {
   it("reads the checkpoints screen and files it under the portfolio", () => {
     expect(routeFrom("#checkpoints")).toEqual({ name: "checkpoints" });
     expect(navEntryOf({ name: "checkpoints" })).toBe("overview");
+  });
+});
+
+describe("the way back", () => {
+  const FUND = "#fund/US0378331005";
+  const walk = (...hashes: string[]): string | null => {
+    const trail = hashes.map(routeFrom).reduce<readonly Route[]>(trailTo, []);
+    const back = behind(trail);
+    return back === null ? null : hrefOf(back);
+  };
+
+  it("goes one screen back, to where this one was opened from", () => {
+    expect(walk("#overview", FUND)).toBe("#overview");
+    expect(walk("#overview", "#months", FUND)).toBe("#months");
+    expect(walk("#overview", FUND, "#months")).toBe(FUND);
+    expect(walk("#import", "#months")).toBe("#import");
+    expect(walk("#connection", "#checkpoints")).toBe("#connection");
+  });
+
+  it("never goes in circles between two screens that open each other", () => {
+    expect(walk("#overview", FUND, "#months", FUND)).toBe("#overview");
+  });
+
+  it("has nowhere to go on a main screen, and goes to Portfolio from one opened by its address", () => {
+    expect(walk("#overview", FUND, "#activity")).toBeNull();
+    expect(walk(FUND)).toBe("#overview");
   });
 });

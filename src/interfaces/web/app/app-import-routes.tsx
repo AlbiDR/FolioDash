@@ -5,7 +5,9 @@ import type { SessionState } from "../../../applications/session/session-model";
 import type { Route } from "./routes";
 import { HistoryView, ImportView, prepareImport } from "./app-views";
 import type { Session } from "./session/session";
+import { overviewFor } from "./app-model";
 import { correctionsFor } from "./corrections";
+import { fundColors } from "../features/overview/model/fund-colors";
 import { buildManualSheet } from "../../../adapters/fideuram/fideuram-manual-sheet";
 import { Disclosure } from "../shared/controls/disclosure";
 import { StandAside } from "../features/import/steps/stand-aside";
@@ -28,6 +30,8 @@ export function ImportRoutes(props: {
   /** A file chosen on another page for a saved statement, with the spreadsheet it was chosen in. */
   handed?: HandedFile | null;
   onHanded?: () => void;
+  /** Gives the title bar's arrow somewhere to go back to, or takes it away. */
+  onBack?: (back: (() => void) | null) => void;
 }): JSX.Element {
   const { route, data, jsonImportLocked, statementLocked, setStatementLocked, setJsonImportLocked, session } = props;
   // The history file is one more way to begin, so it stands aside while a statement is entered or reviewed. It stays on
@@ -43,6 +47,7 @@ export function ImportRoutes(props: {
             buildSheet={buildManualSheet}
             {...(data.units === undefined ? {} : { units: data.units })}
             ledger={data.ledger}
+            colors={fundColors(overviewFor(data.ledger, "recorded", data.units).funds)}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}
@@ -56,6 +61,7 @@ export function ImportRoutes(props: {
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}
             onBeginning={setBeginning}
+            {...(props.onBack === undefined ? {} : { onBack: props.onBack })}
           />
         </div>
       )}
@@ -76,6 +82,7 @@ export function ImportRoutes(props: {
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}
             onBeginning={setBeginning}
+            {...(props.onBack === undefined ? {} : { onBack: props.onBack })}
           />
         </div>
       )}

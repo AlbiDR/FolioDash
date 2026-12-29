@@ -21,6 +21,10 @@ afterEach(() => {
   localStorage.removeItem(KEY);
 });
 
+/** The title bar's arrow, which the import lends its way back to. */
+let goBack = (): void => {
+  throw new Error("No way back");
+};
 async function show(session: Session, name: "import" | "history"): Promise<void> {
   render(
     <PrivacyProvider hidden={false}>
@@ -34,6 +38,9 @@ async function show(session: Session, name: "import" | "history"): Promise<void>
           setJsonImportLocked={() => undefined}
           setImportUnsaved={() => undefined}
           session={session}
+          onBack={(back) => {
+            if (back !== null) goBack = back;
+          }}
         />
       </Suspense>
     </PrivacyProvider>,
@@ -76,9 +83,10 @@ it("writes a statement that was being typed back neither, once the device is for
   await show(session, "import");
   await expect.poll(() => host.textContent).toContain("Enter values");
   await press(host, "Enter values");
-  await answerTo(host, "Did you buy or sell any funds?", "No");
+  await answerTo(host, "Did you buy or sell any funds", "No");
   await expect.poll(() => localStorage.getItem(KEY)).not.toBeNull();
-  await press(host, "Use an Excel file instead");
+  goBack();
+  await settle();
   await expect.poll(() => host.textContent).toContain("Go on typing");
 
   session.forgetFromElsewhere();

@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
@@ -23,9 +23,11 @@ import {
   type ManualOutcome,
   readManualPath,
 } from "./manual-path";
+import type { FundColors } from "./last-statement-card";
 import { MoneyStep } from "./money-step";
 import { seenParts, ValuesStep } from "./values-step";
 import "../styles/manual.css";
+import "../styles/money-step.css";
 
 /** 1 says whether anything was bought or sold, 2 types the values, 3 checks the result. */
 export type ManualStage = 1 | 2 | 3;
@@ -34,6 +36,7 @@ const NOT_REFUSED: { readonly money: boolean; readonly values: ReadonlySet<strin
   money: false,
   values: new Set(),
 };
+const NO_COLORS: FundColors = new Map();
 const HEADING = { 1: "manual-money-heading", 2: "manual-values-heading", 3: "manual-check-heading" } as const;
 
 /**
@@ -54,6 +57,10 @@ export function ManualEntry(props: {
   readonly onSaveLock?: (locked: boolean) => void;
   /** Whether anything typed here is not saved yet. */
   readonly onUnsaved?: (unsaved: boolean) => void;
+  /** Each fund's color, as every other screen shows it. */
+  readonly colors?: FundColors | undefined;
+  /** The way to give the bank's file instead, over the first step. */
+  readonly file?: ComponentChildren;
   /** Opens the list for a day before the latest saved statement. */
   readonly onOlder?: ((day: string) => void) | undefined;
   /** Keeps what is typed on this device until it is saved. Left out for a correction. */
@@ -140,20 +147,25 @@ export function ManualEntry(props: {
     setDraft((current) => ({ ...current, fresh: update(current.fresh) }));
   };
 
-  /** Sold, said on a fund that nothing had been ticked for: the first answer follows, and no other fund's does. */
-  function soldAll(isin: string): void {
+  /** Something picked for a fund says yes to the first question. Picks from before another answer do not come back with it. */
+  function pick(change: (current: ManualDraft) => ManualDraft): void {
     setDraft((current) => {
-      const said = current.moneyMoved === "yes";
-      const held = said
-        ? current.held
-        : Object.fromEntries(Object.entries(current.held).map(([key, fund]) => [key, { ...fund, moved: false }]));
-      return {
-        ...current,
-        moneyMoved: "yes",
-        bought: said && current.bought,
-        held: { ...held, [isin]: { ...(held[isin] ?? UNTOUCHED), moved: true, happened: "soldAll" } },
-      };
+      if (current.moneyMoved === "yes") return change(current);
+      const held = Object.fromEntries(
+        Object.entries(current.held).map(([key, fund]) => [key, { ...fund, moved: false }]),
+      );
+      return change({ ...current, moneyMoved: "yes", bought: false, held });
     });
+  }
+  /** Sold, said on a fund that nothing had been picked for: the first answer follows, and no other fund's does. */
+  function soldAll(isin: string): void {
+    pick((current) => ({
+      ...current,
+      held: {
+        ...current.held,
+        [isin]: { ...(current.held[isin] ?? UNTOUCHED), moved: true, happened: "soldAll" },
+      },
+    }));
   }
   function startOver(): void {
     setFound(null);
@@ -184,17 +196,22 @@ export function ManualEntry(props: {
           headingId={HEADING[1]}
           draft={draft}
           path={path}
-          since={latest?.date}
+          last={latest}
+          colors={props.colors ?? NO_COLORS}
+          file={props.file}
           onOlder={path.date !== null && latest !== undefined && path.date < latest.date ? props.onOlder : undefined}
           refused={refused.money}
           change={(patch) => {
             setDraft((current) => ({ ...current, ...patch }));
           }}
           onTick={(isin, moved) => {
-            changeHeld(isin, { moved });
+            pick((current) => ({
+              ...current,
+              held: { ...current.held, [isin]: { ...(current.held[isin] ?? UNTOUCHED), moved } },
+            }));
           }}
           onBought={(bought) => {
-            setDraft((current) => ({
+            pick((current) => ({
               ...current,
               bought,
               fresh: bought && current.fresh.length === 0 ? [blank()] : current.fresh,

@@ -24,6 +24,7 @@ import { Disclosure } from "../shared/controls/disclosure";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { Notice } from "../shared/controls/notice";
 import { Button } from "../shared/controls/actions/button";
+import { IconButton } from "../shared/controls/actions/icon-button";
 
 /** The sidebar, hidden or shown as the shell says (toolbar/sidebar-state.tsx). */
 export function ShellNav(props: {
@@ -79,6 +80,8 @@ export function AppTopbar(props: {
   wide: boolean;
   route: Route;
   pageTitle: string;
+  /** One step back: to the screen this one was opened from, or inside the page itself. */
+  back: { readonly label: string; readonly to: string | (() => void) } | null;
   data: SessionState;
   source: SourceStatus | null;
   reviewLocked: boolean;
@@ -92,7 +95,8 @@ export function AppTopbar(props: {
   leaveDemo: (() => void) | null;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
-  const { header, wide, route, pageTitle, data, source, session, hidden, setHidden, pageMotion, reviewLocked } = props;
+  const { header, wide, route, pageTitle, back, data, source, session, hidden, setHidden, pageMotion, reviewLocked } =
+    props;
   const { updateReady, updatedTo, leaveDemo } = props;
   return (
     <header
@@ -103,13 +107,18 @@ export function AppTopbar(props: {
     >
       {wide && <SidebarToggle />}
       {/* The title moves aside for the button while it fades in, and takes its room back. */}
-      <ShowWhen
-        value={route.name === "fund" || route.name === "months" || route.name === "checkpoints"}
-        class="back-room"
-      >
-        <a class="icon-button back-button" href="#overview" aria-label="Back to Portfolio">
-          <Icon name="back" size={20} />
-        </a>
+      <ShowWhen value={back} class="back-room">
+        {({ label, to }) =>
+          typeof to === "string" ? (
+            <a class="icon-button back-button" href={to} aria-label={label}>
+              <Icon name="back" size={20} />
+            </a>
+          ) : (
+            <IconButton class="back-button" label={label} onClick={to}>
+              <Icon name="back" size={20} />
+            </IconButton>
+          )
+        }
       </ShowWhen>
       <div class="topbar-title">
         {/* One heading for every page, holding the current title; only a cold open plays its arrival. Its change is drawn

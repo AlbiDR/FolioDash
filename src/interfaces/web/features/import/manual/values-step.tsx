@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { EarlierMistake } from "../steps/earlier-mistake";
 import { useRef } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
@@ -83,7 +84,12 @@ export function ValuesStep(props: {
       </header>
       <Presence show={told.length > 0}>
         <section class="manual-section" aria-label="Funds you bought or sold">
-          {!path.first && <h4>You bought or sold</h4>}
+          {!path.first && (
+            <>
+              <h4>You bought or sold</h4>
+              <EarlierMistake />
+            </>
+          )}
           <div class="manual-funds" ref={funds}>
             {cards.map(({ item: entry, leaving }) =>
               entry.kind === "held" ? (

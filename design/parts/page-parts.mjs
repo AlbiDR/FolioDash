@@ -2,7 +2,7 @@
 import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark, decorate } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 import { current, months } from "../system/data.mjs";
-import { C, each, single, set, prop, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
+import { C, each, single, set, prop, optional, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
 import { chosenControl } from "./expense-states.mjs";
 
 export function expenseParts(track) {
@@ -44,6 +44,21 @@ export function expenseParts(track) {
     return f;
   }));
   prop("Label", cl);
+
+  // one of several that can be picked: flat in the track until it is, then raised like a chosen segment, with its tick
+  const pickNames = [], pickFigures = [];
+  set("Pick", each(["No", "Yes"]).map(([on, state]) => {
+    const chosen = on === "Yes";
+    const f = control(null, chosen ? "surface" : "flat", state, { name: `Picked=${on}, Interaction=${state}`, w: 184, h: 48, layout: "h", gap: "space/2", pad: ["space/1", "space/2"], cross: "center", radius: "shape/sm" });
+    if (chosen && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
+    rect(f, { name: "Swatch", fill: "fund/1", w: 10, h: 10, radius: "shape/xs" });
+    pickNames.push(text(f, "Global Equity", chosen ? "small/semibold" : "small/regular", chosen ? "color/accent" : "color/muted", { name: "Label", fill: true }));
+    pickFigures.push(text(f, "25˙185,81€", "small/regular", "color/text", { name: "Figure" }));
+    const tick = frame(f, { name: "Tick", w: 14, h: 14, ...centered });
+    if (chosen) icon(tick, "check", "size/icon-small", "color/accent");
+    return f;
+  }));
+  prop("Label", pickNames); prop("Figure", pickFigures); optional("Has figure", pickFigures);
 
   // a status is a dot and its words; the dot is hollow when nothing was saved
   const stl = [];

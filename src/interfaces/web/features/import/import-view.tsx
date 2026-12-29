@@ -8,7 +8,9 @@ import { historyBefore } from "../../../../core/statements/statement-change";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import { type StatementUnits, listedFunds } from "../../../../core/portfolio/share-price";
 import { keptEntry } from "./manual/kept-entry";
-import { ManualEntry, type ManualStage } from "./manual/manual-entry";
+import type { ManualStage } from "./manual/manual-entry";
+import { ManualPanel } from "./manual/manual-panel";
+import type { FundColors } from "./manual/last-statement-card";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
 import { ImportSaved } from "./saved/import-saved";
@@ -51,6 +53,8 @@ export function ImportView(props: {
   /** The units on the retained statements, so a typed share count that makes a price jump is flagged. */
   readonly units?: readonly StatementUnits[];
   readonly ledger: LedgerState;
+  /** Each fund's color, as every other screen shows it. */
+  readonly colors?: FundColors | undefined;
   /** The spreadsheet connected now, whichever way in is used: a save is checked only where it was sent. */
   readonly workbookId: string | undefined;
   readonly createRevision: () => string;
@@ -75,6 +79,8 @@ export function ImportView(props: {
   readonly onUnsaved?: (unsaved: boolean) => void;
   /** Whether the ways in are on screen, and not one statement that is being entered or reviewed. */
   readonly onBeginning?: (beginning: boolean) => void;
+  /** Takes the way back from a typed statement's first step, for the title bar's arrow. */
+  readonly onBack?: (back: (() => void) | null) => void;
 }): JSX.Element {
   const [phase, setPhase] = useState<ImportPhase>(props.initialPhase ?? { name: "idle" });
   const [sheetIndex, setSheetIndex] = useState(0);
@@ -311,11 +317,12 @@ export function ImportView(props: {
       <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
           {manualStarted && (
-            <ManualEntry
+            <ManualPanel
               ledger={ledger}
               createRevision={props.createRevision}
               buildSheet={props.buildSheet}
               {...(props.units === undefined ? {} : { units: props.units })}
+              colors={props.colors}
               onRecord={props.onRecord}
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
@@ -333,21 +340,15 @@ export function ImportView(props: {
               }}
               {...(save === undefined ? {} : { save })}
               workbookId={props.workbookId}
-            />
-          )}
-          {/* The last step asks one thing, so nothing leads away from it but its own way back. */}
-          {!props.historyMode && manualStage < 3 && (
-            <Button
-              level="quiet"
-              class="method-switch"
-              disabled={saveLocked || batchLocked}
-              aria-controls="file-entry-panel"
-              onClick={() => {
+              locked={saveLocked || batchLocked}
+              onFiles={(files) => {
                 setMethod("file");
+                void choose(files);
               }}
-            >
-              Use an Excel file instead
-            </Button>
+              shown={method === "manual"}
+              onMethod={setMethod}
+              onBack={props.onBack}
+            />
           )}
         </div>
         <div id="file-entry-panel" class="entry-panel" hidden={method !== "file"}>

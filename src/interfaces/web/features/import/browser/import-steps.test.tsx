@@ -26,6 +26,13 @@ afterEach(() => {
 });
 
 const LEDGER = oneMonth();
+/** The title bar's arrow, which the view lends its way back to. */
+let goBack = (): void => {
+  throw new Error("No way back");
+};
+const lendBack = (back: (() => void) | null): void => {
+  if (back !== null) goBack = back;
+};
 function show(result: () => RecordResult | Promise<RecordResult>, review: () => Promise<ImportReview>, hidden = false) {
   const { save, asked } = answeringSave(result);
   const beginnings: boolean[] = [];
@@ -36,6 +43,7 @@ function show(result: () => RecordResult | Promise<RecordResult>, review: () => 
         buildSheet={buildManualSheet}
         ledger={LEDGER}
         createRevision={() => "synthetic-preview"}
+        onBack={lendBack}
         onRecord={() => undefined}
         save={{ ...save, cadence: "valuation-date" }}
         workbookId={WORKBOOK}
@@ -161,10 +169,22 @@ it("hides the saved statements while values are typed, and brings the same ones 
   const saved = host.querySelector(".saved-statements");
   await press(host, "Enter values");
   await gone(".saved-statements");
-  await press(host, "Use an Excel file instead");
+  goBack();
+  await settle();
   expect(seen(".saved-statements")).toBe(true);
   expect(host.querySelector(".saved-statements")).toBe(saved);
   expect(saved?.closest("[inert]")).toBeNull();
+});
+
+it("takes the bank's file over the first typed step, and keeps what was answered there", async () => {
+  show(
+    () => RECORD_RESULTS.recorded,
+    () => Promise.resolve(reviewedFile(true)),
+  );
+  await press(host, "Enter values");
+  await chooseFile(host, "#statement-file-instead", "synthetic", "synthetic.xlsx");
+  await expect.poll(() => seen(".review")).toBe(true);
+  expect(seen("#manual-entry-panel")).toBe(false);
 });
 
 it("sets both typed amounts to nothing on No money moved for this fund, and sends nothing", async () => {
@@ -226,7 +246,8 @@ describe("from one step to the next", () => {
     }
     hold(0.4);
     for (const old of copies()) expect(shift(old)).toBeLessThan(0);
-    await go("Use an Excel file instead");
+    goBack();
+    await settle();
     // Turned round midway, the ways in go on from where they are drawn.
     hold(0);
     expect(shift(host.querySelector("#file-entry-panel"))).toBeLessThan(0);
@@ -238,7 +259,8 @@ describe("from one step to the next", () => {
     open();
     await go("Enter values");
     await type(host, ".value-row input", "1234");
-    await go("Use an Excel file instead");
+    goBack();
+    await settle();
     const typed = (part: ParentNode | undefined): string | undefined =>
       part?.querySelector<HTMLInputElement>(".value-row input")?.value;
     expect(typed(copies().find((copy) => copy.id === "" && copy.querySelector(".value-row") !== null))).toBe("1234");

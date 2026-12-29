@@ -37,23 +37,6 @@
   display: none;
 }
 
-/* ---------- Bought or sold ---------- */
-/* What the yes goes on to ask, under it. */
-.import fieldset.choice.manual-which {
-  padding: 0;
-}
-.manual-which-funds {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  column-gap: var(--space-3);
-}
-.manual-which > .hint {
-  margin: var(--space-2) 0 0;
-}
-.import fieldset.choice[aria-invalid="true"] input[type="checkbox"] {
-  border-color: var(--color-error);
-}
-
 /* ---------- Values ---------- */
 .manual-section {
   display: grid;

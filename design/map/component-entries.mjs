@@ -175,6 +175,13 @@ export const components = {
     status: "same",
     notes: ["The real control with appearance: none, so its keys, its name and its form stay; under forced colors the browser draws its own box again.", "The tick grows into place and shrinks out of it; at once under reduced motion.", "Also used in the app on Import and inside ConsentAction."],
   },
+  "Pick": {
+    app: "one row of PickMany",
+    code: ["shared/controls/choices/pick-many.tsx", "shared/controls/choices/pick-many.css", "shared/controls/choices/check-field.tsx", "shared/ui/motion/state-fields.css", "features/import/manual/money-step.tsx"],
+    variants: { Picked: ["No", "Yes"] }, states: RFPD,
+    status: "same",
+    notes: ["A CheckField whose box is not drawn: its keys, its name and its state are the browser's own.", "The figure is seen only where every pick is as wide as the track, as on a phone.", "A picked one rises and its tick grows into place; at once under reduced motion.", "Ruled out by the answer above, the track lies flat and the marks step back. A pick can still be pressed, and is then the answer Yes."],
+  },
 
   // Cards
   "Value card": {
@@ -408,7 +415,7 @@ export const components = {
     code: ["app/app-chrome.tsx", "app/styles/page-chrome.css", "app/styles/phone.css"],
     variants: { Place: ["Desktop", "Phone"], Back: ["No", "Yes"], Status: ["None", "Shown", "Updated"] }, states: [],
     status: "same",
-    notes: ["The history page's title becomes Import history, from Import a whole history (TITLES in app/app-model.ts; scripts/lib/demo-page.ts repeats it).", "Pinned while scrolling on desktop; on a phone it scrolls away like a large title.", "The order on screen must be the order in the markup, or Tab jumps: move the theme control in the code, not with CSS.", "The title morphs between screens and takes two lines when long; on a screen under 368px (336px of bar) the controls take a second row.", "On a phone keep the safe area at the top.", "On a phone the status takes a row of its own under the title and the controls, with room for a long title; the whole row is the target, at least 48px high in the app. Under 60rem of bar the short words stay.", "Updated is desktop only.", "Every 40px control, and the 32px theme option, carries a 48px hit box that the drawing does not show, so on a phone the controls stand 8px apart instead of the drawn 4."],
+    notes: ["Back goes one screen back, to the one this was opened from (behind in app/routes.ts): on a fund, Month by month and Checkpoints. Opened by their address, they go back to Portfolio. On the first step of a statement typed by hand it is a button, \"Back to Import\", to the ways of adding one.", "The history page's title becomes Import history, from Import a whole history (TITLES in app/app-model.ts; scripts/lib/demo-page.ts repeats it).", "Pinned while scrolling on desktop; on a phone it scrolls away like a large title.", "The order on screen must be the order in the markup, or Tab jumps: move the theme control in the code, not with CSS.", "The title morphs between screens and takes two lines when long; on a screen under 368px (336px of bar) the controls take a second row.", "On a phone keep the safe area at the top.", "On a phone the status takes a row of its own under the title and the controls, with room for a long title; the whole row is the target, at least 48px high in the app. Under 60rem of bar the short words stay.", "Updated is desktop only.", "Every 40px control, and the 32px theme option, carries a 48px hit box that the drawing does not show, so on a phone the controls stand 8px apart instead of the drawn 4."],
     undrawn: ["Light or dark chosen by hand on the theme switch", "The refresh button's answers, in its place", "The controls on a second row, on a screen under 368px"],
   },
   "Popup header": {

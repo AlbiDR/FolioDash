@@ -19,7 +19,7 @@ export const errors = [
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Below is what was different and what was left out. Nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
   [["Typed by hand: no answer yet", (p, c) => {
     const s = card(c, p, "Typed by hand");
-    heading(s, "Did you buy or sell any funds?");
+    heading(s, "Did you buy or sell any funds since 15 Dec?");
     P.yesNo(s, c.phone);
     words(s, "Choose yes or no.", "small/regular", "color/loss");
   }], ["Typed by hand: a value is missing", (p, c) => {

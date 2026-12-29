@@ -32,3 +32,26 @@ export function navEntryOf(route: Route): "overview" | "expenses" | "activity" |
   if (route.name === "months" || route.name === "fund" || route.name === "checkpoints") return "overview";
   return route.name === "history" ? "import" : route.name;
 }
+
+export const hrefOf = (route: Route): string => (route.name === "fund" ? `#fund/${route.isin}` : `#${route.name}`);
+
+/** The screens that open from another one, and so have an arrow back in the title bar. */
+const isDetail = (route: Route): boolean =>
+  route.name === "months" || route.name === "fund" || route.name === "checkpoints";
+
+/**
+ * The way that led to a screen, from a screen of the main navigation to the one shown. A screen already on it is gone back
+ * to, so two screens that open each other never send a person in circles.
+ */
+export function trailTo(trail: readonly Route[], next: Route): readonly Route[] {
+  if (!isDetail(next)) return [next];
+  const before = trail.findIndex((route) => hrefOf(route) === hrefOf(next));
+  return before < 0 ? [...trail, next] : trail.slice(0, before + 1);
+}
+
+/** The screen one step back, or null on a screen of the main navigation. One opened by its address goes back to Portfolio. */
+export function behind(trail: readonly Route[]): Route | null {
+  const shown = trail.at(-1);
+  if (shown === undefined || !isDetail(shown)) return null;
+  return trail.at(-2) ?? { name: "overview" };
+}

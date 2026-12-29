@@ -166,3 +166,33 @@ label.check > input::before {
 .holdings-sort:has(> select:open) > .holdings-sort-face > svg {
   rotate: 270deg;
 }
+/* Several of many (pick-many.css): a picked one rises into place and sinks back, the track lies flat while the answer above
+ * rules it out, and the same funds on the last statement's card come forward with it. */
+.pick-many {
+  transition:
+    background-color var(--time-state) var(--ease-state),
+    box-shadow var(--time-state) var(--ease-state);
+}
+label.check.pick::before {
+  transition:
+    opacity var(--time-state) var(--ease-state),
+    box-shadow var(--time-state) var(--ease-state),
+    scale var(--time-state) var(--ease-settle);
+}
+label.check.pick:active::before {
+  transition-duration: var(--time-press);
+}
+.pick-mark {
+  transition: opacity var(--time-state) var(--ease-state);
+}
+.last-statement-funds li {
+  transition: color var(--time-state) var(--ease-state);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-many,
+  .pick-mark,
+  label.check.pick::before,
+  .last-statement-funds li {
+    transition: none;
+  }
+}

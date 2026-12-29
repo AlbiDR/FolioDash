@@ -1,11 +1,18 @@
 // Add a statement with a spreadsheet connected (import-view.tsx, saved-statements.tsx, manual/*). Mock values.
-import { frame, text, instance } from "../../file/lib.mjs";
+import { frame, text, rect, icon, instance } from "../../file/lib.mjs";
+import { deepCard, deepHead, raised, stratum, well } from "../../parts/kit.mjs";
+import { fundShares } from "../sections.mjs";
+import * as D from "../../system/data.mjs";
 import { C } from "../../parts/components.mjs";
 import { ways, JSON_ROW } from "../import.mjs";
 import * as kit from "../wrong-kit.mjs";
 import * as P from "./parts.mjs";
 import { questions, figure, found, day, FUNDS } from "./review.mjs";
 
+/** What a sheet holds on desktop: 1185 less the page, the sheet around it and its edges. */
+const SHEET = 1185 - 2 * 16 - 2 * 24 - 2;
+/** The last statement and the question stand level, top and bottom. */
+const LEVEL = 464;
 const SAVED = ["17", "15", "13", "11", "9", "7", "5", "3"].map((d) => `${d} December 2026`);
 /** What stands after the list while a saved statement is being put back. */
 const ask = (p, phone, title, body, yes, no, hintText) => P.message(p, "warning", { title, body, hintText, actions: [[yes, "Accent"], [no, "Secondary", , { Interaction: "Focus" }]] }, phone);
@@ -86,23 +93,68 @@ function manualStep(body, phone, step, title, words, above) {
   P.para(s, words);
   return s;
 }
-/** The other way in, under the steps that are filled in. The check has none: it asks one thing. */
+/** The other way in, under the values. The first step has the file on top instead, and the check asks one thing. */
 const otherWay = (s) => P.link(s, "Use an Excel file instead");
+/** The bank's file on offer across the first typed step (FilePicker look="row"). */
+function fileRow(p, phone) {
+  const row = frame(p, { name: "Excel file", layout: phone ? "v" : "h", gap: "space/2-5", pad: ["space/2-5", "space/2-5", "space/2-5", "space/3"], cross: phone ? "min" : "center", radius: "shape/md", ...raised });
+  const offer = frame(row, { name: "Offer", layout: "h", gap: "space/2-5", cross: "center", sizingH: "fill" });
+  icon(offer, "download", "size/icon-large", "color/accent", { selected: true });
+  const words = P.group(offer, "Words", "space/0");
+  text(words, phone ? "Your bank's Excel file" : "Drop your bank's Excel file here", "body/semibold", "color/text", { fill: true });
+  P.para(words, "Fills in every value");
+  instance(row, C.Button, { Kind: "Secondary", Label: "Choose Excel files" }, phone ? { ...P.full, height: 40 } : { width: 152, height: 40 });
+}
+// the three funds as they were on 15 December, the largest first; the first is the one picked
+const LAST = FUNDS.map((f, i) => ({ ...f, value: BEFORE[i] + "€", share: ["60,59%", "32,41%", "6,99%"][i], of: D.held.find((h) => h.name === f.name) }));
+/** The last statement (last-statement-card.tsx): what the question is about, with the picked fund brought forward. */
+function lastStatement(p, wide, inner, box) {
+  const c = deepCard(p, "Last statement", box);
+  deepHead(stratum(c, 0, wide), wide, "Portfolio value", "15 Dec 2026 · 3 funds", "41˙564,95€");
+  const facts = frame(stratum(c, 1, wide, { pad: "space/3" }), { name: "Facts", layout: "h", main: "spaceBetween" });
+  for (const [label, value, color, end] of [["Net invested", "31˙750,00€", "color/on-hero"], ["Total gain", "+9˙814,95€  +30,91%", "color/hero-gain", true]]) {
+    const f = frame(facts, { name: label, layout: "v", gap: "space/0", sizingH: "hug", cross: end ? "max" : "min" });
+    text(f, label, "small/regular", "color/hero-muted");
+    text(f, value, "body/semibold", color);
+  }
+  const s = stratum(c, 2, wide, { pad: "space/3", gap: "space/2", ...(wide ? { sizingV: "fill" } : {}) });
+  fundShares(s, inner, LAST[0].name, LAST.map((f) => f.of));
+  if (!wide) return; // on a phone the picks below list every fund with its value
+  const list = P.group(s, "Funds", "space/0");
+  LAST.forEach((f, i) => {
+    if (i) rect(list, { name: "Divider", fill: "edge/hero", w: 100, h: 1, sizingH: "fill" });
+    const row = frame(list, { name: "Fund · " + f.name, layout: "h", h: 36, gap: "space/2-5", cross: "center" });
+    rect(row, { name: "Swatch", fill: D.fundColor(f.of), w: 10, h: 10, radius: "shape/xs" });
+    const [style, color] = i ? ["small/regular", "color/hero-muted"] : ["small/semibold", "color/on-hero"];
+    text(row, f.name, style, color, { fill: true });
+    text(row, f.value, style, color);
+    text(row, f.share, "small/regular", "color/hero-muted", { w: 56, align: "right" });
+  });
+}
 /** An entry that was left and opened again: every answer is back, and it says so (kept-entry.tsx). */
 const manualKept = (body, phone) => manualFunds(body, phone, true);
 function manualFunds(body, phone, kept) {
-  const s = manualStep(body, phone, "Funds", "Did you buy or sell any funds?", "Since your last statement, on 15 December 2026. A switch or a payout counts too.", (s) => {
-    if (kept) kit.message({ phone }, s, "Info", { title: "This is what you typed before", body: "It is not saved yet. Go on from here, or start over with nothing filled in.", link: "Start over" });
-  });
-  P.yesNo(s, phone, "Yes");
-  const which = P.group(s, "Which funds", "space/2");
-  FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
-  P.check(which, "A fund I did not have before", false);
-  P.hint(which, "For a switch, tick both funds.");
-  P.hint(which, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
-  day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
-  P.actions(s, phone, [["Continue", "Accent", 200]]);
-  otherWay(s);
+  P.trail(body, "Funds", "Hand");
+  const s = P.sheet(body, "Typed by hand", phone);
+  if (kept) kit.message({ phone }, s, "Info", { title: "This is what you typed before", body: "It is not saved yet. Go on from here, or start over with nothing filled in.", link: "Start over" });
+  fileRow(s, phone);
+  const both = phone ? s : frame(s, { name: "Statement and question", layout: "h", gap: "space/4", cross: "min" });
+  if (!phone) lastStatement(both, true, SHEET - 380 - 24 - 50, { sizingH: "fill", h: LEVEL });
+  const q = frame(both, { name: "Question", layout: "v", gap: "space/3", ...(phone ? {} : { sizingH: "fixed", w: 380, h: LEVEL, main: "spaceBetween", pad: ["space/4", "space/0", "space/0", "space/0"] }) });
+  const title = P.group(q, "Title");
+  P.h(title, "Did you buy or sell any funds since 15 Dec?");
+  P.para(title, "Switches and payouts count too.");
+  P.track(q, ["Yes", "No"], 0);
+  const which = P.group(q, "Which funds", "space/1");
+  const track = frame(which, { name: "Funds", layout: phone ? "v" : "h", wrap: !phone, gap: "space/1", pad: "space/1", radius: "shape/md", ...well });
+  LAST.forEach((f, i) => P.fix(instance(track, C.Pick, { Picked: i ? "No" : "Yes", Label: f.name, Figure: f.value, "Has figure": phone }, phone ? P.full : { width: 182 }), { name: "Swatch" }, { fill: { $var: D.fundColor(f.of) } }));
+  P.fix(instance(track, C.Pick, { Picked: "No", Label: "+  A fund I did not have before" }, phone ? P.full : { width: 368 }), { name: "Swatch" }, { visible: false });
+  P.hint(which, "For a switch, pick the other fund too.");
+  const date = frame(q, { name: "Statement date", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { main: "spaceBetween", cross: "center" }) });
+  text(date, "Statement date", "small/semibold", "color/text");
+  P.track(date, ["Today", "Yesterday", "Other"], 0, phone ? {} : { sizingH: "fixed", w: 252 });
+  instance(q, C.Button, { Kind: "Accent", Label: "Continue" }, { ...P.full, height: 48 });
+  if (phone) lastStatement(s, false, 290);
 }
 /** The last lines of a fund: what it gained, or what is still missing, and under it the price of a share. */
 function outcome(p, words, amount, price) {

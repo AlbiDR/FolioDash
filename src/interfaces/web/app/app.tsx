@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
@@ -21,7 +21,7 @@ import { useChartChoice } from "../presentation/charts/choices/chart-choices";
 import { resolveClientId } from "../../../adapters/browser/connection/client-id";
 import { useDemoMode } from "./demo/use-demo-mode";
 import { demoVariantFrom } from "./demo/demo-portfolio";
-import { navEntryOf, routeFrom, type Route } from "./routes";
+import { behind, hrefOf, navEntryOf, routeFrom, trailTo, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
 import { buildLabelOf } from "./platform/build-label";
 import { updateSeen } from "./platform/update-notice";
@@ -64,6 +64,8 @@ export function App(): JSX.Element {
   useFocusVisibility(header, navigation);
   useUnfold();
   const [route, setRoute] = useState<Route>(routeFrom(window.location.hash));
+  // The screens that led here, so the title bar's arrow goes one of them back.
+  const [trail, setTrail] = useState<readonly Route[]>([route]);
   const [navigationEntry, setNavigationEntry] = useState(() => navEntryOf(route));
   const [statementLocked, setStatementLocked] = useState(false);
   const [jsonImportLocked, setJsonImportLocked] = useState(false);
@@ -71,6 +73,11 @@ export function App(): JSX.Element {
   const [expenseLocked, setExpenseLocked] = useState(false);
   const [importUnsaved, setImportUnsaved] = useState(false);
   const [handed, setHanded] = useState<HandedFile | null>(null);
+  // Where the title bar's arrow goes back to inside the import, while there is somewhere.
+  const [importBack, setImportBack] = useState<{ readonly go: () => void } | null>(null);
+  const lendBack = useCallback((go: (() => void) | null) => {
+    setImportBack(go && { go });
+  }, []);
   const [leaveNotice, setLeaveNotice] = useState("");
   // Where the person was going when unsaved values stopped them, and whether they chose to go anyway.
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
@@ -101,6 +108,7 @@ export function App(): JSX.Element {
       if (routeFrom(window.location.hash).name === "fund") {
         window.history.replaceState(null, "", "#overview");
         setRoute(routeFrom("#overview"));
+        setTrail([routeFrom("#overview")]);
       }
       window.scrollTo(0, 0);
     });
@@ -113,6 +121,8 @@ export function App(): JSX.Element {
     setJsonImportLocked(false);
     setExpenseLocked(false);
     setImportUnsaved(false);
+    // The way here may hold a fund of that session.
+    setTrail((way) => way.slice(-1));
   }, [demoId]);
   const inDemo = demo.open !== null;
   const session = demo.open?.session ?? own;
@@ -217,6 +227,7 @@ export function App(): JSX.Element {
       pageMotion.change(() => {
         settleDemo();
         setRoute(destination);
+        setTrail((way) => trailTo(way, destination));
         window.scrollTo(0, 0);
         // shared-allow focus-after-frame: the page takes focus inside the page change's own transition, timed by the motion layer
         requestAnimationFrame(() => page.current?.focus({ preventScroll: true }));
@@ -274,6 +285,18 @@ export function App(): JSX.Element {
   const source = sourceOf(data, needsAttention);
   const clientConfigured = inDemo || clientId !== "";
   const pageTitle = titleOf(route, model);
+  const from = behind(trail);
+  const back =
+    importBack !== null
+      ? {
+          label: "Back to Import",
+          to: () => {
+            importBack.go();
+            // The arrow leaves with the step, so the focus goes to the page, as after every change of page.
+            page.current?.focus({ preventScroll: true });
+          },
+        }
+      : from && { label: `Back to ${from.name === "import" ? "Import" : titleOf(from, model)}`, to: hrefOf(from) };
   const corrections = correctionsFor(data, session, setStatementLocked, (of, files) => {
     setHanded({ of, files, workbookId: data.workbook?.id });
     window.location.hash = "#import";
@@ -321,6 +344,7 @@ export function App(): JSX.Element {
               wide={wide}
               route={route}
               pageTitle={pageTitle}
+              back={back}
               data={data}
               source={source}
               session={session}
@@ -425,6 +449,7 @@ export function App(): JSX.Element {
                   setJsonImportLocked={setJsonImportLocked}
                   session={session}
                   handed={handed}
+                  onBack={lendBack}
                   onHanded={() => {
                     setHanded(null);
                   }}

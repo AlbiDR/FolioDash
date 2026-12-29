@@ -61,6 +61,13 @@ function manyMonths(): LedgerState {
   return ledger;
 }
 const LEDGER = manyMonths();
+/** The title bar's arrow, which the view lends its way back to. */
+let goBack = (): void => {
+  throw new Error("No way back");
+};
+const lendBack = (back: (() => void) | null): void => {
+  if (back !== null) goBack = back;
+};
 const MONTH = reviewedFile(
   true,
   fundStatement([
@@ -80,6 +87,7 @@ function open(): void {
         buildSheet={buildManualSheet}
         ledger={LEDGER}
         createRevision={() => "synthetic-preview"}
+        onBack={lendBack}
         onRecord={() => undefined}
         save={{ ...save, cadence: "valuation-date", revise: refuse }}
         workbookId={WORKBOOK}
@@ -162,7 +170,7 @@ it("the saved statements leave for the values, and come back", async () => {
   });
   expect(find(".saved-statements").getClientRects()).toHaveLength(0);
   await glides(() => {
-    pressed("Use an Excel file instead");
+    goBack();
   });
 });
 
@@ -219,7 +227,7 @@ it("older statements come and go under the newest", async () => {
 /** Typing the values, with money moved in the funds that are named. */
 async function toValues(...moved: readonly string[]): Promise<void> {
   await go("Enter values");
-  await answerTo(host, "Did you buy or sell any funds?", moved.length === 0 ? "No" : "Yes");
+  await answerTo(host, "Did you buy or sell any funds", moved.length === 0 ? "No" : "Yes");
   for (const fund of moved) await ticked(host, fund);
   await go("Continue");
 }
@@ -229,13 +237,14 @@ async function toQuestions(): Promise<void> {
   await rested();
 }
 
-it("which funds money moved in is asked for in its own time", async () => {
+it("the calendar opens under the day in its own time, and closes again", async () => {
   await go("Enter values");
+  await page.viewport(414, 2000);
   await glides(() => {
-    pressed("Yes");
+    pressed("Other");
   });
   await glides(() => {
-    pressed("No");
+    pressed("Today");
   });
 });
 
@@ -274,7 +283,7 @@ it("a new fund that was taken away does not stop the form from going on while it
   // It was the only fund money had moved in, so the first question is open again.
   pressed("Check before saving");
   await rested();
-  expect(find(".manual-step:not([hidden]) h3").textContent).toBe("Did you buy or sell any funds?");
+  expect(find(".manual-step:not([hidden]) h3").textContent).toContain("Did you buy or sell any funds");
 });
 
 it("a fund that is taken away fades at its place, out of reach, while the next one goes there", async () => {

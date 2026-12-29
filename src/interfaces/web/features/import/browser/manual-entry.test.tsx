@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 const [A, B] = ["US0378331005", "IE0004445015"];
-const QUESTION = "Did you buy or sell any funds?";
+const QUESTION = "Did you buy or sell any funds since 31 Oct?";
 
 function ledger(): LedgerState {
   const first = applyImport(
@@ -146,12 +146,13 @@ describe("money", () => {
     await draw();
     const now = new Date();
     const two = (value: number): string => String(value).padStart(2, "0");
+    await answerTo(host, "Statement date", "Other");
     expect(field(host, "#manual-date").value).toBe(
       `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`,
     );
-    expect(host.querySelectorAll("input:checked, [aria-pressed='true']")).toHaveLength(0);
+    expect(host.querySelectorAll("input:checked, fieldset [aria-pressed='true']")).toHaveLength(0);
     await press(host, "Continue");
-    expect(heading()).toBe("Did you buy or sell any funds?");
+    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
     expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no.");
     expect(document.activeElement?.textContent).toBe("Yes");
     await answerTo(host, QUESTION, "Yes");
@@ -170,19 +171,20 @@ describe("money", () => {
     await vi.waitFor(() => {
       expect(heard.unsaved.at(-1)).toBe(false);
     });
+    await answerTo(host, "Statement date", "Other");
     await type(host, "#manual-date", "2999-01-01");
     await answerTo(host, QUESTION, "No");
     await vi.waitFor(() => {
       expect(heard.unsaved.at(-1)).toBe(true);
     });
     await press(host, "Continue");
-    expect(heading()).toBe("Did you buy or sell any funds?");
+    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
     expect(field(host, "#manual-date").getAttribute("aria-invalid")).toBe("true");
   });
 
   it("asks nothing about money for a first statement", async () => {
     await draw({ from: EMPTY_LEDGER });
-    expect(host.querySelectorAll(".choice-track, [type=checkbox]")).toHaveLength(0);
+    expect(host.querySelectorAll("fieldset, [type=checkbox], .last-statement")).toHaveLength(0);
     await press(host, "Continue");
     expect(shown().textContent).toContain("Money you have put in so far");
   });
@@ -335,7 +337,7 @@ describe("values", () => {
     await press(host, "No, go back");
     await press(host, "Back");
     const said = [...shown().querySelectorAll("fieldset [aria-pressed='true'], fieldset label:has(input:checked)")];
-    expect(said.map((each) => each.textContent.trim())).toEqual(["Yes", "Synthetic Bond"]);
+    expect(said.map((each) => each.textContent.trim())).toEqual(["Yes", "Synthetic Bond6˙000,00€"]);
   });
 
   it("brings a new fund back as it was typed", async () => {
@@ -460,7 +462,7 @@ describe("check and save", () => {
     await check();
     await press(host, "Yes, save it");
     expect(heard.recorded).toBe(1);
-    expect(heading()).toBe("Did you buy or sell any funds?");
-    expect(host.querySelectorAll("input:checked, [aria-pressed='true']")).toHaveLength(0);
+    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
+    expect(host.querySelectorAll("input:checked, fieldset [aria-pressed='true']")).toHaveLength(0);
   });
 });

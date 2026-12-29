@@ -1,6 +1,7 @@
-import type { ComponentProps, JSX } from "preact";
+import type { ComponentChildren, ComponentProps, JSX } from "preact";
 import { useId, useState } from "preact/hooks";
 import { ChangeCue } from "../ui/change-cue";
+import { Icon } from "../ui/icons";
 import { Field, type FieldControl } from "./field";
 
 const ACCEPT = {
@@ -26,13 +27,17 @@ export function FilePicker(
     readonly disabled: boolean;
     /** Never called without a file. */
     readonly onChoose: (files: readonly [File, ...File[]]) => void;
-    /** `box` is a field among fields, with the file's name. `button` is an action of its own, named by the label. */
-    readonly look?: "box" | "button";
+    /** `box` is a field among fields, with the file's name. `button` is an action of its own, named by the label. `row` is an
+     * offer across a sheet: what to drop there and what it does, with the label as its button. */
+    readonly look?: "box" | "button" | "row";
+    /** What a `row` offers, and the quiet line under it. */
+    readonly title?: ComponentChildren;
+    readonly words?: string;
     /** How much a `button` matters: the main action, unless a screen says it is a way back. */
     readonly level?: "primary" | "secondary";
   },
 ): JSX.Element {
-  const { kind, multiple, disabled, onChoose, look = "box", level = "primary", ...field } = props;
+  const { kind, multiple, disabled, onChoose, look = "box", level = "primary", title, words, ...field } = props;
   const ownId = useId();
   const id = field.id ?? ownId;
   const [chosen, setChosen] = useState("");
@@ -46,7 +51,7 @@ export function FilePicker(
     onChoose([first, ...rest]);
   }
   const input = (
-    attributes: FieldControl | Pick<ComponentProps<"input">, "id" | "class" | "aria-describedby">,
+    attributes: FieldControl | Pick<ComponentProps<"input">, "id" | "class" | "aria-labelledby" | "aria-describedby">,
   ): JSX.Element => (
     <input
       {...attributes}
@@ -67,6 +72,20 @@ export function FilePicker(
         </label>
         {input({ id, class: "visually-hidden", "aria-describedby": field.describedBy })}
       </>
+    );
+  if (look === "row")
+    return (
+      <div class="file-box file-row">
+        {input({ id, "aria-labelledby": `${id}-action`, "aria-describedby": field.describedBy })}
+        <Icon name="import" size={24} current />
+        <span class="file-row-words">
+          <strong>{title}</strong>
+          <span>{words}</span>
+        </span>
+        <span id={`${id}-action`} class="file-button" aria-hidden="true">
+          {field.label}
+        </span>
+      </div>
     );
   const nameId = `${id}-chosen`;
   return (

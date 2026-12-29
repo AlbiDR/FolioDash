@@ -1,0 +1,160 @@
+/* ---------- Bought or sold (manual/money-step.tsx) ----------
+ * The bank's file over everything, then the last statement on the left and the question on the right. In a narrow sheet the
+ * question comes first and the card follows it. */
+.manual-entry {
+  container: manual-entry / inline-size;
+}
+.money-step {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.money-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.last-statement {
+  order: 1;
+  min-width: 0;
+}
+.money-question > .primary {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+.import .money-question fieldset.choice {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+.import .money-question fieldset.choice > * {
+  margin: 0;
+}
+/* The line under the picks belongs to them. */
+.import .money-question .manual-which {
+  gap: var(--space-1);
+}
+.money-question fieldset.choice:not(.manual-which) > .yes-or-no {
+  max-inline-size: none;
+}
+@container manual-entry (min-width: 54rem) {
+  .money-step:has(> .last-statement) {
+    grid-template-columns: minmax(0, 1fr) 23.75rem;
+    column-gap: var(--space-4);
+  }
+  .money-step > .file-row {
+    grid-column: 1 / -1;
+  }
+  .last-statement {
+    order: 0;
+  }
+  /* More funds than the card lists: the question is the longer of the two, and the card keeps its own height. */
+  .last-statement:has([data-more]) {
+    align-self: start;
+  }
+  .money-step:has(> .last-statement) > .money-question {
+    padding-top: var(--card-padding);
+  }
+  /* The step ends on the line the card ends on. */
+  .money-step:has(> .last-statement) > .money-question > .primary {
+    margin-top: auto;
+  }
+}
+
+/* ---------- The last statement ---------- */
+.last-statement-title {
+  margin: 0;
+}
+.last-statement-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.last-statement-facts > div:last-child:not(:first-child) {
+  text-align: end;
+}
+.last-statement-facts dd {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* The card is dark in both themes, so the funds take the colors made for dark. */
+.last-statement-funds {
+  flex: 1;
+  color-scheme: dark;
+}
+.last-statement-funds > ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.last-statement-funds li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.5rem;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: 2.25rem;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-title);
+}
+.last-statement-funds li + li {
+  border-top: 1px solid var(--color-hero-edge);
+}
+.last-statement-funds li > span:nth-of-type(1) {
+  overflow-wrap: anywhere;
+}
+.last-statement-funds li > :last-child {
+  color: var(--color-hero-muted);
+  text-align: end;
+}
+.last-statement-funds ul[data-picking] > li:not([data-picked]) {
+  color: var(--color-hero-muted);
+}
+.last-statement-funds li[data-picked] {
+  font-weight: var(--weight-semibold);
+}
+/* The picks already list every fund with its value there. */
+@container manual-entry (max-width: 21.5rem) {
+  .last-statement-funds > ul {
+    display: none;
+  }
+}
+.fund-mark {
+  display: block;
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: var(--shape-xs);
+  background: var(--series-color);
+}
+
+/* ---------- The day ---------- */
+.statement-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+.statement-date-name {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+/* Beside its track the name would be cut on a phone, so it stands above it. */
+@container manual-entry (max-width: 23.75rem) {
+  .statement-date {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+}
+.statement-date > .presence {
+  grid-column: 1 / -1;
+}
+.statement-date .field {
+  margin: var(--space-2) 0 0;
+}
