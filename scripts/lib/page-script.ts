@@ -19,3 +19,14 @@ export async function pageScript(entry: URL, globalName: string): Promise<string
   if (output === undefined) throw new Error(`${globalName} did not bundle.`);
   return output.text;
 }
+
+/**
+ * `text` as a string literal to write into code that the page evaluates. JSON.stringify alone leaves "<", ">" and the
+ * two Unicode line separators as they are, which is not safe in every place code can end up, so they are escaped too.
+ */
+export function scriptLiteral(text: string): string {
+  return JSON.stringify(text).replace(
+    /[<>\u2028\u2029]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}

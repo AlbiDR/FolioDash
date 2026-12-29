@@ -3,6 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 import type { JourneyContext } from "./browser-steps.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
+import { scriptLiteral } from "../../lib/page-script.ts";
 
 const FUNDS = [
   { isin: "US0378331005", name: "Synthetic Fund A", fullName: "Synthetic Fund A", firstDate: "2026-02-28" },
@@ -55,16 +56,16 @@ export async function oneListJourney({
     waitFor(async () => (await evaluate(expression)) === true, label);
   // A part on its way out is inert, and the picture of the step before is only for the eye.
   const press = async (label: string): Promise<void> => {
-    const button = `[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled&&!b.closest('[inert],.step-copy'))`;
+    const button = `[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${scriptLiteral(label)}&&!b.disabled&&!b.closest('[inert],.step-copy'))`;
     await until(`!!${button}`, `the button "${label}"`);
     await evaluate(`${button}.click()`);
     await delay(WAIT.expand);
   };
   const fill = async (selector: string, value: string, at = 0): Promise<void> => {
-    const field = `[...document.querySelectorAll(${JSON.stringify(selector)})].filter(n=>!n.closest('[inert],.step-copy'))[${String(at)}]`;
+    const field = `[...document.querySelectorAll(${scriptLiteral(selector)})].filter(n=>!n.closest('[inert],.step-copy'))[${String(at)}]`;
     await until(`!!${field}`, selector);
     await evaluate(
-      `(()=>{const n=${field};n.value=${JSON.stringify(value)};n.dispatchEvent(new Event('input',{bubbles:true}))})()`,
+      `(()=>{const n=${field};n.value=${scriptLiteral(value)};n.dispatchEvent(new Event('input',{bubbles:true}))})()`,
     );
     await delay(WAIT.click);
   };

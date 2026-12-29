@@ -1,5 +1,6 @@
 // Runs the real import page and Session against FakeGoogle, never a live account: an import with an older month is left,
 // found again with its answers, and saved once although Google's answer is lost.
+import { scriptLiteral } from "../lib/page-script.ts";
 import { runSyntheticJourney } from "../lib/synthetic-harness.ts";
 
 const assertions = await runSyntheticJourney({
@@ -15,7 +16,7 @@ const assertions = await runSyntheticJourney({
       await waitFor(
         async () =>
           (await evaluate(
-            `(()=>{const n=[...document.querySelectorAll(${JSON.stringify(selector)})].find(n=>!n.closest('[inert],.step-copy'));if(!n)return false;n.value=${JSON.stringify(value)};n.dispatchEvent(new Event('input',{bubbles:true}));return true})()`,
+            `(()=>{const n=[...document.querySelectorAll(${scriptLiteral(selector)})].find(n=>!n.closest('[inert],.step-copy'));if(!n)return false;n.value=${scriptLiteral(value)};n.dispatchEvent(new Event('input',{bubbles:true}));return true})()`,
           )) === true,
         selector,
       );
