@@ -143,6 +143,11 @@ rule is enforced (UXC-14): **what senses a pointer stays where it is.**
   they measure the new places, and a card carried across a breakpoint adds what its slide had drawn to the way back.
   `browser/layout-glide.test.tsx` and `browser/use-split-lists.test.tsx` stop a move halfway, reverse it and check that
   nothing jumps.
+- A double click landed its second press on whatever had just appeared (UXC-15): with amounts hidden it could show
+  them all, "Check before saving" could also press "Yes, save it", and panels closed as they opened (reproduced
+  2026-12-29 in three engines). `shared/controls/actions/stray-press.ts` drops a press that comes within half a second
+  on the same spot and lands on something that did not stand there for the first press. A neighbour that did still
+  answers.
 
 ## Layout changes (2026-12-08)
 

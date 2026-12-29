@@ -150,6 +150,10 @@
   background: transparent;
   color: var(--color-muted);
 }
+/* A row here is barely taller than the button, so a press area reaching past it lies on the next row's Remove. */
+.checkpoint-ask > .confirm-rest > .quiet-action::after {
+  inset-block: 0;
+}
 @media (hover: hover) and (pointer: fine) {
   .checkpoint-ask > .confirm-rest > .quiet-action:not(:disabled):hover {
     color: var(--color-text);

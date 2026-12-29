@@ -56,6 +56,7 @@ import { watchSystemTheme } from "./platform/system-theme";
 import { keepScrollPlace } from "./platform/scroll-place";
 import { resumeDemo } from "./demo/use-demo-mode";
 import { watchArrangement } from "../shared/motion/layout-glide";
+import { guardStrayPresses } from "../shared/controls/actions/stray-press";
 
 const stopWatchingTheme = watchSystemTheme();
 if (import.meta.hot) import.meta.hot.dispose(stopWatchingTheme);
@@ -65,6 +66,9 @@ if (import.meta.hot) import.meta.hot.dispose(stopWatchingArrangement);
 // Going back or forward changes pages from where the page being left stands.
 const stopKeepingPlace = keepScrollPlace();
 if (import.meta.hot) import.meta.hot.dispose(stopKeepingPlace);
+// The second half of a double click or tap does nothing where the first half changed the screen.
+const stopGuardingPresses = guardStrayPresses();
+if (import.meta.hot) import.meta.hot.dispose(stopGuardingPresses);
 
 const mount = document.getElementById("app");
 if (mount === null) throw new Error("The page has no #app element to render into.");
