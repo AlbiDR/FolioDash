@@ -11,7 +11,8 @@
 
 /** A reveal under way, as far as a press needs to know it. */
 export interface PressedReveal {
-  readonly button: HTMLElement;
+  /** The button whose second press turns the light round; none where every press ends it. */
+  readonly button: HTMLElement | undefined;
   /** False from the moment the reveal ends, though its picture may need a moment more to go. */
   readonly running: () => boolean;
   readonly turn: () => void;
@@ -42,13 +43,15 @@ export function hearPresses({ button, running, turn, end, over }: PressedReveal)
   const options = { capture: true, signal: ears.signal };
   /** The last press began on the button, though the browser gave it to the root. */
   let begun = false;
-  const onPicture = (event: MouseEvent): boolean => event.target === document.documentElement && covers(button, event);
+  const onPicture = (event: MouseEvent): boolean =>
+    button !== undefined && event.target === document.documentElement && covers(button, event);
+  const onButton = (event: Event): boolean => button?.contains(event.target as Node) ?? false;
   const down = (event: PointerEvent): void => {
     begun = onPicture(event);
-    if (!begun && !button.contains(event.target as Node)) end();
+    if (!begun && !onButton(event)) end();
   };
   const click = (event: MouseEvent): void => {
-    if (!button.contains(event.target as Node) && !(begun && onPicture(event))) end();
+    if (!onButton(event) && !(begun && onPicture(event))) end();
     else if (running()) {
       event.preventDefault();
       event.stopPropagation();

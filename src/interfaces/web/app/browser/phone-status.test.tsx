@@ -2,7 +2,7 @@
 import "preact/compat";
 import { createRef, render } from "preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import "../../shared/tokens.css";
 import "../styles/shell.css";
 import "../styles/page-chrome.css";
@@ -24,7 +24,7 @@ const host = document.createElement("div");
 host.className = "shell";
 document.body.append(host);
 document.body.style.margin = "0";
-// The button for the latest version is there in the released app only, and it takes room from the words.
+// The button for the latest version is made in the released app only, and a phone leaves it out.
 beforeEach(() => {
   vi.stubEnv("PROD", true);
 });
@@ -86,7 +86,9 @@ const meets = (one: DOMRect, other: DOMRect): boolean =>
 function faults(): string[] {
   const found: string[] = [];
   const [status, title, controls, back] = [".status-chip", "h1", ".topbar-controls", ".back-button"].map(boxOf);
-  if (host.querySelector(".update-now") === null) found.push("a button is missing");
+  if (host.querySelector(".update-now") !== null) found.push("the button for the latest version is there");
+  const themes = [".theme-split", ".theme-one"].filter((one) => boxOf(one).width > 0);
+  if (themes.length !== 1) found.push(`${String(themes.length)} theme controls show`);
   if (status === undefined || title === undefined || controls === undefined || back === undefined) return ["missing"];
   if (meets(status, controls)) found.push("the status runs under the controls");
   if (meets(status, back) || meets(title, back)) found.push("the back button meets the words");
@@ -126,7 +128,7 @@ it("keeps a status whole under the title on every width of a phone", async () =>
 it("never breaks a title of one word, with or without a status", async () => {
   draw("Checkpoints", null);
   const broken: number[] = [];
-  for (let width = 366; width <= 440; width += 1) {
+  for (let width = 320; width <= 440; width += 1) {
     await page.viewport(width, 700);
     const line = Number.parseFloat(getComputedStyle(host.querySelector("h1") as HTMLElement).lineHeight);
     if (boxOf("h1").height > 1.5 * line) broken.push(width);
@@ -150,4 +152,31 @@ it("gives the status a hit box of 48px that stops short of the back button's", a
   expect(at(status.left + 20, status.bottom - 1)?.className).toBe("status-chip");
   expect(at(status.left + 20, status.bottom - 38)?.className).toBe("status-chip");
   expect(at(status.left + 1, status.top - 4)?.className).not.toBe("status-chip");
+});
+
+it("keeps the bar of the smallest phone on one row, with one button that goes through the three themes", async () => {
+  localStorage.removeItem("foliodash.theme.v1");
+  await page.viewport(414, 700);
+  draw("Checkpoints", ATTENTION);
+  const wide = boxOf(".topbar").height;
+  await page.viewport(320, 700);
+  expect(boxOf(".topbar").height).toBe(wide);
+  const theme = host.querySelector(".theme-one") as HTMLButtonElement;
+  // Pressed as soon as the button says the new theme, while that one is still spreading: each press goes on to the next.
+  for (const says of [
+    "Theme: Auto. Switch to light",
+    "Theme: light. Switch to dark",
+    "Theme: dark. Switch to Auto",
+    "Theme: Auto. Switch to light",
+  ]) {
+    await vi.waitFor(() => {
+      expect(theme.getAttribute("aria-label")).toBe(says);
+    });
+    await userEvent.click(theme);
+  }
+  await vi.waitFor(() => {
+    expect(document.documentElement.matches("[data-theme-reveal]")).toBe(false);
+  });
+  localStorage.removeItem("foliodash.theme.v1");
+  document.documentElement.removeAttribute("data-theme");
 });

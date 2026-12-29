@@ -164,7 +164,7 @@ From top to bottom:
 ## Header
 
 - **Layout:** one row, on every screen. On the left: the back button where the screen has one (the Fund and Months screens), then the title. On the right, in order: the Google sync status chip (only when the connection needs attention, as today), "Get the latest version" (only in the released app, as today), the theme switch and the hide-values button, flush to the edge and vertically centred on the title. The gap between buttons is 16 at mockup scale.
-  - The mockup's first button, drawn as a circular arrow, is "Get the latest version", not sync.
+  - The mockup's first button, drawn as a circular arrow, is "Get the latest version", not sync. A phone leaves it out since 2026-12-29 (`docs/design/ui-system.md`, "Phones, 2026-12-29").
   - Every button keeps a 48 by 48 CSS-pixel hit box, the touch-target contract in [web quality](../operations/web-quality.md).
   - The original put the title above the buttons, on two rows.
   - The title is larger than in the original, so it balances the buttons.

@@ -230,3 +230,23 @@
     scale: var(--motion-icon-press);
   }
 }
+/* The one theme button of a very narrow bar: one icon turns away as the next turns in, like the update button's answers. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-one > svg {
+    transition:
+      opacity var(--duration-feedback) var(--ease-smooth),
+      rotate var(--duration-medium) var(--ease-smooth),
+      scale var(--duration-feedback) var(--ease-smooth);
+  }
+  .theme-one[data-auto="true"] > .theme-sky {
+    rotate: 90deg;
+    scale: 0.6;
+  }
+  .theme-one[data-auto="false"] > svg:not(.theme-sky) {
+    rotate: -90deg;
+    scale: 0.6;
+  }
+  .theme-one:active > svg {
+    scale: var(--motion-icon-press);
+  }
+}

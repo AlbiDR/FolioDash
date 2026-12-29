@@ -198,8 +198,11 @@ function holeFrom(button: HTMLElement): [string, string] {
  * sends the circle back from where it is, and once more sends it on; a press anywhere else ends it at once
  * (theme-presses.ts). The page keeps the new theme under the picture until the circle has gone all the way back; only then
  * does it take the old one again.
+ *
+ * With `turns` false the button has more to offer than the way back, so a second press on it is like one anywhere else: it
+ * ends the circle and the button does what it says next.
  */
-export function revealFrom(button: HTMLElement, apply: () => void): void {
+export function revealFrom(button: HTMLElement, apply: () => void, turns = true): void {
   if (typeof document.startViewTransition !== "function" || prefersReducedMotion() || revealing || inViewTransition()) {
     apply();
     return;
@@ -301,5 +304,5 @@ export function revealFrom(button: HTMLElement, apply: () => void): void {
       if (back) afterDrawing(loud);
       else loud();
     });
-  hearPresses({ button, running: () => running, turn, end, over });
+  hearPresses({ button: turns ? button : undefined, running: () => running, turn, end, over });
 }

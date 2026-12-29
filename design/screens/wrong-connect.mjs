@@ -70,7 +70,6 @@ export const signIn = [
 ];
 
 const CHIPS = ["Saved on this device · tap to sync", "Reconnect with Google", "Google unavailable · device copy", "Sheet needs attention"];
-const TWO_LINES = 45; // the words of a longer tooltip need a second line on a phone
 const UPDATES = [["Rest", "Get the latest version"], ["Ready", "A new version is ready. Press to load it."], ["Checking", "Checking for a newer version…"], ["Current", "This is the latest version"], ["Failed", "The newer version couldn't be downloaded. Try again."], ["Failed", "Can't reach the server"], ["Failed", "Updates aren't available here"], ["Checking", "Loading the latest version…"], ["Rest", "A newer version is ready. It loads when you finish."], ["Rest", "A newer version is still downloading. You can load it when it's ready."], ["Locked", "Finish or cancel the review first"]];
 
 export const header = [
@@ -83,11 +82,11 @@ export const header = [
   }]],
   [["Refresh button: each answer and its words", (p, c) => {
     const s = card(c, p, "Refresh button");
+    if (c.phone) return hint(s, "A phone has no refresh button: refreshing the page opens a new version, and one that is ready loads by itself while the app is in the background.");
     for (const [state, tip] of UPDATES) {
       const row = frame(s, { name: "Answer", layout: "h", gap: "space/2-5" });
       instance(row, C["Update button"], { State: state });
-      const t = instance(row, C.Tooltip, { Words: tip });
-      if (c.phone && tip.length > TWO_LINES) { add("node.set", { ids: [ref(t)], sizingH: "fill" }); fix(t, { name: "Words", type: "TEXT" }, { textAutoResize: "height", sizingH: "fill" }); }
+      instance(row, C.Tooltip, { Words: tip });
     }
   }], ["The version that just arrived, and the privacy button", (p, c) => {
     const s = card(c, p, "After an update");

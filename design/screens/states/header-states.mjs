@@ -17,7 +17,7 @@ function bar(p, place, Title, { back = "No", chip, status = chip ? "Shown" : "No
   return b;
 }
 const LONG = "Month by month";
-/** The stage of that title beside the controls of a phone. */
+/** The stage of that title on a small phone. */
 const MONTHS = "Months";
 const notes = (p, c) => {
   const s = card(c, p, "Tooltips");
@@ -40,13 +40,14 @@ const inDemo = (place, title = "Portfolio", back = "No", said = LEAVE) => (p) =>
 const skip = (p) => instance(p, C.Button, { Kind: "Secondary", Interaction: "Focus", Label: "Skip to content" });
 
 export const phone = [
-  SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", MONTHS, { back: "Yes", chip: short })]),
-  CHIPS.map((long) => ["On a phone up to 384px, in full: " + long, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: long, status: "Two rows" })]),
-  [["Nothing asked: one row", (p) => bar(p, "Phone", MONTHS, { back: "Yes" })],
+  SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: short })]),
+  SHORT.map((short) => ["On a phone up to 336px, one theme button: " + short, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: short, status: "Small", width: { width: 280 } })]),
+  [["Nothing asked: one row", (p) => bar(p, "Phone", LONG, { back: "Yes" })],
+   ["The short title, on a phone under 360px", (p) => bar(p, "Phone", MONTHS, { back: "Yes", chip: "Needs attention" })],
    ["A title of two lines, with a status", (p) => bar(p, "Phone", "Global Small Caps", { back: "Yes", chip: "Reconnect" })],
    ["A screen with no way back", (p) => bar(p, "Phone", "Work expenses", { chip: "Sheet needs attention" })],
-   ["Amounts hidden", (p) => bar(p, "Phone", MONTHS, { back: "Yes", hidden: true })]],
-  [["Demo mode, on every screen", inDemo("Phone")], ["Demo mode beside a back button", inDemo("Phone", MONTHS, "Yes", "Leave demo")]],
+   ["Amounts hidden", (p) => bar(p, "Phone", LONG, { back: "Yes", hidden: true })]],
+  [["Demo mode, on every screen", inDemo("Phone")], ["Demo mode beside a back button", inDemo("Phone", LONG, "Yes")]],
   [["Words on hover, or read out", notes], ["Signing in failed without a reason", failed]],
 ];
 export const desktop = [

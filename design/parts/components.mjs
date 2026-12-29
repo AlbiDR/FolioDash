@@ -104,7 +104,13 @@ export function components() {
   }), 3);
 
   // Auto is an icon with its word; a phone under 400 wide has room for the icon alone. Its spoken name is Auto in both.
-  set("Theme switch", ["Yes", "No"].map((words) => {
+  // Words=One is the single button of a very narrow phone, which goes through light, dark and Auto
+  set("Theme switch", ["Yes", "No", "One"].map((words) => {
+    if (words === "One") {
+      const one = control(null, "raised", "Rest", { name: "Words=One", w: 40, h: 40, ...centered, radius: "shape/md" });
+      icon(one, "theme-auto", "size/icon", "color/accent");
+      return one;
+    }
     const f = frame(null, { name: "Words=" + words, h: 40, sizingH: "hug", layout: "h", pad: "space/1", radius: "shape/md", ...well });
     const now = frame(f, { name: "Current theme", w: 32, h: 32, ...centered });
     for (const [glyph, theme] of [["sun", "shown/light"], ["moon", "shown/dark"]]) bind(icon(now, glyph, "size/icon", "color/muted"), "visible", theme);
@@ -114,7 +120,7 @@ export function components() {
     icon(words === "Yes" ? frame(auto, { name: "Icon place", w: 26, h: 20, layout: "h", main: "max" }) : auto, "theme-auto", "size/icon", "color/accent");
     if (words === "Yes") text(auto, "Auto", "caption/semibold", "color/accent", { name: "Label" });
     return f;
-  }), 2);
+  }), 3);
 
   // Disclosure row, sort control, search field
   const drl = [], drc = [], spv = [], sft = [];
@@ -325,30 +331,28 @@ export function components() {
   const titles2 = [];
   headerChips();
   // Status=Shown is the same bar while the data's home asks something: a chip in the row, or on a phone a line under the title.
-  // Two rows is a phone too narrow for that line beside the controls, which then stand under it.
+  // Small is a phone up to 336px wide, whose theme switch is one button.
   // Updated is the chip of a version that just arrived; a phone has no room for it.
-  const places = ["Desktop", "Phone"].flatMap((place) => ["No", "Yes"].flatMap((back) => ["None", "Shown", ...(place === "Phone" ? ["Two rows"] : [])].map((status) => [place, back, status])));
+  const places = ["Desktop", "Phone"].flatMap((place) => ["No", "Yes"].flatMap((back) => ["None", "Shown", ...(place === "Phone" ? ["Small"] : [])].map((status) => [place, back, status])));
   set("Top bar", [...places, ["Desktop", "No", "Updated"]].map(([place, back, status]) => {
-    const phone = place === "Phone", within = phone ? "space/1" : "space/2", two = status === "Two rows", line = phone && status !== "None";
-    const box = { name: `Place=${place}, Back=${back}, Status=${status}`, w: phone ? 358 : 1153 };
+    const phone = place === "Phone", within = phone ? "space/1" : "space/2", small = status === "Small", line = phone && status !== "None";
+    const box = { name: `Place=${place}, Back=${back}, Status=${status}`, w: small ? 280 : phone ? 358 : 1153 };
     const row = { ...(line ? {} : { h: phone ? 48 : 72 }), layout: "h", gap: phone ? "space/1" : "space/3", pad: phone ? [line ? "space/1" : "space/0", "space/1"] : ["space/0", "space/3"] };
-    const outer = frame(null, two ? { ...box, layout: "v", gap: "space/0", ...glass } : { ...box, ...row, ...glass });
-    const bar2 = two ? frame(outer, { name: "Title and status", ...row }) : outer;
-    const group = (name) => frame(bar2, { name, layout: "h", sizingH: "hug", gap: within });
+    const outer = frame(null, { ...box, ...row, ...glass });
+    const group = (name) => frame(outer, { name, layout: "h", sizingH: "hug", gap: within });
     if (!phone || back === "Yes") {
       const lead = group("Leading");
       if (!phone) instance(lead, C["Icon button"], { Icon: "panel" }, { name: "Sidebar" });
       if (back === "Yes") instance(lead, C["Icon button"], { Icon: "chevron-left" });
     }
-    const heading = frame(bar2, { name: "Heading", layout: line ? "v" : "h", pad: ["space/0", "space/0", "space/0", !phone ? "space/0" : "space/2"] });
+    const heading = frame(outer, { name: "Heading", layout: line ? "v" : "h", pad: ["space/0", "space/0", "space/0", !phone ? "space/0" : "space/2"] });
     titles2.push(text(heading, "Portfolio", phone ? "body/semibold" : "title/semibold", "color/text", { name: "Title", fill: true }));
     if (line) instance(heading, C["Status line"], { Label: "Reconnect with Google" });
-    else if (status === "Shown") instance(bar2, C["Status chip"], { Label: "Reconnect with Google" });
-    const actions = two ? frame(outer, { name: "Actions", ...row, gap: "space/2" }) : group("Actions");
+    else if (status === "Shown") instance(outer, C["Status chip"], { Label: "Reconnect with Google" });
+    const actions = group("Actions");
     if (status === "Updated") instance(actions, C["Update chip"]);
-    instance(actions, C["Theme switch"], { Words: phone ? "No" : "Yes" }); // set once and rarely touched, so it sits furthest from the corner
-    if (two) frame(actions, { name: "Space", layout: "h", h: 1 });
-    instance(actions, C["Icon button"], { Icon: "refresh" });
+    instance(actions, C["Theme switch"], { Words: small ? "One" : phone ? "No" : "Yes" }); // set once and rarely touched, so it sits furthest from the corner
+    if (!phone) instance(actions, C["Icon button"], { Icon: "refresh" }); // a phone refreshes the page instead
     if (phone) instance(actions, C["Icon button"], { Icon: "eye" }, { name: "Privacy" });
     else instance(actions, C["Privacy button"], {}, { width: 176 });
     return outer;

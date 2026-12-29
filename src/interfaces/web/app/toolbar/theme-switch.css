@@ -52,32 +52,55 @@
     display: inline;
   }
 }
-.theme-flip svg {
+/* A very narrow bar has room for one button of the three stages: Auto's icon while it follows the device, or else the
+ * sun or the moon, one over the other (their crossing is in shared/ui/motion/state-navigation.css). */
+.icon-button.theme-one {
+  display: none;
+}
+@container topbar (max-width: 18.5rem) {
+  .theme-split {
+    display: none;
+  }
+  .icon-button.theme-one {
+    display: inline-grid;
+  }
+}
+.theme-one > svg {
+  grid-area: 1 / 1;
+}
+.theme-one[data-auto="true"] {
+  color: var(--color-accent);
+}
+.theme-one[data-auto="true"] > .theme-sky,
+.theme-one[data-auto="false"] > svg:not(.theme-sky) {
+  opacity: 0;
+}
+.theme-sky {
   overflow: visible;
   pointer-events: none;
 }
-.theme-flip :is(.theme-disc, .theme-ray) {
+.theme-sky :is(.theme-disc, .theme-ray) {
   transform-box: view-box;
   transform-origin: 10px 10px;
 }
-.theme-flip .theme-bite {
+.theme-sky .theme-bite {
   translate: 9px -9px;
 }
 /* The moon as it is drawn, with its two soft tips. It stands in for the bitten disc, which only the morph shows. */
-.theme-flip .theme-moon,
-.theme-split[data-shows="dark"] .theme-eclipse {
+.theme-sky .theme-moon,
+[data-shows="dark"] .theme-sky .theme-eclipse {
   opacity: 0;
 }
-.theme-split[data-shows="dark"] .theme-moon {
+[data-shows="dark"] .theme-sky .theme-moon {
   opacity: 1;
 }
-.theme-split[data-shows="dark"] .theme-bite {
+[data-shows="dark"] .theme-sky .theme-bite {
   translate: 0 0;
 }
-.theme-split[data-shows="dark"] .theme-disc {
+[data-shows="dark"] .theme-sky .theme-disc {
   scale: 2;
 }
-.theme-split[data-shows="dark"] .theme-ray {
+[data-shows="dark"] .theme-sky .theme-ray {
   scale: 0.5;
   opacity: 0;
 }

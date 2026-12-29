@@ -42,9 +42,9 @@
     white-space: normal;
     overflow-wrap: break-word;
   }
-  /* In a bar with less than 20.875rem for them (a phone narrower than 375px) the title and the controls no longer share a row:
-   * the controls take a second row, at the far edge. */
-  @container topbar (max-width: 20.875rem) {
+  /* A bar narrower than 15.5rem is a small phone with large text: the title and the controls no longer share a row, and
+   * the controls take a second one, at the far edge. */
+  @container topbar (max-width: 15.5rem) {
     .topbar-title {
       min-height: var(--control-crowded);
       align-content: center;
@@ -58,7 +58,7 @@
       margin-block-start: var(--space-2);
     }
     /* The row starts under the title and ends at the far edge, like the one above it. */
-    .topbar-controls > .theme-split {
+    .topbar-controls > .theme-one {
       margin-inline-end: auto;
     }
   }
@@ -105,20 +105,16 @@
   .topbar > .status-chip::after {
     inset: calc(100% - var(--touch-target)) 0 0 var(--space-1);
   }
-  /* Beside a back button even the short words need 21.5rem. Under that the controls take the second row on every screen,
-   * with a back button or not, so the bar never changes its height between two of them, and the words have the whole
-   * width. */
-  @container topbar (max-width: 21.5rem) {
+  /* With large text on a small phone the controls take the second row here too, and the line starts under the back
+   * button, or not even its short words fit. */
+  @container topbar (max-width: 15.5rem) {
     .topbar:has(> .status-chip) > .topbar-controls {
       grid-area: 4 / 1 / auto / -1;
       margin: var(--space-2) 0 0;
     }
-    .topbar:has(> .status-chip) > .topbar-controls > .theme-split {
+    .topbar:has(> .status-chip) > .topbar-controls > .theme-one {
       margin-inline-end: auto;
     }
-  }
-  /* Large text on a small phone: the line starts under the back button, or not even the short words fit. */
-  @container topbar (max-width: 16rem) {
     .shell .topbar > .status-chip {
       grid-column: 1 / -1;
     }

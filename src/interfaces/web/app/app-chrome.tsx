@@ -5,6 +5,7 @@ import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
 import { AppUpdateNotices } from "./app-update-notices";
+import { useMediaQuery } from "../shared/ui/use-media-query";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { FillingIcon } from "../shared/ui/drawings/filling-icon";
 import { Icon } from "../shared/ui/icons";
@@ -96,6 +97,7 @@ export function AppTopbar(props: {
   leaveDemo: (() => void) | null;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
+  const phone = useMediaQuery("(max-width: 47.5rem)");
   const { header, wide, route, pageTitle, back, data, source, session, hidden, setHidden, pageMotion, reviewLocked } =
     props;
   const { updateReady, updatedTo, leaveDemo } = props;
@@ -172,7 +174,9 @@ export function AppTopbar(props: {
         </ShowWhen>
         {/* Set once and rarely touched, so the theme stands furthest from the corner. */}
         <ThemeControl />
-        <UpdateNowButton locked={reviewLocked} ready={updateReady} />
+        {/* Not on a phone, whose bar has better uses for the room (owner, 2026-12-29): a refresh opens a new version there,
+            and one that is ready loads by itself while the app is in the background (platform/update-policy.ts). */}
+        {!phone && <UpdateNowButton locked={reviewLocked} ready={updateReady} />}
         <PrivacyToggle
           hidden={hidden}
           onChange={(value) => {

@@ -45,7 +45,7 @@ The unit tests run in threads, each file in its own isolated environment; the sc
 
 ## Looking at your own change
 
-`npm run preview` serves the built `dist` on `http://localhost:1234`, the address the installed app always loads, so it builds first and can never show a stale bundle. The dev server (`npm run dev`) is a different address and does not update what 1234 shows. An installed app keeps its old bundle until its "Get the latest version" prompt is accepted; the banner names the commit it now runs.
+`npm run preview` serves the built `dist` on `http://localhost:1234`, the address the installed app always loads, so it builds first and can never show a stale bundle. The dev server (`npm run dev`) is a different address and does not update what 1234 shows. An installed app keeps its old bundle until it is reloaded, by "Get the latest version" on a wide screen or by a refresh on a phone; the banner names the commit it now runs.
 
 ## Phone speed
 
