@@ -59,7 +59,7 @@ it("names the card Fund value with the fund's latest statement date", () => {
 it("keeps the Portfolio value card's ledger: net invested, gain, month on month and the share; the ISIN names it under the title", () => {
   const card = show();
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
-  expect(labels).toEqual(["Net invested", "Gain", "Month on month", "Share of portfolio"]);
+  expect(labels).toEqual(["Net invested", "Total gain", "Month on month gain", "Share of portfolio"]);
   const percents = [...card.querySelectorAll(".value-ledger-percent")].map((cell) => cell.textContent);
   expect(percents).toEqual(["+10,75%", "\u22121,40%"]);
   expect(card.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
@@ -70,7 +70,7 @@ it("keeps the Portfolio value card's ledger: net invested, gain, month on month 
   expect(card.querySelector(".value-card-identity")?.textContent).toContain("ISIN");
 });
 
-it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and bought again, and only then", async () => {
+it("splits Total gain into Open gain and Closed gain under it for a fund sold out and bought again, and only then", async () => {
   const sold: OverviewFund = {
     ...fund,
     latest: {
@@ -87,16 +87,23 @@ it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and 
   );
   const card = host.querySelector(".value-card") as HTMLElement;
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
-  expect(labels).toEqual(["Net invested", "Gain", "Open Gain", "Closed Gain", "Month on month", "Share of portfolio"]);
+  expect(labels).toEqual([
+    "Net invested",
+    "Total gain",
+    "Open gain",
+    "Closed gain",
+    "Month on month gain",
+    "Share of portfolio",
+  ]);
   const parts = [...card.querySelectorAll(".value-ledger-part .value-ledger-amount")].map((cell) => cell.textContent);
   expect(parts).toEqual(["+1˙231,86€", "+1˙133,01€"]);
-  // A fund never sold out, and a fund that is closed now, keep one Gain.
+  // A fund never sold out, and a fund that is closed now, keep one Total gain.
   await act(() => {
     (card.querySelector(".card-dialog > button") as HTMLButtonElement).click();
     return Promise.resolve();
   });
   expect(card.querySelector(".card-dialog")?.textContent).toContain(
-    "Closed Gain is the result your last full sale fixed",
+    "Closed gain is the result your last full sale fixed",
   );
   expect(show().querySelectorAll(".value-ledger-part")).toHaveLength(0);
   expect(show({ ...sold, status: "closed" }).querySelectorAll(".value-ledger-part")).toHaveLength(0);
@@ -121,7 +128,7 @@ it("marks the gain of a closed fund as closed, and shows the total invested it i
   const card = host.querySelector(".value-card") as HTMLElement;
   expect(card.querySelector(".value-ledger-invested dt")?.textContent).toBe("Total invested");
   expect(card.querySelector(".value-ledger-invested dd")?.textContent).toContain("3˙000,00€");
-  expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Gain · closed");
+  expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Total gain · closed");
 });
 
 it("explains how the figures are measured behind the card's one row, which opens a panel, closed to begin with", () => {

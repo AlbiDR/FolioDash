@@ -77,12 +77,12 @@ export interface OverviewFund {
     /**
      * The net invested line as it is drawn: `netInvested`, except zero wherever the fund is sold out, so the dashed line
      * runs along zero while nothing is held. The figure itself stays in `netInvested`, which the estimated days between
-     * statements are built from, and in the fund's Closed Gain.
+     * statements are built from, and in the fund's Closed gain.
      */
     readonly shownNetInvested: readonly (EuroCents | null)[];
     /** True at each statement drawn while nothing is held: no ring, and "No holding" where it is read. */
     readonly idle: readonly boolean[];
-    /** The fund's Closed Gain at each statement (core `closedGains`), read in the popup while nothing is held. */
+    /** The fund's Closed gain at each statement (core `closedGains`), read in the popup while nothing is held. */
     readonly closedGain: readonly (EuroCents | null)[];
   };
   /** What the fund was worth on the days with a published price, for its chart only. Absent when there are none. */

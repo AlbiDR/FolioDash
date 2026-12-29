@@ -1,3 +1,5 @@
+import { TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../presentation/figures/gain-names";
+import { fullWords } from "../../shared/ui/words/length-stages";
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
 import {
   type StatementUnits,
@@ -59,7 +61,7 @@ function plottedLines(
     const drawn = holding !== undefined && (holding.action !== "Closed" || boughtAgain || nearSale);
     values.push(drawn ? holding.value : null);
     netInvested.push(drawn ? holding.netInvested : null);
-    // While sold out the dashed line runs along zero; the result of the sale is the fund's Closed Gain.
+    // While sold out the dashed line runs along zero; the result of the sale is the fund's Closed gain.
     shownNetInvested.push(drawn ? (holding.status === "closed" ? (0 as EuroCents) : holding.netInvested) : null);
     idle.push(drawn && holding.action === "Closed");
     closedGain.push(metrics[index]?.funds[isin]?.closedGain ?? null);
@@ -173,7 +175,7 @@ export function overviewFromLedger(
             note: "Cash paid in minus full proceeds received, including funds you have sold.",
           },
           {
-            label: "Current gain",
+            label: fullWords(TOTAL_GAIN),
             amount: latest.gain,
             percent: latest.gainPercent,
             signed: true,
@@ -191,7 +193,7 @@ export function overviewFromLedger(
             trail: trail(pastMonth?.from),
           },
           {
-            label: "Year to date",
+            label: fullWords(YEAR_TO_DATE_GAIN),
             amount: latest.yearToDateGain,
             percent: latest.yearToDatePercent,
             signed: true,
@@ -200,7 +202,7 @@ export function overviewFromLedger(
             trail: trail(latest.yearToDateFrom),
           },
           {
-            label: "Year on year",
+            label: fullWords(YEAR_GAIN),
             amount: latest.yearOverYearGain,
             percent: latest.yearOverYearPercent,
             signed: true,
@@ -223,7 +225,11 @@ export function overviewFromLedger(
     // The same rule that names a statement decides the month row it is reported in.
     labels,
     funds,
-    totals: metrics.map((entry) => ({ value: entry.total, invested: entry.invested, cashUnmoved: !entry.estimated })),
+    totals: metrics.map((entry) => ({
+      value: entry.total,
+      invested: entry.invested,
+      cashUnmoved: !entry.estimated,
+    })),
     kpis,
     yearTotals: computeYearTotals(state, months),
     months: months.map((entry) => ({
@@ -275,7 +281,13 @@ function headlineOf(
   dates: readonly IsoDate[],
 ): OverviewHeadline {
   const latest = rows.at(-1);
-  if (latest === undefined) return { current: null, inProgress: false, missingClose: null, previous: null };
+  if (latest === undefined)
+    return {
+      current: null,
+      inProgress: false,
+      missingClose: null,
+      previous: null,
+    };
   const label = labels[dates.indexOf(latest.date)];
   // A statement that closes its month, by its own week or the first days of the next, completes it.
   const inProgress = label?.kind !== "closes-month" && label?.kind !== "closes-previous-month";
@@ -294,7 +306,11 @@ function headlineOf(
   const missingClose = current === null && before !== undefined ? monthStart(monthBefore) : null;
   const previous =
     inProgress && before !== undefined && before.monthlyGain !== null
-      ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }
+      ? {
+          gain: before.monthlyGain,
+          percent: before.monthlyGainPercent,
+          date: before.date,
+        }
       : null;
   return { current, inProgress, missingClose, previous };
 }

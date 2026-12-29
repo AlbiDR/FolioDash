@@ -11,9 +11,13 @@ import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund
 import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { ChangeFigures, FactRow, LedgerRow } from "../../../presentation/cards/value-ledger";
 import { Stratum } from "../../../shared/controls/cards/stratum";
+import { MONTH_GAIN, TOTAL_GAIN } from "../../../presentation/figures/gain-names";
 import { ValueCard } from "./value-card";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Button } from "../../../shared/controls/actions/button";
+
+/** A closed fund's Total gain says that the fund is closed. */
+const CLOSED_FUND_GAIN = ["Total gain · closed", "Gain · closed"] as const;
 
 /**
  * The Fund value card on a fund's own page (portfolio-mobile-redesign.md, A fund's page): the same card as the
@@ -61,7 +65,7 @@ export function FundValueCard(props: {
   const isin = shownIsin(fund.isin);
   const copied = copyFeedback?.isin === fund.isin && copyFeedback.ok;
   const label = copying ? "Copying ISIN" : copied ? "ISIN copied" : "Copy ISIN";
-  // A fund that was sold out and bought again splits its Gain in two, so the result of the sale is stated, not hidden.
+  // A fund that was sold out and bought again splits its Total gain in two, so the result of the sale is stated, not hidden.
   const splitGain = fund.status === "active" && latest !== null && latest.closedGain !== 0;
   return (
     <ValueCard
@@ -95,19 +99,19 @@ export function FundValueCard(props: {
       value={latest?.value ?? null}
       invested={fundInvested(fund.status === "closed", latest)}
       gain={{
-        label: fund.status === "closed" ? "Gain · closed" : "Gain",
+        label: fund.status === "closed" ? CLOSED_FUND_GAIN : TOTAL_GAIN,
         cents: latest?.gain ?? null,
         ratio: latest?.gainPercent ?? null,
       }}
       gainParts={
         splitGain && (
           <>
-            <LedgerRow label="Open Gain" kind="part">
+            <LedgerRow label="Open gain" kind="part">
               <dd class="value-ledger-amount">
                 <Signed cents={latest.openGain} />
               </dd>
             </LedgerRow>
-            <LedgerRow label="Closed Gain" kind="part">
+            <LedgerRow label="Closed gain" kind="part">
               <dd class="value-ledger-amount">
                 <Signed cents={latest.closedGain} />
               </dd>
@@ -117,7 +121,7 @@ export function FundValueCard(props: {
       }
       rows={
         <>
-          <LedgerRow label="Month on month" kind="month">
+          <LedgerRow label={MONTH_GAIN} kind="month">
             <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
           </LedgerRow>
           <FactRow label="Share of portfolio">
@@ -152,8 +156,8 @@ export function FundValueCard(props: {
           </p>
           {splitGain && (
             <p>
-              Closed Gain is the result your last full sale fixed. Open Gain is what the fund has earned since you
-              bought it again. Together they make Gain.
+              Closed gain is the result your last full sale fixed. Open gain is what the fund has earned since you
+              bought it again. Together they make Total gain.
             </p>
           )}
         </CardDialog>

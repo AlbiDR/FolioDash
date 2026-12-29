@@ -6,6 +6,14 @@ import type { OverviewModel } from "../model/overview-model";
 import { historyRow } from "../model/history/history-row";
 import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { columnClass } from "../model/month-columns";
+import {
+  MONTH_GAIN,
+  PERIOD_GAINS,
+  TOTAL_GAIN,
+  YEAR_GAIN,
+  YEAR_TO_DATE_GAIN,
+} from "../../../presentation/figures/gain-names";
+import { LengthStages } from "../../../shared/ui/words/length-stages";
 import { MarksLegend, cellMark, growthMarks } from "./months-marks";
 import { ColumnSelection } from "./column-selection";
 import { StatementHeading } from "./months-parts";
@@ -116,7 +124,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
             <tbody>
               <tr class="matrix-first matrix-headline">
                 <th scope="row" class="matrix-label">
-                  Total portfolio value
+                  Portfolio value
                 </th>
                 <th scope="row" class="matrix-measure">
                   Currency
@@ -129,17 +137,20 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
               </tr>
               {(
                 [
-                  ["investment", "gain", "gainPercent"],
-                  ["previous month", "monthlyGain", "monthlyGainPercent"],
-                  ["current year", "yearToDateGain", "yearToDatePercent"],
-                  ["previous year", "yearOverYearGain", "yearOverYearPercent"],
+                  [TOTAL_GAIN, "gain", "gainPercent"],
+                  [MONTH_GAIN, "monthlyGain", "monthlyGainPercent"],
+                  [YEAR_TO_DATE_GAIN, "yearToDateGain", "yearToDatePercent"],
+                  [YEAR_GAIN, "yearOverYearGain", "yearOverYearPercent"],
                 ] as const
               ).flatMap(([label, amountKey, percentKey]) => {
-                const marks = growthMarks(months, amountKey, percentKey, { amountsHidden, latestInProgress });
+                const marks = growthMarks(months, amountKey, percentKey, {
+                  amountsHidden,
+                  latestInProgress,
+                });
                 return [
-                  <tr key={`${label}-currency`} class="matrix-first">
+                  <tr key={`${amountKey}-currency`} class="matrix-first">
                     <th scope="row" rowSpan={2} class="matrix-label">
-                      Growth from {label}
+                      <LengthStages words={label} beside={label === TOTAL_GAIN ? [] : PERIOD_GAINS} />
                     </th>
                     <th scope="row" class="matrix-measure">
                       Currency
@@ -156,7 +167,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                       );
                     })}
                   </tr>,
-                  <tr key={`${label}-percent`}>
+                  <tr key={`${amountKey}-percent`}>
                     <th scope="row" class="matrix-measure">
                       Percentage
                     </th>
@@ -236,7 +247,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
         </div>
       </div>
       <p class="footnote">
-        A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.
+        A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.
       </p>
       <CardDialog summary="How the marks work">
         <MarksLegend latestInProgress={latestInProgress} />

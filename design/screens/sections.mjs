@@ -258,9 +258,9 @@ export const quiet = (of, ...names) => names.forEach((name) => fix(of, { name, t
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** period: a month chosen by tapping its bar ("2025-10-01"), the latest when left out. byFund false: its rows do not add up, so none show. */
 export function monthlyChange(parent, { width, pad, box, period, byFund = true, hidden = false }) {
-  const s = sheet(parent, "Monthly change in gain", { pad, box });
+  const s = sheet(parent, "Month on month gain", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
-  title(s, "Monthly change in gain");
+  title(s, "Month on month gain");
   const month = period ? D.model.months.find((m) => m.period === period) : D.model.months.at(-1);
   const named = `${LONG[+month.period.slice(5, 7) - 1]} ${month.period.slice(0, 4)}`;
   const tone = month.monthlyGain < 0 ? "color/loss" : "color/gain";
@@ -284,7 +284,7 @@ export function monthlyChange(parent, { width, pad, box, period, byFund = true, 
     }
   }
   const [y, m, d] = month.date.split("-");
-  changeChart(s, inner, 150, { hidden, ...(period ? { chosen: period, reading: { date: `${d} ${LONG[m - 1].slice(0, 3)} ${y}`, kind: `${named} close`, rows: [["Change", amount(month.monthlyGain)]] } } : {}) });
+  changeChart(s, inner, 150, { hidden, ...(period ? { chosen: period, reading: { date: `${d} ${LONG[m - 1].slice(0, 3)} ${y}`, kind: `${named} close`, rows: [["Gain", amount(month.monthlyGain)]] } } : {}) });
   disclosure(s, "Chart details");
 }
 

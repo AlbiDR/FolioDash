@@ -1,3 +1,5 @@
+import { TOTAL_GAIN } from "../../presentation/figures/gain-names";
+import { fullWords } from "../../shared/ui/words/length-stages";
 import type { ComponentChildren, JSX } from "preact";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
@@ -33,7 +35,11 @@ import { ButtonLink } from "../../shared/controls/actions/button-link";
 const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Granularity) =>
   marketChart(
     model,
-    { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
+    {
+      paths: d.estimatedIntervals,
+      series: d.totalSeries,
+      observations: d.estimateObservations,
+    },
     model.marketValue,
     step,
     model.totals.at(-1)?.invested ?? null,
@@ -87,7 +93,7 @@ export function OverviewView(props: {
   }
 
   const kpi = (label: string): OverviewKpi | undefined => kpis.find((entry) => entry.label === label);
-  const gain = kpi("Current gain");
+  const gain = kpi(fullWords(TOTAL_GAIN));
   const markers = props.checkpoints ?? NO_MARKERS;
   const d = dashboardFor(props.model, props.range, markers, step.points);
   const { held, bars } = d;
@@ -161,7 +167,11 @@ export function OverviewView(props: {
             title="Performance"
             rings="always"
             note={`Portfolio value against net invested.${step.note}`}
-            range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+            range={{
+              value: props.range,
+              options: availableRanges(props.model.dates),
+              onChange: props.onRangeChange,
+            }}
             {...step.chartProps(d.buckets)}
             description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
             series={line.series}

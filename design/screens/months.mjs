@@ -83,7 +83,7 @@ export function funds(parent, { pad, inner, columns, box, picking = false, saved
 }
 
 // the app's own ranking, over all 60 months, so a mark never depends on which columns are in view
-const RANK = { "Growth from previous month": "monthlyGain", "Growth from previous year": "yearOverYearGain" };
+const RANK = { "Month on month": "monthlyGain", "Year on year": "yearOverYearGain" };
 function marksFor(name) {
   const key = RANK[name];
   if (!key) return null;
@@ -91,6 +91,8 @@ function marksFor(name) {
   const of = (field, basis) => rowMarks(rankedFigures(D.model.months.map((x) => x[field]), basis, true)); // the newest month is in progress
   return { amount: of(key, "amount"), percent: of(percent, "percent") };
 }
+// the app's Length Stages in the pinned column of a phone (gain-names.ts)
+const SHORT = { "Month on month": "MoM", "Year to date": "YtD", "Year on year": "YoY" };
 const tone = (s) => (s.startsWith("+") ? "color/gain" : s.startsWith("\u2212") ? "color/loss" : "color/text");
 /** `heads` and `first` say which seven months stand in the columns; the last of them is the chosen one. */
 export function table(parent, layout, label, rows, { colored = false, quietSecond = false, heads = T.heads, first = D.model.months.length - 7, hidden = false } = {}) {
@@ -98,7 +100,7 @@ export function table(parent, layout, label, rows, { colored = false, quietSecon
   const period = (i) => D.model.months[first + i]?.period.slice(0, 4);
   const t = frame(parent, { name: label + " table", layout: "v", gap: "space/0" });
   const make = (kind, name, a, b) => {
-    const props = { Layout: layout, Kind: kind, Label: name };
+    const props = { Layout: layout, Kind: kind, Label: layout === "Wide" ? name : (SHORT[name] ?? name) };
     const funds = label === "Fund";
     if (kind !== "Head") props.M1 = funds ? "Value" : "Currency";
     if (kind === "Pair") props.M2 = funds ? "Net invested" : "Percentage";
@@ -133,7 +135,7 @@ function compare(parent, layout) {
   text(head, "Scroll inside either table: they move together and open on the newest statement. The statement chosen in the picker is tinted.", "small/regular", "color/muted", { fill: true });
   table(s, layout, "Portfolio", T.portfolio, { colored: true });
   table(s, layout, "Fund", T.funds, { quietSecond: true });
-  text(s, "A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.", "caption/regular", "color/muted", { fill: true });
+  text(s, "A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
   instance(s, C["Disclosure row"], { Label: "How the marks work" }, full);
 }
 
@@ -170,7 +172,7 @@ export function popups() {
   const marks = (b, phone) => {
     const words = frame(b, { name: "Words", layout: "v", gap: "space/0" }), first = frame(words, { name: "First line", layout: "h", gap: "space/1" });
     const mark = (s, look) => text(frame(first, { name: "Pill " + s, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm", ...look }), s, "small/regular", "color/text");
-    const [middle, rest] = phone ? ["the lowest,", "for growth from the previous month and the previous year. Amounts and "] : ["the lowest, for growth from the previous month and the previous year. Amounts and", ""];
+    const [middle, rest] = phone ? ["the lowest,", "for Month on month gain and Year on year gain. Amounts and "] : ["the lowest, for Month on month gain and Year on year gain. Amounts and", ""];
     mark("Filled", { fill: "mark/best" });
     text(first, "marks the best month,", "small/regular", "color/muted");
     mark("outlined", { stroke: "mark/worst" });

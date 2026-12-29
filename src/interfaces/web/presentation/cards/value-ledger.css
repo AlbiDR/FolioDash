@@ -86,7 +86,7 @@
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
 }
-/* Open Gain and Closed Gain are the two parts of the Gain above them (owner, 2026-12-21), set in under it in its band. */
+/* Open gain and Closed gain are the two parts of the Total gain above them (owner, 2026-12-21), set in under it in its band. */
 .value-ledger-part {
   min-height: var(--row-part);
 }

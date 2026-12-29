@@ -4,6 +4,13 @@ import type { StatementLabel } from "../../../../../core/statements/statement-la
 import type { EuroCents } from "../../../../../core/values/money";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
+import {
+  MONTH_GAIN,
+  PERIOD_GAINS,
+  TOTAL_GAIN,
+  YEAR_GAIN,
+  YEAR_TO_DATE_GAIN,
+} from "../../../presentation/figures/gain-names";
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { ValueCard } from "../cards/value-card";
 import type { OverviewMonth } from "../model/overview-model";
@@ -35,16 +42,16 @@ export function StatementCard(props: {
       lead={<span class="month-confirm-cue" key={month.date} aria-hidden="true" />}
       value={month.value}
       invested={{ label: "Net invested", cents: props.invested }}
-      gain={{ label: "Total gain", cents: month.gain, ratio: month.gainPercent }}
+      gain={{ label: TOTAL_GAIN, cents: month.gain, ratio: month.gainPercent }}
       rows={
         <>
-          <LedgerRow label="Month on month" kind="month">
+          <LedgerRow label={MONTH_GAIN} beside={PERIOD_GAINS} kind="month">
             <ChangeFigures cents={month.monthlyGain} ratio={month.monthlyGainPercent} />
           </LedgerRow>
-          <LedgerRow label="Year to date" kind="month">
+          <LedgerRow label={YEAR_TO_DATE_GAIN} beside={PERIOD_GAINS} kind="month">
             <ChangeFigures cents={month.yearToDateGain} ratio={month.yearToDatePercent} />
           </LedgerRow>
-          <LedgerRow label="Year on year" kind="month">
+          <LedgerRow label={YEAR_GAIN} beside={PERIOD_GAINS} kind="month">
             <ChangeFigures cents={month.yearOverYearGain} ratio={month.yearOverYearPercent} />
           </LedgerRow>
         </>

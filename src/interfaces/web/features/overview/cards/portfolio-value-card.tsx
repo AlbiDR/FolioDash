@@ -8,6 +8,7 @@ import { Icon } from "../../../shared/ui/icons";
 import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
 import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
 import { Stratum } from "../../../shared/controls/cards/stratum";
+import { TOTAL_GAIN } from "../../../presentation/figures/gain-names";
 import { ValueCard } from "./value-card";
 import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
@@ -74,7 +75,11 @@ export function PortfolioValueCard(props: {
       class="cell-4"
       value={props.value}
       invested={{ label: "Net invested", cents: props.invested }}
-      gain={{ label: "Total gain", cents: props.gain?.amount ?? null, ratio: props.gain?.percent ?? null }}
+      gain={{
+        label: TOTAL_GAIN,
+        cents: props.gain?.amount ?? null,
+        ratio: props.gain?.percent ?? null,
+      }}
       rows={months.length > 0 ? months : undefined}
     >
       <Stratum step={4} holds="control">

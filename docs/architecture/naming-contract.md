@@ -61,13 +61,25 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Receipt       | The unsent command a screen writes to the device and reads back before sending, so a lost save can be described     | [Checkpoints](../operations/checkpoints.md)             |
 | Synthetic     | Generated data with no relation to a real person; the only data allowed in the repository                           | [AGENTS.md](../../AGENTS.md)                            |
 | Baseline      | A frozen state a refactor is compared against. Never called a checkpoint                                            | This document                                           |
-| Closed Gain   | The part of a fund's Gain fixed by its last full sale; a later purchase never changes it. Not the fund's status     | `closedGains` in `src/core/portfolio/metrics.ts`        |
-| Open Gain     | The part of a fund's Gain earned since it was bought again after that sale; Closed Gain plus Open Gain is Gain      | `closedGains` in `src/core/portfolio/metrics.ts`        |
+| Closed gain   | The part of a fund's Total gain fixed by its last full sale; a later purchase never changes it. Not the fund's status     | `closedGains` in `src/core/portfolio/metrics.ts`        |
+| Open gain     | The part of a fund's Total gain earned since it was bought again after that sale; Closed gain plus Open gain is Total gain      | `closedGains` in `src/core/portfolio/metrics.ts`        |
 | Total invested | All the money ever paid into a fund, whatever came out of it. Shown in place of Net invested while the fund is closed, and what its percentage is measured against | `totalsInvested` in `src/core/portfolio/metrics.ts` |
 | Oracle        | The built-output comparison that proves a refactor changed no built byte                                            | [Repository policy](../operations/repository-policy.md) |
 | Ratchet       | A check that tolerates recorded violations but never allows a new one                                               | This document                                           |
 
-**Why "Closed Gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Gain · closed`. Closed Gain and Open Gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; the wording is a candidate the owner may still change).
+**Names of the figures.** One figure has one name on every screen, in charts and in what a screen reader hears (owner, 2026-12-30). The gains are defined once, with their [Length Stages](../design/components.md), in `src/interfaces/web/presentation/figures/gain-names.ts`.
+
+| Figure                                             | Long                | Normal         | Short |
+| -------------------------------------------------- | ------------------- | -------------- | ----- |
+| What all the funds are worth                       | Portfolio value     |                |       |
+| Portfolio value, or a fund's value, minus what is invested | Total gain  | Gain           |       |
+| Change in Total gain since the previous month's close | Month on month gain | Month on month | MoM |
+| Change in Total gain since last December's close   | Year to date gain   | Year to date   | YtD   |
+| Change in Total gain since the same month's close last year | Year on year gain | Year on year | YoY |
+
+A latest month that no statement closes yet is "Month so far" on the Portfolio value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain.
+
+**Why "Closed gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Total gain · closed`. Closed gain and Open gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; small "gain" since 2026-12-30).
 
 **Why "checkpoint" is reserved.** It is a product feature (FD-026) with its own screen, storage and recovery rules. Using it for a repository state would make "restore the checkpoint" ambiguous between a git tag and a user's financial record. Process words are baseline, oracle and ratchet.
 

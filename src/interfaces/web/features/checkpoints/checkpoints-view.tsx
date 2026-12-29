@@ -95,7 +95,7 @@ export function CheckpointsView(props: {
       return;
     }
     if (cents === null || cents < 0) {
-      setProblem("Enter the total value as a positive amount, for example 12345,67.");
+      setProblem("Enter the portfolio value as a positive amount, for example 12345,67.");
       amountInput.current?.focus();
       return;
     }
@@ -168,7 +168,7 @@ export function CheckpointsView(props: {
       <div class="checkpoints">
         <Card
           title="Record a checkpoint"
-          subtitle="The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain."
+          subtitle="Your portfolio value on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain."
         >
           <ShowWhen value={checkingTold && !signedOut}>
             <Notice tone="busy">
@@ -213,7 +213,7 @@ export function CheckpointsView(props: {
             <AmountField
               inputRef={amountInput}
               id="checkpoint-value"
-              label="Total value"
+              label="Portfolio value"
               value={amount}
               placeholder="12345,67"
               disabled={blocked}

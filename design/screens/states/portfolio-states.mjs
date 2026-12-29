@@ -64,8 +64,8 @@ export const portfolioStates = [
     }
   }]],
   [["The funds do not add up to the month: By fund is left out", month(undefined, { byFund: false })], ["No month to show", (p, c) => {
-    const s = card(c, p, "Monthly change in gain");
-    heading(s, "Monthly change in gain");
+    const s = card(c, p, "Month on month gain");
+    heading(s, "Month on month gain");
     none(s, "No month has a figure to show yet.");
   }]],
   [["Three funds picked and read together: the scale fits them, the other lines go and their names step back", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, scale: COMPARED_SCALE, read: 30 })], ["Compare funds, with those three picked", (p, c) => {

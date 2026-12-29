@@ -17,7 +17,10 @@ export function growthMarks(
   months: readonly OverviewMonth[],
   amountKey: GrowthKey,
   percentKey: GrowthPercentKey,
-  options: { readonly amountsHidden: boolean; readonly latestInProgress: boolean },
+  options: {
+    readonly amountsHidden: boolean;
+    readonly latestInProgress: boolean;
+  },
 ): { readonly amount: RowMarks; readonly percent: RowMarks } {
   const ranked = RANKED_ROWS.some((row) => row.amount === amountKey && row.percent === percentKey);
   if (!ranked) return { amount: NO_MARKS, percent: NO_MARKS };
@@ -57,8 +60,8 @@ export function MarksLegend(props: { readonly latestInProgress: boolean }): JSX.
   return (
     <p class="matrix-marks-legend">
       <span class="matrix-figure matrix-key-best">Filled</span> marks the best month,{" "}
-      <span class="matrix-figure matrix-key-worst">outlined</span> the lowest, for growth from the previous month and
-      the previous year. Amounts and percentages are ranked separately
+      <span class="matrix-figure matrix-key-worst">outlined</span> the lowest, for Month on month gain and Year on year
+      gain. Amounts and percentages are ranked separately
       {props.latestInProgress ? "; the month in progress is not ranked." : "."} Amount marks appear only while amounts
       are shown.
     </p>

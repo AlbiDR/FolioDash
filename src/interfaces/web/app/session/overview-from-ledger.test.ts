@@ -80,7 +80,7 @@ describe("overviewFromLedger", () => {
   it("gives every change a trail from its opening statement that ends exactly on its figure", () => {
     const model = demoPortfolio("typical");
     const changes = model.kpis.filter((kpi) => kpi.trail !== undefined);
-    expect(changes.map((kpi) => kpi.label)).toEqual(["Past month", "Year to date", "Year on year"]);
+    expect(changes.map((kpi) => kpi.label)).toEqual(["Past month", "Year to date gain", "Year on year gain"]);
     for (const kpi of changes) {
       if (kpi.amount === null) {
         expect(kpi.trail).toEqual([]);
@@ -96,10 +96,10 @@ describe("overviewFromLedger", () => {
     expect(model.kpis.map((kpi) => kpi.label)).toEqual([
       "Portfolio value",
       "Net invested",
-      "Current gain",
+      "Total gain",
       "Past month",
-      "Year to date",
-      "Year on year",
+      "Year to date gain",
+      "Year on year gain",
     ]);
     expect(model.estimated).toBe(true);
     expect(model.kpis.every((kpi) => kpi.note.length > 0)).toBe(true);
@@ -229,7 +229,7 @@ describe("overviewFromLedger", () => {
     expect(tech.plotted.values.at(-1)).toBeNull();
   });
 
-  it("runs the dashed net invested along zero while a fund is sold out, keeps its figure as Closed Gain, and marks those statements idle", () => {
+  it("runs the dashed net invested along zero while a fund is sold out, keeps its figure as Closed gain, and marks those statements idle", () => {
     const model = demoPortfolio("typical");
     const clean = model.funds.find((entry) => entry.name === "Clean Energy");
     if (clean?.plotted === undefined || clean.actions === undefined) throw new Error("Clean Energy is in the demo");
@@ -243,7 +243,7 @@ describe("overviewFromLedger", () => {
     expect(clean.plotted.idle[sale]).toBe(false);
     expect(clean.plotted.idle[again]).toBe(false);
     expect(clean.plotted.shownNetInvested[again]).toBe(clean.netInvested[again]);
-    // The result the sale fixed is the fund's Closed Gain, and it is what its Gain holds apart from the Open Gain.
+    // The result the sale fixed is the fund's Closed gain, and it is what its Gain holds apart from the Open Gain.
     const latest = clean.latest;
     if (latest === null) throw new Error("Clean Energy has a latest figure");
     expect(latest.closedGain).toBe(0 - (clean.netInvested[sale] ?? 0));
@@ -309,7 +309,7 @@ describe("overviewFromLedger", () => {
       yearToDateGain: 900,
     });
     expect(model.months.at(-1)?.yearToDatePercent).toBeCloseTo(0.09, 12);
-    const yearToDate = model.kpis.find((kpi) => kpi.label === "Year to date");
+    const yearToDate = model.kpis.find((kpi) => kpi.label === "Year to date gain");
     expect(yearToDate).toMatchObject({ amount: 900, comparedWith: "2025-12-30" });
     expect(yearToDate?.note).toContain("last December's close");
   });

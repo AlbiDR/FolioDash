@@ -47,7 +47,13 @@ it("titles the statement card with its date and keeps the Portfolio value card's
   expect(host.querySelector("h2")?.textContent).toBe("Statement · 15 November 2026");
   expect(host.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-15");
   const labels = [...host.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
-  expect(labels).toEqual(["Net invested", "Total gain", "Month on month", "Year to date", "Year on year"]);
+  expect(labels).toEqual([
+    "Net invested",
+    "Total gain",
+    "Month on month gain",
+    "Year to date gain",
+    "Year on year gain",
+  ]);
   expect(host.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
 });
 

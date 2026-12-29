@@ -57,7 +57,7 @@ describe("statement names in the overview model", () => {
     // As before: the first statement of its calendar year has no January baseline.
     expect(last?.yearToDateGain).toBeNull();
     expect(last?.yearToDateFrom).toBeNull();
-    expect(model.kpis.find((kpi) => kpi.label === "Year to date")?.comparedWith).toBeNull();
+    expect(model.kpis.find((kpi) => kpi.label === "Year to date gain")?.comparedWith).toBeNull();
   });
 
   it("L6: year on year needs a close of the same named month, even when the export days look a year apart", () => {
@@ -67,7 +67,7 @@ describe("statement names in the overview model", () => {
     // The 1 November 2025 export is October's close, so November 2026 has no November 2025 close to compare with.
     expect(last?.yearOverYearFrom).toBeNull();
     expect(last?.yearOverYearGain).toBeNull();
-    expect(model.kpis.find((kpi) => kpi.label === "Year on year")?.comparedWith).toBeNull();
+    expect(model.kpis.find((kpi) => kpi.label === "Year on year gain")?.comparedWith).toBeNull();
     // Labelled a year apart, the comparison returns.
     const aligned = overviewFromLedger(ledgerOn("2025-11-01", "2026-11-02"), "recorded");
     expect(aligned.labels.map((label) => label.short)).toEqual(["Oct 25", "Oct 26"]);

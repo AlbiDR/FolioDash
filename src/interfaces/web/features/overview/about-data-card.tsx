@@ -2,6 +2,8 @@ import type { JSX } from "preact";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
 import type { OverviewKpi } from "./model/overview-model";
+import { MONTH_GAIN, TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../presentation/figures/gain-names";
+import { fullWords } from "../../shared/ui/words/length-stages";
 import { RowLink } from "../../shared/controls/row-link";
 import { countOf } from "../../presentation/count-text";
 import { Card } from "../../shared/controls/cards/card";
@@ -17,19 +19,23 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
     meaning: "Money you paid in, minus money you took out.",
   },
   {
-    term: "Gain",
+    term: fullWords(TOTAL_GAIN),
     meaning: "Portfolio value minus net invested. It includes profit already made on funds you sold.",
+  },
+  {
+    term: fullWords(MONTH_GAIN),
+    meaning: "How much the gain changed since the previous month's close.",
   },
   {
     term: "Past month",
     meaning: "Change in gain between actual statements around one calendar month apart.",
   },
   {
-    term: "Year to date",
+    term: fullWords(YEAR_TO_DATE_GAIN),
     meaning: "How much the gain changed since last December's close.",
   },
   {
-    term: "Year on year",
+    term: fullWords(YEAR_GAIN),
     meaning: "How much the gain changed since the same month's close last year.",
   },
   {

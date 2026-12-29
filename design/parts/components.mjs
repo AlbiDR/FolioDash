@@ -175,7 +175,7 @@ export function components() {
       stats.amount.push(text(f, "No close for November", "small/regular", "color/hero-muted", { name: "Amount", align: "right", w: 188 })); // both figure columns
       return f;
     }
-    stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : part ? "Open Gain" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
+    stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : part ? "Open gain" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
     stats.amount.push(text(f, total ? "+18˙363,54€" : plain ? "97˙098,35€" : part ? "+136,42€" : "+690,60€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
     stats.percent.push(text(f, plain || part ? " " : total ? "+18,91%" : "+0,60%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
     return f;

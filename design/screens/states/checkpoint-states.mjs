@@ -53,7 +53,7 @@ const checked = [
     message(c, p, "Unknown", { body: WAITING, extra: "Removal of a checkpoint", actions: [["Check outcome", { kind: "Accent" }]] });
   }]],
   [["The note breaks its rule", (p, c) => form(c, p, { value: "117˙000,00", note: "=Sample", problem: "Keep the note under 120 characters and do not start it with = + - or @." })],
-   ["The value cannot be read", (p, c) => form(c, p, { value: "117,000.000", invalid: true, problem: "Enter the total value as a positive amount, for example 12345,67." })]],
+   ["The value cannot be read", (p, c) => form(c, p, { value: "117,000.000", invalid: true, problem: "Enter the portfolio value as a positive amount, for example 12345,67." })]],
   [["The other refusals, in the same place", (p, c) => {
     for (const body of ["Choose a date.", "A checkpoint can be recorded only when its day has come."]) message(c, p, "Warning", { body });
   }], ["The other answers, one quiet line under the form", (p, c) => {

@@ -110,7 +110,7 @@ export function popups() {
   const list = [
     [W.performance.title, (b, p, inner) => chartDetails(b, p, W.performance, ["Portfolio value", "Net invested"], perf, inner)],
     ["Recent fund history", history],
-    [W.change.title, (b, p) => chartDetails(b, p, W.change, ["Change in gain"])],
+    [W.change.title, (b, p) => chartDetails(b, p, W.change, ["Month on month gain"])],
     ["Compare funds", (b, p, inner) => chartLines(b, inner), { tall: false }],
     [W.returns.title, (b) => para(b, W.returns.body), { tall: false }],
     ["Definitions", definitions],

@@ -24,15 +24,15 @@ function chosen(p, c, hidden) {
   fix(i, { type: "TEXT", text: part(at.yearOverYearPercent) }, { fill: { $var: "color/hero-loss" } }); // more came in than was gained, so the share fell
 }
 
-const ROWS = [["Growth from investment", "gain", "gainPercent"], ["Growth from previous month", "monthlyGain", "monthlyGainPercent"], ["Growth from current year", "yearToDateGain", "yearToDatePercent"], ["Growth from previous year", "yearOverYearGain", "yearOverYearPercent"]];
+const ROWS = [["Total gain", "gain", "gainPercent"], ["Month on month", "monthlyGain", "monthlyGainPercent"], ["Year to date", "yearToDateGain", "yearToDatePercent"], ["Year on year", "yearOverYearGain", "yearOverYearPercent"]];
 /** Seven months with `last` as the chosen one. */
 function compared(p, c, last, hidden = false) {
   const seven = months.slice(last - 6, last + 1), s = card(c, p, "Compare all months");
   heading(s, "Compare all months");
-  table(s, c.phone ? "Narrow" : "Wide", "Portfolio", [["Total portfolio value", seven.map((m) => (hidden ? M : D.eur(m.value))), null],
+  table(s, c.phone ? "Narrow" : "Wide", "Portfolio", [["Portfolio value", seven.map((m) => (hidden ? M : D.eur(m.value))), null],
     ...ROWS.map(([name, amount, percent]) => [name, seven.map((m) => money(m[amount], hidden)), seven.map((m) => part(m[percent]))])],
     { colored: true, heads: seven.map((m) => labelOf(m).short), first: last - 6, hidden });
-  text(s, "A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.", "caption/regular", "color/muted", { fill: true });
+  text(s, "A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
 }
 const PICK = { date: nameOf(at), at: `Month ${CHOSEN + 1} of ${months.length}`, steps: ["Rest", "Rest", "Rest"] };
 /** The Funds card once Edit is pressed, and after a change is saved. Four funds are enough to show either. */

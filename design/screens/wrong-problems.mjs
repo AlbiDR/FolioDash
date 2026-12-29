@@ -33,7 +33,7 @@ export const errors = [
   }], ["Fields: the other states", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Filled", "Date", "18/11/2026");
-    field(s, "Text field", "Focus", "Total value (EUR)", "12˙345,67");
+    field(s, "Text field", "Focus", "Portfolio value (EUR)", "12˙345,67");
     field(s, "Text field", "Disabled", "Note (optional)", " ");
   }]],
   [["Client ID that is not one", (p, c) => {

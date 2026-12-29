@@ -27,7 +27,7 @@ export const fundsInOrder = ["Global Equity", "Emerging Markets", "Euro Bonds", 
 export const latest = model.totals.at(-1);
 export const current = model.headline.current;
 export const previous = model.headline.previous;
-export const totalGain = model.kpis.find((k) => k.label === "Current gain");
+export const totalGain = model.kpis.find((k) => k.label === "Total gain");
 /** The portfolio as it stood on a statement date: its totals, its gain, the funds it held and, on a month's close, the month. */
 export const at = (date) => {
   const i = model.dates.indexOf(date), { value, invested } = model.totals[i];

@@ -9,7 +9,7 @@ import * as P from "./signed-in/parts.mjs";
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample checkpoint log. Continue with Google to record your own checkpoints.";
-const FORM = "The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain.";
+const FORM = "Your portfolio value on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain.";
 const TODAY = "18/11/2026"; // the sample's day
 const LIST = "Newest first. On the Performance chart a day shows its latest checkpoint; every one is listed here.";
 const ROWS = [["18 August 2026", "99˙064,71€"], ["22 July 2025", "82˙220,76€"], ["1 August 2024", "79˙162,73€"], ["18 June 2023", "68˙386,43€"], ["29 July 2022", "41˙055,67€"]];
@@ -43,7 +43,7 @@ export function form(parent, phone, { signedIn = false, day, off = !signedIn, va
   const pair = frame(s, { name: "Date and value", layout: "h", gap: "space/2", cross: "min" });
   const date = P.dateField(pair, "Date", day, undefined, off ? "Disabled" : "Filled");
   if (off) fix(date, { name: "Icon/calendar" }, { visible: false }); // nothing to open
-  euros(pair, "Total value", off ? "Disabled" : invalid ? "Invalid" : value ? "Filled" : "Rest", value ?? "12˙345,67");
+  euros(pair, "Portfolio value", off ? "Disabled" : invalid ? "Invalid" : value ? "Filled" : "Rest", value ?? "12˙345,67");
   kit.field(s, "Text field", off ? "Disabled" : note === " " ? "Rest" : "Filled", "Note (optional)", note);
   instance(s, C.Button, { Kind: "Accent", Interaction: off ? "Disabled" : "Rest", Label: "Save checkpoint" }, { ...full, height: 48 });
   below?.(s);

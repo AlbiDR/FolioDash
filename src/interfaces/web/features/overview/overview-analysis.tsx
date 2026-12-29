@@ -10,7 +10,7 @@ import { MonthlyChangeCard } from "./monthly-change-card";
 import { ReturnsCard } from "./returns-card";
 
 /**
- * Value of each fund is drawn to this card height beside Monthly change in gain, which is never taller than this with
+ * Value of each fund is drawn to this card height beside Month on month gain, which is never taller than this with
  * its panel closed (684 to 744 pixels measured from 800 to 1920 wide). The monthly card takes the row's height and gives
  * the difference to its bars, which hand it back when a panel closes, so the two end together; an opened panel grows
  * the row for both.

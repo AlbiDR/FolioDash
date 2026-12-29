@@ -125,7 +125,7 @@ export async function holdingsJourney({
   // and auditFigureOf rejects a cell holding anything else.
   await evaluate(DEFINE_FIGURE_OF);
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.matrix.totals tbody tr')];const at=rows.findIndex(row=>row.textContent.includes('Growth from previous month'));const cells=[...rows[at+1].querySelectorAll('td')].map(cell=>window.auditFigureOf(cell)??'invalid cell').filter(text=>text!=='-');return cells.length===window.auditGridValues.length&&cells.every((text,index)=>text===window.auditGridValues[index])})()",
+    "(()=>{const rows=[...document.querySelectorAll('.matrix.totals tbody tr')];const at=rows.findIndex(row=>row.textContent.includes('Month on month gain'));const cells=[...rows[at+1].querySelectorAll('td')].map(cell=>window.auditFigureOf(cell)??'invalid cell').filter(text=>text!=='-');return cells.length===window.auditGridValues.length&&cells.every((text,index)=>text===window.auditGridValues[index])})()",
     "the returns grid shows exactly the month-on-month percentages of the Month by month matrix, in order",
   );
 }

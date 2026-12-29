@@ -206,14 +206,14 @@ export async function portfolioJourney({
     "(()=>{const boxes=[...document.querySelectorAll('.holdings-list > li')].filter(li=>!li.textContent.includes('Closed \\u00b7'));const shares=boxes.map(li=>parseFloat(li.querySelector('.holding-share').textContent.replace(/\\./g,'').replace(',','.')));return boxes.length>0&&boxes.every(li=>!!li.querySelector('.holding-share .holding-key'))&&Math.abs(shares.reduce((a,b)=>a+b,0)-100)<0.6})()",
     "each held fund's box shows its share with a colour key, and the shares add up to the whole",
   );
-  // The decided Monthly change in gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
+  // The decided Month on month gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
   // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
   // its fund except the summed "others" row.
   // The month before may still be leaving as a picture (shared/motion/step/step-camera.ts), which is not on the page.
   const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund:not(.step-copy *, .step-copy)')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount:not(.step-copy *, .step-copy)').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-svg .chart-tick')})()`;
   await check(
     monthCard,
-    "the Monthly change in gain card gives the month's figure and funds that add up to it, with no chevrons",
+    "the Month on month gain card gives the month's figure and funds that add up to it, with no chevrons",
   );
   // Tapping a bar chooses its month and the figures follow; a double click chooses it as well (UXC-15), and tapping it
   // again later returns to the latest month.
@@ -302,7 +302,7 @@ export async function portfolioJourney({
   );
   await check(
     "document.activeElement?.id==='monthly-change-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
-    "the section bar focuses the Monthly change in gain card, the first of the trends",
+    "the section bar focuses the Month on month gain card, the first of the trends",
   );
   // Compare funds opens a panel above the page and builds its content on first opening; opened and closed, the
   // explanation stays in the page for the check below.

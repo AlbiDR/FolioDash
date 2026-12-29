@@ -1,3 +1,5 @@
+import { MONTH_GAIN } from "../../presentation/figures/gain-names";
+import { fullWords } from "../../shared/ui/words/length-stages";
 import type { JSX } from "preact";
 import { useMemo, useRef } from "preact/hooks";
 import type { IsoDate } from "../../../../core/values/iso-date";
@@ -22,7 +24,7 @@ const MONTH_PARTS = [".month-change-label", ".month-change-amount", ".month-chan
 const signedAxisLabel = (value: number): string => `${value > 0 ? "+" : ""}${euroAxisLabel(value)}`;
 
 /**
- * The Monthly change in gain card (portfolio-mobile-redesign.md): the chosen month's change, the funds it came from,
+ * The Month on month gain card (portfolio-mobile-redesign.md): the chosen month's change, the funds it came from,
  * and the bars of every month in the period, the chosen one bright. The latest month is chosen until a bar is tapped,
  * and a bar that leaves the period lets go. It replaces the old What moved card, whose rows are the By fund rows here.
  */
@@ -47,16 +49,16 @@ export function MonthlyChangeCard(props: {
     <Card
       ref={card}
       class="cell-6 monthly-card"
-      title="Monthly change in gain"
+      title={fullWords(MONTH_GAIN)}
       titleId="monthly-change-title"
       level={3}
       focusable
     >
       <MonthlyBars
         id="monthly-bars"
-        title="Change in gain"
-        valueLabel="Change"
-        description="Bars for the change in gain each month: above the line is a gain, below is a loss."
+        title={fullWords(MONTH_GAIN)}
+        valueLabel="Gain"
+        description="Bars for the month on month gain: above the line is a gain, below is a loss."
         bars={props.bars}
         updateKey={props.range}
         formatValue={euroLabel}

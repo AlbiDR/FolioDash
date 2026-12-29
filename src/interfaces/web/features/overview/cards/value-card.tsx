@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { Amount } from "../../../presentation/privacy/privacy";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Card } from "../../../shared/controls/cards/card";
+import type { StagedWords } from "../../../shared/ui/words/length-stages";
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { ChangeFigures, LedgerBand, LedgerRow, ValueLedger } from "../../../presentation/cards/value-ledger";
 
@@ -18,8 +19,15 @@ export function ValueCard(props: {
   readonly context: readonly ComponentChildren[];
   readonly class: string;
   readonly value: EuroCents | null;
-  readonly invested: { readonly label: string; readonly cents: EuroCents | null };
-  readonly gain: { readonly label: string; readonly cents: EuroCents | null; readonly ratio: number | null };
+  readonly invested: {
+    readonly label: string;
+    readonly cents: EuroCents | null;
+  };
+  readonly gain: {
+    readonly label: StagedWords;
+    readonly cents: EuroCents | null;
+    readonly ratio: number | null;
+  };
   readonly gainParts?: ComponentChildren;
   readonly rows?: ComponentChildren;
   /** Drawn before the title, such as a cue that restarts when the card shows another month. */

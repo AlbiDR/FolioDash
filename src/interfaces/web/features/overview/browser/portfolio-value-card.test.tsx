@@ -18,7 +18,7 @@ afterEach(() => {
 const date = (text: string) => text as IsoDate;
 const cents = (value: number) => value as EuroCents;
 
-const gain: OverviewKpi = { label: "Current gain", amount: cents(375_265), percent: 0.0915, signed: true, note: "" };
+const gain: OverviewKpi = { label: "Total gain", amount: cents(375_265), percent: 0.0915, signed: true, note: "" };
 
 /** The latest month in progress, after a complete month that lost: the drawn state of the redesign. */
 const inProgress: OverviewHeadline = {

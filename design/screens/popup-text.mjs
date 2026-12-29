@@ -12,7 +12,7 @@ export const performance = {
     ["19 September 2022", "Statement", "39˙591,39€", "38˙289,57€"], ["28 October 2022", "October 2022 close", "46˙190,06€", "45˙889,57€"]],
 };
 export const change = {
-  title: "Change in gain: chart details",
+  title: "Month on month gain: chart details",
   intro: "Tap a bar to see that month, by fund. A month has no bar when there is no statement from the month before it.",
   help: ["Explore months with the slider. Escape, or the reset icon beside the chart, returns it to its default view."],
   recorded: "Every plotted month in the selected range. An empty cell means the value is unavailable.",
@@ -26,19 +26,20 @@ export const returns = { title: "Returns: how they’re measured", body: "Each m
 export const definitions = [
   ["Portfolio value", "What your funds are worth on the latest bank statement. Cash in the account is not included."],
   ["Net invested", "Money you paid in, minus money you took out."],
-  ["Gain", "Portfolio value minus net invested. It includes profit already made on funds you sold."],
+  ["Total gain", "Portfolio value minus net invested. It includes profit already made on funds you sold."],
+  ["Month on month gain", "How much the gain changed since the previous month's close."],
   ["Past month", "Change in gain between actual statements around one calendar month apart."],
-  ["Year to date", "How much the gain changed since last December's close."],
-  ["Year on year", "How much the gain changed since the same month's close last year."],
+  ["Year to date gain", "How much the gain changed since last December's close."],
+  ["Year on year gain", "How much the gain changed since the same month's close last year."],
   ["Percentages", "Gain is divided by net invested, or by everything you paid in for a fund you have sold. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate."],
 ];
 export const exact = [
   ["Portfolio value", "The bank's funds-only total. Account cash is not included."],
   ["Net invested", "Cash paid in minus full proceeds received, including funds you have sold."],
-  ["Current gain", "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised."],
+  ["Total gain", "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised."],
   ["Past month", "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is time-weighted: money added or taken out counts at the statement that records it."],
-  ["Year to date", "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
-  ["Year on year", "Change in gain since the close of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
+  ["Year to date gain", "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
+  ["Year on year gain", "Change in gain since the close of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
 ];
 // about-data-card.tsx, under the exact definitions
 export const definitionsNote = "Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.";

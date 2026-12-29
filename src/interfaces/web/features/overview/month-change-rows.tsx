@@ -5,7 +5,7 @@ import type { MonthChange, MonthChangeRow } from "./model/month-change/month-cha
 import { Percent, Signed } from "../../presentation/figures/signed-figures";
 
 /**
- * The card's header (portfolio-mobile-redesign.md, Monthly change in gain): a grey label naming the month, then the
+ * The card's header (portfolio-mobile-redesign.md, Month on month gain): a grey label naming the month, then the
  * month's change large with its percentage beside it, green for a gain and red for a loss. It is the only large figure
  * in the card.
  */
@@ -32,7 +32,9 @@ function Diverging(props: { readonly row: MonthChangeRow; readonly arriving: boo
   const bar = (
     <span
       class={`diverge-bar ${tone ?? ""} ${props.arriving ? chartArrivalClass("segment") : ""}`}
-      style={{ inlineSize: `${String(Math.round(props.row.size * 1000) / 10)}%` }}
+      style={{
+        inlineSize: `${String(Math.round(props.row.size * 1000) / 10)}%`,
+      }}
     />
   );
   return (

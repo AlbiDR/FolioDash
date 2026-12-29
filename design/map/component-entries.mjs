@@ -190,7 +190,7 @@ export const components = {
     code: ["presentation/cards/value-ledger.tsx", "presentation/cards/value-ledger.css"],
     variants: { Emphasis: ["Plain", "Change", "Total", "Part", "Note"] }, states: [],
     status: "same",
-    notes: ["The columns are shared (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are where they start; a longer amount widens them.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open Gain and Closed Gain, set in under Gain when a held fund was sold and bought again; an amount only, no percentage.", "Note: words over both figure columns, for a month with no close."],
+    notes: ["The columns are shared (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are where they start; a longer amount widens them.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open gain and Closed gain, set in under Total gain when a held fund was sold and bought again; an amount only, no percentage.", "Note: words over both figure columns, for a month with no close."],
   },
   "Fund card": {
     app: "FundCard, in HoldingsList",

@@ -21,10 +21,10 @@ const HALF = Math.ceil(HISTORY.length / 2), dayMonth = ([date, ...figures]) => [
 const OLDER = D.model.dates.at(-2); // the statement before the newest
 const NET = "17˙610,00€", FIRST = STATEMENTS.at(-1);
 
-const SHOWN = { date: "15 December 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
+const SHOWN = { date: "15 December 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Total gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
 // what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
 const COPY = { rest: ["copy"], copying: ["copy", "Copying ISIN…"], copied: ["check"], failed: ["copy", (isin) => `Could not copy. The ISIN is ${isin}.`] };
-/** One fund's deep card. fund.parts: Open Gain and Closed Gain, when it was sold and bought again. No isin: the fund is known by its name alone. */
+/** One fund's deep card. fund.parts: Open gain and Closed gain, when it was sold and bought again. No isin: the fund is known by its name alone. */
 export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   const c = deepCard(parent, "Fund value card", box);
   const { head } = deepHead(stratum(c, 0, wide), wide, "Fund value", fund.date, fund.value);
@@ -43,7 +43,7 @@ export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   rows(stratum(c, 1, wide), [["Plain", fund.invested ?? "Net invested", fund.net]]);
   rows(stratum(c, 2, wide, fund.parts ? { pad: "space/1" } : {}), [["Total", ...fund.gain], ...(fund.parts ?? []).map((part) => ["Part", ...part])]);
   const more = stratum(c, 3, wide, { pad: "space/1" });
-  rows(more, [["Change", "Month on month", ...fund.month]]);
+  rows(more, [["Change", wide ? "Month on month" : "Month on month gain", ...fund.month]]);
   const share = frame(more, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 44 : 40 });
   text(share, "Share of portfolio", "small/regular", "color/hero-muted");
   const worth = frame(share, { name: "Share value", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" });

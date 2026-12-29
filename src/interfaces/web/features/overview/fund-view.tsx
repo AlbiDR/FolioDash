@@ -28,7 +28,7 @@ import { goneSentence, StatementHistory } from "./statements/statement-history";
 import { FixDialog, FixResult } from "../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../presentation/statement-fix/use-fixing";
 
-/** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
+/** One stretch of consecutive statements drawn while nothing is held, with the Closed gain the sale left. */
 export interface IdleSpan {
   readonly from: number;
   readonly to: number;
@@ -127,11 +127,11 @@ function FundPage(props: {
   // Nothing is held from the first statement that records a sold-out fund to the last one before it is bought again.
   const idleSpans = idleRuns(dates, fund.plotted?.idle ?? [], fund.plotted?.closedGain ?? []);
   const idleAt = (time: number): boolean => idleSpans.some(({ from, to }) => time >= from && time <= to);
-  // Where nothing is held the popup says only what the sale left, the fund's Closed Gain (core `closedGains`).
+  // Where nothing is held the popup says only what the sale left, the fund's Closed gain (core `closedGains`).
   const idleReading = (time: number): { readonly label: string; readonly value: number } | null => {
     const cents = idleSpans.find(({ from, to }) => time >= from && time <= to)?.closedGain ?? null;
     const euros = centsToEuros(cents);
-    return euros === null ? null : { label: "Closed Gain", value: euros };
+    return euros === null ? null : { label: "Closed gain", value: euros };
   };
   const estimateEndpoints = shown.map((date, offset) => {
     const index = start + offset;

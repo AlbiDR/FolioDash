@@ -20,7 +20,7 @@ export interface MonthChangeRow {
   readonly size: number;
 }
 
-/** What the Monthly change in gain card says about one month: the header's figures and its funds. */
+/** What the Month on month gain card says about one month: the header's figures and its funds. */
 export interface MonthChange {
   /** The month's closing statement date, the key of its bar. */
   readonly key: IsoDate;

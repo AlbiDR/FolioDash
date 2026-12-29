@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import type { EuroCents } from "../../../../core/values/money";
 import { Stratum, type StratumStep } from "../../shared/controls/cards/stratum";
+import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 import { Percent, Signed } from "../figures/signed-figures";
 import "./value-ledger.css";
 
@@ -43,16 +44,24 @@ export function LedgerBand(props: {
 
 /**
  * One row of the ledger: its label, then an amount and a percentage, each on its own shared edge. `gain` is the
- * strongest row; `part` is one of the parts the row above it is made of, set in under it.
+ * strongest row; `part` is one of the parts the row above it is made of, set in under it. A label in Length Stages can be
+ * given the names of the rows it stands with as `beside`, so they change length together.
  */
 export function LedgerRow(props: {
-  readonly label: string;
+  readonly label: StagedWords;
+  readonly beside?: readonly StagedWords[];
   readonly kind: "invested" | "gain" | "part" | "month" | "fact";
   readonly children: JSX.Element | JSX.Element[];
 }): JSX.Element {
   return (
     <div class={`value-ledger-row value-ledger-${props.kind}`}>
-      <dt>{props.label}</dt>
+      <dt>
+        {typeof props.label === "string" ? (
+          props.label
+        ) : (
+          <LengthStages words={props.label} beside={props.beside ?? []} />
+        )}
+      </dt>
       {props.children}
     </div>
   );
