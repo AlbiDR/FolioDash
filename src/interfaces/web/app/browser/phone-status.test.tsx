@@ -17,6 +17,7 @@ import type { SessionState } from "../../../../applications/session/session-mode
 import type { usePageMotion } from "../../shared/ui/use-page-motion";
 import { AppTopbar } from "../app-chrome";
 import type { SourceStatus } from "../app-model";
+import type { StagedWords } from "../../shared/ui/words/length-stages";
 import type { Session } from "../session/session";
 
 const host = document.createElement("div");
@@ -38,7 +39,7 @@ const ATTENTION: SourceStatus = {
   short: "Needs attention",
 };
 
-function draw(title: string, source: SourceStatus | null, leaveDemo: (() => void) | null = null): void {
+function draw(title: StagedWords, source: SourceStatus | null, leaveDemo: (() => void) | null = null): void {
   render(
     <div class="content">
       <div class="content-inner">
@@ -92,10 +93,10 @@ function faults(): string[] {
   if (meets(back, controls)) found.push("the back button meets the controls");
   if (Math.abs(status.top - title.bottom) > 1) found.push("the status is not right under the title");
   if (document.documentElement.scrollWidth > window.innerWidth) found.push("the page scrolls sideways");
-  const last = host.querySelector<HTMLElement>(".length-stages-last");
-  const line = host.querySelector(".length-stages");
-  const full = host.querySelector(".length-stages-words");
-  if (last !== null && line !== null && full !== null) {
+  for (const line of host.querySelectorAll(".length-stages")) {
+    const last = line.querySelector<HTMLElement>(".length-stages-last");
+    const full = line.querySelector(":scope > .length-stages-words");
+    if (last === null || full === null) continue;
     const shortened = full.getBoundingClientRect().top >= line.getBoundingClientRect().bottom - 1;
     if (shortened && last.scrollWidth > last.clientWidth) found.push("the short words are cut");
   }
@@ -104,14 +105,33 @@ function faults(): string[] {
 
 it("keeps a status whole under the title on every width of a phone", async () => {
   const wrong: string[] = [];
-  for (const demo of [false, true]) {
-    draw("Checkpoints", demo ? null : ATTENTION, demo ? () => undefined : null);
+  const heights = new Map<number, number>();
+  for (const [title, demo] of [
+    ["Checkpoints", false],
+    ["Checkpoints", true],
+    [["Month by month", "Months"], false],
+  ] as const) {
+    draw(title, demo ? null : ATTENTION, demo ? () => undefined : null);
     for (let width = 320; width <= 440; width += 3) {
       await page.viewport(width, 700);
+      const height = boxOf(".topbar").height;
+      if (height !== (heights.get(width) ?? height)) wrong.push(`${String(width)}px: the bar changes its height`);
+      heights.set(width, height);
       wrong.push(...faults().map((fault) => `${String(width)}px${demo ? ", demo" : ""}: ${fault}`));
     }
   }
   expect(wrong).toEqual([]);
+});
+
+it("never breaks a title of one word, with or without a status", async () => {
+  draw("Checkpoints", null);
+  const broken: number[] = [];
+  for (let width = 366; width <= 440; width += 1) {
+    await page.viewport(width, 700);
+    const line = Number.parseFloat(getComputedStyle(host.querySelector("h1") as HTMLElement).lineHeight);
+    if (boxOf("h1").height > 1.5 * line) broken.push(width);
+  }
+  expect(broken).toEqual([]);
 });
 
 it("does not make the bar higher when a status arrives beside the controls", async () => {

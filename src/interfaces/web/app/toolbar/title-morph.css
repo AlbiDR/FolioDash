@@ -48,7 +48,7 @@
 /* Where the title has the bar's row to itself, the two titles can differ in width by the back button's room, and the
  * wider one would reach past the screen's edge for as long as they cross: the copy is cut at the title's own side, so
  * the page never scrolls sideways. The heading itself is not clipped. */
-@container topbar (max-width: 20.5rem) {
+@container topbar (max-width: 20.875rem) {
   .title-morph:has(> .is-whole) {
     overflow-x: clip;
   }

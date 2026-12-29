@@ -133,24 +133,24 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| be256e2f2989-1 | [app-chrome.tsx:63](../../src/interfaces/web/app/app-chrome.tsx#L63) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:113](../../src/interfaces/web/app/app-chrome.tsx#L113) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 99261156605f-1 | [app-chrome.tsx:144](../../src/interfaces/web/app/app-chrome.tsx#L144) | button / action | Leave demo mode | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:152](../../src/interfaces/web/app/app-chrome.tsx#L152) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:164](../../src/interfaces/web/app/app-chrome.tsx#L164) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:242](../../src/interfaces/web/app/app-chrome.tsx#L242) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| be256e2f2989-1 | [app-chrome.tsx:64](../../src/interfaces/web/app/app-chrome.tsx#L64) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:114](../../src/interfaces/web/app/app-chrome.tsx#L114) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:118](../../src/interfaces/web/app/app-chrome.tsx#L118) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:145](../../src/interfaces/web/app/app-chrome.tsx#L145) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 13f7f1c4396e-1 | [app-chrome.tsx:153](../../src/interfaces/web/app/app-chrome.tsx#L153) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:165](../../src/interfaces/web/app/app-chrome.tsx#L165) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:243](../../src/interfaces/web/app/app-chrome.tsx#L243) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:260](../../src/interfaces/web/app/app-chrome.tsx#L260) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:325](../../src/interfaces/web/app/app.tsx#L325) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
-| 0b8ca27c6e60-1 | [app.tsx:381](../../src/interfaces/web/app/app.tsx#L381) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:330](../../src/interfaces/web/app/app.tsx#L330) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| 0b8ca27c6e60-1 | [app.tsx:386](../../src/interfaces/web/app/app.tsx#L386) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
-| 00a3870d80ec-1 | [page-change.test.tsx:24](../../src/interfaces/web/app/browser/page-change.test.tsx#L24) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
-| 76d0b6823b85-1 | [page-change.test.tsx:77](../../src/interfaces/web/app/browser/page-change.test.tsx#L77) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
-| 288ea9e619a9-1 | [page-change.test.tsx:82](../../src/interfaces/web/app/browser/page-change.test.tsx#L82) | a / action | Header | SOURCE CLASSIFIED; STATES OPEN |
-| 88e5b8b63d3a-1 | [page-change.test.tsx:85](../../src/interfaces/web/app/browser/page-change.test.tsx#L85) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 20c78aa57dd9-1 | [page-change.test.tsx:189](../../src/interfaces/web/app/browser/page-change.test.tsx#L189) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
-| e2962888f853-1 | [page-change.test.tsx:239](../../src/interfaces/web/app/browser/page-change.test.tsx#L239) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
+| 00a3870d80ec-1 | [page-change.test.tsx:25](../../src/interfaces/web/app/browser/page-change.test.tsx#L25) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
+| 76d0b6823b85-1 | [page-change.test.tsx:78](../../src/interfaces/web/app/browser/page-change.test.tsx#L78) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
+| 288ea9e619a9-1 | [page-change.test.tsx:83](../../src/interfaces/web/app/browser/page-change.test.tsx#L83) | a / action | Header | SOURCE CLASSIFIED; STATES OPEN |
+| 88e5b8b63d3a-1 | [page-change.test.tsx:86](../../src/interfaces/web/app/browser/page-change.test.tsx#L86) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 20c78aa57dd9-1 | [page-change.test.tsx:209](../../src/interfaces/web/app/browser/page-change.test.tsx#L209) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| e2962888f853-1 | [page-change.test.tsx:259](../../src/interfaces/web/app/browser/page-change.test.tsx#L259) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
 | 1860f2cd30dd-1 | [sidebar-place.test.tsx:46](../../src/interfaces/web/app/browser/sidebar-place.test.tsx#L46) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | bbbf1a01966c-1 | [theme-switch.tsx:73](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L73) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |

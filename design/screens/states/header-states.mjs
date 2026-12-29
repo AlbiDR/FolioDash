@@ -17,6 +17,8 @@ function bar(p, place, Title, { back = "No", chip, status = chip ? "Shown" : "No
   return b;
 }
 const LONG = "Month by month";
+/** The stage of that title beside the controls of a phone. */
+const MONTHS = "Months";
 const notes = (p, c) => {
   const s = card(c, p, "Tooltips");
   for (const [what, list] of [["Status chip", ["Sync with Google now", "Where your data lives"]], ["Theme, following this device", ["Switch to dark", "Following this device: light"]], ["Theme, chosen by hand", ["Switch to light", "Follow this device (light)"]], ["Sidebar", ["Show sidebar", "Hide sidebar"]], ["Version chip", ["Built 22 Dec, 15:13 UTC. Press to dismiss."]]]) {
@@ -29,22 +31,22 @@ const notes = (p, c) => {
 const failed = (p, c) => message(c, p, "Info", { body: "Sample import history. Continue with Google to import your own history.", extra: "Google connection did not complete. Nothing was changed. Try again.", actions: [["Continue with Google"]] });
 /** Demo mode's way out: the status chip with the accent dot and its words in the text color. */
 const LEAVE = "Leave demo mode";
-const inDemo = (place, status) => (p) => {
+const inDemo = (place, title = "Portfolio", back = "No", said = LEAVE) => (p) => {
   const own = "Reconnect with Google";
-  const b = bar(p, place, "Portfolio", { chip: own, status });
-  fix(b, { type: "TEXT", text: own }, { characters: LEAVE, fill: V("color/text") });
+  const b = bar(p, place, title, { back, chip: own });
+  fix(b, { type: "TEXT", text: own }, { characters: said, fill: V("color/text") });
   fix(b, { name: "Dot" }, { fill: V("color/accent") });
 };
 const skip = (p) => instance(p, C.Button, { Kind: "Secondary", Interaction: "Focus", Label: "Skip to content" });
 
 export const phone = [
-  SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", "Checkpoints", { back: "Yes", chip: short })]),
+  SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", MONTHS, { back: "Yes", chip: short })]),
   CHIPS.map((long) => ["On a phone up to 384px, in full: " + long, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: long, status: "Two rows" })]),
-  [["Nothing asked: one row", (p) => bar(p, "Phone", LONG, { back: "Yes" })],
+  [["Nothing asked: one row", (p) => bar(p, "Phone", MONTHS, { back: "Yes" })],
    ["A title of two lines, with a status", (p) => bar(p, "Phone", "Global Small Caps", { back: "Yes", chip: "Reconnect" })],
    ["A screen with no way back", (p) => bar(p, "Phone", "Work expenses", { chip: "Sheet needs attention" })],
-   ["Amounts hidden", (p) => bar(p, "Phone", LONG, { back: "Yes", hidden: true })]],
-  [["Demo mode, on every screen", inDemo("Phone", "Two rows")]],
+   ["Amounts hidden", (p) => bar(p, "Phone", MONTHS, { back: "Yes", hidden: true })]],
+  [["Demo mode, on every screen", inDemo("Phone")], ["Demo mode beside a back button", inDemo("Phone", MONTHS, "Yes", "Leave demo")]],
   [["Words on hover, or read out", notes], ["Signing in failed without a reason", failed]],
 ];
 export const desktop = [

@@ -7,19 +7,22 @@ import { type Checkpoint, chartMarkers } from "../../../core/portfolio/checkpoin
 import { memoizeLast } from "../shared/memo";
 import { overviewFromLedger } from "./session/overview-from-ledger";
 import { type Route, navEntryOf } from "./routes";
+import type { StagedWords } from "../shared/ui/words/length-stages";
 
 const TITLES = {
   overview: "Portfolio",
   expenses: "Work expenses",
   activity: "Activity",
-  months: "Month by month",
+  // On a phone the whole title has no room beside the controls (owner, 2026-12-29).
+  months: ["Month by month", "Months"],
   checkpoints: "Checkpoints",
   import: "Add a statement",
   history: "Import history",
   connection: "Your data",
 } as const;
 
-export function titleOf(route: Route, model: OverviewModel): string {
+/** The title in the header, which may have a shorter stage; everything else that names the screen uses its full words. */
+export function titleOf(route: Route, model: OverviewModel): StagedWords {
   if (route.name === "fund") return model.funds.find((fund) => fund.isin === route.isin)?.name ?? "Fund";
   return TITLES[route.name];
 }

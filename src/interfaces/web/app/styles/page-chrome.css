@@ -30,6 +30,8 @@
 }
 .back-room > .presence-content {
   display: flex;
+  /* The open room's own width, at every moment of its way: the title's morph reads it (toolbar/title-morph.tsx). */
+  width: calc(var(--control-crowded) + var(--room-gap));
 }
 .sidebar-toggle + .back-room {
   --room-gap: var(--space-1);
@@ -148,9 +150,7 @@ button.status-chip {
  * color because it says where every figure on the screen comes from. */
 .status-chip.demo-chip {
   --dot: var(--color-accent);
-  min-width: min-content;
   color: var(--color-text);
-  white-space: nowrap;
 }
 
 /* The version that just arrived, flat on the bar and its revision in the text color. It has no room on a phone, where the

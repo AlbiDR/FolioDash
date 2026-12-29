@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
+import { fullWords } from "../shared/ui/words/length-stages";
 import { holdsUnsavedWork, useLeaveGuard } from "../shared/hooks/use-leave-guard";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
@@ -289,6 +290,7 @@ export function App(): JSX.Element {
   const source = sourceOf(data, needsAttention);
   const clientConfigured = inDemo || clientId !== "";
   const pageTitle = titleOf(route, model);
+  const titleWords = fullWords(pageTitle);
   const from = behind(trail);
   const back =
     importBack !== null
@@ -300,14 +302,17 @@ export function App(): JSX.Element {
             page.current?.focus({ preventScroll: true });
           },
         }
-      : from && { label: `Back to ${from.name === "import" ? "Import" : titleOf(from, model)}`, to: hrefOf(from) };
+      : from && {
+          label: `Back to ${from.name === "import" ? "Import" : fullWords(titleOf(from, model))}`,
+          to: hrefOf(from),
+        };
   const corrections = correctionsFor(data, session, setStatementLocked, (of, files) => {
     setHanded({ of, files, workbookId: data.workbook?.id });
     window.location.hash = "#import";
   });
   useEffect(() => {
-    document.title = `${pageTitle} · FolioDash`;
-  }, [pageTitle]);
+    document.title = `${titleWords} · FolioDash`;
+  }, [titleWords]);
 
   return (
     <PrivacyProvider

@@ -22,10 +22,9 @@
     flex: 1 1 0;
     padding-inline-start: var(--space-2);
   }
-  /* The title stands 12px from the button: the bar's gap and its own 8px. */
+  /* The title stands 12px from the button: the room's gap and its own 8px. */
   .back-room {
     --room-gap: var(--space-1);
-    width: var(--control-crowded);
   }
   .topbar-title :is(h1, .title-morph) {
     font-size: var(--text-body);
@@ -43,9 +42,9 @@
     white-space: normal;
     overflow-wrap: break-word;
   }
-  /* In a bar with less than 20.5rem for them (a phone narrower than 368px) the title and the controls no longer share a row:
+  /* In a bar with less than 20.875rem for them (a phone narrower than 375px) the title and the controls no longer share a row:
    * the controls take a second row, at the far edge. */
-  @container topbar (max-width: 20.5rem) {
+  @container topbar (max-width: 20.875rem) {
     .topbar-title {
       min-height: var(--control-crowded);
       align-content: center;
@@ -73,7 +72,7 @@
   }
   .topbar:has(> .status-chip) > .back-room {
     grid-area: 1 / 1 / span 2;
-    margin-inline-end: var(--space-1);
+    margin-inline-end: 0;
   }
   .topbar:has(> .status-chip) > .topbar-title {
     grid-area: 1 / 2;
@@ -106,24 +105,15 @@
   .topbar > .status-chip::after {
     inset: calc(100% - var(--touch-target)) 0 0 var(--space-1);
   }
-  /* Beside a back button even the short words need 21.5rem, and the way out of demo mode, which has one length, 24.25rem.
-   * Under that the controls take the second row on every screen, with a back button or not, so the bar never changes its
-   * height between two of them, and the words have the whole width. */
+  /* Beside a back button even the short words need 21.5rem. Under that the controls take the second row on every screen,
+   * with a back button or not, so the bar never changes its height between two of them, and the words have the whole
+   * width. */
   @container topbar (max-width: 21.5rem) {
     .topbar:has(> .status-chip) > .topbar-controls {
       grid-area: 4 / 1 / auto / -1;
       margin: var(--space-2) 0 0;
     }
     .topbar:has(> .status-chip) > .topbar-controls > .theme-split {
-      margin-inline-end: auto;
-    }
-  }
-  @container topbar (max-width: 24.25rem) {
-    .topbar:has(> .demo-chip) > .topbar-controls {
-      grid-area: 4 / 1 / auto / -1;
-      margin: var(--space-2) 0 0;
-    }
-    .topbar:has(> .demo-chip) > .topbar-controls > .theme-split {
       margin-inline-end: auto;
     }
   }

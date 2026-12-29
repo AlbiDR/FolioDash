@@ -11,12 +11,13 @@ import "../styles/phone.css";
 import "../../shared/ui/motion/arrival.css";
 import "../../shared/ui/motion/layers.css";
 import "../../shared/ui/motion/screens.css";
+import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { createPageMotion } from "../../shared/ui/use-page-motion";
 import { keepScrollPlace } from "../platform/scroll-place";
 import { TitleMorph } from "../toolbar/title-morph";
 
-function Bar(props: { readonly title: string; readonly back: boolean; readonly fund?: boolean }) {
+function Bar(props: { readonly title: StagedWords; readonly back: boolean; readonly fund?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   return (
     <header class="topbar">
@@ -26,10 +27,10 @@ function Bar(props: { readonly title: string; readonly back: boolean; readonly f
         </a>
       </ShowWhen>
       <div class="topbar-title">
-        <h1 ref={heading} class={props.title.length > 10 ? "title-long" : ""}>
-          {props.title}
+        <h1 ref={heading} class={typeof props.title === "string" && props.title.length > 10 ? "title-long" : ""}>
+          {typeof props.title === "string" ? props.title : <LengthStages words={props.title} />}
         </h1>
-        <TitleMorph text={props.title} immediate={props.fund === true} heading={heading} />
+        <TitleMorph words={props.title} immediate={props.fund === true} heading={heading} />
       </div>
       {/* As wide as the controls of the app's own bar. */}
       <div class="topbar-controls" style="width: 230px" />
@@ -123,7 +124,7 @@ it("moves the title over while the back button fades in, and back while it fades
   expect(Number(getComputedStyle(seen(".back-room")).opacity)).toBeLessThan(0.5);
   for (const animation of document.getAnimations().filter(inBar)) animation.finish();
   const to = seen("h1").getBoundingClientRect().left;
-  expect(to - from).toBeCloseTo(40, 0);
+  expect(to - from).toBeCloseTo(44, 0); // the button and the 4px of room beside it
   expect(middle).toBeGreaterThan(from + 10);
   expect(middle).toBeLessThan(to - 10);
   await expect.poll(() => seen(".title-morph").hidden).toBe(true);
@@ -154,6 +155,25 @@ it("draws a long title on its two lines all the way, in both directions", async 
     await expect.poll(() => seen(".title-morph").hidden).toBe(true);
     if (next !== null) render(<Bar title={next} back={false} />, host);
   }
+});
+
+it("morphs to and from the stage of a title that stands there at rest", async () => {
+  const months: StagedWords = ["Month by month", "Months"];
+  const settled = async (): Promise<void> => {
+    for (const animation of document.getAnimations().filter(inBar)) animation.finish();
+    await expect.poll(() => seen(".title-morph").hidden).toBe(true);
+  };
+  render(<Bar title="Portfolio" back={false} />, host);
+  const height = seen("h1").getBoundingClientRect().height;
+  render(<Bar title={months} back />, host);
+  expect(seen(".title-morph").textContent).toBe("PortfolioMonths");
+  await settled();
+  // The heading itself keeps the full words, on one line as high as any other title's.
+  expect(seen("h1").textContent).toBe("Month by month");
+  expect(seen("h1").getBoundingClientRect().height).toBeCloseTo(height, 1);
+  render(<Bar title="Portfolio" back={false} />, host);
+  expect(seen(".title-morph").textContent).toBe("MonthsPortfolio");
+  await settled();
 });
 
 it("gives a fund's name its lines at rest from the first frame, and lets its width go at the end", async () => {

@@ -13,6 +13,7 @@ import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { prefersReducedMotion } from "../../shared/motion/reduced-motion";
 import { motionMilliseconds } from "../../shared/ui/motion-timing";
+import { type StagedWords, fullWords } from "../../shared/ui/words/length-stages";
 import "./title-morph.css";
 
 /** The letters two titles share at the start and at the end, and the middle part of each that differs. */
@@ -44,15 +45,31 @@ interface Widths {
 }
 
 /**
- * The width of the title as it stands now, and once the back button beside it has made its room or given it back
+ * The width of the title's line as it stands now, and once the back button beside it has made its room or given it back
  * (app-chrome.tsx). Each title keeps the lines it has at rest while the room beside them moves.
  */
 function widthsBeside(heading: HTMLElement): Widths {
   const old = heading.getBoundingClientRect().width;
   const room = heading.closest(".topbar")?.querySelector<HTMLElement>(".back-room");
   if (room == null) return { old, fresh: old };
-  const rest = room.dataset["present"] === "true" ? (room.querySelector<HTMLElement>("a")?.offsetWidth ?? 0) : 0;
+  const rest =
+    room.dataset["present"] === "true" ? (room.querySelector<HTMLElement>(".presence-content")?.offsetWidth ?? 0) : 0;
   return { old, fresh: old - (rest - room.getBoundingClientRect().width) };
+}
+
+/** The words that stand at rest on a line `width` pixels long: the full ones, or their shorter stage (LengthStages). */
+function wordsThatFit(title: StagedWords, natural: number, width: number): string {
+  if (typeof title === "string" || natural <= width) return fullWords(title);
+  return title[1] ?? title[0];
+}
+
+/** How wide the full words of a title with a shorter stage are on one line. A title of one length is never asked. */
+function naturalWidth(heading: HTMLElement): number {
+  const words = heading.querySelector(".length-stages-words");
+  if (words === null) return 0;
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  return range.getBoundingClientRect().width;
 }
 
 /** A title's change under way. */
@@ -130,13 +147,21 @@ export function morphTitle(
  * under them. Reduced motion or a hidden page simply shows the new title.
  */
 export function TitleMorph(props: {
-  readonly text: string;
+  readonly words: StagedWords;
   readonly immediate: boolean;
   readonly heading: RefObject<HTMLElement | null>;
 }): JSX.Element {
   const copy = useRef<HTMLSpanElement>(null);
-  const state = useRef<{ shown: string | null; from: string | null; wraps: boolean; morph: Morph | null }>({
+  const text = fullWords(props.words);
+  const state = useRef<{
+    shown: StagedWords | null;
+    natural: number;
+    from: string | null;
+    wraps: boolean;
+    morph: Morph | null;
+  }>({
     shown: null,
+    natural: 0,
     from: null,
     wraps: false,
     morph: null,
@@ -147,13 +172,15 @@ export function TitleMorph(props: {
     const current = state.current;
     if (node === null || heading === null) return;
     const previous = current.shown;
-    if (previous === props.text) return;
-    current.shown = props.text;
+    if (previous !== null && fullWords(previous) === text) return;
+    const before = current.natural;
+    current.shown = props.words;
+    current.natural = naturalWidth(heading);
     // A phone gives a long title two lines (app/styles/phone.css).
     const wrapped = current.wraps;
     current.wraps = getComputedStyle(heading).whiteSpace === "normal";
-    const back = current.morph !== null && current.from === props.text && !props.immediate && !prefersReducedMotion();
-    current.from = previous;
+    const back = current.morph !== null && current.from === text && !props.immediate && !prefersReducedMotion();
+    current.from = previous === null ? null : fullWords(previous);
     if (back) {
       heading.setAttribute("data-title-morphing", "");
       current.morph?.turn();
@@ -174,11 +201,18 @@ export function TitleMorph(props: {
     node.hidden = false;
     // A fund's name is its own, and only what it replaces is drawn here.
     if (!props.immediate) heading.setAttribute("data-title-morphing", "");
-    const whole = props.immediate || wrapped || current.wraps ? widthsBeside(heading) : null;
+    const widths = widthsBeside(heading);
+    const whole = props.immediate || wrapped || current.wraps ? widths : null;
     // The name that flies in is the heading itself. It has its lines at rest from the first frame, or it breaks in two in
     // one frame on its way, once the back button has taken its room.
     if (props.immediate && current.wraps && whole !== null) heading.style.width = `${String(whole.fresh)}px`;
-    current.morph = morphTitle(node, previous, props.immediate ? "" : props.text, done, whole);
-  }, [props.text, props.immediate, props.heading]);
+    current.morph = morphTitle(
+      node,
+      wordsThatFit(previous, before, widths.old),
+      props.immediate ? "" : wordsThatFit(props.words, current.natural, widths.fresh),
+      done,
+      whole,
+    );
+  }, [text, props.immediate, props.heading]);
   return <span ref={copy} class="title-morph" aria-hidden="true" hidden />;
 }

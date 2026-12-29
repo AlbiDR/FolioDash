@@ -43,7 +43,7 @@ export const stateComponents = {
   "Status chip": {
     app: "SourceLabel inside the header's status link, and the Leave demo mode button", code: ["app/toolbar/source-label.tsx", "shared/ui/words/length-stages.tsx", "app/app-chrome.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
     variants: {}, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "same", notes: ["The words are a LengthStages: the full sentence, or the short words when it has no room. A narrow bar of one row shows the short words. On a phone it is a Status line. The full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
+    status: "same", notes: ["The words are a LengthStages: the full sentence, or the short words when it has no room. A narrow bar of one row shows the short words. On a phone it is a Status line. The full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode (Leave demo where it has no room) is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
   },
   "Status line": {
     app: "the same status link and Leave demo mode button, on a phone", code: ["app/toolbar/source-label.tsx", "app/app-chrome.tsx", "app/styles/phone.css"],

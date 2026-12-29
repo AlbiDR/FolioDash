@@ -10,6 +10,7 @@ import { FillingIcon } from "../shared/ui/drawings/filling-icon";
 import { Icon } from "../shared/ui/icons";
 import { ThemeControl } from "./toolbar/theme-control";
 import { SourceLabel } from "./toolbar/source-label";
+import { LengthStages, type StagedWords } from "../shared/ui/words/length-stages";
 import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
 import { UpdateChip } from "./toolbar/update-chip";
@@ -79,7 +80,7 @@ export function AppTopbar(props: {
   header: RefObject<HTMLElement | null>;
   wide: boolean;
   route: Route;
-  pageTitle: string;
+  pageTitle: StagedWords;
   /** One step back: to the screen this one was opened from, or inside the page itself. */
   back: { readonly label: string; readonly to: string | (() => void) } | null;
   data: SessionState;
@@ -129,21 +130,21 @@ export function AppTopbar(props: {
           class={[
             "page-title-arrival",
             route.name === "fund" ? "fund-title" : "",
-            // A phone's one-row bar gives a long title two lines (app/styles/phone.css).
-            pageTitle.length > LONG_TITLE ? "title-long" : "",
+            // A phone's one-row bar gives a long title two lines (app/styles/phone.css), unless it has a shorter stage.
+            typeof pageTitle === "string" && pageTitle.length > LONG_TITLE ? "title-long" : "",
           ]
             .filter(Boolean)
             .join(" ")}
         >
-          {pageTitle}
+          {typeof pageTitle === "string" ? pageTitle : <LengthStages words={pageTitle} />}
         </h1>
-        <TitleMorph text={pageTitle} immediate={route.name === "fund"} heading={title} />
+        <TitleMorph words={pageTitle} immediate={route.name === "fund"} heading={title} />
       </div>
       {leaveDemo !== null && (
         // The sign that the figures are made up and the way out of it, in one, on every screen.
         <Button level="bare" class="status-chip demo-chip" title="Go back to your own data" onClick={leaveDemo}>
           <span class="status-dot" aria-hidden="true" />
-          Leave demo mode
+          <LengthStages words={["Leave demo mode", "Leave demo"]} />
         </Button>
       )}
       {source !== null &&
