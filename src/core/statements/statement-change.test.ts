@@ -3,7 +3,7 @@ import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import type { EuroCents } from "../values/money";
 import type { Holding, LedgerState, Snapshot } from "../portfolio/ledger";
 import { validateLedger } from "../portfolio/ledger";
-import { amendStatement, changeStatement, historyBefore } from "./statement-change";
+import { amendStatement, amendStatements, changeStatement, historyBefore } from "./statement-change";
 
 const A = "US0378331005";
 const B = "AU0000XVGZA3";
@@ -305,5 +305,19 @@ describe("correcting the money of a saved statement", () => {
     const next = changed(amendStatement(before, JANUARY, opening, "r2"));
     expect(next.snapshots[0]?.holdings[A]).toEqual({ ...before.snapshots[0]?.holdings[A], value: 1150 });
     expect(amendStatement(before, JANUARY, { ...opening, value: cents(-1) }, "r2")).toMatchObject({ ok: false });
+  });
+
+  it("corrects several funds as one change, or none of them if one does not fit", () => {
+    const before = history();
+    const other = before.snapshots[1]?.holdings[B];
+    const second = { isin: B, moneyIn: other?.moneyIn ?? cents(0), moneyOut: other?.moneyOut ?? cents(0), comment: "" };
+    const both = [{ ...paid }, { ...second, value: cents(7) }];
+    const next = changed(amendStatements(before, FEBRUARY, both, "r2"));
+    expect(next.snapshots[1]?.holdings[A]?.moneyIn).toBe(200);
+    expect(next.snapshots[1]?.holdings[B]?.value).toBe(7);
+    expect(amendStatements(before, FEBRUARY, [paid, { ...second, value: cents(-1) }], "r2")).toMatchObject({
+      ok: false,
+    });
+    expect(amendStatements(before, FEBRUARY, [], "r2")).toMatchObject({ ok: false });
   });
 });

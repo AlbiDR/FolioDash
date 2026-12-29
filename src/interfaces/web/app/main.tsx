@@ -23,6 +23,7 @@ import "../features/overview/styles/summary.css";
 import "../features/overview/styles/holdings-and-attention.css";
 import "../features/overview/styles/fund.css";
 import "../features/overview/styles/statement-history.css";
+import "../presentation/statement-fix/statement-fix.css";
 import "../features/overview/styles/fund-legend.css";
 import "../features/overview/styles/holdings-rows.css";
 import "../features/overview/styles/month-change.css";

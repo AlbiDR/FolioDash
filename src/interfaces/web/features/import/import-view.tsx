@@ -1,4 +1,5 @@
 import { ShowWhen } from "../../shared/ui/show-when";
+import type { Corrections } from "../../presentation/statement-fix/corrections";
 import type { JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type IsoDate, parseIsoDate } from "../../../../core/values/iso-date";
@@ -59,6 +60,8 @@ export function ImportView(props: {
   readonly save?: RemoteSave;
   /** The statement the latest change removed or replaced, which can still be put back. */
   readonly takenBack?: TakenBackStatement | null;
+  /** The app's own figures for a history. With it, a saved statement can be corrected in place. */
+  readonly overviewOf?: Corrections["overviewOf"] | undefined;
   /** Keeps an unfinished list on this device until it is saved or discarded. */
   readonly drafts?: ImportDrafts;
   /** Keeps the statement being typed in the same way. */
@@ -478,6 +481,7 @@ export function ImportView(props: {
                     takenBack: props.takenBack ?? null,
                     disabled: saveLocked || batchLocked || phase.name === "reading",
                     onReplace: replace,
+                    overviewOf: props.overviewOf,
                     onRecord: (next) => {
                       setRecorded(null);
                       props.onRecord(next);

@@ -119,9 +119,10 @@ src/
         │   │   ├── plot/
         │   │   └── sizing/
         │   ├── figures/
-        │   └── privacy/
-        │       └── veil/
-        │           └── browser/
+        │   ├── privacy/
+        │   │   └── veil/
+        │   │       └── browser/
+        │   └── statement-fix/
         ├── public/
         │   ├── fonts/
         │   ├── icons/

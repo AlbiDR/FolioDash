@@ -4,6 +4,7 @@ import type { SessionState } from "../../../applications/session/session-model";
 import type { Route } from "./routes";
 import { HistoryView, ImportView, prepareImport } from "./app-views";
 import type { Session } from "./session/session";
+import { correctionsFor } from "./corrections";
 import { buildManualSheet } from "../../../adapters/fideuram/fideuram-manual-sheet";
 import { Disclosure } from "../shared/controls/disclosure";
 import { StandAside } from "../features/import/steps/stand-aside";
@@ -38,6 +39,7 @@ export function ImportRoutes(props: {
             drafts={session.importDrafts}
             typed={session.typedDrafts}
             takenBack={data.takenBack ?? null}
+            overviewOf={correctionsFor(data, session, setStatementLocked)?.overviewOf}
             workbookId={data.workbook?.id}
             onWorkflowLock={setStatementLocked}
             onUnsaved={props.setImportUnsaved}

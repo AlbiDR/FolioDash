@@ -106,10 +106,14 @@ describe("changing a saved statement", () => {
     const corrected = await change("amend-1", before.state.revision, {
       kind: "amend",
       of: date("2026-01-02"),
-      isin: ISIN,
-      moneyIn: (holding.moneyIn + 500) as typeof holding.moneyIn,
-      moneyOut: holding.moneyOut,
-      comment: "",
+      funds: [
+        {
+          isin: ISIN,
+          moneyIn: (holding.moneyIn + 500) as typeof holding.moneyIn,
+          moneyOut: holding.moneyOut,
+          comment: "",
+        },
+      ],
     });
     if (corrected.status !== "committed") throw new Error(JSON.stringify(corrected));
     const after = await read();
@@ -136,11 +140,15 @@ describe("changing a saved statement", () => {
     const corrected = await change("amend-value", before.state.revision, {
       kind: "amend",
       of: date("2026-01-02"),
-      isin: ISIN,
-      value,
-      moneyIn: holding.moneyIn,
-      moneyOut: holding.moneyOut,
-      comment: "",
+      funds: [
+        {
+          isin: ISIN,
+          value,
+          moneyIn: holding.moneyIn,
+          moneyOut: holding.moneyOut,
+          comment: "",
+        },
+      ],
     });
     if (corrected.status !== "committed") throw new Error(JSON.stringify(corrected));
     expect((await read()).state.snapshots[1]?.holdings[ISIN]?.value).toBe(value);

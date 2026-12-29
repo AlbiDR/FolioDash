@@ -1,3 +1,6 @@
+import { OpenRow } from "../../../shared/controls/open-row";
+import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
@@ -19,9 +22,12 @@ export function StatementCard(props: {
   readonly month: OverviewMonth;
   readonly label: StatementLabel | undefined;
   readonly invested: EuroCents | null;
+  /** Present where a saved statement can be corrected. */
+  readonly fixing?: ReturnType<typeof useFixing> | undefined;
 }): JSX.Element {
   const { month } = props;
   const note = comparisonNote(month);
+  const fix = props.fixing;
   return (
     <ValueCard
       headingId="statement-heading"
@@ -51,6 +57,22 @@ export function StatementCard(props: {
           <CardDialog summary="Compared with which statements">
             <p>{note}</p>
           </CardDialog>
+        </Stratum>
+      )}
+      {fix !== undefined && (
+        <Stratum step={4} holds="row">
+          <OpenRow
+            class="statement-fix-open"
+            disabled={fix.saving || fix.locked}
+            onClick={() => {
+              fix.pick(month.date, null);
+            }}
+          >
+            <span>Fix this statement</span>
+          </OpenRow>
+          <FixResult fix={fix} putBack>
+            This statement is corrected.
+          </FixResult>
         </Stratum>
       )}
     </ValueCard>

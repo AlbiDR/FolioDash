@@ -1,7 +1,7 @@
-import type { Holding } from "../../../../../core/portfolio/ledger";
-import { type EuroCents, ZERO_CENTS, parseTypedAmount } from "../../../../../core/values/money";
-import { isUnusableAmount } from "../../../presentation/amount-field";
-import { typedAmount } from "../../../presentation/figures/italian-decimal";
+import type { Holding } from "../../../../core/portfolio/ledger";
+import { type EuroCents, ZERO_CENTS, parseTypedAmount } from "../../../../core/values/money";
+import { isUnusableAmount } from "../amount-field";
+import { typedAmount } from "../figures/italian-decimal";
 
 /** Whether money went in, came out, both or neither, in the words of the panel's question. */
 export type Way = "none" | "in" | "out" | "both";

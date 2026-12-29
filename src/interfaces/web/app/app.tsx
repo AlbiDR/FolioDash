@@ -400,7 +400,9 @@ export function App(): JSX.Element {
 
                 {route.name === "overview" && data.mode === "signed-out" && <DemoPicker variant={variant} />}
 
-                {route.name === "months" && <MonthsView model={model} />}
+                {route.name === "months" && (
+                  <MonthsView model={model} corrections={correctionsFor(data, session, setStatementLocked)} />
+                )}
                 {route.name === "fund" && (
                   <FundView
                     model={model}

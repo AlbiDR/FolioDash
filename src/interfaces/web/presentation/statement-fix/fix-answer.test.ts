@@ -1,7 +1,7 @@
-import { typedAmount } from "../../../presentation/figures/italian-decimal";
+import { typedAmount } from "../figures/italian-decimal";
 import { describe, expect, it } from "vitest";
-import type { Holding } from "../../../../../core/portfolio/ledger";
-import type { EuroCents } from "../../../../../core/values/money";
+import type { Holding } from "../../../../core/portfolio/ledger";
+import type { EuroCents } from "../../../../core/values/money";
 import { answeredMoney, answeredValue, needsWords, savedAnswer } from "./fix-answer";
 
 const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = "Keep"): Holding => ({

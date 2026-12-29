@@ -97,7 +97,7 @@ function manualFunds(body, phone, kept) {
   FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
   P.check(which, "A fund I did not have before", false);
   P.hint(which, "For a switch, tick both funds.");
-  P.hint(which, "To fix an amount you entered wrong before, do not add it here. Replace that statement under Saved statements.");
+  P.hint(which, "To fix a figure you entered wrong before, do not add it here. Press the pencil beside that statement under Saved statements.");
   day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
   P.actions(s, phone, [["Continue", "Accent", 200]]);
   otherWay(s);

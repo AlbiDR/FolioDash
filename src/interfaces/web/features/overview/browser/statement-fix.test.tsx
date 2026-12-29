@@ -5,11 +5,13 @@ import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { demoLedger } from "../../../app/demo/demo-portfolio";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundView } from "../fund-view";
+import { MonthsView } from "../months/months-view";
 // In the app's order (app/main.tsx): motion reads its times and curves from the tokens.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/dialogs.css";
 import "../styles/statement-history.css";
+import "../../../presentation/statement-fix/statement-fix.css";
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -109,12 +111,7 @@ it("sends one correction, and while its outcome is unknown offers only the check
     expect(host.textContent).toContain("Check");
   });
   expect(revise).toHaveBeenCalledTimes(1);
-  expect(revise.mock.calls[0]?.[0]).toMatchObject({
-    kind: "amend",
-    isin,
-    moneyIn: 12_345,
-    moneyOut: 0,
-  });
+  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", funds: [{ isin, moneyIn: 12_345, moneyOut: 0 }] });
   expect(save().disabled).toBe(true);
   expect(locks.at(-1)).toBe(true);
 });
@@ -137,5 +134,56 @@ it("sends a corrected value on its own, with the money as it was", async () => {
   await vi.waitFor(() => {
     expect(revise).toHaveBeenCalledTimes(1);
   });
-  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", value: 123_456 });
+  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", funds: [{ value: 123_456 }] });
+});
+
+it("keeps what was typed for each fund, and saves all that changed as one", async () => {
+  const revise = vi.fn<NonNullable<RemoteSave["revise"]>>(() =>
+    Promise.resolve({ status: "unknown", message: "Lost." }),
+  );
+  const save = { newCommandId: () => "one", revise, check: vi.fn() } as unknown as RemoteSave;
+  const overviewOf = (next: typeof ledger) => overviewFromLedger(next, "recorded", undefined);
+  render(
+    <PrivacyProvider hidden={false}>
+      <MonthsView
+        model={overviewOf(ledger)}
+        corrections={{ ledger, save, workbookId: "book", takenBack: null, overviewOf, onLock: () => undefined }}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  find(".statement-fix-open").click();
+  await vi.waitFor(() => {
+    find("#fix-value");
+  });
+  const funds = (): HTMLSelectElement => find(".statement-fix select") as HTMLSelectElement;
+  const choose = async (at: number): Promise<void> => {
+    funds().value = funds().options[at]?.value ?? "";
+    funds().dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => {
+      expect(funds().selectedIndex).toBe(at);
+    });
+  };
+  const type = (words: string): void => {
+    const field = find("#fix-value") as HTMLInputElement;
+    field.value = words;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const open = [...funds().options].flatMap((option, at) => {
+    const holding = ledger.snapshots.at(-1)?.holdings[option.value];
+    return holding?.status === "active" ? [at] : [];
+  });
+  const [first = 0, second = 0] = open;
+  await choose(first);
+  type("111");
+  await choose(second);
+  type("222");
+  await choose(first);
+  expect((find("#fix-value") as HTMLInputElement).value).toBe("111");
+  expect(funds().options[second]?.textContent).toContain("changed");
+  find('.statement-fix button[type="submit"]').click();
+  await vi.waitFor(() => {
+    expect(revise).toHaveBeenCalledTimes(1);
+  });
+  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", funds: [{ value: 11_100 }, { value: 22_200 }] });
 });

@@ -6,6 +6,7 @@ import { countOf } from "../../../presentation/count-text";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { Icon } from "../../../shared/ui/icons";
 import { ChangeOutlook } from "./change-outlook";
+import { IconButton } from "../../../shared/controls/actions/icon-button";
 import { Button } from "../../../shared/controls/actions/button";
 
 /** A saved statement with its two changes: replace it, or delete it after being told what that does. */
@@ -18,6 +19,8 @@ export function StatementRow(props: {
   readonly disabled: boolean;
   readonly onAsk: (asking: boolean) => void;
   readonly onReplace: () => void;
+  /** Opens the panel that corrects this statement's figures. Left out where they cannot be shown. */
+  readonly onFix?: ((from: HTMLElement) => void) | undefined;
   readonly onDelete: () => unknown;
 }): JSX.Element {
   const { ledger, snapshot } = props;
@@ -54,6 +57,18 @@ export function StatementRow(props: {
             >
               Replace
             </Button>
+            {props.onFix !== undefined && (
+              <IconButton
+                class="secondary"
+                label={`Fix the statement of ${date}`}
+                disabled={props.disabled}
+                onClick={(event) => {
+                  props.onFix?.(event.currentTarget);
+                }}
+              >
+                <Icon name="pencil" size={20} />
+              </IconButton>
+            )}
           </>
         }
       >

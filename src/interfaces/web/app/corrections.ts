@@ -1,5 +1,5 @@
 import type { SessionState } from "../../../applications/session/session-model";
-import type { Corrections } from "../features/overview/statements/corrections";
+import type { Corrections } from "../presentation/statement-fix/corrections";
 import { overviewFor } from "./app-model";
 import { overviewFromLedger } from "./session/overview-from-ledger";
 import type { Session } from "./session/session";

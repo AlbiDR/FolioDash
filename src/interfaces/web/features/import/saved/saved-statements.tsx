@@ -4,6 +4,9 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import type { TakenBackStatement } from "../../../../../applications/session/session-model";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
+import type { Corrections } from "../../../presentation/statement-fix/corrections";
+import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { countOf } from "../../../presentation/count-text";
 import { SaveOutcome } from "../../../presentation/save-outcome";
 import { saveText } from "../../../presentation/save-text";
@@ -27,6 +30,8 @@ export interface StatementActions {
   readonly takenBack: TakenBackStatement | null;
   readonly disabled: boolean;
   readonly onReplace: (of: IsoDate) => void;
+  /** The app's own figures for a history, which correcting a statement in place shows. */
+  readonly overviewOf?: Corrections["overviewOf"] | undefined;
   readonly onRecord: (next: LedgerState) => void;
   readonly onLock?: (locked: boolean) => void;
 }
@@ -105,7 +110,19 @@ function ChangeableStatements(props: {
     onRecord: actions.onRecord,
     onLock: actions.onLock,
   });
-  const disabled = actions.disabled || saving || locked;
+  const corrections: Corrections | undefined =
+    actions.overviewOf === undefined
+      ? undefined
+      : {
+          ledger,
+          save: actions.save,
+          workbookId: actions.workbookId,
+          takenBack,
+          overviewOf: actions.overviewOf,
+          onLock: (held) => actions.onLock?.(held),
+        };
+  const fix = useFixing(corrections, { fallback: "#saved-statements-heading", onRecord: actions.onRecord });
+  const disabled = actions.disabled || saving || locked || fix.saving || fix.locked;
   const list = useRef<HTMLUListElement>(null);
   const rows = useChangingRows(list, props.shown, (snapshot) => snapshot.date);
   const [title, text] =
@@ -128,6 +145,13 @@ function ChangeableStatements(props: {
             onAsk={(open) => {
               setAsking(open ? snapshot.date : null);
             }}
+            onFix={
+              corrections === undefined
+                ? undefined
+                : (from) => {
+                    fix.pick(snapshot.date, from);
+                  }
+            }
             onReplace={() => {
               actions.onReplace(snapshot.date);
             }}
@@ -157,6 +181,14 @@ function ChangeableStatements(props: {
             {takenBack.replaced && <p>It takes the place of the statement saved instead of it.</p>}
           </ConfirmAction>
         </div>
+      )}
+      {corrections !== undefined && (
+        <>
+          <FixResult fix={fix}>
+            The statement of {fix.changedFrom === null ? "" : formatDateLong(fix.changedFrom)} is corrected.
+          </FixResult>
+          <FixDialog corrections={corrections} fix={fix} />
+        </>
       )}
       <LiveStatus as="div" busy={saving}>
         <SaveOutcome

@@ -61,7 +61,7 @@
 .saved-statements-row .change-outlook {
   font-size: var(--text-caption);
 }
-/* The bin is an icon on a small raised square. */
+/* The pencil and the bin are icons on small raised squares. */
 .saved-statements-row .confirm-rest > .secondary {
   inline-size: var(--control-crowded);
   min-width: 0;
@@ -70,6 +70,13 @@
 @media (max-width: 47.5rem) {
   .saved-statements-row .confirm-rest > .secondary {
     inline-size: var(--touch-target);
+  }
+  /* Three actions stand beside the date: they sit closer, so a long month still reads on one line. */
+  .saved-statements-row .confirm-rest {
+    gap: var(--space-1);
+  }
+  .saved-statements-row .confirm-rest > :not(.secondary, .saved-statements-date) {
+    padding-inline: var(--space-1);
   }
 }
 /* A statement taken back: the words with the button beside them. The question takes the whole width under the words. */

@@ -22,7 +22,7 @@ import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
-import type { Corrections } from "./statements/corrections";
+import type { Corrections } from "../../presentation/statement-fix/corrections";
 import { StatementHistory } from "./statements/statement-history";
 
 /** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */

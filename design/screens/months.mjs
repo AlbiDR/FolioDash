@@ -1,4 +1,5 @@
 // Month by month. Wording and figures are the live capture's and the running app's.
+import { fixPanel } from "./fund.mjs";
 import { frame, text, rect, icon, instance } from "../file/lib.mjs";
 import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
@@ -45,6 +46,9 @@ export function statement(parent, wide, box, now = NEWEST) {
   const how = frame(stratum(c, 4, wide), { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "Compared with which statements", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
+  const mend = frame(stratum(c, 4, wide), { name: "Fix", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
+  text(mend, "Fix this statement", "small/semibold", "color/on-hero");
+  icon(mend, "chevron", "size/icon-small", "color/hero-muted");
   return c;
 }
 
@@ -164,5 +168,6 @@ export function popups() {
     ["Compared with which statements", (b) => para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date), 1 January 2026 (year on year).")],
     ["How the marks work", marks],
   ];
+  list.push(["Fix 15 December 2026, choosing the fund", (b, phone) => fixPanel(b, phone, { choose: true })]);
   return list.map(([title, fill]) => ({ title, phone: popup(null, "Phone", title, fill, { tall: false }), desktop: popup(null, "Desktop", title, fill, { tall: false }) }));
 }

@@ -121,16 +121,23 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   return s;
 }
 
-/** The panel that fixes one statement: what it is about, the question, what the answer changes, then save. */
-export function fixPanel(b, phone) {
+/**
+ * The panel that fixes one statement: what it is about, the question, what the answer changes, then save.
+ * choose: opened where a statement holds every fund, so the fund is picked, and an edited one is marked.
+ */
+export function fixPanel(b, phone, { choose = false } = {}) {
   const [date, worth, net] = HISTORY[0], before = HISTORY[1][0];
   const context = frame(b, { name: "Context", layout: "v", gap: "space/1", sizingH: "fill" });
-  text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
+  if (!choose) text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
   text(context, `${before} to ${date}`, "small/regular", "color/muted", { fill: true });
   // a wide window sets what is typed beside what it changes
   const columns = phone ? b : frame(b, { name: "Columns", layout: "h", gap: "space/4", sizingH: "fill", cross: "min" });
   const column = (name) => (phone ? b : frame(columns, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
   const typedIn = column("Typed"), shows = column("Result");
+  if (choose) {
+    text(typedIn, "Fund", "small/semibold", "color/text", { fill: true });
+    instance(typedIn, C["Select field"], { Value: `${GLOBAL.name} · changed` }, full);
+  }
   instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
   text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
   const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });

@@ -8,7 +8,7 @@ import type { SourceRecord } from "../../../applications/import/statement-source
 import { type LedgerState, type Snapshot, validateLedger } from "../../../core/portfolio/ledger";
 import { insertStatement } from "../../../core/statements/insertion";
 import {
-  amendStatement,
+  amendStatements,
   changeStatement,
   decisionsFor,
   historyBefore,
@@ -46,12 +46,15 @@ function keptDecisions(
   state: LedgerState,
   snapshot: Snapshot,
   earlier: readonly FundCommand[],
-  { of, isin, value }: Extract<StatementChange, { readonly kind: "amend" }>,
+  { of, funds }: Extract<StatementChange, { readonly kind: "amend" }>,
 ): readonly FundCommand[] {
-  const was = state.snapshots.find((saved) => saved.date === of)?.holdings[isin]?.value;
-  return decisionsFor(snapshot, earlier).map((command) =>
-    command.isin === isin && value !== undefined && value !== was ? { ...command, correctedValue: value } : command,
-  );
+  const was = state.snapshots.find((saved) => saved.date === of)?.holdings;
+  return decisionsFor(snapshot, earlier).map((command) => {
+    const value = funds.find((fund) => fund.isin === command.isin)?.value;
+    return value === undefined || value === was?.[command.isin]?.value
+      ? command
+      : { ...command, correctedValue: value };
+  });
 }
 
 /** A repeated command id replays or conflicts; a moved revision is stale; otherwise the request may proceed. */
@@ -196,7 +199,7 @@ export function reviseOperation(
     }
 
     if (change.kind === "amend") {
-      const amended = amendStatement(state, change.of, change, revision);
+      const amended = amendStatements(state, change.of, change.funds, revision);
       if (!amended.ok) return rejected(amended.message);
       const kept = amended.state.snapshots.findIndex((snapshot) => snapshot.date === change.of);
       // The bank statement stays; the decisions kept with it are brought up to date, so a check still agrees.

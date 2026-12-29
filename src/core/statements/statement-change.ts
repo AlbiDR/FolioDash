@@ -96,6 +96,23 @@ export interface StatementCorrection {
   readonly comment: string;
 }
 
+/** Corrects several funds on one statement as one change, or none of them if one does not fit. */
+export function amendStatements(
+  state: LedgerState,
+  date: IsoDate,
+  corrections: readonly StatementCorrection[],
+  revision: string,
+): StatementChangeResult {
+  let result: StatementChangeResult = { ok: false, message: "There is nothing to correct." };
+  let next = state;
+  for (const correction of corrections) {
+    result = amendStatement(next, date, correction, revision);
+    if (!result.ok) return result;
+    next = result.state;
+  }
+  return result;
+}
+
 /**
  * Corrects one fund on the statement of `date`: its value, and the money put in or taken out, from which net invested
  * is recalculated on it and on every later one. What each statement records as bought or sold stays as it was. The

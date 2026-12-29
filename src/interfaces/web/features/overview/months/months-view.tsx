@@ -6,6 +6,9 @@ import { CompareMonths } from "./compare-months";
 import { MonthFunds } from "./month-funds";
 import { StatementCard } from "./statement-card";
 import { StatementPicker } from "./statement-picker";
+import type { Corrections } from "../../../presentation/statement-fix/corrections";
+import { FixDialog } from "../../../presentation/statement-fix/fix-dialog";
+import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { usePrivacy } from "../../../presentation/privacy/privacy";
 import { useStepCamera } from "../../../shared/motion/step/step-camera";
 import { Icon } from "../../../shared/ui/icons";
@@ -36,7 +39,10 @@ const monthParts = (model: OverviewModel): readonly string[] => [
  * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the picker stands
  * above the statement, the funds beside both, and the comparison runs under them.
  */
-export function MonthsView(props: { readonly model: OverviewModel }): JSX.Element {
+export function MonthsView(props: {
+  readonly model: OverviewModel;
+  readonly corrections?: Corrections | undefined;
+}): JSX.Element {
   return (
     <section class="screen months-frame" aria-label="Statements by month">
       {props.model.months.length === 0 ? (
@@ -47,13 +53,16 @@ export function MonthsView(props: { readonly model: OverviewModel }): JSX.Elemen
           </ButtonLink>
         </Card>
       ) : (
-        <Months model={props.model} />
+        <Months key={props.corrections?.workbookId ?? ""} {...props} />
       )}
     </section>
   );
 }
 
-function Months(props: { readonly model: OverviewModel }): JSX.Element | null {
+function Months(props: {
+  readonly model: OverviewModel;
+  readonly corrections?: Corrections | undefined;
+}): JSX.Element | null {
   const { months } = props.model;
   const dates = months.map((month) => month.date);
   const [selected, setSelected] = useState<IsoDate | "">("");
@@ -66,13 +75,21 @@ function Months(props: { readonly model: OverviewModel }): JSX.Element | null {
   const surface = useRef<HTMLDivElement>(null);
   const [parts] = useState(() => monthParts(props.model));
   useStepCamera(surface, date ?? "", parts, usePrivacy());
+  const { corrections } = props;
+  const fix = useFixing(corrections, { fallback: ".statement-fix-open" });
   if (month === undefined) return null;
   return (
     <div ref={surface} class="months">
       <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
-      <StatementCard month={month} label={labels[index]} invested={props.model.totals[observation]?.invested ?? null} />
+      <StatementCard
+        month={month}
+        label={labels[index]}
+        invested={props.model.totals[observation]?.invested ?? null}
+        fixing={corrections === undefined ? undefined : fix}
+      />
       <MonthFunds funds={props.model.funds} month={month} />
       <CompareMonths model={props.model} index={index} />
+      {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />}
     </div>
   );
 }

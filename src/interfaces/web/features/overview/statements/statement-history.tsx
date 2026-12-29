@@ -1,18 +1,12 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import type { StatementCorrection } from "../../../../../core/statements/statement-change";
-import { formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { SaveOutcome } from "../../../presentation/save-outcome";
-import { saveText } from "../../../presentation/save-text";
-import { useStatementChange } from "../../../presentation/use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
-import { DetailDialog } from "../../../shared/controls/dialog/detail-dialog";
 import { LiveStatus } from "../../../shared/controls/live-status";
-import { Notice } from "../../../shared/controls/notice";
 import { RowLink } from "../../../shared/controls/row-link";
 import { SelectField } from "../../../shared/controls/select-field";
 import { EmptyNote } from "../../../shared/ui/empty-note";
@@ -20,8 +14,9 @@ import { Icon } from "../../../shared/ui/icons";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { historyRow } from "../model/history/history-row";
 import type { OverviewFund } from "../model/overview-model";
-import type { Corrections } from "./corrections";
-import { FixForm } from "./fix-panel";
+import type { Corrections } from "../../../presentation/statement-fix/corrections";
+import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { type ListedStatement, StatementList } from "./statement-list";
 import { useSplitLists } from "./use-split-lists";
 
@@ -72,7 +67,7 @@ function History(
   const parts = shown.length > 6 ? [shown.slice(0, half), shown.slice(half)] : [shown];
   const columns = useRef<HTMLDivElement>(null);
   useSplitLists(columns, `${year} ${String(parts.length)}`);
-  const fix = useFixing(corrections);
+  const fix = useFixing(corrections, { fallback: ".history-fix" });
 
   return (
     <Card
@@ -126,31 +121,13 @@ function History(
           </LiveStatus>
         )}
       </ShowWhen>
-      <ShowWhen value={fix.saved}>
-        {(saved) => (
-          <Notice
-            tone="success"
-            role="status"
-            title={saved.title}
-            action={
-              saved.canPutBack ? (
-                <Button disabled={fix.saving || fix.locked} onClick={fix.putBack}>
-                  Put it back
-                </Button>
-              ) : undefined
-            }
-          >
-            <p>
-              {fund.status === "closed" ? "Total invested" : "Net invested"} in this fund is now{" "}
-              <Amount
-                cents={(fund.status === "closed" ? fund.latest?.totalInvested : fund.latest?.netInvested) ?? ZERO_CENTS}
-              />
-              .
-            </p>
-          </Notice>
-        )}
-      </ShowWhen>
-      {!fix.open && <LiveStatus as="div">{fix.outcome}</LiveStatus>}
+      <FixResult fix={fix} putBack>
+        {fund.status === "closed" ? "Total invested" : "Net invested"} in this fund is now{" "}
+        <Amount
+          cents={(fund.status === "closed" ? fund.latest?.totalInvested : fund.latest?.netInvested) ?? ZERO_CENTS}
+        />
+        .
+      </FixResult>
       <div class="statement-columns" ref={columns} style={columnWidths(inYear)}>
         {parts.map((part, index) => (
           <StatementList
@@ -177,29 +154,7 @@ function History(
         )}
         <RowLink href="#months">Compare all statements month by month</RowLink>
       </div>
-      {corrections !== undefined && (
-        <DetailDialog
-          id="fix-statement"
-          open={fix.open}
-          onClose={fix.closed}
-          opener={fix.opener}
-          title={fix.date === null ? "Fix a statement" : `Fix ${formatDateLong(fix.date)}`}
-        >
-          {fix.date !== null && (
-            <FixForm
-              key={fix.date}
-              corrections={corrections}
-              fund={fund}
-              date={fix.date}
-              saving={fix.saving}
-              locked={fix.locked}
-              outcome={<LiveStatus as="div">{fix.outcome}</LiveStatus>}
-              onSave={fix.save}
-              onCancel={fix.close}
-            />
-          )}
-        </DetailDialog>
-      )}
+      {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} isin={fund.isin} />}
     </Card>
   );
 }
@@ -229,110 +184,3 @@ function columnWidths(rows: readonly ListedStatement[]): string {
   // Room for the separators, the decimals and the currency sign beside the digits.
   return `--history-value: ${String(longest((row) => row.value) + 4)}ch; --history-net: ${String(longest((row) => row.netInvested) + 4)}ch`;
 }
-
-/** The picking, the panel and the save of one correction, and the word on how it went. */
-function useFixing(corrections: Corrections | undefined) {
-  const [picking, setPicking] = useState(false);
-  const [date, setDate] = useState<IsoDate | null>(null);
-  const [open, setOpen] = useState(false);
-  const [fixed, setFixed] = useState<IsoDate | null>(null);
-  const sent = useRef<IsoDate | null>(null);
-  const row = useRef<HTMLElement | null>(null);
-  const { change, clear, saving, locked, checking, answer, checkChange } = useStatementChange({
-    ledger: corrections?.ledger ?? { revision: "", funds: [], snapshots: [] },
-    save: corrections?.save ?? NOTHING_TO_SAVE,
-    workbookId: corrections?.workbookId,
-    onRecord: () => {
-      setFixed(sent.current);
-      setPicking(false);
-      setOpen(false);
-    },
-    onLock: corrections?.onLock,
-  });
-  const [title, text] =
-    answer === null
-      ? ["", ""]
-      : answer.status === "not-recorded" || answer.status === "cannot-tell"
-        ? [saveText.statement.checkedTitle[answer.status], saveText.statement.checked(answer)]
-        : [saveText.statement.title[answer.status], saveText.statement.text(answer)];
-  const messages = answer !== null && answer.status === "rejected" ? answer.messages : [];
-  const takenBack = corrections?.takenBack ?? null;
-  const settle = (): void => {
-    setFixed(null);
-    clear();
-  };
-
-  return {
-    picking,
-    date,
-    open,
-    saving,
-    locked,
-    changedFrom: fixed,
-    saved:
-      fixed === null
-        ? null
-        : {
-            title: "Fixed and saved",
-            canPutBack: takenBack !== null && takenBack.date === fixed,
-          },
-    outcome: (
-      <SaveOutcome
-        level={3}
-        outcome={
-          answer === null
-            ? null
-            : {
-                answer,
-                title,
-                words: (
-                  <>
-                    <p>{text}</p>
-                    {messages.map((message) => (
-                      <p key={message}>{message}</p>
-                    ))}
-                  </>
-                ),
-              }
-        }
-        check={{ onCheck: checkChange, checking }}
-      />
-    ),
-    settle,
-    toggle: (): void => {
-      settle();
-      setPicking(!picking);
-    },
-    pick: (picked: IsoDate, from: HTMLElement): void => {
-      clear();
-      row.current = from;
-      setDate(picked);
-      setOpen(true);
-    },
-    close: (): void => {
-      setOpen(false);
-    },
-    closed: (): void => {
-      setOpen(false);
-      setDate(null);
-    },
-    /** Focus goes back to the row, or to the card's button once the rows are only read again. */
-    opener: (): HTMLElement | null =>
-      row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(".history-fix"),
-    save: (correction: StatementCorrection): void => {
-      if (date === null) return;
-      sent.current = date;
-      setFixed(null);
-      void change({ kind: "amend", of: date, ...correction });
-    },
-    putBack: (): void => {
-      sent.current = null;
-      void change({ kind: "undo" });
-    },
-  };
-}
-
-/** Where nothing can be changed, nothing is ever sent: the button that would is not drawn. */
-const NOTHING_TO_SAVE: Corrections["save"] = {
-  newCommandId: () => "",
-} as unknown as Corrections["save"];
