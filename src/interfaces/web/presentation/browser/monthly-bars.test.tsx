@@ -174,15 +174,31 @@ it("reads nothing under a finger that scrolls the page past the bars, and reads 
     await settle();
     seen.push(readDate());
   }
-  finger("pointercancel", 58);
+  // A slow scroll takes longer than a rest does.
   await new Promise((resolve) => setTimeout(resolve, TOUCH_HOLD_MS + 50));
   seen.push(readDate());
+  finger("pointercancel", 58);
+  await settle();
   expect(seen).toEqual([null, null, null, null]);
 
   finger("pointerdown", 60);
   finger("pointerup", 60);
   await settle();
   expect(readDate()).toBe("1 February 2026");
+
+  // Nor does a scroll that starts while the last reading still shows move that reading.
+  const other = (type: string, y: number): void => {
+    svg.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: box.right - 20, clientY: box.top + y }),
+    );
+  };
+  other("pointerdown", 80);
+  other("pointermove", 70);
+  await settle();
+  expect(readDate()).toBe("1 February 2026");
+  other("pointercancel", 70);
+  await settle();
+  expect(readDate()).toBeNull();
 });
 
 /** The bars as a card shows them, telling which month is chosen. */

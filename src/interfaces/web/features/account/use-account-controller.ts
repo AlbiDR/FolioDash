@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
-import { useToldBusy, useToldWait } from "../../shared/hooks/told-wait";
+import { announce } from "../../shared/hooks/announce";
+import { toldWait } from "../../shared/hooks/told-wait";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
 import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./drive/backup-text";
@@ -28,10 +29,11 @@ type ActionKind =
   | "price-key"
   | "prices";
 
+/** An answer on screen, and how to put another in its place. */
+type Answer = readonly [message: Message | null, say: (message: Message | null) => void];
+
 /** What one action answered, about the spreadsheet it was asked of: beside another one it is not shown. */
-function useAnswerAbout(
-  workbookId: string | undefined,
-): readonly [message: Message | null, say: (message: Message | null) => void] {
+function useAnswerAbout(workbookId: string | undefined): Answer {
   const [kept, keep] = useState<{ readonly message: Message | null; readonly about: string | undefined }>({
     message: null,
     about: undefined,
@@ -56,18 +58,23 @@ export function useAccountController(props: AccountViewProps) {
   const pendingChange =
     (uncertainRecovery?.workbookId === state.workbook?.id ? uncertainRecovery : null) ??
     (waiting === null ? null : { commandId: waiting, workbookId: state.workbook?.id });
+  const [told, setTold] = useState(false);
+  /** Waits for `work`, and says so once that takes long enough to read (UXC-18). */
+  const tellWait = <Result>(work: Promise<Result>, clear?: () => void): Promise<Result> =>
+    toldWait(work, () => {
+      setTold(true);
+      clear?.();
+    });
+  const sentTo = props.revisionSave;
   const { checking, check } = useSaveCheck({
-    save: props.revisionSave,
+    save: sentTo && { check: (id, workbook) => tellWait(sentTo.check(id, workbook)) },
     workbookId: state.workbook?.id,
     sent: pendingChange,
   });
   const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
-  const { told: awaited, wait } = useToldWait();
-  /** What is said to be going on, once it has lasted long enough to say so. */
-  const lastPending = useRef(pending);
-  if (pending !== null) lastPending.current = pending;
-  const working = useToldBusy(pending !== null) ? lastPending.current : null;
+  // The words of a wait go in the same step as its answer comes, so the two are never shown together.
+  const working = told ? pending : null;
   const connectionHeading = useRef<HTMLHeadingElement>(null);
   const answerPart = useRef<HTMLDivElement>(null);
   /** Takes the person to where an action answers, for one that ends or hides the part it was pressed in. */
@@ -77,9 +84,6 @@ export function useAccountController(props: AccountViewProps) {
   }, []);
   const ownAnswer = useState<Message | null>(null);
   const [message, setMessage] = props.answer ?? ownAnswer;
-  useEffect(() => {
-    if (awaited) setMessage(null);
-  }, [awaited, setMessage]);
   const [checkMessage, setCheckMessage] = useAnswerAbout(state.workbook?.id);
   const [tidyMessage, setTidyMessage] = useAnswerAbout(state.workbook?.id);
   const [backupMessage, setBackupMessage] = useAnswerAbout(state.workbook?.id);
@@ -88,45 +92,64 @@ export function useAccountController(props: AccountViewProps) {
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
 
+  /**
+   * Shows what an action comes to. The last answer stays until the next one takes its place, or until the wait for it is long
+   * enough to be announced (UXC-18). The same answer once more changes nothing on screen, so it is spoken again.
+   */
+  async function answer<Outcome>(
+    [shown, say]: Answer,
+    act: () => Promise<Outcome>,
+    describe: (outcome: Outcome) => Message | null,
+    lost: Message | null = UNCONFIRMED,
+  ): Promise<void> {
+    let stays = shown;
+    let next: Message | null;
+    try {
+      const outcome = await tellWait(act(), () => {
+        stays = null;
+        say(null);
+      });
+      next = describe(outcome);
+    } catch {
+      next = lost;
+    }
+    setTold(false);
+    say(next);
+    if (next !== null && next.title === stays?.title && next.body === stays.body)
+      announce(`${next.title}. ${next.body}`, next.good ? "polite" : "urgent");
+  }
+
   async function start(kind: ActionKind, action: () => Promise<void>): Promise<void> {
     await runOnce(() => {
       setStarted(kind);
+      setTold(false);
       return action();
     });
   }
 
   async function run(action: () => Promise<ConnectOutcome>, kind: "connect" | "sync"): Promise<void> {
     if (busy) return;
-    await start(kind, async () => {
-      try {
-        // The last answer stays until the next one, or until it is said that this one is awaited.
-        const outcome = await wait(action());
-        setMessage(outcome.status === "superseded" ? null : describeConnect(outcome));
-      } catch {
-        setMessage(UNCONFIRMED);
-      }
-    });
+    await start(kind, () =>
+      answer([message, setMessage], action, (outcome) =>
+        outcome.status === "superseded" ? null : describeConnect(outcome),
+      ),
+    );
   }
 
   async function restore(): Promise<void> {
     if (busy) return;
     await start("restore", async () => {
-      setMessage(null);
-      try {
-        const outcome = await actions.restore();
-        const described = describeRestore(outcome);
-        // A restore never carries checkpoints over, and it should not seem to: say where they stayed.
-        setMessage(
-          outcome.status === "restored" && (props.checkpointCount ?? 0) > 0
-            ? {
-                ...described,
-                body: `${described.body} ${saveText.deviceRestore.checkpointsStay}`,
-              }
-            : described,
-        );
-      } catch {
-        setMessage(UNCONFIRMED);
-      }
+      await answer(
+        [message, setMessage],
+        () => actions.restore(),
+        (outcome) => {
+          const described = describeRestore(outcome);
+          // A restore never carries checkpoints over, and it should not seem to: say where they stayed.
+          return outcome.status === "restored" && (props.checkpointCount ?? 0) > 0
+            ? { ...described, body: `${described.body} ${saveText.deviceRestore.checkpointsStay}` }
+            : described;
+        },
+      );
       showAnswer();
     });
   }
@@ -139,9 +162,11 @@ export function useAccountController(props: AccountViewProps) {
       return;
     await start("restore-history", async () => {
       const id = save.newCommandId();
-      setHistoryRestoreMessage(null);
       try {
-        const result = await recoverRevision(recoveryTarget, id, state.ledger.revision, workbook.id);
+        const result = await tellWait(recoverRevision(recoveryTarget, id, state.ledger.revision, workbook.id), () => {
+          setHistoryRestoreMessage(null);
+        });
+        setTold(false);
         if (result.status === "recorded") {
           setHistoryRestoreMessage({
             good: true,
@@ -163,6 +188,7 @@ export function useAccountController(props: AccountViewProps) {
             body: saveText.previousHistory.text(result),
           });
       } catch {
+        setTold(false);
         setUncertainRecovery({ commandId: id, workbookId: workbook.id });
         setHistoryRestoreMessage({
           good: false,
@@ -176,7 +202,9 @@ export function useAccountController(props: AccountViewProps) {
 
   function checkHistoryRestore(): void {
     if (pendingChange === null || pending !== null) return;
+    setTold(false);
     void check(saveText.previousHistory.notChecked, (result) => {
+      setTold(false);
       if (result.status === "recorded" || result.status === "not-recorded") setUncertainRecovery(null);
       setHistoryRestoreMessage({
         good: result.status === "recorded",
@@ -189,72 +217,50 @@ export function useAccountController(props: AccountViewProps) {
 
   async function verify(): Promise<void> {
     if (busy) return;
-    await start("verify", async () => {
-      setCheckMessage(null);
-      try {
-        setCheckMessage(describeVerify(await actions.verify()));
-      } catch {
-        setCheckMessage(UNCONFIRMED);
-      }
-    });
+    await start("verify", () => answer([checkMessage, setCheckMessage], () => actions.verify(), describeVerify));
   }
 
   async function tidy(removeBankTabs: boolean): Promise<void> {
     if (busy) return;
-    await start("tidy", async () => {
-      setTidyMessage(null);
-      try {
-        setTidyMessage(describeTidy(await actions.tidy({ removeBankTabs })));
-      } catch {
-        setTidyMessage(UNCONFIRMED);
-      }
-    });
+    await start("tidy", () =>
+      answer([tidyMessage, setTidyMessage], () => actions.tidy({ removeBankTabs }), describeTidy),
+    );
   }
 
   async function placeInFolder(chosen: string): Promise<void> {
     if (busy) return;
-    await start("folder", async () => {
-      setTidyMessage(null);
-      try {
-        setTidyMessage(describeFolder(await actions.placeInFolder(chosen)));
-      } catch {
-        setTidyMessage(describeFolder({ status: "unknown" }));
-      }
-    });
+    const lost = describeFolder({ status: "unknown" });
+    await start("folder", () =>
+      answer([tidyMessage, setTidyMessage], () => actions.placeInFolder(chosen), describeFolder, lost),
+    );
   }
 
   async function chooseBackups(settings: BackupSettings): Promise<void> {
     if (busy) return;
-    await start("backup-settings", async () => {
-      setBackupMessage(null);
-      const kept = await actions.chooseBackups(settings).catch(() => false);
-      if (!kept) setBackupMessage(SETTINGS_NOT_KEPT);
-    });
+    const choose = () => actions.chooseBackups(settings);
+    await start("backup-settings", () =>
+      answer([backupMessage, setBackupMessage], choose, (kept) => (kept ? null : SETTINGS_NOT_KEPT), SETTINGS_NOT_KEPT),
+    );
   }
 
   async function backUp(): Promise<void> {
     if (busy) return;
-    await start("back-up", async () => {
-      setBackupMessage(null);
-      try {
-        const outcome = await actions.backUp();
-        // What went wrong is already said by the notice the button is in.
-        if (outcome.status !== "failed") setBackupMessage(describeBackupOutcome(outcome));
-      } catch {
-        setBackupMessage(UNCONFIRMED);
-      }
-    });
+    await start("back-up", () =>
+      answer(
+        [backupMessage, setBackupMessage],
+        () => actions.backUp(),
+        (outcome) =>
+          // What went wrong is already said by the notice the button is in.
+          outcome.status === "failed" ? null : describeBackupOutcome(outcome),
+      ),
+    );
   }
 
   async function restoreBackup(id: string): Promise<void> {
     if (busy) return;
+    const lost = describeBackupRestore({ status: "unknown" });
     await start("restore-backup", async () => {
-      setMessage(null);
-      try {
-        setMessage(describeBackupRestore(await actions.restoreBackup(id)));
-      } catch {
-        setMessage(describeBackupRestore({ status: "unknown" }));
-      }
+      await answer([message, setMessage], () => actions.restoreBackup(id), describeBackupRestore, lost);
       showAnswer();
     });
   }

@@ -193,16 +193,18 @@ it("takes the tint behind a panel back from the strength it has, when the panel 
   });
   const panel = host.querySelector("dialog") as HTMLDialogElement;
   const tint = (): number => Number(getComputedStyle(panel, "::backdrop").opacity);
-  const fade = panel
-    .getAnimations({ subtree: true })
-    .find((each) => (each.effect as KeyframeEffect).pseudoElement === "::backdrop") as Animation;
-  fade.pause();
-  fade.currentTime = 40;
-  const drawn = tint();
-  expect(drawn).toBeGreaterThan(0);
-  expect(drawn).toBeLessThan(0.9);
+  // Slow enough to be read on a busy machine. The tint's own animation is not listed in every engine.
+  for (const time of ["--time-arrival", "--dialog-exit"]) panel.style.setProperty(time, "4s");
+  await vi.waitFor(() => {
+    expect(tint()).toBeGreaterThan(0.1);
+  });
   await act(() => {
     (panel.querySelector(".detail-dialog-close") as HTMLButtonElement).click();
   });
-  expect(tint()).toBeLessThanOrEqual(drawn + 0.02);
+  const drawn = tint();
+  expect(drawn).toBeGreaterThan(0.1);
+  expect(drawn).toBeLessThan(0.9);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(tint()).toBeLessThan(drawn + 0.05);
+  expect(tint()).toBeGreaterThan(drawn / 2);
 });

@@ -105,9 +105,13 @@ it.each([
   expect(card()).toBeNull();
   await pointAt(svg, "held", 1, type, pointerType);
   // A finger reads once it rests there: one that has only landed may be about to scroll.
-  if (pointerType === "touch") await act(() => new Promise((done) => setTimeout(done, TOUCH_HOLD_MS + 50)));
+  const rest = async (): Promise<void> => {
+    if (pointerType === "touch") await act(() => new Promise((done) => setTimeout(done, TOUCH_HOLD_MS + 50)));
+  };
+  await rest();
   expect(rows()).toEqual(["Held fund92 EUR"]);
   await pointAt(svg, "sold", 1, type, pointerType);
+  await rest();
   expect(rows()).toEqual(["A sold fund with a rather long name42 EUR"]);
   // One mark, on the line that is named.
   expect(host.querySelectorAll(".chart-inspection-halo")).toHaveLength(1);

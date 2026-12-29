@@ -29,6 +29,8 @@ interface Landing {
   readonly y: number;
   readonly at: number;
   readonly hold: number;
+  /** It moved up or down first, so it scrolls the page and reads nothing until it lifts. */
+  readonly scrolls: boolean;
 }
 
 /** A finger, or a pen pressed down: a reading that lasts only while it touches the plot. */
@@ -122,15 +124,20 @@ export function usePlotScrub<T>(options: {
   const readLanding = (): void => {
     const landed = landing.current;
     forgetLanding();
-    if (landed !== null) readAt(landed.plot, landed.x, landed.y, landed.at, true);
+    if (landed !== null && !landed.scrolls) readAt(landed.plot, landed.x, landed.y, landed.at, true);
   };
   const scrubTo = (event: PlotPointer): void => {
     if (event.pointerType !== "mouse" && !touching(event)) return;
     const landed = landing.current;
     if (landed !== null) {
       const across = Math.abs(event.clientX - landed.x);
-      if (across < TOUCH_SLOP_PX || across < Math.abs(event.clientY - landed.y)) return;
+      const down = Math.abs(event.clientY - landed.y);
+      if (landed.scrolls || Math.max(across, down) < TOUCH_SLOP_PX) return;
       forgetLanding();
+      if (down > across) {
+        landing.current = { ...landed, scrolls: true };
+        return;
+      }
     }
     readAt(event.currentTarget, event.clientX, event.clientY, event.timeStamp, touching(event));
   };
@@ -143,14 +150,13 @@ export function usePlotScrub<T>(options: {
       onPointerMove: scrubTo,
       onPointerDown: (event) => {
         if (event.button !== 0) return;
-        // A finger that lands while the last reading still shows goes on with it.
-        if (event.pointerType !== "touch" || touchPlot.current !== null) {
+        if (event.pointerType !== "touch") {
           scrubTo(event);
           return;
         }
         forgetLanding();
         const { currentTarget: plot, clientX: x, clientY: y, timeStamp: at } = event;
-        landing.current = { plot, x, y, at, hold: window.setTimeout(readLanding, TOUCH_HOLD_MS) };
+        landing.current = { plot, x, y, at, hold: window.setTimeout(readLanding, TOUCH_HOLD_MS), scrolls: false };
       },
       onPointerUp: (event) => {
         readLanding();
