@@ -5,7 +5,7 @@ import { Button } from "../../../shared/controls/actions/button";
 import { Presence } from "../../../shared/ui/presence";
 import { ShareCount } from "../shares/share-count";
 import { NamedCard } from "../steps/named-card";
-import { FundDraftFields } from "./fund-draft-fields";
+import { FundDraftFields } from "../../../presentation/fund-fields/fund-draft-fields";
 import { type CardState, FundFoot } from "./fund-foot";
 import type { EntryReading } from "./held-fund";
 import type { FreshDraft, FreshEntry } from "./manual-path";

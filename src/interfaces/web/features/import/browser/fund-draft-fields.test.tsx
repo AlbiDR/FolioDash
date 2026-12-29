@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { afterEach, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../../shared/tokens.css";
-import { FundDraftFields } from "../manual/fund-draft-fields";
+import { FundDraftFields } from "../../../presentation/fund-fields/fund-draft-fields";
 
 const host = document.createElement("div");
 document.body.append(host);

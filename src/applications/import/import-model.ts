@@ -1,4 +1,4 @@
-import type { StatementCorrection, StatementChangeResult } from "../../core/statements/statement-change";
+import type { FundChange, StatementCorrection, StatementChangeResult } from "../../core/statements/statement-change";
 import type { FundCommand, StatementInput } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState, StatementCadence } from "../../core/portfolio/ledger";
@@ -127,7 +127,8 @@ export type CheckResult =
 
 /**
  * A change to the saved history other than a statement after the last one. `undo` puts back what the last removal or
- * replacement took out. `amend` corrects the figures of funds on a saved statement. `insert` puts a statement before a saved one, whose own decisions then are `next` (FD-041).
+ * replacement took out. `amend` corrects the figures of funds on a saved statement, and on the newest one which funds it
+ * holds. `insert` puts a statement before a saved one, whose own decisions then are `next` (FD-041).
  */
 export type StatementChange =
   | { readonly kind: "remove"; readonly of: IsoDate }
@@ -136,6 +137,8 @@ export type StatementChange =
       readonly kind: "amend";
       readonly of: IsoDate;
       readonly funds: readonly StatementCorrection[];
+      /** Funds added, sold, kept, bought again or taken off; applied before `funds`. */
+      readonly changes?: readonly FundChange[];
       readonly date?: IsoDate;
     }
   | ({ readonly kind: "insert"; readonly next: readonly FundCommand[] } & RecordRequest)

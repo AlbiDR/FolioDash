@@ -117,8 +117,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     allowed: [],
   },
   "isin-field-by-hand": {
-    use: "Use FundDraftFields (features/import/manual/fund-draft-fields.tsx), so the ISIN box is never corrected by the keyboard.",
-    allowed: ["features/import/manual/fund-draft-fields.tsx"],
+    use: "Use FundDraftFields (presentation/fund-fields/fund-draft-fields.tsx), so the ISIN box is never corrected by the keyboard.",
+    allowed: ["presentation/fund-fields/fund-draft-fields.tsx"],
   },
   "value-card-by-hand": {
     use: "Use ValueCard (features/overview/cards/value-card.tsx), so every value card has the same title line, value and ledger.",

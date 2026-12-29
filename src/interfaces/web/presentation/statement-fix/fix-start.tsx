@@ -45,7 +45,10 @@ export function FixGuide(props: { readonly picking: boolean }): JSX.Element {
         <LiveStatus as="div">
           <div class="fix-guide">
             <strong>Pick the statement that is wrong</strong>
-            <span>You can fix its date, its value, and the money you put in or took out.</span>
+            <span>
+              You can fix its date, its value, and the money you put in or took out. On your newest one you can also add
+              or sell a fund.
+            </span>
           </div>
         </LiveStatus>
       )}

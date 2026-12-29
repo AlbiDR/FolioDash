@@ -14,7 +14,7 @@ import { IssueList } from "../../../shared/controls/issue-list";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { useFocusAfterRender } from "../../../shared/hooks/use-focus-after-render";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { FundDraftFields } from "../manual/fund-draft-fields";
+import { FundDraftFields } from "../../../presentation/fund-fields/fund-draft-fields";
 import { prepareManualStatement, wrongParts } from "../manual/manual-statement";
 import { useChangingRows } from "../steps/changing-rows";
 import { NamedCard } from "../steps/named-card";

@@ -71,6 +71,11 @@ interface SourceOf {
   readonly commandId: string | undefined;
 }
 
+/** Whether a change further back had already recalculated the statement taken back. */
+interface RecalculatedFirst {
+  readonly stale: boolean;
+}
+
 const EMPTY: DenseHead = {
   state: EMPTY_LEDGER,
   rowCount: 0,
@@ -374,7 +379,8 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   let { checksum, rowCount } = legacy;
   let revision = legacy.state.revision;
   let ordered = false;
-  let latest: (Omit<TakenBack, "source" | "replaced"> & Pick<TakenBack, "replaced"> & SourceOf) | null = null;
+  let latest:
+    (Omit<TakenBack, "source" | "replaced"> & Pick<TakenBack, "replaced"> & SourceOf & RecalculatedFirst) | null = null;
   const dropped = new Set<string>();
   /** Statements appended again by a change further back: their bank statements' decisions are read from them. */
   const recalculated = new Set<IsoDate>();
@@ -418,6 +424,7 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
       for (const snapshot of removed) if (!added.has(snapshot.date)) drop(snapshot.date);
       const before = funds.filter((fund) => fund.firstDate < first.date);
       const gone = funds.splice(0, funds.length, ...before).filter((fund) => fund.firstDate >= first.date);
+      const stale = recalculated.has(first.date);
       for (const snapshot of block.snapshots) recalculated.add(snapshot.date);
       const replaced = block.snapshots.length === block.take;
       if (block.supersedes)
@@ -428,6 +435,7 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
           funds: gone,
           replaced,
           commandId,
+          stale,
         };
     }
     funds.push(...block.funds);
@@ -467,8 +475,10 @@ export function readDenseHistory(physical: readonly LedgerRow[]): DenseHistory {
   );
   let takenBack: TakenBack | null = null;
   if (latest !== null) {
-    const { commandId, ...rest } = latest;
-    const source = stored.find((item) => item.date === rest.snapshot.date && item.commandId === commandId);
+    const { commandId, stale, ...rest } = latest;
+    const kept = stored.find((item) => item.date === rest.snapshot.date && item.commandId === commandId);
+    // Put back, the statement must come with the decisions that describe it now, not the ones first written.
+    const source = stale && kept ? { ...kept, commands: decisionsFor(rest.snapshot, kept.commands) } : kept;
     takenBack = source === undefined ? rest : { ...rest, source };
   }
   const ignoredTrailingRows = rows.length - rowCount;

@@ -3,6 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { demoLedger } from "../../../app/demo/demo-portfolio";
+import { amendStatements } from "../../../../../core/statements/statement-change";
+import type { IsoDate } from "../../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../../core/values/money";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundView } from "../fund-view";
 import { MonthsView } from "../months/months-view";
@@ -186,4 +189,244 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
     expect(revise).toHaveBeenCalledTimes(1);
   });
   expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", funds: [{ value: 11_100 }, { value: 22_200 }] });
+});
+
+/** Month by month with a history of its own, its panel open on the newest statement. */
+async function openNewest(history: typeof ledger = ledger) {
+  const revise = vi.fn<NonNullable<RemoteSave["revise"]>>(() =>
+    Promise.resolve({ status: "unknown", message: "Lost." }),
+  );
+  const save = { newCommandId: () => "one", revise, check: vi.fn() } as unknown as RemoteSave;
+  const overviewOf = (next: typeof ledger) => overviewFromLedger(next, "recorded", undefined);
+  render(
+    <PrivacyProvider hidden={false}>
+      <MonthsView
+        model={overviewOf(history)}
+        corrections={{
+          ledger: history,
+          save,
+          workbookId: "book",
+          takenBack: null,
+          overviewOf,
+          onLock: () => undefined,
+        }}
+      />
+    </PrivacyProvider>,
+    host,
+  );
+  find(".fix-start").click();
+  await vi.waitFor(() => {
+    find("#fix-fund");
+  });
+  return revise;
+}
+
+const picker = (): HTMLSelectElement => find("#fix-fund") as HTMLSelectElement;
+async function choose(value: string): Promise<void> {
+  picker().value = value;
+  picker().dispatchEvent(new Event("change", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(picker().value).toBe(value);
+  });
+}
+async function press(words: string): Promise<void> {
+  await vi.waitFor(() => {
+    expect(button(words)).toBeDefined();
+  });
+  button(words)?.click();
+}
+async function typeIn(id: string, words: string): Promise<void> {
+  await vi.waitFor(() => {
+    find(`#${id}`);
+  });
+  const field = find(`#${id}`) as HTMLInputElement;
+  field.value = words;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+async function saved(revise: ReturnType<typeof vi.fn<NonNullable<RemoteSave["revise"]>>>) {
+  const save = find('.statement-fix button[type="submit"]') as HTMLButtonElement;
+  await vi.waitFor(() => {
+    expect(save.disabled).toBe(false);
+  });
+  save.click();
+  await vi.waitFor(() => {
+    expect(revise).toHaveBeenCalledTimes(1);
+  });
+  return revise.mock.calls[0]?.[0];
+}
+
+const newest = ledger.snapshots.at(-1);
+const held = Object.entries(newest?.holdings ?? {}).find(([, holding]) => holding.action === "Keep")?.[0] ?? "";
+const sold = Object.entries(newest?.holdings ?? {}).find(([, holding]) => holding.action === "Closed")?.[0] ?? "";
+
+/** Money taken out of the held fund on the newest statement, with the rest of it still held. */
+function partSale() {
+  const holding = newest?.holdings[held];
+  if (holding === undefined) throw new Error("the demo history holds no fund");
+  return {
+    isin: held,
+    value: holding.value,
+    moneyIn: holding.moneyIn,
+    moneyOut: 10_000 as EuroCents,
+    comment: holding.comment,
+  };
+}
+
+/** The demo history with one more fund bought on its newest statement, or one recorded as sold there. */
+function changed(change: Parameters<typeof amendStatements>[5]) {
+  if (newest === undefined) throw new Error("the demo history is empty");
+  const result = amendStatements(ledger, newest.date, [], "next", newest.date, change);
+  if (!result.ok) throw new Error(result.message);
+  return result.state;
+}
+
+it("adds a missing fund, only once everything it asks for is there", async () => {
+  const revise = await openNewest();
+  await choose("new");
+  await typeIn("fix-new-name", "Missed Fund");
+  await vi.waitFor(() => {
+    expect(picker().selectedOptions[0]?.textContent).toContain("Missed Fund · unfinished");
+  });
+  expect((find('.statement-fix button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
+  await typeIn("fix-new-paid", "1000");
+  await typeIn("fix-new-value", "1100");
+  expect(await saved(revise)).toMatchObject({
+    funds: [],
+    changes: [{ kind: "add", name: "Missed Fund", isin: "", moneyIn: 100_000, value: 110_000 }],
+  });
+});
+
+it("sells all of a fund with what was got back", async () => {
+  const revise = await openNewest();
+  await choose(held);
+  await press("I sold all of it");
+  await typeIn("fix-received", "500");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Total invested");
+  });
+  expect(picker().selectedOptions[0]?.textContent).toContain("sold");
+  expect(await saved(revise)).toMatchObject({ changes: [{ kind: "sold", isin: held, moneyOut: 50_000 }] });
+});
+
+it("buys a sold fund back", async () => {
+  const revise = await openNewest();
+  await choose(sold);
+  await press("I bought it again");
+  await typeIn("fix-value", "200");
+  await typeIn("fix-added", "150");
+  expect(await saved(revise)).toMatchObject({
+    changes: [{ kind: "rebought", isin: sold, value: 20_000, moneyIn: 15_000 }],
+  });
+});
+
+it("undoes a sale recorded on the newest statement", async () => {
+  const revise = await openNewest(changed([{ kind: "sold", isin: held, moneyOut: 50_000 as EuroCents }]));
+  await choose(held);
+  await press("I did not sell it");
+  await typeIn("fix-value", "300");
+  expect(await saved(revise)).toMatchObject({ funds: [], changes: [{ kind: "kept", isin: held, value: 30_000 }] });
+});
+
+it("takes off a fund first bought on the newest statement", async () => {
+  const history = changed([
+    { kind: "add", isin: "", name: "Missed Fund", moneyIn: 100 as EuroCents, value: 100 as EuroCents },
+  ]);
+  const added = history.funds.at(-1)?.isin ?? "";
+  const revise = await openNewest(history);
+  await choose(added);
+  await press("It should not be here");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Not listed");
+  });
+  expect(await saved(revise)).toMatchObject({ funds: [], changes: [{ kind: "remove", isin: added }] });
+});
+
+it("gives back what was typed, and keeps focus, when a sale is taken back", async () => {
+  await openNewest();
+  await choose(held);
+  await typeIn("fix-value", "123");
+  await press("Put in");
+  await typeIn("fix-added", "45");
+  await press("I sold all of it");
+  // Money put in on this statement stays in sight and stays part of the sale.
+  await vi.waitFor(() => {
+    expect((find("#fix-added") as HTMLInputElement).value).toBe("45");
+  });
+  await typeIn("fix-received", "500");
+  await press("I did not sell it");
+  await vi.waitFor(() => {
+    expect(document.activeElement?.textContent.trim()).toBe("I sold all of it");
+  });
+  expect((find("#fix-value") as HTMLInputElement).value).toBe("123");
+  expect((find("#fix-added") as HTMLInputElement).value).toBe("45");
+});
+
+it("sends money put in on the statement along with a sale", async () => {
+  const revise = await openNewest();
+  await choose(held);
+  await press("Put in");
+  await typeIn("fix-added", "45");
+  await press("I sold all of it");
+  await typeIn("fix-received", "500");
+  expect(await saved(revise)).toMatchObject({
+    funds: [{ isin: held, value: 0, moneyIn: 4500, moneyOut: 50_000 }],
+    changes: [{ kind: "sold", isin: held, moneyOut: 50_000 }],
+  });
+});
+
+it("says what was already taken out when the rest is sold, and compares like with like", async () => {
+  const date = newest?.date ?? "";
+  const history = amendStatements(ledger, date as IsoDate, [partSale()], "next");
+  if (!history.ok) throw new Error(history.message);
+  await openNewest(history.state);
+  await choose(held);
+  await press("I sold all of it");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("You already recorded");
+  });
+  await typeIn("fix-received", "500");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Total invested");
+  });
+  // Total invested does not move with a sale, so nothing may say it was something else before.
+  expect(find(".statement-fix-outcome .stratum:last-child").textContent).not.toContain("was");
+});
+
+it("shows why a change is refused where the figures were", async () => {
+  await openNewest();
+  await choose("new");
+  await typeIn("fix-new-name", ledger.funds[0]?.name ?? "");
+  await typeIn("fix-new-paid", "1");
+  await typeIn("fix-new-value", "1");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("This change does not fit your history");
+    expect(
+      host.querySelector(".statement-fix-result [data-present='true'], .statement-fix-result[data-present='true']"),
+    ).toBeNull();
+  });
+});
+
+it("still says a code is wrong after another fund was looked at", async () => {
+  await openNewest();
+  await choose("new");
+  await typeIn("fix-new-isin", "XS12");
+  find("#fix-new-isin").dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Not a valid ISIN");
+  });
+  await choose(held);
+  await choose("new");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Not a valid ISIN");
+  });
+});
+
+it("offers adding and selling on the newest statement only", async () => {
+  show();
+  await startFixing();
+  picks()[1]?.click();
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("To add or sell a fund, fix your newest statement.");
+  });
+  expect(button("I sold all of it")).toBeUndefined();
 });

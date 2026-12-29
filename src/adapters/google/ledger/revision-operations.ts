@@ -5,7 +5,7 @@ import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
 import type { RecordRequest, StatementChange } from "../../../applications/import/import-model";
 import type { SourceRecord } from "../../../applications/import/statement-source";
-import { type LedgerState, type Snapshot, validateLedger } from "../../../core/portfolio/ledger";
+import { type Fund, type LedgerState, type Snapshot, validateLedger } from "../../../core/portfolio/ledger";
 import { insertStatement } from "../../../core/statements/insertion";
 import {
   amendStatements,
@@ -14,6 +14,7 @@ import {
   historyBefore,
 } from "../../../core/statements/statement-change";
 import { type FundCommand, applyImport } from "../../../core/statements/import-plan";
+import { ZERO_CENTS } from "../../../core/values/money";
 import { DenseStore } from "./dense-store";
 import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
 
@@ -39,22 +40,41 @@ function openLedger(environment: ServiceEnvironment) {
 }
 
 /**
- * The decisions of a corrected statement. A corrected value is recorded as the person's, since the statement kept
- * beside it still says the old one.
+ * The decisions of a corrected statement. A corrected value, and any change to which funds it holds, is recorded as the
+ * person's, since the statement kept beside it still says what it said.
  */
 function keptDecisions(
-  state: LedgerState,
+  was: Snapshot,
   snapshot: Snapshot,
+  funds: readonly Fund[],
   earlier: readonly FundCommand[],
-  { of, funds }: Extract<StatementChange, { readonly kind: "amend" }>,
 ): readonly FundCommand[] {
-  const was = state.snapshots.find((saved) => saved.date === of)?.holdings;
-  return decisionsFor(snapshot, earlier).map((command) => {
-    const value = funds.find((fund) => fund.isin === command.isin)?.value;
-    return value === undefined || value === was?.[command.isin]?.value
-      ? command
-      : { ...command, correctedValue: value };
+  const decided = decisionsFor(snapshot, earlier).map((command): FundCommand => {
+    const before = was.holdings[command.isin];
+    const now = snapshot.holdings[command.isin];
+    if (now === undefined) return command;
+    if (before === undefined) {
+      const name = funds.find((fund) => fund.isin === command.isin)?.name;
+      return { ...command, ...(name === undefined ? {} : { name }), byHand: "listed", correctedValue: now.value };
+    }
+    if (before.status !== now.status) return { ...command, byHand: "listed", correctedValue: now.value };
+    return now.value === before.value ? command : { ...command, correctedValue: now.value };
   });
+  const takenOff = Object.keys(was.holdings)
+    .filter((isin) => !(isin in snapshot.holdings))
+    .map((isin): FundCommand => {
+      const listedAs = earlier.find((command) => command.isin === isin)?.listedAs;
+      return {
+        isin,
+        action: "Add",
+        moneyIn: ZERO_CENTS,
+        moneyOut: ZERO_CENTS,
+        comment: "",
+        ...(listedAs === undefined ? {} : { listedAs }),
+        byHand: "left-out",
+      };
+    });
+  return [...decided, ...takenOff];
 }
 
 /** A repeated command id replays or conflicts; a moved revision is stale; otherwise the request may proceed. */
@@ -199,7 +219,7 @@ export function reviseOperation(
     }
 
     if (change.kind === "amend") {
-      const amended = amendStatements(state, change.of, change.funds, revision, change.date);
+      const amended = amendStatements(state, change.of, change.funds, revision, change.date, change.changes);
       if (!amended.ok) return rejected(amended.message);
       const kept = amended.state.snapshots.findIndex((snapshot) => snapshot.date === (change.date ?? change.of));
       // The bank statement stays; the decisions kept with it are brought up to date, so a check still agrees.
@@ -207,10 +227,19 @@ export function reviseOperation(
       if (read.status !== "ok") return unreadable(read);
       const old = read.sources.find((source) => source.date === change.of);
       const snapshot = amended.state.snapshots[kept];
-      const source =
-        old === undefined || snapshot === undefined
-          ? undefined
-          : { ...old, date: snapshot.date, commandId, commands: keptDecisions(state, snapshot, old.commands, change) };
+      const was = state.snapshots.find((saved) => saved.date === change.of);
+      if (old === undefined || snapshot === undefined || was === undefined) return revise(amended.state, kept, true);
+      // The kept statement lists this ISIN for a fund the history knows by name, so it cannot also be a new fund.
+      const taken = old.commands.some(
+        ({ byHand, listedAs }) =>
+          byHand !== "left-out" &&
+          listedAs !== undefined &&
+          snapshot.holdings[listedAs] !== undefined &&
+          was.holdings[listedAs] === undefined,
+      );
+      if (taken) return rejected("That fund is already on this statement under another name.");
+      const commands = keptDecisions(was, snapshot, amended.state.funds, old.commands);
+      const source = { ...old, date: snapshot.date, commandId, commands };
       return revise(amended.state, kept, true, source);
     }
 

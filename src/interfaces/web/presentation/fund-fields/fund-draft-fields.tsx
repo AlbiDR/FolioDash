@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { Field } from "../../../shared/controls/field";
+import { Field } from "../../shared/controls/field";
 
 /** How one box is marked after a refused attempt: wrong, and where the screen says why. */
 export interface DraftMark {
@@ -14,6 +14,9 @@ export interface DraftMark {
  * code, not a word, and may be left empty: the phone keyboard writes capitals and neither corrects, completes nor underlines it, and it is
  * kept in capitals as it is typed. The value is the screen's own, since what it means differs: today's value, or the
  * value on an earlier date.
+ *
+ * @catalogue Fields and choices
+ * @instead name and ISIN boxes written for one screen
  */
 export function FundDraftFields(props: {
   readonly ids: { readonly name: string; readonly isin: string };

@@ -223,8 +223,6 @@ One row is a source template; a fund-link template can render many controls. All
 | 224040e16ba3-1 | [check-step.tsx:141](../../src/interfaces/web/features/import/manual/check-step.tsx#L141) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | c55ea444ffb8-1 | [fresh-card.tsx:92](../../src/interfaces/web/features/import/manual/fresh-card.tsx#L92) | button / action | {'Add the shares of ${name}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 66348e44d696-1 | [fresh-card.tsx:105](../../src/interfaces/web/features/import/manual/fresh-card.tsx#L105) | button / action | {'Remove ${name} from this entry'} | SOURCE CLASSIFIED; STATES OPEN |
-| 893b3e1c8761-1 | [fund-draft-fields.tsx:34](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L34) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 41d6ecf19873-1 | [fund-draft-fields.tsx:51](../../src/interfaces/web/features/import/manual/fund-draft-fields.tsx#L51) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 231cc2dc83db-1 | [kept-entry.tsx:30](../../src/interfaces/web/features/import/manual/kept-entry.tsx#L30) | button / action | Start over | SOURCE CLASSIFIED; STATES OPEN |
 | a7e1d2a8edc3-1 | [money-step.tsx:132](../../src/interfaces/web/features/import/manual/money-step.tsx#L132) | button / action | Type this older month | SOURCE CLASSIFIED; STATES OPEN |
 | 577b0d6ef857-1 | [money-step.tsx:146](../../src/interfaces/web/features/import/manual/money-step.tsx#L146) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
@@ -272,13 +270,17 @@ One row is a source template; a fund-link template can render many controls. All
 | ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | f4a9218eac3e-1 | [monthly-bars.tsx:284](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L284) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d343091fd947-1 | [fund-draft-fields.tsx:37](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L37) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 0336e73d002c-1 | [fund-draft-fields.tsx:54](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L54) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 75537dc861e3-1 | [privacy.tsx:118](../../src/interfaces/web/presentation/privacy/privacy.tsx#L118) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
+| d56be169980d-1 | [fix-added.tsx:77](../../src/interfaces/web/presentation/statement-fix/fix-added.tsx#L77) | button / action | Don't add it | SOURCE CLASSIFIED; STATES OPEN |
 | d603b120b10e-1 | [fix-dialog.tsx:73](../../src/interfaces/web/presentation/statement-fix/fix-dialog.tsx#L73) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
-| 85926d6bccfe-1 | [fix-form.tsx:227](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L227) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a974f892dd36-1 | [fix-form.tsx:301](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L301) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
+| a974f892dd36-1 | [fix-form.tsx:238](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L238) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
+| 75ae5b546391-1 | [fix-fund.tsx:137](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L137) | button / action | fix-choice | SOURCE CLASSIFIED; STATES OPEN |
+| a734612fe777-1 | [fix-fund.tsx:211](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L211) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 3198ca5783d1-1 | [fix-start.tsx:22](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L22) | button / action | fix-start | SOURCE CLASSIFIED; STATES OPEN |
-| d8cf7f066934-1 | [fix-start.tsx:68](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L68) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d8cf7f066934-1 | [fix-start.tsx:71](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L71) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:141](../../src/interfaces/web/public/privacy/index.html#L141) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
 | 0c4e99920444-1 | [index.html:206](../../src/interfaces/web/public/privacy/index.html#L206) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | b24fa4a45ce6-1 | [index.html:212](../../src/interfaces/web/public/privacy/index.html#L212) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |

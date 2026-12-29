@@ -1,6 +1,6 @@
 import { useRef, useState } from "preact/hooks";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
-import type { StatementCorrection } from "../../../../core/statements/statement-change";
+import type { FundChange, StatementCorrection } from "../../../../core/statements/statement-change";
 import type { IsoDate } from "../../../../core/values/iso-date";
 import { SaveOutcome } from "../save-outcome";
 import { saveText } from "../save-text";
@@ -117,11 +117,17 @@ export function useFixing(
     /** Focus goes back to the row, or to the card's button once the rows are only read again. */
     opener: (): HTMLElement | null =>
       row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(place.fallback),
-    save: (funds: readonly StatementCorrection[], to: IsoDate): void => {
+    save: (funds: readonly StatementCorrection[], to: IsoDate, changes: readonly FundChange[]): void => {
       if (date === null) return;
       sent.current = { of: date, to };
       setFixed(null);
-      void change({ kind: "amend", of: date, funds, ...(to === date ? {} : { date: to }) });
+      void change({
+        kind: "amend",
+        of: date,
+        funds,
+        ...(changes.length === 0 ? {} : { changes }),
+        ...(to === date ? {} : { date: to }),
+      });
     },
     putBack: (): void => {
       sent.current = null;

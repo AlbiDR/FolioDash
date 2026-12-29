@@ -1,74 +1,49 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
-import type { Holding, LedgerState, Snapshot } from "../../../../core/portfolio/ledger";
-import { amendStatements, type StatementCorrection } from "../../../../core/statements/statement-change";
-import { formatDateLong, type IsoDate, parseIsoDate } from "../../../../core/values/iso-date";
-import { MAX_COMMENT_LENGTH } from "../../../../core/portfolio/ledger";
-import { AmountField, isUnusableAmount } from "../amount-field";
-import { DateField, isLateDate, todayOnDevice } from "../date-field";
-import { fundInvested } from "../cards/fund-invested";
-import { Signed } from "../figures/signed-figures";
-import { Amount, usePrivacy } from "../privacy/privacy";
-import { RevealGate } from "../privacy/reveal-gate";
+import { useRef, useState } from "preact/hooks";
+import {
+  amendStatements,
+  type FundChange,
+  type StatementCorrection,
+} from "../../../../core/statements/statement-change";
+import { type IsoDate, parseIsoDate } from "../../../../core/values/iso-date";
+import { fundIdFor } from "../../../../core/values/isin";
 import { Button } from "../../shared/controls/actions/button";
-import { Card } from "../../shared/controls/cards/card";
-import { Stratum } from "../../shared/controls/cards/stratum";
-import { Field } from "../../shared/controls/field";
-import { SelectField } from "../../shared/controls/select-field";
 import { Notice } from "../../shared/controls/notice";
 import { PendingButton } from "../../shared/controls/pending-button";
-import { RangeSelector } from "../../shared/ui/range-selector";
+import { SelectField } from "../../shared/controls/select-field";
+import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
+import { useChangeCue } from "../../shared/ui/change-cue";
 import { ShowWhen } from "../../shared/ui/show-when";
-import type { Corrections, FixFund } from "./corrections";
-import { answeredMoney, answeredValue, type FixAnswer, needsWords, savedAnswer, type Way } from "./fix-answer";
+import { DateField, isLateDate, todayOnDevice } from "../date-field";
+import { usePrivacy } from "../privacy/privacy";
+import { RevealGate } from "../privacy/reveal-gate";
+import type { Corrections } from "./corrections";
+import { FixAdded } from "./fix-added";
+import { type Fate, fatedAnswer, type FixAnswer } from "./fix-answer";
+import { type AddedFund, addedChange, draftsOf } from "./fix-draft";
+import { FixFundFields } from "./fix-fund";
+import { FixOutcome } from "./fix-outcome";
 
-const WAYS = [
-  { id: "none", label: "No" },
-  { id: "in", label: "Put in" },
-  { id: "out", label: "Took out" },
-] as const;
+/** The picker's choice for a fund not on the statement. No fund's identity reads like this. */
+const NEW = "new";
+const BLANK: AddedFund = { name: "", isin: "", paid: "", value: "" };
+const FATE_MARKS = { sold: " · sold", kept: " · changed", rebought: " · bought again", removed: " · taken off" };
+/** Where focus goes once a press has swapped what it stood in. */
+const FIRST_ASKED = { sold: "fix-received", kept: "fix-value", rebought: "fix-value", removed: "fix-choice" };
 
-const wrong = (text: string): string | undefined =>
-  text.trim() !== "" && isUnusableAmount(text) ? "Enter an amount like 1250,00" : undefined;
+type Draft = ReturnType<typeof draftsOf>[number];
 
-/** Keeps the amount typed for the other direction, so a wrong choice of direction costs one press. */
-function turned(answer: FixAnswer, way: Way): FixAnswer {
-  return {
-    ...answer,
-    way,
-    added: way === "in" && answer.added === "" ? answer.received : answer.added,
-    received: way === "out" && answer.received === "" ? answer.added : answer.received,
-  };
+function markOf({ holding, answer, drafted }: Draft): string {
+  if (drafted.state === "unready") return " · unfinished";
+  if (answer.fate !== undefined) return FATE_MARKS[answer.fate];
+  if (drafted.state === "changed") return " · changed";
+  return holding.action === "Closed" ? " · sold earlier" : "";
 }
-
-/** What one fund's answer amounts to: nothing changed, a correction to send, or something still to be put right. */
-function drafted(isin: string, holding: Holding, answer: FixAnswer) {
-  const money = answeredMoney(answer);
-  const value = answeredValue(holding, answer);
-  const comment = answer.comment.trim();
-  if (money === null || value === null) return { state: "unready" } as const;
-  const figures = value !== holding.value || money.moneyIn !== holding.moneyIn || money.moneyOut !== holding.moneyOut;
-  if (!figures && comment === holding.comment) return { state: "same" } as const;
-  if (needsWords(holding, answer) && comment === "") return { state: "unready" } as const;
-  const correction: StatementCorrection = { isin, value, ...money, comment };
-  return { state: "changed", correction, figures } as const;
-}
-
-/** Every fund of the statement, held ones first, each with what was typed for it. */
-function draftsOf(snapshot: Snapshot, funds: readonly FixFund[], answers: Readonly<Record<string, FixAnswer>>) {
-  return funds.flatMap((fund) => {
-    const holding = snapshot.holdings[fund.isin];
-    if (holding === undefined) return [];
-    const answer = answers[fund.isin] ?? savedAnswer(holding);
-    return [{ fund, holding, answer, ...drafted(fund.isin, holding, answer) }];
-  });
-}
-
-const MARKS = { same: "", changed: " · changed", unready: " · unfinished" } as const;
 
 /**
- * The figures of one saved statement, to be corrected: one fund at a time, each keeping what was typed for it, then one
- * save for all that changed. Mounted for one date at a time, so it always starts from what is saved.
+ * One saved statement, to be corrected: its date, one fund at a time with each keeping what was typed for it, and on the
+ * newest statement which funds it holds. Then one save for all that changed. Mounted for one date at a time, so it
+ * always starts from what is saved.
  */
 export function FixForm(props: {
   readonly corrections: Corrections;
@@ -80,7 +55,7 @@ export function FixForm(props: {
   readonly locked: boolean;
   /** What became of the last save, where it did not simply succeed. */
   readonly outcome: JSX.Element;
-  readonly onSave: (corrections: readonly StatementCorrection[], date: IsoDate) => void;
+  readonly onSave: (corrections: readonly StatementCorrection[], date: IsoDate, changes: readonly FundChange[]) => void;
   readonly onCancel: () => void;
 }): JSX.Element | null {
   const { corrections, date, saving } = props;
@@ -89,61 +64,79 @@ export function FixForm(props: {
   const [answers, setAnswers] = useState<Readonly<Record<string, FixAnswer>>>({});
   const [chosen, setChosen] = useState(props.isin);
   const [typed, setTyped] = useState<string>(date);
+  const [added, setAdded] = useState<AddedFund | null>(null);
+  const focusAfterRender = useFocusAfterRender();
+  const fields = useRef<HTMLDivElement>(null);
   const index = ledger.snapshots.findIndex((snapshot) => snapshot.date === date);
   const snapshot = ledger.snapshots[index];
-  if (snapshot === undefined) return null;
   const saved = corrections.overviewOf(ledger).funds;
-  const drafts = draftsOf(snapshot, saved, answers);
+  const drafts = snapshot === undefined ? [] : draftsOf(snapshot, saved, answers);
   const draft =
     drafts.find((each) => each.fund.isin === chosen) ??
     drafts.find((each) => each.holding.status !== "closed") ??
     drafts[0];
+  const adding = chosen === NEW && added !== null;
+  useChangeCue(fields, adding ? NEW : `${draft?.fund.isin ?? ""} ${draft?.answer.fate ?? ""}`);
   if (draft === undefined) return null;
   const { fund, holding, answer } = draft;
-  const setAnswer = (next: FixAnswer): void => {
-    setAnswers({ ...answers, [fund.isin]: next });
+
+  // The first statement holds opening balances: no money moved on it.
+  const opening = index === 0;
+  const newest = index === ledger.snapshots.length - 1;
+  const staying = drafts.filter((each) => each.answer.fate !== "removed").length + (added === null ? 0 : 1);
+  const removable =
+    newest && props.isin === undefined && staying > 1 && ledger.funds.some((each) => isFirstOn(each, fund.isin, date));
+  const setFate = (fate: Fate | undefined): void => {
+    const others = Object.fromEntries(Object.entries(answers).filter(([isin]) => isin !== fund.isin));
+    const next = fate === undefined ? answer.before : fatedAnswer(holding, fate, answer);
+    setAnswers(next === undefined ? others : { ...others, [fund.isin]: next });
+    const id = fate === undefined ? "fix-choice" : FIRST_ASKED[fate];
+    // Only the swapped fields count: the old ones are still drawn when a render asked for earlier settles.
+    focusAfterRender(() => fields.current?.querySelector<HTMLElement>(`[data-fate="${fate ?? ""}"] #${id}`));
   };
 
-  const previous =
-    ledger.snapshots[index - 1]?.holdings[fund.isin] === undefined ? undefined : ledger.snapshots[index - 1];
-  // The first statement holds opening balances, so only its value can be fixed.
-  const opening = index === 0;
-  const asksWords = needsWords(holding, answer);
-  const changes = drafts.flatMap((each) => (each.state === "changed" ? [each.correction] : []));
+  const addition = added === null ? null : addedChange(added);
+  const sent = drafts.flatMap((each) => (each.drafted.state === "changed" ? [each.drafted] : []));
+  // An added fund goes first, so a statement can swap its only fund for another.
+  const changes: FundChange[] = [
+    ...(addition === null ? [] : [addition]),
+    ...sent.flatMap((each) => (each.change === undefined ? [] : [each.change])),
+  ];
+  const fixes = sent.flatMap((each) => (each.correction === undefined ? [] : [each.correction]));
   const today = todayOnDevice();
   const movedTo = parseIsoDate(typed);
   const redated = movedTo !== null && movedTo !== date;
   const late = isLateDate(typed, today);
-  const anything = changes.length > 0 || redated;
-  const ready = anything && movedTo !== null && !late && drafts.every((each) => each.state !== "unready");
-  const result = !anything || movedTo === null ? null : amendStatements(ledger, date, changes, "preview", movedTo);
-  const moved = drafts.some((each) => each.state === "changed" && each.figures);
-  const after = result?.ok === true && moved ? figuresOf(corrections, result.state, fund.isin) : null;
-  const shown = after ?? fund;
-  const closed = shown.status === "closed";
-  const invested = fundInvested(closed, shown.latest);
+  const anything = fixes.length > 0 || changes.length > 0 || redated;
+  const finished = drafts.every((each) => each.drafted.state !== "unready") && (added === null || addition !== null);
+  const ready = anything && movedTo !== null && !late && finished;
+  const result =
+    !anything || movedTo === null ? null : amendStatements(ledger, date, fixes, "preview", movedTo, changes);
+  const refusal = result !== null && !result.ok ? result.message : null;
+  const moved = changes.length > 0 || sent.some((each) => each.figures);
+  const target = adding ? (fundIdFor(added.isin, added.name.trim()) ?? "") : fund.isin;
+  const after =
+    result?.ok === true && moved && (!adding || addition !== null)
+      ? (corrections.overviewOf(result.state).funds.find((each) => each.isin === target) ?? null)
+      : null;
 
   return (
     <form
       class="statement-fix"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!hidden && !props.locked && ready && result?.ok === true) props.onSave(changes, movedTo);
+        if (!hidden && !props.locked && ready && result?.ok === true) props.onSave(fixes, movedTo, changes);
       }}
     >
-      <p class="statement-fix-context">
-        {props.isin !== undefined && <strong>{fund.name}</strong>}
-        {previous !== undefined && (
-          <span>
-            {formatDateLong(previous.date)} to {formatDateLong(date)}
-          </span>
-        )}
-      </p>
-      <div class="statement-fix-column">
+      {props.isin !== undefined && (
+        <p class="statement-fix-context">
+          <strong>{fund.name}</strong>
+        </p>
+      )}
+      <div class="statement-fix-top">
         <DateField
           id="fix-date"
           label="Statement date"
-          hint="It is the date of every fund on this statement."
           value={typed}
           onDate={setTyped}
           notAfter={today}
@@ -151,131 +144,75 @@ export function FixForm(props: {
           error={typed === "" ? "Choose a full date." : undefined}
         />
         {props.isin === undefined && (
-          <SelectField label="Fund" value={fund.isin} disabled={saving} onChange={setChosen}>
+          <SelectField
+            id="fix-fund"
+            label="Fund"
+            value={adding ? NEW : fund.isin}
+            disabled={saving}
+            onChange={(next) => {
+              if (next === NEW && added === null) {
+                setAdded(BLANK);
+                focusAfterRender("fix-new-name");
+              }
+              setChosen(next);
+            }}
+          >
             {drafts.map((each) => (
               <option key={each.fund.isin} value={each.fund.isin}>
                 {each.fund.name}
-                {MARKS[each.state]}
+                {markOf(each)}
               </option>
             ))}
+            {newest && (
+              <option value={NEW}>
+                {added === null
+                  ? "+ Add a missing fund"
+                  : `${added.name.trim() || "New fund"} · ${addition === null ? "unfinished" : "new"}`}
+              </option>
+            )}
           </SelectField>
         )}
-        <div class="statement-fix-column" key={fund.isin}>
-          {holding.status !== "closed" && (
-            <AmountField
-              id="fix-value"
-              label="Value on this statement"
-              currency="sign"
-              value={answer.value}
-              disabled={saving}
-              onInput={(typed) => {
-                setAnswer({ ...answer, value: typed });
-              }}
-              error={wrong(answer.value)}
-            />
-          )}
-          {opening && (
-            <p class="statement-fix-context">This is your first statement, so only its value can be fixed.</p>
-          )}
-          {!opening && (
-            <fieldset class="statement-fix-question">
-              <legend>Did you put money in or take it out?</legend>
-              <RangeSelector
-                label="Did you put money in or take it out?"
-                value={answer.way === "both" ? "" : answer.way}
-                onChange={(way) => {
-                  setAnswer(turned(answer, way));
+      </div>
+      <div class="statement-fix-column">
+        {!newest && <p class="statement-fix-context">To add or sell a fund, fix your newest statement.</p>}
+        <div class="statement-fix-column" ref={fields}>
+          <div class="statement-fix-column" key={adding ? NEW : fund.isin} data-fate={answer.fate ?? ""}>
+            {adding ? (
+              <FixAdded
+                added={added}
+                opening={opening}
+                saving={saving}
+                onChange={setAdded}
+                onDrop={() => {
+                  setAdded(null);
+                  setChosen(undefined);
+                  focusAfterRender("fix-fund");
                 }}
-                options={WAYS}
               />
-              <ShowWhen value={answer.way === "in" || answer.way === "both"}>
-                {() => (
-                  <AmountField
-                    id="fix-added"
-                    label="Amount you put in"
-                    currency="sign"
-                    value={answer.added}
-                    disabled={saving}
-                    onInput={(added) => {
-                      setAnswer({ ...answer, added });
-                    }}
-                    error={wrong(answer.added)}
-                  />
-                )}
-              </ShowWhen>
-              <ShowWhen value={answer.way === "out" || answer.way === "both"}>
-                {() => (
-                  <AmountField
-                    id="fix-received"
-                    label="Amount you took out"
-                    currency="sign"
-                    value={answer.received}
-                    disabled={saving}
-                    onInput={(received) => {
-                      setAnswer({ ...answer, received });
-                    }}
-                    error={wrong(answer.received)}
-                  />
-                )}
-              </ShowWhen>
-            </fieldset>
-          )}
-          <ShowWhen value={asksWords}>
-            {() => (
-              <Field label="What was this money?">
-                {(control) => (
-                  <input
-                    {...control}
-                    type="text"
-                    maxLength={MAX_COMMENT_LENGTH}
-                    value={answer.comment}
-                    disabled={saving}
-                    onInput={(event) => {
-                      setAnswer({ ...answer, comment: event.currentTarget.value });
-                    }}
-                  />
-                )}
-              </Field>
+            ) : (
+              <FixFundFields
+                holding={holding}
+                answer={answer}
+                opening={opening}
+                newest={newest}
+                removable={removable}
+                saving={saving}
+                onAnswer={(next) => {
+                  // A box removed by a change of fate still reports its blur, with the fate that is gone.
+                  setAnswers((now) => (now[fund.isin]?.fate === next.fate ? { ...now, [fund.isin]: next } : now));
+                }}
+                onFate={setFate}
+              />
             )}
-          </ShowWhen>
+          </div>
         </div>
       </div>
       <div class="statement-fix-column">
-        <Card look="deep" class="statement-fix-outcome">
-          <Stratum step={0} holds="text">
-            <span class="statement-fix-label">{after === null ? "Gain today" : "Gain after saving"}</span>
-            <strong class="statement-fix-figure">
-              <Signed cents={shown.latest?.gain ?? null} />
-            </strong>
-            <ShowWhen value={was(after?.latest?.gain, fund.latest?.gain)}>
-              {(before) => (
-                <span class="statement-fix-was">
-                  was <Signed cents={before} />
-                </span>
-              )}
-            </ShowWhen>
-          </Stratum>
-          <Stratum step={2} holds="text">
-            <span class="statement-fix-line">
-              <span>{invested.label}</span>
-              <strong>{invested.cents === null ? null : <Amount cents={invested.cents} />}</strong>
-            </span>
-            <ShowWhen
-              value={
-                after === null
-                  ? undefined
-                  : was(invested.cents, fundInvested(fund.status === "closed", fund.latest).cents)
-              }
-            >
-              {(before) => (
-                <span class="statement-fix-was">
-                  was <Amount cents={before} />
-                </span>
-              )}
-            </ShowWhen>
-          </Stratum>
-        </Card>
-        <ShowWhen value={result !== null && !result.ok ? result.message : null}>
+        {/* A refused change has no figures of its own, so its reason stands where they were and nothing scrolls. */}
+        <ShowWhen value={refusal === null} class="statement-fix-result">
+          <FixOutcome saved={adding ? undefined : fund} after={after} removed={!adding && answer.fate === "removed"} />
+        </ShowWhen>
+        <ShowWhen value={refusal}>
           {(message) => (
             <Notice tone="error" role="alert" title="This change does not fit your history">
               <p>{message}</p>
@@ -306,11 +243,8 @@ export function FixForm(props: {
   );
 }
 
-/** The saved figure, shown as "was" only where the change moves it. */
-function was<Cents>(next: Cents | null | undefined, saved: Cents | null | undefined): Cents | undefined {
-  return next === undefined || saved === null || saved === next ? undefined : saved;
-}
-
-function figuresOf(corrections: Corrections, ledger: LedgerState, isin: string): FixFund | null {
-  return corrections.overviewOf(ledger).funds.find((fund) => fund.isin === isin) ?? null;
-}
+const isFirstOn = (
+  fund: { readonly isin: string; readonly firstDate: IsoDate },
+  isin: string,
+  date: IsoDate,
+): boolean => fund.isin === isin && fund.firstDate === date;

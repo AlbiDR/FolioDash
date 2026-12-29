@@ -1,7 +1,15 @@
 import { type IsoDate, formatDateLong, parseIsoDate } from "../values/iso-date";
 import { type EuroCents, addCents, subtractCents } from "../values/money";
 import type { FundCommand } from "./import-plan";
-import { type Fund, type Holding, type LedgerState, type Snapshot, validateLedger } from "../portfolio/ledger";
+import { fundIdFor, nameFundId } from "../values/isin";
+import {
+  type Fund,
+  type Holding,
+  type LedgerState,
+  type Snapshot,
+  isSafeFundName,
+  validateLedger,
+} from "../portfolio/ledger";
 
 export type StatementChangeResult =
   { readonly ok: true; readonly state: LedgerState } | { readonly ok: false; readonly message: string };
@@ -96,9 +104,29 @@ export interface StatementCorrection {
   readonly comment: string;
 }
 
+/** A change to which funds the newest statement holds. */
+export type FundChange =
+  /** A fund the statement missed. `isin` is as typed, and may be left empty, as on a statement typed by hand. */
+  | {
+      readonly kind: "add";
+      readonly isin: string;
+      readonly name: string;
+      readonly moneyIn: EuroCents;
+      readonly value: EuroCents;
+    }
+  /** All of it was sold; `moneyOut` is what was got back. */
+  | { readonly kind: "sold"; readonly isin: string; readonly moneyOut: EuroCents }
+  /** The sale recorded on this statement did not happen. */
+  | { readonly kind: "kept"; readonly isin: string; readonly value: EuroCents }
+  /** A fund sold on an earlier statement was bought again. */
+  | { readonly kind: "rebought"; readonly isin: string; readonly value: EuroCents; readonly moneyIn: EuroCents }
+  /** The fund was first bought on this statement and should not be on it. */
+  | { readonly kind: "remove"; readonly isin: string };
+
 /**
- * Corrects one saved statement as one change, or not at all: the figures of any of its funds, and the date it is of.
- * A date stays between the statements on either side, so no statement changes place.
+ * Corrects one saved statement as one change, or not at all: which funds it holds (the newest statement only), then the
+ * figures of any of its funds, and the date it is of. A date stays between the statements on either side, so no statement
+ * changes place.
  */
 export function amendStatements(
   state: LedgerState,
@@ -106,14 +134,138 @@ export function amendStatements(
   corrections: readonly StatementCorrection[],
   revision: string,
   movedTo: IsoDate = date,
+  changes: readonly FundChange[] = [],
 ): StatementChangeResult {
-  if (corrections.length === 0 && movedTo === date) return { ok: false, message: "There is nothing to correct." };
-  let result: StatementChangeResult = { ok: true, state: { ...state, revision } };
+  if (corrections.length === 0 && changes.length === 0 && movedTo === date)
+    return { ok: false, message: "There is nothing to correct." };
+  let result: StatementChangeResult =
+    changes.length === 0 ? { ok: true, state: { ...state, revision } } : changeFunds(state, date, changes, revision);
+  if (!result.ok) return result;
   for (const correction of corrections) {
     result = amendStatement(result.state, date, correction, revision);
     if (!result.ok) return result;
   }
   return movedTo === date ? result : redated(result.state, date, movedTo);
+}
+
+function changeFunds(
+  state: LedgerState,
+  date: IsoDate,
+  changes: readonly FundChange[],
+  revision: string,
+): StatementChangeResult {
+  const index = state.snapshots.findIndex((snapshot) => snapshot.date === date);
+  const saved = state.snapshots[index];
+  if (saved === undefined) return { ok: false, message: "That statement is no longer saved." };
+  if (index !== state.snapshots.length - 1)
+    return { ok: false, message: "To add or sell a fund, fix your newest statement." };
+  const previous = state.snapshots[index - 1];
+  let next: LedgerState = { ...state, revision };
+  try {
+    for (const change of changes) next = changeFund(next, previous, change);
+  } catch (error) {
+    if (error instanceof Refusal) return { ok: false, message: error.message };
+    throw error;
+  }
+  const issue = validateLedger(next, "valuation-date")[0];
+  return issue === undefined ? { ok: true, state: next } : { ok: false, message: issue.message };
+}
+
+/**
+ * The identity an added fund would take. Without an ISIN, a name the history already has means that fund, or two funds
+ * would stand under one name.
+ */
+function addedId(state: LedgerState, { isin, name }: Extract<FundChange, { kind: "add" }>): string | null {
+  const id = fundIdFor(isin, name.trim());
+  if (isin.trim() !== "") return id;
+  return state.funds.find((fund) => nameFundId(fund.name) === id)?.isin ?? id;
+}
+
+/** One change to the newest statement, which follows `previous`; none when that statement is the first. */
+function changeFund(state: LedgerState, previous: Snapshot | undefined, change: FundChange): LedgerState {
+  const snapshot = state.snapshots.at(-1);
+  if (snapshot === undefined) throw new Refusal("That statement is no longer saved.");
+  const isin = change.kind === "add" ? addedId(state, change) : change.isin;
+  if (isin === null) throw new Refusal("Enter a valid ISIN, including its check digit, or leave it empty.");
+  const holding = snapshot.holdings[isin];
+  const nameOf = state.funds.find((fund) => fund.isin === isin)?.name ?? isin;
+  const amounts = (value: EuroCents, ...money: readonly EuroCents[]): void => {
+    if (!Number.isSafeInteger(value) || value < 0) throw new Refusal("A value cannot be negative.");
+    if (money.some((amount) => !Number.isSafeInteger(amount) || amount < 0))
+      throw new Refusal("Money in and out cannot be negative.");
+  };
+  const put = (next: Holding | null, funds = state.funds): LedgerState => {
+    const others = Object.fromEntries(Object.entries(snapshot.holdings).filter(([held]) => held !== isin));
+    const holdings = next === null ? others : { ...others, [isin]: next };
+    const fundsSubtotal = Object.values(holdings).reduce((total, each) => sum(total, each.value), NONE);
+    return { ...state, funds, snapshots: [...state.snapshots.slice(0, -1), { ...snapshot, fundsSubtotal, holdings }] };
+  };
+  const counted = (
+    value: EuroCents,
+    moneyIn: EuroCents,
+    moneyOut: EuroCents,
+    action: Holding["action"],
+    comment: string,
+  ): Holding => {
+    const netInvested = subtractCents(sum(previous?.holdings[isin]?.netInvested ?? NONE, moneyIn), moneyOut);
+    if (netInvested === null) throw new Refusal("The money amounts are too large to add together.");
+    const status = action === "Close" ? "closed" : "active";
+    return { value, netInvested, moneyIn, moneyOut, status, action, cashVerified: true, comment };
+  };
+
+  if (change.kind === "add") {
+    const name = change.name.trim();
+    if (!isSafeFundName(name)) throw new Refusal("Enter a valid fund name.");
+    amounts(change.value, change.moneyIn);
+    if (holding !== undefined)
+      throw new Refusal(
+        holding.action === "Close"
+          ? `${nameOf} was sold on this statement. Choose that you did not sell it.`
+          : holding.status === "closed"
+            ? `${nameOf} was sold earlier. Choose that you bought it again.`
+            : `${nameOf} is already on this statement.`,
+      );
+    const added = counted(change.value, change.moneyIn, NONE, "Add", "");
+    // The first statement holds opening balances: what had been paid in by then, and no movement.
+    return put(previous === undefined ? { ...added, moneyIn: NONE, action: "Start" } : added, [
+      ...state.funds,
+      { isin, name, fullName: name, firstDate: snapshot.date },
+    ]);
+  }
+
+  if (holding === undefined) throw new Refusal("That fund is not on this statement.");
+  if (change.kind === "remove") {
+    if (state.funds.find((fund) => fund.isin === isin)?.firstDate !== snapshot.date)
+      throw new Refusal(`${nameOf} was already on an earlier statement, so it cannot be taken off this one.`);
+    if (Object.keys(snapshot.holdings).length === 1) throw new Refusal("A statement needs at least one fund.");
+    return put(
+      null,
+      state.funds.filter((fund) => fund.isin !== isin),
+    );
+  }
+  if (previous === undefined)
+    throw new Refusal("Your first statement holds what you had then, so a fund cannot be sold or bought again on it.");
+
+  if (change.kind === "sold") {
+    amounts(NONE, change.moneyOut);
+    if (holding.status === "closed") throw new Refusal(`${nameOf} is already sold.`);
+    if (holding.action !== "Keep")
+      throw new Refusal(`${nameOf} was bought on this statement, so it cannot also be sold on it.`);
+    return put(counted(NONE, holding.moneyIn, change.moneyOut, "Close", holding.comment));
+  }
+  if (change.kind === "kept") {
+    amounts(change.value);
+    if (holding.action === "Closed")
+      throw new Refusal(`${nameOf} was sold on an earlier statement. Choose that you bought it again.`);
+    if (holding.action !== "Close") throw new Refusal(`${nameOf} is not recorded as sold on this statement.`);
+    // What was got back goes with the sale, and so does what was said about it.
+    return put(counted(change.value, holding.moneyIn, NONE, "Keep", ""));
+  }
+  amounts(change.value, change.moneyIn);
+  if (holding.action === "Close")
+    throw new Refusal(`${nameOf} was sold on this statement. Choose that you did not sell it.`);
+  if (holding.action !== "Closed") throw new Refusal(`${nameOf} is already held.`);
+  return put(counted(change.value, change.moneyIn, holding.moneyOut, "Reopen", holding.comment));
 }
 
 function redated(state: LedgerState, from: IsoDate, to: IsoDate): StatementChangeResult {
@@ -309,12 +461,16 @@ function replay(previous: Snapshot | undefined, snapshot: Snapshot, nameOf: (isi
 
 /**
  * The decisions that now describe a recalculated statement, so checking it against its bank statement replays what is
- * saved. A preferred fund name given earlier is kept, and so is the ISIN the bank lists a fund under.
+ * saved. A preferred fund name given earlier is kept, and so are the ISIN the bank lists a fund under and what the person
+ * changed by hand.
  */
 export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]): readonly FundCommand[] {
   const before = new Map(earlier.map((command) => [command.isin, command]));
-  return Object.entries(snapshot.holdings).map(([isin, holding]) => {
-    const { name, listedAs, correctedValue } = before.get(isin) ?? {};
+  const held = Object.entries(snapshot.holdings).map(([isin, holding]): FundCommand => {
+    const { name, listedAs, correctedValue, byHand } = before.get(isin) ?? {};
+    // A fund that had been left out and is in the history again counts at what the history says.
+    const back = byHand === "left-out";
+    const corrected = back ? holding.value : correctedValue;
     return {
       isin,
       action: holding.action,
@@ -324,7 +480,9 @@ export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]
       ...(holding.action === "Start" ? { openingNetInvested: holding.netInvested } : {}),
       ...(name === undefined ? {} : { name }),
       ...(listedAs === undefined ? {} : { listedAs }),
-      ...(correctedValue === undefined ? {} : { correctedValue }),
+      ...(corrected === undefined ? {} : { correctedValue: corrected }),
+      ...(byHand === undefined ? {} : { byHand: back ? "listed" : byHand }),
     };
   });
+  return [...held, ...earlier.filter((each) => each.byHand === "left-out" && !(each.isin in snapshot.holdings))];
 }

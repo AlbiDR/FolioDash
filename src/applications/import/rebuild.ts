@@ -1,11 +1,6 @@
 import type { SourceRecord } from "./statement-source";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import {
-  type FundCommand,
-  type StatementInput,
-  applyImport,
-  withCorrectedValues,
-} from "../../core/statements/import-plan";
+import { type FundCommand, type StatementInput, applyImport, asDecided } from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import { EMPTY_LEDGER, type LedgerState, type Snapshot, type StatementCadence } from "../../core/portfolio/ledger";
 import { type RawSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
@@ -86,8 +81,8 @@ export function replayedMonth(
   commands: readonly FundCommand[],
   cadence: StatementCadence = "monthly",
 ): Snapshot | undefined {
-  const corrected = withCorrectedValues(statement, commands);
-  const replayed = applyImport(before(ledger, index), corrected, date, commands, "replay", cadence);
+  const decided = asDecided(statement, commands);
+  const replayed = applyImport(before(ledger, index), decided.statement, date, decided.commands, "replay", cadence);
   return replayed.ok ? replayed.state.snapshots[index] : undefined;
 }
 
@@ -156,7 +151,8 @@ export function rebuildLedger(
       return { status: "failed", date: source.date, message: "The stored statement could not be read." };
     const read = interpret(sheet);
     if (!read.ok) return { status: "failed", date: source.date, message: read.message };
-    const applied = applyImport(state, read.statement, source.date, source.commands, newRevision(), cadence);
+    const decided = asDecided(read.statement, source.commands);
+    const applied = applyImport(state, decided.statement, source.date, decided.commands, newRevision(), cadence);
     if (!applied.ok)
       return { status: "failed", date: source.date, message: applied.issues[0]?.message ?? "A rule was not met." };
     state = applied.state;

@@ -1,5 +1,6 @@
 /* ---------- The panel that fixes a statement ---------- */
 .statement-fix,
+.statement-fix-top,
 .statement-fix-column {
   display: flex;
   flex-direction: column;
@@ -9,6 +10,21 @@
 /* A slot with nothing in it yet takes no gap. */
 .statement-fix-column > :empty {
   display: none;
+}
+/* Two boxes that belong together share a line at any width. */
+.statement-fix-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+.statement-fix-pair > * {
+  min-width: 0;
+}
+.statement-fix-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 /* A wide window has room to see the answer beside its result: what is typed on the left, what it changes on the right. */
 @media (min-width: 47.5625rem) {
@@ -23,11 +39,26 @@
   .statement-fix > :not(.statement-fix-column) {
     grid-column: 1 / -1;
   }
+  .statement-fix-top {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .statement-fix-top > * {
+    flex: 1;
+    min-width: 0;
+  }
   /* The result ends where the last field does. */
-  .statement-fix-column > .statement-fix-outcome {
-    display: flex;
+  .statement-fix-column > .statement-fix-result {
     flex: 1 0 auto;
+  }
+  .statement-fix-result > .presence-content,
+  .statement-fix-outcome {
+    display: flex;
     flex-direction: column;
+  }
+  .statement-fix-outcome {
+    flex: 1;
   }
   .statement-fix-outcome > .stratum:last-child {
     flex: 1;
@@ -74,7 +105,6 @@
 }
 /* What the answer adds up to stands in strata: the one deep surface of the panel, and the thing that changes. */
 .statement-fix-outcome {
-  flex: none;
   margin: 0;
   overflow: hidden;
   border-radius: var(--shape-lg);
@@ -123,6 +153,40 @@
 .statement-fix-actions > *,
 .statement-fix-actions .reveal-gate > button {
   width: 100%;
+}
+/* A phone sheet is short: the gaps close up and the two figures stand side by side, so nothing has to be scrolled. */
+@media (max-width: 47.5rem) {
+  dialog.detail-dialog:has(.statement-fix) {
+    max-height: 94dvh;
+  }
+  .detail-dialog-body > .statement-fix:first-child {
+    margin-top: var(--space-1);
+  }
+  .statement-fix,
+  .statement-fix-top,
+  .statement-fix-column,
+  .statement-fix-question {
+    gap: var(--space-2);
+  }
+  .statement-fix .statement-fix-outcome {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .statement-fix-outcome .stratum {
+    gap: 0;
+    padding-block: var(--space-2);
+  }
+  .statement-fix-outcome .statement-fix-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .statement-fix-outcome .stratum[data-step="2"] .statement-fix-was {
+    text-align: start;
+  }
+  .statement-fix-actions {
+    padding-block: var(--space-2) var(--space-3);
+  }
 }
 
 /* ---------- The way in, the same on every card that shows saved statements (fix-start.tsx) ---------- */

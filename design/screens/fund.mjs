@@ -110,7 +110,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
     text(guide, "Pick the statement that is wrong", "small/semibold", "color/text", { fill: true });
-    text(guide, "You can fix its date, its value, and the money you put in or took out.", "caption/regular", "color/muted", { fill: true });
+    text(guide, "You can fix its date, its value, and the money you put in or took out. On your newest one you can also add or sell a fund.", "caption/regular", "color/muted", { fill: true });
   }
   if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
@@ -122,36 +122,39 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
 }
 
 /**
- * The panel that fixes one statement: what it is about, the question, what the answer changes, then save.
+ * The panel that fixes one statement: its date and fund, the question, what the answer changes, then save.
  * choose: opened where a statement holds every fund, so the fund is picked, and an edited one is marked.
  */
 export function fixPanel(b, phone, { choose = false } = {}) {
-  const [date, worth, net] = HISTORY[0], before = HISTORY[1][0];
-  const context = frame(b, { name: "Context", layout: "v", gap: "space/1", sizingH: "fill" });
-  if (!choose) text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
-  text(context, `${before} to ${date}`, "small/regular", "color/muted", { fill: true });
-  // a wide window sets what is typed beside what it changes
-  const columns = phone ? b : frame(b, { name: "Columns", layout: "h", gap: "space/4", sizingH: "fill", cross: "min" });
-  const column = (name) => (phone ? b : frame(columns, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
-  const typedIn = column("Typed"), shows = column("Result");
-  const day = instance(typedIn, C["Date field"], { State: "Filled" }, full);
-  for (const [name, words] of [["Label", "Statement date"], ["Value", "15/12/2026"], ["Note", "It is the date of every fund on this statement."]])
-    fix(day, { name, type: "TEXT" }, { characters: words });
+  const [, worth, net] = HISTORY[0];
+  if (!choose) text(b, GLOBAL.name, "body/semibold", "color/text", { fill: true });
+  // a wide window sets the date beside the fund, and what is typed beside what it changes
+  const row = (name) => (phone ? b : frame(b, { name, layout: "h", gap: "space/4", sizingH: "fill", cross: "min" }));
+  const column = (of, name) => (phone ? b : frame(of, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
+  const top = row("Top");
+  const day = instance(column(top, "Date"), C["Date field"], { State: "Filled" }, full);
+  for (const [name, words] of [["Label", "Statement date"], ["Value", "15/12/2026"]]) fix(day, { name, type: "TEXT" }, { characters: words });
   if (choose) {
-    text(typedIn, "Fund", "small/semibold", "color/text", { fill: true });
-    instance(typedIn, C["Select field"], { Value: `${GLOBAL.name} · changed` }, full);
+    const fund = column(top, "Fund");
+    text(fund, "Fund", "small/semibold", "color/text", { fill: true });
+    instance(fund, C["Select field"], { Value: `${GLOBAL.name} · changed` }, full);
   }
+  const columns = row("Columns");
+  const typedIn = column(columns, "Typed"), shows = column(columns, "Result");
   instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
   text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
   const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
   ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
   instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);
+  instance(typedIn, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "I sold all of it" }, { height: 48 });
+  // on a phone the two figures of the result stand side by side
   const out = deepCard(shows, "Outcome", full);
-  const gain = frame(stratum(out, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
+  const figures = phone ? frame(out, { name: "Figures", layout: "h", gap: "space/0", sizingH: "fill", cross: "min" }) : out;
+  const gain = frame(stratum(figures, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
   text(gain, "Gain after saving", "small/regular", "color/hero-muted");
   text(gain, "+6˙325,81€", "lead/semibold", "color/on-hero");
   text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");
-  const invested = frame(stratum(out, 2, !phone), { name: "Net invested", layout: "v", gap: "space/1" });
+  const invested = frame(stratum(figures, 2, !phone), { name: "Net invested", layout: "v", gap: "space/1" });
   text(invested, "Net invested", "small/regular", "color/hero-muted");
   text(invested, net, "lead/semibold", "color/on-hero");
   const actions = frame(b, { name: "Actions", layout: "h", gap: "space/2", sizingH: "fill" });

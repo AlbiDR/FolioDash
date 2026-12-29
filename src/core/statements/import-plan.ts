@@ -57,6 +57,12 @@ export interface FundCommand {
    * takes this figure in place of its own.
    */
   readonly correctedValue?: EuroCents;
+  /**
+   * The person changed which funds this statement holds, after saving it, and the statement is kept as it was written.
+   * `listed`: the fund counts as listed even where the statement leaves it out, at `correctedValue`. `left-out`: what the
+   * statement says about this fund is not taken.
+   */
+  readonly byHand?: "listed" | "left-out";
   readonly comment: string;
 }
 
@@ -66,7 +72,8 @@ export interface FundCommand {
  */
 export function isFundCommand(value: unknown): value is FundCommand {
   if (!isRecord(value)) return false;
-  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name, listedAs, correctedValue } = value;
+  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name, listedAs, correctedValue, byHand } =
+    value;
   const whole = (amount: unknown): boolean => typeof amount === "number" && toEuroCents(amount) !== null;
   return (
     typeof isin === "string" &&
@@ -78,6 +85,7 @@ export function isFundCommand(value: unknown): value is FundCommand {
     (openingNetInvested === undefined || whole(openingNetInvested)) &&
     (name === undefined || typeof name === "string") &&
     (correctedValue === undefined || whole(correctedValue)) &&
+    (byHand === undefined || byHand === "listed" || byHand === "left-out") &&
     (listedAs === undefined || (typeof listedAs === "string" && parseIsin(listedAs) === listedAs))
   );
 }
@@ -86,7 +94,7 @@ export function isFundCommand(value: unknown): value is FundCommand {
  * The statement with the values the person corrected in place of its own, and its subtotal moved by the same amounts.
  * Without a correction it is returned as it is.
  */
-export function withCorrectedValues(statement: StatementInput, commands: readonly FundCommand[]): StatementInput {
+function withCorrectedValues(statement: StatementInput, commands: readonly FundCommand[]): StatementInput {
   let subtotal: number = statement.fundsSubtotal;
   const funds = statement.funds.map((fund) => {
     const corrected = commands.find(
@@ -99,6 +107,37 @@ export function withCorrectedValues(statement: StatementInput, commands: readonl
   return subtotal === statement.fundsSubtotal && funds.every((fund, index) => fund === statement.funds[index])
     ? statement
     : { funds, fundsSubtotal: subtotal as EuroCents };
+}
+
+/**
+ * A kept statement and its decisions as they now stand, with everything the person changed after saving: funds added,
+ * taken off, sold or bought again, and corrected values. A replay reads both through this.
+ */
+export function asDecided(
+  statement: StatementInput,
+  commands: readonly FundCommand[],
+): { readonly statement: StatementInput; readonly commands: readonly FundCommand[] } {
+  const isFor = (command: FundCommand, isin: string): boolean => command.isin === isin || command.listedAs === isin;
+  const leftOut = commands.filter((command) => command.byHand === "left-out");
+  const decided = commands.filter((command) => command.byHand !== "left-out");
+  const funds = statement.funds.filter((fund) => !leftOut.some((command) => isFor(command, fund.isin)));
+  const missing = decided.filter(
+    (command) => command.byHand === "listed" && !funds.some((fund) => isFor(command, fund.isin)),
+  );
+  let subtotal: number = statement.fundsSubtotal;
+  for (const fund of statement.funds) if (!funds.includes(fund)) subtotal -= fund.marketValue;
+  const listed =
+    funds.length === statement.funds.length && missing.length === 0
+      ? statement
+      : {
+          // Worth nothing until the corrected value below gives it the person's figure.
+          funds: [
+            ...funds,
+            ...missing.map(({ isin, name }) => ({ isin, name: name ?? isin, marketValue: ZERO_CENTS })),
+          ],
+          fundsSubtotal: subtotal as EuroCents,
+        };
+  return { statement: withCorrectedValues(listed, decided), commands: decided };
 }
 
 /**
