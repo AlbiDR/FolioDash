@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import { ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
@@ -75,6 +75,11 @@ function History(
   const [chosen, setYear] = useState<string | null>(null);
   const year = chosen !== null && years.includes(chosen) ? chosen : (years[0] ?? "");
   const [whole, setWhole] = useState(false);
+  /** The change whose rows have been marked: a longer or shorter list does not mark them again. */
+  const [marked, setMarked] = useState<string | null>(null);
+  useEffect(() => {
+    if (fix.changedFrom === null) setMarked(null);
+  }, [fix.changedFrom]);
   const inYear = listed.filter((row) => row.date.startsWith(year));
   const shown = whole ? inYear : inYear.slice(0, SHOWN);
   // A long list reads in two halves where there is room, so a date and its figures stay close together.
@@ -137,7 +142,7 @@ function History(
             rows={part}
             continued={index > 0}
             picking={fix.picking}
-            changedFrom={fix.changedFrom}
+            changedFrom={marked === fix.changedFrom ? null : fix.changedFrom}
             onPick={fix.pick}
             label={`${fund.name} statement values${parts.length > 1 ? `, part ${String(index + 1)}` : ""}`}
           />
@@ -148,6 +153,7 @@ function History(
           <Button
             aria-expanded={whole}
             onClick={() => {
+              setMarked(fix.changedFrom);
               setWhole(!whole);
             }}
           >

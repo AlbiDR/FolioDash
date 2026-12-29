@@ -26,6 +26,7 @@ import { useChartSize } from "./sizing/use-chart-size";
 import { AxisVeil } from "./axis/axis-veil";
 import { ValueLabel } from "./axis/value-label";
 import { useValueAxis } from "./use-value-axis";
+import { DOUBLE_PRESS_MS } from "../../shared/controls/actions/stray-press";
 import { toneOf } from "../tone";
 import { pastBorder } from "../../shared/motion/page/past-border";
 import { READING_MARGIN } from "./line-chart-layout";
@@ -90,6 +91,8 @@ export function MonthlyBars(props: {
   readonly figures?: JSX.Element;
   /** What the figures belong to. When it changes, a filling plot takes or gives up the room of their rows as they move. */
   readonly figuresKey?: string;
+  /** The bar chosen when the chart is first drawn, such as one kept from the last visit. */
+  readonly chosen?: string | null;
   /** Told the bar chosen by a tap or the slider (null for the latest month); a bar that leaves the range is dropped. */
   readonly onChoose?: (key: string | null) => void;
   /** The month still in progress: set apart by a dashed divider and a small gap, and given no axis label. */
@@ -163,8 +166,10 @@ export function MonthlyBars(props: {
   const scrub = usePlotScrub<string>({
     width,
     pick: (x, _time, _y, held) => barAt(x, held)?.key ?? null,
+    initial: props.chosen ?? null,
   });
   const { hovered, selected: chosen, setHovered, setSelected } = scrub;
+  const pressed = useRef<{ readonly key: string | null; readonly at: number }>({ key: null, at: 0 });
   useLabelsAside(plot, hovered !== null || chosen !== null || dateFocused);
   useEffect(() => {
     setSelected((current) => (props.bars.some((bar) => bar.key === current) ? current : null));
@@ -310,6 +315,10 @@ export function MonthlyBars(props: {
             const bar = barAt(((event.clientX - box.left) * width) / box.width, hovered);
             // A month with no bar (no statement before it) has nothing to show, so a click on its slot chooses nothing.
             const key = bar === undefined || bar.value === null ? null : bar.key;
+            // The second half of a double press on a month does not take the choice back (UXC-15).
+            const { key: before, at } = pressed.current;
+            if (key !== null && key === before && event.timeStamp - at < DOUBLE_PRESS_MS) return;
+            pressed.current = { key, at: event.timeStamp };
             setSelected((current) => (key === null || key === current ? null : key));
           }}
         >

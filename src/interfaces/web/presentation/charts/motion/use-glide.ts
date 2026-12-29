@@ -90,7 +90,7 @@ function plotSize(node: Element): string | null {
 export function useGlide(
   ref: RefObject<Element | null>,
   measure: (node: Element) => GlidePosition | null,
-  constrain?: (node: Element, next: GlidePosition, offset: GlidePosition) => GlidePosition,
+  constrain?: (node: Element, next: GlidePosition, offset: GlidePosition, carried: GlidePosition) => GlidePosition,
   clock: readonly [duration: string, easing: string] = ["--duration-medium", "--ease-smooth"],
 ): void {
   const [motion] = useState(() => createMotion());
@@ -127,7 +127,7 @@ export function useGlide(
     // carries on. Restarting the glide with each move would hold the drawing still behind the pointer.
     const offset = following ? carried : glideOffset(previous, next, carried);
     if (offset === null) return;
-    const from = constrain?.(node, next, offset) ?? offset;
+    const from = constrain?.(node, next, offset, carried) ?? offset;
     if (samePosition(from, REST)) {
       motion.stop(node);
       glide.current = null;

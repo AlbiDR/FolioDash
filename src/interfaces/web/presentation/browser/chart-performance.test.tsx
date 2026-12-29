@@ -202,3 +202,31 @@ it("opens the chart details by keyboard, and returns focus to the row when they 
   });
   expect(document.activeElement).toBe(row);
 });
+
+it("brings the checkpoints in with the page, and not once more when the period changes", () => {
+  const draw = (times: readonly number[]): readonly boolean[] => {
+    const plotted = computeLineChart(
+      [{ id: "check", label: "Check", markers: true, points: times.map((time) => ({ time, value: 100 + time })) }],
+      { width: 400, height: 200, margin: { top: 10, right: 10, bottom: 10, left: 10 }, includeZero: false },
+    );
+    render(
+      <svg>
+        <ChartSeriesLayer
+          id="test"
+          plot={plotted.plot}
+          series={plotted.series}
+          activeTime={undefined}
+          lastTime={9}
+          fillFirst={false}
+          hidden={false}
+          highlight={null}
+        />
+      </svg>,
+      host,
+    );
+    return [...host.querySelectorAll(".checkpoint-marker")].map((mark) => mark.matches(".motion-marker-arrive"));
+  };
+  expect(draw([1, 5, 9])).toEqual([true, true, true]);
+  expect(draw([5, 9])).toEqual([false, false]);
+  expect(draw([1, 5, 9])).toEqual([false, false, false]);
+});

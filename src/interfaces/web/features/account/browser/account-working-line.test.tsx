@@ -75,6 +75,9 @@ it("turns a mark beside Waiting for Google, stops it within five seconds, and ke
   await settle();
   expect(host.querySelector(".status p")).toBeNull();
   await press(host, "Continue with Google");
+  // A wait too short to read about is not announced.
+  expect(host.querySelector(".status p")).toBeNull();
+  await expect.poll(() => host.querySelector(".status p")).not.toBeNull();
   expect(words().textContent).toBe("Waiting for Google…");
   expect(turns()).toHaveLength(1);
   const [turn] = turns();

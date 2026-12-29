@@ -85,7 +85,9 @@ it("makes room for the working line from nothing, and moves the page by it alone
   await settle();
   const rest = box(".account-safe").top;
   await press(host, "Sync now");
-  expect(host.querySelector(".status p")?.textContent).toBe("Checking your latest saved history…");
+  await expect
+    .poll(() => host.querySelector(".status p")?.textContent, { interval: 10 })
+    .toBe("Checking your latest saved history…");
   holdAt(0);
   expect(box(".account-safe").top - rest).toBeCloseTo(0, 0);
   holdAt(0.5);

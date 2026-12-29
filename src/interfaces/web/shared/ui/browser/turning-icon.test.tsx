@@ -185,3 +185,24 @@ it("turns the chevron of a row into the cross that closes its panel, and back wh
   );
   await settle();
 });
+
+it("takes the tint behind a panel back from the strength it has, when the panel closes while it opens", async () => {
+  await show(<Panel />);
+  await act(() => {
+    (host.querySelector(".opener") as HTMLButtonElement).click();
+  });
+  const panel = host.querySelector("dialog") as HTMLDialogElement;
+  const tint = (): number => Number(getComputedStyle(panel, "::backdrop").opacity);
+  const fade = panel
+    .getAnimations({ subtree: true })
+    .find((each) => (each.effect as KeyframeEffect).pseudoElement === "::backdrop") as Animation;
+  fade.pause();
+  fade.currentTime = 40;
+  const drawn = tint();
+  expect(drawn).toBeGreaterThan(0);
+  expect(drawn).toBeLessThan(0.9);
+  await act(() => {
+    (panel.querySelector(".detail-dialog-close") as HTMLButtonElement).click();
+  });
+  expect(tint()).toBeLessThanOrEqual(drawn + 0.02);
+});

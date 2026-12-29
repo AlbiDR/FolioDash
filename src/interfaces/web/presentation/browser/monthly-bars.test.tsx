@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import { TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
+import { TOUCH_HOLD_MS, TOUCH_LINGER_MS } from "../charts/inspection/use-plot-scrub";
+import { DOUBLE_PRESS_MS } from "../../shared/controls/actions/stray-press";
 import { MonthlyBars, type Bar } from "../charts/monthly-bars";
 import "../../shared/tokens.css";
 import "../../app/styles/controls-and-charts.css";
@@ -106,6 +107,10 @@ it("shows the month a finger reads for a moment after it lifts, and lets go at o
 
   point(svg, "pointerdown", 0, "touch");
   await settle();
+  // A finger that has just landed may be about to scroll.
+  expect(readDate()).toBeNull();
+  vi.advanceTimersByTime(TOUCH_HOLD_MS);
+  await settle();
   expect(readDate()).toBe("1 February 2026");
   svg.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" }));
   await settle();
@@ -151,4 +156,81 @@ it("names the months on a phone at one even step back from the latest", async ()
   await expectNamed(28, 0, ["Apr 25", "Oct 25", "Apr 26", "Oct 26", "Apr 27"]);
   // Past three years only Januaries are named, and every second one when each does not fit.
   await expectNamed(59, 0, ["Jan 25", "Jan 27", "Jan 29"]);
+});
+
+it("reads nothing under a finger that scrolls the page past the bars, and reads a tap", async () => {
+  const svg = draw();
+  await settle();
+  const box = svg.getBoundingClientRect();
+  const finger = (type: string, y: number): void => {
+    svg.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: box.left + 40, clientY: box.top + y }),
+    );
+  };
+  const seen: (string | null)[] = [];
+  finger("pointerdown", 80);
+  for (const y of [74, 66, 58]) {
+    finger("pointermove", y);
+    await settle();
+    seen.push(readDate());
+  }
+  finger("pointercancel", 58);
+  await new Promise((resolve) => setTimeout(resolve, TOUCH_HOLD_MS + 50));
+  seen.push(readDate());
+  expect(seen).toEqual([null, null, null, null]);
+
+  finger("pointerdown", 60);
+  finger("pointerup", 60);
+  await settle();
+  expect(readDate()).toBe("1 February 2026");
+});
+
+/** The bars as a card shows them, telling which month is chosen. */
+function drawTelling(told: (key: string | null) => void, chosen: string | null = null): SVGSVGElement {
+  render(
+    <MonthlyBars
+      id="t"
+      title="Change in gain"
+      description="Synthetic change in gain by month"
+      bars={bars}
+      chosen={chosen}
+      onChoose={told}
+      formatValue={(value) => `${String(value)} EUR`}
+    />,
+    host,
+  );
+  return host.querySelector(".bars-svg") as SVGSVGElement;
+}
+
+it("keeps a month chosen by a double click, and lets it go on a later press", async () => {
+  let chosen: string | null = null;
+  const svg = drawTelling((key) => (chosen = key));
+  await settle();
+  const box = svg.getBoundingClientRect();
+  const click = async (across: number): Promise<void> => {
+    svg.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: box.left + box.width * across, clientY: box.top + 10 }),
+    );
+    await settle();
+    await settle();
+  };
+  await click(0.15);
+  expect(chosen).toBe("a");
+  await click(0.15);
+  expect(chosen).toBe("a");
+  // A quick press on another month is a choice of its own.
+  await click(0.85);
+  expect(chosen).toBe("c");
+  await new Promise((resolve) => setTimeout(resolve, DOUBLE_PRESS_MS));
+  await click(0.85);
+  expect(chosen).toBeNull();
+});
+
+it("starts with the month kept from the last visit and never reports another", async () => {
+  const told: (string | null)[] = [];
+  const svg = drawTelling((key) => told.push(key), "a");
+  expect(svg.hasAttribute("data-chosen")).toBe(true);
+  await settle();
+  await settle();
+  expect(new Set(told)).toEqual(new Set(["a"]));
 });

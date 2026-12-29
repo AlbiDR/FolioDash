@@ -217,3 +217,24 @@ describe.each(["save", "attach"] as const)("%s", (kind) => {
     );
   });
 });
+
+it("keeps the box of the last file in place while the next one is read", async () => {
+  const { save } = answeringSave(() => {
+    throw new Error("Nothing is saved here.");
+  });
+  render(<HistoryView ledger={EMPTY_LEDGER} save={save} workbookId={WORKBOOK} onLedger={() => undefined} />, host);
+  await settle();
+  await chooseFile(host, "#history-file", FILE);
+  await expect.poll(() => offers(host)).toHaveLength(1);
+  const gone: Node[] = [];
+  const watch = new MutationObserver((changes) => {
+    for (const change of changes) gone.push(...change.removedNodes);
+  });
+  watch.observe(host, { childList: true, subtree: true });
+  await chooseFile(host, "#history-file", FILE);
+  await settle();
+  await settle();
+  watch.disconnect();
+  expect(offers(host)).toHaveLength(1);
+  expect(gone.filter((node) => (node.textContent ?? "").includes("holds 1 statements"))).toEqual([]);
+});

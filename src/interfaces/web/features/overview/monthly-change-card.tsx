@@ -63,6 +63,7 @@ export function MonthlyChangeCard(props: {
         formatAxisValue={signedAxisLabel}
         note="Tap a bar to see that month, by fund. A month has no bar when there is no statement from the month before it."
         pendingKey={pending}
+        chosen={chosen}
         onChoose={setChosen}
         figures={
           change === null ? (

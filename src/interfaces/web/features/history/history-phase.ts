@@ -2,16 +2,20 @@ import type { HistoryStatement } from "../../../../applications/import/history-i
 import type { RecordResult } from "../../../../applications/import/import-model";
 import type { SentSave } from "../../presentation/use-save-check";
 
+/** A file that has been read, and what saving it will do. */
+export interface Ready {
+  readonly name: "ready";
+  readonly statements: readonly HistoryStatement[];
+  readonly alreadyRecorded: number;
+  readonly toSave: readonly HistoryStatement[];
+}
+
 export type Phase =
   | { readonly name: "idle" }
-  | { readonly name: "reading" }
+  /** `before` is the file that was ready when this one was chosen. */
+  | { readonly name: "reading"; readonly before: Ready | null }
   | { readonly name: "problem"; readonly message: string }
-  | {
-      readonly name: "ready";
-      readonly statements: readonly HistoryStatement[];
-      readonly alreadyRecorded: number;
-      readonly toSave: readonly HistoryStatement[];
-    }
+  | Ready
   | { readonly name: "attaching" }
   | {
       readonly name: "attach-stopped";

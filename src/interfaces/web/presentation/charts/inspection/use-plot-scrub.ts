@@ -18,6 +18,19 @@ export interface PlotScrubHandlers {
  */
 export const TOUCH_LINGER_MS = 1500;
 
+/** How long a finger rests on the plot, or how far in px it moves sideways, before it reads: a scroll does neither. */
+export const TOUCH_HOLD_MS = 150;
+const TOUCH_SLOP_PX = 6;
+
+/** A finger that has landed on the plot and has not yet shown whether it reads or scrolls. */
+interface Landing {
+  readonly plot: SVGSVGElement;
+  readonly x: number;
+  readonly y: number;
+  readonly at: number;
+  readonly hold: number;
+}
+
 /** A finger, or a pen pressed down: a reading that lasts only while it touches the plot. */
 function touching(event: PlotPointer): boolean {
   return event.pointerType === "touch" || (event.pointerType === "pen" && event.buttons !== 0);
@@ -26,7 +39,8 @@ function touching(event: PlotPointer): boolean {
 /**
  * How a plot is read by pointing, shared by every chart read that way so the charts cannot drift apart. A mouse
  * hovers: the reading follows it and ends when it leaves the plot. A finger, or a pen pressed down, reads the same way
- * while it touches the plot; once it lifts the reading stays for a moment, so a tap can be read, and then goes, as it
+ * while it touches the plot, once it rests there, moves sideways or taps: one that scrolls the page past the plot reads
+ * nothing (UXC-16). Once it lifts the reading stays for a moment, so a tap can be read, and then goes, as it
  * does at once when the page scrolls or the reader taps elsewhere. Nothing a finger read stays on the chart. The date
  * slider selects from the keyboard, and that selection stays until it is cleared.
  */
@@ -38,6 +52,8 @@ export function usePlotScrub<T>(options: {
    * units, and `held` is what is being read until now, so that a tremble on a border changes nothing (motion/page/past-border.ts).
    */
   readonly pick: (x: number, timeStamp: number, y: number, held: T | null) => T | null;
+  /** What is selected when the chart is first drawn, such as a choice kept from the last visit. */
+  readonly initial?: T | null;
   /** Called when the pointer leaves the plot, before the hover ends. */
   readonly onLeave?: () => void;
 }): {
@@ -48,13 +64,20 @@ export function usePlotScrub<T>(options: {
   readonly handlers: PlotScrubHandlers;
 } {
   const [hovered, setHovered] = useState<T | null>(null);
-  const [selected, setSelected] = useState<T | null>(null);
+  const [selected, setSelected] = useState<T | null>(options.initial ?? null);
   /** The plot a finger is reading, while its reading shows; null when no touch reading is shown. */
   const touchPlot = useRef<SVGSVGElement | null>(null);
   const linger = useRef<number | null>(null);
   /** The latest options, for a touch reading that ends after the render that started it. */
   const latest = useRef(options);
   latest.current = options;
+  const shown = useRef(hovered);
+  shown.current = hovered;
+  const landing = useRef<Landing | null>(null);
+  const forgetLanding = (): void => {
+    if (landing.current !== null) window.clearTimeout(landing.current.hold);
+    landing.current = null;
+  };
   const stopLinger = (): void => {
     if (linger.current !== null) window.clearTimeout(linger.current);
     linger.current = null;
@@ -80,20 +103,36 @@ export function usePlotScrub<T>(options: {
       document.removeEventListener("pointerdown", away, { capture: true });
       document.removeEventListener("scroll", away, { capture: true });
       stopLinger();
+      forgetLanding();
     };
   }, []);
-  const scrubTo = (event: PlotPointer): void => {
-    const box = event.currentTarget.getBoundingClientRect();
+  /** Reads what lies at a point of the window. */
+  const readAt = (plot: SVGSVGElement, x: number, y: number, timeStamp: number, finger: boolean): void => {
+    const box = plot.getBoundingClientRect();
     if (box.width === 0) return;
-    if (event.pointerType !== "mouse" && !touching(event)) return;
-    const scale = options.width / box.width;
-    const { clientX, clientY, timeStamp } = event;
-    const found = options.pick((clientX - box.left) * scale, timeStamp, (clientY - box.top) * scale, hovered);
-    if (touching(event)) {
+    const scale = latest.current.width / box.width;
+    const found = latest.current.pick((x - box.left) * scale, timeStamp, (y - box.top) * scale, shown.current);
+    if (finger) {
       stopLinger();
-      touchPlot.current = event.currentTarget;
+      touchPlot.current = plot;
     }
     setHovered(found);
+  };
+  /** Reads where a finger landed, now that it is known to read. */
+  const readLanding = (): void => {
+    const landed = landing.current;
+    forgetLanding();
+    if (landed !== null) readAt(landed.plot, landed.x, landed.y, landed.at, true);
+  };
+  const scrubTo = (event: PlotPointer): void => {
+    if (event.pointerType !== "mouse" && !touching(event)) return;
+    const landed = landing.current;
+    if (landed !== null) {
+      const across = Math.abs(event.clientX - landed.x);
+      if (across < TOUCH_SLOP_PX || across < Math.abs(event.clientY - landed.y)) return;
+      forgetLanding();
+    }
+    readAt(event.currentTarget, event.clientX, event.clientY, event.timeStamp, touching(event));
   };
   return {
     hovered,
@@ -104,15 +143,24 @@ export function usePlotScrub<T>(options: {
       onPointerMove: scrubTo,
       onPointerDown: (event) => {
         if (event.button !== 0) return;
-        scrubTo(event);
+        // A finger that lands while the last reading still shows goes on with it.
+        if (event.pointerType !== "touch" || touchPlot.current !== null) {
+          scrubTo(event);
+          return;
+        }
+        forgetLanding();
+        const { currentTarget: plot, clientX: x, clientY: y, timeStamp: at } = event;
+        landing.current = { plot, x, y, at, hold: window.setTimeout(readLanding, TOUCH_HOLD_MS) };
       },
       onPointerUp: (event) => {
+        readLanding();
         if (event.pointerType === "mouse" || touchPlot.current === null) return;
         stopLinger();
         linger.current = window.setTimeout(endTouch, TOUCH_LINGER_MS);
       },
       // The page took the touch over, to scroll: the reading goes with it.
       onPointerCancel: () => {
+        forgetLanding();
         if (touchPlot.current !== null) endTouch();
         else setHovered(null);
       },

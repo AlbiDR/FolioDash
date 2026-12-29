@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { DatePill } from "../charts/axis/date-pill";
+import { InspectionTooltip } from "../charts/inspection/inspection-tooltip";
 import { ChartInspectionTooltip } from "../charts/line-chart-parts";
 import { computeLineChart } from "../charts/line-chart-geometry";
 import "../../shared/tokens.css";
@@ -252,4 +253,39 @@ it("shortens what the observation is in steps as the plot narrows, on one line a
   for (const { height } of seen) expect(height).toBeCloseTo(roomy.height, 1);
   // The full words are the text whatever is drawn.
   expect(host.querySelector(".date-pill-detail > .length-stages")?.textContent).toBe(detail[0]);
+});
+
+it("keeps the day readable while a pointer passes over the days", async () => {
+  host.style.width = "280px";
+  render(<DatePill text="1" anchor={0.5} order={0} />, host);
+  const seen: number[] = [];
+  for (let day = 2; day < 9; day++) {
+    render(<DatePill text={String(day)} anchor={0.5} order={day} />, host);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    const slot = host.querySelector<HTMLElement>("[data-char]");
+    seen.push(slot === null ? 0 : Number(getComputedStyle(slot).opacity));
+  }
+  expect(seen.slice(1)).toEqual(seen.slice(1).map(() => 1));
+});
+
+it("carries the value card on from where it is drawn when it changes side in the middle of a move", async () => {
+  host.style.width = "600px";
+  const at = (anchor: number): void => {
+    render(<InspectionTooltip anchor={anchor} rows={[{ key: "v", label: "Value", value: "100 EUR" }]} />, host);
+  };
+  at(0.1);
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  at(0.5);
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  const tip = host.querySelector<HTMLElement>(".chart-inspection-tooltip");
+  if (!tip) throw new Error("Tooltip is missing");
+  // Hold the move halfway, then cross to the other side.
+  for (const animation of tip.getAnimations()) animation.pause();
+  const glide = tip.getAnimations()[0];
+  if (!glide) throw new Error("The card does not move");
+  glide.play();
+  const before = tip.getBoundingClientRect().left;
+  at(0.6);
+  expect(tip.dataset.side).toBe("left");
+  expect(Math.abs(tip.getBoundingClientRect().left - before)).toBeLessThan(12);
 });

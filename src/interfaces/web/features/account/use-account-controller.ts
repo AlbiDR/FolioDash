@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { ConnectOutcome } from "../../../../applications/session/session-model";
+import { useToldBusy, useToldWait } from "../../shared/hooks/told-wait";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
 import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./drive/backup-text";
@@ -62,6 +63,11 @@ export function useAccountController(props: AccountViewProps) {
   });
   const pending = running ? started : checking ? "restore-history" : null;
   const busy = pending !== null || pendingChange !== null;
+  const { told: awaited, wait } = useToldWait();
+  /** What is said to be going on, once it has lasted long enough to say so. */
+  const lastPending = useRef(pending);
+  if (pending !== null) lastPending.current = pending;
+  const working = useToldBusy(pending !== null) ? lastPending.current : null;
   const connectionHeading = useRef<HTMLHeadingElement>(null);
   const answerPart = useRef<HTMLDivElement>(null);
   /** Takes the person to where an action answers, for one that ends or hides the part it was pressed in. */
@@ -71,6 +77,9 @@ export function useAccountController(props: AccountViewProps) {
   }, []);
   const ownAnswer = useState<Message | null>(null);
   const [message, setMessage] = props.answer ?? ownAnswer;
+  useEffect(() => {
+    if (awaited) setMessage(null);
+  }, [awaited, setMessage]);
   const [checkMessage, setCheckMessage] = useAnswerAbout(state.workbook?.id);
   const [tidyMessage, setTidyMessage] = useAnswerAbout(state.workbook?.id);
   const [backupMessage, setBackupMessage] = useAnswerAbout(state.workbook?.id);
@@ -89,9 +98,9 @@ export function useAccountController(props: AccountViewProps) {
   async function run(action: () => Promise<ConnectOutcome>, kind: "connect" | "sync"): Promise<void> {
     if (busy) return;
     await start(kind, async () => {
-      setMessage(null);
       try {
-        const outcome = await action();
+        // The last answer stays until the next one, or until it is said that this one is awaited.
+        const outcome = await wait(action());
         setMessage(outcome.status === "superseded" ? null : describeConnect(outcome));
       } catch {
         setMessage(UNCONFIRMED);
@@ -285,6 +294,7 @@ export function useAccountController(props: AccountViewProps) {
     state,
     actions,
     pending,
+    working,
     pendingChange,
     busy,
     connectionHeading,

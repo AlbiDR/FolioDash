@@ -33,15 +33,15 @@ const WORKING = {
 export function AccountView(props: AccountViewProps): JSX.Element {
   const x = useAccountController(props);
   const shared = { props, x };
-  const { state, pending, busy, message, run, actions } = x;
+  const { state, working, busy, message, run, actions } = x;
   const [asked, setAsked] = useState(0);
 
   return (
     <section class="account screen" aria-labelledby="account-connection-heading">
       {/* What comes and goes shares a part with what follows it, and brings its own distance (forms-and-buttons.css). */}
       <div class="account-part" ref={x.answerPart}>
-        <LiveStatus as="div" class="status" busy={busy}>
-          <ShowWhen value={pending}>{(kind) => <p>{WORKING[kind]}</p>}</ShowWhen>
+        <LiveStatus as="div" class="status" busy={working !== null}>
+          <ShowWhen value={working}>{(kind) => <p>{WORKING[kind]}</p>}</ShowWhen>
         </LiveStatus>
         <Result
           message={message}

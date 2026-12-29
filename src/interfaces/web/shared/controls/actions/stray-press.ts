@@ -1,5 +1,5 @@
 /** A second press this soon after the first is the other half of a double click or a double tap. */
-const DOUBLE_PRESS_MS = 500;
+export const DOUBLE_PRESS_MS = 500;
 /** How far apart, in px, the two halves of a double tap still land. */
 const SAME_SPOT_PX = 24;
 /** How closely, in px, the surroundings of a press are looked over. Every control is wider than this. */

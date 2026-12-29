@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { FilePicker, readTextFile } from "../../shared/controls/file-picker";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import {
   type HistoryStatement,
   parseHistory,
@@ -55,6 +55,8 @@ export function HistoryView(props: {
     sent: phase.name === "stopped" || phase.name === "attach-stopped" ? phase.sent : null,
   });
   const [checkMessage, setCheckMessage] = useState("");
+  /** Counts the files chosen: only the latest one is taken in. */
+  const chosen = useRef(0);
   const resultHeading = useStageFocus<HTMLHeadingElement>(
     phase.name === "ready" || phase.name === "problem" ? phase.name : null,
   );
@@ -71,10 +73,12 @@ export function HistoryView(props: {
   }
 
   async function choose(file: File): Promise<void> {
-    setFileName(file.name);
+    const turn = ++chosen.current;
     setCheckMessage("");
-    setPhase({ name: "reading" });
+    setPhase((now) => ({ name: "reading", before: now.name === "ready" ? now : null }));
     const read = await wait(readTextFile(file));
+    if (turn !== chosen.current) return;
+    setFileName(file.name);
     if (!read.ok) {
       setPhase({ name: "problem", message: "The file could not be read." });
       return;
@@ -224,6 +228,9 @@ export function HistoryView(props: {
   const locked = phase.name === "saving" || phase.name === "attaching" || checking || uncertain;
   useReportedLock(locked, props.onWorkflowLock);
   const { save } = props;
+  // The last file's box stays while a short read goes on, so the next one's takes its place without a blink. Nothing can be
+  // started from it meanwhile.
+  const ready = phase.name === "ready" ? phase : reading && !told ? phase.before : null;
   return (
     <section aria-labelledby="history-heading" class="import">
       <CardHeader title="Import history" titleId="history-heading" titleClass="history-file-title" />
@@ -241,7 +248,7 @@ export function HistoryView(props: {
         id="history-file"
         label="History file (.json)"
         kind="json"
-        disabled={busy || uncertain || save === undefined}
+        disabled={(busy && (told || !reading)) || uncertain || save === undefined}
         onChoose={([file]) => void choose(file)}
       />
 
@@ -252,14 +259,15 @@ export function HistoryView(props: {
           </Notice>
         )}
       </ShowWhen>
-      {phase.name === "ready" && (
+      {ready !== null && (
         <HistoryReady
-          phase={phase}
+          phase={ready}
+          waiting={reading}
           fileName={fileName}
           heading={resultHeading}
           {...(save === undefined
             ? {}
-            : { onStart: () => void startOnce(() => start(save, phase.statements, phase.toSave)) })}
+            : { onStart: () => void startOnce(() => start(save, ready.statements, ready.toSave)) })}
         />
       )}
       <LiveStatus as="div" elementRef={progress} tabIndex={-1} class="status" busy={busy && (told || !reading)}>

@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, expect, it } from "vitest";
+import { TOUCH_HOLD_MS } from "../charts/inspection/use-plot-scrub";
 import type { ChartSeries } from "../charts/line-chart-geometry";
 import { LineChart } from "../charts/line-chart";
 import { PrivacyProvider } from "../privacy/privacy";
@@ -103,6 +104,8 @@ it.each([
   const svg = await draw();
   expect(card()).toBeNull();
   await pointAt(svg, "held", 1, type, pointerType);
+  // A finger reads once it rests there: one that has only landed may be about to scroll.
+  if (pointerType === "touch") await act(() => new Promise((done) => setTimeout(done, TOUCH_HOLD_MS + 50)));
   expect(rows()).toEqual(["Held fund92 EUR"]);
   await pointAt(svg, "sold", 1, type, pointerType);
   expect(rows()).toEqual(["A sold fund with a rather long name42 EUR"]);

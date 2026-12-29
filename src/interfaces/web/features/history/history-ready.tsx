@@ -1,17 +1,19 @@
 import type { JSX, RefObject } from "preact";
 import type { HistoryStatement } from "../../../../applications/import/history-import";
 import { formatDateLong } from "../../../../core/values/iso-date";
-import type { Phase } from "./history-phase";
+import type { Ready } from "./history-phase";
 import { countOf } from "../../presentation/count-text";
 import { Notice } from "../../shared/controls/notice";
 import { Button } from "../../shared/controls/actions/button";
 
 /** What a chosen history file holds and what saving it will do. Starting is offered only when a save is possible. */
 export function HistoryReady(props: {
-  readonly phase: Extract<Phase, { readonly name: "ready" }>;
+  readonly phase: Ready;
   readonly fileName: string;
   readonly heading: RefObject<HTMLHeadingElement | null>;
   readonly onStart?: () => void;
+  /** Another file is being read: nothing starts from this one any more. */
+  readonly waiting?: boolean;
 }): JSX.Element {
   const { phase, fileName } = props;
   const withSource = phase.statements.some((statement: HistoryStatement) => statement.source !== undefined);
@@ -24,7 +26,7 @@ export function HistoryReady(props: {
       action={
         !nothingToDo &&
         props.onStart !== undefined && (
-          <Button level="primary" onClick={props.onStart}>
+          <Button level="primary" onClick={props.waiting === true ? undefined : props.onStart}>
             {phase.toSave.length > 0
               ? `Save ${countOf(phase.toSave.length, "new month")} and attach bank statements`
               : "Check and attach bank statements"}

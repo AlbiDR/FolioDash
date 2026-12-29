@@ -14,6 +14,7 @@ import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { NOT_KNOWN } from "./inspection/observation-name";
 import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
+import { useFirstArrival } from "./motion/use-first-arrival";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
@@ -88,6 +89,9 @@ export function ChartSeriesLayer(props: {
 }): JSX.Element {
   // One ring decision for the whole chart (line-chart-layout.ts).
   const ringHistory = statementRings(props.series, props.rings);
+  // Checkpoints another period brings back come in with its movement, not once more with the page (UXC-19).
+  const marked = props.series.flatMap((entry) => (entry.markers ? entry.points.map(({ time }) => time) : []));
+  const arriving = useFirstArrival(marked.join());
   return (
     <g class={props.many === true ? "chart-series-layer chart-many" : "chart-series-layer"}>
       {props.series.map((entry, index) => {
@@ -113,7 +117,7 @@ export function ChartSeriesLayer(props: {
               entry.points.map((point) => (
                 <path
                   key={point.time}
-                  class={`checkpoint-marker ${chartArrivalClass("marker")}${point.time === props.activeTime ? " is-active" : ""}`}
+                  class={`checkpoint-marker ${arriving ? chartArrivalClass("marker") : ""}${point.time === props.activeTime ? " is-active" : ""}`}
                   d={diamond(point, CHECKPOINT_REACH)}
                   data-time={point.time}
                   style={chartArrivalOrder(entry.points.indexOf(point))}

@@ -309,14 +309,21 @@ summary::-webkit-details-marker {
   }
 }
 
-/* The tint behind a detail panel (DetailDialog) fades in with the panel's arrival and out with its exit. The panel's
+/* The tint behind a detail panel (DetailDialog) fades in with the panel's arrival and out with its exit, from the strength
+ * that is drawn (UXC-19). The panel's
  * own entrance and exit run on Animate (detail-dialog.tsx). Under reduced motion the tint simply appears. */
 @media (prefers-reduced-motion: no-preference) {
   dialog.detail-dialog[open]::backdrop {
-    animation: dialog-backdrop-enter var(--time-arrival) var(--ease-settle);
+    transition: opacity var(--time-arrival) var(--ease-settle);
   }
   dialog.detail-dialog[data-closing]::backdrop {
-    animation: dialog-backdrop-exit var(--dialog-exit) var(--ease-state) forwards;
+    opacity: 0;
+    transition: opacity var(--dialog-exit) var(--ease-state);
+  }
+  @starting-style {
+    dialog.detail-dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
   /* The panel's heading and then its content rise in after the panel itself has nearly landed, so it reads as a panel
    * that arrives and then fills, not as one picture moving. Each leg settles on the settle curve. */
@@ -328,16 +335,6 @@ summary::-webkit-details-marker {
   }
   dialog.detail-dialog[open] > .detail-dialog-panel > :nth-child(n + 2) {
     animation-delay: calc(var(--time-stagger) * 5);
-  }
-}
-@keyframes dialog-backdrop-enter {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes dialog-backdrop-exit {
-  to {
-    opacity: 0;
   }
 }
 @keyframes dialog-content-rise {

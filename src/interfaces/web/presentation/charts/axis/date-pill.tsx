@@ -71,6 +71,8 @@ export function DatePill(props: {
       observer.disconnect();
     };
   }, []);
+  /** When each part last changed. */
+  const changed = useRef(new WeakMap<Element, number>());
   useGlide(
     pill,
     (node) => (node instanceof HTMLElement ? { x: node.offsetLeft, y: node.offsetTop } : null),
@@ -91,9 +93,17 @@ export function DatePill(props: {
     previous.current = { text: props.text, order: props.order, parts };
     if (node === null || before === props.text) return;
     const forward = props.order >= order;
-    const style = getComputedStyle(node);
+    const timing = timingFrom(getComputedStyle(node), "--duration-short", "--ease-smooth");
+    const now = performance.now();
     slots.forEach((slot, index) => {
       if (partsBefore[index] === parts[index]) return;
+      // A part that changes again while it still rolls in is simply there: rolling it anew each time would keep it unseen.
+      const rolling = now - (changed.current.get(slot) ?? Number.NEGATIVE_INFINITY) < timing.duration;
+      changed.current.set(slot, now);
+      if (rolling) {
+        motion.stop(slot);
+        return;
+      }
       motion.play(
         slot,
         [
@@ -103,7 +113,7 @@ export function DatePill(props: {
           },
           { transform: "translateY(0)", opacity: 1 },
         ],
-        timingFrom(style, "--duration-short", "--ease-smooth"),
+        timing,
       );
     });
   }, [props.text, props.order, motion]);
