@@ -200,7 +200,8 @@ it("keeps every figure whole and apart from the next, on every phone and at ever
     document.documentElement.style.removeProperty("font-size");
     host.style.removeProperty("font-family");
   }
-});
+  // 112 layouts: about 8 seconds on the runner, and more on a busy one.
+}, 40_000);
 
 it("keeps what was put in inside the list while a statement is picked, with large text on a phone", async () => {
   host.style.fontFamily = "var(--font-body)";

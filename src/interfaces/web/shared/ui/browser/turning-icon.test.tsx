@@ -196,9 +196,10 @@ it("takes the tint behind a panel back from the strength it has, when the panel 
     (host.querySelector(".opener") as HTMLButtonElement).click();
   });
   const tint = (): number => Number(getComputedStyle(panel, "::backdrop").opacity);
+  // Well past what is asked below: from the press on it fades, so a tint only just there would already be under it.
   await vi.waitFor(
     () => {
-      expect(tint()).toBeGreaterThan(0.1);
+      expect(tint()).toBeGreaterThan(0.2);
     },
     { timeout: 10_000 },
   );
