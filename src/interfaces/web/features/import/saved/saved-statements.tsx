@@ -13,7 +13,7 @@ import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
 import "../styles/saved.css";
 import { useChangingRows } from "../steps/changing-rows";
-import { useStatementChange } from "./use-statement-change";
+import { useStatementChange } from "../../../presentation/use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
 

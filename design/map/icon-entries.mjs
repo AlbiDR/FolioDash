@@ -9,7 +9,7 @@ export const icons = {
   "sun": [SWITCH, "same"], "moon": [SWITCH, "same"],
   "theme-auto": ["theme-auto", "same"],
   "back": ["back", "same"], "chevron": ["chevron", "same"], "chevron-down": ["chevron, turned by CSS", "same"], "chevron-up": ["chevron, turned by CSS", "same"],
-  "close": ["close", "same"], "check": ["check", "same"], "copy": ["copy", "same"], "history": ["history", "same"], "alert": ["alert", "same"], "trash": ["trash", "same"],
+  "close": ["close", "same"], "check": ["check", "same"], "copy": ["copy", "same"], "pencil": ["pencil", "same"], "history": ["history", "same"], "alert": ["alert", "same"], "trash": ["trash", "same"],
   "notice-info": [SOLID, "same"], "notice-success": [SOLID, "same"], "notice-warning": [SOLID, "same"], "notice-error": [SOLID, "same"],
   "busy": [SOLID.replace("--notice-icon", "[data-busy]"), "same"],
   "search": ["search", "same"], "checkpoint": ["checkpoint", "same"], // for an empty list of checkpoints; the 8px diamond in charts and lists stays
@@ -21,7 +21,7 @@ export const inApp = {
   "portfolio": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
   "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "theme-auto": [20], "back": [16, 20], "chevron": [16, 20],
   "search": [24], "checkpoint": [24], "calendar": [24],
-  "close": [20], "check": [16, 20], "copy": [16], "alert": [20], "trash": [20],
+  "close": [20], "check": [16, 20], "copy": [16], "pencil": [16], "alert": [20], "trash": [20],
 };
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {

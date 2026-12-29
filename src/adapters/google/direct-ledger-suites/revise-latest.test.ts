@@ -98,6 +98,35 @@ describe("changing a saved statement", () => {
     expect(back.sourceDates).toEqual(before.sourceDates);
   });
 
+  it("corrects a payment in place, brings the kept decisions up to date, and puts it back", async () => {
+    const { deps, token, workbook, read, change } = await savedThrice();
+    const before = await read();
+    const holding = before.state.snapshots[1]?.holdings[ISIN];
+    if (holding === undefined) throw new Error("No holding.");
+    const corrected = await change("amend-1", before.state.revision, {
+      kind: "amend",
+      of: date("2026-01-02"),
+      isin: ISIN,
+      moneyIn: (holding.moneyIn + 500) as typeof holding.moneyIn,
+      moneyOut: holding.moneyOut,
+      comment: "",
+    });
+    if (corrected.status !== "committed") throw new Error(JSON.stringify(corrected));
+    const after = await read();
+    expect(after.state.snapshots.map((item) => item.holdings[ISIN]?.netInvested)).toEqual(
+      before.state.snapshots.map((item, at) => (item.holdings[ISIN]?.netInvested ?? 0) + (at === 0 ? 0 : 500)),
+    );
+    expect(after.sourceDates).toEqual(before.sourceDates);
+    expect(after.takenBack).toEqual({ date: date("2026-01-02"), replaced: true });
+    const all = await readAllDirect(deps.rest, token, workbook.id, true);
+    if (all.status !== "ok") throw new Error(all.status);
+    const kept = all.sources.find((source) => source.date === date("2026-01-02"));
+    expect(kept?.commands.find((command) => command.isin === ISIN)?.moneyIn).toBe(holding.moneyIn + 500);
+
+    expect(await change("undo-1", corrected.revision, { kind: "undo" })).toMatchObject({ status: "committed" });
+    expect((await read()).state.snapshots).toEqual(before.state.snapshots);
+  });
+
   it("empties a history of one statement and accepts a new first one", async () => {
     const { deps, token, workbook, read, change } = await savedTwice();
     const one = await change("remove-1", (await read()).state.revision, drop("2026-01-02"));

@@ -34,6 +34,7 @@ import { SidebarShell } from "./toolbar/sidebar-state";
 import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
 import { ExpensesRoute } from "./app-expenses-route";
+import { correctionsFor } from "./corrections";
 import { ImportRoutes } from "./app-import-routes";
 import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
 import { createPageGate } from "./platform/background-loading";
@@ -406,6 +407,7 @@ export function App(): JSX.Element {
                     isin={route.isin}
                     range={resolveRange(range, model.dates)}
                     onRangeChange={setRange}
+                    corrections={correctionsFor(data, session, setStatementLocked)}
                   />
                 )}
                 <ImportRoutes

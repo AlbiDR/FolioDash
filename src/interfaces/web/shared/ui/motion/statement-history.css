@@ -1,0 +1,39 @@
+/* The motion of a fund's Statement history (features/overview/statements): rows rise into tiles while one is picked to
+ * be fixed, and the figures a correction changed are marked once. */
+@media (prefers-reduced-motion: no-preference) {
+  .history-list tbody tr {
+    /* style-allow layout-motion: rows move apart as real layout, so their words stay sharp and the card grows with them. */
+    transition:
+      margin-block-start var(--time-layer) var(--ease-state),
+      border-color var(--time-layer) var(--ease-state),
+      border-radius var(--time-layer) var(--ease-state),
+      background-color var(--time-layer) var(--ease-state),
+      box-shadow var(--time-layer) var(--ease-state),
+      translate var(--time-state) var(--ease-state),
+      scale var(--time-release) var(--ease-state);
+  }
+  .history-list tbody tr:has(.history-pick:active) {
+    transition-duration: var(--time-press);
+  }
+  .history-list tr > :nth-child(2) {
+    transition:
+      opacity var(--time-layer) var(--ease-state),
+      visibility var(--time-layer);
+  }
+  .history-pencil,
+  .history-note {
+    /* style-allow layout-motion: the pencil and the note take their room as they appear, in a list of a dozen rows. */
+    transition:
+      width var(--time-layer) var(--ease-state),
+      max-height var(--time-layer) var(--ease-state),
+      opacity var(--time-layer) var(--ease-state);
+  }
+  .history-list tbody tr[data-changed] td {
+    animation: history-changed calc(var(--time-arrival) * 2) var(--ease-state) var(--time-layer) backwards;
+  }
+}
+@keyframes history-changed {
+  30% {
+    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  }
+}

@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import type { Holding } from "../../../../../core/portfolio/ledger";
+import type { EuroCents } from "../../../../../core/values/money";
+import { answeredMoney, needsWords, savedAnswer } from "./fix-answer";
+
+const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = "Keep"): Holding => ({
+  value: 100 as EuroCents,
+  netInvested: 100 as EuroCents,
+  moneyIn: moneyIn as EuroCents,
+  moneyOut: moneyOut as EuroCents,
+  status: action === "Closed" ? "closed" : "active",
+  action,
+  cashVerified: true,
+  comment: "",
+});
+
+describe("the answer in the fix panel", () => {
+  it("starts from what is saved", () => {
+    expect(savedAnswer(holding(0, 0))).toMatchObject({
+      way: "none",
+      added: "",
+      received: "",
+    });
+    expect(savedAnswer(holding(5000, 0)).way).toBe("in");
+    expect(savedAnswer(holding(0, 5000)).way).toBe("out");
+    expect(savedAnswer(holding(100, 200)).way).toBe("both");
+    expect(answeredMoney(savedAnswer(holding(100_000, 200)))).toEqual({
+      moneyIn: 100_000,
+      moneyOut: 200,
+    });
+  });
+
+  it("counts only the amounts it asks for, and gives none while one is missing or unreadable", () => {
+    const typed = {
+      way: "in",
+      added: "12,50",
+      received: "99",
+      comment: "",
+    } as const;
+    expect(answeredMoney(typed)).toEqual({ moneyIn: 1250, moneyOut: 0 });
+    expect(answeredMoney({ ...typed, way: "none" })).toEqual({
+      moneyIn: 0,
+      moneyOut: 0,
+    });
+    expect(answeredMoney({ ...typed, added: "" })).toBeNull();
+    expect(answeredMoney({ ...typed, added: "-5" })).toBeNull();
+  });
+
+  it("asks for words only when money comes from a fund already sold", () => {
+    expect(
+      needsWords(holding(0, 0, "Closed"), {
+        way: "out",
+        added: "",
+        received: "5",
+        comment: "",
+      }),
+    ).toBe(true);
+    expect(
+      needsWords(holding(0, 0), {
+        way: "out",
+        added: "",
+        received: "5",
+        comment: "",
+      }),
+    ).toBe(false);
+  });
+});

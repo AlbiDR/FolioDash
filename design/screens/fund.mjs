@@ -12,10 +12,11 @@ const LIVE = JSON.parse(readFileSync(new URL("../data/fund-charts.json", import.
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample fund. Continue with Google to see your own funds.";
-// every statement of the fund, newest first: the page shows twelve, the popup goes on from there until the edge cuts it
+// every statement of the fund, newest first: the page shows the newest twelve of the chosen year
 const SHORT = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), GLOBAL = D.model.funds[0];
 const STATEMENTS = D.model.dates.map((date, i) => [`${date.slice(8)} ${SHORT[date.slice(5, 7) - 1]} ${date.slice(0, 4)}`, D.eur(GLOBAL.values[i]), D.eur(GLOBAL.netInvested[i])]).reverse();
-const HISTORY = STATEMENTS.slice(0, 12), EARLIER = STATEMENTS.slice(12, 34);
+const YEAR = STATEMENTS[0][0].slice(-4), IN_YEAR = STATEMENTS.filter(([date]) => date.endsWith(YEAR)), HISTORY = IN_YEAR.slice(0, 12);
+const HALF = Math.ceil(HISTORY.length / 2), dayMonth = ([date, ...figures]) => [date.slice(0, -5), ...figures];
 const NET = "17˙610,00€";
 
 const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
@@ -94,15 +95,55 @@ function table(parent, rows) {
   instance(t, C["Table row"], { Kind: "Head", First: "Statement", Second: "Value", Third: "Net invested" }, full);
   for (const [date, v, net] of rows) instance(t, C["Table row"], { Kind: "Row", First: date, Second: v, Third: net }, full);
 }
-function history(parent, phone) {
+/**
+ * The Statement history: one year at a time. picking: a statement is being chosen to be fixed, so each row is a tile and
+ * the value has faded. saved: what stands there after a correction. guide, button: the words that change with it.
+ */
+export function history(parent, phone, { picking = false, saved = false } = {}) {
   const s = sheet(parent, "Statement history", { pad: phone ? "space/3" : "space/4" });
-  const head = frame(s, { name: "Head", layout: "v", gap: "space/1" });
-  text(head, "Statement history", "lead/semibold", "color/text", { name: "Heading" });
-  text(head, "12 of 248 statements · newest first", "caption/regular", "color/muted");
+  const head = frame(s, { name: "Head", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { main: "spaceBetween", cross: "center" }) });
+  const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "hug" });
+  text(words, "Statement history", "lead/semibold", "color/text", { name: "Heading" });
+  text(words, `${HISTORY.length < IN_YEAR.length ? `${HISTORY.length} of ${IN_YEAR.length}` : IN_YEAR.length} statements in ${YEAR} · newest first`, "caption/regular", "color/muted");
+  const tools = frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
+  instance(tools, C["Select field"], { Interaction: "Rest", Value: YEAR }, { width: 112 });
+  instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Fix a mistake" }, { width: phone ? 222 : 160, height: 48 });
+  if (picking) {
+    const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
+    text(guide, "Pick the statement that is wrong", "small/semibold", "color/text", { fill: true });
+    text(guide, "You can fix the money you put in or took out. Values come from your bank.", "caption/regular", "color/muted", { fill: true });
+  }
+  if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
-  for (const half of phone ? [HISTORY] : [HISTORY.slice(0, 6), HISTORY.slice(6)]) table(cols, half);
-  instance(s, C["Detail row"], {}, full);
+  const halves = phone ? [HISTORY] : [HISTORY.slice(0, HALF), HISTORY.slice(HALF)];
+  for (const half of halves) table(cols, half.map(dayMonth).map((row) => (picking ? [row[0], "", row[2]] : row)));
+  if (HISTORY.length < IN_YEAR.length) instance(s, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: `Show all of ${YEAR}` }, { sizingH: "fill", height: 56 });
   instance(s, C["Disclosure row"], { Label: "Compare all statements month by month" }, phone ? { ...full, height: 56 } : full); // two lines on a phone
+  return s;
+}
+
+/** The panel that fixes one statement: what it is about, the question, what the answer changes, then save. */
+export function fixPanel(b, phone) {
+  const [date, worth, net] = HISTORY[0], before = HISTORY[1][0];
+  const context = frame(b, { name: "Context", layout: "v", gap: "space/1", sizingH: "fill" });
+  text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
+  text(context, `${before} to ${date}`, "small/regular", "color/muted", { fill: true });
+  text(context, `Worth ${worth} on this statement`, "small/regular", "color/muted", { fill: true });
+  text(b, "Did you put money in or take it out?", "lead/semibold", "color/text", { fill: true });
+  const track = frame(b, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+  ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
+  instance(b, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);
+  const out = deepCard(b, "Outcome", full);
+  const gain = frame(stratum(out, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
+  text(gain, "Gain after saving", "small/regular", "color/hero-muted");
+  text(gain, "+6˙325,81€", "lead/semibold", "color/on-hero");
+  text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");
+  const invested = frame(stratum(out, 2, !phone), { name: "Net invested", layout: "v", gap: "space/1" });
+  text(invested, "Net invested", "small/regular", "color/hero-muted");
+  text(invested, net, "lead/semibold", "color/on-hero");
+  const actions = frame(b, { name: "Actions", layout: "h", gap: "space/2", sizingH: "fill" });
+  instance(actions, C.Button, { Kind: "Accent", Interaction: "Rest", Label: "Save" }, { sizingH: "fill" });
+  instance(actions, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Cancel" }, { sizingH: "fill", height: 48 });
 }
 function notice(p, layout) {
   const note = instance(p, C.Notice, { Layout: layout }, full);
@@ -150,7 +191,7 @@ export function popups() {
     ["Fund value: how it's measured", (b) => para(b, "Net invested is cash in minus cash out. Gain % is measured against it."), { tall: false }],
     ["Performance: chart details", details("Fund value against net invested. Each point is the last statement of a month.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
     ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
-    ["Global Equity: earlier statements", (b) => table(b, EARLIER), { top: { Desktop: "space/2" } }],
+    [`Fix ${HISTORY[0][0]}`, fixPanel],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) }));
 }

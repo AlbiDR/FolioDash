@@ -86,6 +86,70 @@ export function changeStatement(
       };
 }
 
+/** The money of one fund on one saved statement, as it should have been recorded. */
+export interface MoneyCorrection {
+  readonly isin: string;
+  readonly moneyIn: EuroCents;
+  readonly moneyOut: EuroCents;
+  readonly comment: string;
+}
+
+/**
+ * Corrects the money put in or taken out of one fund on the statement of `date`, and recalculates net invested on it and
+ * on every later one. Nothing else changes: values are the bank's, and what each statement records as bought or sold
+ * stays as it was.
+ */
+export function amendStatement(
+  state: LedgerState,
+  date: IsoDate,
+  correction: MoneyCorrection,
+  revision: string,
+): StatementChangeResult {
+  const { isin, moneyIn, moneyOut } = correction;
+  const comment = correction.comment.trim();
+  const index = state.snapshots.findIndex((snapshot) => snapshot.date === date);
+  const saved = state.snapshots[index];
+  const holding = saved?.holdings[isin];
+  if (saved === undefined || holding === undefined) return { ok: false, message: "That statement is no longer saved." };
+  if (index === 0)
+    return {
+      ok: false,
+      message: "The first statement holds opening balances, not money put in or taken out.",
+    };
+  if ([moneyIn, moneyOut].some((amount) => !Number.isSafeInteger(amount) || amount < 0))
+    return { ok: false, message: "Money in and out cannot be negative." };
+  if (holding.action === "Closed" && moneyIn !== 0)
+    return {
+      ok: false,
+      message: "A sold fund cannot take new money without being bought again.",
+    };
+  if (holding.action === "Closed" && moneyOut !== 0 && comment === "")
+    return {
+      ok: false,
+      message: "Say what this money was: the fund was already sold.",
+    };
+
+  const nameOf = (of: string): string => state.funds.find((fund) => fund.isin === of)?.name ?? of;
+  const amended: Snapshot = {
+    ...saved,
+    holdings: {
+      ...saved.holdings,
+      [isin]: { ...holding, moneyIn, moneyOut, comment, cashVerified: true },
+    },
+  };
+  const snapshots = state.snapshots.slice(0, index);
+  try {
+    for (const snapshot of [amended, ...state.snapshots.slice(index + 1)])
+      snapshots.push(replay(snapshots.at(-1), snapshot, nameOf));
+  } catch (error) {
+    if (error instanceof Refusal) return { ok: false, message: error.message };
+    throw error;
+  }
+  const next: LedgerState = { revision, funds: state.funds, snapshots };
+  const issue = validateLedger(next, "valuation-date")[0];
+  return issue === undefined ? { ok: true, state: next } : { ok: false, message: issue.message };
+}
+
 /** A fund the old statement listed and the correction leaves out cannot appear later without its purchase. */
 function requireKept(
   removed: Snapshot,

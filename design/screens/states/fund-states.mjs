@@ -2,7 +2,7 @@
 // the figures are the Fund page's own; Clean Energy and Tech Growth are the demo funds with such a history.
 import { readFileSync } from "node:fs";
 import * as D from "../../system/data.mjs";
-import { value, chart, para } from "../fund.mjs";
+import { value, chart, para, history } from "../fund.mjs";
 import { sheet } from "../sections.mjs";
 import { words, full } from "../wrong-kit.mjs";
 
@@ -38,6 +38,8 @@ const split = (hidden, says) => (p, c) => chart(p, "Value per share", [["Value p
 export const line = (name, figures, key, { reading, hidden, focus } = {}) => (p, c) => chart(p, name, figures, on(c).charts[key], { ...size(c), hidden, ...(reading ? { reading: read(c, reading, { hidden, focus }), pinned: true } : {}) });
 
 export const fundStates = [
+  [["Fixing a mistake: pick the statement", (p, c) => history(p, c.phone, { picking: true })]],
+  [["A statement was fixed: what stands above the list", (p, c) => history(p, c.phone, { saved: true })]],
   [["Sold and bought again: Gain in its two parts", deep("Clean Energy", DEC)], ["Its How it's measured", (p, c) => {
     const s = sheet(p, "Fund value: how it's measured", { pad: size(c).pad, gap: "space/2-5" });
     words(s, "Fund value: how it's measured", "lead/semibold");

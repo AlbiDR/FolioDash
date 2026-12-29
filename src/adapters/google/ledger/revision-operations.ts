@@ -7,7 +7,12 @@ import type { RecordRequest, StatementChange } from "../../../applications/impor
 import type { SourceRecord } from "../../../applications/import/statement-source";
 import { type LedgerState, validateLedger } from "../../../core/portfolio/ledger";
 import { insertStatement } from "../../../core/statements/insertion";
-import { changeStatement, historyBefore } from "../../../core/statements/statement-change";
+import {
+  amendStatement,
+  changeStatement,
+  decisionsFor,
+  historyBefore,
+} from "../../../core/statements/statement-change";
 import { applyImport } from "../../../core/statements/import-plan";
 import { DenseStore } from "./dense-store";
 import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
@@ -103,7 +108,7 @@ function sourceOf(request: RecordRequest, commandId: string): SourceRecord | und
     : { date, commandId, sheetName: source.sheetName, commands, sheet: toStoredSheet(source.sheet) };
 }
 
-/** Adds a statement before a saved one, deletes or corrects a saved one, or puts back what the last such change took out. */
+/** Adds a statement before a saved one, deletes, amends or corrects a saved one, or puts back what the last such change took out. */
 export function reviseOperation(
   deps: { readonly newRevision: () => string },
   request: {
@@ -172,6 +177,22 @@ export function reviseOperation(
       return inserted.ok
         ? revise(inserted.state, inserted.index, false, sourceOf(change, commandId))
         : unwritten({ status: "rejected", messages: inserted.messages.slice(0, 10) });
+    }
+
+    if (change.kind === "amend") {
+      const amended = amendStatement(state, change.of, change, revision);
+      if (!amended.ok) return rejected(amended.message);
+      const kept = amended.state.snapshots.findIndex((snapshot) => snapshot.date === change.of);
+      // The bank statement stays; the decisions kept with it are brought up to date, so a check still agrees.
+      const read = store.loadSources();
+      if (read.status !== "ok") return unreadable(read);
+      const old = read.sources.find((source) => source.date === change.of);
+      const snapshot = amended.state.snapshots[kept];
+      const source =
+        old === undefined || snapshot === undefined
+          ? undefined
+          : { ...old, commandId, commands: decisionsFor(snapshot, old.commands) };
+      return revise(amended.state, kept, true, source);
     }
 
     const index = state.snapshots.findIndex((snapshot) => snapshot.date === change.of);

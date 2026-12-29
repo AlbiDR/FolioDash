@@ -1,0 +1,352 @@
+/* ---------- Statement history (statements/statement-history.tsx) ----------
+ * One year's statements, read flat: one tonal layer with a line between rows. While a statement is picked to be fixed,
+ * each row that can be corrected rises into a tile and the value fades where it stands, so nothing is redrawn and every
+ * part of the change is a transition of the same element. */
+.fund-history {
+  container: fund-history / inline-size;
+}
+.fund-history > .card-subtitle {
+  margin-block: var(--space-1) var(--space-3);
+  font-size: var(--text-caption);
+}
+.fund-history .card-head {
+  align-items: center;
+}
+.history-tools {
+  display: flex;
+  gap: var(--space-2);
+}
+.history-tools :is(.history-year, .history-fix) {
+  margin: 0;
+}
+.history-tools .select-box {
+  width: 7rem;
+}
+.history-tools :is(select, .history-fix) {
+  block-size: var(--control-height, 2.75rem);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.history-fix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 10rem;
+  white-space: nowrap;
+}
+@media (max-width: 30rem) {
+  .history-tools {
+    inline-size: 100%;
+  }
+  .history-fix {
+    flex: 1;
+  }
+}
+/* A figure in the word on a saved fix stands in its sentence, not in a column of figures. */
+.fund-history .notice .amount {
+  min-width: 0;
+  text-align: start;
+}
+.fund-history .notice {
+  margin-block-end: var(--space-3);
+}
+.history-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--shape-md);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.history-guide span {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* One list or two is set by the code that moves between them (use-split-lists), so the move can be measured first. */
+.statement-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-4);
+}
+.statement-columns[data-split] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.statement-list {
+  min-width: 0;
+}
+
+/* Every row takes the table's columns, so the room left over is split evenly between the three. */
+.data-table.history-list {
+  display: grid;
+  grid-template-columns:
+    6rem max(5.5rem, var(--history-value, 0px))
+    max(6.5rem, var(--history-net, 0px));
+  justify-content: space-between;
+}
+.history-list :is(thead, tbody, tr) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.history-list tr {
+  align-items: baseline;
+  padding-inline: var(--space-3);
+  border: 1px solid transparent;
+}
+.data-table.history-list :is(th, td) {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+.history-list .amount {
+  min-width: 0;
+}
+.history-list thead tr {
+  padding-block-end: var(--space-1);
+}
+.history-list tbody tr {
+  position: relative;
+  padding-block: calc(0.625rem - 0.5px);
+  line-height: 1.4375rem;
+  border-top-color: var(--edge-divider);
+  background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
+  box-shadow: 0 0 0 transparent;
+}
+.history-list tbody tr:first-child {
+  border-top-color: transparent;
+  border-start-start-radius: var(--shape-md);
+  border-start-end-radius: var(--shape-md);
+}
+.history-list tbody tr:last-child {
+  border-end-start-radius: var(--shape-md);
+  border-end-end-radius: var(--shape-md);
+}
+.history-date {
+  display: inline-flex;
+  align-items: baseline;
+}
+.history-pencil {
+  display: inline-flex;
+  align-self: center;
+  width: 0;
+  overflow: hidden;
+  color: var(--color-accent);
+  opacity: 0;
+}
+.history-pencil[data-shown] {
+  width: var(--space-5);
+  opacity: 1;
+}
+.history-same {
+  color: var(--color-muted);
+}
+.history-moved {
+  font-weight: var(--weight-semibold);
+}
+/* The note takes no part in sizing the date column: it runs on into the room the faded value leaves. */
+.history-note {
+  display: block;
+  contain: inline-size;
+  overflow-x: visible;
+  overflow-y: clip;
+  max-height: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  opacity: 0;
+}
+.history-list[data-picking] .history-note {
+  max-height: 2lh;
+  opacity: 1;
+}
+.history-list[data-picking] tr > :nth-child(2) {
+  opacity: 0;
+  visibility: hidden;
+}
+.history-list[data-picking] tbody tr:has(.history-pick) {
+  margin-block-start: var(--space-2);
+  border-color: var(--control-raised-edge);
+  border-radius: var(--shape-md);
+  background-color: var(--control-raised-top);
+  box-shadow: 0 2px 4px var(--shadow-near);
+}
+.history-list[data-picking] tbody tr:first-child {
+  margin-block-start: 0;
+}
+.history-list tbody tr:has(.history-pick:hover) {
+  translate: 0 -2px;
+}
+.history-list tbody tr:has(.history-pick:active) {
+  scale: 0.985;
+}
+.history-list tbody tr:has(.history-pick:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.history-list .history-pick {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Stacked, the two halves are one list: the second half's heading takes no room and shows nothing. It stays in the
+ * table, so the figures of the second half still have their names when read out. */
+.statement-columns:not([data-split]) .history-continued thead {
+  height: 0;
+  overflow: hidden;
+}
+.statement-columns:not([data-split]) .history-continued thead tr {
+  height: 0;
+  padding-block: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+.statement-columns:not([data-split]) .history-continued thead th {
+  line-height: 0;
+}
+.statement-columns:not([data-split]) > :first-child .history-list:not([data-picking]) tbody tr:last-child {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.statement-columns:not([data-split])
+  > :last-child:not(:first-child)
+  .history-list:not([data-picking])
+  tbody
+  tr:first-child {
+  border-top-color: var(--edge-divider);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.statement-columns:not([data-split]) > :last-child:not(:first-child) .history-list[data-picking] tbody tr:first-child {
+  margin-block-start: var(--space-2);
+}
+
+.history-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+.history-foot > button {
+  justify-content: flex-start;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding-inline: var(--space-3);
+  font-size: var(--text-small);
+}
+.history-foot .row-link {
+  min-block-size: 3.5rem;
+}
+
+/* ---------- The panel that fixes a statement: one narrow column, read top to bottom ---------- */
+@media (min-width: 47.5625rem) {
+  dialog.detail-dialog:has(.statement-fix) {
+    width: min(30rem, 100% - 2 * var(--dialog-gutter));
+    max-height: min(94dvh, 60rem);
+  }
+}
+.statement-fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.statement-fix :is(p, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+.statement-fix-context {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.statement-fix-context strong {
+  color: var(--color-text);
+  font-size: var(--text-body);
+}
+.statement-fix .amount {
+  min-width: 0;
+}
+.statement-fix-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  border: 0;
+}
+.statement-fix-question legend {
+  float: left;
+  width: 100%;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+}
+.statement-fix :is(.field, .amount-box, .field input) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+/* What the answer adds up to stands in strata: the one deep surface of the panel, and the thing that changes. */
+.statement-fix-outcome {
+  flex: none;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--shape-lg);
+}
+.statement-fix-outcome .stratum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.statement-fix-label,
+.statement-fix-line {
+  font-size: var(--text-small);
+}
+.statement-fix-figure {
+  font-size: var(--text-title, 1.5rem);
+}
+.statement-fix-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.statement-fix-line strong {
+  font-size: var(--text-lead);
+}
+.statement-fix-was {
+  display: block;
+  color: var(--color-hero-muted);
+  font-size: var(--text-caption);
+}
+.statement-fix-outcome .stratum[data-step="2"] .statement-fix-was {
+  text-align: end;
+}
+/* The answer buttons stay in reach however far the panel scrolls. */
+.statement-fix-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-block: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--edge-divider);
+  background: var(--sheet-bottom);
+}
+.statement-fix-actions > *,
+.statement-fix-actions .reveal-gate > button {
+  width: 100%;
+}

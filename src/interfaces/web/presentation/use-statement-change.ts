@@ -1,15 +1,10 @@
 import { useRef, useState } from "preact/hooks";
-import type {
-  CheckResult,
-  RecordResult,
-  RemoteSave,
-  StatementChange,
-} from "../../../../../applications/import/import-model";
-import { isUncertainSave } from "../../../../../applications/session/uncertain-save";
-import type { LedgerState } from "../../../../../core/portfolio/ledger";
-import { type CheckProblem, type SaveProblem, saveText } from "../../../presentation/save-text";
-import { type SentSave, useSaveCheck } from "../../../presentation/use-save-check";
-import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
+import type { CheckResult, RecordResult, RemoteSave, StatementChange } from "../../../applications/import/import-model";
+import { isUncertainSave } from "../../../applications/session/uncertain-save";
+import type { LedgerState } from "../../../core/portfolio/ledger";
+import { type CheckProblem, type SaveProblem, saveText } from "./save-text";
+import { type SentSave, useSaveCheck } from "./use-save-check";
+import { useReportedLock } from "../shared/hooks/use-reported-lock";
 
 /** A change that needs no new values. A replacement is reviewed and saved like any other statement. */
 type ButtonChange = Exclude<StatementChange, { readonly kind: "replace" }>;
@@ -19,7 +14,13 @@ type ChangeState =
   | { readonly name: "saving"; readonly checking?: boolean }
   | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
 
-/** Deleting a saved statement, or putting one back: sent once, and only checked while its outcome is unknown. */
+/**
+ * Deleting or correcting a saved statement, or putting one back: sent once, and only checked while its outcome is
+ * unknown.
+ *
+ * @catalogue Messages and status
+ * @instead a screen's own sending of a change to a saved statement
+ */
 export function useStatementChange(screen: {
   readonly ledger: LedgerState;
   readonly save: RemoteSave;
@@ -54,7 +55,8 @@ export function useStatementChange(screen: {
     const revise = screen.save.revise?.bind(screen.save);
     if (revise === undefined || inFlight.current || locked) return;
     inFlight.current = true;
-    const subject = `${made.kind} ${made.kind === "remove" ? made.of : ""} ${screen.ledger.revision}`;
+    // Every word of the change is part of it: a second correction with other amounts is another command.
+    const subject = `${JSON.stringify(made)} ${screen.ledger.revision}`;
     const commandId = sent?.subject === subject ? sent.commandId : screen.save.newCommandId();
     setSent({ commandId, workbookId: screen.workbookId, subject });
     setState({ name: "saving" });
@@ -70,6 +72,11 @@ export function useStatementChange(screen: {
     }
   }
 
+  /** Forgets a settled answer, so it does not stand beside the next change. An uncertain one stays. */
+  function clear(): void {
+    if (!locked) setState({ name: "idle" });
+  }
+
   function checkChange(): void {
     setState({ name: "saving", checking: true });
     void check(saveText.statement.notChecked, settle);
@@ -77,6 +84,7 @@ export function useStatementChange(screen: {
 
   return {
     change,
+    clear,
     locked,
     saving: state.name === "saving",
     checking: state.name === "saving" && state.checking === true,

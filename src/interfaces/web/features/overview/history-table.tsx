@@ -10,17 +10,11 @@ export function HistoryTable(props: {
   readonly label: string;
   /** The month in each date: written out by default, or three letters. */
   readonly month?: "short" | "long";
-  /** The second of two side-by-side halves of one list: its heading shows only while the halves sit side by side. */
-  readonly continued?: boolean;
 }): JSX.Element {
   const rows = usePanelRows(props.rows);
   return (
     <div class="table-scroll flat" role="region" aria-label={props.label} tabIndex={0}>
-      <table
-        class={
-          props.continued === true ? "data-table statement-table statement-continued" : "data-table statement-table"
-        }
-      >
+      <table class="data-table statement-table">
         <thead>
           <tr>
             <th scope="col">Statement</th>

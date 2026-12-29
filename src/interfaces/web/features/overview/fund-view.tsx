@@ -14,19 +14,16 @@ import {
 import { countBreaks, countChangeName, countChangeNote } from "./model/chart/count-changes";
 import type { OverviewModel } from "./model/overview-model";
 import { usePrivacy } from "../../presentation/privacy/privacy";
-import { countOf } from "../../presentation/count-text";
-import { formatDateLong, type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
+import { type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { type EuroCents, centsToEuros } from "../../../../core/values/money";
-import { CardDialog } from "../../shared/controls/dialog/card-dialog";
-import { HistoryTable } from "./history-table";
-import { historyRow } from "./model/history/history-row";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColors } from "./model/fund-colors";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
-import { EmptyNote } from "../../shared/ui/empty-note";
+import type { Corrections } from "./statements/corrections";
+import { StatementHistory } from "./statements/statement-history";
 
 /** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
 export interface IdleSpan {
@@ -48,15 +45,16 @@ export function idleRuns(
     if (idle[index] !== true) inside = false;
     else if (inside) (runs.at(-1) as { to: number }).to = time;
     else {
-      runs.push({ from: time, to: time, closedGain: closedGain[index] ?? null });
+      runs.push({
+        from: time,
+        to: time,
+        closedGain: closedGain[index] ?? null,
+      });
       inside = true;
     }
   });
   return runs;
 }
-
-/** Statements shown before the rest go behind a disclosure, so a long history does not push the page's end away. */
-const HISTORY_RECENT = 12;
 
 /**
  * One fund (portfolio-mobile-redesign.md, A fund's page): its Fund value card, Performance, Value per share, then its
@@ -68,6 +66,8 @@ export function FundView(props: {
   readonly isin: string;
   readonly range: ChartRange;
   readonly onRangeChange: (range: ChartRange) => void;
+  /** Left out where the history cannot be changed, as in the demo. */
+  readonly corrections?: Corrections | undefined;
 }): JSX.Element {
   const step = usePointStep(props.model.dates, props.range);
   const hidden = usePrivacy();
@@ -136,7 +136,12 @@ export function FundView(props: {
   });
   const seriesOf = (at: readonly number[]): ChartSeries[] => [
     { id: "value", label: "Fund value", points: at.map(valuePoint) },
-    { id: "invested", label: "Net invested", dashed: true, points: at.map(investedPoint) },
+    {
+      id: "invested",
+      label: "Net invested",
+      dashed: true,
+      points: at.map(investedPoint),
+    },
   ];
   const series = seriesOf(indexes);
   // What one share was worth on each statement whose units are known (FD-034, core `knownUnits`); elsewhere a gap.
@@ -200,17 +205,6 @@ export function FundView(props: {
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
   const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
   const color = fundColors(props.model.funds).get(fund.isin);
-  const rows = dates
-    .map((date, index) => historyRow(fund, date, index))
-    .filter((row) => row.value !== null)
-    .reverse();
-  const recent = rows.slice(0, HISTORY_RECENT);
-  const earlier = rows.slice(HISTORY_RECENT);
-  const oldest = earlier.at(-1)?.date;
-  // A long recent list reads in two columns where there is room, so a date and its figures stay close together.
-  const half = Math.ceil(recent.length / 2);
-  const columns = recent.length > 6 ? [recent.slice(0, half), recent.slice(half)] : [recent];
-
   return (
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} color={color} />
@@ -227,7 +221,11 @@ export function FundView(props: {
               ? ""
               : ` Each point is the last statement of a ${step.points}.`
           }`}
-          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+          range={{
+            value: props.range,
+            options: availableRanges(props.model.dates),
+            onChange: props.onRangeChange,
+          }}
           {...step.chartProps(buckets)}
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={series}
@@ -275,53 +273,7 @@ export function FundView(props: {
           emptyMessage="No saved statement gives this fund's number of shares yet, so there is no value per share to plot."
         />
       </div>
-      <Card
-        as="section"
-        class="cell-12 fund-history"
-        title="Statement history"
-        titleId="fund-history-heading"
-        subtitle={
-          <>
-            {rows.length > recent.length
-              ? `${String(recent.length)} of ${String(rows.length)} statements`
-              : countOf(rows.length, "statement")}
-            {" · newest first"}
-          </>
-        }
-      >
-        {rows.length === 0 ? (
-          <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
-        ) : (
-          <>
-            <div class="statement-columns">
-              {columns.map((part, index) => (
-                <HistoryTable
-                  key={part[0]?.date ?? index}
-                  rows={part}
-                  month="short"
-                  continued={index > 0}
-                  label={`${fund.name} recent statement values${columns.length > 1 ? `, part ${String(index + 1)}` : ""}`}
-                />
-              ))}
-            </div>
-            {earlier.length > 0 && (
-              <CardDialog
-                summary="Earlier statements"
-                title={`${fund.name}: earlier statements`}
-                class="earlier-statements"
-                description={
-                  <>
-                    {earlier.length} more{oldest === undefined ? "" : `, back to ${formatDateLong(oldest)}`}.
-                  </>
-                }
-              >
-                <HistoryTable rows={earlier} month="short" label={`${fund.name} earlier statement values`} />
-              </CardDialog>
-            )}
-          </>
-        )}
-        <RowLink href="#months">Compare all statements month by month</RowLink>
-      </Card>
+      <StatementHistory fund={fund} dates={dates} corrections={props.corrections} />
     </section>
   );
 }
