@@ -37,6 +37,7 @@ export function useFixing(
 ) {
   const [picking, setPicking] = useState(false);
   const [date, setDate] = useState<IsoDate | null>(null);
+  const [fund, setFund] = useState<string | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [fixed, setFixed] = useState<IsoDate | null>(null);
   /** What the latest change was, kept until it is recorded as put back: a refused or unknown put-back changes nothing. */
@@ -91,6 +92,8 @@ export function useFixing(
   return {
     picking,
     date,
+    /** The fund the panel starts on, where one was picked rather than a statement. */
+    fund,
     open,
     saving,
     locked,
@@ -143,12 +146,13 @@ export function useFixing(
       setPicking(!picking);
     },
     /** `from` is left out where what opened the panel stays on the page: the fallback then finds it. */
-    pick: (picked: IsoDate, from: HTMLElement | null): void => {
+    pick: (picked: IsoDate, from: HTMLElement | null, on?: string): void => {
       clear();
       row.current = from;
       done.current = false;
       setStep(FIELDS);
       setDate(picked);
+      setFund(on);
       setOpen(true);
     },
     close: (): void => {

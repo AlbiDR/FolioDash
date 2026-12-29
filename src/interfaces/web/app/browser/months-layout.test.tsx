@@ -48,7 +48,7 @@ function boxOf(selector: string): DOMRect {
   return element.getBoundingClientRect();
 }
 
-it.each([992, 1153])("stands the picker right above the statement, beside the funds, at %i wide", async (width) => {
+it.each([992, 1153])("stands the statement right above the picker, beside the funds, at %i wide", async (width) => {
   await show(width);
   const picker = boxOf(".statement-picker");
   const statement = boxOf(".month-summary");
@@ -56,21 +56,39 @@ it.each([992, 1153])("stands the picker right above the statement, beside the fu
   const compare = boxOf(".month-matrices");
   expect(statement.left).toBeCloseTo(picker.left, 0);
   expect(statement.width).toBeCloseTo(picker.width, 0);
-  expect(statement.top - picker.bottom).toBeCloseTo(16, 0);
+  expect(picker.top - statement.bottom).toBeCloseTo(16, 0);
   expect(boxOf(".month-actions").top - boxOf(".statement-field select").bottom).toBeCloseTo(12, 0);
-  expect(funds.top).toBeCloseTo(picker.top, 0);
+  expect(funds.top).toBeCloseTo(statement.top, 0);
   expect(funds.left - picker.right).toBeCloseTo(24, 0);
-  expect(compare.top - Math.max(statement.bottom, funds.bottom)).toBeCloseTo(16, 0);
+  // Both columns end level, so no part of the page is left bare beside the longer one.
+  expect(picker.bottom).toBeCloseTo(funds.bottom, 0);
+  expect(compare.top - funds.bottom).toBeCloseTo(16, 0);
   expect(compare.width).toBeCloseTo(width, 0);
 });
 
-it("reads picker, statement, funds, comparison down one column where the page is narrow", async () => {
+const ORDER = ["month-summary", "statement-picker", "month-funds-card", "month-matrices"];
+
+it("reads statement, picker, funds, comparison down one column where the page is narrow", async () => {
   await show(390);
-  const tops = [".statement-picker", ".month-summary", ".month-funds-card", ".month-matrices"].map(
-    (part) => boxOf(part).top,
-  );
+  // The document has them in the order they are seen in, for a keyboard and a screen reader.
+  const parts = [...(host.querySelector(".months")?.children ?? [])];
+  expect(parts.map((part) => ORDER.find((name) => part.classList.contains(name)))).toEqual(ORDER);
+  const tops = ORDER.map((part) => boxOf(`.${part}`).top);
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
   expect(boxOf(".month-funds-card").width).toBeCloseTo(390, 0);
+});
+
+it("never moves the steps: the card above them is as tall on every month", async () => {
+  await show(390);
+  const select = host.querySelector(".statement-field select") as HTMLSelectElement;
+  const at = new Set<number>();
+  for (const option of [...select.options]) {
+    select.value = option.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    at.add(Math.round(boxOf(".month-actions").top - boxOf(".months").top));
+  }
+  expect(at.size).toBe(1);
 });
 
 /** The region of a table, the right edge of its pinned columns, and its statement headings. */

@@ -24,7 +24,13 @@
 .statement-fix-choices {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+}
+.statement-fix-aside {
+  flex: 1 1 8rem;
+  min-width: 0;
+  text-wrap: balance;
 }
 /* A wide window has room to see the answer beside its result: what is typed on the left, what it changes on the right. */
 @media (min-width: 47.5625rem) {
@@ -276,7 +282,16 @@
 [data-picking] .fix-row:first-child {
   margin-block-start: 0;
 }
-.fix-row .fix-pick {
+/* A fund card is a tile already (fund-card.css), so it keeps its place, its depth and its own answer to a pointer. Its edge
+ * firms up, and the arrow that leads to the fund's page goes. */
+.fund-card:has(> .fix-pick) {
+  position: relative;
+  border-color: var(--control-raised-edge);
+}
+.fund-card:has(> .fix-pick) .holding-detail > svg {
+  opacity: 0;
+}
+:is(.fix-row, .fund-card) .fix-pick {
   position: absolute;
   inset: 0;
   min-width: 0;

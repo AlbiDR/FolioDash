@@ -1,11 +1,12 @@
 // Month by month. Wording and figures are the live capture's and the running app's.
 import { fixPanel } from "./fund.mjs";
-import { frame, text, rect, icon, instance } from "../file/lib.mjs";
+import { add, ref, frame, text, icon, instance } from "../file/lib.mjs";
 import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { rowMarks, rankedFigures, RANKED_ROWS } from "../../src/interfaces/web/features/overview/model/row-marks.ts"; // read only
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
+import { message } from "./wrong-kit.mjs";
 
 const T = D.months;
 const fix = (of, find, set) => fixes.push({ of, find, set });
@@ -20,29 +21,26 @@ function notice(p, layout) {
 }
 
 const LATEST = { date: "15 Dec 2026", at: "Month 60 of 60", steps: ["Rest", "Disabled", "Disabled"] };
-export function picker(parent, wide, now = LATEST) {
-  const s = sheet(parent, "View one statement", { pad: wide ? "space/4" : "space/3" });
-  const host = wide ? frame(s, { name: "Picker", layout: "h", gap: "space/4", cross: "min" }) : s;
-  const words = frame(host, { name: "Words", layout: "v", gap: "space/2", ...(wide ? { sizingH: "fixed", w: 360 } : {}) });
+/** As wide as the statement above it: on a wide page the two share one column. */
+export function picker(parent, wide, now = LATEST, box) {
+  const s = sheet(parent, "View one statement", { pad: wide ? "space/4" : "space/3", box });
+  const words = frame(s, { name: "Words", layout: "v", gap: "space/2" });
   text(words, "View one statement", "lead/semibold", "color/text", { name: "Heading" });
   text(words, HELP, "small/regular", "color/muted", { fill: true });
-  if (wide) text(words, now.at, "caption/regular", "color/muted");
-  const pick = frame(host, { name: "Choose", layout: "v", gap: "space/2-5", ...(wide ? { sizingH: "fixed", w: 500 } : {}) });
+  const pick = frame(s, { name: "Choose", layout: "v", gap: "space/2-5" });
   text(pick, "Statement date", "small/semibold", "color/text");
   instance(pick, C["Statement field"], { Value: now.date }, full);
   const steps = frame(pick, { name: "Steps", layout: "h", gap: "space/2" });
-  const width = wide ? (500 - 16) / 3 : (324 - 16) / 3;
+  const width = ((wide ? 310 : 324) - 16) / 3;
   ["Previous", "Next", "Latest"].forEach((way, i) => instance(steps, C["Step button"], { Way: way, Interaction: now.steps[i] }, { width }));
-  if (!wide) text(pick, now.at, "caption/regular", "color/muted");
+  text(pick, now.at, "caption/regular", "color/muted");
+  return s;
 }
 
 const NEWEST = { date: "15 Dec 2026", value: "115˙461,89€", invested: "97˙098,35€", gain: ["+18˙363,54€", "+18,91%"], month: ["+690,60€", "+0,60%"], year: ["+8˙152,08€", "+8,61%"], before: ["+8˙152,08€", "+8,61%"] };
 export function statement(parent, wide, box, now = NEWEST) {
   const c = deepCard(parent, "Statement card", box);
-  // the card's one control stands at the right of its title, as on every card that shows saved statements
-  const top = frame(stratum(c, 0, wide), { name: "Top", layout: "h", main: "spaceBetween", cross: "min", sizingH: "fill" });
-  deepHead(frame(top, { name: "Head", layout: "v", gap: "space/2" }), wide, "Statement", now.date, now.value);
-  instance(top, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Edit" }, { width: 150, height: 44 });
+  deepHead(stratum(c, 0, wide), wide, "Statement", now.date, now.value);
   ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", now.invested]]);
   ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", ...now.gain]]);
   ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", ...now.month], ["Change", "Year to date", ...now.year], ["Change", "Year on year", ...now.before]]);
@@ -52,21 +50,34 @@ export function statement(parent, wide, box, now = NEWEST) {
   return c;
 }
 
-function funds(parent, { pad, inner, columns, box }) {
+/**
+ * The funds of the chosen statement. picking: Edit was pressed, so a press on a card picks its fund for the panel and leads
+ * nowhere else. saved: what stands there after a change. count: how many of the funds are drawn.
+ */
+export function funds(parent, { pad, inner, columns, box, picking = false, saved = false, count = D.model.funds.length }) {
   const s = sheet(parent, "Funds", { pad, box });
-  const head = frame(s, { name: "Head", layout: "v", gap: "space/1" });
-  text(head, "Funds", "lead/semibold", "color/text", { name: "Heading" });
-  text(head, "8 held · 2 closed", "small/regular", "color/muted");
+  const head = frame(s, { name: "Head", layout: "h", gap: "space/2", main: "spaceBetween", cross: "min" });
+  const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "hug" });
+  text(words, "Funds", "lead/semibold", "color/text", { name: "Heading" });
+  text(words, "8 held · 2 closed", "small/regular", "color/muted");
+  instance(head, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: columns === 1 ? 112 : 160, height: 48 });
+  if (picking) {
+    const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
+    text(guide, "Pick a fund", "small/semibold", "color/text", { fill: true });
+    text(guide, "You can fix it, use a new file for the statement, or delete the statement.", "caption/regular", "color/muted", { fill: true });
+  }
+  if (saved) message({ phone: columns === 1 }, s, "Success", { title: "Saved", body: "The statement of 15 December 2026 is corrected.", actions: [["Put it back"]] });
   const width = (inner - (columns - 1) * 12) / columns;
   const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
-  for (let r = 0; r < D.model.funds.length; r += columns) {
+  for (let r = 0; r < count; r += columns) {
     const row = frame(grid, { name: "Fund row", layout: "h", gap: "space/2-5", cross: "min" });
-    for (const f of D.model.funds.slice(r, r + columns)) {
+    for (const f of D.model.funds.slice(r, Math.min(r + columns, count))) {
       const l = f.latest, shut = f.status === "closed";
       const i = instance(row, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: D.eur(l.value),
         Return: D.pct(l.gainPercent), Gain: D.eur(l.gain, true), "Net invested": D.eur(shut ? l.totalInvested : l.netInvested), Share: shut ? "-" : D.pct(l.share, false) }, { width });
       if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { type: "TEXT", text: "Net invested" }, { characters: "Total invested" }); }
       else fix(i, { name: "Swatch" }, { fill: V(D.fundColor(f)) });
+      if (picking) fix(i, { name: "Icon/chevron" }, { opacity: 0 }); // it leads to the fund's page, where no press goes meanwhile
     }
   }
 }
@@ -130,8 +141,8 @@ export function phone(x) {
   const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"], clip: true });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
-  picker(body, false);
   statement(body, false, full);
+  picker(body, false);
   funds(body, { pad: "space/3", inner: 324, columns: 1 });
   compare(body, "Narrow");
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
@@ -143,10 +154,12 @@ export function desktop(x) {
   const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"], clip: true });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
-  picker(main, true);
-  const hero = frame(main, { name: "Statement and funds", layout: "h", gap: "space/4", cross: "min" });
-  statement(hero, true, { sizingH: "fixed", w: 360 });
+  const hero = frame(main, { name: "Statement, picker and funds", layout: "h", gap: "space/4", cross: "min" });
+  const left = frame(hero, { name: "Statement and picker", layout: "v", gap: "space/3", sizingH: "fixed", w: 360 });
+  statement(left, true, full);
+  const pick = picker(left, true);
   funds(hero, { pad: "space/4", inner: 719, columns: 2, box: { sizingH: "fixed", w: 769 } });
+  add("node.set", { ids: [ref(left), ref(pick)], sizingV: "fill" }); // the two columns end level
   compare(main, "Wide");
   return f;
 }

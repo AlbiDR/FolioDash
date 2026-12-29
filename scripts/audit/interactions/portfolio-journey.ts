@@ -352,8 +352,8 @@ export async function portfolioJourney({
     "statement selector is visible on desktop",
   );
   await check(
-    "(()=>{const order=[...document.querySelector('.months').children].map(n=>['statement-picker','month-summary','month-funds-card','month-matrices'].find(name=>n.classList.contains(name)));return order.join()==='statement-picker,month-summary,month-funds-card,month-matrices'&&!!document.querySelector('.month-matrices .totals')&&!document.querySelector('.month-matrices')?.closest('details:not([open])')})()",
-    "Month by month reads the picker, the statement, its funds, then Compare all months",
+    "(()=>{const order=[...document.querySelector('.months').children].map(n=>['month-summary','statement-picker','month-funds-card','month-matrices'].find(name=>n.classList.contains(name)));return order.join()==='month-summary,statement-picker,month-funds-card,month-matrices'&&!!document.querySelector('.month-matrices .totals')&&!document.querySelector('.month-matrices')?.closest('details:not([open])')})()",
+    "Month by month reads the statement, the picker, its funds, then Compare all months",
   );
   await visit("overview", 1440, "different");
   await check(

@@ -264,7 +264,6 @@ One row is a source template; a fund-link template can render many controls. All
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |
 | 5e0f8b73bc19-1 | [reveal-gate.test.tsx:27](../../src/interfaces/web/presentation/browser/reveal-gate.test.tsx#L27) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 03d8a88d8a51-1 | [fund-card.tsx:59](../../src/interfaces/web/presentation/cards/fund-card.tsx#L59) | a / action | holding | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | af3ac04d42a1-1 | [chart-legend.tsx:48](../../src/interfaces/web/presentation/charts/chart-legend.tsx#L48) | button / action | {'Highlight ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
@@ -275,12 +274,12 @@ One row is a source template; a fund-link template can render many controls. All
 | 75537dc861e3-1 | [privacy.tsx:118](../../src/interfaces/web/presentation/privacy/privacy.tsx#L118) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
 | d56be169980d-1 | [fix-added.tsx:77](../../src/interfaces/web/presentation/statement-fix/fix-added.tsx#L77) | button / action | Don't add it | SOURCE CLASSIFIED; STATES OPEN |
-| d603b120b10e-1 | [fix-dialog.tsx:82](../../src/interfaces/web/presentation/statement-fix/fix-dialog.tsx#L82) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
-| a974f892dd36-1 | [fix-form.tsx:261](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L261) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
-| 273ef05e7293-1 | [fix-fund.tsx:170](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L170) | button / action | fix-choice | SOURCE CLASSIFIED; STATES OPEN |
-| a734612fe777-1 | [fix-fund.tsx:245](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L245) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 03a0d122d825-1 | [fix-start.tsx:21](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L21) | button / action | fix-start | SOURCE CLASSIFIED; STATES OPEN |
-| d8cf7f066934-1 | [fix-start.tsx:57](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L57) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d603b120b10e-1 | [fix-dialog.tsx:83](../../src/interfaces/web/presentation/statement-fix/fix-dialog.tsx#L83) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
+| a974f892dd36-1 | [fix-form.tsx:267](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L267) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
+| 273ef05e7293-1 | [fix-fund.tsx:172](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L172) | button / action | fix-choice | SOURCE CLASSIFIED; STATES OPEN |
+| a734612fe777-1 | [fix-fund.tsx:248](../../src/interfaces/web/presentation/statement-fix/fix-fund.tsx#L248) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 7af4d9053453-1 | [fix-start.tsx:19](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L19) | button / action | fix-start | SOURCE CLASSIFIED; STATES OPEN |
+| d8cf7f066934-1 | [fix-start.tsx:59](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L59) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6bcc92708025-1 | [statement-whole.tsx:82](../../src/interfaces/web/presentation/statement-fix/statement-whole.tsx#L82) | button / action | Check it | SOURCE CLASSIFIED; STATES OPEN |
 | b96924e48187-1 | [statement-whole.tsx:94](../../src/interfaces/web/presentation/statement-fix/statement-whole.tsx#L94) | button / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:141](../../src/interfaces/web/public/privacy/index.html#L141) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |

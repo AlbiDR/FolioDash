@@ -31,8 +31,8 @@
 }
 
 /* ---------- Month by month ---------- */
-/* One column in the reading order of a phone: the picker, the statement, its funds, then Compare all months. A wide
- * screen stands the picker above the statement in one narrow column, the funds beside both, and gives Compare all months
+/* One column in the reading order of a phone: the statement, the picker, its funds, then Compare all months. A wide
+ * screen stands the statement above the picker in one narrow column, the funds beside both, and gives Compare all months
  * a full-width row of its own (the scrolling tables need the width). The page answers to its own width, as the Portfolio
  * does, so a sidebar slide or a breakpoint never leaves it in between. */
 .months-frame {
@@ -46,25 +46,27 @@
   .months {
     /* min(), not minmax(): a grid grows a minmax() column to its largest size before it shares out the rest. */
     grid-template-columns: min(34%, 22.5rem) minmax(0, 1fr);
-    /* The statement's row takes the height that the funds are taller by, so the statement stays right under the picker. */
+    /* The picker's row takes the height that the funds are taller by, so the picker stays right under the statement. */
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "picker funds"
       "statement funds"
+      "picker funds"
       "compare compare";
     column-gap: var(--space-4);
     align-items: start;
   }
-  .months > .statement-picker {
-    grid-area: picker;
-  }
   .months > .month-summary {
     grid-area: statement;
-    /* Its own height: beside a long list of funds its rows would drift far apart. */
-    align-self: start;
+  }
+  /* The two columns end level, whichever is longer. What the picker holds stays at its top, where the steps are pressed. */
+  .months > .statement-picker {
+    grid-area: picker;
+    align-self: stretch;
+    align-content: start;
   }
   .months > .month-funds-card {
     grid-area: funds;
+    align-self: stretch;
   }
   .months > .month-matrices {
     grid-area: compare;
@@ -133,6 +135,15 @@
 /* The funds card holds the Portfolio's boxes, so it takes the Holdings card's container and gaps. */
 .month-funds-card > .card-subtitle {
   margin: 0 0 var(--space-3);
+}
+.month-funds-card .notice {
+  margin-block-end: var(--space-3);
+}
+/* On the narrowest phone Edit keeps its place beside the title. It is as wide as Cancel, which takes its place. */
+@container holdings (max-width: 24rem) {
+  .month-funds-card .fix-start {
+    min-inline-size: 7rem;
+  }
 }
 /* One card holds both tables; they are parted by a gap, not by a second card's frame. */
 .month-matrices > .matrix-block + .matrix-block {

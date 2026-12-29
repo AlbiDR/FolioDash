@@ -64,6 +64,15 @@ it("names the statements the changes were compared with in a panel its one row o
   expect(panel.textContent).toContain("15 October 2026 (month on month)");
 });
 
+it("keeps the row on the first month, where it says that nothing came before", async () => {
+  const first = { ...month, monthlyGain: null, yearToDateGain: null, yearOverYearGain: null };
+  render(<StatementCard month={first} label={undefined} invested={cents(4_100_000)} />, host);
+  (host.querySelector(".card-dialog > button") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".card-dialog > dialog")?.textContent).toContain("There is no earlier month");
+  });
+});
+
 it("says which month an early statement closes, since that month's column is the one tinted", () => {
   const dates = [date("2026-09-01"), date("2026-10-01"), date("2026-10-15")];
   const labels = statementLabels(dates);

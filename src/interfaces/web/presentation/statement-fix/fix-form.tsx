@@ -51,6 +51,8 @@ export function FixForm(props: {
   readonly date: IsoDate;
   /** The one fund to correct, on that fund's own page. Elsewhere every fund of the statement can be chosen. */
   readonly isin?: string | undefined;
+  /** The fund chosen first where every fund can be; the first one still held when left out. */
+  readonly startOn?: string | undefined;
   readonly saving: boolean;
   /** A save whose outcome is unknown is only checked, never sent again. */
   readonly locked: boolean;
@@ -67,7 +69,7 @@ export function FixForm(props: {
   const { ledger } = corrections;
   const hidden = usePrivacy();
   const [answers, setAnswers] = useState<Readonly<Record<string, FixAnswer>>>({});
-  const [chosen, setChosen] = useState(props.isin);
+  const [chosen, setChosen] = useState(props.isin ?? props.startOn);
   const [typed, setTyped] = useState<string>(date);
   const [added, setAdded] = useState<AddedFund | null>(null);
   const focusAfterRender = useFocusAfterRender();
@@ -108,6 +110,7 @@ export function FixForm(props: {
   ];
   const fixes = sent.flatMap((each) => (each.correction === undefined ? [] : [each.correction]));
   const taking = takingOffWith(ledger, date, fund.isin, changes);
+  const listedBefore = taking.outcome === "refused" && taking.why === "listed-before";
   const today = todayOnDevice();
   const movedTo = parseIsoDate(typed);
   const redated = movedTo !== null && movedTo !== date;
@@ -187,7 +190,10 @@ export function FixForm(props: {
         {() => (
           <div class="statement-fix-column">
             <ShowWhen value={!newest && answer.fate !== "removed"}>
-              <p class="statement-fix-context">To add or sell a fund, edit your newest statement.</p>
+              <p class="statement-fix-context">
+                {listedBefore && "You already had this fund, so it can't be removed. "}To add or sell a fund, edit your
+                newest statement.
+              </p>
             </ShowWhen>
             <div class="statement-fix-column" ref={fields}>
               <div class="statement-fix-column" key={adding ? NEW : fund.isin} data-fate={answer.fate ?? ""}>

@@ -29,7 +29,8 @@ export interface FundCardFund {
 /**
  * One fund as a raised card in a list: its name and ISIN, its value and return, and under a hairline its gain, net
  * invested (total invested once it is sold) and share, with the fund's color as a key. The whole card is the link to the fund. It is the list's `li`, so
- * what a list does to its rows (arrive, glide, leave) is passed to it.
+ * what a list does to its rows (arrive, glide, leave) is passed to it. While a fund is being picked, the card picks it
+ * and is no link.
  *
  * @catalogue Amounts and privacy
  * @instead a list item with a fund's name and figures laid out by hand
@@ -39,6 +40,7 @@ export function FundCard({
   color,
   class: own,
   style,
+  pick,
   ...attributes
 }: Omit<ComponentProps<"li">, "class" | "style"> & {
   readonly fund: FundCardFund;
@@ -46,6 +48,8 @@ export function FundCard({
   readonly color: FundColor | undefined;
   readonly class?: string | undefined;
   readonly style?: Readonly<Record<string, string | number>> | undefined;
+  /** The button that picks the fund, laid over the card while one is being picked. */
+  readonly pick?: JSX.Element | undefined;
 }): JSX.Element {
   const closed = fund.status === "closed";
   const { latest } = fund;
@@ -56,7 +60,7 @@ export function FundCard({
       class={["fund-card", fundClass(color), own].filter(Boolean).join(" ")}
       style={{ ...fundStyle(color), ...style }}
     >
-      <a href={`#fund/${fund.isin}`} class="holding">
+      <a {...(pick === undefined && { href: `#fund/${fund.isin}` })} class="holding">
         <span class="holding-top">
           <span class="holding-id">
             <span class="holding-name">{fund.name}</span>
@@ -99,6 +103,7 @@ export function FundCard({
           <Icon name="chevron" size={16} />
         </span>
       </a>
+      {pick}
     </li>
   );
 }

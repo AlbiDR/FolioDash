@@ -41,6 +41,7 @@ export function FixDialog(props: {
           corrections={held.current}
           date={fix.date}
           isin={props.isin}
+          startOn={fix.fund}
           saving={fix.saving}
           locked={fix.locked}
           outcome={<LiveStatus as="div">{fix.outcome}</LiveStatus>}

@@ -164,7 +164,8 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
     </PrivacyProvider>,
     host,
   );
-  find(".fix-start").click();
+  await startFixing();
+  picks()[0]?.click();
   await vi.waitFor(() => {
     find("#fix-value");
   });
@@ -224,7 +225,8 @@ async function openNewest(history: typeof ledger = ledger) {
     </PrivacyProvider>,
     host,
   );
-  find(".fix-start").click();
+  await startFixing();
+  picks()[0]?.click();
   await vi.waitFor(() => {
     find("#fix-fund");
   });

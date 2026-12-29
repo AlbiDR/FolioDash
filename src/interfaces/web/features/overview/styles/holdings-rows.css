@@ -51,14 +51,14 @@
   .holdings-list .holding {
     position: relative;
   }
-  .holdings-list .holding::before {
+  .holdings-list :is(.holding, .fix-pick)::before {
     --reach: calc(-1 * var(--space-2-5) - 1px);
     content: "";
     position: absolute;
     inset: var(--reach) 0 0 var(--reach);
   }
   /* A pressed card shrinks, and its reach makes up for it, as press-reach.css does for every other control. */
-  .holdings-list .holding:active::before {
+  .holdings-list :is(.holding, .fix-pick):active::before {
     inset: calc(var(--reach) - 2% - 2px) calc(-2% - 2px) calc(-2% - 2px) calc(var(--reach) - 2% - 2px);
   }
 }

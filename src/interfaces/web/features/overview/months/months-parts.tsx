@@ -28,8 +28,11 @@ export function StatementHeading(props: {
   );
 }
 
-/** Names the statements the comparisons were made against. Calculations follow the actual dates, so say which. */
-export function comparisonNote(month: OverviewModel["months"][number]): string | null {
+/**
+ * Names the statements the comparisons were made against. Calculations follow the actual dates, so say which. The first
+ * month says that there are none, so the card keeps its height and the steps under it stay where they are pressed.
+ */
+export function comparisonNote(month: OverviewModel["months"][number]): string {
   const parts = [
     month.monthlyGain !== null && month.previousDate !== null
       ? `${formatDateLong(month.previousDate)} (month on month)`
@@ -41,5 +44,7 @@ export function comparisonNote(month: OverviewModel["months"][number]): string |
       ? `${formatDateLong(month.yearOverYearFrom)} (year on year)`
       : null,
   ].filter((part): part is string => part !== null);
-  return parts.length === 0 ? null : `Compared with the statements dated ${parts.join(", ")}.`;
+  return parts.length === 0
+    ? "There is no earlier month to compare this statement with."
+    : `Compared with the statements dated ${parts.join(", ")}.`;
 }

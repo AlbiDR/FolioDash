@@ -144,19 +144,23 @@
 
 /* The fund card (presentation/cards/fund-card.tsx) is one raised control: a pointer lifts it on its shadow and leans its
  * chevron toward the fund, a press sinks it and it comes up slower than it went down. The card answers for its link, so the
- * link takes none of the shared control feedback. Under reduced motion only the shadow and the tint change. */
+ * link takes none of the shared control feedback, and neither does the button over it while a fund is picked. Under
+ * reduced motion only the shadow and the tint change. */
 .fund-card {
   outline: 0 solid var(--color-accent);
   outline-offset: 2px;
   transition:
     box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
     outline-width var(--duration-short) var(--ease-smooth),
+    border-color var(--time-layer) var(--ease-state),
     scale var(--sink-time, var(--time-release)) var(--ease-smooth),
     opacity var(--fade-time, var(--time-notice)) var(--ease-morph),
     z-index var(--time-notice) step-end;
 }
 .fund-card .holding-detail > svg {
-  transition: translate var(--duration-short) var(--ease-smooth);
+  transition:
+    translate var(--duration-short) var(--ease-smooth),
+    opacity var(--time-layer) var(--ease-state);
 }
 @media (hover: hover) and (pointer: fine) {
   .fund-card:hover {
@@ -167,17 +171,20 @@
   }
 }
 /* After hover, because a mouse that presses is still over the card. */
-.fund-card:has(> .holding:active) {
+.fund-card:has(> :is(.holding, .fix-pick):active) {
   --sink-time: var(--time-press);
   scale: var(--motion-press);
   box-shadow: var(--fund-card-press);
 }
-.fund-card:has(> .holding:focus-visible) {
+.fund-card:has(> :is(.holding, .fix-pick):focus-visible) {
   outline-width: 2px;
 }
 .shell
   .fund-card
-  > a.holding[href]:is(:hover, :active, :focus-visible):not(svg *):not(:disabled, [aria-disabled="true"]) {
+  > :is(a.holding[href], .fix-pick):is(:hover, :active, :focus-visible):not(svg *):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
   outline: none;
   scale: none;
   translate: none;

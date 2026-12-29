@@ -4,46 +4,48 @@ import { LiveStatus } from "../../shared/controls/live-status";
 import { ShowWhen } from "../../shared/ui/show-when";
 
 /**
- * The one way into changing a saved statement, at the head of every card that shows saved statements. Where the card lists them
- * it turns picking on and off; where it shows one, it opens that one.
+ * The one way into changing a saved statement, at the head of every card that lists saved statements or the funds of
+ * one. It turns picking on and off.
  *
  * @catalogue Actions
  * @instead a screen's own button, row or icon for correcting, replacing or deleting a saved statement
  */
 export function FixButton(props: {
-  /** Given where the card lists statements: whether one is being picked. */
-  readonly picking?: boolean;
+  readonly picking: boolean;
   readonly disabled: boolean;
   readonly onClick: () => void;
 }): JSX.Element {
-  const { picking } = props;
   return (
-    <Button
-      class="fix-start"
-      aria-pressed={picking}
-      aria-haspopup={picking === undefined ? "dialog" : undefined}
-      disabled={props.disabled}
-      onClick={props.onClick}
-    >
-      {picking === true ? "Cancel" : "Edit"}
+    <Button class="fix-start" aria-pressed={props.picking} disabled={props.disabled} onClick={props.onClick}>
+      {props.picking ? "Cancel" : "Edit"}
     </Button>
   );
 }
 
+const GUIDES = {
+  statement: ["Pick a statement", "You can fix it, use a new file for it, or delete it."],
+  fund: ["Pick a fund", "You can fix it, use a new file for the statement, or delete the statement."],
+} as const;
+
 /**
- * What to do while a statement is being picked, above the list it is picked from.
+ * What to do while a statement, or a fund of the one shown, is being picked, above the list it is picked from.
  *
  * @catalogue Messages and status
- * @instead a screen's own words on picking a statement to edit
+ * @instead a screen's own words on picking what to edit
  */
-export function FixGuide(props: { readonly picking: boolean }): JSX.Element {
+export function FixGuide(props: {
+  readonly picking: boolean;
+  /** What the list holds; statements when left out. */
+  readonly of?: keyof typeof GUIDES;
+}): JSX.Element {
+  const [ask, can] = GUIDES[props.of ?? "statement"];
   return (
     <ShowWhen value={props.picking}>
       {() => (
         <LiveStatus as="div">
           <div class="fix-guide">
-            <strong>Pick a statement</strong>
-            <span>You can fix it, use a new file for it, or delete it.</span>
+            <strong>{ask}</strong>
+            <span>{can}</span>
           </div>
         </LiveStatus>
       )}

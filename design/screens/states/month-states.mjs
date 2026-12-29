@@ -3,7 +3,7 @@
 import { text } from "../../file/lib.mjs";
 import * as D from "../../system/data.mjs";
 import { card, heading, fix, WHOLE } from "../wrong-kit.mjs";
-import { picker, statement, table } from "../months.mjs";
+import { funds, picker, statement, table } from "../months.mjs";
 
 const { months, labels, dates } = D.model;
 const labelOf = (m) => labels[dates.indexOf(m.date)];
@@ -35,15 +35,21 @@ function compared(p, c, last, hidden = false) {
   text(s, "A dash means the figure cannot be calculated from the statements recorded. Average growth is not shown yet.", "caption/regular", "color/muted", { fill: true });
 }
 const PICK = { date: nameOf(at), at: `Month ${CHOSEN + 1} of ${months.length}`, steps: ["Rest", "Rest", "Rest"] };
+/** The Funds card once Edit is pressed, and after a change is saved. Four funds are enough to show either. */
+const edited = (o) => (p, c) => funds(p, c.phone ? { pad: "space/3", inner: 324, columns: 1, count: 4, ...o } : { pad: "space/4", inner: 1103, columns: 3, count: 6, ...o });
+const PICKING = ["Editing: pick a fund of the statement shown", edited({ picking: true })], SAVED = ["A change was saved: what stands above the funds", edited({ saved: true })];
 
 export const phone = [
-  [["A statement that closes the month before", (p) => picker(p, false, PICK)], ["Its card carries the same name", (p, c) => chosen(p, c, false)]],
+  [["A statement that closes the month before", (p, c) => chosen(p, c, false)], ["The picker carries the same name", (p) => picker(p, false, PICK)]],
+  [PICKING, SAVED],
   [["Best month, filled", (p, c) => compared(p, c, CHOSEN)], ["Lowest month, outlined", (p, c) => compared(p, c, LOWEST)]],
   [["Amounts hidden: percentages stay", (p, c) => chosen(p, c, true)], ["Amounts hidden: only the percentage marks stay", (p, c) => compared(p, c, CHOSEN, true)]],
 ];
 export const desktop = [
-  [["A statement that closes the month before", (p) => picker(p, true, PICK), WHOLE]],
-  [["Its card carries the same name", (p, c) => chosen(p, c, false)], ["Amounts hidden: percentages stay", (p, c) => chosen(p, c, true)]],
+  [["A statement that closes the month before", (p, c) => chosen(p, c, false)], ["The picker carries the same name", (p) => picker(p, true, PICK, { sizingH: "fixed", w: 360 })]],
+  [["Amounts hidden: percentages stay", (p, c) => chosen(p, c, true)]],
+  [[...PICKING, WHOLE]],
+  [[...SAVED, WHOLE]],
   [["Best month filled, lowest outlined, and a rule where a new year starts", (p, c) => compared(p, c, CHOSEN), WHOLE]],
   [["Amounts hidden: only the percentage marks stay", (p, c) => compared(p, c, CHOSEN, true), WHOLE]],
 ];

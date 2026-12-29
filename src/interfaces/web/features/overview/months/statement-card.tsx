@@ -1,10 +1,5 @@
-import { FixButton } from "../../../presentation/statement-fix/fix-start";
-import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
-import { takenOffText } from "../../../presentation/statement-fix/taken-off-text";
-import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
-import { formatDateLong } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
@@ -24,12 +19,8 @@ export function StatementCard(props: {
   readonly month: OverviewMonth;
   readonly label: StatementLabel | undefined;
   readonly invested: EuroCents | null;
-  /** Present where a saved statement can be corrected. */
-  readonly fixing?: ReturnType<typeof useFixing> | undefined;
 }): JSX.Element {
   const { month } = props;
-  const note = comparisonNote(month);
-  const fix = props.fixing;
   return (
     <ValueCard
       headingId="statement-heading"
@@ -40,25 +31,6 @@ export function StatementCard(props: {
       value={month.value}
       invested={{ label: "Net invested", cents: props.invested }}
       gain={{ label: "Total gain", cents: month.gain, ratio: month.gainPercent }}
-      control={
-        fix === undefined ? undefined : (
-          <FixButton
-            disabled={fix.saving || fix.locked}
-            onClick={() => {
-              fix.pick(month.date, null);
-            }}
-          />
-        )
-      }
-      note={
-        fix === undefined ? undefined : (
-          <FixResult fix={fix} putBack>
-            {fix.deleted === null
-              ? (takenOffText(fix) ?? "This statement is corrected.")
-              : `The statement of ${formatDateLong(fix.deleted)} is deleted.`}
-          </FixResult>
-        )
-      }
       rows={
         <>
           <LedgerRow label="Month on month" kind="month">
@@ -73,13 +45,11 @@ export function StatementCard(props: {
         </>
       }
     >
-      {note !== null && (
-        <Stratum step={4} holds="row">
-          <CardDialog summary="Compared with which statements">
-            <p>{note}</p>
-          </CardDialog>
-        </Stratum>
-      )}
+      <Stratum step={4} holds="row">
+        <CardDialog summary="Compared with which statements">
+          <p>{comparisonNote(month)}</p>
+        </CardDialog>
+      </Stratum>
     </ValueCard>
   );
 }

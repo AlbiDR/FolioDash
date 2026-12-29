@@ -163,6 +163,8 @@ function Choice(
     readonly words: string;
     /** The words this button answers, heard with it because focus lands on it and not on them. */
     readonly describedBy?: string;
+    /** Beside the button: why the choice that would stand under it is not offered. */
+    readonly aside?: string | undefined;
   },
 ): JSX.Element {
   return (
@@ -177,6 +179,7 @@ function Choice(
       >
         {props.words}
       </Button>
+      {props.aside !== undefined && <p class="hint statement-fix-aside">{props.aside}</p>}
     </div>
   );
 }
@@ -267,7 +270,18 @@ export function FixFundFields(props: FundProps): JSX.Element {
       {bare && <GotBack {...props} />}
       {!opening && !bare && <Money {...props} />}
       {words}
-      {newest && !opening && holding.action === "Keep" && <Choice {...props} fate="sold" words="I sold all of it" />}
+      {newest && !opening && holding.action === "Keep" && (
+        <Choice
+          {...props}
+          fate="sold"
+          words="I sold all of it"
+          aside={
+            props.taking.outcome === "refused" && props.taking.why === "listed-before"
+              ? "You already had it, so it can't be removed."
+              : undefined
+          }
+        />
+      )}
       {sale && <Choice {...props} fate="kept" words="I did not sell it" />}
       {newest && !opening && holding.action === "Closed" && (
         <Choice {...props} fate="rebought" words="I bought it again" />

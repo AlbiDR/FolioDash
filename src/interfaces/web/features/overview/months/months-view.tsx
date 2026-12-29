@@ -25,20 +25,20 @@ const MONTH_PARTS = [
   ".month-summary .value-ledger-percent",
   ".month-funds-card .card-subtitle",
 ];
-/** The same of a fund's box. A fund is found by its page, because its place in the list is another when funds come or go. */
+/** The same of a fund's box. A fund is found by its ISIN, because its place in the list is another when funds come or go. */
 const FUND_PARTS = [".holding-isin", ".holding-headline", ".holding-fact > :last-child"];
 
 const monthParts = (model: OverviewModel): readonly string[] => [
   ...MONTH_PARTS,
   ...model.funds.flatMap((fund) =>
-    FUND_PARTS.map((part) => `.month-funds-card li:has(> a[href="${CSS.escape(`#fund/${fund.isin}`)}"]) ${part}`),
+    FUND_PARTS.map((part) => `.month-funds-card li[data-fund="${CSS.escape(fund.isin)}"] ${part}`),
   ),
 ];
 
 /**
- * Month by month (portfolio-mobile-redesign.md): the picker, the chosen statement as a value card, its funds as the
- * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the picker stands
- * above the statement, the funds beside both, and the comparison runs under them.
+ * Month by month (portfolio-mobile-redesign.md): the chosen statement as a value card, the picker, its funds as the
+ * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the statement
+ * stands above the picker, the funds beside both, and the comparison runs under them.
  */
 export function MonthsView(props: {
   readonly model: OverviewModel;
@@ -70,7 +70,7 @@ function Months(props: { readonly model: OverviewModel; readonly corrections?: C
   useStepCamera(surface, date ?? "", parts, usePrivacy());
   const { corrections } = props;
   const fix = useFixing(corrections, {
-    fallback: ".month-summary .fix-start",
+    fallback: ".month-funds-card .fix-start",
     // The month being looked at stays chosen under its new date.
     onMoved: (from, to) => {
       setSelected((chosen) => (chosen === from ? to : chosen));
@@ -95,14 +95,13 @@ function Months(props: { readonly model: OverviewModel; readonly corrections?: C
         </>
       ) : (
         <div ref={surface} class="months">
-          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
           <StatementCard
             month={month}
             label={labels[index]}
             invested={props.model.totals[observation]?.invested ?? null}
-            fixing={corrections === undefined ? undefined : fix}
           />
-          <MonthFunds funds={props.model.funds} month={month} />
+          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
+          <MonthFunds funds={props.model.funds} month={month} fix={corrections === undefined ? undefined : fix} />
           <CompareMonths model={props.model} index={index} />
         </div>
       )}

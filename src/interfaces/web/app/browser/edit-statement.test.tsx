@@ -1,21 +1,37 @@
 // First, as in the app: it changes how the page is rendered.
 import "preact/compat";
 import { render } from "preact";
-import { useState } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
-import { command, date, euros, fundStatement, syntheticIsin } from "../../../../../tests/fixtures/ledger-builders";
-import type { RemoteSave, StatementChange } from "../../../../applications/import/import-model";
-import type { TakenBackStatement } from "../../../../applications/session/session-model";
-import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
-import { type FundCommand, applyImport } from "../../../../core/statements/import-plan";
-import { amendStatements } from "../../../../core/statements/statement-change";
-import { type IsoDate, formatDateLong } from "../../../../core/values/iso-date";
-import { FundView } from "../../features/overview/fund-view";
-import { MonthsView } from "../../features/overview/months/months-view";
-import { SavedStatements } from "../../features/import/saved/saved-statements";
+import { command, euros } from "../../../../../tests/fixtures/ledger-builders";
 import { amountText } from "../../presentation/privacy/privacy-choice";
-import { PrivacyProvider } from "../../presentation/privacy/privacy";
-import { overviewFromLedger } from "../session/overview-from-ledger";
+import {
+  A,
+  B,
+  C,
+  SOLD,
+  LAST,
+  JANUARY,
+  FEBRUARY,
+  MARCH,
+  historyOf,
+  add,
+  january,
+  HISTORY,
+  PLACES,
+  show,
+  find,
+  button,
+  press,
+  choose,
+  typeIn,
+  said,
+  open,
+  save,
+  nameOf,
+  lineOf,
+  host,
+  clear,
+} from "../../../../../tests/fixtures/saves/edit-places";
 // In the app's order (app/main.tsx): motion reads its times and curves from the tokens.
 import "../../shared/tokens.css";
 import "../styles/shell.css";
@@ -25,195 +41,8 @@ import "../../presentation/statement-fix/statement-fix.css";
 
 // The panel that edits a saved statement, from each of the three places it opens: what had been put in by the first
 // statement, and taking a fund off one statement.
-const host = document.createElement("div");
-document.body.append(host);
-afterEach(() => {
-  render(null, host);
-  host.replaceChildren();
-});
+afterEach(clear);
 
-const [A, B, C, SOLD, LAST] = ["FUNDA", "FUNDB", "FUNDC", "FUNDS", "FUNDL"].map(syntheticIsin) as [
-  string,
-  string,
-  string,
-  string,
-  string,
-];
-const JANUARY = date("2026-01-31");
-const FEBRUARY = date("2026-02-28");
-const MARCH = date("2026-03-31");
-
-function historyOf(
-  ...months: readonly (readonly [IsoDate, readonly (readonly [string, number])[], readonly FundCommand[]])[]
-): LedgerState {
-  return months.reduce<LedgerState>((state, [on, listed, commands]) => {
-    const applied = applyImport(state, fundStatement(listed), on, commands, `r-${on}`, "valuation-date");
-    if (!applied.ok) throw new Error(applied.issues[0]?.message);
-    return applied.state;
-  }, EMPTY_LEDGER);
-}
-const start = (isin: string, paid: number) => command(isin, "Start", { openingNetInvested: euros(paid) });
-const add = (isin: string, paid: number) => command(isin, "Add", { moneyIn: euros(paid) });
-
-const january = [
-  JANUARY,
-  [
-    [A, 1100],
-    [B, 500],
-  ],
-  [start(A, 1000), start(B, 400)],
-] as const;
-/** A and B start the history, C and SOLD join in February, SOLD is sold in March and LAST is only in March. */
-const HISTORY = historyOf(
-  january,
-  [
-    FEBRUARY,
-    [
-      [A, 1150],
-      [B, 520],
-      [C, 300],
-      [SOLD, 80],
-    ],
-    [command(A, "Keep"), command(B, "Keep"), add(C, 290), add(SOLD, 75)],
-  ],
-  [
-    MARCH,
-    [
-      [A, 1200],
-      [B, 530],
-      [C, 310],
-      [LAST, 60],
-    ],
-    [
-      command(A, "Keep"),
-      command(B, "Keep"),
-      command(C, "Keep"),
-      command(SOLD, "Close", { moneyOut: euros(90) }),
-      add(LAST, 55),
-    ],
-  ],
-);
-
-const PLACES = ["fund", "months", "saved"] as const;
-type Place = (typeof PLACES)[number];
-
-/** One of the three places over a pretend spreadsheet that corrects and puts back as the real one does. */
-function show(place: Place, isin: string, { start: from = HISTORY, hidden = false } = {}) {
-  const sent: StatementChange[] = [];
-  const now = { ledger: from };
-  const overviewOf = (ledger: LedgerState) => overviewFromLedger(ledger, "recorded", undefined);
-  function Pretend() {
-    const [{ ledger, takenBack }, setState] = useState<{
-      readonly ledger: LedgerState;
-      readonly takenBack: TakenBackStatement | null;
-    }>({ ledger: from, takenBack: null });
-    now.ledger = ledger;
-    const save = {
-      newCommandId: () => "one",
-      check: vi.fn(),
-      revise: (change: StatementChange) => {
-        sent.push(change);
-        if (change.kind !== "amend") {
-          setState({ ledger: from, takenBack: null });
-          return Promise.resolve({ status: "recorded", ledger: from });
-        }
-        const result = amendStatements(ledger, change.of, change.funds, "next", change.date, change.changes);
-        if (!result.ok) throw new Error(result.message);
-        setState({ ledger: result.state, takenBack: { date: change.of, replaced: true } });
-        return Promise.resolve({ status: "recorded", ledger: result.state });
-      },
-    } as unknown as RemoteSave;
-    const shared = { save, workbookId: "book", takenBack, overviewOf };
-    const corrections = { ...shared, ledger, onLock: () => undefined, onNewFile: () => undefined };
-    if (place === "saved")
-      return (
-        <SavedStatements
-          ledger={ledger}
-          actions={{ ...shared, disabled: false, onReplace: () => undefined, onRecord: () => undefined }}
-        />
-      );
-    return place === "months" ? (
-      <MonthsView model={overviewOf(ledger)} corrections={corrections} />
-    ) : (
-      <FundView
-        model={overviewOf(ledger)}
-        isin={isin}
-        range="All"
-        onRangeChange={() => undefined}
-        corrections={corrections}
-      />
-    );
-  }
-  render(
-    <PrivacyProvider hidden={hidden}>
-      <Pretend />
-    </PrivacyProvider>,
-    host,
-  );
-  return { sent, now };
-}
-
-function find(selector: string): HTMLElement {
-  const found = host.querySelector<HTMLElement>(selector);
-  if (found === null) throw new Error(`nothing matches ${selector}`);
-  return found;
-}
-function button(words: string): HTMLButtonElement | undefined {
-  return [...host.querySelectorAll("button")].find(
-    (each) => each.textContent.trim() === words && each.closest("[inert]") === null,
-  );
-}
-async function press(words: string): Promise<void> {
-  await vi.waitFor(() => {
-    expect(button(words)).toBeDefined();
-  });
-  button(words)?.click();
-}
-async function choose(selector: string, value: string): Promise<void> {
-  const select = find(selector) as HTMLSelectElement;
-  select.value = value;
-  select.dispatchEvent(new Event("change", { bubbles: true }));
-  await vi.waitFor(() => {
-    expect((find(selector) as HTMLSelectElement).value).toBe(value);
-  });
-}
-async function typeIn(id: string, words: string): Promise<void> {
-  await vi.waitFor(() => {
-    find(`#${id}`);
-  });
-  const field = find(`#${id}`) as HTMLInputElement;
-  field.value = words;
-  field.dispatchEvent(new Event("input", { bubbles: true }));
-}
-const said = (): string => find("#fix-statement").textContent;
-/** Opens the statement of `on` in the panel, on the figures of `isin`. */
-async function open(place: Place, on: IsoDate, isin: string): Promise<void> {
-  if (place === "months") await choose(".statement-field select", on);
-  await press("Edit");
-  if (place !== "months") {
-    const row = `button[aria-label="Edit ${formatDateLong(on)}"]`;
-    await vi.waitFor(() => {
-      find(row);
-    });
-    find(row).click();
-  }
-  await vi.waitFor(() => {
-    expect((find("#fix-statement") as HTMLDialogElement).open).toBe(true);
-    expect(said()).toContain(`Edit ${formatDateLong(on)}`);
-  });
-  if (place !== "fund") await choose("#fix-fund", isin);
-}
-async function save(): Promise<void> {
-  const submit = find('.statement-fix button[type="submit"]') as HTMLButtonElement;
-  await vi.waitFor(() => {
-    expect(submit.disabled).toBe(false);
-  });
-  submit.click();
-  await vi.waitFor(() => {
-    expect(host.querySelector(".fix-saved")?.textContent).toContain("Saved");
-  });
-}
-const nameOf = (isin: string) => HISTORY.funds.find((fund) => fund.isin === isin)?.name ?? "";
 /** Focus is on the way back, and a screen reader hears `words` with it. */
 async function expectHeard(words: string): Promise<void> {
   await vi.waitFor(() => {
@@ -222,9 +51,6 @@ async function expectHeard(words: string): Promise<void> {
   const way = document.activeElement;
   expect(document.getElementById(way?.getAttribute("aria-describedby") ?? "")?.textContent).toContain(words);
 }
-const lineOf = (ledger: LedgerState, on: IsoDate, isin: string) =>
-  ledger.snapshots.find((snapshot) => snapshot.date === on)?.holdings[isin];
-
 it.each(PLACES)("corrects what had been put in by the first statement, from %s", async (place) => {
   const { sent, now } = show(place, A);
   await open(place, JANUARY, A);

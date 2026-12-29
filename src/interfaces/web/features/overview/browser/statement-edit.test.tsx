@@ -100,17 +100,15 @@ async function press(words: string): Promise<void> {
   button(words)?.click();
 }
 const panel = (): HTMLDialogElement | null => host.querySelector<HTMLDialogElement>("#fix-statement");
-/** Presses Edit and, where the page lists statements, picks the newest one. */
+/** Presses Edit and picks the first row: the newest statement of a fund, or a fund of the statement shown. */
 async function open(page: Page): Promise<void> {
   await press("Edit");
-  if (page === "fund") {
-    await vi.waitFor(() => {
-      expect(host.querySelector(".fix-pick")).not.toBeNull();
-    });
-    expect(button("Cancel")).toBeDefined();
-    expect(host.textContent).toContain("Pick a statement");
-    host.querySelector<HTMLButtonElement>(".fix-pick")?.click();
-  }
+  await vi.waitFor(() => {
+    expect(host.querySelector(".fix-pick")).not.toBeNull();
+  });
+  expect(button("Cancel")).toBeDefined();
+  expect(host.textContent).toContain(page === "fund" ? "Pick a statement" : "Pick a fund");
+  host.querySelector<HTMLButtonElement>(".fix-pick")?.click();
   await vi.waitFor(() => {
     expect(panel()?.open).toBe(true);
     expect(panel()?.querySelector(".statement-whole")).not.toBeNull();
@@ -243,7 +241,7 @@ it.each(["not-saved", "unknown"] as const)(
       expect(host.textContent).toContain(answer === "unknown" ? "Check what happened" : "Synthetic.");
     });
     expect(host.textContent).toContain(sentence(NEWEST));
-    expect(host.textContent).not.toContain("This statement is corrected.");
+    expect(host.textContent).not.toContain("is corrected.");
   },
 );
 
@@ -284,10 +282,7 @@ it("shows the statement after an older one deleted from Month by month", async (
   await vi.waitFor(() => {
     expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(older);
   });
-  await press("Edit");
-  await vi.waitFor(() => {
-    expect(panel()?.querySelector(".statement-whole")).not.toBeNull();
-  });
+  await open("months");
   await remove();
   await vi.waitFor(() => {
     expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(next);

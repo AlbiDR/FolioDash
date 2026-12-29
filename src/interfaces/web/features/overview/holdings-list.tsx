@@ -22,6 +22,8 @@ export function HoldingsList(props: {
   readonly onPoint: (isin: string | null) => void;
   /** The cards arrive with the one they lie on instead of each rising in turn: a card holding many keeps its arrival to one motion. */
   readonly still?: boolean;
+  /** Given while a fund is being picked: the button laid over each card, which then opens nothing else. */
+  readonly pick?: ((fund: OverviewFund) => JSX.Element) | undefined;
 }): JSX.Element {
   // Only the funds the card opened with rise, each in the turn it had then: a new order never sends one back to wait. One
   // that leaves only fades, and one a search brings back only fades in.
@@ -46,6 +48,7 @@ export function HoldingsList(props: {
         return (
           <FundCard
             key={fund.isin}
+            data-fund={fund.isin}
             fund={fund}
             color={props.colors.get(fund.isin)}
             class={[
@@ -57,6 +60,7 @@ export function HoldingsList(props: {
             style={turn === undefined ? undefined : chartArrivalOrder(turn)}
             inert={props.leaving.has(fund.isin)}
             aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
+            pick={props.pick?.(fund)}
             {...pointing(fund.isin)}
           />
         );

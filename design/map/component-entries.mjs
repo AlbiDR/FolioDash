@@ -201,10 +201,10 @@ export const components = {
   },
   "Fund card": {
     app: "FundCard, in HoldingsList",
-    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts"],
+    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts", "features/overview/months/month-funds.tsx", "presentation/statement-fix/fix-start.tsx"],
     variants: { Result: ["Gain", "Loss"] }, states: RFPD,
     status: "same",
-    notes: ["The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "Facts go from three in a row to two, then a list, as the card narrows.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
+    notes: ["The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "On Month by month, while a fund is picked to be edited, the whole card is one button named \"Edit\" with the fund, no link; its edge firms up and its arrow goes.", "Facts go from three in a row to two, then a list, as the card narrows.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
     undrawn: ["The narrow layouts"],
   },
   "Notice": {
@@ -356,7 +356,7 @@ export const components = {
     code: ["features/import/saved/statement-row.tsx", "features/import/styles/saved.css", "presentation/statement-fix/fix-start.tsx", "presentation/statement-fix/fix-form.tsx", "presentation/statement-fix/fix-fund.tsx", "presentation/statement-fix/taking-off.tsx"],
     variants: {}, states: [],
     status: "same",
-    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history.", "The panel asks what had been put in by then on the first statement, in place of money in or out.", "A fund can be taken off the first statement that lists it: the panel says whether it starts at the next one or leaves the history."],
+    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history. On Month by month the funds of the statement shown are picked instead (Fund card).", "The panel asks what had been put in by then on the first statement, in place of money in or out.", "A fund can be taken off the first statement that lists it: the panel says whether it starts at the next one or leaves the history. On a later one it says why the fund stays: beside \"I sold all of it\" on the newest statement, before the fields on an older one."],
   },
   "File field": {
     app: "FilePicker with look=\"box\"",
