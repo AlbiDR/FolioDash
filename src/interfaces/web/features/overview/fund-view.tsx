@@ -145,7 +145,7 @@ function FundPage(props: {
         action === undefined || action === null || action === "Start" || (lineValues[index - 1] ?? null) === null,
     };
   });
-  const estimateIntervals = estimatedGaps(steppedEndpoints(estimateEndpoints, start, indexes));
+  const estimateIntervals = estimatedGaps(steppedEndpoints(estimateEndpoints, start, indexes), true);
   const valuePoint = (index: number) => {
     const period = closes.get(dates[index] as IsoDate);
     return {
@@ -200,7 +200,7 @@ function FundPage(props: {
       })),
     },
   ];
-  const priceIntervals = estimatedPriceGaps(priceEndpoints);
+  const priceIntervals = estimatedPriceGaps(priceEndpoints, true);
   // Without a price in any period there is no other period to choose, so that chart is only its note.
   const priced = fund.prices?.some((price) => price !== null) === true;
   const priceBuckets: ReadonlyMap<number, PointBucket> =

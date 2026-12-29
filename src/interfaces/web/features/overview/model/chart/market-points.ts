@@ -7,7 +7,7 @@ import {
   monthSerial,
   utcMidnight,
 } from "../../../../../../core/values/iso-date";
-import type { EstimatedGapPath } from "../../../../presentation/charts/estimate/estimated-gap";
+import { type EstimatedGapPath, isNextDay } from "../../../../presentation/charts/estimate/estimated-gap";
 import type { ChartSeries } from "../../../../presentation/charts/line-chart-geometry";
 import type { OverviewModel } from "../overview-model";
 import { type Granularity, bucketOf } from "./chart-points";
@@ -102,9 +102,9 @@ function joined(open: EstimatedGapPath, next: EstimatedGapPath): EstimatedGapPat
 
 /**
  * The estimated stretches of a line with the days of its published prices in them, and the days since the last statement
- * after them. Daily draws every one; Weekly and Monthly draw one point for each period (`choosePoints`).
+ * after them. `paths` has the link between two days running too, so such statements can give way like any other. Daily draws every one; Weekly and Monthly draw one point for each period (`choosePoints`).
  */
-export function withMarketDays(
+function withMarketDays(
   model: Pick<OverviewModel, "dates" | "labels">,
   paths: readonly EstimatedGapPath[],
   line: MarketLine | undefined,
@@ -162,7 +162,10 @@ export function marketChart(
   step: Granularity,
   invested: EuroCents | null,
 ) {
-  const paths = withMarketDays(model, chart.paths, line, step, invested);
+  // Two days running have nothing between them to fill, so a link that still joins only those is no stretch.
+  const paths = withMarketDays(model, chart.paths, line, step, invested).filter(
+    ({ start, end, tail }) => tail === true || !isNextDay(start, end),
+  );
   const series = withoutReplaced(chart.series, paths);
   return {
     paths,

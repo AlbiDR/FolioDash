@@ -38,6 +38,7 @@ function drawn(funds: readonly PricedHolding[], step: Granularity) {
       netInvestedCents: 9000,
       cashUnmoved: true,
     })),
+    true,
   );
   const series = [
     {
@@ -113,6 +114,7 @@ describe("the points of a line with published prices", () => {
         valueCents: funds[0]?.values[index] ?? 0,
         netInvestedCents: paid[index] ?? 0,
       })),
+      true,
     );
     const line = marketValues(funds, dates) ?? undefined;
     const model = { dates, labels: statementLabels(dates) };
@@ -124,6 +126,52 @@ describe("the points of a line with published prices", () => {
     ]);
     // 131,00 less the 15,00 paid in on the way.
     expect(chart.paths[0]).toMatchObject({ beforeCashCents: 116_00, endCents: 131_00, heldNetInvestedCents: null });
+  });
+
+  describe("with statements on days running", () => {
+    const dates = [
+      ...["2026-02-01", "2026-02-28", "2026-03-01", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08"],
+      ...["2026-03-21", "2026-03-22", "2026-03-26", "2026-03-27", "2026-03-28"],
+    ] as IsoDate[];
+    const chartOf = (step: Granularity) => {
+      const values = dates.map((date) => Math.round(priceOn(date) * 1000) as EuroCents);
+      const fund = holding({ values, netInvested: dates.map(() => 9000 as EuroCents), units: dates.map(() => "10") });
+      const paths = estimatedGaps(
+        dates.map((date, at) => ({ time: utcMidnight(date), valueCents: values[at] ?? 0, netInvestedCents: 9000 })),
+        true,
+      );
+      const points = dates.map((date, at) => ({ time: utcMidnight(date), value: values[at] ?? 0 }));
+      const series = [{ id: "value", label: "Value", points }];
+      const line = marketValues([fund], dates) ?? undefined;
+      const model = { dates, labels: statementLabels(dates) };
+      const chart = marketChart(model, { paths, series, observations: series }, line, step, null);
+      return {
+        paths: chart.paths,
+        statements: (chart.series[0]?.points ?? []).map(({ time }) => text(time)),
+        market: chart.paths.flatMap(({ days }) => (days ?? []).map(({ time }) => text(time))),
+      };
+    };
+
+    it("are one for each month, with the first statement, the latest and the newest price", () => {
+      const { statements, market, paths } = chartOf("month");
+      expect(statements).toEqual(["2026-02-01", "2026-03-28"]);
+      expect(market).toEqual(["2026-02-27", "2026-04-30", "2026-05-29", "2026-06-17"]);
+      expect(continuous(paths)).toBe(true);
+    });
+
+    it("are one for each week", () => {
+      const { statements, market } = chartOf("week");
+      // Two weeks have a statement on their last trading day: their last statement is the point.
+      expect(statements).toEqual(["2026-02-01", "2026-03-08", "2026-03-28"]);
+      expect(market.slice(2, 6)).toEqual(["2026-02-20", "2026-02-27", "2026-03-13", "2026-03-20"]);
+    });
+
+    it("keep the prices after the latest one, and nothing is estimated between two days running", () => {
+      const { statements, paths } = chartOf("day");
+      expect(statements).toEqual(dates);
+      expect(paths.at(-1)?.tail).toBe(true);
+      expect(paths.every(({ start, end }) => end - start > 86_400_000)).toBe(true);
+    });
   });
 
   it("are the chart's own where there is no price at all", () => {

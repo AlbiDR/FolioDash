@@ -56,6 +56,7 @@ export interface Dashboard {
   readonly allTimes: readonly number[];
   readonly totalSeries: readonly ChartSeries[];
   /** Visual-only candidate intervals, built from every recorded statement rather than sampled chart points. */
+  /** Every link of the line, those between two days running included: `marketChart` takes them out. */
   readonly estimatedIntervals: readonly EstimatedGapPath[];
   /** All recorded portfolio observations, independent of the visible sampling step. */
   readonly estimateObservations: readonly ChartSeries[];
@@ -131,6 +132,7 @@ export function computeDashboard(
         start,
         indexes,
       ),
+      true,
     ),
     estimateObservations: [
       { id: "value", label: "Portfolio value", points: indexes.map(valuePoint) },

@@ -44,8 +44,12 @@ export interface GapEndpoint {
   readonly cashUnmoved?: boolean;
 }
 
-/** Join adjacent endpoints only. Where the chart is stepped, the caller passes the stepped points (`steppedEndpoints`). */
-export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly EstimatedGapPath[] {
+/**
+ * Join adjacent endpoints only. Where the chart is stepped, the caller passes the stepped points (`steppedEndpoints`).
+ * Statements on two days running have nothing between them to illustrate; `nextDay` gives that link too, for a caller that
+ * joins stretches over the statements it leaves out.
+ */
+export function estimatedGaps(endpoints: readonly GapEndpoint[], nextDay = false): readonly EstimatedGapPath[] {
   if (
     endpoints.some(
       (endpoint, index) =>
@@ -65,7 +69,7 @@ export function estimatedGaps(endpoints: readonly GapEndpoint[]): readonly Estim
       after.valueCents === null ||
       before.netInvestedCents === null ||
       after.netInvestedCents === null ||
-      after.time - before.time <= DAY_MILLISECONDS
+      (!nextDay && isNextDay(before.time, after.time))
     )
       continue;
     const path = estimatedGapPath({
@@ -120,7 +124,7 @@ export interface PriceEndpoint {
  * there as euros times 100 and comes back out as the same euros; this is only how the one layer is shared, and none
  * of it is a recorded price or an input to a calculation. Where either price is missing, nothing is illustrated.
  */
-export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[]): readonly EstimatedGapPath[] {
+export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[], nextDay = false): readonly EstimatedGapPath[] {
   if (
     endpoints.some(
       (endpoint, index) =>
@@ -138,7 +142,7 @@ export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[]): readonl
       after.breakBefore === true ||
       !Number.isFinite(before.price) ||
       !Number.isFinite(after.price) ||
-      after.time - before.time <= DAY_MILLISECONDS
+      (!nextDay && isNextDay(before.time, after.time))
     )
       continue;
     const startCents = before.price * 100;
@@ -155,6 +159,11 @@ export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[]): readonl
     });
   }
   return paths;
+}
+
+/** Whether one day follows the other, so that no day lies between them. */
+export function isNextDay(from: number, to: number): boolean {
+  return to - from <= DAY_MILLISECONDS;
 }
 
 /** Locate the interval at a date without creating a point for every missing day. */
