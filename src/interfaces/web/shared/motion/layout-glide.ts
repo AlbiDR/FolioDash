@@ -58,6 +58,17 @@ const carries = new Map<HTMLElement, { readonly animation: Animation; laid: Laid
 /** The follows added to carries, ended together with them. */
 const follows = new Set<Animation>();
 
+/** How far a carried part is drawn from where it is laid out, its slide and the follows added to it together. */
+function drawnOffset(part: HTMLElement): {
+  readonly x: number;
+  readonly y: number;
+} {
+  const style = getComputedStyle(part);
+  const matrix = /^matrix\(([^)]*)\)/.exec(style.transform)?.[1]?.split(",").map(Number);
+  const [x = 0, y = 0] = (style.translate === "none" ? "" : style.translate).split(" ").map(Number.parseFloat);
+  return { x: (matrix?.[4] ?? 0) + (x || 0), y: (matrix?.[5] ?? 0) + (y || 0) };
+}
+
 const PAGE_ROOTS = "#main-content > :is(.dash, .screen, .account, .import), #main-content > .route-frame > .import";
 /** What stands above the page and lines up with its cards: the header and the notices. They ride with the page, whole. */
 const ABOVE_PAGE = ".content-inner > :not(#main-content, .shell-footer)";
@@ -95,7 +106,14 @@ function placed(part: HTMLElement, memo: Map<HTMLElement, LaidOut>): Placed {
   const start = root ? 0 : origin(parent, memo).left;
   const span = Math.max(1, root ? document.documentElement.clientWidth : parent.clientWidth);
   const width = part.offsetWidth;
-  return { left, top, width, height: part.offsetHeight, across: (left - start) / span, share: width / span };
+  return {
+    left,
+    top,
+    width,
+    height: part.offsetHeight,
+    across: (left - start) / span,
+    share: width / span,
+  };
 }
 
 /**
@@ -140,6 +158,14 @@ function layerTiming(): { readonly duration: number; readonly easing: string } {
   };
 }
 
+function endFollows(part: HTMLElement): void {
+  for (const follow of follows) {
+    if ((follow.effect as KeyframeEffect | null)?.target !== part) continue;
+    follow.cancel();
+    follows.delete(follow);
+  }
+}
+
 /** Marks the document while a part is carried, so the shell cuts what comes in from beyond its side, and only then. */
 function sayCarrying(): void {
   const running = [...carries.values()].some((carry) => carry.animation.playState === "running");
@@ -173,9 +199,17 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
       continue;
     }
     if (jumped.some((other) => other.part !== part && other.part.contains(part))) continue;
+    // Crossed back midway, the part is not where it was laid out but where its slide had brought it: the way back starts
+    // there, and the follows of the slide it replaces end with it.
+    const state = carries.get(part)?.animation.playState;
+    const running = state === "running" || state === "paused";
+    const drawn = running ? drawnOffset(part) : { x: 0, y: 0 };
+    if (running) endFollows(part);
+    const x = drawn.x - jump.x;
+    const y = drawn.y - jump.y;
     const animation = motion.play(
       part,
-      [{ transform: `translate(${String(-jump.x)}px, ${String(-jump.y)}px)` }, { transform: "none" }],
+      [{ transform: `translate(${String(x)}px, ${String(y)}px)` }, { transform: "none" }],
       timing,
     );
     if (animation !== null) {

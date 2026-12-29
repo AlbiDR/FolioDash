@@ -54,6 +54,9 @@ export function useSplitLists(box: { readonly current: HTMLDivElement | null }, 
         };
       };
       const from = read();
+      // A move still running is in what was just read, so the new one starts where the lists are drawn. It is ended before
+      // the new places are read, or they would be read under it (R4, turn from where it is).
+      for (const part of [element, ...parts]) motion.stop(part);
       element.toggleAttribute("data-split", split);
       if (parts.length < 2) return;
       const to = read();
