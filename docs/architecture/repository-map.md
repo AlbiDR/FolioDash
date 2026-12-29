@@ -65,6 +65,7 @@ src/
         │   ├── browser/
         │   ├── demo/
         │   ├── platform/
+        │   ├── portfolio/
         │   ├── session/
         │   │   ├── checkpoint/
         │   │   ├── checkpoint-suites/

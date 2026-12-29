@@ -5,6 +5,7 @@ import { statementSave, longSaves, otherSaves } from "./wrong-saves.mjs";
 import { errors, confirms } from "./wrong-problems.mjs";
 import { empty } from "./wrong-empty.mjs";
 import { signIn, header, hidden } from "./wrong-connect.mjs";
+import { priceOffer } from "./states/price-offer-states.mjs";
 import { portfolioStates } from "./states/portfolio-states.mjs";
 import { fundStates } from "./states/fund-states.mjs";
 import { readingStates, hiddenStates } from "./states/chart-states.mjs";
@@ -34,7 +35,7 @@ export const boards = [
   page("Cash questions", cashQuestions),
   stepBoard,
   page("Reading a chart", readingStates),
-  page("Portfolio states", portfolioStates),
+  page("Portfolio states", [...portfolioStates, ...priceOffer]),
   page("Fund states", fundStates),
   page("Hidden amounts on charts", hiddenStates),
   page("Your data states", yourData),

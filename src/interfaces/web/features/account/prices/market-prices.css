@@ -33,6 +33,10 @@
   font-size: var(--text-small);
 }
 
+.prices-see {
+  margin-top: var(--space-4);
+}
+
 /* ---------- What it adds, drawn ---------- */
 .price-promise {
   display: grid;

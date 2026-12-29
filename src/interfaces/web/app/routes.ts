@@ -9,7 +9,11 @@ export type Route =
   | { readonly name: "fund"; readonly isin: string }
   | { readonly name: "import" }
   | { readonly name: "history" }
-  | { readonly name: "connection" };
+  /** Your data; `row` is the row a link leads to, opened. */
+  | { readonly name: "connection"; readonly row?: "prices" };
+
+/** Market prices on Your data, opened. */
+export const PRICES_HREF = "#connection/prices";
 
 /** Reads the address fragment. Anything unknown, including a malformed fund identifier, is the overview. */
 export function routeFrom(hash: string): Route {
@@ -18,6 +22,7 @@ export function routeFrom(hash: string): Route {
   if (hash === "#import") return { name: "import" };
   if (hash === "#history") return { name: "history" };
   if (hash === "#connection") return { name: "connection" };
+  if (hash === PRICES_HREF) return { name: "connection", row: "prices" };
   if (hash === "#months") return { name: "months" };
   if (hash === "#checkpoints") return { name: "checkpoints" };
   if (hash.startsWith("#fund/")) {
@@ -33,7 +38,10 @@ export function navEntryOf(route: Route): "overview" | "expenses" | "activity" |
   return route.name === "history" ? "import" : route.name;
 }
 
-export const hrefOf = (route: Route): string => (route.name === "fund" ? `#fund/${route.isin}` : `#${route.name}`);
+export function hrefOf(route: Route): string {
+  if (route.name === "fund") return `#fund/${route.isin}`;
+  return route.name === "connection" && route.row === "prices" ? PRICES_HREF : `#${route.name}`;
+}
 
 /** The screens that open from another one, and so have an arrow back in the title bar. */
 const isDetail = (route: Route): boolean =>

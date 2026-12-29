@@ -25,6 +25,8 @@ export function ConnectionRoute(props: {
   setExpenseLocked: Dispatch<StateUpdater<boolean>>;
   session: Session;
   demo: DemoMode;
+  /** A link led to Market prices, so its row is open. */
+  openPrices?: boolean;
 }): JSX.Element {
   const { data, expenseData, checkpointData, clientConfigured, setClientId, setExpenseLocked, session, demo } = props;
   // Only this page says how long ago something happened, so only this page is drawn again every minute.
@@ -48,6 +50,7 @@ export function ConnectionRoute(props: {
       now={now}
       clientConfigured={clientConfigured}
       demo={demo.open !== null}
+      openPrices={props.openPrices === true}
       fundColors={fundColors(overviewFor(data.ledger, "recorded", data.units, data.market).funds)}
       expenseCommands={expenseData.commands.length}
       checkpointCount={

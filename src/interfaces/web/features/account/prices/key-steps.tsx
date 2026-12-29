@@ -6,7 +6,7 @@ import { Field } from "../../../shared/controls/field";
 import { PendingButton } from "../../../shared/controls/pending-button";
 import { Icon } from "../../../shared/ui/icons";
 import { PricePromise } from "./price-promise";
-import { KEY_SERVICE, NOT_A_KEY } from "./prices-text";
+import { KEY_SERVICE, NOT_A_KEY, PRICE_FACTS } from "./prices-text";
 
 /** One of the steps: its number, which becomes a tick once the step is behind the person. */
 function KeyStep(props: {
@@ -29,6 +29,8 @@ function KeyStep(props: {
  * shown while it is typed, so a wrong copy can be seen, and is never shown again.
  */
 export function KeySteps(props: {
+  /** With everything a person may want to know before deciding, in place of the short line at the foot. */
+  readonly explained: boolean;
   readonly working: boolean;
   readonly disabled: boolean;
   readonly onKey: (key: string) => void;
@@ -53,6 +55,16 @@ export function KeySteps(props: {
         <h3>See every day in between</h3>
         <p class="hint">Real published prices, for free. Your statements never change.</p>
       </div>
+      {props.explained && (
+        <dl class="facts prose">
+          {PRICE_FACTS.map(({ about, answer }) => (
+            <div key={about}>
+              <dt>{about}</dt>
+              <dd>{answer}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ol>
         <KeyStep number={1} done={usable}>
           <div class="price-words">
@@ -95,9 +107,12 @@ export function KeySteps(props: {
         busyLabel="Checking your key…"
         disabled={props.disabled || typed === ""}
       />
-      <p class="hint">
-        Your key is kept in your own Google Drive. {KEY_SERVICE.name} sees it and which funds you hold, never how much.
-      </p>
+      {!props.explained && (
+        <p class="hint">
+          Your key is kept in your own Google Drive. {KEY_SERVICE.name} sees it and which funds you hold, never how
+          much.
+        </p>
+      )}
     </form>
   );
 }

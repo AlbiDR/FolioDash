@@ -54,6 +54,8 @@ export interface AccountViewProps {
   readonly clientConfigured: boolean;
   /** On the made-up account of demo mode, whose sheet and folder have no address to open. */
   readonly demo?: boolean;
+  /** A link led to Market prices: its row is open and the page goes to it. */
+  readonly openPrices?: boolean;
   readonly actions: AccountActions;
   readonly expenseCommands?: number;
   readonly expenseDays?: number;

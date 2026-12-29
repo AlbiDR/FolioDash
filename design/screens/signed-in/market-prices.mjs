@@ -31,10 +31,29 @@ function step(p, n, done) {
 }
 const two = (p, title, detail, style) => { const g = P.group(p, title); text(g, title, style, "color/text", { fill: true }); P.para(g, detail); return g; };
 
-/** Off: what it adds, then the two steps. `typed` is what stands in the field, `wrong` when it is no key, `busy` while it is tried. */
-export function adding(p, phone, { typed, wrong, busy, w = phone ? 324 : 514 } = {}) {
+/** What a person may want to know before deciding (PRICE_FACTS), a hairline above each. */
+const FACTS = [
+  ["What you get", "Your charts show every trading day. Days without a published price stay estimated."],
+  ["What it costs", "Nothing. A free EODHD key is enough."],
+  ["What EODHD sees", "Your key and which funds you hold, never how much."],
+  ["Where your key is kept", "In your own Google Drive. Turning prices off removes it."],
+];
+function facts(p) {
+  const list = P.group(p, "Facts", "space/3");
+  for (const [about, answer] of FACTS) {
+    const f = P.group(list, about, "space/2");
+    P.divider(f);
+    const g = P.group(f, "Words");
+    text(g, about, "small/semibold", "color/muted", { fill: true });
+    P.para(g, answer, "color/text");
+  }
+}
+
+/** Off: what it adds, then the two steps. `brief` in the panel over the chart, where the person has already said yes. `typed` is what stands in the field, `wrong` when it is no key, `busy` while it is tried. */
+export function adding(p, phone, { typed, wrong, busy, brief, w = phone ? 324 : 514 } = {}) {
   promise(p, w);
   two(p, "See every day in between", "Real published prices, for free. Your statements never change.", "lead/semibold");
+  if (!brief) facts(p);
   const steps = P.group(p, "Steps", "space/4"), first = step(steps, 1, typed && !wrong);
   const get = frame(first, { name: "Get your free key", layout: phone ? "v" : "h", gap: "space/3", ...(phone ? {} : { cross: "center" }) });
   two(get, "Get your free key", "EODHD, a price service, gives you one when you sign up.", "body/semibold");
@@ -42,7 +61,7 @@ export function adding(p, phone, { typed, wrong, busy, w = phone ? 324 : 514 } =
   const note = wrong && "That does not look like a key. Copy it again from your EODHD account.";
   P.field(step(steps, 2), "Paste it here", typed ?? " ", { error: note || undefined });
   instance(p, C.Button, { Kind: "Accent", Interaction: busy ? "Busy" : typed ? "Rest" : "Disabled", Label: busy ? "Checking your key…" : "Turn on market prices" }, { ...(phone ? P.full : { width: 232 }), height: 48 });
-  P.para(p, "Your key is kept in your own Google Drive. EODHD sees it and which funds you hold, never how much.");
+  if (brief) P.para(p, "Your key is kept in your own Google Drive. EODHD sees it and which funds you hold, never how much.");
 }
 
 /** The last year, fund by fund: a strip is as long as that fund's prices reach, in the fund's own color. */

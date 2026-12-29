@@ -154,6 +154,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 20c78aa57dd9-1 | [page-change.test.tsx:209](../../src/interfaces/web/app/browser/page-change.test.tsx#L209) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | e2962888f853-1 | [page-change.test.tsx:259](../../src/interfaces/web/app/browser/page-change.test.tsx#L259) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
 | 1860f2cd30dd-1 | [sidebar-place.test.tsx:46](../../src/interfaces/web/app/browser/sidebar-place.test.tsx#L46) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| bf031ce4f080-1 | [price-offer.tsx:52](../../src/interfaces/web/app/portfolio/price-offer.tsx#L52) | button / action | Add real prices | SOURCE CLASSIFIED; STATES OPEN |
+| e2b68abf86dc-1 | [price-offer.tsx:61](../../src/interfaces/web/app/portfolio/price-offer.tsx#L61) | button / action | No thanks | SOURCE CLASSIFIED; STATES OPEN |
+| 914eb4fe89c1-1 | [price-offer.tsx:76](../../src/interfaces/web/app/portfolio/price-offer.tsx#L76) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | 93eb4db027ef-1 | [theme-switch.tsx:111](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L111) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | b9db5ad9aaa4-1 | [theme-switch.tsx:123](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L123) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
@@ -163,8 +166,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 672f25606bd9-1 | [account-view.tsx:52](../../src/interfaces/web/features/account/account-view.tsx#L52) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
 | bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:94](../../src/interfaces/web/features/account/demo-notice.tsx#L94) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 8f5b2abbfd52-1 | [key-steps.tsx:69](../../src/interfaces/web/features/account/prices/key-steps.tsx#L69) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 54dbfbe971ec-1 | [market-prices-row.tsx:71](../../src/interfaces/web/features/account/prices/market-prices-row.tsx#L71) | button / action | Use another key | SOURCE CLASSIFIED; STATES OPEN |
+| 8f5b2abbfd52-1 | [key-steps.tsx:81](../../src/interfaces/web/features/account/prices/key-steps.tsx#L81) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9c90e643c5d5-1 | [market-prices.tsx:79](../../src/interfaces/web/features/account/prices/market-prices.tsx#L79) | button / action | Use another key | SOURCE CLASSIFIED; STATES OPEN |
+| cb7fb1bf0701-1 | [prices-panel.tsx:57](../../src/interfaces/web/features/account/prices/prices-panel.tsx#L57) | button / action | See them on your chart | SOURCE CLASSIFIED; STATES OPEN |
 | bd77c0c5b78c-1 | [account-client-id.tsx:27](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L27) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b9a4846e7d85-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 7d606f96651c-1 | [account-foot.tsx:18](../../src/interfaces/web/features/account/sections/account-foot.tsx#L18) | button / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
@@ -264,7 +268,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 0ada75dee17f-1 | [overview-holdings.tsx:53](../../src/interfaces/web/features/overview/overview-holdings.tsx#L53) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
 | ebf6ed5fe131-1 | [overview-holdings.tsx:151](../../src/interfaces/web/features/overview/overview-holdings.tsx#L151) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6d3488fd7e9e-1 | [overview-holdings.tsx:168](../../src/interfaces/web/features/overview/overview-holdings.tsx#L168) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:127](../../src/interfaces/web/features/overview/overview-view.tsx#L127) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:129](../../src/interfaces/web/features/overview/overview-view.tsx#L129) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 62e9b24aced7-1 | [statement-history.tsx:153](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L153) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | afe9cc389a46-1 | [amount-field.tsx:90](../../src/interfaces/web/presentation/amount-field.tsx#L90) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
@@ -273,7 +277,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 5e0f8b73bc19-1 | [reveal-gate.test.tsx:27](../../src/interfaces/web/presentation/browser/reveal-gate.test.tsx#L27) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
-| ecafafbbc15c-1 | [inspection-details.tsx:40](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L40) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| ecafafbbc15c-1 | [inspection-details.tsx:41](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L41) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
 | 9d06f69439e6-1 | [monthly-bars.tsx:300](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L300) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d343091fd947-1 | [fund-draft-fields.tsx:37](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L37) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -342,7 +346,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 4600cc03541f-1 | [pending-button.tsx:69](../../src/interfaces/web/shared/controls/pending-button.tsx#L69) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8b0a33cc4e44-1 | [privacy-link.tsx:13](../../src/interfaces/web/shared/controls/privacy-link.tsx#L13) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 7b124a872405-1 | [row-link.tsx:24](../../src/interfaces/web/shared/controls/row-link.tsx#L24) | a / action | {["row-link plain", props.tone === "warning" ? "row-link-warning" : "", props.class ? | SOURCE CLASSIFIED; STATES OPEN |
-| 0e68a9a07e6e-1 | [tool-row.tsx:64](../../src/interfaces/web/shared/controls/rows/tool-row.tsx#L64) | a / action | row-link plain tool-row | SOURCE CLASSIFIED; STATES OPEN |
+| 0e68a9a07e6e-1 | [tool-row.tsx:67](../../src/interfaces/web/shared/controls/rows/tool-row.tsx#L67) | a / action | row-link plain tool-row | SOURCE CLASSIFIED; STATES OPEN |
 | e2f4780af4e3-1 | [select-field.tsx:28](../../src/interfaces/web/shared/controls/select-field.tsx#L28) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9164c19ad9a4-1 | [use-kept.test.tsx:15](../../src/interfaces/web/shared/hooks/browser/use-kept.test.tsx#L15) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

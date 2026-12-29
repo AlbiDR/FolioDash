@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
@@ -11,6 +11,7 @@ import { PageNav } from "../../shared/ui/page-nav";
 import { type Dashboard, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
+import { ChartOffer } from "../../presentation/charts/inspection/chart-offer";
 import { Icon } from "../../shared/ui/icons";
 import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewKpi, OverviewModel } from "./model/overview-model";
@@ -54,6 +55,7 @@ export function OverviewView(props: {
   /** Value-only observations drawn on the performance chart. Never part of the statements' figures. */ readonly checkpoints?: readonly CheckpointMarker[];
   /** Today's date, so the Portfolio can ask for the next statement when it is due. */ readonly today?: IsoDate;
   /** True while a history change has an unconfirmed outcome. */ readonly pendingChange?: boolean;
+  /** What the app offers about the estimated days, on the chart that shows them. */ readonly offer?: ComponentChildren;
 }): JSX.Element {
   // The analysis and the facts lie below the first screen: a page change is not kept waiting for them.
   const settled = usePageSettled();
@@ -150,31 +152,33 @@ export function OverviewView(props: {
       />
 
       <div class="cell-8 portfolio-trend">
-        <LineChart
-          id="total-chart"
-          inspectionTooltip
-          fillHeight
-          updateKey={`${props.range}${market === undefined ? "" : " market"}`}
-          title="Performance"
-          rings="always"
-          note={`Portfolio value against net invested.${step.note}`}
-          range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
-          {...step.chartProps(d.buckets)}
-          description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
-          series={line.series}
-          estimatedIntervals={line.paths}
-          estimateObservations={line.observations}
-          fillFirst
-          formatTime={monthLabel}
-          nameObservation={observationName(
-            props.model.dates,
-            props.model.labels,
-            markers.map((marker) => marker.date),
-          )}
-          formatValue={euroLabel}
-          formatAxisValue={euroAxisLabel}
-          emptyMessage="There is nothing to plot yet."
-        />
+        <ChartOffer.Provider value={props.offer}>
+          <LineChart
+            id="total-chart"
+            inspectionTooltip
+            fillHeight
+            updateKey={`${props.range}${market === undefined ? "" : " market"}`}
+            title="Performance"
+            rings="always"
+            note={`Portfolio value against net invested.${step.note}`}
+            range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
+            {...step.chartProps(d.buckets)}
+            description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
+            series={line.series}
+            estimatedIntervals={line.paths}
+            estimateObservations={line.observations}
+            fillFirst
+            formatTime={monthLabel}
+            nameObservation={observationName(
+              props.model.dates,
+              props.model.labels,
+              markers.map((marker) => marker.date),
+            )}
+            formatValue={euroLabel}
+            formatAxisValue={euroAxisLabel}
+            emptyMessage="There is nothing to plot yet."
+          />
+        </ChartOffer.Provider>
       </div>
 
       <HoldingsCard funds={funds} dates={dates} held={held} closed={d.closed} />

@@ -37,6 +37,8 @@ export function ToolRow(
     /** A `StatusTag` beside the name, for a task that waits on the person. */
     readonly status?: ComponentChildren;
     readonly class?: string;
+    /** Whether it starts open, for a link that leads to it. */
+    readonly open?: boolean;
     readonly children: ComponentChildren;
   },
 ): JSX.Element {
@@ -44,6 +46,7 @@ export function ToolRow(
     <div class="tool-item">
       <InlineDisclosure
         class={props.class === undefined ? "tool-row" : `tool-row ${props.class}`}
+        {...(props.open === undefined ? {} : { open: props.open })}
         summary={<Words name={props.name} description={props.description} status={props.status} />}
       >
         <div class="tool-body">{props.children}</div>

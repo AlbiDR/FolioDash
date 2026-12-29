@@ -1,9 +1,10 @@
 import { memo } from "preact/compat";
-import { useState } from "preact/hooks";
+import { useContext, useState } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import type { ChartSeries } from "../line-chart-geometry";
 import { ChartDay } from "./chart-day";
+import { ChartOffer } from "./chart-offer";
 import type { ObservationName } from "./observation-name";
 
 /** What one observation of a chart is: a recorded date (the default) or a month. Words in the tools and table follow it. */
@@ -141,38 +142,42 @@ export function ChartInspectionDetails(props: {
   // The values table is the largest part of a chart card (a row for every plotted date) and sits behind a closed row, so
   // it is built when the row is first opened and kept afterwards. This halves what the Portfolio mounts when it opens.
   const [opened, setOpened] = useState(false);
+  const offer = useContext(ChartOffer);
   return (
-    <CardDialog
-      class="chart-table"
-      summary="Chart details"
-      title={`${props.title}: chart details`}
-      onOpening={() => {
-        setOpened(true);
-      }}
-    >
-      <div class="chart-tools">
-        <div class="chart-tools-heading">
-          <h3>Chart tools</h3>
-          {props.note !== undefined && <p class="chart-note">{props.note}</p>}
+    <>
+      {offer}
+      <CardDialog
+        class="chart-table"
+        summary="Chart details"
+        title={`${props.title}: chart details`}
+        onOpening={() => {
+          setOpened(true);
+        }}
+      >
+        <div class="chart-tools">
+          <div class="chart-tools-heading">
+            <h3>Chart tools</h3>
+            {props.note !== undefined && <p class="chart-note">{props.note}</p>}
+          </div>
+          {props.legend}
+          <p class="hint chart-inspection-hint">
+            {props.hint ??
+              `Explore ${props.step === "month" ? "months" : "dates"} with the slider. Escape, or the reset icon beside the chart, returns it to its default view.`}
+          </p>
+          {props.toolNote !== undefined && <p class="chart-tool-note">{props.toolNote}</p>}
         </div>
-        {props.legend}
-        <p class="hint chart-inspection-hint">
-          {props.hint ??
-            `Explore ${props.step === "month" ? "months" : "dates"} with the slider. Escape, or the reset icon beside the chart, returns it to its default view.`}
-        </p>
-        {props.toolNote !== undefined && <p class="chart-tool-note">{props.toolNote}</p>}
-      </div>
-      {opened && (
-        <ChartValuesTable
-          id={props.id}
-          title={props.title}
-          {...(props.step === undefined ? {} : { step: props.step })}
-          series={props.series}
-          times={props.times}
-          nameObservation={props.nameObservation}
-          show={props.show}
-        />
-      )}
-    </CardDialog>
+        {opened && (
+          <ChartValuesTable
+            id={props.id}
+            title={props.title}
+            {...(props.step === undefined ? {} : { step: props.step })}
+            series={props.series}
+            times={props.times}
+            nameObservation={props.nameObservation}
+            show={props.show}
+          />
+        )}
+      </CardDialog>
+    </>
   );
 }

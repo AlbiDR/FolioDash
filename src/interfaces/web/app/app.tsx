@@ -1,6 +1,5 @@
 import type { JSX } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
 import { fullWords } from "../shared/ui/words/length-stages";
@@ -36,6 +35,7 @@ import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
 import { ExpensesRoute } from "./app-expenses-route";
 import { correctionsFor } from "./corrections";
+import { OverviewRoute } from "./portfolio/overview-route";
 import { ImportRoutes, type HandedFile } from "./app-import-routes";
 import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
 import { createPageGate } from "./platform/background-loading";
@@ -401,13 +401,15 @@ export function App(): JSX.Element {
               </ShowWhen>
               <DeferredView key={`${demoId} ${route.name === "fund" ? `fund-${route.isin}` : route.name}`}>
                 {route.name === "overview" && (
-                  <OverviewView
+                  <OverviewRoute
+                    data={data}
                     model={model}
-                    range={resolveRange(range, model.dates)}
-                    onRangeChange={setRange}
+                    range={range}
+                    setRange={setRange}
                     checkpoints={checkpointMarkers}
                     today={today}
-                    pendingChange={data.pendingRevision != null}
+                    session={session}
+                    demoId={demo.open?.id ?? null}
                   />
                 )}
                 {route.name === "checkpoints" && (
@@ -474,6 +476,7 @@ export function App(): JSX.Element {
                     setExpenseLocked={setExpenseLocked}
                     session={session}
                     demo={demo}
+                    openPrices={route.row === "prices"}
                   />
                 )}
               </DeferredView>

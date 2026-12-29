@@ -11,6 +11,16 @@ import { type Message, notSignedIn } from "../connect-text";
 
 /** Where a person gets their own free key. */
 export const KEY_SERVICE = { name: "EODHD", href: "https://eodhd.com/register" } as const;
+/** What a person may want to know before turning market prices on. */
+export const PRICE_FACTS = [
+  {
+    about: "What you get",
+    answer: "Your charts show every trading day. Days without a published price stay estimated.",
+  },
+  { about: "What it costs", answer: `Nothing. A free ${KEY_SERVICE.name} key is enough.` },
+  { about: `What ${KEY_SERVICE.name} sees`, answer: "Your key and which funds you hold, never how much." },
+  { about: "Where your key is kept", answer: "In your own Google Drive. Turning prices off removes it." },
+] as const;
 export const FILE_NAME = "FolioDash market prices";
 
 type On = Extract<PricePlace, { status: "on" }>;

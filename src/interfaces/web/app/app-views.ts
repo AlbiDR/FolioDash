@@ -15,6 +15,9 @@ export const ExpenseDataTools = onDemandView(
   async () => (await import("../features/expenses/expense-data-tools")).ExpenseDataTools,
 );
 export const AccountView = onDemandView(async () => (await import("../features/account/account-view")).AccountView);
+export const PricesPanel = onDemandView(
+  async () => (await import("../features/account/prices/prices-panel")).PricesPanel,
+);
 export const DemoModeRow = onDemandView(
   async () => (await import("../features/account/sections/demo-mode-row")).DemoModeRow,
 );

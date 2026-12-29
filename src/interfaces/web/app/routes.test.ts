@@ -10,6 +10,14 @@ describe("routeFrom", () => {
     expect(routeFrom("#months")).toEqual({ name: "months" });
   });
 
+  it("reads the row of Your data that a link leads to", () => {
+    const route = routeFrom("#connection/prices");
+    expect(route).toEqual({ name: "connection", row: "prices" });
+    expect(hrefOf(route)).toBe("#connection/prices");
+    expect(navEntryOf(route)).toBe("connection");
+    expect(routeFrom("#connection/nonsense")).toEqual({ name: "overview" });
+  });
+
   it("reads a fund by a valid identifier only", () => {
     expect(routeFrom("#fund/US0378331005")).toEqual({ name: "fund", isin: "US0378331005" });
     expect(routeFrom("#fund/US0378331006")).toEqual({ name: "overview" });
