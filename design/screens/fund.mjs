@@ -127,12 +127,16 @@ export function fixPanel(b, phone) {
   const context = frame(b, { name: "Context", layout: "v", gap: "space/1", sizingH: "fill" });
   text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
   text(context, `${before} to ${date}`, "small/regular", "color/muted", { fill: true });
-  instance(b, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
-  text(b, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
-  const track = frame(b, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+  // a wide window sets what is typed beside what it changes
+  const columns = phone ? b : frame(b, { name: "Columns", layout: "h", gap: "space/4", sizingH: "fill", cross: "min" });
+  const column = (name) => (phone ? b : frame(columns, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
+  const typedIn = column("Typed"), shows = column("Result");
+  instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
+  text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
+  const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
   ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
-  instance(b, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);
-  const out = deepCard(b, "Outcome", full);
+  instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);
+  const out = deepCard(shows, "Outcome", full);
   const gain = frame(stratum(out, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
   text(gain, "Gain after saving", "small/regular", "color/hero-muted");
   text(gain, "+6˙325,81€", "lead/semibold", "color/on-hero");
@@ -190,7 +194,7 @@ export function popups() {
     ["Fund value: how it's measured", (b) => para(b, "Net invested is cash in minus cash out. Gain % is measured against it."), { tall: false }],
     ["Performance: chart details", details("Fund value against net invested. Each point is the last statement of a month.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
     ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
-    [`Fix ${HISTORY[0][0]}`, fixPanel],
+    [`Fix ${HISTORY[0][0]}`, fixPanel, { tall: false, width: 768 }],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) }));
 }

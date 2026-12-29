@@ -175,16 +175,6 @@
 .history-list[data-picking] tbody tr:first-child {
   margin-block-start: 0;
 }
-.history-list tbody tr:has(.history-pick:hover) {
-  translate: 0 -2px;
-}
-.history-list tbody tr:has(.history-pick:active) {
-  scale: 0.985;
-}
-.history-list tbody tr:has(.history-pick:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
 .history-list .history-pick {
   position: absolute;
   inset: 0;
@@ -195,6 +185,23 @@
   border: 0;
   background: none;
   box-shadow: none;
+}
+/* The row lifts under a mouse, and what senses the pointer reaches as far down as the row went up, so a pointer on the
+ * bottom edge does not lose the row it just lifted (UXC-14). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .history-list tbody tr:has(.history-pick:hover) {
+    translate: 0 calc(-1 * var(--motion-nudge));
+  }
+  .history-list .history-pick:hover {
+    inset-block-end: calc(-1 * var(--motion-nudge));
+  }
+}
+.history-list tbody tr:has(.history-pick:active) {
+  scale: var(--motion-press);
+}
+.history-list tbody tr:has(.history-pick:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
 /* Stacked, the two halves are one list: the second half's heading takes no room and shows nothing. It stays in the
@@ -246,17 +253,42 @@
   min-block-size: 3.5rem;
 }
 
-/* ---------- The panel that fixes a statement: one narrow column, read top to bottom ---------- */
-@media (min-width: 47.5625rem) {
-  dialog.detail-dialog:has(.statement-fix) {
-    width: min(30rem, 100% - 2 * var(--dialog-gutter));
-    max-height: min(94dvh, 60rem);
-  }
-}
-.statement-fix {
+/* ---------- The panel that fixes a statement ---------- */
+.statement-fix,
+.statement-fix-column {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
+}
+/* A slot with nothing in it yet takes no gap. */
+.statement-fix-column > :empty {
+  display: none;
+}
+/* A wide window has room to see the answer beside its result: what is typed on the left, what it changes on the right. */
+@media (min-width: 47.5625rem) {
+  dialog.detail-dialog:has(.statement-fix) {
+    width: min(48rem, 100% - 2 * var(--dialog-gutter));
+    max-height: min(94dvh, 60rem);
+  }
+  .statement-fix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+  .statement-fix > :not(.statement-fix-column) {
+    grid-column: 1 / -1;
+  }
+  /* The result ends where the last field does. */
+  .statement-fix-column > .statement-fix-outcome {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  .statement-fix-outcome > .stratum:last-child {
+    flex: 1;
+    justify-content: center;
+  }
 }
 .statement-fix :is(p, fieldset, legend) {
   margin: 0;

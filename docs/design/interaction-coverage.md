@@ -259,8 +259,8 @@ One row is a source template; a fund-link template can render many controls. All
 | ebf6ed5fe131-1 | [overview-holdings.tsx:150](../../src/interfaces/web/features/overview/overview-holdings.tsx#L150) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6d3488fd7e9e-1 | [overview-holdings.tsx:167](../../src/interfaces/web/features/overview/overview-holdings.tsx#L167) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:111](../../src/interfaces/web/features/overview/overview-view.tsx#L111) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9f6db110935e-1 | [fix-panel.tsx:164](../../src/interfaces/web/features/overview/statements/fix-panel.tsx#L164) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 9863039b770d-1 | [fix-panel.tsx:234](../../src/interfaces/web/features/overview/statements/fix-panel.tsx#L234) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
+| 9f6db110935e-1 | [fix-panel.tsx:165](../../src/interfaces/web/features/overview/statements/fix-panel.tsx#L165) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 9863039b770d-1 | [fix-panel.tsx:238](../../src/interfaces/web/features/overview/statements/fix-panel.tsx#L238) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
 | 6f5cf916e8c8-1 | [statement-history.tsx:111](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L111) | button / action | history-fix | SOURCE CLASSIFIED; STATES OPEN |
 | 90cd3b475b67-1 | [statement-history.tsx:137](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L137) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
 | b7647825b569-1 | [statement-history.tsx:169](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L169) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

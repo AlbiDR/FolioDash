@@ -100,123 +100,127 @@ export function FixForm(props: {
           </span>
         )}
       </p>
-      {holding.status !== "closed" && (
-        <AmountField
-          id="fix-value"
-          label="Value on this statement"
-          currency="sign"
-          value={answer.value}
-          disabled={saving}
-          onInput={(typed) => {
-            setAnswer({ ...answer, value: typed });
-          }}
-          error={wrong(answer.value)}
-        />
-      )}
-      {opening && <p class="statement-fix-context">This is your first statement, so only its value can be fixed.</p>}
-      {!opening && (
-        <fieldset class="statement-fix-question">
-          <legend>Did you put money in or take it out?</legend>
-          <RangeSelector
-            label="Did you put money in or take it out?"
-            value={answer.way === "both" ? "" : answer.way}
-            onChange={(way) => {
-              setAnswer(turned(answer, way));
+      <div class="statement-fix-column">
+        {holding.status !== "closed" && (
+          <AmountField
+            id="fix-value"
+            label="Value on this statement"
+            currency="sign"
+            value={answer.value}
+            disabled={saving}
+            onInput={(typed) => {
+              setAnswer({ ...answer, value: typed });
             }}
-            options={WAYS}
+            error={wrong(answer.value)}
           />
-          <ShowWhen value={answer.way === "in" || answer.way === "both"}>
-            {() => (
-              <AmountField
-                id="fix-added"
-                label="Amount you put in"
-                currency="sign"
-                value={answer.added}
-                disabled={saving}
-                onInput={(added) => {
-                  setAnswer({ ...answer, added });
-                }}
-                error={wrong(answer.added)}
-              />
-            )}
-          </ShowWhen>
-          <ShowWhen value={answer.way === "out" || answer.way === "both"}>
-            {() => (
-              <AmountField
-                id="fix-received"
-                label="Amount you took out"
-                currency="sign"
-                value={answer.received}
-                disabled={saving}
-                onInput={(received) => {
-                  setAnswer({ ...answer, received });
-                }}
-                error={wrong(answer.received)}
-              />
-            )}
-          </ShowWhen>
-        </fieldset>
-      )}
-      <ShowWhen value={asksWords}>
-        {() => (
-          <Field label="What was this money?">
-            {(control) => (
-              <input
-                {...control}
-                type="text"
-                maxLength={MAX_COMMENT_LENGTH}
-                value={answer.comment}
-                disabled={saving}
-                onInput={(event) => {
-                  setAnswer({ ...answer, comment: event.currentTarget.value });
-                }}
-              />
-            )}
-          </Field>
         )}
-      </ShowWhen>
-      <Card look="deep" class="statement-fix-outcome">
-        <Stratum step={0} holds="text">
-          <span class="statement-fix-label">{after === null ? "Gain today" : "Gain after saving"}</span>
-          <strong class="statement-fix-figure">
-            <Signed cents={shown.latest?.gain ?? null} />
-          </strong>
-          <ShowWhen value={was(after?.latest?.gain, fund.latest?.gain)}>
-            {(before) => (
-              <span class="statement-fix-was">
-                was <Signed cents={before} />
-              </span>
-            )}
-          </ShowWhen>
-        </Stratum>
-        <Stratum step={2} holds="text">
-          <span class="statement-fix-line">
-            <span>{invested.label}</span>
-            <strong>{invested.cents === null ? null : <Amount cents={invested.cents} />}</strong>
-          </span>
-          <ShowWhen
-            value={
-              after === null
-                ? undefined
-                : was(invested.cents, fundInvested(fund.status === "closed", fund.latest).cents)
-            }
-          >
-            {(before) => (
-              <span class="statement-fix-was">
-                was <Amount cents={before} />
-              </span>
-            )}
-          </ShowWhen>
-        </Stratum>
-      </Card>
-      <ShowWhen value={result !== null && !result.ok ? result.message : null}>
-        {(message) => (
-          <Notice tone="error" role="alert" title="This change does not fit your history">
-            <p>{message}</p>
-          </Notice>
+        {opening && <p class="statement-fix-context">This is your first statement, so only its value can be fixed.</p>}
+        {!opening && (
+          <fieldset class="statement-fix-question">
+            <legend>Did you put money in or take it out?</legend>
+            <RangeSelector
+              label="Did you put money in or take it out?"
+              value={answer.way === "both" ? "" : answer.way}
+              onChange={(way) => {
+                setAnswer(turned(answer, way));
+              }}
+              options={WAYS}
+            />
+            <ShowWhen value={answer.way === "in" || answer.way === "both"}>
+              {() => (
+                <AmountField
+                  id="fix-added"
+                  label="Amount you put in"
+                  currency="sign"
+                  value={answer.added}
+                  disabled={saving}
+                  onInput={(added) => {
+                    setAnswer({ ...answer, added });
+                  }}
+                  error={wrong(answer.added)}
+                />
+              )}
+            </ShowWhen>
+            <ShowWhen value={answer.way === "out" || answer.way === "both"}>
+              {() => (
+                <AmountField
+                  id="fix-received"
+                  label="Amount you took out"
+                  currency="sign"
+                  value={answer.received}
+                  disabled={saving}
+                  onInput={(received) => {
+                    setAnswer({ ...answer, received });
+                  }}
+                  error={wrong(answer.received)}
+                />
+              )}
+            </ShowWhen>
+          </fieldset>
         )}
-      </ShowWhen>
-      {props.outcome}
+        <ShowWhen value={asksWords}>
+          {() => (
+            <Field label="What was this money?">
+              {(control) => (
+                <input
+                  {...control}
+                  type="text"
+                  maxLength={MAX_COMMENT_LENGTH}
+                  value={answer.comment}
+                  disabled={saving}
+                  onInput={(event) => {
+                    setAnswer({ ...answer, comment: event.currentTarget.value });
+                  }}
+                />
+              )}
+            </Field>
+          )}
+        </ShowWhen>
+      </div>
+      <div class="statement-fix-column">
+        <Card look="deep" class="statement-fix-outcome">
+          <Stratum step={0} holds="text">
+            <span class="statement-fix-label">{after === null ? "Gain today" : "Gain after saving"}</span>
+            <strong class="statement-fix-figure">
+              <Signed cents={shown.latest?.gain ?? null} />
+            </strong>
+            <ShowWhen value={was(after?.latest?.gain, fund.latest?.gain)}>
+              {(before) => (
+                <span class="statement-fix-was">
+                  was <Signed cents={before} />
+                </span>
+              )}
+            </ShowWhen>
+          </Stratum>
+          <Stratum step={2} holds="text">
+            <span class="statement-fix-line">
+              <span>{invested.label}</span>
+              <strong>{invested.cents === null ? null : <Amount cents={invested.cents} />}</strong>
+            </span>
+            <ShowWhen
+              value={
+                after === null
+                  ? undefined
+                  : was(invested.cents, fundInvested(fund.status === "closed", fund.latest).cents)
+              }
+            >
+              {(before) => (
+                <span class="statement-fix-was">
+                  was <Amount cents={before} />
+                </span>
+              )}
+            </ShowWhen>
+          </Stratum>
+        </Card>
+        <ShowWhen value={result !== null && !result.ok ? result.message : null}>
+          {(message) => (
+            <Notice tone="error" role="alert" title="This change does not fit your history">
+              <p>{message}</p>
+            </Notice>
+          )}
+        </ShowWhen>
+        {props.outcome}
+      </div>
       <div class="statement-fix-actions">
         <RevealGate level="primary">
           {(gate) => (
