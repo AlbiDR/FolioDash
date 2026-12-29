@@ -346,10 +346,10 @@ export const components = {
   },
   "Statement row": {
     app: "StatementRow",
-    code: ["features/import/saved/statement-row.tsx", "features/import/styles/saved.css", "presentation/statement-fix/fix-start.tsx"],
+    code: ["features/import/saved/statement-row.tsx", "features/import/styles/saved.css", "presentation/statement-fix/fix-start.tsx", "presentation/statement-fix/fix-form.tsx", "presentation/statement-fix/fix-fund.tsx", "presentation/statement-fix/taking-off.tsx"],
     variants: {}, states: [],
     status: "same",
-    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history."],
+    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history.", "The panel asks what had been put in by then on the first statement, in place of money in or out.", "A fund can be taken off the first statement that lists it: the panel says whether it starts at the next one or leaves the history."],
   },
   "File field": {
     app: "FilePicker with look=\"box\"",

@@ -23,7 +23,7 @@ import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
 import type { Corrections } from "../../presentation/statement-fix/corrections";
-import { deletedSentence, StatementHistory } from "./statements/statement-history";
+import { goneSentence, StatementHistory } from "./statements/statement-history";
 import { FixDialog, FixResult } from "../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../presentation/statement-fix/use-fixing";
 
@@ -93,10 +93,10 @@ function FundPage(props: {
     return framed(
       <section class="screen" aria-labelledby="fund-heading">
         <Card title="Fund not found" titleId="fund-heading" subtitle="No fund with that identifier is in your history.">
-          {/* Deleting a fund's only statement leaves nothing of it: the answer and the way back stay here. */}
+          {/* Losing its only statement leaves nothing of a fund: the answer and the way back stay here. */}
           {corrections !== undefined && (
             <FixResult fix={fix} putBack>
-              {deletedSentence(fix)}
+              {goneSentence(fix)}
             </FixResult>
           )}
           <RowLink href="#overview">See the funds you hold</RowLink>

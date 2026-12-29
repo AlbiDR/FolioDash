@@ -7,6 +7,7 @@ import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-dat
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { FixButton, FixGuide } from "../../../presentation/statement-fix/fix-start";
+import { takenOffText } from "../../../presentation/statement-fix/taken-off-text";
 import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { countOf } from "../../../presentation/count-text";
 import { SaveOutcome } from "../../../presentation/save-outcome";
@@ -195,8 +196,10 @@ function ChangeableStatements(props: {
       <FixGuide picking={fix.picking} />
       {corrections !== undefined && (
         <FixResult fix={fix} putBack>
-          The statement of {fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is{" "}
-          {fix.deleted === null ? "corrected" : "deleted"}.
+          {takenOffText(fix) ??
+            `The statement of ${fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is ${
+              fix.deleted === null ? "corrected" : "deleted"
+            }.`}
         </FixResult>
       )}
       <div class="saved-statements-latest">

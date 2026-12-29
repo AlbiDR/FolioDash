@@ -344,7 +344,7 @@ it("takes off a fund first bought on the newest statement", async () => {
   const added = history.funds.at(-1)?.isin ?? "";
   const revise = await openNewest(history);
   await choose(added);
-  await press("It should not be here");
+  await press("This fund should not be here");
   await vi.waitFor(() => {
     expect(host.textContent).toContain("Not listed");
   });

@@ -15,7 +15,7 @@ export const wrongAmount = (text: string): string | undefined =>
 /** A fund the statement missed: what it is called, what was paid and what it was worth that day. */
 export function FixAdded(props: {
   readonly added: AddedFund;
-  /** The first statement holds what had been paid in by then. */
+  /** The first statement holds what had been put in by then. */
   readonly opening: boolean;
   readonly saving: boolean;
   readonly onChange: (next: AddedFund) => void;
@@ -52,7 +52,7 @@ export function FixAdded(props: {
       <div class="statement-fix-pair">
         <AmountField
           id="fix-new-paid"
-          label={props.opening ? "Paid in so far" : "You paid"}
+          label={props.opening ? "Put in by then" : "You paid"}
           currency="sign"
           value={added.paid}
           disabled={saving}

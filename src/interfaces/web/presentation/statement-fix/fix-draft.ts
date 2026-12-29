@@ -4,7 +4,7 @@ import { fundIdFor } from "../../../../core/values/isin";
 import { parseTypedAmount, ZERO_CENTS } from "../../../../core/values/money";
 import { isUnusableAmount } from "../amount-field";
 import type { FixFund } from "./corrections";
-import { answeredMoney, answeredValue, type FixAnswer, needsWords, savedAnswer } from "./fix-answer";
+import { answeredMoney, answeredOpening, answeredValue, type FixAnswer, needsWords, savedAnswer } from "./fix-answer";
 
 /** A fund the statement missed, as typed. */
 export interface AddedFund {
@@ -58,8 +58,25 @@ function fated(isin: string, holding: Holding, answer: FixAnswer): Drafted {
   return changed({ kind: "kept", isin, value }, moved ? { isin, value, ...money, comment: "" } : undefined);
 }
 
+/** On the first statement: the value, and what had been put in by then. */
+function openingDrafted(isin: string, holding: Holding, answer: FixAnswer): Drafted {
+  const value = answeredValue(holding, answer);
+  const opening = answeredOpening(holding, answer);
+  if (value === null || opening === null) return UNREADY;
+  const moved = opening !== holding.netInvested;
+  if (value === holding.value && !moved) return { state: "same" };
+  const { moneyIn, moneyOut, comment } = holding;
+  const correction = { isin, value, moneyIn, moneyOut, comment };
+  return {
+    state: "changed",
+    correction: moved ? { ...correction, openingNetInvested: opening } : correction,
+    figures: true,
+  };
+}
+
 function drafted(isin: string, holding: Holding, answer: FixAnswer): Drafted {
   if (answer.fate !== undefined) return fated(isin, holding, answer);
+  if (holding.action === "Start") return openingDrafted(isin, holding, answer);
   const money = answeredMoney(answer);
   const value = answeredValue(holding, answer);
   const comment = answer.comment.trim();

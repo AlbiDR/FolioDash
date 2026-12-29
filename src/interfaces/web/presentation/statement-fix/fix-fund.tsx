@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { type Holding, MAX_COMMENT_LENGTH } from "../../../../core/portfolio/ledger";
+import type { TakingOff } from "../../../../core/statements/amending/take-off";
 import { ZERO_CENTS } from "../../../../core/values/money";
 import { Button } from "../../shared/controls/actions/button";
 import { Field } from "../../shared/controls/field";
@@ -8,7 +9,8 @@ import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField } from "../amount-field";
 import { Amount } from "../privacy/privacy";
 import { wrongAmount } from "./fix-added";
-import { type Fate, type FixAnswer, needsWords, type Way } from "./fix-answer";
+import { answeredOpening, type Fate, type FixAnswer, needsWords, type Way } from "./fix-answer";
+import { TakenOff } from "./taking-off";
 
 const WAYS = [
   { id: "none", label: "No" },
@@ -31,10 +33,10 @@ interface FundProps {
   readonly answer: FixAnswer;
   /** The first statement holds opening balances: no money moved on it, and nothing was sold. */
   readonly opening: boolean;
-  /** Which funds a statement holds is changed on the newest one only. */
+  /** Selling and buying again are recorded on the newest one only. */
   readonly newest: boolean;
-  /** The fund was first bought on this statement, and another stays without it. */
-  readonly removable: boolean;
+  /** What taking the fund off this statement would do, or why it cannot be taken off. */
+  readonly taking: TakingOff;
   readonly saving: boolean;
   readonly onAnswer: (next: FixAnswer) => void;
   /** Says what happened to the fund, or with nothing goes back to what is saved. */
@@ -54,6 +56,30 @@ function Value(props: FundProps): JSX.Element {
         onAnswer({ ...answer, value });
       }}
       error={wrongAmount(answer.value)}
+    />
+  );
+}
+
+/** What had been put in by the first statement: the opening amount that every later figure starts from. */
+function Opening(props: FundProps): JSX.Element {
+  const { holding, answer, saving, onAnswer } = props;
+  const saved = answeredOpening(holding, answer) === holding.netInvested;
+  return (
+    <AmountField
+      id="fix-opening"
+      label="Money you had put in by then"
+      currency="sign"
+      value={answer.opening}
+      disabled={saving}
+      onInput={(opening) => {
+        onAnswer({ ...answer, opening });
+      }}
+      error={saved ? undefined : wrongAmount(answer.opening)}
+      hint={
+        holding.netInvested < 0 && saved
+          ? "Below zero: you had taken out more than you put in."
+          : "Less anything you had taken out."
+      }
     />
   );
 }
@@ -131,11 +157,19 @@ function Money(props: FundProps): JSX.Element {
   );
 }
 
-function Choice(props: FundProps & { readonly fate: Fate | undefined; readonly words: string }): JSX.Element {
+function Choice(
+  props: FundProps & {
+    readonly fate: Fate | undefined;
+    readonly words: string;
+    /** The words this button answers, heard with it because focus lands on it and not on them. */
+    readonly describedBy?: string;
+  },
+): JSX.Element {
   return (
     <div class="statement-fix-choices">
       <Button
         id="fix-choice"
+        aria-describedby={props.describedBy}
         disabled={props.saving}
         onClick={() => {
           props.onFate(props.fate);
@@ -153,8 +187,8 @@ function Fated(props: FundProps): JSX.Element {
   if (answer.fate === "removed")
     return (
       <>
-        <p class="statement-fix-context">Taken off this statement, with the money recorded for it.</p>
-        <Choice {...props} fate={undefined} words="Keep it" />
+        <TakenOff id="fix-taken-off" taking={props.taking} opening={props.opening} />
+        <Choice {...props} fate={undefined} words="Keep it" describedBy="fix-taken-off" />
       </>
     );
   if (answer.fate === "sold")
@@ -196,7 +230,7 @@ function Fated(props: FundProps): JSX.Element {
   );
 }
 
-/** One fund of the statement: its figures, and on the newest statement whether it was sold, bought or ever there. */
+/** One fund of the statement: its figures, whether it was sold or bought again, and whether it belongs there at all. */
 export function FixFundFields(props: FundProps): JSX.Element {
   const { holding, answer, opening, newest, saving, onAnswer } = props;
   if (answer.fate !== undefined) return <Fated {...props} />;
@@ -226,7 +260,7 @@ export function FixFundFields(props: FundProps): JSX.Element {
   return (
     <>
       {holding.status !== "closed" && <Value {...props} />}
-      {opening && <p class="statement-fix-context">This is your first statement, so only its value can be fixed.</p>}
+      {opening && <Opening {...props} />}
       {newest && holding.action === "Closed" && (
         <p class="statement-fix-context">This fund was already sold on this statement.</p>
       )}
@@ -238,7 +272,10 @@ export function FixFundFields(props: FundProps): JSX.Element {
       {newest && !opening && holding.action === "Closed" && (
         <Choice {...props} fate="rebought" words="I bought it again" />
       )}
-      {props.removable && <Choice {...props} fate="removed" words="It should not be here" />}
+      {props.taking.outcome === "refused" && props.taking.why === "sold-next" && (
+        <p class="statement-fix-context">{props.taking.message}</p>
+      )}
+      {props.taking.outcome !== "refused" && <Choice {...props} fate="removed" words="This fund should not be here" />}
     </>
   );
 }

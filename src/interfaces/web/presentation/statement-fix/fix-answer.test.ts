@@ -2,7 +2,7 @@ import { typedAmount } from "../figures/italian-decimal";
 import { describe, expect, it } from "vitest";
 import type { Holding } from "../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../core/values/money";
-import { answeredMoney, answeredValue, needsWords, savedAnswer } from "./fix-answer";
+import { answeredMoney, answeredOpening, answeredValue, needsWords, savedAnswer } from "./fix-answer";
 
 const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = "Keep"): Holding => ({
   value: 100 as EuroCents,
@@ -35,6 +35,7 @@ describe("the answer in the fix panel", () => {
   it("counts only the amounts it asks for, and gives none while one is missing or unreadable", () => {
     const typed = {
       value: "1",
+      opening: "",
       way: "in",
       added: "12,50",
       received: "99",
@@ -56,10 +57,21 @@ describe("the answer in the fix panel", () => {
     expect(answeredValue(sold, { ...savedAnswer(sold), value: "9" })).toBe(0);
   });
 
+  it("reads what had been put in by the first statement, and keeps a saved amount below zero while it is left alone", () => {
+    const saved = holding(0, 0, "Start");
+    expect(answeredOpening(saved, savedAnswer(saved))).toBe(100);
+    expect(answeredOpening(saved, { ...savedAnswer(saved), opening: "12,50" })).toBe(1250);
+    expect(answeredOpening(saved, { ...savedAnswer(saved), opening: "" })).toBeNull();
+    const below = { ...saved, netInvested: -500 as EuroCents };
+    expect(answeredOpening(below, savedAnswer(below))).toBe(-500);
+    expect(answeredOpening(below, { ...savedAnswer(below), opening: "-4" })).toBeNull();
+  });
+
   it("asks for words only when money comes from a fund already sold", () => {
     expect(
       needsWords(holding(0, 0, "Closed"), {
         value: "1",
+        opening: "",
         way: "out",
         added: "",
         received: "5",
@@ -69,6 +81,7 @@ describe("the answer in the fix panel", () => {
     expect(
       needsWords(holding(0, 0), {
         value: "1",
+        opening: "",
         way: "out",
         added: "",
         received: "5",

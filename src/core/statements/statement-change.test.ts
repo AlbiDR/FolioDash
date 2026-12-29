@@ -307,6 +307,56 @@ describe("correcting the money of a saved statement", () => {
     expect(amendStatement(before, JANUARY, { ...opening, value: cents(-1) }, "r2")).toMatchObject({ ok: false });
   });
 
+  it("corrects what had been paid in by the first statement, and every net invested after it", () => {
+    const before = history();
+    const opening = { isin: A, moneyIn: cents(0), moneyOut: cents(0), comment: "", openingNetInvested: cents(700) };
+    const next = changed(amendStatement(before, JANUARY, opening, "r2"));
+    expect(next.snapshots.map((each) => each.holdings[A]?.netInvested)).toEqual([700, 800, 800]);
+    expect(next.snapshots[0]?.holdings[A]).toEqual({ ...before.snapshots[0]?.holdings[A], netInvested: 700 });
+    expect(next.snapshots.map((each) => each.fundsSubtotal)).toEqual(
+      before.snapshots.map((each) => each.fundsSubtotal),
+    );
+    expect(next.snapshots.map((each) => each.holdings[B])).toEqual(before.snapshots.map((each) => each.holdings[B]));
+    // Entered by the person, it is no longer a figure worked out from others.
+    const guessed = ledger([snapshot(JANUARY, { [A]: { ...holding(1100, 1000, "Start"), cashVerified: false } })]);
+    expect(changed(amendStatement(guessed, JANUARY, opening, "r2")).snapshots[0]?.holdings[A]?.cashVerified).toBe(true);
+  });
+
+  it("carries a corrected opening amount through a later sale and purchase", () => {
+    const state = ledger([
+      snapshot(JANUARY, { [A]: holding(1100, 1000, "Start") }),
+      snapshot(FEBRUARY, { [A]: holding(0, -100, "Close", 0, 1100) }),
+      snapshot(MARCH, { [A]: holding(300, 200, "Reopen", 300) }),
+    ]);
+    const opening = { isin: A, moneyIn: cents(0), moneyOut: cents(0), comment: "", openingNetInvested: cents(1200) };
+    const next = changed(amendStatement(state, JANUARY, opening, "r2"));
+    expect(next.snapshots.map((each) => each.holdings[A]?.netInvested)).toEqual([1200, 100, 400]);
+  });
+
+  it("corrects the opening amount of a fund added to the first statement in the same change", () => {
+    const only = ledger([snapshot(JANUARY, { [A]: holding(1100, 1000, "Start") })]);
+    const add = { kind: "add", isin: B, name: "Second", moneyIn: cents(10), value: cents(90) } as const;
+    const figure = { isin: B, moneyIn: cents(0), moneyOut: cents(0), comment: "", openingNetInvested: cents(80) };
+    const next = changed(amendStatements(only, JANUARY, [figure], "r2", JANUARY, [add]));
+    expect(next.snapshots[0]?.holdings[B]).toMatchObject({ action: "Start", netInvested: 80, value: 90 });
+  });
+
+  it("takes an opening amount only on the first statement, and only as whole cents", () => {
+    const opening = { isin: A, moneyIn: cents(0), moneyOut: cents(0), comment: "", openingNetInvested: cents(700) };
+    expect(amendStatement(history(), MARCH, opening, "r2")).toEqual({
+      ok: false,
+      message: "Only your first statement holds what had been paid in by then.",
+    });
+    expect(amendStatement(history(), JANUARY, { ...opening, openingNetInvested: cents(0.5) }, "r2")).toEqual({
+      ok: false,
+      message: "What had been paid in by then is not an amount.",
+    });
+    expect(amendStatement(history(), JANUARY, { ...opening, isin: B }, "r2")).toEqual({
+      ok: false,
+      message: "That fund is not on this statement.",
+    });
+  });
+
   it("corrects several funds as one change, or none of them if one does not fit", () => {
     const before = history();
     const other = before.snapshots[1]?.holdings[B];

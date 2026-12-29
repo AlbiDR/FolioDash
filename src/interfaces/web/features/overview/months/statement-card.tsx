@@ -1,5 +1,6 @@
 import { FixButton } from "../../../presentation/statement-fix/fix-start";
 import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import { takenOffText } from "../../../presentation/statement-fix/taken-off-text";
 import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
@@ -53,7 +54,7 @@ export function StatementCard(props: {
         fix === undefined ? undefined : (
           <FixResult fix={fix} putBack>
             {fix.deleted === null
-              ? "This statement is corrected."
+              ? (takenOffText(fix) ?? "This statement is corrected.")
               : `The statement of ${formatDateLong(fix.deleted)} is deleted.`}
           </FixResult>
         )

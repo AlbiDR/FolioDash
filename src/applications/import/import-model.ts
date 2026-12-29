@@ -127,8 +127,8 @@ export type CheckResult =
 
 /**
  * A change to the saved history other than a statement after the last one. `undo` puts back what the last removal or
- * replacement took out. `amend` corrects the figures of funds on a saved statement, and on the newest one which funds it
- * holds. `insert` puts a statement before a saved one, whose own decisions then are `next` (FD-041).
+ * replacement took out. `amend` corrects the figures of funds on a saved statement and which funds it holds: any change on
+ * the newest one, and on an older one only taking off a fund that it is the first to list. `insert` puts a statement before a saved one, whose own decisions then are `next` (FD-041).
  */
 export type StatementChange =
   | { readonly kind: "remove"; readonly of: IsoDate }

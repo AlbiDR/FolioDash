@@ -18,7 +18,7 @@ const SHORT = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), GLOB
 const STATEMENTS = D.model.dates.map((date, i) => [`${date.slice(8)} ${SHORT[date.slice(5, 7) - 1]} ${date.slice(0, 4)}`, D.eur(GLOBAL.values[i]), D.eur(GLOBAL.netInvested[i])]).reverse();
 const YEAR = STATEMENTS[0][0].slice(-4), IN_YEAR = STATEMENTS.filter(([date]) => date.endsWith(YEAR)), HISTORY = IN_YEAR.slice(0, 12);
 const HALF = Math.ceil(HISTORY.length / 2), dayMonth = ([date, ...figures]) => [date.slice(0, -5), ...figures];
-const NET = "17˙610,00€";
+const NET = "17˙610,00€", FIRST = STATEMENTS.at(-1);
 
 const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
 // what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
@@ -125,10 +125,11 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
 /**
  * The panel that edits one statement: its date and fund, the question, what the answer changes, what can be done to the
  * whole statement, then save. choose: opened where a statement holds every fund, so the fund is picked, and an edited one
- * is marked. step: the fields have stepped aside for the question before deleting, or for a chosen file.
+ * is marked. step: the fields have stepped aside for the question before deleting, or for a chosen file. first: the very
+ * first statement, which asks what had been put in by then ("put in"), or the fund being taken off it ("off").
  */
-export function fixPanel(b, phone, { choose = false, step } = {}) {
-  const [, worth, net] = HISTORY[0];
+export function fixPanel(b, phone, { choose = false, step, first } = {}) {
+  const [, worth] = first ? FIRST : HISTORY[0], opening = first === "put in";
   if (!choose) text(b, GLOBAL.name, "body/semibold", "color/text", { fill: true });
   if (step === "ask") {
     // on a fund's page the question says that every fund's figures of that day go
@@ -149,7 +150,7 @@ export function fixPanel(b, phone, { choose = false, step } = {}) {
   const column = (of, name) => (phone ? b : frame(of, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
   const top = row("Top");
   const day = instance(column(top, "Date"), C["Date field"], { State: "Filled" }, full);
-  for (const [name, words] of [["Label", "Statement date"], ["Value", "15/12/2026"]]) fix(day, { name, type: "TEXT" }, { characters: words });
+  for (const [name, words] of [["Label", "Statement date"], ["Value", first ? "15/01/2022" : "15/12/2026"]]) fix(day, { name, type: "TEXT" }, { characters: words });
   fix(day, { name: "Note", type: "TEXT" }, { visible: false }); // the panel says nothing under its date
   if (choose) {
     const fund = column(top, "Fund");
@@ -158,22 +159,40 @@ export function fixPanel(b, phone, { choose = false, step } = {}) {
   }
   const columns = row("Columns");
   const typedIn = column(columns, "Typed"), shows = column(columns, "Result");
-  instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
-  text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
-  const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
-  ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
-  instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);
-  instance(typedIn, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "I sold all of it" }, { height: 48 });
+  if (first && first !== "off") para(typedIn, "To add or sell a fund, edit your newest statement.");
+  const amount = (label, typed) => instance(typedIn, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: label, Amount: typed }, full);
+  const choice = (label) => instance(typedIn, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: label }, { height: 48 });
+  if (first === "off") {
+    const says = frame(typedIn, { name: "What it does", layout: "v", gap: "space/1", sizingH: "fill" });
+    text(says, "Taken off this statement only", "body/semibold", "color/text", { fill: true });
+    para(says, `The fund starts on 26 January 2022 instead, and the ${FIRST[2]} you had put in by then counts as put in on that date.`);
+    choice("Keep it");
+  } else amount("Value on this statement", worth.replace("€", ""));
+  if (opening) {
+    const field = frame(typedIn, { name: "Put in by then", layout: "v", gap: "space/1", sizingH: "fill" });
+    instance(field, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Money you had put in by then", Amount: "9˙000,00" }, full);
+    text(field, "Less anything you had taken out.", "caption/regular", "color/muted", { fill: true });
+    choice("This fund should not be here");
+  }
+  if (!first) {
+    text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
+    const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
+    ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
+    amount("Amount you put in", "1˙250,00");
+    choice("I sold all of it");
+  }
   // on a phone the two figures of the result stand side by side
   const out = deepCard(shows, "Outcome", full);
   const figures = phone ? frame(out, { name: "Figures", layout: "h", gap: "space/0", sizingH: "fill", cross: "min" }) : out;
   const gain = frame(stratum(figures, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
   text(gain, "Gain after saving", "small/regular", "color/hero-muted");
-  text(gain, "+6˙325,81€", "lead/semibold", "color/on-hero");
-  text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");
-  const invested = frame(stratum(figures, 2, !phone, phone ? { pad: "space/3" } : {}), { name: "Net invested", layout: "v", gap: "space/1" });
+  const [gains, invests] = first === "off" ? ["+7˙575,81€", NET] : opening ? ["+9˙575,81€", "15˙610,00€"] : ["+6˙325,81€", "18˙860,00€"];
+  text(gain, gains, "lead/semibold", "color/on-hero");
+  if (first !== "off") text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");
+  const invested = frame(stratum(figures, 2, !phone, { pad: "space/3" }), { name: "Net invested", layout: "v", gap: "space/1" });
   text(invested, "Net invested", "small/regular", "color/hero-muted");
-  text(invested, net, "lead/semibold", "color/on-hero");
+  text(invested, invests, "lead/semibold", "color/on-hero");
+  if (first !== "off") text(invested, `was ${NET}`, "caption/regular", "color/hero-muted");
   const whole = frame(shows, { name: "Whole statement", layout: "h", gap: "space/2", sizingH: "fill" });
   for (const label of ["Use a new file", "Delete statement"]) instance(whole, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: label }, { sizingH: "fill", height: 48 });
   const actions = frame(b, { name: "Actions", layout: "h", gap: "space/2", sizingH: "fill" });
@@ -228,6 +247,8 @@ export function popups() {
     ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
     [`Edit ${HISTORY[0][0]}`, fixPanel, { tall: false }],
     [`Edit ${HISTORY[0][0]}, deleting it`, (b, phone) => fixPanel(b, phone, { step: "ask" }), { tall: false, heading: `Edit ${HISTORY[0][0]}` }],
+    [`Edit ${FIRST[0]}, what had been put in`, (b, phone) => fixPanel(b, phone, { first: "put in" }), { tall: false, heading: `Edit ${FIRST[0]}` }],
+    [`Edit ${FIRST[0]}, taking the fund off it`, (b, phone) => fixPanel(b, phone, { first: "off" }), { tall: false, heading: `Edit ${FIRST[0]}` }],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) }));
 }

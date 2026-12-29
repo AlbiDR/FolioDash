@@ -18,7 +18,7 @@ export function FixOutcome(props: {
   readonly saved: FixFund | undefined;
   /** Null while the change moves no figure, or does not yet make one. */
   readonly after: FixFund | null;
-  /** The fund is being taken off, so afterwards there are no figures for it. */
+  /** Nothing of the fund is left once saved, so afterwards there are no figures for it. */
   readonly removed: boolean;
 }): JSX.Element {
   const { saved, after, removed } = props;

@@ -23,6 +23,7 @@ import { type Fate, fatedAnswer, type FixAnswer } from "./fix-answer";
 import { type AddedFund, addedChange, draftsOf } from "./fix-draft";
 import { FixFundFields } from "./fix-fund";
 import { FixOutcome } from "./fix-outcome";
+import { takingOffWith } from "./taking-off";
 
 /** The picker's choice for a fund not on the statement. No fund's identity reads like this. */
 const NEW = "new";
@@ -41,8 +42,8 @@ function markOf({ holding, answer, drafted }: Draft): string {
 }
 
 /**
- * One saved statement, to be corrected: its date, one fund at a time with each keeping what was typed for it, and on the
- * newest statement which funds it holds. Then one save for all that changed. Mounted for one date at a time, so it
+ * One saved statement, to be corrected: its date, one fund at a time with each keeping what was typed for it, and which
+ * funds it holds. Then one save for all that changed. Mounted for one date at a time, so it
  * always starts from what is saved.
  */
 export function FixForm(props: {
@@ -84,12 +85,9 @@ export function FixForm(props: {
   if (draft === undefined) return null;
   const { fund, holding, answer } = draft;
 
-  // The first statement holds opening balances: no money moved on it.
+  // The first statement holds opening balances: it asks what had been put in by then, not what moved.
   const opening = index === 0;
   const newest = index === ledger.snapshots.length - 1;
-  const staying = drafts.filter((each) => each.answer.fate !== "removed").length + (added === null ? 0 : 1);
-  const removable =
-    newest && props.isin === undefined && staying > 1 && ledger.funds.some((each) => isFirstOn(each, fund.isin, date));
   const setFate = (fate: Fate | undefined): void => {
     const others = Object.fromEntries(Object.entries(answers).filter(([isin]) => isin !== fund.isin));
     const next = fate === undefined ? answer.before : fatedAnswer(holding, fate, answer);
@@ -101,12 +99,15 @@ export function FixForm(props: {
 
   const addition = added === null ? null : addedChange(added);
   const sent = drafts.flatMap((each) => (each.drafted.state === "changed" ? [each.drafted] : []));
-  // An added fund goes first, so a statement can swap its only fund for another.
+  const told = sent.flatMap((each) => (each.change === undefined ? [] : [each.change]));
+  // A fund is taken off last, so a statement can swap its only fund for one that is added or bought again.
   const changes: FundChange[] = [
     ...(addition === null ? [] : [addition]),
-    ...sent.flatMap((each) => (each.change === undefined ? [] : [each.change])),
+    ...told.filter((change) => change.kind !== "remove"),
+    ...told.filter((change) => change.kind === "remove"),
   ];
   const fixes = sent.flatMap((each) => (each.correction === undefined ? [] : [each.correction]));
+  const taking = takingOffWith(ledger, date, fund.isin, changes);
   const today = todayOnDevice();
   const movedTo = parseIsoDate(typed);
   const redated = movedTo !== null && movedTo !== date;
@@ -185,7 +186,9 @@ export function FixForm(props: {
       <ShowWhen value={!aside} class="statement-fix-left">
         {() => (
           <div class="statement-fix-column">
-            {!newest && <p class="statement-fix-context">To add or sell a fund, edit your newest statement.</p>}
+            <ShowWhen value={!newest && answer.fate !== "removed"}>
+              <p class="statement-fix-context">To add or sell a fund, edit your newest statement.</p>
+            </ShowWhen>
             <div class="statement-fix-column" ref={fields}>
               <div class="statement-fix-column" key={adding ? NEW : fund.isin} data-fate={answer.fate ?? ""}>
                 {adding ? (
@@ -206,7 +209,7 @@ export function FixForm(props: {
                     answer={answer}
                     opening={opening}
                     newest={newest}
-                    removable={removable}
+                    taking={taking}
                     saving={saving}
                     onAnswer={(next) => {
                       // A box removed by a change of fate still reports its blur, with the fate that is gone.
@@ -223,7 +226,11 @@ export function FixForm(props: {
       <div class="statement-fix-column statement-fix-end">
         {/* A refused change has no figures of its own, so its reason stands where they were and nothing scrolls. */}
         <ShowWhen value={!aside && refusal === null} class="statement-fix-result">
-          <FixOutcome saved={adding ? undefined : fund} after={after} removed={!adding && answer.fate === "removed"} />
+          <FixOutcome
+            saved={adding ? undefined : fund}
+            after={after}
+            removed={!adding && answer.fate === "removed" && taking.outcome === "leaves-history"}
+          />
         </ShowWhen>
         <ShowWhen value={aside ? null : refusal}>
           {(message) => (
@@ -260,9 +267,3 @@ export function FixForm(props: {
     </form>
   );
 }
-
-const isFirstOn = (
-  fund: { readonly isin: string; readonly firstDate: IsoDate },
-  isin: string,
-  date: IsoDate,
-): boolean => fund.isin === isin && fund.firstDate === date;

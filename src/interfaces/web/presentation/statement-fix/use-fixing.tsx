@@ -11,6 +11,12 @@ import type { Corrections } from "./corrections";
 export type FixStep =
   { readonly name: "fields" | "ask" } | { readonly name: "file"; readonly files: readonly [File, ...File[]] };
 
+/** A fund a change took off its statement, and whether no other statement listed it. */
+interface TakenOffFund {
+  readonly name: string;
+  readonly gone: boolean;
+}
+
 const FIELDS: FixStep = { name: "fields" };
 
 /**
@@ -39,6 +45,7 @@ export function useFixing(
     readonly to: IsoDate;
     readonly gone: boolean;
     readonly funds: number;
+    readonly takenOff: readonly TakenOffFund[];
   } | null>(null);
   const undoing = useRef(false);
   const [step, setStep] = useState<FixStep>(FIELDS);
@@ -96,6 +103,8 @@ export function useFixing(
     deleted: fixed !== null && sent.current?.gone === true ? sent.current.of : null,
     /** How many funds the deleted statement held. */
     deletedFunds: sent.current?.funds ?? 0,
+    /** The funds the latest change took off its statement. */
+    takenOff: fixed === null ? [] : (sent.current?.takenOff ?? []),
     changedFrom: fixed,
     /** The date the corrected statement carries now. */
     fixedDate: fixed === null ? null : (sent.current?.to ?? fixed),
@@ -155,7 +164,21 @@ export function useFixing(
       row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(place.fallback),
     save: (funds: readonly StatementCorrection[], to: IsoDate, changes: readonly FundChange[]): void => {
       if (date === null) return;
-      sent.current = { of: date, to, gone: false, funds: funds.length };
+      const { funds: known = [], snapshots = [] } = corrections?.ledger ?? {};
+      sent.current = {
+        of: date,
+        to,
+        gone: false,
+        funds: funds.length,
+        takenOff: changes.flatMap((change) =>
+          change.kind === "remove"
+            ? {
+                name: known.find((fund) => fund.isin === change.isin)?.name ?? change.isin,
+                gone: snapshots.every((each) => each.date === date || !(change.isin in each.holdings)),
+              }
+            : [],
+        ),
+      };
       undoing.current = false;
       setFixed(null);
       void change({
@@ -169,7 +192,7 @@ export function useFixing(
     remove: (): Promise<void> => {
       if (date === null) return Promise.resolve();
       const held = corrections?.ledger.snapshots.find((each) => each.date === date)?.holdings ?? {};
-      sent.current = { of: date, to: date, gone: true, funds: Object.keys(held).length };
+      sent.current = { of: date, to: date, gone: true, funds: Object.keys(held).length, takenOff: [] };
       undoing.current = false;
       setFixed(null);
       return change({ kind: "remove", of: date });

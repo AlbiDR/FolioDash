@@ -14,6 +14,7 @@ import type { OverviewFund } from "../model/overview-model";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { FixButton, FixGuide } from "../../../presentation/statement-fix/fix-start";
+import { takenOffText } from "../../../presentation/statement-fix/taken-off-text";
 import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { type ListedStatement, StatementList } from "./statement-list";
 import { useSplitLists } from "./use-split-lists";
@@ -29,8 +30,10 @@ interface HistoryProps {
   readonly fix: ReturnType<typeof useFixing>;
 }
 
-/** What a fund's page says of the statement it just deleted. */
-export function deletedSentence(fix: ReturnType<typeof useFixing>): string {
+/** What a fund's page says of the statement it just deleted, or that the fund was just taken off. */
+export function goneSentence(fix: ReturnType<typeof useFixing>): string {
+  const takenOff = takenOffText(fix, "This fund");
+  if (takenOff !== null) return `${takenOff} `;
   if (fix.deleted === null) return "";
   const all = fix.deletedFunds > 1 ? " for all funds" : "";
   return `The statement of ${formatDateLong(fix.deleted)} is deleted${all}. `;
@@ -50,7 +53,7 @@ export function StatementHistory(props: HistoryProps): JSX.Element {
       <Card as="section" class="cell-12 fund-history" title="Statement history" titleId="fund-history-heading">
         {props.corrections !== undefined && (
           <FixResult fix={props.fix} putBack>
-            {deletedSentence(props.fix)}
+            {goneSentence(props.fix)}
           </FixResult>
         )}
         <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
@@ -120,7 +123,7 @@ function History(
     >
       <FixGuide picking={fix.picking} />
       <FixResult fix={fix} putBack>
-        {deletedSentence(fix)}
+        {goneSentence(fix)}
         {fund.status === "closed" ? "Total invested" : "Net invested"} in this fund is now{" "}
         <Amount
           cents={(fund.status === "closed" ? fund.latest?.totalInvested : fund.latest?.netInvested) ?? ZERO_CENTS}

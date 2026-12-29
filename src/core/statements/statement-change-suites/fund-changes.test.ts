@@ -170,15 +170,20 @@ describe("taking a fund off the statement", () => {
 
   it("refuses one held earlier, and the last one of a statement", () => {
     expect(refusal(third, MARCH, { kind: "remove", isin: C })).toContain("was already on an earlier statement");
-    expect(refusal(opened, JANUARY, { kind: "remove", isin: A }, { kind: "remove", isin: B })).toBe(
-      "A statement needs at least one fund.",
+    expect(refusal(opened, JANUARY, { kind: "remove", isin: A }, { kind: "remove", isin: B })).toContain(
+      "is the only fund held on this statement, so it has to stay on it.",
     );
   });
 });
 
 describe("what does not fit a statement", () => {
-  it("changes funds on the newest statement only", () => {
-    for (const change of [added, { kind: "remove", isin: C } as const])
+  it("adds, sells, keeps and buys again on the newest statement only", () => {
+    for (const change of [
+      added,
+      { kind: "sold", isin: A, moneyOut: euros(1) },
+      { kind: "kept", isin: B, value: euros(1) },
+      { kind: "rebought", isin: B, value: euros(1), moneyIn: euros(1) },
+    ] as const)
       expect(refusal(third, FEBRUARY, change)).toBe("To add or sell a fund, edit your newest statement.");
     expect(refusal(third, date("2026-04-30"), added)).toBe("That statement is no longer saved.");
   });

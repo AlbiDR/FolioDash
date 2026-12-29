@@ -176,13 +176,14 @@ export function closedGains(points: readonly ReportPoint[]): readonly ReadonlyMa
 
 /**
  * All the money paid into each fund up to every statement: the net invested it was first recorded with, plus every later
- * payment, a purchase after a sale included. Money taken out never lowers it.
+ * payment, a purchase after a sale included. Money taken out never lowers it, nor does an opening amount below zero,
+ * which says only that more had come out than went in.
  */
 export function totalsInvested(points: readonly ReportPoint[]): readonly ReadonlyMap<string, EuroCents>[] {
   const paid = new Map<string, EuroCents>();
   return points.map((point) => {
     for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
-      const added = holding.action === "Start" ? holding.netInvested : holding.moneyIn;
+      const added = holding.action === "Start" ? (Math.max(holding.netInvested, 0) as EuroCents) : holding.moneyIn;
       paid.set(isin, exact(addCents(paid.get(isin) ?? ZERO_CENTS, added)));
     }
     return new Map(paid);

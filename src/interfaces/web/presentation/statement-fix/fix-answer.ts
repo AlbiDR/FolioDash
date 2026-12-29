@@ -13,6 +13,8 @@ export type Fate = "sold" | "kept" | "rebought" | "removed";
 export interface FixAnswer {
   /** What the fund was worth, as typed. */
   readonly value: string;
+  /** What had been put in by the first statement, as typed. Asked there only, in place of money in or out. */
+  readonly opening: string;
   readonly way: Way;
   readonly added: string;
   readonly received: string;
@@ -28,6 +30,7 @@ export function savedAnswer(holding: Holding): FixAnswer {
   const oneWay: Way = moneyIn !== 0 ? "in" : moneyOut !== 0 ? "out" : "none";
   return {
     value: typedAmount(holding.value),
+    opening: typedAmount(holding.netInvested),
     way: moneyIn !== 0 && moneyOut !== 0 ? "both" : oneWay,
     added: moneyIn === 0 ? "" : typedAmount(moneyIn),
     received: moneyOut === 0 ? "" : typedAmount(moneyOut),
@@ -44,6 +47,15 @@ export function answeredMoney(answer: FixAnswer): { moneyIn: EuroCents; moneyOut
   const moneyIn = read(answer.way === "in" || answer.way === "both", answer.added);
   const moneyOut = read(answer.way === "out" || answer.way === "both", answer.received);
   return moneyIn === null || moneyOut === null ? null : { moneyIn, moneyOut };
+}
+
+/**
+ * The opening amount the answer means, or null while it is missing or unreadable. A saved one can be below zero, which
+ * cannot be typed, so it stands as long as it is left alone.
+ */
+export function answeredOpening(holding: Holding, answer: FixAnswer): EuroCents | null {
+  if (answer.opening === typedAmount(holding.netInvested)) return holding.netInvested;
+  return isUnusableAmount(answer.opening) ? null : parseTypedAmount(answer.opening);
 }
 
 /** The value the answer means, or null while it is missing or unreadable. A sold fund's value is nothing. */
