@@ -336,15 +336,15 @@ describe("shared component contract", () => {
           ].join("\n"),
         ),
       ),
-    ).toEqual(["short-words-by-hand", "short-words-by-hand", "short-words-by-hand", "short-words-by-hand"]);
+    ).toEqual(["length-stages-by-hand", "length-stages-by-hand", "length-stages-by-hand", "length-stages-by-hand"]);
   });
 
-  it("accepts FitText, one length alone, the lengths of two different things, and a flag that chooses no words", () => {
+  it("accepts LengthStages, one length alone, the lengths of two different things, and a flag that chooses no words", () => {
     expect(
       check(
         "features/x/view.tsx",
         [
-          "<FitText words={[source.label, source.short]} />;",
+          "<LengthStages words={[source.label, source.short]} />;",
           '<b><span class="chart-swatch-short" /><span class="chart-swatch" /></b>;',
           '<b><span class="month-short">Dec</span><span class="title-long">Portfolio</span></b>;',
           "<b>{wide && <SidebarToggle />}</b>;",
@@ -354,7 +354,7 @@ describe("shared component contract", () => {
       ),
     ).toEqual([]);
     expect(
-      check("shared/ui/words/fit-text.tsx", '<b><i class="words-full">a b</i><i class="words-short">a</i></b>;'),
+      check("shared/ui/words/length-stages.tsx", '<b><i class="words-full">a b</i><i class="words-short">a</i></b>;'),
     ).toEqual([]);
   });
 

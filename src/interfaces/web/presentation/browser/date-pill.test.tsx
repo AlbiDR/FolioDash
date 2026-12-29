@@ -236,9 +236,9 @@ it("shortens what the observation is in steps as the plot narrows, on one line a
   const shownAt = (width: number): { words: string | null; height: number } => {
     host.style.width = `${String(width)}px`;
     render(<DatePill text="25 Nov" detail={detail} details={[detail, "Estimated"]} anchor={0.5} order={0} />, host);
-    const box = host.querySelector(".date-pill-detail > .fit-text")?.getBoundingClientRect() ?? new DOMRect();
+    const box = host.querySelector(".date-pill-detail > .length-stages")?.getBoundingClientRect() ?? new DOMRect();
     const shown = [
-      ...host.querySelectorAll<HTMLElement>(".date-pill-detail :is(.fit-text-words, .fit-text-last)"),
+      ...host.querySelectorAll<HTMLElement>(".date-pill-detail :is(.length-stages-words, .length-stages-last)"),
     ].find((node) => {
       const place = node.getBoundingClientRect();
       return place.width > 1 && Math.abs(place.top - box.top) < 2;
@@ -251,5 +251,5 @@ it("shortens what the observation is in steps as the plot narrows, on one line a
   expect([...new Set(seen.map(({ words }) => words))]).toEqual([...detail]);
   for (const { height } of seen) expect(height).toBeCloseTo(roomy.height, 1);
   // The full words are the text whatever is drawn.
-  expect(host.querySelector(".date-pill-detail > .fit-text")?.textContent).toBe(detail[0]);
+  expect(host.querySelector(".date-pill-detail > .length-stages")?.textContent).toBe(detail[0]);
 });

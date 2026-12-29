@@ -12,6 +12,6 @@ export const chartEntries = {
     code: ["presentation/charts/axis/date-pill.tsx", "presentation/charts/chart-date-control.tsx"],
     variants: {}, states: ["Rest", "Focus"],
     status: "same",
-    notes: ["The kinds: a month's close, Statement, Checkpoint, Estimated, No holding.", "A kind may come in several lengths, longest first; the pill shows the longest that fits it (FitText).", "The keyboard slider is invisible: its focus ring shows on the pill. Arrows move a day, Page Up and Page Down further, Escape lets go.", "Axis names under it step aside."],
+    notes: ["The kinds: a month's close, Statement, Checkpoint, Estimated, No holding.", "A kind may come in several lengths, longest first; the pill shows the longest that fits it (LengthStages).", "The keyboard slider is invisible: its focus ring shows on the pill. Arrows move a day, Page Up and Page Down further, Escape lets go.", "Axis names under it step aside."],
   },
 };

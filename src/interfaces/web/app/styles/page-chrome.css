@@ -115,7 +115,7 @@
   --dot: var(--color-caution-mark);
   position: relative;
   display: inline-flex;
-  /* Without room for its full sentence the status draws its short words (FitText), before the title is cut. */
+  /* Without room for its full sentence the status draws its short words (LengthStages), before the title is cut. */
   flex: 0 1 auto;
   min-width: 0;
   align-items: center;
@@ -208,7 +208,7 @@ button.status-chip {
  * stays the accessible name. */
 @container topbar (max-width: 60rem) {
   .status-chip {
-    --fit-words: shortest;
+    --length-stage: shortest;
     min-width: min-content;
   }
 }

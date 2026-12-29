@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import type { IsoDate } from "../../../../../core/values/iso-date";
-import { FitText, fullWords, type FitWords } from "../../../shared/ui/words/fit-text";
+import { LengthStages, fullWords, type StagedWords } from "../../../shared/ui/words/length-stages";
 import { ChartDay } from "../inspection/chart-day";
 import { useGlide } from "../motion/use-glide";
 import "./date-pill.css";
@@ -24,14 +24,14 @@ export function DatePill(props: {
   readonly text: string;
   /** The calendar day `text` names, when it names one: shown in fixed slots. */
   readonly day?: IsoDate | undefined;
-  /** What the observation is, in one length or in several: the pill shows the longest that fits it (FitText). */
-  readonly detail?: FitWords | null;
+  /** What the observation is, in one length or in several: the pill shows the longest that fits it (LengthStages). */
+  readonly detail?: StagedWords | null;
   /** Keep the second line, and a steady width, whether or not this observation has a detail, so moving between kinds
    * of observation never resizes the pill. */
   readonly reserveDetail?: boolean;
   /** Every second line this chart can show. The pill takes the longest one's width once, so reading fast across
    * statements, estimated days, month closes and checkpoints never resizes or re-centres it. */
-  readonly details?: readonly FitWords[] | undefined;
+  readonly details?: readonly StagedWords[] | undefined;
   /** Position along the plot, 0 to 1. */
   readonly anchor: number;
   /** Orders the dates, so a later one rolls in from below. */
@@ -132,7 +132,7 @@ export function DatePill(props: {
         </span>
         {(detail !== null || props.reserveDetail === true) && (
           <span class="date-pill-detail">
-            <FitText words={props.detail ?? "\u00a0"} />
+            <LengthStages words={props.detail ?? "\u00a0"} />
             {props.details?.map(fullWords).map((text) => (
               <span key={text} class="date-pill-sizer">
                 {text}

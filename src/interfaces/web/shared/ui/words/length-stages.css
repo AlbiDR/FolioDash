@@ -1,9 +1,9 @@
-/* Words that shorten in steps (fit-text.tsx). One line of a wrapping row is all that shows. The shorter words stand first
+/* Words that shorten in steps (length-stages.tsx). One line of a wrapping row is all that shows. The shorter words stand first
  * and ask for no width, so the longer ones share their line while they fit and push them to nothing. As soon as they do
  * not fit, the browser wraps the longer ones to the second line, out of sight, and the shorter ones have the first line to
  * themselves. The shorter words are such a row too, so any number of lengths works. There is no width to choose and
  * nothing to measure, so there is no threshold to flicker at. */
-.fit-text {
+.length-stages {
   display: inline-flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -16,12 +16,12 @@
 }
 
 /* All the room left over goes to the longer words, so not a hair of the shorter ones shows beside them. */
-.fit-text-words {
+.length-stages-words {
   flex: 99999 0 auto;
 }
 
 /* The last length: there are no shorter words, so only here may an ellipsis stand. */
-.fit-text-last {
+.length-stages-last {
   display: inline-block;
   max-inline-size: 100%;
   min-inline-size: 0;
@@ -31,27 +31,27 @@
   vertical-align: bottom;
 }
 
-.fit-text-shorter {
+.length-stages-shorter {
   flex: 1 0 auto;
   inline-size: 0;
   max-inline-size: none;
 }
 
-.fit-text [data-words]::before {
+.length-stages [data-words]::before {
   content: attr(data-words);
 }
 
 /* A place that asks for the shortest words has a box exactly as wide as they are. The full words stay for a screen reader. */
-@container style(--fit-words: shortest) {
-  .fit-text {
+@container style(--length-stage: shortest) {
+  .length-stages {
     position: relative;
   }
-  .fit-text-words {
+  .length-stages-words {
     position: absolute;
     inline-size: 1px;
     clip-path: inset(50%);
   }
-  .fit-text-shorter {
+  .length-stages-shorter {
     flex: 0 1 auto;
     inline-size: auto;
   }

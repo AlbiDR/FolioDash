@@ -566,7 +566,7 @@ Planned 2026-12-13 for the Portfolio sub-screens. It adds no new motion system: 
 
 **Shrinking is real layout.** Cards are size containers, so a card answers to its own width and not the window's; the same card behaves the same during a sidebar slide, a window resize and a breakpoint. Tracks and ledger rows follow the width on every frame. Where an arrangement changes (two columns to one) the card glides with `layout-glide.ts` instead of jumping.
 
-**Compression is a ladder of layouts, not a scale.** Before its first step the words shorten ([When words do not fit](components.md#when-words-do-not-fit)). Type keeps its roles and money is never clipped, scaled or cut with an ellipsis. A card gives up space in this order, each step a different layout at a fixed width threshold with a small hysteresis so a window held at a threshold does not flicker:
+**Compression is a ladder of layouts, not a scale.** Before its first step the words shorten ([Length Stages](components.md#length-stages)). Type keeps its roles and money is never clipped, scaled or cut with an ellipsis. A card gives up space in this order, each step a different layout at a fixed width threshold with a small hysteresis so a window held at a threshold does not flicker:
 
 - Fund value card: roomy (label, amount and percent in three columns), tight (the percent moves to the card's edge), compact (a row's label moves above its figures, rows take two lines), extreme (the display value steps down to the 28 role). The ledger rows share the spare height at every step.
 - Holdings fund box: three facts in a row, then two facts with Share under them (the long name wraps beside the change figure), then a list of facts with the label left and the figure right.

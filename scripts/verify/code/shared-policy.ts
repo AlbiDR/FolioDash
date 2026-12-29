@@ -142,9 +142,9 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Use Card (shared/controls/cards/card.tsx) with its title, words, state and controls, or CardHeader where there is no card.",
     allowed: ["shared/controls/cards/card.tsx", "shared/controls/cards/card-header.tsx"],
   },
-  "short-words-by-hand": {
-    use: "Give FitText (shared/ui/words/fit-text.tsx) every length of the words, longest first: it shows the longest that fits.",
-    allowed: ["shared/ui/words/fit-text.tsx"],
+  "length-stages-by-hand": {
+    use: "Give LengthStages (shared/ui/words/length-stages.tsx) every length of the words, longest first: it shows the longest that fits.",
+    allowed: ["shared/ui/words/length-stages.tsx"],
   },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
@@ -183,7 +183,7 @@ export function findings(file: SharedFile): Finding[] {
   walk(source.program, (node, ancestors) => {
     if (is(node, "JSXElement") && isOpeningRow(node, source)) add("open-row-by-hand", node);
     if (is(node, "JSXElement") && holdsOnlyIcon(node, source)) add("button-by-hand", node);
-    if (is(node, "JSXElement") && holdsTwoLengths(node, source)) add("short-words-by-hand", node);
+    if (is(node, "JSXElement") && holdsTwoLengths(node, source)) add("length-stages-by-hand", node);
     if (writesDash(node, ancestors)) add("missing-value-by-hand", node);
     if (is(node, "JSXOpeningElement")) {
       const tag = source.textOf(node.name);
@@ -231,7 +231,7 @@ export function findings(file: SharedFile): Finding[] {
       )
         add("focus-after-frame", node);
     } else if (is(node, "ConditionalExpression")) {
-      if (wordsByWidth(node)) add("short-words-by-hand", node);
+      if (wordsByWidth(node)) add("length-stages-by-hand", node);
       const counted = comparedWith(node.test, "1");
       if (
         counted !== undefined &&
