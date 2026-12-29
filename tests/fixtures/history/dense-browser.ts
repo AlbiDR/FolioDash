@@ -94,6 +94,9 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
           session.forget();
         },
         checkBackups: () => Promise.resolve(),
+        checkPrices: () => Promise.resolve(),
+        addPriceKey: () => Promise.resolve({ status: "superseded" as const }),
+        removePriceKey: () => Promise.resolve(false),
         chooseBackups: () => Promise.resolve(true),
         backUp: () => Promise.resolve({ status: "superseded" as const }),
         restoreBackup: () => Promise.resolve({ status: "superseded" as const }),

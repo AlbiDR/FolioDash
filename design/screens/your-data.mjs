@@ -54,6 +54,7 @@ const TASKS = [
   ["Check my history", "Compare it with your bank statements"],
   ["Organize your data", "Put your folder and your sheet back in order"],
   ["Backups", "Go back to an earlier copy of your sheet"],
+  ["Market prices", "Fill the days between your statements"],
   ["View checkpoints", "Totals you saved between statements", "Right"],
   ["Work expenses backup", "Download a copy, or restore one"],
   ["Use a different Google account", "Switch to another one"],
@@ -76,7 +77,7 @@ export function can(p, phone, { signedIn = true, open = {}, todo = [] } = {}) {
   if (phone || !signedIn) list(frame(c, { name: "Tasks", layout: "v", gap: "space/0" }), tasks);
   else {
     const columns = frame(c, { name: "Tasks", layout: "h", gap: "space/5", cross: "min" });
-    for (const part of [tasks.slice(0, 4), tasks.slice(4)]) list(frame(columns, { name: "Column", layout: "v", gap: "space/0", sizingH: "fill" }), part);
+    for (const part of [tasks.slice(0, 5), tasks.slice(5)]) list(frame(columns, { name: "Column", layout: "v", gap: "space/0", sizingH: "fill" }), part);
   }
   return c;
 }

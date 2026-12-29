@@ -13,10 +13,16 @@ export function ButtonLink(props: {
   /** How much the step matters, as in Button. */
   readonly level?: "primary" | "secondary";
   readonly class?: string;
+  /** For a page of someone else: it opens beside the app, which stays as it is, and is not told where the person came from. */
+  readonly outside?: boolean;
 }): JSX.Element {
   const level = props.level ?? "secondary";
   return (
-    <a href={props.href} class={props.class === undefined ? level : `${level} ${props.class}`}>
+    <a
+      href={props.href}
+      class={props.class === undefined ? level : `${level} ${props.class}`}
+      {...(props.outside === true ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {props.children}
     </a>
   );

@@ -1,6 +1,7 @@
 // Your data, connected (features/account/*, features/expenses/expense-data-tools.tsx). Mock values.
 import { page, safe } from "../your-data.mjs";
 import { text } from "../../file/lib.mjs";
+import { adding } from "./market-prices.mjs";
 import * as P from "./parts.mjs";
 
 const FINE = { mark: "success", answer: "Yes, saved and checked", more: "Every record passed its checks, 2 minutes ago.", button: "Sync now" };
@@ -24,6 +25,7 @@ const OPEN = {
   Backups: (p) => {
     P.para(p, "There are no backups yet. They begin when your sheet is in its folder, which Organize your data does.", "color/text");
   },
+  "Market prices": (p, phone) => adding(p, phone, { w: phone ? 326 : 544 }),
   "Work expenses backup": (p, phone) => {
     P.para(p, "Your work expenses are a separate checked record in the same Google Sheet, with a backup of their own.", "color/text");
     const facts = P.group(p, "Facts", "space/0");

@@ -23,6 +23,8 @@ const WORKING = {
   "backup-settings": "Saving your choice…",
   "back-up": "Making a backup and checking it…",
   "restore-backup": "Restoring your backup and checking the result…",
+  "price-key": "Trying your key…",
+  prices: "Looking for new prices…",
   tidy: "Checking and organizing your data…",
 } as const;
 

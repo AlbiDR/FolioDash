@@ -17,6 +17,7 @@ import { askRemoval, describeOldTabs, describeRemovalAnswer } from "../drive/ban
 import { describeFolderChoice, describeFolderPlan } from "../drive/folder-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
+import { MarketPricesRow } from "../prices/market-prices-row";
 import { BackupsRow } from "./backups-row";
 import { describeBackupPlan } from "../drive/backup-text";
 
@@ -172,6 +173,7 @@ export function AccountTools(p: { readonly shared: AccountShared }): JSX.Element
               {state.workbook !== null && <CheckHistory shared={p.shared} />}
               {state.workbook !== null && <Organize shared={p.shared} />}
               {state.workbook !== null && <BackupsRow shared={p.shared} />}
+              {state.workbook !== null && <MarketPricesRow shared={p.shared} />}
               <ToolLink name="View checkpoints" description="Totals you saved between statements" href="#checkpoints" />
             </>
           )

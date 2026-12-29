@@ -64,6 +64,21 @@ describe("the demo account", { timeout: 30_000 }, () => {
     expect(session.state.ledger).toEqual(saved);
   });
 
+  it("collects made-up prices for its own funds once any key is given", async () => {
+    const reached = guardTheRealWorld();
+    const session = await openDemoAccount("settled", AT_ONCE);
+    await session.idle();
+    expect(session.state.prices).toEqual({ status: "off", kept: false });
+    expect(await session.addPriceKey("any-key-will-do")).toEqual({ status: "on" });
+    await session.idle();
+    const place = session.state.prices;
+    const funds = place?.status === "on" ? place.funds : [];
+    expect(funds.length).toBeGreaterThan(3);
+    expect(new Set(funds.map(({ state }) => state))).toEqual(new Set(["used"]));
+    expect(place).not.toHaveProperty("problem");
+    expect(reached).not.toHaveBeenCalled();
+  });
+
   it("deletes its latest statement and records it again", async () => {
     const session = await openDemoAccount("settled", AT_ONCE);
     const latest = demoStatements("typical").at(-1);

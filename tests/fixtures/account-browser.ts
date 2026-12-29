@@ -55,6 +55,9 @@ function Harness() {
         restoreBackup: (id) => session.restoreBackup(id),
         checkFolder: () => session.checkFolder(),
         placeInFolder: (chosen) => session.placeInFolder(chosen),
+        checkPrices: () => session.checkPrices(),
+        addPriceKey: (key) => session.addPriceKey(key),
+        removePriceKey: () => session.removePriceKey(),
         forget: () => {
           session.forget();
         },

@@ -34,6 +34,7 @@ it("says that the device was forgotten, though forgetting replaces the view, and
   const session = {
     state: CONNECTED,
     checkBackups: () => Promise.resolve(),
+    checkPrices: () => Promise.resolve(),
     chooseBackups: () => Promise.resolve(true),
     backUp: () => Promise.resolve({ status: "superseded" }),
     restoreBackup: () => Promise.resolve({ status: "superseded" }),

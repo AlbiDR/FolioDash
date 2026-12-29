@@ -7,7 +7,8 @@ import { AccountView, DemoModeRow, ExpenseDataTools } from "./app-views";
 import { BuildStamp } from "../features/account/build-stamp";
 import { buildLabelOf } from "./platform/build-label";
 import { commitUrl, describeBuild } from "./platform/update-notice";
-import { browserPrivacyStorage } from "./app-model";
+import { fundColors } from "../features/overview/model/fund-colors";
+import { browserPrivacyStorage, overviewFor } from "./app-model";
 import type { CheckpointSessionState } from "./session/checkpoint/checkpoint-session-core";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
 import type { Session } from "./session/session";
@@ -47,6 +48,7 @@ export function ConnectionRoute(props: {
       now={now}
       clientConfigured={clientConfigured}
       demo={demo.open !== null}
+      fundColors={fundColors(overviewFor(data.ledger, "recorded", data.units).funds)}
       expenseCommands={expenseData.commands.length}
       checkpointCount={
         checkpointData.active.length + checkpointData.preserved.reduce((total, entry) => total + entry.active.length, 0)
@@ -71,6 +73,9 @@ export function ConnectionRoute(props: {
         chooseBackups: (settings) => session.chooseBackups(settings),
         backUp: () => session.backUp(),
         restoreBackup: (id) => session.restoreBackup(id),
+        checkPrices: () => session.checkPrices(),
+        addPriceKey: (key) => session.addPriceKey(key),
+        removePriceKey: () => session.removePriceKey(),
         forget: () => {
           session.forget();
         },

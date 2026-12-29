@@ -5,6 +5,7 @@ import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./ac
 import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./drive/backup-text";
 import { describeFolder } from "./drive/folder-text";
 import type { BackupSettings } from "../../../../applications/session/backup-model";
+import { KEY_NOT_REMOVED, describeAddKey } from "./prices/prices-text";
 import { type Message, describeConnect } from "./connect-text";
 import type { AccountViewProps } from "./account-types";
 import { saveText } from "../../presentation/save-text";
@@ -22,7 +23,9 @@ type ActionKind =
   | "folder"
   | "backup-settings"
   | "back-up"
-  | "restore-backup";
+  | "restore-backup"
+  | "price-key"
+  | "prices";
 
 /** What one action answered, about the spreadsheet it was asked of: beside another one it is not shown. */
 function useAnswerAbout(
@@ -71,6 +74,7 @@ export function useAccountController(props: AccountViewProps) {
   const [checkMessage, setCheckMessage] = useAnswerAbout(state.workbook?.id);
   const [tidyMessage, setTidyMessage] = useAnswerAbout(state.workbook?.id);
   const [backupMessage, setBackupMessage] = useAnswerAbout(state.workbook?.id);
+  const [priceMessage, setPriceMessage] = useAnswerAbout(state.workbook?.id);
   const [historyRestoreMessage, setHistoryRestoreMessage] = useAnswerAbout(state.workbook?.id);
   const [clientText, setClientText] = useState("");
   const [clientError, setClientError] = useState(false);
@@ -246,6 +250,33 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
+  async function addPriceKey(key: string): Promise<void> {
+    if (busy) return;
+    await start("price-key", async () => {
+      setPriceMessage(null);
+      try {
+        setPriceMessage(describeAddKey(await actions.addPriceKey(key)));
+      } catch {
+        setPriceMessage(UNCONFIRMED);
+      }
+    });
+  }
+
+  async function lookForPrices(): Promise<void> {
+    if (busy) return;
+    await start("prices", async () => {
+      setPriceMessage(null);
+      await actions.checkPrices().catch(() => undefined);
+    });
+  }
+
+  /** The question that asks for it shows that it runs. */
+  async function removePriceKey(): Promise<void> {
+    setPriceMessage(null);
+    const removed = await actions.removePriceKey().catch(() => false);
+    if (!removed) setPriceMessage(KEY_NOT_REMOVED);
+  }
+
   const signedOut = state.mode === "signed-out";
   const statements = state.ledger.snapshots.length;
   const canRestore =
@@ -268,6 +299,10 @@ export function useAccountController(props: AccountViewProps) {
     chooseBackups,
     backUp,
     restoreBackup,
+    priceMessage,
+    addPriceKey,
+    lookForPrices,
+    removePriceKey,
     historyRestoreMessage,
     clientText,
     setClientText,

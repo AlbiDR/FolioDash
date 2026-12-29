@@ -197,7 +197,7 @@ if (!existsSync(`${DIST}/sw.js`)) {
     check(policy.includes("aalbi97+foliodash@gmail.com"), "the privacy page must carry the public contact");
     check(policy.includes('href="../"'), "the privacy page must link back to the app with a relative link");
     check(
-      !/https?:\/\/(?!albidr\.github\.io|policies\.google\.com|developers\.google\.com|myaccount\.google\.com|docs\.github\.com|github\.com)/u.test(
+      !/https?:\/\/(?!albidr\.github\.io|policies\.google\.com|developers\.google\.com|myaccount\.google\.com|docs\.github\.com|github\.com|eodhd\.com)/u.test(
         policy.replace(/<link[^>]*>/gu, ""),
       ),
       "the privacy page links an unexpected site",

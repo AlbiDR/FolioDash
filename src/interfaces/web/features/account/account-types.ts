@@ -4,7 +4,9 @@ import type {
   BackupSettings,
   RestoreBackupOutcome,
 } from "../../../../applications/session/backup-model";
+import type { FundColor } from "../../presentation/fund-color";
 import type {
+  AddKeyOutcome,
   ConnectOutcome,
   RestoreOutcome,
   SessionState,
@@ -35,6 +37,12 @@ export interface AccountActions {
   backUp(): Promise<BackupOutcome>;
   /** Puts a backup in the place of the sheet. Only after the person agreed. */
   restoreBackup(id: string): Promise<RestoreBackupOutcome>;
+  /** Collects the published prices that are missing, with access it already has. */
+  checkPrices(): Promise<void>;
+  /** Keeps the person's key for the price service and tries it at once. */
+  addPriceKey(key: string): Promise<AddKeyOutcome>;
+  /** Takes the key away and keeps the prices. Says whether Google took it. */
+  removePriceKey(): Promise<boolean>;
   forget(): void;
   /** Remembers a client ID on this device. Returns false if it is not shaped like one. */
   setClientId(text: string): boolean;
@@ -53,6 +61,8 @@ export interface AccountViewProps {
   readonly expenses?: ComponentChildren;
   readonly demoMode?: ComponentChildren;
   readonly build?: ComponentChildren;
+  /** Each fund's color, by the fund's own id, as every other screen shows it. */
+  readonly fundColors?: ReadonlyMap<string, FundColor>;
   /** How many checkpoints this device holds (the connected workbook and any preserved copies). */
   readonly checkpointCount?: number;
   readonly revisionSave?: RemoteSave;

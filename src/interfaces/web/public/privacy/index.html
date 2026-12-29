@@ -133,7 +133,7 @@
   <body>
     <main>
       <h1>FolioDash privacy policy</h1>
-      <p class="updated">Last updated: 28 December 2026</p>
+      <p class="updated">Last updated: 29 December 2026</p>
 
       <p>
         FolioDash is a personal dashboard for your investment statements and your work expenses. It runs in your web
@@ -155,10 +155,10 @@
       <h2>What FolioDash accesses in your Google account</h2>
       <ul>
         <li>
-          <strong>One permission, <code>drive.file</code>.</strong> It lets FolioDash create its own files in your Google
-          Drive, and read, write and move them: the spreadsheet with your records, a second one with a readable copy of
-          each bank statement, backups of the first, and folders to keep them in. It does not let
-          FolioDash see your other files.
+          <strong>One permission, <code>drive.file</code>.</strong> It lets FolioDash create its own files in your
+          Google Drive, and read, write and move them: the spreadsheet with your records, a second one with a readable
+          copy of each bank statement, backups of the first, and folders to keep them in. It does not let FolioDash see
+          your other files.
         </li>
         <li>
           <strong>Your account's email address.</strong> FolioDash reads it once so it can tell Google which account to
@@ -175,15 +175,22 @@
         spreadsheet belongs to you. You decide whether to share, edit or delete it.
       </p>
       <p>
-        <strong>In your statement archive</strong>, a second Google spreadsheet beside the first: a readable copy of those
-        bank statements, with the same personal details. FolioDash adds to it and never uses it for your figures, so you
-        can delete it without losing a record. An older spreadsheet can still have the same copies as tabs, until you choose
-        to remove them.
+        <strong>In your statement archive</strong>, a second Google spreadsheet beside the first: a readable copy of
+        those bank statements, with the same personal details. FolioDash adds to it and never uses it for your figures,
+        so you can delete it without losing a record. An older spreadsheet can still have the same copies as tabs, until
+        you choose to remove them.
       </p>
       <p>
-        <strong>In your backups</strong>, a folder in your Google Drive: whole copies of your spreadsheet, with everything
-        it holds. FolioDash makes them, keeps the number you choose and moves older ones to your Google Drive trash.
-        Something you delete from your spreadsheet can stay in a backup until that backup is gone too.
+        <strong>In your backups</strong>, a folder in your Google Drive: whole copies of your spreadsheet, with
+        everything it holds. FolioDash makes them, keeps the number you choose and moves older ones to your Google Drive
+        trash. Something you delete from your spreadsheet can stay in a backup until that backup is gone too.
+      </p>
+      <p>
+        <strong>In your market prices file</strong>, only if you turn on market prices: a spreadsheet of its own in your
+        Google Drive, with published fund prices, the codes and names of your funds, and your own key for the price
+        service in a hidden tab. It holds no amounts of yours. FolioDash keeps no copy of the key on your device.
+        Turning market prices off removes the key, but Google can keep earlier versions of the file: delete the file to
+        remove those too. Anyone you share that file with can see the key.
       </p>
       <p>
         <strong>On your device, in your browser's storage:</strong> a copy of your portfolio and expense records,
@@ -191,12 +198,13 @@
         account to use; the Google client ID, only if you typed one; your display choices, such as hiding amounts; and a
         cached copy of the app's own files so it works offline. While an import is unfinished, it also keeps what you
         typed and the bank statements as read from your files, including the names and numbers in them. They are deleted
-        from the device when you save or discard the import, or choose Forget this device. A statement you are typing by hand is kept in the same way until you save it, start over or choose Forget this device.
+        from the device when you save or discard the import, or choose Forget this device. A statement you are typing by
+        hand is kept in the same way until you save it, start over or choose Forget this device.
       </p>
       <p>
         <strong>Files you choose:</strong> Excel exports are read inside your browser. FolioDash does not upload the
-        file. The statement as read is saved to your spreadsheet once you confirm. If you download an expense backup, it is a file saved
-        to your device and nowhere else.
+        file. The statement as read is saved to your spreadsheet once you confirm. If you download an expense backup, it
+        is a file saved to your device and nowhere else.
       </p>
 
       <h2>Who else is involved</h2>
@@ -213,6 +221,14 @@
             >GitHub's privacy statement</a
           >.
         </li>
+        <li>
+          <strong>EODHD</strong>, a price service, only if you turn on market prices with a key of your own. Google's
+          servers then ask it for prices, from your market prices file. EODHD sees your key, the codes of your funds and
+          the days asked for, never how much you hold. What it does with them is under
+          <a href="https://eodhd.com/financial-apis/privacy-policy">EODHD's privacy policy</a>. For a fund priced in
+          another currency, Google's servers also ask the European Central Bank for its public exchange rates, with
+          nothing about you.
+        </li>
         <li>Nobody else. Nothing is shared with anyone, sold or used for advertising.</li>
       </ul>
 
@@ -221,9 +237,9 @@
         FolioDash follows the
         <a href="https://developers.google.com/terms/api-services-user-data-policy"
           >Google API Services User Data Policy</a
-        >. Information received from Google is used only to provide FolioDash's features to you. It is not transferred
-        to anyone else, not used for advertising and not read by people, because FolioDash has no server through which
-        any person could read it.
+        >. Information received from Google is used only to provide FolioDash's features to you. Apart from the fund
+        codes that market prices need, once you turn them on, it is not transferred to anyone else, not used for
+        advertising and not read by people, because FolioDash has no server through which any person could read it.
       </p>
 
       <h2>Security</h2>
@@ -238,13 +254,14 @@
       <h2>Your choices</h2>
       <ul>
         <li>
-          <strong>Forget this device</strong> (on the Your data page) removes the saved copies, any unfinished import or typed statement, Google access and
-          remembered account from this device and asks Google to cancel any access it holds. Your spreadsheet is not
-          touched. Display choices and a client ID you typed stay until you clear this site's data in your browser.
+          <strong>Forget this device</strong> (on the Your data page) removes the saved copies, any unfinished import or
+          typed statement, Google access and remembered account from this device and asks Google to cancel any access it
+          holds. Your spreadsheet is not touched. Display choices and a client ID you typed stay until you clear this
+          site's data in your browser.
         </li>
         <li>
-          <strong>Delete your data</strong> by deleting the spreadsheets, the backups and their folder in your Google Drive. FolioDash holds nothing
-          else to delete.
+          <strong>Delete your data</strong> by deleting the spreadsheets, the backups and their folder in your Google
+          Drive. FolioDash holds nothing else to delete.
         </li>
         <li>
           <strong>Withdraw permission</strong> at any time at

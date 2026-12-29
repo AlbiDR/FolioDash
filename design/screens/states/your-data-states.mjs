@@ -3,8 +3,9 @@
 import { add, ref, frame, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { safe } from "../your-data.mjs";
+import { adding, foot, working } from "../signed-in/market-prices.mjs";
 import * as P from "../signed-in/parts.mjs";
-import { message, card, button, words, hint, heading, asked, consentCard, fix, full } from "../wrong-kit.mjs";
+import { answers, message, card, button, words, hint, heading, asked, consentCard, fix, full } from "../wrong-kit.mjs";
 
 export const TITLE = "Restore the previous history";
 export const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
@@ -41,6 +42,13 @@ function backups(c, p, chosen = "Choose a backup", after = () => {}) {
   after(s);
   pick("Make one", "Every week", "One is always made before you replace or delete a statement.");
   pick("Keep", "The last 8", "Older ones go to your Google Drive trash.");
+}
+
+/** The Market prices row, opened. */
+function prices(c, p, draw) {
+  const s = card(c, p, "Market prices");
+  heading(s, "Market prices");
+  draw(s);
 }
 
 const FILE = "foliodash-work-expenses.json";
@@ -168,6 +176,27 @@ export const yourData = [
   }], ["No backup: one that was due, and one before a change", (p, c) => {
     message(c, p, "Warning", { title: "The newest backup is missing", body: "Google refused it. Your Google Drive may be full, or FolioDash may need you to reconnect. Your records and your older backups are not affected.", actions: [["Back up now"]] });
     message(c, p, "Error", { title: "Not saved", body: "FolioDash could not make a backup first, so nothing was changed. If you try again and there is still no backup, the change goes ahead without one." });
+  }]],
+  [["Market prices: something else pasted", (p, c) => prices(c, p, (s) => adding(s, c.phone, { typed: "my eodhd password", wrong: true }))],
+   ["The key is tried at once", (p, c) => prices(c, p, (s) => adding(s, c.phone, { typed: "a1b2c3d4e5f6.12345678", busy: true }))]],
+  [["Prices arrive, fund by fund", (p, c) => prices(c, p, (s) => working(s, c.phone, { filling: 5 }))],
+   ["Market prices, on", (p, c) => prices(c, p, (s) => working(s, c.phone))]],
+  [["One fund is left out", (p, c) => prices(c, p, (s) => working(s, c.phone, { out: "Gold", more: () => message({ ...c, width: c.width - (c.phone ? 24 : 48) }, s, "Info", { title: "Gold is left out", body: "Its published prices are not the ones on your statements. Its days stay estimated." }) }))],
+   ["Turning them off asks first", (p, c) => {
+    prices(c, p, (s) => {
+      words(s, "Turn off market prices? Your key is removed from your Google Drive. The prices you have are kept.");
+      answers(c, s, asked({ yes: "Yes, turn them off", keep: "Keep them on" }));
+    });
+    message(c, p, "Error", { title: "Market prices are still on", body: "Google did not confirm that your key was removed. Try again shortly." });
+  }]],
+  [["No price came back", (p, c) => prices(c, p, (s) => {
+    message({ ...c, width: c.width - (c.phone ? 24 : 48) }, s, "Warning", { title: "No prices came back", body: "The key may be wrong, or EODHD may not be answering right now.", actions: [["Try again", { kind: "Accent" }], ["Use another key", {}]] });
+    foot(s);
+  })], ["What else can stop them", (p, c) => {
+    message(c, p, "Warning", { title: "Google could not be reached", body: "The prices could not be updated. The prices you have are kept.", actions: [["Try again", { kind: "Accent" }]] });
+    message(c, p, "Warning", { title: "The prices file was changed", body: "FolioDash does not recognize something in \"FolioDash market prices\" in your Google Drive, so it left the file as it is. Undo that change, or delete the file and add your key again.", actions: [["Try again", { kind: "Accent" }]] });
+    hint(p, "Today's free requests are used up. The rest arrives tomorrow, or the next day you open FolioDash.");
+    hint(p, "Gold joins once one of its statements confirms its prices.");
   }]],
   [["What organizing changes, opened", (p, c) => {
     const s = card(c, p, "Organize your data");

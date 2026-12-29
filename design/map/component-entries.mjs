@@ -53,7 +53,7 @@ export const components = {
   },
   "Task row": {
     app: "ToolRow (opens in place) and ToolLink (leads to another screen), in ToolColumns",
-    code: ["shared/controls/rows/tool-row.tsx", "shared/controls/rows/tool-row.css", "features/account/sections/account-tools.tsx", "features/account/sections/backups-row.tsx", "features/account/sections/demo-mode-row.tsx", "features/expenses/expense-data-tools.tsx"],
+    code: ["shared/controls/rows/tool-row.tsx", "shared/controls/rows/tool-row.css", "features/account/sections/account-tools.tsx", "features/account/sections/backups-row.tsx", "features/account/prices/market-prices-row.tsx", "features/account/sections/demo-mode-row.tsx", "features/expenses/expense-data-tools.tsx"],
     variants: { Chevron: ["Right", "Down", "Up"] }, states: RFPD,
     status: "same",
     notes: ["Right is a link, Down and Up a native disclosure that grows as a Disclosure row does.", "The card is the only surface: a row has a tint under a pointer and a ring on focus, 8px past its words on both sides, and a hairline between rows.", "To do stands beside the name while the task waits on the person, also while the row is closed."],

@@ -78,6 +78,7 @@ src/
         │   ├── account/
         │   │   ├── browser/
         │   │   ├── drive/
+        │   │   ├── prices/
         │   │   └── sections/
         │   ├── activity/
         │   │   ├── browser/

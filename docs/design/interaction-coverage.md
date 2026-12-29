@@ -157,16 +157,18 @@ One row is a source template; a fund-link template can render many controls. All
 | 1b4952544b3e-1 | [theme-switch.tsx:97](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L97) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 17db192d3d60-1 | [update-chip.tsx:21](../../src/interfaces/web/app/toolbar/update-chip.tsx#L21) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55ff4983df1d-1 | [update-now-button.tsx:58](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L58) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
-| 672f25606bd9-1 | [account-view.tsx:50](../../src/interfaces/web/features/account/account-view.tsx#L50) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| 672f25606bd9-1 | [account-view.tsx:52](../../src/interfaces/web/features/account/account-view.tsx#L52) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
 | bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:94](../../src/interfaces/web/features/account/demo-notice.tsx#L94) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
+| 8f5b2abbfd52-1 | [key-steps.tsx:69](../../src/interfaces/web/features/account/prices/key-steps.tsx#L69) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 54dbfbe971ec-1 | [market-prices-row.tsx:71](../../src/interfaces/web/features/account/prices/market-prices-row.tsx#L71) | button / action | Use another key | SOURCE CLASSIFIED; STATES OPEN |
 | bd77c0c5b78c-1 | [account-client-id.tsx:27](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L27) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | b9a4846e7d85-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 7d606f96651c-1 | [account-foot.tsx:18](../../src/interfaces/web/features/account/sections/account-foot.tsx#L18) | button / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
 | 461466140e63-1 | [account-place-card.tsx:17](../../src/interfaces/web/features/account/sections/account-place-card.tsx#L17) | a / action | place-link | SOURCE CLASSIFIED; STATES OPEN |
 | 99214724a044-1 | [account-recovery.tsx:101](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L101) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
-| c5bbd932dafe-1 | [account-tools.tsx:95](../../src/interfaces/web/features/account/sections/account-tools.tsx#L95) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 758fcc710471-1 | [account-tools.tsx:149](../../src/interfaces/web/features/account/sections/account-tools.tsx#L149) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| c5bbd932dafe-1 | [account-tools.tsx:96](../../src/interfaces/web/features/account/sections/account-tools.tsx#L96) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 758fcc710471-1 | [account-tools.tsx:150](../../src/interfaces/web/features/account/sections/account-tools.tsx#L150) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:219](../../src/interfaces/web/features/activity/activity-view.tsx#L219) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:129](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L129) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:154](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L154) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
@@ -285,14 +287,15 @@ One row is a source template; a fund-link template can render many controls. All
 | 6bcc92708025-1 | [statement-whole.tsx:82](../../src/interfaces/web/presentation/statement-fix/statement-whole.tsx#L82) | button / action | Check it | SOURCE CLASSIFIED; STATES OPEN |
 | b96924e48187-1 | [statement-whole.tsx:94](../../src/interfaces/web/presentation/statement-fix/statement-whole.tsx#L94) | button / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:141](../../src/interfaces/web/public/privacy/index.html#L141) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
-| 0c4e99920444-1 | [index.html:206](../../src/interfaces/web/public/privacy/index.html#L206) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
-| b24fa4a45ce6-1 | [index.html:212](../../src/interfaces/web/public/privacy/index.html#L212) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |
-| 3d30bbdbbd97-1 | [index.html:222](../../src/interfaces/web/public/privacy/index.html#L222) | a / action | Google API Services User Data Policy | SOURCE CLASSIFIED; STATES OPEN |
-| 8a9a885a03b4-1 | [index.html:251](../../src/interfaces/web/public/privacy/index.html#L251) | a / action | myaccount.google.com/permissions | SOURCE CLASSIFIED; STATES OPEN |
-| ed2d1530e46f-1 | [index.html:263](../../src/interfaces/web/public/privacy/index.html#L263) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
-| f217f265fce6-2 | [index.html:267](../../src/interfaces/web/public/privacy/index.html#L267) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
-| 145a635bff48-1 | [index.html:269](../../src/interfaces/web/public/privacy/index.html#L269) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
-| eb5f8569b58b-1 | [button-link.tsx:19](../../src/interfaces/web/shared/controls/actions/button-link.tsx#L19) | a / action | {props.class === undefined ? level : '${level} ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 0c4e99920444-1 | [index.html:214](../../src/interfaces/web/public/privacy/index.html#L214) | a / action | Google's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| b24fa4a45ce6-1 | [index.html:220](../../src/interfaces/web/public/privacy/index.html#L220) | a / action | GitHub's privacy statement | SOURCE CLASSIFIED; STATES OPEN |
+| 5554623c18e4-1 | [index.html:228](../../src/interfaces/web/public/privacy/index.html#L228) | a / action | EODHD's privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| 3d30bbdbbd97-1 | [index.html:238](../../src/interfaces/web/public/privacy/index.html#L238) | a / action | Google API Services User Data Policy | SOURCE CLASSIFIED; STATES OPEN |
+| 8a9a885a03b4-1 | [index.html:268](../../src/interfaces/web/public/privacy/index.html#L268) | a / action | myaccount.google.com/permissions | SOURCE CLASSIFIED; STATES OPEN |
+| ed2d1530e46f-1 | [index.html:280](../../src/interfaces/web/public/privacy/index.html#L280) | a / action | github.com/AlbiDR/FolioDash | SOURCE CLASSIFIED; STATES OPEN |
+| f217f265fce6-2 | [index.html:284](../../src/interfaces/web/public/privacy/index.html#L284) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |
+| 145a635bff48-1 | [index.html:286](../../src/interfaces/web/public/privacy/index.html#L286) | a / action | Back to FolioDash | SOURCE CLASSIFIED; STATES OPEN |
+| d268342b9aa1-1 | [button-link.tsx:21](../../src/interfaces/web/shared/controls/actions/button-link.tsx#L21) | a / action | {props.class === undefined ? level : '${level} ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | e3291cd496e6-1 | [button.tsx:41](../../src/interfaces/web/shared/controls/actions/button.tsx#L41) | button / action | {names === "" ? undefined : names} | SOURCE CLASSIFIED; STATES OPEN |
 | 6e40f9ee5794-1 | [icon-button.tsx:20](../../src/interfaces/web/shared/controls/actions/icon-button.tsx#L20) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 46039ac54619-1 | [reset-view.tsx:53](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L53) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |

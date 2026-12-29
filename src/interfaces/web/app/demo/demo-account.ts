@@ -20,6 +20,7 @@ import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { interpretStatement } from "../session/interpret-statement";
 import { deviceToday } from "../session/local-date";
 import { Session } from "../session/session";
+import { demoPrices } from "./demo-prices";
 import { demoCheckpoints } from "./demo-checkpoints";
 import { demoExpenses } from "./demo-expenses";
 import { demoPortfolio, demoStatements, demoUnits } from "./demo-portfolio";
@@ -75,6 +76,7 @@ function sessionOn(google: FakeGoogle, device: KeyValueStore, line: Line): Sessi
     checkpointStore: createCheckpointStore(open, "demo."),
     checkpointLock: { run: async (work) => ({ status: "held", value: await work() }) },
     expenseCache: createExpenseCache(open),
+    priceDelays: [0],
     now: () => Date.now(),
     newId: () => crypto.randomUUID(),
   });
@@ -176,6 +178,7 @@ function arrangeFolders(google: FakeGoogle, workbookId: string, situation: DemoS
  */
 export async function openDemoAccount(situation: DemoSituation, delays = NATURAL_DELAYS): Promise<Session> {
   const google = new FakeGoogle();
+  google.imports = (formula) => demoPrices(formula, Date.now());
   const line: Line = { delays, pace: "instant" };
   const device = memoryDevice();
   if (situation === "new") {
