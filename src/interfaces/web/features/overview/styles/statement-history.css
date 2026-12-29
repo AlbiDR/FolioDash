@@ -268,7 +268,6 @@
 /* A wide window has room to see the answer beside its result: what is typed on the left, what it changes on the right. */
 @media (min-width: 47.5625rem) {
   dialog.detail-dialog:has(.statement-fix) {
-    width: min(48rem, 100% - 2 * var(--dialog-gutter));
     max-height: min(94dvh, 60rem);
   }
   .statement-fix {

@@ -80,7 +80,7 @@ it("lets rows be picked only after asking to fix a mistake, the very first one t
     expect(find(".history-foot button").textContent).toContain(year);
   });
   button(`Show all of ${year}`)?.click();
-  await startFixing();
+  // Still fixing: asking again would press "Cancel".
   await vi.waitFor(() => {
     expect(find(`.history-list time[datetime="${first}"]`).closest("tr")?.querySelector("button")).not.toBeNull();
   });
