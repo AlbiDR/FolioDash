@@ -44,7 +44,7 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
   P.para(changes, "Between 10 August and 10 September 2025.");
   side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2˙092,00€ at the statement's price", "Money received", answered ? "2˙085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
   const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
-  P.h(none, "Did money go in or out between 10 October and 10 December 2025?", "small/semibold");
+  P.h(none, "Did any money go in or out between 10 October and 10 December 2025?", "small/semibold");
   P.yesNo(none, phone, answered ? "No" : undefined, refused);
   if (refused) P.wrong(none, "Choose an answer to continue.");
   if (answered) {

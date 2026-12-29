@@ -132,7 +132,7 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
   expect(host.querySelector(".money-page h4")).not.toBeNull();
   await expect.poll(() => document.activeElement).toBe(host.querySelector(".money-page input[type=text]"));
   await type(host, ".money-page input[type=text]", "880,00");
-  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did money go in or out", "No");
+  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did any money go in or out", "No");
   // What was put in by January stays what it was, so what is left of it moved in January.
   expect(
     [...host.querySelectorAll<HTMLInputElement>(".money-page input[type=text]")].map((input) => input.value),
@@ -281,7 +281,7 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   await toList();
   await typedMonth("2026-02-28", "1˙100,00");
   await press(host, "Continue");
-  await answerTo(host, "Did money go in or out", "No");
+  await answerTo(host, "Did any money go in or out", "No");
   await press(host, "Continue");
   await press(host, "Yes, save 1 statement");
   await expect.poll(() => offers(host)).toContain("Check what happened");

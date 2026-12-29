@@ -211,7 +211,7 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
   await answerTo(host, "Is this the same fund?", "Yes");
-  expect(host.textContent).toContain("Did money go in or out since");
+  expect(host.textContent).toContain("Did any money go in or out since");
   await press(host, "No money moved, save");
   expect(sent[0]?.commands).toEqual([expect.objectContaining({ isin: NAMED, action: "Keep", listedAs: LISTED })]);
   // What the bank wrote is sent as the bank wrote it.

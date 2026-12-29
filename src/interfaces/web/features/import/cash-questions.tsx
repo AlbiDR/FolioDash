@@ -36,7 +36,7 @@ import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
 import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
 
-const MONEY_QUESTION = "Did money go in or out?";
+const MONEY_QUESTION = "Did any money go in or out?";
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -304,7 +304,7 @@ export function CashQuestions(props: {
           {quickOffered && latest !== undefined && (
             <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
               <p id={`${prefix}-quick-question`} class="quick-question">
-                Did money go in or out since {formatDateLong(latest.date)}?
+                Did any money go in or out since {formatDateLong(latest.date)}?
               </p>
               <PendingButton
                 level="primary"

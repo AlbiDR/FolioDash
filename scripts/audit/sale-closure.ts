@@ -87,19 +87,19 @@ const assertions = await runSyntheticJourney({
       "a returning fund that is not held says that the update cannot be saved",
     );
     await choose('[role=group][aria-label^="Do you hold"] > button:nth-of-type(1)');
-    await choose('[role=group][aria-label^="Did money go in or out"] > button:nth-of-type(1)');
+    await choose('[role=group][aria-label^="Did any money go in or out"] > button:nth-of-type(1)');
     await check(
       "document.querySelectorAll('.fund-question input[id*=\"-in-\"]').length>0",
       "money moved asks reopened and held funds for amounts",
     );
-    await choose('[role=group][aria-label^="Did money go in or out"] > button:nth-of-type(2)');
+    await choose('[role=group][aria-label^="Did any money go in or out"] > button:nth-of-type(2)');
     await waitFor(
       async () =>
         (await evaluate("document.querySelectorAll('.fund-question input[id*=\"-in-\"]').length===0")) === true,
       "money fields leaving",
     );
     await check(
-      "document.querySelector('[role=group][aria-label^=\"Did money go in or out\"] > [aria-pressed=true]').textContent.trim()==='No'",
+      "document.querySelector('[role=group][aria-label^=\"Did any money go in or out\"] > [aria-pressed=true]').textContent.trim()==='No'",
       "no money moved removes those fields",
     );
 

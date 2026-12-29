@@ -91,7 +91,7 @@ export const confirms = [
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
   [["Yes or no: the money question", (p, c) => {
     const s = card(c, p, "Money in and out");
-    words(s, "Did money go in or out?", "small/semibold");
+    words(s, "Did any money go in or out?", "small/semibold");
     P.yesNo(s, c.phone, "Yes");
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");

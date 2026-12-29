@@ -109,7 +109,7 @@ export const cashQuestions = [
   [["A first statement, with no starting amount entered", fund(HELD, undefined, { before: false, ask: (p) => money(p, "Invalid", "Money you have put in so far (EUR)", "0,00"), wrong: WRONG.opening })]],
   [["The money question left open", (p, c) => {
     const s = card(c, p, "Money in and out");
-    words(s, "Did money go in or out?", "small/semibold");
+    words(s, "Did any money go in or out?", "small/semibold");
     P.yesNo(s, c.phone);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");

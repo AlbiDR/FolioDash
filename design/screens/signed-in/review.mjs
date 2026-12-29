@@ -126,12 +126,12 @@ export function questions(parent, phone, o) {
       : `For each fund, enter everything you paid in up to ${date}, minus anything you took out. What it is worth is already filled in.`
     : `Since ${since}, count money paid in or received. Exclude price changes.`);
   if (mode === "quick") {
-    text(main, `Did money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });
+    text(main, `Did any money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.actions(main, phone, [["No money moved, save", "Accent", 220], ["Yes, money went in or out", "Secondary", 240]]);
     P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
   }
   if (mode === "answered" || mode === "asking") {
-    text(main, "Did money go in or out?", "small/semibold", "color/text", { fill: true });
+    text(main, "Did any money go in or out?", "small/semibold", "color/text", { fill: true });
     P.yesNo(main, phone, mode === "asking" ? undefined : "Yes");
     if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
     (mode === "asking" ? P.disclosure : openHead)(main, "What counts as money in or out");

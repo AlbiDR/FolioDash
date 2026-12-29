@@ -278,10 +278,10 @@ export function MoneyPage(props: {
                       aria-describedby={unanswered(item) ? `${prefix}-${item.key}` : undefined}
                     >
                       <legend>
-                        Did money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
+                        Did any money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
                       <YesOrNo
-                        question={`Did money go in or out ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
+                        question={`Did any money go in or out ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
                         value={item.answer}
                         onAnswer={(said) => {
                           const { from, to } = item;
