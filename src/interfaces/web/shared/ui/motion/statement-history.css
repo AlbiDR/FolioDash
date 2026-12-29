@@ -1,7 +1,8 @@
-/* The motion of a fund's Statement history (features/overview/statements): rows rise into tiles while one is picked to
- * be fixed, and the figures a correction changed are marked once. */
+/* The motion of picking a statement to fix, on a fund's Statement history and under Saved statements: rows rise into
+ * tiles while one is picked, and the figures a correction changed are marked once. */
 @media (prefers-reduced-motion: no-preference) {
-  .statement-columns[data-laid-out] .history-list tbody tr {
+  .statement-columns[data-laid-out] .history-list tbody tr,
+  .saved-statements-list[data-laid-out] > .fix-row {
     /* style-allow layout-motion: rows move apart as real layout, so their words stay sharp and the card grows with them. */
     transition:
       margin-block-start var(--time-layer) var(--ease-state),
@@ -12,10 +13,11 @@
       translate var(--time-state) var(--ease-state),
       scale var(--time-release) var(--ease-state);
   }
-  .statement-columns[data-laid-out] .history-list tbody tr:has(.history-pick:active) {
+  .statement-columns[data-laid-out] .history-list tbody tr:has(.fix-pick:active),
+  .saved-statements-list[data-laid-out] > .fix-row:has(.fix-pick:active) {
     transition-duration: var(--time-press);
   }
-  .history-pencil,
+  .fix-pencil,
   .history-note {
     /* style-allow layout-motion: the pencil and the note take their room as they appear, in a list of a dozen rows. */
     transition:

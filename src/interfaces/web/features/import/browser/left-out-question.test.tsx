@@ -120,7 +120,7 @@ it("sends a correction of an earlier amount to Replace, once money is said to ha
   show([ACCOUNT]);
   expect(host.textContent).not.toContain("under Saved statements");
   await press(host, "Yes, money went in or out");
-  expect(host.textContent).toContain("Press the pencil beside that statement under Saved statements");
+  expect(host.textContent).toContain("Fix a mistake");
 });
 
 it("asks also when the amount cannot be read, and says so", () => {

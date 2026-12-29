@@ -24,6 +24,8 @@ export function ValueCard(props: {
   readonly rows?: ComponentChildren;
   /** Drawn before the title, such as a cue that restarts when the card shows another month. */
   readonly lead?: ComponentChildren;
+  /** The card's one control, at the right of its title. */
+  readonly control?: ComponentChildren;
   /** A small line under the title that says which thing the card is of, such as a fund's ISIN; never a figure. */
   readonly identity?: ComponentChildren;
   /** What an action on the card answered, right under the ledger in its last band's tint. It takes no room while empty. */
@@ -47,6 +49,7 @@ export function ValueCard(props: {
           </h2>
           {props.identity !== undefined && <p class="value-card-identity">{props.identity}</p>}
         </div>
+        {props.control !== undefined && <div class="value-card-control">{props.control}</div>}
         <p class="hero-value">
           <Amount cents={props.value} />
         </p>

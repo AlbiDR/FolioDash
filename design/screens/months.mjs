@@ -39,16 +39,16 @@ export function picker(parent, wide, now = LATEST) {
 const NEWEST = { date: "15 Dec 2026", value: "115˙461,89€", invested: "97˙098,35€", gain: ["+18˙363,54€", "+18,91%"], month: ["+690,60€", "+0,60%"], year: ["+8˙152,08€", "+8,61%"], before: ["+8˙152,08€", "+8,61%"] };
 export function statement(parent, wide, box, now = NEWEST) {
   const c = deepCard(parent, "Statement card", box);
-  deepHead(stratum(c, 0, wide), wide, "Statement", now.date, now.value);
+  // the card's one control stands at the right of its title, as on every card that shows saved statements
+  const top = frame(stratum(c, 0, wide), { name: "Top", layout: "h", main: "spaceBetween", cross: "min", sizingH: "fill" });
+  deepHead(frame(top, { name: "Head", layout: "v", gap: "space/2" }), wide, "Statement", now.date, now.value);
+  instance(top, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Fix a mistake" }, { width: 150, height: 44 });
   ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", now.invested]]);
   ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", ...now.gain]]);
   ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", ...now.month], ["Change", "Year to date", ...now.year], ["Change", "Year on year", ...now.before]]);
   const how = frame(stratum(c, 4, wide), { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
   text(how, "Compared with which statements", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
-  const mend = frame(stratum(c, 4, wide), { name: "Fix", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
-  text(mend, "Fix this statement", "small/semibold", "color/on-hero");
-  icon(mend, "chevron", "size/icon-small", "color/hero-muted");
   return c;
 }
 

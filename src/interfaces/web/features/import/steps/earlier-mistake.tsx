@@ -7,8 +7,7 @@ import type { JSX } from "preact";
 export function EarlierMistake(): JSX.Element {
   return (
     <p class="hint">
-      To fix a figure you entered wrong before, do not add it here. Press the pencil beside that statement under Saved
-      statements.
+      To fix a figure you entered wrong before, do not add it here. Press "Fix a mistake" under Saved statements.
     </p>
   );
 }

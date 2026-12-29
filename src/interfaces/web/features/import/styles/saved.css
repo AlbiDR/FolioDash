@@ -61,7 +61,7 @@
 .saved-statements-row .change-outlook {
   font-size: var(--text-caption);
 }
-/* The pencil and the bin are icons on small raised squares. */
+/* The bin is an icon on a small raised square. */
 .saved-statements-row .confirm-rest > .secondary {
   inline-size: var(--control-crowded);
   min-width: 0;
@@ -71,13 +71,30 @@
   .saved-statements-row .confirm-rest > .secondary {
     inline-size: var(--touch-target);
   }
-  /* Three actions stand beside the date: they sit closer, so a long month still reads on one line. */
-  .saved-statements-row .confirm-rest {
-    gap: var(--space-1);
+}
+/* While a statement is picked, each row is a tile with one thing to press. */
+.saved-statements-list > li {
+  border-inline: 1px solid transparent;
+  border-block-end: 1px solid transparent;
+}
+.saved-statements-list[data-picking] > li {
+  padding-inline: var(--space-3);
+}
+.saved-statements-list[data-picking] .confirm-rest > button {
+  display: none;
+}
+/* A tile with nothing beside the date keeps the height its buttons gave it. */
+.saved-statements-list[data-picking] .confirm-rest {
+  min-block-size: var(--touch-target);
+}
+@media (max-width: 30rem) {
+  .saved-statements .fix-start {
+    inline-size: 100%;
   }
-  .saved-statements-row .confirm-rest > :not(.secondary, .saved-statements-date) {
-    padding-inline: var(--space-1);
-  }
+}
+.saved-statements-day {
+  display: flex;
+  align-items: center;
 }
 /* A statement taken back: the words with the button beside them. The question takes the whole width under the words. */
 .saved-statements-taken-back {

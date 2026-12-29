@@ -107,5 +107,5 @@ it("sets the halves side by side where there is room, each with its heading", as
 
 it("offers no way to change anything where nothing can be changed", () => {
   show(960, [short]);
-  expect(host.querySelector(".history-fix")).toBeNull();
+  expect(host.querySelector(".fix-start")).toBeNull();
 });

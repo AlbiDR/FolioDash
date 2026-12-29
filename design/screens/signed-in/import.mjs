@@ -17,6 +17,7 @@ function saved(body, phone, { first = "15 December 2026", count = 248, asking, a
   const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
   P.hint(s, `${count} statements in your spreadsheet, newest first.`);
+  P.button(s, phone, "Fix a mistake");
   const list = P.group(s, "List", "space/0"), at = SAVED.indexOf(first);
   for (const date of SAVED.slice(at, at + 6)) {
     if (date !== asking?.[0]) { instance(list, C["Statement row"], { Date: date, Funds: "3 funds" }, P.full); continue; }

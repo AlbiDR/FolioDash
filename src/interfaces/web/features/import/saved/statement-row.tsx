@@ -6,7 +6,7 @@ import { countOf } from "../../../presentation/count-text";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { Icon } from "../../../shared/ui/icons";
 import { ChangeOutlook } from "./change-outlook";
-import { IconButton } from "../../../shared/controls/actions/icon-button";
+import { FixPencil, FixPick } from "../../../presentation/statement-fix/fix-start";
 import { Button } from "../../../shared/controls/actions/button";
 
 /** A saved statement with its two changes: replace it, or delete it after being told what that does. */
@@ -19,8 +19,9 @@ export function StatementRow(props: {
   readonly disabled: boolean;
   readonly onAsk: (asking: boolean) => void;
   readonly onReplace: () => void;
-  /** Opens the panel that corrects this statement's figures. Left out where they cannot be shown. */
-  readonly onFix?: ((from: HTMLElement) => void) | undefined;
+  /** A statement is being picked to fix: the row is one button, and its two changes step back. */
+  readonly picking: boolean;
+  readonly onFix: (from: HTMLElement) => void;
   readonly onDelete: () => unknown;
 }): JSX.Element {
   const { ledger, snapshot } = props;
@@ -28,7 +29,7 @@ export function StatementRow(props: {
   const later = ledger.snapshots.length - 1 - ledger.snapshots.indexOf(snapshot);
   const changed = props.asking ? changeStatement(ledger, snapshot.date, null, "preview") : undefined;
   return (
-    <li inert={props.leaving}>
+    <li class="fix-row" inert={props.leaving}>
       <ConfirmAction
         class="saved-statements-row"
         asking={props.asking}
@@ -46,7 +47,10 @@ export function StatementRow(props: {
         beside={
           <>
             <span class="saved-statements-date">
-              {date}
+              <span class="saved-statements-day">
+                <FixPencil shown={props.picking} />
+                {date}
+              </span>
               <span class="saved-statements-funds">{countOf(Object.keys(snapshot.holdings).length, "fund")}</span>
             </span>
             <Button
@@ -57,18 +61,6 @@ export function StatementRow(props: {
             >
               Replace
             </Button>
-            {props.onFix !== undefined && (
-              <IconButton
-                class="secondary"
-                label={`Fix the statement of ${date}`}
-                disabled={props.disabled}
-                onClick={(event) => {
-                  props.onFix?.(event.currentTarget);
-                }}
-              >
-                <Icon name="pencil" size={20} />
-              </IconButton>
-            )}
           </>
         }
       >
@@ -91,6 +83,7 @@ export function StatementRow(props: {
           </>
         )}
       </ConfirmAction>
+      {props.picking && <FixPick label={`Fix ${date}`} onPick={props.onFix} />}
     </li>
   );
 }

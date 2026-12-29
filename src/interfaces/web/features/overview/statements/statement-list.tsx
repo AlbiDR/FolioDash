@@ -3,8 +3,7 @@ import type { Holding } from "../../../../../core/portfolio/ledger";
 import { type IsoDate, formatDateLong, formatDayMonth } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { Button } from "../../../shared/controls/actions/button";
-import { Icon } from "../../../shared/ui/icons";
+import { FixPencil, FixPick } from "../../../presentation/statement-fix/fix-start";
 import type { HistoryRow } from "../model/history/history-row";
 
 export interface ListedStatement extends HistoryRow {
@@ -60,29 +59,22 @@ function Row(props: {
   const { row, picking } = props;
   const { holding } = row;
   return (
-    <tr data-changed={props.changedFrom !== null && row.date >= props.changedFrom ? "" : undefined}>
+    <tr class="fix-row" data-changed={props.changedFrom !== null && row.date >= props.changedFrom ? "" : undefined}>
       <th scope="row">
         <span class="history-date">
-          <span class="history-pencil" data-shown={picking && holding !== undefined ? "" : undefined}>
-            <Icon name="pencil" size={16} />
-          </span>
+          <FixPencil shown={picking && holding !== undefined} />
           <time dateTime={row.date}>
             {formatDayMonth(row.date)}
             <span class="visually-hidden"> {row.date.slice(0, 4)}</span>
           </time>
         </span>
         {picking && holding !== undefined && (
-          <Button
-            level="bare"
-            class="history-pick"
-            aria-haspopup="dialog"
-            aria-label={`Fix ${formatDateLong(row.date)}`}
-            onClick={(event) => {
-              props.onPick(row.date, event.currentTarget);
+          <FixPick
+            label={`Fix ${formatDateLong(row.date)}`}
+            onPick={(from) => {
+              props.onPick(row.date, from);
             }}
-          >
-            {null}
-          </Button>
+          />
         )}
       </th>
       <td>

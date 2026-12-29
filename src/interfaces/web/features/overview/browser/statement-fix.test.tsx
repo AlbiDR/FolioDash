@@ -60,10 +60,10 @@ function find(selector: string): HTMLElement {
 function button(words: string): HTMLButtonElement | undefined {
   return [...host.querySelectorAll("button")].find((each) => each.textContent.trim() === words);
 }
-const picks = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>(".history-pick")];
+const picks = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>(".fix-pick")];
 /** Asks to fix a mistake and waits for the rows to be pickable. */
 async function startFixing(): Promise<void> {
-  find(".history-fix").click();
+  find(".fix-start").click();
   await vi.waitFor(() => {
     expect(picks().length).toBeGreaterThan(0);
   });
@@ -152,7 +152,7 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
     </PrivacyProvider>,
     host,
   );
-  find(".statement-fix-open").click();
+  find(".fix-start").click();
   await vi.waitFor(() => {
     find("#fix-value");
   });

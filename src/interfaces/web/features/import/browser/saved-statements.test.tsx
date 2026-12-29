@@ -1,7 +1,8 @@
 import { render } from "preact";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { LedgerState, Snapshot } from "../../../../../core/portfolio/ledger";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import type { RemoteSave } from "../../../../../applications/import/import-model";
 import { SavedStatements } from "../saved/saved-statements";
 
 const host = document.createElement("div");
@@ -42,4 +43,26 @@ it("names only the six newest of a long history", () => {
   render(<SavedStatements ledger={ledger(dates)} />, host);
   expect(host.querySelectorAll(".saved-statements-list li")).toHaveLength(6);
   expect(host.querySelector(".card-subtitle")?.textContent).toContain("9 statements");
+});
+
+it("turns every row into one thing to press while a mistake is being fixed", async () => {
+  const actions = {
+    save: { revise: vi.fn() } as unknown as RemoteSave,
+    workbookId: "book",
+    takenBack: null,
+    disabled: false,
+    onReplace: vi.fn(),
+    overviewOf: () => ({ funds: [] }),
+    onRecord: vi.fn(),
+  };
+  render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28"])} actions={actions} />, host);
+  const start = host.querySelector<HTMLButtonElement>(".fix-start");
+  expect(start?.textContent).toBe("Fix a mistake");
+  expect(host.querySelector(".fix-pick")).toBeNull();
+  start?.click();
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".fix-pick")).toHaveLength(2);
+  });
+  expect(start?.textContent).toBe("Cancel");
+  expect(host.querySelector(".fix-pick")?.getAttribute("aria-label")).toBe("Fix 28 February 2026");
 });

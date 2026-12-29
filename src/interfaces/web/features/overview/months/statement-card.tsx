@@ -1,4 +1,4 @@
-import { OpenRow } from "../../../shared/controls/open-row";
+import { FixButton } from "../../../presentation/statement-fix/fix-start";
 import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import type { JSX } from "preact";
@@ -38,6 +38,23 @@ export function StatementCard(props: {
       value={month.value}
       invested={{ label: "Net invested", cents: props.invested }}
       gain={{ label: "Total gain", cents: month.gain, ratio: month.gainPercent }}
+      control={
+        fix === undefined ? undefined : (
+          <FixButton
+            disabled={fix.saving || fix.locked}
+            onClick={() => {
+              fix.pick(month.date, null);
+            }}
+          />
+        )
+      }
+      note={
+        fix === undefined ? undefined : (
+          <FixResult fix={fix} putBack>
+            This statement is corrected.
+          </FixResult>
+        )
+      }
       rows={
         <>
           <LedgerRow label="Month on month" kind="month">
@@ -57,22 +74,6 @@ export function StatementCard(props: {
           <CardDialog summary="Compared with which statements">
             <p>{note}</p>
           </CardDialog>
-        </Stratum>
-      )}
-      {fix !== undefined && (
-        <Stratum step={4} holds="row">
-          <OpenRow
-            class="statement-fix-open"
-            disabled={fix.saving || fix.locked}
-            onClick={() => {
-              fix.pick(month.date, null);
-            }}
-          >
-            <span>Fix this statement</span>
-          </OpenRow>
-          <FixResult fix={fix} putBack>
-            This statement is corrected.
-          </FixResult>
         </Stratum>
       )}
     </ValueCard>

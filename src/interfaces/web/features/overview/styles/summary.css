@@ -145,3 +145,15 @@
   border-radius: var(--shape-md);
   font-size: var(--text-body);
 }
+/* A value card's one control stands at the right of its title. */
+.value-card .stratum:has(> .value-card-control) {
+  position: relative;
+}
+.value-card-control {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+.value-card-control > .fix-start {
+  min-inline-size: 0;
+}

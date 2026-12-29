@@ -346,10 +346,10 @@ export const components = {
   },
   "Statement row": {
     app: "StatementRow, with ConfirmAction around its delete button",
-    code: ["features/import/saved/statement-row.tsx", "shared/controls/confirm-action.tsx", "features/import/styles/saved.css"],
+    code: ["features/import/saved/statement-row.tsx", "shared/controls/confirm-action.tsx", "features/import/styles/saved.css", "presentation/statement-fix/fix-start.tsx"],
     variants: {}, states: [],
     status: "same",
-    notes: ["Replace and the delete button both say which statement they change: \"Replace the statement of\" and \"Delete the statement of\", then the date.", "The question takes the row's place, the safe answer takes the focus and Escape gives it; nothing below jumps.", "The delete button is ConfirmAction's own button, 40px square with the trash icon, 48px on a phone."],
+    notes: ["Replace and the delete button both say which statement they change: \"Replace the statement of\" and \"Delete the statement of\", then the date.", "The question takes the row's place, the safe answer takes the focus and Escape gives it; nothing below jumps.", "The delete button is ConfirmAction's own button, 40px square with the trash icon, 48px on a phone.", "While \"Fix a mistake\" is on, both buttons step back and the row is one tile with a pencil, as on a fund's Statement history."],
     undrawn: ["Both buttons locked while a change is saved"],
   },
   "File field": {

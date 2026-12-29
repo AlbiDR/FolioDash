@@ -6,16 +6,14 @@ import { countOf } from "../../../presentation/count-text";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
-import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
 import { SelectField } from "../../../shared/controls/select-field";
 import { EmptyNote } from "../../../shared/ui/empty-note";
-import { Icon } from "../../../shared/ui/icons";
-import { ShowWhen } from "../../../shared/ui/show-when";
 import { historyRow } from "../model/history/history-row";
 import type { OverviewFund } from "../model/overview-model";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import { FixButton, FixGuide } from "../../../presentation/statement-fix/fix-start";
 import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { type ListedStatement, StatementList } from "./statement-list";
 import { useSplitLists } from "./use-split-lists";
@@ -67,7 +65,7 @@ function History(
   const parts = shown.length > 6 ? [shown.slice(0, half), shown.slice(half)] : [shown];
   const columns = useRef<HTMLDivElement>(null);
   useSplitLists(columns, `${year} ${String(parts.length)}`);
-  const fix = useFixing(corrections, { fallback: ".history-fix" });
+  const fix = useFixing(corrections, { fallback: ".fund-history .fix-start" });
 
   return (
     <Card
@@ -103,24 +101,12 @@ function History(
             ))}
           </SelectField>
           {corrections !== undefined && listed.some((row) => row.holding !== undefined) && (
-            <Button class="history-fix" aria-pressed={fix.picking} disabled={fix.locked} onClick={fix.toggle}>
-              {!fix.picking && <Icon name="pencil" size={16} />}
-              {fix.picking ? "Cancel" : "Fix a mistake"}
-            </Button>
+            <FixButton picking={fix.picking} disabled={fix.locked} onClick={fix.toggle} />
           )}
         </div>
       }
     >
-      <ShowWhen value={fix.picking}>
-        {() => (
-          <LiveStatus as="div">
-            <div class="history-guide">
-              <strong>Pick the statement that is wrong</strong>
-              <span>You can fix its value, and the money you put in or took out.</span>
-            </div>
-          </LiveStatus>
-        )}
-      </ShowWhen>
+      <FixGuide picking={fix.picking} />
       <FixResult fix={fix} putBack>
         {fund.status === "closed" ? "Total invested" : "Net invested"} in this fund is now{" "}
         <Amount

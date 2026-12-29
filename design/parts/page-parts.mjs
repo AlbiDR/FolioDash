@@ -234,7 +234,6 @@ export function importParts() {
   dates.push(text(words, "15 December 2026", "small/semibold", "color/text", { name: "Date", fill: true }));
   counts.push(text(words, "3 funds", "caption/regular", "color/muted", { name: "Funds", fill: true }));
   instance(body, C.Link, { Kind: "Action", Label: "Replace" });
-  swapIcon(instance(body, C["Icon button"], { Icon: "close" }), "close", "pencil", "size/icon");
   swapIcon(instance(body, C["Icon button"], { Icon: "close" }), "close", "trash", "size/icon");
   single("Statement row", row); prop("Date", dates); prop("Funds", counts);
 }

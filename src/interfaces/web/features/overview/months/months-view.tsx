@@ -76,7 +76,7 @@ function Months(props: {
   const [parts] = useState(() => monthParts(props.model));
   useStepCamera(surface, date ?? "", parts, usePrivacy());
   const { corrections } = props;
-  const fix = useFixing(corrections, { fallback: ".statement-fix-open" });
+  const fix = useFixing(corrections, { fallback: ".month-summary .fix-start" });
   if (month === undefined) return null;
   return (
     <div ref={surface} class="months">
