@@ -1,8 +1,9 @@
 /// <reference lib="webworker" />
 // The service worker: keeps the app's own files so it opens instantly and works offline.
 // It never handles anything but those files (see cache-policy.ts), so Google's APIs and the
-// person's data are never stored here. A new version waits until the app asks for it, so a
-// page is never swapped under someone mid-import.
+// person's data are never stored here. A new version takes over once it is saved whole, and a
+// window keeps the version it opened with, files included, until it reloads: a page is never
+// swapped under someone mid-import.
 
 import {
   cacheNameFor,
@@ -12,6 +13,7 @@ import {
   navigationCacheKey,
   shellFilesMissing,
   shouldHandle,
+  startsWith,
 } from "./cache-policy";
 
 declare const self: ServiceWorkerGlobalScope;
@@ -33,8 +35,7 @@ const matches = async (response: Response, digest: string): Promise<boolean> =>
 
 /** The copy an earlier version saved, if its bytes are the ones this version needs. */
 async function savedBefore(url: string, digest: string): Promise<Response | null> {
-  for (const name of await caches.keys()) {
-    if (!isOldCache(name, CACHE)) continue;
+  for (const name of await otherVersions()) {
     const saved = await (await caches.open(name)).match(url, { ignoreVary: true });
     if (saved !== undefined && (await matches(saved, digest))) return saved;
   }
@@ -110,6 +111,42 @@ async function saveAgain(missing: string): Promise<void> {
   await precache().catch(() => undefined);
 }
 
+/** The saved copies of other versions, oldest first: the browser lists caches in the order they were made. */
+const otherVersions = async (): Promise<string[]> => (await caches.keys()).filter((name) => isOldCache(name, CACHE));
+
+/**
+ * How many replaced versions stay saved. A window keeps running the version it opened with, for as long as a review
+ * lasts, and the host no longer has that version's files: deleting them at once left a page that was just opening empty.
+ */
+const REPLACED_VERSIONS_KEPT = 5;
+
+async function deleteLongReplaced(): Promise<void> {
+  const others = await otherVersions();
+  await Promise.all(others.slice(0, -REPLACED_VERSIONS_KEPT).map((name) => caches.delete(name)));
+}
+
+/** Loads the page again. Given in place of the script a replaced version starts with. */
+const loadAgain = (): Response =>
+  new Response("location.reload();", { headers: { "content-type": "text/javascript", "cache-control": "no-store" } });
+
+/**
+ * A file that only a replaced version has, for a window still on that version. Where the page is only just opening, it
+ * is sent to this version instead: nothing has been typed there yet. That needs this version's own page to be saved,
+ * so the page that is loaded again is never the replaced one a second time.
+ */
+async function fromReplacedVersion(url: string, current: Cache): Promise<Response | null> {
+  if (Object.keys(__PRECACHE__).some((file) => new URL(file, scopeUrl()).href === url)) return null;
+  for (const name of await otherVersions()) {
+    const cache = await caches.open(name);
+    const saved = await cache.match(url, { ignoreVary: true });
+    if (saved === undefined) continue;
+    const page = await (await cache.match(scopeUrl(), { ignoreVary: true }))?.text();
+    const opening = page !== undefined && startsWith(page, url, scopeUrl());
+    return opening && (await current.match(scopeUrl(), { ignoreVary: true })) !== undefined ? loadAgain() : saved;
+  }
+  return null;
+}
+
 /**
  * Whether the saved version now in control is itself broken: its page names files its own cache lacks, which is
  * what an update saved from a stale page used to leave behind. Such a window shows nothing and cannot ask for the
@@ -117,15 +154,14 @@ async function saveAgain(missing: string): Promise<void> {
  */
 async function controllingShellIsBroken(): Promise<boolean> {
   const scope = scopeUrl();
-  for (const name of await caches.keys()) {
-    if (!isOldCache(name, CACHE)) continue;
-    const cache = await caches.open(name);
-    const page = await cache.match(scope, { ignoreVary: true });
-    if (page === undefined) continue;
-    const saved = (await cache.keys()).map((request) => request.url.replace(scope, ""));
-    if (shellFilesMissing(await page.text(), saved).length > 0) return true;
-  }
-  return false;
+  // The latest one: those before it were replaced already and say nothing about what the windows show now.
+  const name = (await otherVersions()).at(-1);
+  if (name === undefined) return false;
+  const cache = await caches.open(name);
+  const page = await cache.match(scope, { ignoreVary: true });
+  if (page === undefined) return false;
+  const saved = (await cache.keys()).map((request) => request.url.replace(scope, ""));
+  return shellFilesMissing(await page.text(), saved).length > 0;
 }
 
 let replacedBrokenShell = false;
@@ -135,7 +171,9 @@ self.addEventListener("install", (event) => {
     (async () => {
       await precache();
       replacedBrokenShell = await controllingShellIsBroken();
-      if (replacedBrokenShell) await self.skipWaiting();
+      // Never left waiting: a waiting version takes over in the middle of the next reload, between the page and its
+      // scripts, and that page stays empty. No open window is changed by this; it keeps its version until it reloads.
+      await self.skipWaiting();
     })(),
   );
 });
@@ -146,9 +184,7 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((names) => Promise.all(names.filter((name) => isOldCache(name, CACHE)).map((name) => caches.delete(name))))
+    deleteLongReplaced()
       .then(() => self.clients.claim())
       .then(async () => {
         if (!replacedBrokenShell) return;
@@ -171,6 +207,10 @@ self.addEventListener("fetch", (event) => {
       // The saved files are fixed per build, so a Vary header from the host must not stop a match.
       const cached = await cache.match(cacheKey, { ignoreVary: true });
       if (cached !== undefined) return cached;
+      if (typeof cacheKey !== "string") {
+        const replaced = await fromReplacedVersion(cacheKey.url, cache);
+        if (replaced !== null) return replaced;
+      }
       event.waitUntil(saveAgain(typeof cacheKey === "string" ? cacheKey : cacheKey.url));
       // What is fetched here is shown and not kept: only precache saves files, because only it proves them.
       try {

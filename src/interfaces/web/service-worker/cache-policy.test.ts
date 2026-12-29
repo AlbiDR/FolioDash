@@ -6,6 +6,7 @@ import {
   navigationCacheKey,
   shellFilesMissing,
   shouldHandle,
+  startsWith,
 } from "./cache-policy";
 
 const SCOPE = "https://example.test/FolioDash/";
@@ -84,5 +85,16 @@ describe("shellFilesMissing", () => {
 
   it("names the files of a page left over from the previous deployment", () => {
     expect(shellFilesMissing(page("index-OLD.js"), files)).toEqual(["assets/index-OLD.js"]);
+  });
+});
+
+describe("startsWith", () => {
+  const page =
+    '<link rel="modulepreload" href="./assets/part.js"><script type="module" crossorigin src="./assets/index-A.js"></script>';
+
+  it("knows the script a page starts with from the parts it loads later", () => {
+    expect(startsWith(page, `${SCOPE}assets/index-A.js`, SCOPE)).toBe(true);
+    expect(startsWith(page, `${SCOPE}assets/part.js`, SCOPE)).toBe(false);
+    expect(startsWith(page, `${SCOPE}assets/index-B.js`, SCOPE)).toBe(false);
   });
 });

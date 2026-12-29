@@ -191,7 +191,7 @@ it("asks the network for the page on a first visit, and keeps the files the brow
   // They share one limit, so a file that never finishes cannot hold the installation, and every later check, open.
   expect(limit).toHaveBeenCalledOnce();
   expect(saved).toEqual(NEW);
-  expect(tookOver).toBe(false);
+  expect(tookOver).toBe(true);
 });
 
 it("asks the network again when the browser's own copy is stale, and never takes the page from it", async () => {
@@ -202,7 +202,7 @@ it("asks the network again when the browser's own copy is stale, and never takes
   expect(saved).toEqual(NEW);
 });
 
-it("takes from the version in control only what has not changed, and leaves that version in control", async () => {
+it("takes from the version in control only what has not changed, and takes over once it is saved whole", async () => {
   const { asked, saved, tookOver } = await install({
     network: NEW,
     previous: OLD,
@@ -210,7 +210,7 @@ it("takes from the version in control only what has not changed, and leaves that
   // The font is the same; the manifest has the same name and other bytes.
   expect(asked).toEqual(["./ reload", "assets/index-NEW.js default", "manifest.webmanifest default"]);
   expect(saved).toEqual(NEW);
-  expect(tookOver).toBe(false);
+  expect(tookOver).toBe(true);
 });
 
 it("downloads a file whose saved copy is damaged or gone", async () => {
@@ -248,13 +248,14 @@ it.each([
 ])(
   "saves nothing when the network answers with %s, so the version in control stays",
   async (_what, network, message) => {
-    const { saved, error, stores } = await install({
+    const { saved, error, stores, tookOver } = await install({
       network,
       previous: { ...OLD, "manifest.webmanifest": "older" },
     });
     expect(error).toMatch(message);
     expect(saved).toBeNull();
     expect(stores).toContain("foliodash-shell-previous");
+    expect(tookOver).toBe(false);
   },
 );
 
@@ -311,6 +312,7 @@ it("shows a file it did not save without keeping it, and answers a saved one wit
   });
   vi.stubGlobal("__PRECACHE__", { "assets/index-NEW.js": "digest" });
   vi.stubGlobal("caches", {
+    keys: () => Promise.resolve([]),
     open: () =>
       Promise.resolve({
         put,
@@ -338,4 +340,95 @@ it("shows a file it did not save without keeping it, and answers a saved one wit
   expect(put).not.toHaveBeenCalled();
   online = false;
   expect((await answer(`${SCOPE}icons/icon-512.png`)).type).toBe("error");
+});
+
+/** A worker in control, with these saved copies in the order they were made, and a host that has none of the files asked for. */
+async function inControl(copies: Readonly<Record<string, Files>>) {
+  const listeners = new Map<string, WorkerListener>();
+  const stores = new Map(Object.entries(copies));
+  const claim = vi.fn(() => Promise.resolve());
+  vi.resetModules();
+  vi.stubGlobal("__BUILD__", "new");
+  vi.stubGlobal("__PRECACHE__", { "./": "digest", "assets/index-NEW.js": "digest" });
+  vi.stubGlobal("self", {
+    registration: { scope: SCOPE },
+    clients: { claim },
+    addEventListener: (type: string, listener: WorkerListener) => listeners.set(type, listener),
+  });
+  vi.stubGlobal("caches", {
+    keys: () => Promise.resolve([...stores.keys()]),
+    delete: (name: string) => Promise.resolve(stores.delete(name)),
+    open: (name: string) =>
+      Promise.resolve({
+        match: (asked: string | Request) => {
+          const url = typeof asked === "string" ? asked : asked.url;
+          const body = stores.get(name)?.[url === SCOPE ? "./" : url.slice(SCOPE.length)];
+          return Promise.resolve(body === undefined ? undefined : new Response(body));
+        },
+      }),
+  });
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response("gone", { status: 404 })));
+  await import("./sw");
+  return {
+    claim,
+    names: () => [...stores.keys()],
+    activate: async () => {
+      let work: Promise<unknown> = Promise.resolve();
+      listeners.get("activate")?.({
+        waitUntil: (promise) => {
+          work = promise;
+        },
+      });
+      await work;
+    },
+    ask: async (file: string) => {
+      let response: PromiseLike<Response> | Response = Response.error();
+      listeners.get("fetch")?.({
+        request: new Request(new URL(file, SCOPE)),
+        respondWith: (given) => {
+          response = given;
+        },
+        waitUntil: vi.fn(),
+      });
+      const answer = await Promise.resolve(response);
+      return { status: answer.status, text: await answer.text() };
+    },
+  };
+}
+
+const REPLACED: Files = { ...OLD, "assets/months-OLD.js": "a part loaded later" };
+
+it("keeps the five versions replaced last, and no other site's copies are touched", async () => {
+  const replaced = ["1", "2", "3", "4", "5", "6", "7"].map((name) => [`foliodash-shell-${name}`, OLD] as const);
+  const worker = await inControl({
+    "someone-elses-cache": {},
+    ...Object.fromEntries(replaced),
+    "foliodash-shell-new": NEW,
+  });
+  await worker.activate();
+  expect(worker.names()).toEqual([
+    "someone-elses-cache",
+    ...["3", "4", "5", "6", "7", "new"].map((name) => `foliodash-shell-${name}`),
+  ]);
+  expect(worker.claim).toHaveBeenCalledOnce();
+});
+
+it("gives a window still on a replaced version its later parts, and loads a page that is only opening again", async () => {
+  const worker = await inControl({ "foliodash-shell-old": REPLACED, "foliodash-shell-new": NEW });
+  expect(await worker.ask("assets/months-OLD.js")).toEqual({ status: 200, text: "a part loaded later" });
+  expect(await worker.ask("assets/index-OLD.js")).toEqual({ status: 200, text: "location.reload();" });
+  expect((await worker.ask("assets/index-UNKNOWN.js")).status).toBe(404);
+});
+
+it("never loads a page again while its own page is not saved, because the same page could come back", async () => {
+  const worker = await inControl({ "foliodash-shell-old": REPLACED, "foliodash-shell-new": without(NEW, "./") });
+  expect((await worker.ask("assets/index-OLD.js")).text).toBe("old code");
+});
+
+it("never answers for one of its own files with a replaced version's bytes", async () => {
+  const worker = await inControl({
+    "foliodash-shell-old": { ...REPLACED, "assets/index-NEW.js": "other bytes" },
+    "foliodash-shell-new": without(NEW, "assets/index-NEW.js"),
+  });
+  expect((await worker.ask("assets/index-NEW.js")).status).toBe(404);
 });

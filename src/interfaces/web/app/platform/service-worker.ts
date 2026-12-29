@@ -44,10 +44,10 @@ function switchToNewest(registration: ServiceWorkerRegistration, isLocked: () =>
 /**
  * Registers the service worker that lets the app open instantly and work offline, and keeps
  * the app current by itself. It looks for a newer version on opening, on coming back to the
- * page, on reconnecting and every half hour. A newer version replaces the page on its own
- * only when nobody could notice or lose anything (see update-policy.ts); otherwise it waits
- * and `onReady` offers the person a button, so a page is never swapped while a statement is
- * being reviewed or saved.
+ * page, on reconnecting and every half hour. A newer version takes over once it is saved, so any
+ * reload opens it, and this page keeps running its own. The page is reloaded for the person only
+ * when nobody could notice or lose anything (see update-policy.ts); otherwise `onReady` offers a
+ * button, so a page is never swapped while a statement is being reviewed or saved.
  */
 export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: () => boolean): () => void {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return () => undefined;
@@ -186,6 +186,7 @@ async function within<Answer, Late>(limit: number, work: Promise<Answer>, late: 
 export async function checkForUpdateNow(isLocked: () => boolean = () => false): Promise<UpdateCheck> {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return "unavailable";
   if (!navigator.onLine) return "offline";
+  const { controller } = navigator.serviceWorker;
   const registration = await within(UPDATE_LIMITS.answer, navigator.serviceWorker.getRegistration(), undefined);
   if (registration === undefined) return "unavailable";
   try {
@@ -195,6 +196,7 @@ export async function checkForUpdateNow(isLocked: () => boolean = () => false): 
     return "offline";
   }
   const installing = registration.installing;
+  // A saved version takes over by itself, so by the end of the wait it may be neither installing nor waiting.
   if (installing !== null) {
     const finished = new Promise<boolean>((settled) => {
       const done = (): void => {
@@ -209,8 +211,9 @@ export async function checkForUpdateNow(isLocked: () => boolean = () => false): 
     if (saved === "late") return "slow";
     if (!saved) return "failed";
   }
-  const newer = registration.waiting !== null || replacedElsewhere;
-  if (!newer || navigator.serviceWorker.controller === null) return "current";
+  const newer = installing !== null || registration.waiting !== null || replacedElsewhere;
+  // Without a controller at the press this is the first install, not an update.
+  if (!newer || controller === null) return "current";
   if (isLocked()) return "later";
   switchToNewest(registration, isLocked);
   return "updating";

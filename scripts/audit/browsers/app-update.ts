@@ -1,7 +1,7 @@
 // The built app's own copy on a device, on a local server that behaves like GitHub Pages (answers kept for ten minutes,
 // old files gone after a deployment): it opens without a connection after the first visit and after an update, an
-// update downloads only what changed, a deployment that is only half there is not saved, and a saved version that
-// cannot open is replaced by itself.
+// update downloads only what changed, a deployment that is only half there is not saved, an ordinary reload opens the
+// new version while a window left alone keeps the old one whole, and a saved version that cannot open is replaced by itself.
 //   npm run audit:app-update [-- Chrome | "Safari engine"]
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -81,7 +81,11 @@ async function askForUpdate(page: Page): Promise<boolean> {
 }
 
 const savedText = (page: Page, file: string): Promise<string | null> =>
-  page.evaluate(async (name) => (await (await caches.match(name))?.text()) ?? null, file);
+  page.evaluate(async (name) => {
+    // The copy made last belongs to the version in control; the ones before it are of replaced versions.
+    const cache = await caches.open((await caches.keys()).at(-1) ?? "");
+    return (await (await cache.match(name))?.text()) ?? null;
+  }, file);
 
 async function check(engine: (typeof ENGINES)[number], releases: readonly string[]): Promise<void> {
   const [first, second, third] = releases as [string, string, string];
@@ -151,12 +155,19 @@ async function check(engine: (typeof ENGINES)[number], releases: readonly string
     );
     for (const file of downloaded.filter((path) => path !== ""))
       assert.ok(changed.includes(file), `${engine.name}: the update downloaded ${file} again, which did not change`);
-    // Every window closed and opened again, the new version is in control.
-    await page.evaluate(async () => {
-      (await navigator.serviceWorker.getRegistration())?.waiting?.postMessage({ type: "skip-waiting" });
-    });
-    await untilTrue(page, "navigator.serviceWorker.getRegistration().then((found) => found?.waiting === null)");
-    await page.goto(url);
+    // The window in use still runs the replaced version, whose files the host no longer has: they stay saved for it.
+    await untilTrue(
+      page,
+      "navigator.serviceWorker.getRegistration().then((found) => found?.active?.state === 'activated')",
+    );
+    await shows(page, "first");
+    assert.equal(
+      await page.evaluate(async () => (await fetch("./assets/index-first.css", { cache: "reload" })).status),
+      200,
+      `${engine.name}: an open window lost a file of its own version`,
+    );
+    // An ordinary reload opens the new version at once. Until 2026-12-29 it could show an empty page.
+    await page.reload();
     await shows(page, "second");
     // The version that arrived is named once, and in Your data for as long as it runs.
     await untilTrue(page, 'document.body.textContent.replace(/\\s+/g, " ").includes("Updated to 2222222")');
@@ -178,7 +189,7 @@ async function check(engine: (typeof ENGINES)[number], releases: readonly string
 
     // A saved version whose page names a file it does not have shows nothing, and is replaced without being asked.
     await page.evaluate(async () => {
-      const [name = ""] = await caches.keys();
+      const name = (await caches.keys()).at(-1) ?? "";
       const cache = await caches.open(name);
       const broken = '<!doctype html><script type="module" src="./assets/index-gone.js"></script>';
       await cache.put(

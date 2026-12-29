@@ -21,6 +21,24 @@
         }
       } catch (error) {}
     </script>
+    <!-- The app's own script did not arrive, because a new version took over while this page was opening: the page loads again, at most once in ten seconds. -->
+    <script>
+      addEventListener(
+        "error",
+        function (event) {
+          if (!event.target || event.target.tagName !== "SCRIPT") return;
+          if (event.target.type !== "module") return;
+          try {
+            var key = "foliodash.loaded-again.v1";
+            if (Date.now() - Number(sessionStorage.getItem(key)) < 10000)
+              return;
+            sessionStorage.setItem(key, String(Date.now()));
+            location.reload();
+          } catch (error) {}
+        },
+        true,
+      );
+    </script>
     <meta name="theme-color" content="#eceef3" />
     <meta
       name="description"

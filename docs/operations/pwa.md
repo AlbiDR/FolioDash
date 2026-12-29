@@ -40,14 +40,14 @@ The page is always asked of the network, must name only files of its own version
 
 When the network's own answer does not match, the new version is not saved: the version in control stays and the next check tries again, as for a file that is missing. This happens while a deployment has reached only part of the host, or when something in between answers for it, such as the sign-in page of a public network. Accepting the answer, as before 2026-12-26, could save a mixture of two versions. The cost: on a network that alters every file, the app stays on its last good version.
 
-A version that takes over deletes every saved copy but its own, and a later version may be downloading at that moment. That one opens its saved copy only once every file is collected, and counts its files by the copy's name after saving them: if they are gone, it does not install and the next check tries again. If the takeover falls between that count and the end of the installation, the version in control finds one of its files missing the next time the app asks for it, and saves all of them again, each proven by its digest. It tries once each time the worker starts, and keeps nothing if the host already has a newer release.
+A version that takes over deletes all but the five versions replaced last, and a later version may be downloading at that moment. That one opens its saved copy only once every file is collected, and counts its files by the copy's name after saving them: if they are gone, it does not install and the next check tries again. If the takeover falls between that count and the end of the installation, the version in control finds one of its files missing the next time the app asks for it, and saves all of them again, each proven by its digest. It tries once each time the worker starts, and keeps nothing if the host already has a newer release.
 
-`npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, a stale answer of the browser not saved, the new version named once after the update and in Your data, and a broken saved version replaced by itself.
+`npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, an ordinary reload after a release opening the new version, a window left open keeping its own files, a stale answer of the browser not saved, the new version named once after the update and in Your data, and a broken saved version replaced by itself.
 
 ## Privacy and safety rules
 
 - The worker handles only the app's own files, fetched with GET, from inside its own folder. Google's APIs and sign-in are never intercepted or stored, so no statement, ledger or token reaches a cache (tested in `cache-policy.test.ts`).
-- A new version waits until the person chooses to reload, so a page is never swapped during an import or a save.
+- An open page keeps the version it started with until it reloads, so it is never swapped during an import or a save. The new version answers only page loads that come after it.
 - The saved copy of the ledger on the device is unchanged: it is still the separate, validated device copy (FD-018), not part of this cache.
 
 README screenshots are generated separately in `dist/readme/` and added only to the Pages staging tree under `readme/`, after application/PWA verification. They are not inputs to `dist/web/`, its build fingerprint or its precache list. Viewing the README on GitHub does not use the FolioDash worker. When a FolioDash window asks for one, the worker passes it on and does not keep it. [GitHub Actions](github-actions.md#automatic-readme-screenshots) owns capture and release assembly.
@@ -61,6 +61,17 @@ HTTPS (GitHub Pages gives it), a manifest with a name, a `start_url`, a `standal
 - The OAuth origin is unchanged: an installed app runs on the same `https://albidr.github.io` origin, so no new authorised origin is needed.
 - Because the app shell is cached, a visitor sees a new deployment only after the new worker has installed and they reload. The notice makes that visible.
 
+## How a new version takes over
+
+A new version takes over as soon as it is saved whole, and never waits for a reload. Open windows are not changed: each keeps running the version it opened with, and the worker keeps the files of the five versions replaced last for them, since the host drops them at each release. The next reload, or the next window, opens the new version.
+
+Until 2026-12-29 the new version waited. A reload then ended the old window, which let the waiting version take over between the page and its scripts: it deleted the old files, the host no longer had them, and the page stayed empty until it was loaded again. It happened on every reload after a release in Playwright WebKit. In Chrome it happened too, once the browser's own ten-minute copies had expired.
+
+Two guards cover a page caught in the short moment of the takeover:
+
+- The worker answers a request for the script a replaced version starts with by loading the page again. Only a page that is just opening asks for that script, so nothing is lost. Parts a replaced version loads later are given as they were.
+- The page loads itself again when its own script does not arrive, at most once in ten seconds (the inline script in `index.html`). This also covers a page that the browser has left without a worker.
+
 ## Update recovery
 
 A blank installed app after an update was fixed on 2026-11-28. The failure, reported on a Safari web app on macOS ("Add to Dock"), left the installed copy blank after an update, and only wiping the site's data recovered it. Cause: the worker saved the new version's files with the browser's default fetch, which may answer from the browser's own HTTP cache, and GitHub Pages lets pages be cached for ten minutes (`cache-control: max-age=600`). The new version could therefore be saved with the previous deployment's `index.html`, which names script files that the new deployment no longer has. The worker answers saved files first, so every reload showed the same blank page; the page's code never ran, so it could not ask for a fix.
@@ -68,7 +79,7 @@ A blank installed app after an update was fixed on 2026-11-28. The failure, repo
 Reproduced in Playwright WebKit with a persistent profile, a local server that mimics Pages (ten-minute caching, old files removed on deploy), and two real builds: without the fix the app is blank on every reload; with it, the app shows the new version at once.
 
 - The worker fetches the page with `cache: "reload"`, accepts any other file only by its digest (since 2026-12-26, before that every file was fetched with `reload`), and refuses to install (the working version stays in control and the next check retries) when the page it fetched names a file that is not in its list (`shellFilesMissing`).
-- For copies already stuck: when a new worker installs and the version in control saved a page it cannot load, it takes over by itself and reloads the blank windows. Nothing is lost because nothing is showing. A healthy version is still replaced only by the existing rules. Until 2026-12-26 the worker waited for those reloads while it took over, and a reload is answered only once the takeover has ended, so in Chrome and Playwright WebKit such a window stayed blank; it no longer waits. If a blank window is open when the fixed version first reaches a device, it recovers on its own within a few seconds; if it does not, quitting the app (Cmd+Q) and reopening it lets the waiting fixed version take over, with no site-data wipe.
+- For copies already stuck: when a new worker installs and the version in control saved a page it cannot load, it takes over by itself and reloads the blank windows. Nothing is lost because nothing is showing. The windows of a healthy version are never reloaded by the worker. Until 2026-12-26 the worker waited for those reloads while it took over, and a reload is answered only once the takeover has ended, so in Chrome and Playwright WebKit such a window stayed blank; it no longer waits. If a blank window is open when the fixed version first reaches a device, it recovers on its own within a few seconds; if it does not, quitting the app (Cmd+Q) and reopening it opens the fixed version, with no site-data wipe.
 - Not checked: a real Safari web app install (Playwright WebKit shares the engine, not the web-app shell and its storage partition), and the fixed version on the live site.
 
 ## Mobile interface

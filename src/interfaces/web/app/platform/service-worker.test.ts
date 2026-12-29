@@ -86,6 +86,17 @@ it("waits for a newer version to install, then switches to it and reloads once i
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
+it("loads a version that took over by itself while its download was awaited, and never calls it the latest", async () => {
+  const { installing, registration, reload } = downloading();
+  const result = checkForUpdateNow();
+  await new Promise((asked) => setTimeout(asked, 0));
+  registration.installing = null;
+  installing.state = "activating";
+  installing.dispatchEvent(new Event("statechange"));
+  expect(await result).toBe("updating");
+  expect(reload).toHaveBeenCalledTimes(1);
+});
+
 it("leaves a newer version waiting, and does not reload, when a review began while it downloaded", async () => {
   const installing = worker("installing");
   const registration = {

@@ -60,3 +60,13 @@ export async function fileDigest(bytes: ArrayBuffer): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return btoa(String.fromCharCode(...new Uint8Array(hash, 0, 12)));
 }
+
+/**
+ * Whether a page document starts with this file: its script tag names it. Only a page that is just opening asks for
+ * it, so nothing has been typed or opened there yet. The parts a page loads later are never named by the document.
+ */
+export function startsWith(html: string, fileUrl: string, scopeUrl: string): boolean {
+  return [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].some(
+    (match) => new URL(match[1] ?? "", scopeUrl).href === fileUrl,
+  );
+}
