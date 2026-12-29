@@ -37,7 +37,7 @@ describe("a pointer between published prices", () => {
   const DAY = 86_400_000;
   // From Monday 5 to Monday 19 January 2026, with prices on two Fridays and the Wednesday after the first.
   const monday = Date.UTC(2026, 0, 5);
-  const day = (offset: number) => ({ time: monday + offset * DAY, cents: 100, priced: 1, held: 1, real: 1 });
+  const day = (offset: number) => ({ time: monday + offset * DAY, cents: 100, priced: 1, held: 1 });
   const days = [day(4), day(9), day(11)];
   const path: EstimatedGapPath = { ...gap, start: monday, middle: monday + 7 * DAY, end: monday + 14 * DAY, days };
   const read = (offset: number, paths = [{ ...path, known: days }]): number =>

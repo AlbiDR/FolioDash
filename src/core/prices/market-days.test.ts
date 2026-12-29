@@ -69,7 +69,7 @@ describe("market values", () => {
     };
     const [first, second, tail] = marketValues([bought, other], DATES)?.stretches ?? [];
     // One day of four from 100,00 to 104,00.
-    expect(first?.days[0]).toEqual({ time: time("2026-01-06"), cents: 202_00, priced: 1, held: 2, real: 0.5 });
+    expect(first?.days[0]).toEqual({ time: time("2026-01-06"), cents: 202_00, priced: 1, held: 2 });
     // Three days of five from 104,00 to 112,00, which is 212,00 without the 100,00 paid in.
     expect(second?.days[0]?.cents).toBe(105_00 + 108_80);
     // After the last statement it stays where it was.
@@ -90,7 +90,7 @@ describe("market values", () => {
     expect(stretches).toHaveLength(1);
     expect(stretches?.[0]?.days.map((entry) => entry.cents)).toEqual([106_00]);
     const beside = marketValues([sold, { ...bought, prices: [[day("2026-01-07"), 10.2]] }], DATES);
-    expect(beside?.stretches[0]?.days[0]).toMatchObject({ priced: 2, held: 2, real: 1 });
+    expect(beside?.stretches[0]?.days[0]).toMatchObject({ priced: 2, held: 2 });
   });
 
   it("are missing where the shares are not known, and absent without any price", () => {

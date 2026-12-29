@@ -32,38 +32,39 @@ export function stepStops(times: readonly number[], paths: readonly EstimatedGap
   return [...new Set([...times, ...between])].sort((left, right) => left - right);
 }
 
-/** Whether a trading day lies between two days, so that something is not known there. A weekend misses nothing. */
-export function missesDay(from: number, to: number): boolean {
+/** A stretch of the line between two known days that is not wholly factual. */
+export interface EstimatedStretch {
+  readonly from: number;
+  readonly to: number;
+  /** How much of the value is factual at either end, from 0 to 1: three funds of four with a price are 0.75. */
+  readonly start: number;
+  readonly end: number;
+  /** Whether a day that can be read lies between them, where nothing is factual. */
+  readonly gap: boolean;
+}
+
+/**
+ * Whether a day without a price or a statement can be read between two days. Daily reads every day, so any day counts,
+ * weekends too. Weekly and Monthly never stop on a weekend, so one between two prices hides nothing there.
+ */
+function readsBetween(from: number, to: number, everyDay: boolean): boolean {
   for (let time = from + DAY_MILLISECONDS; time < to; time += DAY_MILLISECONDS)
-    if (![0, 6].includes(new Date(time).getUTCDay())) return true;
+    if (everyDay || ![0, 6].includes(new Date(time).getUTCDay())) return true;
   return false;
 }
 
-/** A stretch of the line where part of the value is estimated, and how large that part is, from 0 to 1. */
-export interface QuietStretch {
-  readonly from: number;
-  readonly to: number;
-  readonly share: number;
-}
-
-/** Where the line is estimated, wholly between days without prices and partly where only some funds have one. */
-export function quietStretches(paths: readonly EstimatedGapPath[]): readonly QuietStretch[] {
-  const zones: QuietStretch[] = [];
-  for (const path of paths) {
-    let before = path.start;
-    for (const day of path.known ?? []) {
-      if (missesDay(before, day.time)) zones.push({ from: before, to: day.time, share: 1 });
-      if (day.real < 1) {
-        const last = zones.at(-1);
-        const from = day.time - DAY_MILLISECONDS / 2;
-        const to = day.time + DAY_MILLISECONDS / 2;
-        if (last !== undefined && last.share < 1 && !missesDay(last.to, from))
-          zones[zones.length - 1] = { ...last, to };
-        else zones.push({ from, to, share: 1 - day.real });
-      }
-      before = day.time;
-    }
-    if (path.tail !== true && missesDay(before, path.end)) zones.push({ from: before, to: path.end, share: 1 });
-  }
-  return zones;
+/** Where the line is not wholly factual, in order. A statement is always factual, and a price is for the funds it has. */
+export function estimatedStretches(paths: readonly EstimatedGapPath[]): readonly EstimatedStretch[] {
+  const everyDay = !leavesDaysOut(paths);
+  return paths.flatMap((path) => {
+    const known = (path.known ?? []).map(({ time, priced, held }) => ({ time, factual: priced / held }));
+    const ends = path.tail === true ? [] : [{ time: path.end, factual: 1 }];
+    let before = { time: path.start, factual: 1 };
+    return [...known, ...ends].flatMap((day): EstimatedStretch[] => {
+      const { time: from, factual: start } = before;
+      before = day;
+      const gap = readsBetween(from, day.time, everyDay);
+      return gap || start < 1 || day.factual < 1 ? [{ from, to: day.time, start, end: day.factual, gap }] : [];
+    });
+  });
 }

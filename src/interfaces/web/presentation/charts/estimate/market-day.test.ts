@@ -3,7 +3,7 @@ import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateExtents, filledValue } from "./estimated-gap-layer";
 import { lineStrength } from "./line-strength";
-import { marketDayAt, marketKind, missesDay, quietStretches } from "./market-day";
+import { marketDayAt, marketKind, estimatedStretches } from "./market-day";
 import { estimatedName, withListedDays } from "./use-estimated-inputs";
 
 const DAY = 86_400_000;
@@ -15,7 +15,6 @@ const day = (offset: number, cents: number, priced = 2) => ({
   cents,
   priced,
   held: 2,
-  real: priced / 2,
 });
 /** A statement on Monday, prices to Friday 16 January except on Wednesday 7, and none in the days before the next one. */
 const known = [day(1, 101_00), day(3, 103_00), day(4, 104_00), day(7, 105_00, 1), day(8, 106_00)];
@@ -73,25 +72,41 @@ describe("days with a published price", () => {
 });
 
 describe("the strength of the line", () => {
-  it("is quiet only where a trading day is missing or a fund has no price: a weekend misses nothing", () => {
-    expect(missesDay(at(4), at(7))).toBe(false);
-    expect(missesDay(at(1), at(3))).toBe(true);
-    expect(quietStretches(paths)).toEqual([
-      { from: at(1), to: at(3), share: 1 },
-      { from: at(6.5), to: at(7.5), share: 0.5 },
-      { from: at(8), to: at(14), share: 1 },
+  const geometry = {
+    domain: { time: [at(0), at(16)], value: [0, 200] },
+    plot: { left: 0, top: 0, width: 800, height: 100 },
+  } as unknown as ChartGeometry;
+  const strengthOn = (offset: number, drawn: readonly EstimatedGapPath[] = paths): number | undefined =>
+    lineStrength(geometry, drawn)?.stops[offset * 10];
+
+  it("counts every day without a price as estimated on Daily, weekends too", () => {
+    expect(estimatedStretches(paths)).toEqual([
+      { from: at(1), to: at(3), start: 1, end: 1, gap: true },
+      { from: at(4), to: at(7), start: 1, end: 0.5, gap: true },
+      { from: at(7), to: at(8), start: 0.5, end: 1, gap: false },
+      { from: at(8), to: at(14), start: 1, end: 1, gap: true },
     ]);
   });
 
-  it("eases from firm to quiet and back, and is left alone without prices", () => {
-    const geometry = {
-      domain: { time: [at(0), at(16)], value: [0, 200] },
-      plot: { left: 0, top: 0, width: 800, height: 100 },
-    } as unknown as ChartGeometry;
+  it("leaves a weekend between two prices alone on Weekly and Monthly, which never stop there", () => {
+    expect(estimatedStretches([{ ...between, days: [] }]).map(({ from, gap }) => [from, gap])).toEqual([
+      [at(1), true],
+      [at(4), false],
+      [at(7), false],
+      [at(8), true],
+    ]);
+  });
+
+  it("is as strong as the value is factual on each day, whatever day it is", () => {
+    for (const offset of [0, 1, 3, 4, 8, 14, 15, 16]) expect(strengthOn(offset)).toBeCloseTo(1, 1);
+    for (const offset of [2, 5, 6, 10, 11, 12]) expect(strengthOn(offset)).toBeCloseTo(0.4, 1);
+    expect(strengthOn(7)).toBeCloseTo(0.7, 1);
+    const three = known.map((entry) => (entry.time === at(7) ? { ...entry, priced: 3, held: 4 } : entry));
+    expect(strengthOn(7, [{ ...between, days: three, known: three }])).toBeCloseTo(0.85, 1);
+  });
+
+  it("eases without a jump, and is left alone without prices", () => {
     const stops = lineStrength(geometry, paths)?.stops ?? [];
-    expect(stops[0]).toBe(1);
-    expect(stops.at(-1)).toBe(1);
-    expect(Math.min(...stops)).toBeCloseTo(0.4, 2);
     for (const [index, stop] of stops.entries()) expect(Math.abs(stop - (stops[index - 1] ?? stop))).toBeLessThan(0.35);
     expect(lineStrength(geometry, [{ ...between, days: [], known: [] }])).toBeUndefined();
   });

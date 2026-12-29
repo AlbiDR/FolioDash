@@ -165,7 +165,7 @@ describe("market prices in a session", () => {
     // The second fund is priced in dollars, and only the last day has a rate.
     const days = [
       { priced: 1, held: 2 },
-      { priced: 2, held: 2, real: 1 },
+      { priced: 2, held: 2 },
     ];
     expect(figures.marketValue?.stretches.at(-1)).toMatchObject({ end: null, days });
     expect(withoutMarket(figures)).toEqual(withoutMarket(plain));

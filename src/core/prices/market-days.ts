@@ -51,14 +51,12 @@ export function isMarketPrices(value: unknown): value is MarketPrices {
   );
 }
 
-/** A day with a published price: the value it gives, how many of the funds held have one, and their part of the value. */
+/** A day with a published price: the value it gives, and how many of the funds held have one. The rest is estimated. */
 export interface MarketDay {
   readonly time: number;
   readonly cents: number;
   readonly priced: number;
   readonly held: number;
-  /** From 0 to 1. Below 1 the rest of the value is estimated. */
-  readonly real: number;
 }
 
 /** The market days from one statement up to the next, or after the last one, where nothing recorded ends them. */
@@ -154,14 +152,11 @@ function stretchOf(
       .map((time) => {
         const now = readers.map((read) => read(time));
         const total = now.reduce((sum, { cents }) => sum + cents, 0);
-        const priced = now.filter(({ real }) => real);
-        const real = priced.reduce((sum, { cents }) => sum + cents, 0);
         return {
           time,
           cents: Math.round(total),
-          priced: priced.length,
+          priced: now.filter(({ real }) => real).length,
           held: now.length,
-          real: priced.length === now.length ? 1 : real / total,
         };
       }),
   };
@@ -183,8 +178,8 @@ const knotsOf = (prices: EuroPrices): readonly Knot[] => prices.map(([day, euros
 
 /**
  * What the funds held were worth together on every day some fund has a published price: its shares at that price, in
- * euros. A fund without a price that day stands between its nearest known values, and the day says so in `priced` and
- * `real`. It is only for drawing: no statement, gain or return reads it. Null when no day has a price.
+ * euros. A fund without a price that day stands between its nearest known values, and the day says so in `priced`.
+ * It is only for drawing: no statement, gain or return reads it. Null when no day has a price.
  */
 export function marketValues(funds: readonly PricedHolding[], dates: readonly IsoDate[]): MarketLine | null {
   if (funds.every(({ prices }) => prices.length === 0)) return null;
@@ -208,7 +203,7 @@ export function marketShares(fund: PricedHolding, dates: readonly IsoDate[]): Ma
           {
             start,
             end,
-            days: days.map(([time, euros]) => ({ time, cents: euros * 100, priced: 1, held: 1, real: 1 })),
+            days: days.map(([time, euros]) => ({ time, cents: euros * 100, priced: 1, held: 1 })),
           },
         ];
   });

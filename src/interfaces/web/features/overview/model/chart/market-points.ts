@@ -83,7 +83,7 @@ function choosePoints(
 
 /** Two stretches as one, over a statement that is not a point. Money it records counts at the end, with the rest (FD-033). */
 function joined(open: EstimatedGapPath, next: EstimatedGapPath): EstimatedGapPath {
-  const at: MarketDay = { time: next.start, cents: next.startCents, priced: 1, held: 1, real: 1 };
+  const at: MarketDay = { time: next.start, cents: next.startCents, priced: 1, held: 1 };
   const beforeCashCents = next.beforeCashCents - (open.endCents - open.beforeCashCents);
   return {
     ...next,
