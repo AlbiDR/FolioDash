@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { type IsoDate, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import type { StagedWords } from "../../../shared/ui/words/length-stages";
 import type { OverviewModel } from "../model/overview-model";
 
 /**
@@ -8,8 +9,16 @@ import type { OverviewModel } from "../model/overview-model";
  * closes September, so September's column is the one marked for it.
  */
 export function statementName(date: IsoDate, label: StatementLabel | undefined): string {
-  const closes = label?.kind === "closes-previous-month" ? ` · closes ${label.short}` : "";
-  return `${formatDateBrief(date)}${closes}`;
+  return `${formatDateBrief(date)}${closesText(label)}`;
+}
+
+/** The same name in its two lengths, for a place with room for the full date. */
+export function statementStages(date: IsoDate, label: StatementLabel | undefined): StagedWords {
+  return [`${formatDateLong(date)}${closesText(label)}`, statementName(date, label)];
+}
+
+function closesText(label: StatementLabel | undefined): string {
+  return label?.kind === "closes-previous-month" ? ` · closes ${label.short}` : "";
 }
 
 /** A column heading: the short name, with the exact export date for anyone who cannot see it. */

@@ -181,6 +181,12 @@
     grid-area: 2 / 2;
   }
 }
+/* Large text on a small phone: the date takes the lines it needs. */
+@container checkpoint-list-card (max-width: 13rem) {
+  .checkpoint-date {
+    --length-stage: whole;
+  }
+}
 /* A message brings its own distance to the content it stands beside, so the room comes and goes with it: above the form
  * from the form, elsewhere from what comes before it. */
 .checkpoints .presence-content > .notice {
@@ -199,11 +205,11 @@
 @container checkpoint-list-card (min-width: 36rem) {
   .checkpoint-head,
   .checkpoint-list > li {
-    grid-template-columns: var(--checkpoint-columns, 7.5rem minmax(0, 1fr) 7.5rem 3.5rem);
+    grid-template-columns: var(--checkpoint-columns, 9rem minmax(0, 1fr) 7.5rem 3.5rem);
     column-gap: var(--space-3);
   }
   .checkpoint-preserved > :is(.checkpoint-head, .checkpoint-list) {
-    --checkpoint-columns: 7.5rem minmax(0, 1fr) 7.5rem;
+    --checkpoint-columns: 9rem minmax(0, 1fr) 7.5rem;
   }
   .checkpoint-head {
     display: grid;

@@ -9,7 +9,8 @@ import {
 import { formatPercent } from "../../../../core/values/percent";
 import { PinnedShareBar } from "../../presentation/charts/share/pinned-share-bar";
 import { usePointing } from "../../shared/hooks/use-pointing";
-import { ExpenseAmount, categoryToneClass } from "./expense-format";
+import { LengthStages } from "../../shared/ui/words/length-stages";
+import { COMMUTE_WORDS, ExpenseAmount, categoryToneClass, commuteWords } from "./expense-format";
 
 /**
  * The year's costs by category: their total, the share bar, and a key that states each category's amount and share.
@@ -62,7 +63,12 @@ export function ExpenseCategories(props: {
             <li key={label} {...pointing(index)}>
               <span class="expense-category-name">
                 <span class={`expense-category-dot ${categoryToneClass(index)}`} aria-hidden="true" />
-                <span aria-hidden="true">{EXPENSE_SHORT_LABELS[index]}</span>
+                <span aria-hidden="true">
+                  <LengthStages
+                    words={commuteWords(index) ?? EXPENSE_SHORT_LABELS[index] ?? label}
+                    beside={COMMUTE_WORDS}
+                  />
+                </span>
                 <span class="visually-hidden">{label}</span>
               </span>
               <span class="expense-category-figure">

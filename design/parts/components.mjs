@@ -187,10 +187,10 @@ export function components() {
   const vc = { figure: [], meta: [] };
   const july = at("2026-07-25"), first = at("2022-01-15");
   const MONTH = {
-    "So far": [`15 Dec 2026 · ${held.length} funds`, latest, totalGain, [["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]],
-    Closed: [`25 Jul 2026 · ${july.funds} funds`, july, july.gain, [["Change", "July", eur(july.month.monthlyGain, true), pct(july.month.monthlyGainPercent)]]],
-    "No close": [`15 Dec 2026 · ${held.length} funds`, latest, totalGain, [["Note", "Month so far", "No close for November"]]],
-    First: [`15 Jan 2022 · ${first.funds} funds`, first, first.gain, []],
+    "So far": [`15 December 2026 · ${held.length} funds`, latest, totalGain, [["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]],
+    Closed: [`25 July 2026 · ${july.funds} funds`, july, july.gain, [["Change", "July", eur(july.month.monthlyGain, true), pct(july.month.monthlyGainPercent)]]],
+    "No close": [`15 December 2026 · ${held.length} funds`, latest, totalGain, [["Note", "Month so far", "No close for November"]]],
+    First: [`15 January 2022 · ${first.funds} funds`, first, first.gain, []],
   };
   set("Value card", Object.keys(MONTH).flatMap((month) => ["Phone", "Desktop"].map((layout) => {
     const wide = layout === "Desktop", f = deepCard(null, `Layout=${layout}, Month=${month}`, { w: wide ? 360 : 358 });

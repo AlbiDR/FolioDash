@@ -10,7 +10,7 @@
 /* The step stands over the end of the title's line, which keeps its room, so the figure keeps its caption as its first
  * child. The reset icon, when it is there, stands before the step. */
 .chart-with-controls:has(> .line-interval) {
-  --step-room: calc(3 * var(--touch-target) + 8px + var(--space-2));
+  --step-room: calc(3 * 3.625rem + 8px + var(--space-2));
   position: relative;
 }
 @media (max-width: 23rem) {

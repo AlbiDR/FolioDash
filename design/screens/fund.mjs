@@ -21,7 +21,7 @@ const HALF = Math.ceil(HISTORY.length / 2), dayMonth = ([date, ...figures]) => [
 const OLDER = D.model.dates.at(-2); // the statement before the newest
 const NET = "17˙610,00€", FIRST = STATEMENTS.at(-1);
 
-const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
+const SHOWN = { date: "15 December 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
 // what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
 const COPY = { rest: ["copy"], copying: ["copy", "Copying ISIN…"], copied: ["check"], failed: ["copy", (isin) => `Could not copy. The ISIN is ${isin}.`] };
 /** One fund's deep card. fund.parts: Open Gain and Closed Gain, when it was sold and bought again. No isin: the fund is known by its name alone. */

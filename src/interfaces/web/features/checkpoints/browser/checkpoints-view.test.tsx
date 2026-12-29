@@ -141,10 +141,10 @@ it("stands Remove under the value where the three do not fit on one line", () =>
   expect(Math.abs(word.getBoundingClientRect().right - value.right)).toBeLessThan(1);
 });
 
-it("lists short dates and keeps the device note behind one row that opens a panel", async () => {
+it("lists the dates in full where they fit and keeps the device note behind one row that opens a panel", async () => {
   show(900);
   const dates = [...host.querySelectorAll(".checkpoint-date")].map((date) => date.textContent);
-  expect(dates).toEqual(["25 Jun 2026", "25 Jul 2025"]);
+  expect(dates).toEqual(["25 June 2026", "25 July 2025"]);
   const row = host.querySelector(".checkpoints .card-dialog > button") as HTMLButtonElement;
   expect(row.textContent).toBe("About checkpoints");
   const panel = host.querySelector(".checkpoints .card-dialog > dialog") as HTMLDialogElement;

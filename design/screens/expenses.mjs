@@ -168,9 +168,9 @@ export function averages(parent, width, phone, box, o = {}) {
   const keys = frame(s, { name: "Category key", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
   for (const [name, amount, share] of CATEGORIES) {
     const k = frame(keys, { name, layout: phone ? "h" : "v", gap: "space/2", ...(phone ? {} : { sizingH: "fixed", w: (inner - 32) / 5 }) });
-    const who = row(k, "Name", phone ? { sizingH: "fixed", w: 96, cross: "center" } : { cross: "center" });
+    const who = row(k, "Name", phone ? { sizingH: "fixed", w: 128, cross: "center" } : { cross: "center" });
     rect(who, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "category/" + name.toLowerCase() });
-    text(who, name, "caption/regular", "color/muted");
+    text(who, phone && name.endsWith("bound") ? `${name} commute` : name, "caption/regular", "color/muted"); // five side by side have room for the short names
     text(k, shut ?? amount, "small/semibold", "color/text", phone ? { fill: true, align: "right" } : {});
     if (!shut) text(k, share, "caption/regular", "color/muted", phone ? { w: 48, align: "right" } : {});
   }

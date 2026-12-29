@@ -34,14 +34,21 @@ it("moves with the arrow keys but leaves browser shortcuts such as Alt+Left alon
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
-it("names an option by its full label where it shows a letter", () => {
+it("shows a full word, or its letter where the place asks for the shortest, and is always named in full", () => {
   const steps = [
     { id: "d", label: "Day", short: "D" },
     { id: "w", label: "Week", short: "W" },
   ];
   render(<RangeSelector label="One point per" size="step" options={steps} value="w" onChange={vi.fn()} />, host);
   const buttons = [...host.querySelectorAll("button")];
-  expect(buttons.map((button) => button.querySelector("[aria-hidden=true]")?.textContent)).toEqual(["D", "W"]);
-  expect(buttons.map((button) => button.querySelector(".visually-hidden")?.textContent)).toEqual(["Day", "Week"]);
+  const names = (): (string | null)[] =>
+    buttons.map((button) => button.querySelector(".choice-word")?.textContent ?? null);
+  const widths = (): number[] =>
+    buttons.map((button) => button.querySelector(".length-stages")?.getBoundingClientRect().width ?? 0);
+  expect(names()).toEqual(["Day", "Week"]);
+  const full = widths();
+  (host.querySelector(".range-selector") as HTMLElement).style.setProperty("--length-stage", "shortest");
+  expect(names()).toEqual(["Day", "Week"]);
+  for (const [index, width] of widths().entries()) expect(width).toBeLessThan(full[index] ?? 0);
   expect(buttons.map((button) => button.tabIndex)).toEqual([-1, 0]);
 });

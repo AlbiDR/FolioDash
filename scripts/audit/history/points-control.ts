@@ -9,16 +9,16 @@ const assertions = await runSyntheticJourney({
   run: async ({ call, evaluate, waitFor, check }) => {
     // The performance chart's own values table; other charts on the page keep theirs.
     const rows = "document.querySelectorAll('[aria-labelledby=\"total-chart-values-heading\"] tbody tr').length";
-    // The point step is the letters D W M in a track: its value is the pressed one, read by the full name each carries.
+    // The point step is Day, Week, Month in a track: its value is the pressed one.
     const current =
-      "({Daily:'day',Weekly:'week',Monthly:'month'})[document.querySelector('.line-interval button[aria-pressed=true] .visually-hidden')?.textContent.trim()]";
+      "({Day:'day',Week:'week',Month:'month'})[document.querySelector('.line-interval button[aria-pressed=true] .choice-word')?.textContent.trim()]";
     const settle = async (expression: string, label: string): Promise<void> => {
       await waitFor(async () => (await evaluate(expression)) === true, label);
     };
     const choose = async (value: string): Promise<void> => {
-      const label = { day: "Daily", week: "Weekly", month: "Monthly" }[value];
+      const label = { day: "Day", week: "Week", month: "Month" }[value];
       await evaluate(
-        `[...document.querySelectorAll('.line-interval button')].find(b=>b.querySelector('.visually-hidden')?.textContent.trim()==='${String(label)}').click()`,
+        `[...document.querySelectorAll('.line-interval button')].find(b=>b.querySelector('.choice-word')?.textContent.trim()==='${String(label)}').click()`,
       );
     };
     const range = async (label: string): Promise<void> => {
@@ -39,8 +39,8 @@ const assertions = await runSyntheticJourney({
     // A dense history: the period sets the step, one point stands for each month or week.
     await check(`${current}==='month'`, "a dense history offers the step, monthly over All");
     await check(
-      "(()=>{const group=document.querySelector('.line-interval .range-selector[role=group]');const steps=[...group.querySelectorAll('button')];return !!group.querySelector('.choice-thumb')&&group.getAttribute('aria-label')==='One point per'&&steps.map(b=>b.querySelector('.choice-word').textContent).join('')==='DWM'&&steps.every(b=>b.querySelector('.choice-word').getAttribute('aria-hidden')==='true')})()",
-      "the step is the letters D W M in a track, each named in full",
+      "(()=>{const group=document.querySelector('.line-interval .range-selector[role=group]');const steps=[...group.querySelectorAll('button')];return !!group.querySelector('.choice-thumb')&&group.getAttribute('aria-label')==='One point per'&&steps.map(b=>b.querySelector('.choice-word').textContent).join(' ')==='Day Week Month'})()",
+      "the step is Day, Week, Month in a track",
     );
     await settle(`${rows}===5`, "five monthly points from July to November");
     await check(
@@ -162,7 +162,7 @@ const assertions = await runSyntheticJourney({
     await check("document.querySelector('.line-interval')===null", "no step is offered for a statement a month");
     await settle(`${rows}===5`, "one point per statement");
     await check(
-      "(()=>{const labels=[...document.querySelectorAll('.value-ledger-month dt')].map(e=>e.textContent);const date=document.querySelector('.value-card-context').textContent.split(' · ')[1]??'';return labels.length===1&&labels[0].slice(0,3)===date.split(' ')[1]})()",
+      "(()=>{const labels=[...document.querySelectorAll('.value-ledger-month dt')].map(e=>e.textContent);const date=document.querySelector('.value-card-context').textContent.split(' · ')[1]??'';return labels.length===1&&labels[0].slice(0,3)===date.split(' ')[1].slice(0,3)})()",
       "a complete month states one change, named after the month",
     );
   },

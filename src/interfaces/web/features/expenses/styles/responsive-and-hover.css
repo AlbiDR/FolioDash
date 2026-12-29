@@ -67,6 +67,18 @@
     text-align: end;
   }
 }
+/* Large text on a phone: not even "Outbound" fits beside its amount, so each name has a line of its own, and the lines it
+ * needs. The amount is whole under it. */
+@container expense-averages (max-width: 14.5rem) {
+  .expense-category-legend li {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .expense-category-name {
+    --length-stage: whole;
+    flex: 0 0 100%;
+  }
+}
 @container expense-averages (min-width: 36rem) {
   .expense-category-legend {
     grid-template-columns: repeat(5, minmax(0, 1fr));

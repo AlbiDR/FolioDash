@@ -1,5 +1,7 @@
 import type { JSX } from "preact";
-import { formatDateBrief, MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
+import { dateStages } from "../../../presentation/figures/staged-date";
+import { LengthStages } from "../../../shared/ui/words/length-stages";
+import { MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Icon } from "../../../shared/ui/icons";
@@ -62,11 +64,13 @@ export function PortfolioValueCard(props: {
   readonly fundCount: number;
 }): JSX.Element {
   const months = monthRows(props.headline, props.lastDate);
+  const [long, brief] = dateStages(props.lastDate);
+  const funds = countOf(props.fundCount, "fund");
   return (
     <ValueCard
       headingId="overview-heading"
       title="Portfolio value"
-      context={[formatDateBrief(props.lastDate), countOf(props.fundCount, "fund")]}
+      context={[<LengthStages key="of" words={[`${long} · ${funds}`, `${brief} · ${funds}`]} />]}
       class="cell-4"
       value={props.value}
       invested={{ label: "Net invested", cents: props.invested }}

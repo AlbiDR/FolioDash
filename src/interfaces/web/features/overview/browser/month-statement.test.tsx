@@ -44,7 +44,7 @@ const month: OverviewMonth = {
 
 it("titles the statement card with its date and keeps the Portfolio value card's ledger", () => {
   render(<StatementCard month={month} label={undefined} invested={cents(4_100_000)} />, host);
-  expect(host.querySelector("h2")?.textContent).toBe("Statement · 15 Nov 2026");
+  expect(host.querySelector("h2")?.textContent).toBe("Statement · 15 November 2026");
   expect(host.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-15");
   const labels = [...host.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
   expect(labels).toEqual(["Net invested", "Total gain", "Month on month", "Year to date", "Year on year"]);
@@ -83,7 +83,7 @@ it("says which month an early statement closes, since that month's column is the
     "1 Sep 2026 · closes Aug 26",
   ]);
   render(<StatementCard month={{ ...month, date: date("2026-10-01") }} label={labels[1]} invested={null} />, host);
-  expect(host.querySelector("h2")?.textContent).toBe("Statement · 1 Oct 2026 · closes Sep 26");
+  expect(host.querySelector("h2")?.textContent).toBe("Statement · 1 October 2026 · closes Sep 26");
 });
 
 it("steps through the statements, newest at the top of the picker, with the position in words", () => {

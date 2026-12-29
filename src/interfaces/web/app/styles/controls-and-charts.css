@@ -41,8 +41,14 @@ select {
   --option-height: 1.75rem;
   --option-text: var(--text-caption);
 }
-/* The narrowest phones: the title "Performance" and the step share 256px, so a letter is 40px wide there. */
+.range-selector[data-size="step"] > button {
+  min-width: 3.625rem;
+}
+/* The narrowest phones: the title "Performance" and the step share 256px, so the words are letters there, each 40px wide. */
 @media (max-width: 23rem) {
+  .range-selector[data-size="step"] {
+    --length-stage: shortest;
+  }
   .range-selector[data-size="step"] > button {
     min-width: 2.5rem;
   }

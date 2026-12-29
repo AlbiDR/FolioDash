@@ -2,7 +2,8 @@ import type { JSX } from "preact";
 import { Field } from "../../shared/controls/field";
 import { useState } from "preact/hooks";
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
-import { formatDateBrief, formatDateLong } from "../../../../core/values/iso-date";
+import { StagedDate } from "../../presentation/figures/staged-date";
+import { formatDateLong } from "../../../../core/values/iso-date";
 import { Amount, usePrivacy } from "../../presentation/privacy/privacy";
 import { saveText } from "../../presentation/save-text";
 import { LiveStatus } from "../../shared/controls/live-status";
@@ -37,7 +38,9 @@ export function CheckpointCells(props: { readonly entry: Checkpoint }): JSX.Elem
   const { entry } = props;
   return (
     <>
-      <span class="checkpoint-date">{formatDateBrief(entry.date)}</span>
+      <span class="checkpoint-date">
+        <StagedDate date={entry.date} />
+      </span>
       <span class="checkpoint-value">
         <Amount cents={entry.cents} />
       </span>

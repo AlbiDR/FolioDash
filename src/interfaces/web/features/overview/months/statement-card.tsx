@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { LengthStages } from "../../../shared/ui/words/length-stages";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { EuroCents } from "../../../../../core/values/money";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
@@ -6,7 +7,7 @@ import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledg
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { ValueCard } from "../cards/value-card";
 import type { OverviewMonth } from "../model/overview-model";
-import { comparisonNote, statementName } from "./months-parts";
+import { comparisonNote, statementStages } from "./months-parts";
 
 /**
  * The chosen statement as a value card (portfolio-mobile-redesign.md, Month by month): the Portfolio value card's
@@ -25,7 +26,11 @@ export function StatementCard(props: {
     <ValueCard
       headingId="statement-heading"
       title="Statement"
-      context={[<time dateTime={month.date}>{statementName(month.date, props.label)}</time>]}
+      context={[
+        <time dateTime={month.date}>
+          <LengthStages words={statementStages(month.date, props.label)} />
+        </time>,
+      ]}
       class="month-summary"
       lead={<span class="month-confirm-cue" key={month.date} aria-hidden="true" />}
       value={month.value}

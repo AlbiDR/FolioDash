@@ -9,8 +9,8 @@ export interface ChartIntervalChoice {
 }
 
 /**
- * The point step: what one point stands for, as the letters D W M at the right of the chart's title line, where
- * chart-header.css puts it. Offered only where a month holds several statements.
+ * The point step: what one point stands for, as Day, Week, Month at the right of the chart's title line, where
+ * chart-header.css puts it (D, W, M on the narrowest phones). Offered only where a month holds several statements.
  */
 export function PointStep(props: { readonly interval: ChartIntervalChoice }): JSX.Element {
   const { interval } = props;

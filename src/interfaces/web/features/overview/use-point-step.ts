@@ -32,8 +32,8 @@ function pointNote(points: Granularity | undefined, market: boolean): string {
 }
 
 /**
- * The point step of a line chart (portfolio-mobile-redesign.md, Performance): what one point stands for, Daily, Weekly
- * or Monthly. It is offered only where a month holds several points: several statements, or published prices. Each period has its own step. One picked by hand
+ * The point step of a line chart (portfolio-mobile-redesign.md, Performance): what one point stands for: a day, a
+ * week or a month. It is offered only where a month holds several points: several statements, or published prices. Each period has its own step. One picked by hand
  * holds until another period is picked, across pages, so the Portfolio and a fund's page share it (owner, 2026-12-26).
  * `points` is the step in force (undefined when the step is not offered) and `chartProps` is what the line chart needs
  * to draw and page by it.
@@ -71,7 +71,7 @@ export function usePointStep(
           value: points,
           options: GRANULARITIES.map((option) => ({
             id: option.id,
-            label: option.choice,
+            label: option.label,
             short: option.label.slice(0, 1),
           })),
           onChange: (id: string) => {

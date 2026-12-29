@@ -93,7 +93,7 @@ export const components = {
     app: "PointStep (RangeSelector with size=\"step\")",
     code: ["presentation/charts/choices/line-options.tsx", "shared/ui/range-selector.tsx", "features/overview/use-point-step.ts"],
     variants: { Open: ["No", "Yes"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "change", change: "Built as the letters D W M in a small track on the chart's title line, the recommended answer while the owner's choice is open. This drawing shows the other answer, one button that opens a list.",
+    status: "change", change: "Built as Day, Week, Month in a small track on the chart's title line (owner, 2026-12-29), and as D, W, M on a phone up to 368px (LengthStages). This drawing shows the other answer, one button that opens a list.",
     notes: ["Shown only when a month holds several statements; the title line must also work without it.", "A native popover anchored under the button, right edges aligned; it opens above if there is no room below.", "Enter, Space or Down opens it with focus on the chosen step; Escape or a press outside closes it and returns focus to the button.", "Give it a 44px hit area around the 36px drawing."],
   },
   "Step menu": {

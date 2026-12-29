@@ -51,7 +51,7 @@ function show(shown: OverviewFund = fund): HTMLElement {
 }
 
 it("names the card Fund value with the fund's latest statement date", () => {
-  expect(show().querySelector("h2")?.textContent).toBe("Fund value · 4 Dec 2026");
+  expect(show().querySelector("h2")?.textContent).toBe("Fund value · 4 December 2026");
   render(<FundValueCard fund={fund} lastDate={undefined} color={{ kind: "held", of: 8, slot: 4 }} />, host);
   expect(host.querySelector("h2")?.textContent).toBe("Fund value");
 });

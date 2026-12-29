@@ -39,8 +39,8 @@ const same = (a: Edges | null, b: Edges): boolean =>
 export function ChoiceThumb(props: {
   /** Which option is chosen, counted from 0; below 0, none is. */
   readonly chosen: number;
-  /** The word of every option, in order. */
-  readonly words?: readonly string[];
+  /** The word of every option, in order; with a short form, that is drawn where the place asks for the shortest words. */
+  readonly words?: readonly (string | readonly [string, string])[];
 }): JSX.Element {
   const thumb = useRef<HTMLSpanElement>(null);
   const words = useRef<HTMLSpanElement>(null);
@@ -153,9 +153,10 @@ export function ChoiceThumb(props: {
       />
       {props.words !== undefined && (
         <span ref={words} class="choice-words" aria-hidden="true">
-          {props.words.map((word) => (
-            <span key={word} data-word={word} />
-          ))}
+          {props.words.map((word) => {
+            const [full, short] = typeof word === "string" ? [word] : word;
+            return <span key={full} data-word={full} data-short={short} />;
+          })}
         </span>
       )}
     </>

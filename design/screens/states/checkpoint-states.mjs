@@ -20,7 +20,7 @@ const form = (c, p, { waiting, top, outcome, problem, ...o } = {}) => recordForm
 const KEPT = "These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read only. They are not restored into a new workbook.";
 const UNSENT = " A save from that workbook was never confirmed; it is listed below and included in the copy.";
 const M = "••••€";
-const ROWS = [["18 Aug 2026", "99˙064,71€"], ["22 Jul 2025", "82˙220,76€"]];
+const ROWS = [["18 August 2026", "99˙064,71€"], ["22 July 2025", "82˙220,76€"]];
 /** The copy is what the app writes: the date, the amount with a point, the note, with tabs between them. */
 const copy = (hidden, unconfirmed) => [["2026-08-18", "99064.71"], ["2025-07-22", "82220.76"], ...(unconfirmed ? [["UNCONFIRMED  2026-11-18", "117000.00"]] : [])].map(([d, a]) => `${d}  ${hidden ? "hidden" : a}  Sample`).join("\n");
 export function kept(c, p, { hidden = false, unconfirmed = false, unreadable = false, empty = false, copied } = {}) {

@@ -54,6 +54,12 @@
 .value-card-title {
   margin: 0;
 }
+/* A small phone with large text: the figures make the card wider than the screen, so the date is as short as it can be. */
+@container value-card (max-width: 16.75rem) {
+  .value-card-context {
+    --length-stage: shortest;
+  }
+}
 /* A 375px phone's card keeps the display size; a narrower one steps down to the widest size that still fits whole. */
 @container value-card (max-width: 21.25rem) {
   .value-card .hero-value {

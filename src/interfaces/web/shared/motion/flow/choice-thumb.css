@@ -149,6 +149,13 @@
 .choice-words > span[data-on]::before {
   opacity: 0;
 }
+/* A place that asks for the shortest words (shared/ui/words/length-stages.css) has them in both drawings. */
+@container style(--length-stage: shortest) {
+  :is(.choice-word, .choice-words > span)[data-short]::after,
+  .choice-words > span[data-short]::before {
+    content: attr(data-short);
+  }
+}
 @media (forced-colors: active) {
   .choice-track {
     border: 1px solid GrayText;

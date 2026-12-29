@@ -14,14 +14,13 @@ export type Granularity = "day" | "week" | "month";
 
 export const GRANULARITIES: readonly {
   readonly id: Granularity;
+  /** As its button says it, which reads as "one point per" and this. */
   readonly label: string;
   readonly adjective: string;
-  /** The segment of the interval control, which reads as "one point per" and the period. */
-  readonly choice: string;
 }[] = [
-  { id: "day", label: "Day", adjective: "daily", choice: "Daily" },
-  { id: "week", label: "Week", adjective: "weekly", choice: "Weekly" },
-  { id: "month", label: "Month", adjective: "monthly", choice: "Monthly" },
+  { id: "day", label: "Day", adjective: "daily" },
+  { id: "week", label: "Week", adjective: "weekly" },
+  { id: "month", label: "Month", adjective: "monthly" },
 ];
 
 /**

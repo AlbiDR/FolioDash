@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
 import { shownIsin } from "../../../../../core/values/isin";
 import { useRef, useState } from "preact/hooks";
-import { formatDateBrief, type IsoDate } from "../../../../../core/values/iso-date";
+import { StagedDate } from "../../../presentation/figures/staged-date";
+import type { IsoDate } from "../../../../../core/values/iso-date";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { TurningIcon } from "../../../shared/ui/drawings/turning-icon";
 import type { OverviewFund } from "../model/overview-model";
@@ -66,7 +67,7 @@ export function FundValueCard(props: {
     <ValueCard
       headingId="fund-value-heading"
       title="Fund value"
-      context={lastDate === undefined ? [] : [formatDateBrief(lastDate)]}
+      context={lastDate === undefined ? [] : [<StagedDate key="date" date={lastDate} />]}
       class="cell-4"
       identity={
         isin === null ? undefined : (

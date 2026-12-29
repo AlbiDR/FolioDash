@@ -5,14 +5,16 @@ import type { JSX } from "preact";
 import { Button } from "../controls/actions/button";
 import { choiceForKey } from "../controls/choices/choice-keys";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
+import { LengthStages } from "./words/length-stages";
 
 /**
  * One of several options: options side by side in a sunken track, and a raised thumb over the chosen
  * one that flows to the next. Every option is as wide as the others and none moves when another is chosen.
  *
- * `size` says what the track holds: "tab" for words, "range" for a chart's period and "step" for the letters beside a
+ * `size` says what the track holds: "tab" for words, "range" for a chart's period and "step" for the words beside a
  * chart's title. Nothing is chosen while `value` is "", for a question that never answers itself: the thumb comes with the
- * first choice. An option with a `short` form shows that and is named by its full label.
+ * first choice. An option with a `short` form shows that where its place asks for the
+ * shortest words (`--length-stage`), and is always named by its full label.
  *
  * @catalogue Fields and choices
  * @instead period tabs or buttons made by hand
@@ -51,15 +53,14 @@ export function RangeSelector<Id extends string>(props: {
             props.onChange(option.id);
           }}
         >
-          <span class="choice-word" data-word={option.short ?? option.label} aria-hidden={option.short !== undefined}>
-            {option.short ?? option.label}
+          <span class="choice-word" data-word={option.label} data-short={option.short}>
+            {option.short === undefined ? option.label : <LengthStages words={[option.label, option.short]} />}
           </span>
-          {option.short !== undefined && <span class="visually-hidden">{option.label}</span>}
         </Button>
       ))}
       <ChoiceThumb
         chosen={props.options.findIndex((option) => option.id === props.value)}
-        words={props.options.map((option) => option.short ?? option.label)}
+        words={props.options.map(({ label, short }) => (short === undefined ? label : [label, short]))}
       />
     </div>
   );
