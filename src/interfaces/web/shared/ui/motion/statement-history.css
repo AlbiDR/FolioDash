@@ -15,11 +15,6 @@
   .history-list tbody tr:has(.history-pick:active) {
     transition-duration: var(--time-press);
   }
-  .history-list tr > :nth-child(2) {
-    transition:
-      opacity var(--time-layer) var(--ease-state),
-      visibility var(--time-layer);
-  }
   .history-pencil,
   .history-note {
     /* style-allow layout-motion: the pencil and the note take their room as they appear, in a list of a dozen rows. */

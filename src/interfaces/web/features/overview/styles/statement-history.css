@@ -1,7 +1,7 @@
 /* ---------- Statement history (statements/statement-history.tsx) ----------
  * One year's statements, read flat: one tonal layer with a line between rows. While a statement is picked to be fixed,
- * each row that can be corrected rises into a tile and the value fades where it stands, so nothing is redrawn and every
- * part of the change is a transition of the same element. */
+ * each row that can be corrected rises into a tile and says under net invested what was put in or taken out, so nothing
+ * is redrawn and every part of the change is a transition of the same element. */
 .fund-history {
   container: fund-history / inline-size;
 }
@@ -149,11 +149,11 @@
 .history-moved {
   font-weight: var(--weight-semibold);
 }
-/* The note takes no part in sizing the date column: it runs on into the room the faded value leaves. */
+/* The note takes no part in sizing its column: it ends under its figure and runs back into the room before it. */
 .history-note {
-  display: block;
+  display: flex;
+  justify-content: flex-end;
   contain: inline-size;
-  overflow-x: visible;
   overflow-y: clip;
   max-height: 0;
   color: var(--color-muted);
@@ -164,10 +164,6 @@
 .history-list[data-picking] .history-note {
   max-height: 2lh;
   opacity: 1;
-}
-.history-list[data-picking] tr > :nth-child(2) {
-  opacity: 0;
-  visibility: hidden;
 }
 .history-list[data-picking] tbody tr:has(.history-pick) {
   margin-block-start: var(--space-2);

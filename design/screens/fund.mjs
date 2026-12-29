@@ -96,8 +96,7 @@ function table(parent, rows) {
   for (const [date, v, net] of rows) instance(t, C["Table row"], { Kind: "Row", First: date, Second: v, Third: net }, full);
 }
 /**
- * The Statement history: one year at a time. picking: a statement is being chosen to be fixed, so each row is a tile and
- * the value has faded. saved: what stands there after a correction. guide, button: the words that change with it.
+ * The Statement history: one year at a time. picking: a statement is being chosen to be fixed. saved: what stands there after a correction. guide, button: the words that change with it.
  */
 export function history(parent, phone, { picking = false, saved = false } = {}) {
   const s = sheet(parent, "Statement history", { pad: phone ? "space/3" : "space/4" });
@@ -116,7 +115,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
   const halves = phone ? [HISTORY] : [HISTORY.slice(0, HALF), HISTORY.slice(HALF)];
-  for (const half of halves) table(cols, half.map(dayMonth).map((row) => (picking ? [row[0], "", row[2]] : row)));
+  for (const half of halves) table(cols, half.map(dayMonth));
   if (HISTORY.length < IN_YEAR.length) instance(s, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: `Show all of ${YEAR}` }, { sizingH: "fill", height: 56 });
   instance(s, C["Disclosure row"], { Label: "Compare all statements month by month" }, phone ? { ...full, height: 56 } : full); // two lines on a phone
   return s;

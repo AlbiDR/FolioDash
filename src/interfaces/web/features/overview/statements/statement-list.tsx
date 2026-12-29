@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import type { Holding } from "../../../../../core/portfolio/ledger";
 import { type IsoDate, formatDateLong, formatDayMonth } from "../../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../../core/values/money";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Button } from "../../../shared/controls/actions/button";
 import { Icon } from "../../../shared/ui/icons";
@@ -70,16 +71,6 @@ function Row(props: {
             <span class="visually-hidden"> {row.date.slice(0, 4)}</span>
           </time>
         </span>
-        {holding !== undefined && holding.moneyIn !== 0 && (
-          <span class="history-note" aria-hidden={!picking}>
-            You put in <Amount cents={holding.moneyIn} />
-          </span>
-        )}
-        {holding !== undefined && holding.moneyOut !== 0 && (
-          <span class="history-note" aria-hidden={!picking}>
-            You took out <Amount cents={holding.moneyOut} />
-          </span>
-        )}
         {picking && holding !== undefined && (
           <Button
             level="bare"
@@ -99,7 +90,24 @@ function Row(props: {
       </td>
       <td class={row.moved ? "history-moved" : "history-same"}>
         <Amount cents={row.netInvested} />
+        {holding !== undefined && holding.moneyIn !== 0 && (
+          <Note words="You put in" cents={holding.moneyIn} shown={picking} />
+        )}
+        {holding !== undefined && holding.moneyOut !== 0 && (
+          <Note words="You took out" cents={holding.moneyOut} shown={picking} />
+        )}
       </td>
     </tr>
+  );
+}
+
+/** Why net invested moved, under the figure it moved: shown while a statement is being picked. */
+function Note(props: { readonly words: string; readonly cents: EuroCents; readonly shown: boolean }): JSX.Element {
+  return (
+    <span class="history-note" aria-hidden={!props.shown}>
+      <span>
+        {props.words} <Amount cents={props.cents} />
+      </span>
+    </span>
   );
 }

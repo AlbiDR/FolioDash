@@ -264,7 +264,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 6f5cf916e8c8-1 | [statement-history.tsx:111](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L111) | button / action | history-fix | SOURCE CLASSIFIED; STATES OPEN |
 | 90cd3b475b67-1 | [statement-history.tsx:137](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L137) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
 | b7647825b569-1 | [statement-history.tsx:169](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L169) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 0bd3c78ebb43-1 | [statement-list.tsx:84](../../src/interfaces/web/features/overview/statements/statement-list.tsx#L84) | button / action | {'Fix ${formatDateLong(row.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 0bd3c78ebb43-1 | [statement-list.tsx:75](../../src/interfaces/web/features/overview/statements/statement-list.tsx#L75) | button / action | {'Fix ${formatDateLong(row.date)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | afe9cc389a46-1 | [amount-field.tsx:90](../../src/interfaces/web/presentation/amount-field.tsx#L90) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
 | cfe357128923-1 | [amount-field.test.tsx:54](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L54) | button / action | Break | SOURCE CLASSIFIED; STATES OPEN |
