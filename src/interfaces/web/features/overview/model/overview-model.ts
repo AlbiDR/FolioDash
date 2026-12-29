@@ -20,8 +20,6 @@ export interface OverviewKpi {
   readonly note: string;
   /** The statement this change was measured against, or null when the figure is unavailable. */
   readonly comparedWith?: IsoDate | null;
-  readonly comparisonEnd?: IsoDate | null;
-  readonly comparisonTarget?: IsoDate | null;
   /** For a change: how it built up at every statement since `comparedWith`, ending exactly on `amount`. */
   readonly trail?: readonly GainTrailPoint[];
 }

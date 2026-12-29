@@ -28,7 +28,6 @@ export const definitions = [
   ["Net invested", "Money you paid in, minus money you took out."],
   ["Total gain", "Portfolio value minus net invested. It includes profit already made on funds you sold."],
   ["Month on month gain", "How much the gain changed since the previous month's close."],
-  ["Past month", "Change in gain between actual statements around one calendar month apart."],
   ["Year to date gain", "How much the gain changed since last December's close."],
   ["Year on year gain", "How much the gain changed since the same month's close last year."],
   ["Percentages", "Gain is divided by net invested, or by everything you paid in for a fund you have sold. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate."],
@@ -37,9 +36,8 @@ export const exact = [
   ["Portfolio value", "The bank's funds-only total. Account cash is not included."],
   ["Net invested", "Cash paid in minus full proceeds received, including funds you have sold."],
   ["Total gain", "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised."],
-  ["Past month", "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is time-weighted: money added or taken out counts at the statement that records it."],
   ["Year to date gain", "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
   ["Year on year gain", "Change in gain since the close of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],
 ];
 // about-data-card.tsx, under the exact definitions
-export const definitionsNote = "Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.";
+export const definitionsNote = "Monthly reporting uses month closes: a month’s close is its last statement, and an early export counts as the month it closes. A dash means the figure cannot be calculated.";

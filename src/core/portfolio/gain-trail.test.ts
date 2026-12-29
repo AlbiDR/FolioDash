@@ -4,7 +4,7 @@ import { type IsoDate, parseIsoDate } from "../values/iso-date";
 import { ZERO_CENTS } from "../values/money";
 import { EMPTY_LEDGER, type LedgerState } from "./ledger";
 import { computeGainTrail } from "./gain-trail";
-import { computePastMonthComparison, computePeriodCloseMetrics } from "./period-close";
+import { computePeriodCloseMetrics } from "./period-close";
 import { euros, syntheticIsin } from "../../../tests/fixtures/ledger-builders";
 
 // Expectations are worked out by hand from the stated inputs.
@@ -63,9 +63,6 @@ describe("gain trail", () => {
     const from = latest?.yearToDateFrom;
     if (latest == null || from == null) throw new Error("no year to date");
     expect(computeGainTrail(state, from).at(-1)?.change).toBe(latest.yearToDateGain);
-    const past = computePastMonthComparison(state);
-    if (past === null) throw new Error("no past month");
-    expect(computeGainTrail(state, past.from).at(-1)?.change).toBe(past.gain);
   });
 
   it("is empty when the opening statement is not recorded", () => {

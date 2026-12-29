@@ -14,7 +14,7 @@ import {
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { ValueCard } from "../cards/value-card";
 import type { OverviewMonth } from "../model/overview-model";
-import { comparisonNote, statementStages } from "./months-parts";
+import { comparisonHints, comparisonNote, statementStages } from "./months-parts";
 
 /**
  * The chosen statement as a value card (portfolio-mobile-redesign.md, Month by month): the Portfolio value card's
@@ -60,6 +60,9 @@ export function StatementCard(props: {
       <Stratum step={4} holds="row">
         <CardDialog summary="Compared with which statements">
           <p>{comparisonNote(month)}</p>
+          {comparisonHints(month).map((hint) => (
+            <p key={hint}>{hint}</p>
+          ))}
         </CardDialog>
       </Stratum>
     </ValueCard>

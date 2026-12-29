@@ -20,7 +20,7 @@ export function facts(f, date, { hidden = false, isin = f.isin } = {}) {
   const amount = (cents, sign) => (hidden ? D.hide(sign ? cents : 0) : D.eur(cents, sign)), part = (r) => (r == null ? "-" : D.pct(r));
   return { date, isin, value: amount(l.value), ...(closed ? { invested: "Total invested" } : {}), net: amount(closed ? l.totalInvested : l.netInvested), gain: [closed ? "Total gain · closed" : "Total gain", amount(l.gain, true), part(l.gainPercent)],
     ...(split ? { parts: [["Open gain", amount(l.openGain, true)], ["Closed gain", amount(l.closedGain, true)]] } : {}),
-    month: [amount(l.monthlyGain, true), part(l.monthlyGainPercent)], share: D.pct(l.share, false), swatch: D.fundColor(f) };
+    month: [amount(l.monthlyGain, true), part(l.monthlyGainPercent)], share: l.share === null ? "-" : D.pct(l.share, false), swatch: D.fundColor(f) };
 }
 const deep = (name, date, o, copy) => (p, c) => value(p, !c.phone, full, facts(named(name), date, o), copy);
 const DEC = "15 December 2026";

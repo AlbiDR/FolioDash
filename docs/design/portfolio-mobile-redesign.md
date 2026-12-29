@@ -497,7 +497,7 @@ The maintainer commissioned this pass (an "unslop" audit, which found only light
 
 The code has two parts that never appeared in the maintainer's screenshot. The maintainer ruled on both.
 
-- **The Changes card is removed.** It showed Past month, Year to date and Year on year, each in euros and percent with a small trail. Past month is the Portfolio value card's "Month so far"; Year to date is now the Monthly returns year total (a percentage only). Year on year is no longer shown on Portfolio. Its calculations in core stay, untouched.
+- **The Changes card is removed.** It showed Past month, Year to date and Year on year, each in euros and percent with a small trail. Past month is the Portfolio value card's "Month so far"; Year to date is now the Monthly returns year total (a percentage only). Year on year is no longer shown on Portfolio. Its calculations in core stay, except Past month's rolling comparison: no screen showed it, so it left the definitions and core on 2026-12-30.
 - **The Needs attention notice goes first, under the header and above the Portfolio value card**, and only when there is something to act on. It follows the shared card rules.
 
 ## Settled conflicts

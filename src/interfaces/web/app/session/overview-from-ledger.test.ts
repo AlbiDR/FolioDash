@@ -80,7 +80,7 @@ describe("overviewFromLedger", () => {
   it("gives every change a trail from its opening statement that ends exactly on its figure", () => {
     const model = demoPortfolio("typical");
     const changes = model.kpis.filter((kpi) => kpi.trail !== undefined);
-    expect(changes.map((kpi) => kpi.label)).toEqual(["Past month", "Year to date gain", "Year on year gain"]);
+    expect(changes.map((kpi) => kpi.label)).toEqual(["Year to date gain", "Year on year gain"]);
     for (const kpi of changes) {
       if (kpi.amount === null) {
         expect(kpi.trail).toEqual([]);
@@ -91,13 +91,12 @@ describe("overviewFromLedger", () => {
     }
   });
 
-  it("reports six labelled figures and marks cash-dependent percentages as estimates", () => {
+  it("reports five labelled figures and marks cash-dependent percentages as estimates", () => {
     const model = demoPortfolio("typical");
     expect(model.kpis.map((kpi) => kpi.label)).toEqual([
       "Portfolio value",
       "Net invested",
       "Total gain",
-      "Past month",
       "Year to date gain",
       "Year on year gain",
     ]);
@@ -243,7 +242,7 @@ describe("overviewFromLedger", () => {
     expect(clean.plotted.idle[sale]).toBe(false);
     expect(clean.plotted.idle[again]).toBe(false);
     expect(clean.plotted.shownNetInvested[again]).toBe(clean.netInvested[again]);
-    // The result the sale fixed is the fund's Closed gain, and it is what its Gain holds apart from the Open Gain.
+    // The result the sale fixed is the fund's Closed gain, and it is what its Gain holds apart from the Open gain.
     const latest = clean.latest;
     if (latest === null) throw new Error("Clean Energy has a latest figure");
     expect(latest.closedGain).toBe(0 - (clean.netInvested[sale] ?? 0));

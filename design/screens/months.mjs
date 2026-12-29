@@ -135,7 +135,8 @@ function compare(parent, layout) {
   text(head, "Scroll inside either table: they move together and open on the newest statement. The statement chosen in the picker is tinted.", "small/regular", "color/muted", { fill: true });
   table(s, layout, "Portfolio", T.portfolio, { colored: true });
   table(s, layout, "Fund", T.funds, { quietSecond: true });
-  text(s, "A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
+  text(s, "Sold funds still count in Net invested and Total gain, with what they gained or lost. That is why the funds here do not add up to the Net invested above.", "caption/regular", "color/muted", { fill: true });
+  text(s, "A dash means that nothing was held, or that the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
   instance(s, C["Disclosure row"], { Label: "How the marks work" }, full);
 }
 
@@ -180,7 +181,11 @@ export function popups() {
     para(words, rest + "percentages are ranked separately; the month in progress is not ranked. Amount marks appear only while amounts are shown.");
   };
   const list = [
-    ["Compared with which statements", (b) => para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date), 1 January 2026 (year on year).")],
+    ["Compared with which statements", (b) => {
+      para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date and year on year).");
+      para(b, "Year to date and year on year start from the same statement here, so they are equal.");
+      para(b, "The euros say what you gained. The percentage says how your funds did, whatever you paid in or took out, so one can be up while the other is down.");
+    }],
     ["How the marks work", marks],
   ];
   list.push(["Edit 15 December 2026, choosing the fund", (b, phone) => fixPanel(b, phone, { choose: true })]);

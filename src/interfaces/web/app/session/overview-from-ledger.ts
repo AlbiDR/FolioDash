@@ -17,11 +17,7 @@ import {
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
-import {
-  computePastMonthComparison,
-  computePeriodCloseMetrics,
-  computeYearTotals,
-} from "../../../../core/portfolio/period-close";
+import { computePeriodCloseMetrics, computeYearTotals } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
 import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
@@ -95,7 +91,6 @@ export function overviewFromLedger(
     return period;
   };
   const latest = months.at(-1);
-  const pastMonth = computePastMonthComparison(state);
   // Each change carries how it built up, statement by statement, from the statement it is measured against.
   const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(state, from));
 
@@ -151,7 +146,8 @@ export function overviewFromLedger(
               gainPercent: current.gainPercent,
               monthlyGain: current.monthlyGain,
               monthlyGainPercent: current.monthlyGainPercent,
-              share: current.share,
+              // A sold fund is no part of the portfolio any more, so it has no share rather than a share of nothing.
+              share: current.status === "closed" ? null : current.share,
             },
     };
   });
@@ -180,17 +176,6 @@ export function overviewFromLedger(
             percent: latest.gainPercent,
             signed: true,
             note: "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised.",
-          },
-          {
-            label: "Past month",
-            amount: pastMonth?.gain ?? null,
-            percent: pastMonth?.percent ?? null,
-            signed: true,
-            note: "Change in gain over actual statement dates, using the nearest opening statement within seven days of one calendar month earlier. The percentage is time-weighted: money added or taken out counts at the statement that records it.",
-            comparedWith: pastMonth?.from ?? null,
-            comparisonEnd: pastMonth?.to ?? null,
-            comparisonTarget: pastMonth?.target ?? null,
-            trail: trail(pastMonth?.from),
           },
           {
             label: fullWords(YEAR_TO_DATE_GAIN),

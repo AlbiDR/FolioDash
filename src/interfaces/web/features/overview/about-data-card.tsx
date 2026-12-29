@@ -27,10 +27,6 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
     meaning: "How much the gain changed since the previous month's close.",
   },
   {
-    term: "Past month",
-    meaning: "Change in gain between actual statements around one calendar month apart.",
-  },
-  {
     term: fullWords(YEAR_TO_DATE_GAIN),
     meaning: "How much the gain changed since last December's close.",
   },
@@ -95,7 +91,7 @@ export function AboutDataCard(props: {
         </dl>
         <p class="hint">
           Monthly reporting uses month closes: a month's close is its last statement, and an early export counts as the
-          month it closes. Past month uses actual statement dates. A dash means the figure cannot be calculated.
+          month it closes. A dash means the figure cannot be calculated.
         </p>
       </CardDialog>
     </Card>

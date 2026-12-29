@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { ColumnSelection } from "../months/column-selection";
+import { comparisonHints, comparisonNote } from "../months/months-parts";
 import { MonthFunds } from "../months/month-funds";
 import { StatementCard } from "../months/statement-card";
 import { StatementPicker } from "../months/statement-picker";
@@ -68,6 +69,15 @@ it("names the statements the changes were compared with in a panel its one row o
     expect(panel.open).toBe(true);
   });
   expect(panel.textContent).toContain("15 October 2026 (month on month)");
+});
+
+it("names a statement once, and says why two figures are equal or point opposite ways", () => {
+  const december = { ...month, yearOverYearGain: month.yearToDateGain, yearOverYearFrom: month.yearToDateFrom };
+  expect(comparisonNote(december)).toContain("15 December 2025 (year to date and year on year)");
+  expect(comparisonHints(december)[0]).toContain("start from the same statement");
+  // A month whose two years start apart only says how euros and percentages differ, and a first month says nothing.
+  expect(comparisonHints(month)).toHaveLength(1);
+  expect(comparisonHints({ ...month, monthlyGain: null, yearToDateGain: null, yearOverYearGain: null })).toEqual([]);
 });
 
 it("keeps the row on the first month, where it says that nothing came before", async () => {

@@ -38,22 +38,35 @@ export function StatementHeading(props: {
 }
 
 /**
- * Names the statements the comparisons were made against. Calculations follow the actual dates, so say which. The first
- * month says that there are none, so the card keeps its height and the steps under it stay where they are pressed.
+ * Names the statements the comparisons were made against, each once. Calculations follow the actual dates, so say which.
+ * The first month says that there are none, so the card keeps its height and the steps under it stay where they are pressed.
  */
 export function comparisonNote(month: OverviewModel["months"][number]): string {
-  const parts = [
-    month.monthlyGain !== null && month.previousDate !== null
-      ? `${formatDateLong(month.previousDate)} (month on month)`
-      : null,
-    month.yearToDateGain !== null && month.yearToDateFrom !== null
-      ? `${formatDateLong(month.yearToDateFrom)} (year to date)`
-      : null,
-    month.yearOverYearGain !== null && month.yearOverYearFrom !== null
-      ? `${formatDateLong(month.yearOverYearFrom)} (year on year)`
-      : null,
-  ].filter((part): part is string => part !== null);
-  return parts.length === 0
+  const changes = [
+    { name: "month on month", gain: month.monthlyGain, from: month.previousDate },
+    { name: "year to date", gain: month.yearToDateGain, from: month.yearToDateFrom },
+    { name: "year on year", gain: month.yearOverYearGain, from: month.yearOverYearFrom },
+  ];
+  const names = new Map<IsoDate, string[]>();
+  for (const { name, gain, from } of changes)
+    if (gain !== null && from !== null) names.set(from, [...(names.get(from) ?? []), name]);
+  return names.size === 0
     ? "There is no earlier month to compare this statement with."
-    : `Compared with the statements dated ${parts.join(", ")}.`;
+    : `Compared with the statements dated ${[...names].map(([date, of]) => `${formatDateLong(date)} (${of.join(" and ")})`).join(", ")}.`;
+}
+
+/** What makes a change's figures look wrong when they are right: the same figure twice, or two opposite signs. */
+export function comparisonHints(month: OverviewModel["months"][number]): readonly string[] {
+  const { monthlyGain, yearToDateGain, yearOverYearGain } = month;
+  const compared = [monthlyGain, yearToDateGain, yearOverYearGain].some((gain) => gain !== null);
+  const sameYears =
+    yearToDateGain !== null && yearOverYearGain !== null && month.yearToDateFrom === month.yearOverYearFrom;
+  return [
+    ...(sameYears ? ["Year to date and year on year start from the same statement here, so they are equal."] : []),
+    ...(compared
+      ? [
+          "The euros say what you gained. The percentage says how your funds did, whatever you paid in or took out, so one can be up while the other is down.",
+        ]
+      : []),
+  ];
 }

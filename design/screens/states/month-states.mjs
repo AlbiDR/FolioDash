@@ -32,7 +32,8 @@ function compared(p, c, last, hidden = false) {
   table(s, c.phone ? "Narrow" : "Wide", "Portfolio", [["Portfolio value", seven.map((m) => (hidden ? M : D.eur(m.value))), null],
     ...ROWS.map(([name, amount, percent]) => [name, seven.map((m) => money(m[amount], hidden)), seven.map((m) => part(m[percent]))])],
     { colored: true, heads: seven.map((m) => labelOf(m).short), first: last - 6, hidden });
-  text(s, "A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
+  text(s, "Sold funds still count in Net invested and Total gain, with what they gained or lost. That is why the funds here do not add up to the Net invested above.", "caption/regular", "color/muted", { fill: true });
+  text(s, "A dash means that nothing was held, or that the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
 }
 const PICK = { date: nameOf(at), at: `Month ${CHOSEN + 1} of ${months.length}`, steps: ["Rest", "Rest", "Rest"] };
 /** The Funds card once Edit is pressed, and after a change is saved. Four funds are enough to show either. */

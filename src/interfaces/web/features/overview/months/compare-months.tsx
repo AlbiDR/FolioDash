@@ -33,6 +33,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
   const observationIndexes = new Map(props.model.dates.map((date, position) => [date, position]));
   const observationAt = (date: (typeof dates)[number]): number => observationIndexes.get(date) ?? -1;
   const labels = dates.map((date) => props.model.labels[observationAt(date)]);
+  const anySold = funds.some((fund) => fund.actions?.includes("Close") === true);
   const amountsHidden = usePrivacy();
   const latestInProgress = props.model.headline.inProgress;
   const totalsScroll = useRef<HTMLDivElement>(null);
@@ -246,8 +247,17 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
           <ColumnSelection region={fundsScroll} choice={String(index)} />
         </div>
       </div>
+      {anySold && (
+        <p class="footnote">
+          Sold funds still count in Net invested and Total gain, with what they gained or lost. That is why the funds
+          here do not add up to the Net invested above.
+        </p>
+      )}
       <p class="footnote">
-        A dash means the figure cannot be calculated from the statements recorded. Averages are not shown yet.
+        {anySold
+          ? "A dash means that nothing was held, or that the figure cannot be calculated from the statements recorded."
+          : "A dash means the figure cannot be calculated from the statements recorded."}{" "}
+        Averages are not shown yet.
       </p>
       <CardDialog summary="How the marks work">
         <MarksLegend latestInProgress={latestInProgress} />

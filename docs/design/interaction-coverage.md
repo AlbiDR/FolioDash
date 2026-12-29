@@ -259,11 +259,11 @@ One row is a source template; a fund-link template can render many controls. All
 | 8a883605946e-1 | [import-ways.tsx:50](../../src/interfaces/web/features/import/steps/import-ways.tsx#L50) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
 | a4568c10636f-1 | [statement-check.tsx:136](../../src/interfaces/web/features/import/steps/statement-check.tsx#L136) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 13b04a79ab3c-1 | [statement-day.tsx:46](../../src/interfaces/web/features/import/steps/statement-day.tsx#L46) | button / action | Use this date | SOURCE CLASSIFIED; STATES OPEN |
-| dbf82249854a-1 | [fund-value-card.tsx:81](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L81) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| dbf82249854a-1 | [fund-value-card.tsx:82](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L82) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6f71ff84ee97-1 | [history-table.tsx:11](../../src/interfaces/web/features/overview/history-table.tsx#L11) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | dd7f85d17998-1 | [month-change-rows.tsx:91](../../src/interfaces/web/features/overview/month-change-rows.tsx#L91) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| e085d5f3ca4d-1 | [compare-months.tsx:100](../../src/interfaces/web/features/overview/months/compare-months.tsx#L100) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07eecba447b7-1 | [compare-months.tsx:194](../../src/interfaces/web/features/overview/months/compare-months.tsx#L194) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| e085d5f3ca4d-1 | [compare-months.tsx:101](../../src/interfaces/web/features/overview/months/compare-months.tsx#L101) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 07eecba447b7-1 | [compare-months.tsx:195](../../src/interfaces/web/features/overview/months/compare-months.tsx#L195) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |

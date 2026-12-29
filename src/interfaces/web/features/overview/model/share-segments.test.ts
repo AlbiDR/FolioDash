@@ -20,4 +20,12 @@ describe("shareSegments", () => {
   it("is empty when nothing is held", () => {
     expect(shareSegments(demoPortfolio("empty").funds)).toEqual([]);
   });
+
+  it("gives a sold fund no share, and the held ones shares that add up to the whole", () => {
+    const { funds } = demoPortfolio("typical");
+    const sold = funds.filter((fund) => fund.status === "closed");
+    expect(sold.length).toBeGreaterThan(0);
+    expect(sold.map((fund) => fund.latest?.share)).toEqual(sold.map(() => null));
+    expect(funds.reduce((sum, fund) => sum + (fund.latest?.share ?? 0), 0)).toBeCloseTo(1, 9);
+  });
 });

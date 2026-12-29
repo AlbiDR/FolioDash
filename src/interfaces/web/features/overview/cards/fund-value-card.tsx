@@ -12,6 +12,7 @@ import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { ChangeFigures, FactRow, LedgerRow } from "../../../presentation/cards/value-ledger";
 import { Stratum } from "../../../shared/controls/cards/stratum";
 import { MONTH_GAIN, TOTAL_GAIN } from "../../../presentation/figures/gain-names";
+import { MissingValue } from "../../../presentation/missing-value";
 import { ValueCard } from "./value-card";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Button } from "../../../shared/controls/actions/button";
@@ -125,10 +126,14 @@ export function FundValueCard(props: {
             <ChangeFigures cents={latest?.monthlyGain ?? null} ratio={latest?.monthlyGainPercent ?? null} />
           </LedgerRow>
           <FactRow label="Share of portfolio">
-            <>
-              <span class={`holding-key ${fundClass(color)}`} style={fundStyle(color)} aria-hidden="true" />
-              <Percent ratio={latest?.share ?? null} />
-            </>
+            {fund.status === "closed" ? (
+              <MissingValue spoken="None, closed" />
+            ) : (
+              <>
+                <span class={`holding-key ${fundClass(color)}`} style={fundStyle(color)} aria-hidden="true" />
+                <Percent ratio={latest?.share ?? null} />
+              </>
+            )}
           </FactRow>
         </>
       }

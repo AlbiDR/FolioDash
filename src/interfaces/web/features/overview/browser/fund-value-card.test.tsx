@@ -129,6 +129,9 @@ it("marks the gain of a closed fund as closed, and shows the total invested it i
   expect(card.querySelector(".value-ledger-invested dt")?.textContent).toBe("Total invested");
   expect(card.querySelector(".value-ledger-invested dd")?.textContent).toContain("3˙000,00€");
   expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Total gain · closed");
+  // As on its Holdings card: a dash, and no color key for a part that is not there.
+  expect(card.querySelector(".value-ledger-fact dd")?.textContent).toContain("-");
+  expect(card.querySelector(".value-ledger-fact .holding-key")).toBeNull();
 });
 
 it("explains how the figures are measured behind the card's one row, which opens a panel, closed to begin with", () => {
