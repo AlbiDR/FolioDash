@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
+import { untilSettled, VISIT_SETTLE_CAP } from "../lib/audit-timing.ts";
 import { withLocalBrowser } from "../lib/local-browser.ts";
 import { pageScript } from "../lib/page-script.ts";
 import type { WordReport } from "./contrast/measure-words.ts";
@@ -77,6 +78,8 @@ await withLocalBrowser(async (browser) => {
             async () => (await evaluate(selectWeekRow(selection))) === true,
             `expenses: select week row ${String(selection + 1)}`,
           );
+          // Another day fades its amounts in. Their contrast is judged once they are fully drawn.
+          await untilSettled(evaluate, VISIT_SETTLE_CAP);
         }
         const screen = `${route} ${viewport.name}${selection === undefined ? "" : ` day ${String(selection + 1)}`}`;
         for (const scheme of SCHEMES) {

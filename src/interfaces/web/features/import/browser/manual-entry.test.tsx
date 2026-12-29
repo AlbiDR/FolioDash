@@ -52,9 +52,19 @@ function ledger(): LedgerState {
   return first.state;
 }
 const LEDGER = ledger();
-const UNITS = [{ date: date("2026-10-31"), units: { [A]: "245.318" }, costs: { [A]: "45.67" } }];
+const UNITS = [
+  {
+    date: date("2026-10-31"),
+    units: { [A]: "245.318" },
+    costs: { [A]: "45.67" },
+  },
+];
 
-const heard = { sent: [] as RecordRequest[], unsaved: [] as boolean[], recorded: 0 };
+const heard = {
+  sent: [] as RecordRequest[],
+  unsaved: [] as boolean[],
+  recorded: 0,
+};
 interface Drawn {
   readonly hidden?: boolean;
   readonly from?: LedgerState;
@@ -141,6 +151,7 @@ function saved(isin: string) {
   return { units: text(fund?.quantity), cost: text(fund?.costInEuros) };
 }
 
+// Focus moves after the paint, which a busy machine may hold back for more than two frames, so each check waits for it.
 describe("money", () => {
   it("starts from today, chooses no answer, and says what it waits for", async () => {
     await draw();
@@ -154,15 +165,21 @@ describe("money", () => {
     await press(host, "Continue");
     expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
     expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no.");
-    expect(document.activeElement?.textContent).toBe("Yes");
+    await vi.waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("Yes");
+    });
     await answerTo(host, QUESTION, "Yes");
     await press(host, "Continue");
     expect(shown().textContent).toContain("Choose at least one fund.");
-    expect(document.activeElement?.getAttribute("type")).toBe("checkbox");
+    await vi.waitFor(() => {
+      expect(document.activeElement?.getAttribute("type")).toBe("checkbox");
+    });
     await choose(host, "Synthetic Equity");
     await press(host, "Continue");
     expect(heading()).toBe("What is each fund worth now?");
-    expect(document.activeElement).toBe(shown().querySelector("h3"));
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(shown().querySelector("h3"));
+    });
   });
 
   it("refuses a day after today, and tells the page once something would be lost", async () => {
@@ -238,7 +255,9 @@ describe("values", () => {
     expect(host.querySelectorAll(".manual-happened [aria-pressed='true']")).toHaveLength(0);
     await press(host, "Check before saving");
     expect(heading()).toBe("What is each fund worth now?");
-    expect(document.activeElement?.textContent).toBe("Bought");
+    await vi.waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("Bought");
+    });
     for (const [what, rare, boxes] of [
       ["Bought", undefined, ["added", "value", "shares"]],
       ["Sold", undefined, ["out", "value", "shares"]],
@@ -262,7 +281,9 @@ describe("values", () => {
     await press(host, "Check before saving");
     expect(heading()).toBe("What is each fund worth now?");
     expect(invalid()).toEqual([`held-${A}-value`]);
-    expect(document.activeElement?.id).toBe(`held-${A}-value`);
+    await vi.waitFor(() => {
+      expect(document.activeElement?.id).toBe(`held-${A}-value`);
+    });
   });
 
   it("calls nothing wrong that came after the step was refused", async () => {
