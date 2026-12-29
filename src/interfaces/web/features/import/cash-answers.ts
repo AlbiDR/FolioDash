@@ -40,12 +40,12 @@ const UNREADABLE_AMOUNT = "That amount cannot be read. Euros have two decimals: 
 /** What a fund still misses when it is not said how much money went into it. The bank file and the hand entry say the same. */
 export const MISSING_PAID = {
   first: "Enter how much you have put in so far. Enter 0 if it was nothing.",
-  later: "Enter how much you put in. Enter 0 if it was nothing.",
+  later: "Enter how much you paid. Enter 0 if it was nothing.",
 } as const;
 
 /** Money moved, and nothing is said about this fund. Never taken as "nothing moved here". */
 const MISSING_MOVED =
-  'Enter what you added to this fund or received from it. If nothing moved here, press "No money moved for this fund".';
+  'Enter what you paid or received for this fund. If it was neither, press "I did not buy or sell this fund".';
 
 export function amount(text: string): EuroCents | null {
   return text.trim() === "" ? null : parseTypedAmount(text);

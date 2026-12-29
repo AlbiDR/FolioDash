@@ -76,7 +76,9 @@ try {
               await settle();
             };
             const moreMoney = async (answer: "Yes" | "No"): Promise<void> => {
-              const track = page().querySelector('[aria-label*="money go in or out?"]');
+              const track = page().querySelector(
+                '[aria-label$="sell any funds?"], [aria-label$="sell anything else?"]',
+              );
               [...(track?.querySelectorAll("button") ?? [])]
                 .find((item) => item.textContent.trim() === answer)
                 ?.click();

@@ -19,7 +19,7 @@ import { usePrivacy } from "../privacy/privacy";
 import { RevealGate } from "../privacy/reveal-gate";
 import type { Corrections } from "./corrections";
 import { FixAdded } from "./fix-added";
-import { type Fate, fatedAnswer, type FixAnswer } from "./fix-answer";
+import { type Fate, fatedAnswer, type FixAnswer, traded } from "./fix-answer";
 import { type AddedFund, addedChange, draftsOf } from "./fix-draft";
 import { FixFundFields } from "./fix-fund";
 import { FixOutcome } from "./fix-outcome";
@@ -30,7 +30,7 @@ const NEW = "new";
 const BLANK: AddedFund = { name: "", isin: "", paid: "", value: "" };
 const FATE_MARKS = { sold: " · sold", kept: " · changed", rebought: " · bought again", removed: " · taken off" };
 /** Where focus goes once a press has swapped what it stood in. */
-const FIRST_ASKED = { sold: "fix-received", kept: "fix-value", rebought: "fix-value", removed: "fix-choice" };
+const FIRST_ASKED = { kept: "fix-value", rebought: "fix-value", removed: "fix-choice" };
 
 type Draft = ReturnType<typeof draftsOf>[number];
 
@@ -90,7 +90,7 @@ export function FixForm(props: {
   // The first statement holds opening balances: it asks what had been put in by then, not what moved.
   const opening = index === 0;
   const newest = index === ledger.snapshots.length - 1;
-  const setFate = (fate: Fate | undefined): void => {
+  const setFate = (fate: Exclude<Fate, "sold"> | undefined): void => {
     const others = Object.fromEntries(Object.entries(answers).filter(([isin]) => isin !== fund.isin));
     const next = fate === undefined ? answer.before : fatedAnswer(holding, fate, answer);
     setAnswers(next === undefined ? others : { ...others, [fund.isin]: next });
@@ -222,6 +222,9 @@ export function FixForm(props: {
                       setAnswers((now) => (now[fund.isin]?.fate === next.fate ? { ...now, [fund.isin]: next } : now));
                     }}
                     onFate={setFate}
+                    onTrade={(trade) => {
+                      setAnswers((now) => ({ ...now, [fund.isin]: traded(holding, answer, trade) }));
+                    }}
                   />
                 )}
               </div>

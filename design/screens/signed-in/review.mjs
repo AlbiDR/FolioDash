@@ -56,12 +56,12 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   if (opening && f.gain) P.gainFact(foot, "Your gain so far", f.gain);
   if (amounts) {
     const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
-    ["Money added to this fund (EUR)", "Money received from this fund (EUR)"].forEach((l, i) =>
+    ["You paid (EUR)", "You received (EUR)"].forEach((l, i) =>
       P.field(pair, l, amounts[i] || "0,00", { muted: !amounts[i], help: amounts[i] ? undefined : "Left empty counts as 0,00." }));
-    P.button(foot, phone, "No money moved for this fund", "Secondary", 260);
+    P.button(foot, phone, "I did not buy or sell this fund", "Secondary", 260);
   }
   if (f.fresh) {
-    P.field(foot, "Money you put in (EUR)", "0,00", { muted: true, help: "Include money switched in from another fund." });
+    P.field(foot, "You paid (EUR)", "0,00", { muted: true, help: "Include money switched in from another fund." });
     P.field(foot, "Short name (optional)", " ");
   }
   if (wrong) text(foot, wrong, "small/regular", "color/loss", { name: "Error", fill: true });
@@ -73,7 +73,7 @@ export function summary(p, phone, date, rows) {
   for (const [f, action, inn, out, net] of rows) {
     P.divider(s);
     text(s, f.name, "small/semibold", "color/text", { fill: true });
-    const cells = [["After this update", action], ["Money added", inn], ["Money received", out], ["Net invested", net]];
+    const cells = [["After this update", action], ["You paid", inn], ["You received", out], ["Net invested", net]];
     if (phone) for (let i = 0; i < 4; i += 2) P.facts(s, false, cells.slice(i, i + 2));
     else P.facts(s, false, cells);
   }
@@ -119,27 +119,27 @@ export function questions(parent, phone, o) {
   const cols = frame(parent, { name: "Questions", layout: phone ? "v" : "h", gap: phone ? "space/3" : "space/4", cross: "min" });
   const main = P.group(cols, "Questions body", "space/3");
   P.divider(main);
-  P.h(main, mode === "opening" ? "How much have you put in?" : "Money in and out", "body/semibold");
+  P.h(main, mode === "opening" ? "How much have you put in?" : "Bought and sold", "body/semibold");
   P.para(main, mode === "opening"
     ? o.found
       ? `Worked out up to ${date}, from the shares and the average cost in the file. Correct an amount if you paid fees.`
       : `For each fund, enter everything you paid in up to ${date}, minus anything you took out. What it is worth is already filled in.`
-    : `Since ${since}, count money paid in or received. Exclude price changes.`);
+    : "Switches and payouts count too. Price changes do not.");
   if (mode === "quick") {
-    text(main, `Did any money go in or out since ${since}?`, "small/semibold", "color/text", { fill: true });
-    P.actions(main, phone, [["No money moved, save", "Accent", 220], ["Yes, money went in or out", "Secondary", 240]]);
+    text(main, `Did you buy or sell any funds since ${since}?`, "small/semibold", "color/text", { fill: true });
+    P.actions(main, phone, [["No, save it", "Accent", 220], ["Yes, I bought or sold", "Secondary", 240]]);
     P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
   }
   if (mode === "answered" || mode === "asking") {
-    text(main, "Did any money go in or out?", "small/semibold", "color/text", { fill: true });
+    text(main, `Did you buy or sell any funds since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.yesNo(main, phone, mode === "asking" ? undefined : "Yes");
     if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
-    (mode === "asking" ? P.disclosure : openHead)(main, "What counts as money in or out");
+    (mode === "asking" ? P.disclosure : openHead)(main, "What counts as buying or selling");
     P.hint(main, "Extra investments, partial sales, distributions, switches.");
   }
   if (mode === "answered") {
-    P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
-    P.hint(main, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
+    P.hint(main, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, enter what you received from the old fund and what you paid into the new one.");
+    P.hint(main, "You paid is what a purchase cost you, and money switched into a fund. You received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.");
   }
   const opening = o.openings ?? ["17˙610,00", "12˙210,00", "1˙930,00"], amounts = o.amounts ?? [["500,00", ""], ["", "250,00"], ["", ""]];
   funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined, asked: o.shares && i === 0 }, phone));

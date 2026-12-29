@@ -29,7 +29,7 @@ export function guide(p, phone) {
   };
   const para = (f, s) => text(f, s, "small/regular", "color/muted", { fill: true });
   const steps = part("The steps");
-  ["Choose a file or enter the values, and say whether money went in or out.", "Check the result.", "Connect Google, if you have not yet, and save to your own spreadsheet."].forEach((s, i) => {
+  ["Choose a file or enter the values, and say whether you bought or sold any funds.", "Check the result.", "Connect Google, if you have not yet, and save to your own spreadsheet."].forEach((s, i) => {
     const line = frame(steps, { name: "Step", layout: "h", gap: "space/2", cross: "min" });
     text(line, `${i + 1}.`, "small/semibold", "color/muted");
     para(line, s);

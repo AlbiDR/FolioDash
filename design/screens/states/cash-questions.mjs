@@ -16,10 +16,10 @@ const ZERO = { name: "Euro Bonds", isin: "XSDEMOBD0006", value: "0,00€", net: 
 const BACK = { name: "Tech Growth", isin: "XSDEMOTC0007", value: "2˙500,00€", net: "−1˙100,43€" };
 
 const ADDED = "Include money switched in from another fund.";
-const BOUGHT = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.";
+const BOUGHT = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if you paid nothing.";
 const EMPTY = "Left empty counts as 0,00.";
-const PAID = "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.";
-const SOLD = "Total money received from the sale (EUR)";
+const PAID = "The whole amount, not only the profit. Enter 0 if it was nothing.";
+const SOLD = "You received (EUR)";
 const WRONG = {
   sold: "Confirm whether you sold all of this fund. If you still hold it, go back and include its value or choose a complete statement.",
   sale: "Enter the total money received from selling this fund, not just the profit. Use Italian notation, for example 1˙000,50. Enter 0 if there was none.",
@@ -43,9 +43,9 @@ const zero = (answer) => choice("This update lists the fund at zero value. Do yo
 const both = (...draws) => (p, phone) => draws.forEach((d) => d(p, phone));
 const sale = (value, state = "Filled") => (p) => money(p, state, SOLD, value, PAID);
 const moved = (state, added, note) => (p, phone) => {
-  money(p, state, "Money added to this fund (EUR)", added, note);
-  money(p, "Rest", "Money received from this fund (EUR)", "0,00", EMPTY);
-  P.button(p, phone, "No money moved for this fund", "Secondary", 260);
+  money(p, state, "You paid (EUR)", added, note);
+  money(p, "Rest", "You received (EUR)", "0,00", EMPTY);
+  P.button(p, phone, "I did not buy or sell this fund", "Secondary", 260);
 };
 const held = (answer) => choice("This fund was closed, and your update gives it a value. Do you hold it again?", answer);
 const RAIL = { head: "Ready to save?", date: DATE, before: "30˙649,57€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
@@ -56,7 +56,7 @@ const typedFacts = (p, found) => {
   P.fact(p, "You typed: Global Equity", "25˙185,81€");
   if (found) P.fact(p, "In the file: Global Equity A, XSDEMOEQ0008", "25˙337,62€");
 };
-const MOVED = "Enter what you added to this fund or received from it. If nothing moved here, press \"No money moved for this fund\".";
+const MOVED = "Enter what you paid or received for this fund. If it was neither, press \"I did not buy or sell this fund\".";
 const step = (c, p) => {
   const s = card(c, p, "Your history");
   heading(s, "Your history");
@@ -75,10 +75,10 @@ const leftOut = (answer, then) => (p, c) => {
 };
 
 export const cashQuestions = [
-  [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money you put in (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
-   ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "Money you put in (EUR)", "1˙000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
+  [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "You paid (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
+   ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "You paid (EUR)", "1˙000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
   [["More shares than last time: the money, worked out", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "120 more shares"); moved("Filled", "2˙400,00", BOUGHT)(p, phone); } })],
-   ["Fewer shares: the money is asked", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "20 fewer shares, worth about 485,00€ at the statement's price"); money(p, "Rest", "Money added to this fund (EUR)", "0,00"); money(p, "Rest", "Money received from this fund (EUR)", "0,00"); P.button(p, phone, "No money moved for this fund", "Secondary", 260); } })]],
+   ["Fewer shares: the money is asked", fund(HELD, "Still held", { ask: (p, phone) => { P.hint(p, "20 fewer shares, worth about 485,00€ at the statement's price"); money(p, "Rest", "You paid (EUR)", "0,00"); money(p, "Rest", "You received (EUR)", "0,00"); P.button(p, phone, "I did not buy or sell this fund", "Secondary", 260); } })]],
   [["A fund the file does not list, asked", fund(GONE, "Not included in this update", { ask: gone() })],
    ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone("Yes"), sale("2˙929,88")) })]],
   [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero("Yes") })],
@@ -88,7 +88,7 @@ export const cashQuestions = [
   [["Not held again: the update cannot be saved", fund(BACK, "Closed before, held again", { ask: (p, phone) => { held("No")(p, phone); hint(p, "Then this update cannot be saved. Check the file, or choose another one."); } })],
    ["Where other money moved, after Yes", (p, c) => {
      const s = card(c, p, "Nothing seems to have moved");
-     words(s, "Did any money go in or out?", "small/semibold");
+     words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
      hint(s, "Payouts count too.");
      P.yesNo(s, c.phone, "Yes");
      hint(s, "Say when and in which fund. Then enter the amounts.");
@@ -108,8 +108,8 @@ export const cashQuestions = [
    ["An amount that cannot be read", fund(HELD, "Still held", { ask: moved("Invalid", "1,000.50"), wrong: WRONG.read })]],
   [["A first statement, with no starting amount entered", fund(HELD, undefined, { before: false, ask: (p) => money(p, "Invalid", "Money you have put in so far (EUR)", "0,00"), wrong: WRONG.opening })]],
   [["The money question left open", (p, c) => {
-    const s = card(c, p, "Money in and out");
-    words(s, "Did any money go in or out?", "small/semibold");
+    const s = card(c, p, "Bought and sold");
+    words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
     P.yesNo(s, c.phone);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
@@ -140,9 +140,9 @@ export const cashQuestions = [
     typedFacts(s, false);
   }]],
   [["Money moved, but nothing entered for a fund that is held", fund(HELD, "Still held", { ask: (p, phone) => {
-    money(p, "Invalid", "Money added to this fund (EUR)", " ");
-    money(p, "Invalid", "Money received from this fund (EUR)", " ");
-    P.button(p, phone, "No money moved for this fund", "Secondary", 260);
+    money(p, "Invalid", "You paid (EUR)", " ");
+    money(p, "Invalid", "You received (EUR)", " ");
+    P.button(p, phone, "I did not buy or sell this fund", "Secondary", 260);
   }, wrong: MOVED })], ["One statement from before the latest one", (p, c) =>
     message(c, p, "Info", { title: "This day is before your last statement", body: "It goes into your history at its own place, and FolioDash asks about its money there.", actions: [["Add it to your history"]] })]],
   [["Several files, one of them wrong: the others go on", (p, c) => historyList(c, step(c, p), "1 of 3 statements ready. 2 need you.", [

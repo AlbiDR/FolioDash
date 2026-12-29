@@ -128,7 +128,7 @@ export const hidden = [
     instance(s, C["Record card"], { Date: "26 January 2022", Note: "January 2022 close", "First label": "Portfolio value", "First value": M, "Second label": "Net invested", "Second value": M }, full);
   }], ["Fields hide what you type: press to show", (p, c) => {
     field(card(c, p, "Record a checkpoint"), "Text field", "Masked", "Total value (EUR)", "••••");
-    field(card(c, p, "Money in and out"), "Text field", "Masked", "Total money received from the sale (EUR)", "••••", "Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received.");
+    field(card(c, p, "Bought and sold"), "Text field", "Masked", "You received (EUR)", "••••", "The whole amount, not only the profit. Enter 0 if it was nothing.");
   }]],
   [["Copied text leaves amounts out", (p, c) => kept(c, p, { hidden: true })], ["A save waiting, amounts hidden", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, " + M, actions: [["Check outcome", { kind: "Accent" }]] })]],
 ];

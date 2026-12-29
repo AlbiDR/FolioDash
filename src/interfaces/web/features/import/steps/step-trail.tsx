@@ -2,8 +2,8 @@ import type { JSX } from "preact";
 
 /** The steps of each way of adding a statement. A bank file brings the values, so its one question comes after them. */
 const STEPS = {
-  file: ["Values", "Money in and out", "Saved"],
-  list: ["Values", "Money in and out", "Check", "Saved"],
+  file: ["Values", "Bought and sold", "Saved"],
+  list: ["Values", "Bought and sold", "Check", "Saved"],
   hand: ["Funds", "Values", "Check", "Saved"],
 } as const;
 

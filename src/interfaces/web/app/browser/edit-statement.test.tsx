@@ -54,7 +54,7 @@ async function expectHeard(words: string): Promise<void> {
 it.each(PLACES)("corrects what had been put in by the first statement, from %s", async (place) => {
   const { sent, now } = show(place, A);
   await open(place, JANUARY, A);
-  expect(said()).not.toContain("Did you put money in or take it out?");
+  expect(said()).not.toContain("Did you buy or sell this fund?");
   expect((find("#fix-opening") as HTMLInputElement).value).toBe("1˙000,00");
   await typeIn("fix-opening", "900");
   // The app's own figures at the latest statement: 1200 worth, 900 put in.

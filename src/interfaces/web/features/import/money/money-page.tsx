@@ -201,8 +201,9 @@ export function MoneyPage(props: {
   const explain = (place: FundPlace): JSX.Element | null =>
     explained === place ? (
       <p id={help} class="hint">
-        <strong>Money added</strong> is contributions and money switched into a fund. <strong>Money received</strong> is
-        the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.
+        <strong>You paid</strong> is what a purchase cost you, and money switched into a fund.{" "}
+        <strong>You received</strong> is the whole amount paid out by sales, withdrawals, cash distributions and
+        switches out, not just the profit.
       </p>
     ) : null;
 
@@ -216,7 +217,7 @@ export function MoneyPage(props: {
   const unanswered = (item: UncountedStretch): boolean => refused.has(item.key) && item.answer === "";
   const nothingElse = draft.nothingElse === plan.days;
   const unsaid = refused.has(NOTHING_ELSE) && !nothingElse;
-  const lastQuestion = alone ? "Did any money go in or out?" : "Did any other money go in or out?";
+  const lastQuestion = alone ? "Did you buy or sell any funds?" : "Did you buy or sell anything else?";
   const uncrossed = plan.crossed.length === 0;
   const stopped = [...plan.crossed.map(({ date, issue }) => `${formatDateLong(date)}: ${issue.message}`), ...problems];
 
@@ -268,7 +269,7 @@ export function MoneyPage(props: {
                     ? "No share counts to compare with"
                     : `${titleCountOf(without, "statement")} without share counts`
                 }
-                lead="FolioDash cannot tell whether money moved here, so it asks."
+                lead="FolioDash cannot tell whether you bought or sold here, so it asks."
               >
                 {stretches.map((item) => (
                   <div key={item.key} class="money-stretch">
@@ -278,10 +279,11 @@ export function MoneyPage(props: {
                       aria-describedby={unanswered(item) ? `${prefix}-${item.key}` : undefined}
                     >
                       <legend>
-                        Did any money go in or out {betweenDates(item.from, item.to).replace("Between", "between")}?
+                        Did you buy or sell any funds {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
+                      <p class="hint">Switches and payouts count too.</p>
                       <YesOrNo
-                        question={`Did any money go in or out ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
+                        question={`Did you buy or sell any funds ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
                         value={item.answer}
                         onAnswer={(said) => {
                           const { from, to } = item;
@@ -318,7 +320,7 @@ export function MoneyPage(props: {
           </ShowWhen>
           <ShowWhen value={elsewhere}>
             {(statements) => (
-              <Part title="Money you said moved somewhere else">
+              <Part title="What else you bought or sold">
                 {explain("elsewhere")}
                 {list(statements)}
               </Part>
@@ -328,7 +330,7 @@ export function MoneyPage(props: {
             <Part
               key={entry.id}
               title={`${formatDateLong(entry.date)}, already saved`}
-              lead={`Its values stay as they are. Its money in and out now counts ${since === null ? "from the start" : `from ${formatDateLong(since)}`}, so check what is left of it.`}
+              lead={`Its values stay as they are. What you paid and received now counts ${since === null ? "from the start" : `from ${formatDateLong(since)}`}, so check what is left of it.`}
             >
               {explain("saved")}
               <div class="money-funds">{funds.map(card)}</div>
@@ -345,7 +347,7 @@ export function MoneyPage(props: {
                 aria-describedby={unsaid ? `${prefix}-nothing` : undefined}
               >
                 <legend>{lastQuestion}</legend>
-                <p class="hint">Payouts count too.</p>
+                <p class="hint">Switches and payouts count too.</p>
                 <YesOrNo
                   question={lastQuestion}
                   value={nothingElse ? "no" : movedMore ? "yes" : ""}
@@ -355,7 +357,7 @@ export function MoneyPage(props: {
                   }}
                 />
                 <Missing id={`${prefix}-nothing`} show={unsaid}>
-                  {movedMore ? "Add where money moved, or choose No." : "Choose an answer to continue."}
+                  {movedMore ? "Add what you bought or sold, or choose No." : "Choose an answer to continue."}
                 </Missing>
               </fieldset>
               <Presence show={movedMore && !nothingElse}>

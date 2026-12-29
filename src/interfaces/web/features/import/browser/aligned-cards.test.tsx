@@ -67,7 +67,7 @@ it("keeps a fund's name inside its card, and the fields of the cards beside it o
 });
 
 it("keeps the two amounts of a fund on one line when only one label wraps, empty or typed", async () => {
-  // Wide enough for "Money added to this fund (EUR)" on one line, and not for "Money received from this fund (EUR)".
+  // The labels are short, so the second is held narrow: larger text or another language would wrap it the same way.
   host.style.width = "550px";
   render(
     <PrivacyProvider hidden={false}>
@@ -85,12 +85,15 @@ it("keeps the two amounts of a fund on one line when only one label wraps, empty
   );
   await settle();
   await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
-  await expect.poll(() => offers(host)).toContain("Yes, money went in or out");
-  await press(host, "Yes, money went in or out");
+  await expect.poll(() => offers(host)).toContain("Yes, I bought or sold");
+  await press(host, "Yes, I bought or sold");
   await expect.poll(() => boxes(".cash-movement-fields input").length).toBe(2);
   const pair = host.querySelector<HTMLElement>(".cash-movement-fields");
   if (pair === null) throw new Error("The two amounts are missing.");
   pair.style.width = "480px";
+  const second = pair.querySelectorAll<HTMLElement>("label")[1];
+  if (second === undefined) throw new Error("The second label is missing.");
+  second.style.width = "4rem";
   const level = (): void => {
     const [added, received] = boxes(".cash-movement-fields input");
     expect(added?.left).toBeLessThan(received?.left ?? 0);

@@ -78,7 +78,7 @@ it("shows the amount and holds the one-press save until the money may be left ou
   expect(host.textContent).not.toContain("nothing else to answer");
   expect(host.textContent).not.toContain(ERROR);
 
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   expect(sent).toEqual([]);
   await expect.poll(() => document.activeElement).toBe(option());
   expect(marked()?.getAttribute("aria-invalid")).toBe("true");
@@ -87,14 +87,14 @@ it("shows the amount and holds the one-press save until the money may be left ou
   // "No" is an answer, and it says what to do instead. It never lets the file be saved.
   await answerTo(host, QUESTION, "No");
   expect(host.textContent).toContain("Enter the values by hand and add this money as a fund.");
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("This file can only be saved without this money.");
 
   await answerTo(host, QUESTION, "Yes");
   expect(marked()?.getAttribute("aria-invalid")).toBeNull();
   expect(host.textContent).toContain("Your portfolio value will not include this money.");
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });
 
@@ -129,7 +129,7 @@ it("does not record a first statement until its starting amount is given, and po
 it("sends a correction of an earlier amount to Edit, once money is said to have moved", async () => {
   show([ACCOUNT]);
   expect(host.textContent).not.toContain("under Saved statements");
-  await press(host, "Yes, money went in or out");
+  await press(host, "Yes, I bought or sold");
   expect(host.textContent).toContain('Press "Edit" under Saved statements.');
 });
 
@@ -141,7 +141,7 @@ it("asks also when the amount cannot be read, and says so", () => {
 it("asks nothing for categories it knows, or for one worth exactly zero", async () => {
   const sent = show([ACCOUNT, { ...UNKNOWN, subtotal: euros(0) }]);
   expect(host.textContent).not.toContain(TITLE);
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });
 
@@ -174,7 +174,7 @@ it("asks once for several statements, names each one, and keeps the answer when 
   );
   await press(host, "Continue");
   expect(host.textContent).toContain("Synthetic plans, 28 February 2026");
-  await answerTo(host, "Did any money go in or out", "No");
+  await answerTo(host, "Did you buy or sell any funds", "No");
   expect(host.textContent).toContain("1 answer is still missing.");
   await press(host, "Continue");
   expect(host.textContent).toContain(ERROR);
@@ -190,11 +190,11 @@ it("asks once for several statements, names each one, and keeps the answer when 
 
 it("never takes a fund without any amount as nothing moved, once money moved", async () => {
   const sent = show([ACCOUNT]);
-  await press(host, "Yes, money went in or out");
+  await press(host, "Yes, I bought or sold");
   expect(host.textContent).not.toContain("Left empty counts as");
   await press(host, "Yes, save it");
   expect(sent).toEqual([]);
-  expect(host.querySelector(".fund-question .field-error")?.textContent).toContain("If nothing moved here");
+  expect(host.querySelector(".fund-question .field-error")?.textContent).toContain("I did not buy or sell this fund");
   await type(host, ".cash-movement-fields input", "50");
   expect(host.textContent).toContain("Left empty counts as 0,00.");
   await press(host, "Yes, save it");

@@ -14,7 +14,7 @@ import { EMPTY_DRAFT, type MoneyEntry } from "../money-draft";
 
 const A = syntheticIsin("FUNDA");
 const B = syntheticIsin("FUNDB");
-const ELSE = "Did any other money go in or out?";
+const ELSE = "Did you buy or sell anything else?";
 const host = document.createElement("div");
 document.body.append(host);
 afterEach(() => {
@@ -102,7 +102,7 @@ it("fills in the start and the purchase, and asks once about all the rest", asyn
   expect(words()).toContain("Say when and in which fund.");
   await press(host, "Continue");
   expect(sent).toEqual([]);
-  expect(words()).toContain("Add where money moved, or choose No.");
+  expect(words()).toContain("Add what you bought or sold, or choose No.");
   await answerTo(host, ELSE, "No");
   expect(question()?.closest("fieldset")?.getAttribute("aria-invalid")).toBeNull();
   await press(host, "Continue");
@@ -170,7 +170,7 @@ it("takes a payout the files do not show, and lets it be taken back", async () =
     select.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
   };
-  await answerTo(host, "Did any money go in or out?", "Yes");
+  await answerTo(host, "Did you buy or sell any funds?", "Yes");
   await pick(0, "28 February 2026");
   await pick(1, "FUNDB");
   await press(host, "Add the amounts");

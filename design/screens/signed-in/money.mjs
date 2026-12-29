@@ -2,7 +2,7 @@
 import * as P from "./parts.mjs";
 import { fundCard, FUNDS } from "./review.mjs";
 
-const FEE = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.";
+const FEE = "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if you paid nothing.";
 const NEEDED = "Needed: without it, everything would look like gain. Enter 0 only if you paid nothing.";
 const RECEIVED = "The whole amount paid to you. The file does not say it.";
 const part = (p, title, lead) => {
@@ -40,16 +40,17 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
   ]);
   const changes = part(s, "Two changes found");
   P.para(changes, "Between 10 April and 10 May 2025.");
-  side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "Money added", "2˙400,00", FEE), () => {}]);
+  side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "You paid", "2˙400,00", FEE), () => {}]);
   P.para(changes, "Between 10 August and 10 September 2025.");
-  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2˙092,00€ at the statement's price", "Money received", answered ? "2˙085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
-  const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
-  P.h(none, "Did any money go in or out between 10 October and 10 December 2025?", "small/semibold");
+  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2˙092,00€ at the statement's price", "You received", answered ? "2˙085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
+  const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether you bought or sold here, so it asks.");
+  P.h(none, "Did you buy or sell any funds between 10 October and 10 December 2025?", "small/semibold");
+  P.para(none, "Switches and payouts count too.");
   P.yesNo(none, phone, answered ? "No" : undefined, refused);
   if (refused) P.wrong(none, "Choose an answer to continue.");
   if (answered) {
-    const said = part(s, "Money you said moved somewhere else");
-    P.para(said, "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.");
+    const said = part(s, "What else you bought or sold");
+    P.para(said, "You paid is what a purchase cost you, and money switched into a fund. You received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit.");
     P.para(said, "Between 10 June and 10 July 2025.");
     side(said, phone, [
       (p) => {
@@ -60,8 +61,8 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
     ]);
   }
   const rest = part(s, "Everywhere else, nothing seems to have moved", "The share counts are the same in the other 6 statements.");
-  P.h(rest, "Did any other money go in or out?", "small/semibold");
-  P.para(rest, "Payouts count too.");
+  P.h(rest, "Did you buy or sell anything else?", "small/semibold");
+  P.para(rest, "Switches and payouts count too.");
   P.yesNo(rest, phone, answered ? "No" : undefined, refused);
   if (refused) P.wrong(rest, "Choose an answer to continue.");
   P.divider(s);
@@ -77,7 +78,7 @@ export function savedNext(s, phone) {
   const start = part(s, "What you had put in by 31 October 2021", "The average cost is not known for these funds, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
   side(start, phone, [["Global Equity", "18˙000,00", "+420,00€"], ["Euro Bonds", "9˙000,00", "−90,00€"]].map(([name, value, gain]) =>
     (p) => amount(p, name, "No share count for this day", "Money you have put in so far", value, undefined, gain)));
-  const next = part(s, "15 December 2021, already saved", "Its values stay as they are. Its money in and out now counts from 31 October 2021, so check what is left of it.");
+  const next = part(s, "15 December 2021, already saved", "Its values stay as they are. What you paid and received now counts from 31 October 2021, so check what is left of it.");
   side(next, phone, [
     (p) => fundCard(p, { ...FUNDS[0], value: "19˙640,00€", net: "18˙000,00€", gain: "+640,00€" }, { amounts: ["1˙000,00", "0,00"] }, phone),
     (p) => fundCard(p, { ...FUNDS[1], value: "8˙705,00€", net: "9˙000,00€", gain: "−295,00€" }, { amounts: ["0,00", "0,00"] }, phone),

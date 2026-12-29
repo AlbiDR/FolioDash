@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { demoLedger } from "../../../app/demo/demo-portfolio";
@@ -100,7 +101,7 @@ it("sends one correction, and while its outcome is unknown offers only the check
   await vi.waitFor(() => {
     expect(save().disabled).toBe(true);
   });
-  button("Put in")?.click();
+  button("Bought")?.click();
   await vi.waitFor(() => {
     find("#fix-added");
   });
@@ -311,7 +312,7 @@ it("adds a missing fund, only once everything it asks for is there", async () =>
 it("sells all of a fund with what was got back", async () => {
   const revise = await openNewest();
   await choose(held);
-  await press("I sold all of it");
+  await press("Sold all");
   await typeIn("fix-received", "500");
   await vi.waitFor(() => {
     expect(host.textContent).toContain("Total invested");
@@ -353,32 +354,65 @@ it("takes off a fund first bought on the newest statement", async () => {
   expect(await saved(revise)).toMatchObject({ funds: [], changes: [{ kind: "remove", isin: added }] });
 });
 
-it("gives back what was typed, and keeps focus, when a sale is taken back", async () => {
+it("gives back what was typed when a sale is taken back", async () => {
   await openNewest();
   await choose(held);
   await typeIn("fix-value", "123");
-  await press("Put in");
+  await press("Bought");
   await typeIn("fix-added", "45");
-  await press("I sold all of it");
+  await press("Sold all");
   // Money put in on this statement stays in sight and stays part of the sale.
   await vi.waitFor(() => {
     expect((find("#fix-added") as HTMLInputElement).value).toBe("45");
   });
   await typeIn("fix-received", "500");
-  await press("I did not sell it");
+  await press("Bought");
   await vi.waitFor(() => {
-    expect(document.activeElement?.textContent.trim()).toBe("I sold all of it");
+    expect((find("#fix-value") as HTMLInputElement).value).toBe("123");
   });
   expect((find("#fix-value") as HTMLInputElement).value).toBe("123");
   expect((find("#fix-added") as HTMLInputElement).value).toBe("45");
 });
 
+it("keeps focus on the answers, so the arrow keys can pass over selling all of it", async () => {
+  await openNewest();
+  await choose(held);
+  const answer = (word: string): HTMLButtonElement => {
+    const found = button(word);
+    if (found === undefined) throw new Error(`no answer "${word}"`);
+    return found;
+  };
+  answer("No").focus();
+  for (const word of ["Bought", "Sold", "Both", "Sold all", "No"]) {
+    await userEvent.keyboard("{ArrowRight}");
+    await vi.waitFor(() => {
+      expect(answer(word).getAttribute("aria-pressed")).toBe("true");
+      expect(document.activeElement).toBe(answer(word));
+    });
+  }
+  expect((find('.statement-fix button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("asks a fund that was sold before only what it paid later", async () => {
+  await openNewest();
+  await choose(sold);
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("Did this fund pay you anything after you sold it?");
+  });
+  expect(host.textContent).not.toContain("Did you buy or sell this fund?");
+  await press("Yes");
+  await typeIn("fix-received", "12");
+  await vi.waitFor(() => {
+    expect(host.textContent).toContain("What was this money?");
+  });
+});
+
 it("sends money put in on the statement along with a sale", async () => {
   const revise = await openNewest();
   await choose(held);
-  await press("Put in");
+  await press("Bought");
   await typeIn("fix-added", "45");
-  await press("I sold all of it");
+  await press("Sold all");
   await typeIn("fix-received", "500");
   expect(await saved(revise)).toMatchObject({
     funds: [{ isin: held, value: 0, moneyIn: 4500, moneyOut: 50_000 }],
@@ -392,7 +426,7 @@ it("says what was already taken out when the rest is sold, and compares like wit
   if (!history.ok) throw new Error(history.message);
   await openNewest(history.state);
   await choose(held);
-  await press("I sold all of it");
+  await press("Sold all");
   await vi.waitFor(() => {
     expect(host.textContent).toContain("You already recorded");
   });
@@ -440,5 +474,5 @@ it("offers adding and selling on the newest statement only", async () => {
   await vi.waitFor(() => {
     expect(host.textContent).toContain("To add or sell a fund, edit your newest statement.");
   });
-  expect(button("I sold all of it")).toBeUndefined();
+  expect(button("Sold all")).toBeUndefined();
 });

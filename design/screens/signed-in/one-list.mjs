@@ -52,6 +52,6 @@ export const states = [
   { page: "Import", title: "Your history, a typed month, a missing one and a file", draw: listed("Your history", "Values", mixed) },
   { page: "Import", title: "Your history, one day typed and in a file", draw: listed("Your history", "Values", twice) },
   { page: "Import", title: "Type a month", draw: listed("Type a month", "Values", typing) },
-  { page: "Import", title: "The money after an older statement", draw: listed("Money in and out", "Money", savedNext) },
+  { page: "Import", title: "The money after an older statement", draw: listed("Bought and sold", "Money", savedNext) },
   { page: "Import", title: "An unfinished import", draw: unfinished },
 ];

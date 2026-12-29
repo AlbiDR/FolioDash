@@ -85,7 +85,7 @@ async function saveWith(
   connect(true);
   await settle();
   await press(host, "Continue");
-  await answerTo(host, "Did any money go in or out", "No");
+  await answerTo(host, "Did you buy or sell any funds", "No");
   await press(host, "Continue");
   await press(host, "Yes, save 2 statements");
   return { connect };

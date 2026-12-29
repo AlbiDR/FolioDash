@@ -13,7 +13,7 @@ export function ImportGuide(): JSX.Element {
           <dt>The steps</dt>
           <dd>
             <ol>
-              <li>Choose a file or enter the values, and say whether money went in or out.</li>
+              <li>Choose a file or enter the values, and say whether you bought or sold any funds.</li>
               <li>Check the result.</li>
               <li>Connect Google, if you have not yet, and save to your own spreadsheet.</li>
             </ol>

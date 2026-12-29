@@ -141,8 +141,8 @@ async function saveFile(): Promise<void> {
   chosen.items.add(new File(["synthetic"], "synthetic.xlsx"));
   input.files = chosen.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
-  await expect.poll(() => offers(host)).toContain("No money moved, save");
-  await press(host, "No money moved, save");
+  await expect.poll(() => offers(host)).toContain("No, save it");
+  await press(host, "No, save it");
   await expect.poll(() => offers(host)).toContain("Edit this statement");
 }
 
@@ -252,8 +252,8 @@ it("opens the statement's panel from the word that it was saved", async () => {
   chosen.items.add(new File(["synthetic"], "synthetic.xlsx"));
   input.files = chosen.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
-  await expect.poll(() => offers(host)).toContain("No money moved, save");
-  await press(host, "No money moved, save");
+  await expect.poll(() => offers(host)).toContain("No, save it");
+  await press(host, "No, save it");
   await expect.poll(() => offers(host)).toContain("Edit this statement");
   await press(host, "Edit this statement");
   // The pretend save answers with its own history, so the statement just saved is not in the list to open.

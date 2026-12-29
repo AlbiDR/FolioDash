@@ -47,8 +47,8 @@ export const unusable = (text: string): boolean => text.trim() !== "" && isUnusa
 
 /** The words that say where a filled amount comes from, so nobody takes it for something the bank wrote. */
 export const FOUND_TEXT = {
-  added: "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if no money was added.",
-  addedUnknown: "The file gives no cost in euros, so FolioDash cannot work it out. Enter 0 if no money was added.",
+  added: "Worked out from the average cost. Correct it if you paid a fee, or enter 0 if you paid nothing.",
+  addedUnknown: "The file gives no cost in euros, so FolioDash cannot work it out. Enter 0 if you paid nothing.",
   received: "The whole amount paid to you. The file does not say it.",
   bought: "Worked out from the shares and the average cost. Correct it if you paid a fee. Include money switched in.",
 } as const;

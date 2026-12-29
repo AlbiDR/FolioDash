@@ -44,13 +44,13 @@ export function CashSummary(props: {
                   <dd>{ACTION_TEXT[holding.action]}</dd>
                 </div>
                 <div>
-                  <dt>Money added</dt>
+                  <dt>You paid</dt>
                   <dd>
                     <Amount cents={holding.moneyIn} />
                   </dd>
                 </div>
                 <div>
-                  <dt>Money received</dt>
+                  <dt>You received</dt>
                   <dd>
                     <Amount cents={holding.moneyOut} />
                   </dd>
@@ -67,7 +67,7 @@ export function CashSummary(props: {
         })}
       </ul>
       <p class="hint summary-note">
-        Check the money added and received for each fund, including both sides of any switch. Percentages that depend on
+        Check what you paid and received for each fund, including both sides of any switch. Percentages that depend on
         when cash moved are estimates.
       </p>
     </section>

@@ -39,14 +39,15 @@ import "../../presentation/statement-fix/statement-fix.css";
 // that cannot be taken off.
 afterEach(clear);
 
-const STAYS = "You already had it, so it can't be removed.";
+const STAYS = "You already had this fund, so it can't be removed.";
 const STAYS_OLDER =
   "You already had this fund, so it can't be removed. To add or sell a fund, edit your newest statement.";
 
-it("says why a fund stays: beside the sale on the newest statement, before the fields on an older one", async () => {
+it("says why a fund stays: under the answers on the newest statement, before the fields on an older one", async () => {
   show("months", A);
   await open("months", MARCH, A);
-  expect(button("I sold all of it")?.parentElement?.textContent).toContain(STAYS);
+  expect(button("Sold all")).toBeDefined();
+  expect(said()).toContain(STAYS);
   expect(said()).not.toContain("To add or sell a fund");
   // A fund that can be taken off has the button and no reason.
   await choose("#fix-fund", LAST);
@@ -166,7 +167,7 @@ it("does not scroll with the reason a fund stays, on a phone or a wide window", 
         expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight + 1);
       };
       await vi.waitFor(fits);
-      await press("Put in");
+      await press("Bought");
       await typeIn("fix-added", "10");
       await vi.waitFor(() => {
         expect(find(".statement-fix-outcome").textContent).toContain("was");

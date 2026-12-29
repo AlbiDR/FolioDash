@@ -41,7 +41,7 @@ export function MoneyAmount(props: {
       </div>
       <AmountField
         id={`${id}-amount`}
-        label={{ opening: "Money you have put in so far", moneyIn: "Money added", moneyOut: "Money received" }[field]}
+        label={{ opening: "Money you have put in so far", moneyIn: "You paid", moneyOut: "You received" }[field]}
         value={typed}
         {...(hint === undefined ? {} : { hint })}
         error={wrong || props.refused ? error : undefined}

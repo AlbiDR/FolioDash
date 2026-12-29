@@ -61,7 +61,7 @@ async function saveWith(result: () => RecordResult | Promise<RecordResult>, chec
   };
   connect(true);
   await settle();
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   return { connect };
 }
 const now = (): string[][] => notices(host);

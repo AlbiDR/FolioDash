@@ -50,7 +50,7 @@ async function openQuestions(): Promise<void> {
   );
   await settle();
   await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
-  await expect.poll(() => offers(host)).toContain("No money moved, save");
+  await expect.poll(() => offers(host)).toContain("No, save it");
 }
 
 function found(selector: string): HTMLElement {
@@ -68,7 +68,7 @@ function wordsStart(element: HTMLElement): number {
 
 it("keeps the ISIN small and muted, under the start of the fund's name", async () => {
   await openQuestions();
-  await press(host, "Yes, money went in or out");
+  await press(host, "Yes, I bought or sold");
   const isin = found(".fund-card-meta");
   const name = found(".fund-card-name");
   expect(isin.textContent).toBe(ISIN);
@@ -80,7 +80,7 @@ it("keeps the ISIN small and muted, under the start of the fund's name", async (
 
 it("shows the way to the portfolio after a save as the main button, and keeps it a link", async () => {
   await openQuestions();
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   await expect.poll(() => host.querySelector(".import-saved-actions")).not.toBeNull();
   const back = found(".import-saved-actions > a");
   expect(back.textContent).toBe("See my portfolio");

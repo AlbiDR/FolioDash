@@ -16,7 +16,7 @@ const assertions = await runSyntheticJourney({
 
     // The routine day: the same funds as before offer one action, and the detour stays one click away.
     await check(
-      `JSON.stringify(${buttons})==='["No money moved, save","Yes, money went in or out"]' && document.querySelector('.quick-decision button.primary')?.textContent.trim()==='No money moved, save'`,
+      `JSON.stringify(${buttons})==='["No, save it","Yes, I bought or sold"]' && document.querySelector('.quick-decision button.primary')?.textContent.trim()==='No, save it'`,
       "a routine statement offers one save first, with the way to enter money beside it, inside the question",
     );
     await check(
@@ -30,7 +30,7 @@ const assertions = await runSyntheticJourney({
     await check("!window.syntheticQuick.recorded()", "offering the action records nothing");
 
     // Going in or out leaves the quick path: its fields appear and the ordinary confirmation returns.
-    await click("Yes, money went in or out");
+    await click("Yes, I bought or sold");
     await waitFor(
       async () =>
         (await evaluate(
@@ -42,7 +42,7 @@ const assertions = await runSyntheticJourney({
 
     // The quick save keeps every fund and records no money.
     await mount("routine");
-    await click("No money moved, save");
+    await click("No, save it");
     await waitFor(async () => (await evaluate("window.syntheticQuick.recorded()")) === true, "recorded statement");
     const latest = "JSON.stringify(window.syntheticQuick.latest())";
     await check(

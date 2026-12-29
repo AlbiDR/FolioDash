@@ -178,15 +178,14 @@ export function fixPanel(b, phone, { choose = false, step, first, older = false 
     choice("This fund should not be here");
   }
   if (!first) {
-    text(typedIn, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
+    text(typedIn, "Did you buy or sell this fund?", "small/semibold", "color/text", { fill: true });
+    para(typedIn, "Switches and payouts count too. A payout goes under Sold.");
     const track = frame(typedIn, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
-    ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === (older ? 0 : 1) ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
+    const answers = ["No", "Bought", "Sold", "Both", ...(older ? [] : ["Sold all"])], wide = phone ? 348 : 300; // on a phone it fills the panel
+    answers.forEach((label, i) => instance(track, C.Segment, { State: i === (older ? 0 : 1) ? "Selected" : "Idle", Size: "Small", Label: label }, { width: Math.floor(wide / answers.length), sizingV: "fill" }));
     if (!older) {
-      amount("Amount you put in", "1˙250,00");
-      // beside the button, the reason why the fund cannot be taken off as well
-      const sale = frame(typedIn, { name: "Sale", layout: "h", gap: "space/2", sizingH: "fill" });
-      instance(sale, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "I sold all of it" }, { height: 48 });
-      para(sale, "You already had it, so it can't be removed.");
+      amount("You paid", "1˙250,00");
+      para(typedIn, "You already had this fund, so it can't be removed.");
     }
   }
   // on a phone the two figures of the result stand side by side

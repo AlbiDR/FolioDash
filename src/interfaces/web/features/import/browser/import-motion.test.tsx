@@ -342,7 +342,7 @@ it("the money questions open from the short one, and what cannot be recorded com
   await toQuestions();
   // Each fund's card may be off by its own small gap, and the line that says how far it is by its words.
   await glides(() => {
-    pressed("Yes, money went in or out");
+    pressed("Yes, I bought or sold");
   }, 13);
   await glides(() => {
     typed(".cash-movement-fields input", "abc");

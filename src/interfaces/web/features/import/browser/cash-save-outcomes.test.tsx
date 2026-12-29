@@ -29,7 +29,7 @@ afterEach(() => {
   host.replaceChildren();
 });
 
-const SAVE = "No money moved, save";
+const SAVE = "No, save it";
 const RECORD = "Yes, save it";
 const CHECK = "Check what happened";
 

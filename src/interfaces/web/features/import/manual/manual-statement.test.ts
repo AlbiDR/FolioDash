@@ -92,7 +92,7 @@ describe("an amount left empty", () => {
 
   it("is never nothing put into a new fund either", () => {
     const row: PlanRow = { ...opening, detected: "New" };
-    expect(build([row], {}, "").errors[row.isin]).toContain("Enter how much you put in");
+    expect(build([row], {}, "").errors[row.isin]).toContain("Enter how much you paid");
     expect(build([row], { [row.isin]: { ...BLANK, moneyIn: "0" } }, "").commands[0]).toMatchObject({
       action: "Add",
       moneyIn: ZERO_CENTS,

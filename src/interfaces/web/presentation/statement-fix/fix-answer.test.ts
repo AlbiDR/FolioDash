@@ -2,7 +2,7 @@ import { typedAmount } from "../figures/italian-decimal";
 import { describe, expect, it } from "vitest";
 import type { Holding } from "../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../core/values/money";
-import { answeredMoney, answeredOpening, answeredValue, needsWords, savedAnswer } from "./fix-answer";
+import { answeredMoney, answeredOpening, answeredValue, needsWords, savedAnswer, traded } from "./fix-answer";
 
 const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = "Keep"): Holding => ({
   value: 100 as EuroCents,
@@ -88,5 +88,26 @@ describe("the answer in the fix panel", () => {
         comment: "",
       }),
     ).toBe(false);
+  });
+});
+
+describe("answering whether a fund was bought or sold", () => {
+  const held = holding(0, 0);
+  const bought = { ...traded(held, savedAnswer(held), "in"), value: "123", added: "45" };
+
+  it("keeps an amount typed under the wrong direction, and asks for both when both happened", () => {
+    expect(traded(held, bought, "out")).toMatchObject({ way: "out", received: "45" });
+    expect(answeredMoney({ ...traded(held, bought, "both"), received: "10" })).toEqual({
+      moneyIn: 4500,
+      moneyOut: 1000,
+    });
+  });
+
+  it("brings back what was typed when all of it was not sold after all", () => {
+    const sold = traded(held, bought, "soldAll");
+    expect(sold).toMatchObject({ fate: "sold", way: "in", added: "45", received: "" });
+    expect(traded(held, sold, "soldAll")).toBe(sold);
+    expect(traded(held, { ...sold, received: "500" }, "in")).toEqual(bought);
+    expect(traded(held, sold, "none").fate).toBeUndefined();
   });
 });

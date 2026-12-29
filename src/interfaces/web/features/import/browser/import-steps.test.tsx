@@ -88,7 +88,7 @@ describe("the step trail", () => {
     );
     await choose();
     await expect.poll(trail).toEqual(["completed", "now", "later"]);
-    await press(host, "No money moved, save");
+    await press(host, "No, save it");
     await expect.poll(trail).toEqual(AFTER[status]);
   });
   it("starts at the statements of the list, and is not shown before a way in is chosen", async () => {
@@ -187,17 +187,17 @@ it("takes the bank's file over the first typed step, and keeps what was answered
   expect(seen("#manual-entry-panel")).toBe(false);
 });
 
-it("sets both typed amounts to nothing on No money moved for this fund, and sends nothing", async () => {
+it("sets both typed amounts to nothing on I did not buy or sell this fund, and sends nothing", async () => {
   const { asked } = show(
     () => RECORD_RESULTS.recorded,
     () => Promise.resolve(reviewedFile(true)),
   );
   await choose();
   await expect.poll(() => seen(".review")).toBe(true);
-  await press(host, "Yes, money went in or out");
+  await press(host, "Yes, I bought or sold");
   await type(host, ".cash-movement-fields .field:first-child input", "10");
   await type(host, ".cash-movement-fields .field:last-child input", "20");
-  await press(host, "No money moved for this fund");
+  await press(host, "I did not buy or sell this fund");
   expect(
     [...host.querySelectorAll<HTMLInputElement>(".cash-movement-fields input")].map((input) => input.value),
   ).toEqual(["0", "0"]);

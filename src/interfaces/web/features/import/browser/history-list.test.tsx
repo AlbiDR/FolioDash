@@ -211,8 +211,8 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
   await answerTo(host, "Is this the same fund?", "Yes");
-  expect(host.textContent).toContain("Did any money go in or out since");
-  await press(host, "No money moved, save");
+  expect(host.textContent).toContain("Did you buy or sell any funds since");
+  await press(host, "No, save it");
   expect(sent[0]?.commands).toEqual([expect.objectContaining({ isin: NAMED, action: "Keep", listedAs: LISTED })]);
   // What the bank wrote is sent as the bank wrote it.
   expect(sent[0]?.statement.funds[0]?.isin).toBe(LISTED);
@@ -223,12 +223,12 @@ it("asks about both funds when the person says they are two", async () => {
   await settle();
   await answerTo(host, "Is this the same fund?", "No");
   expect(host.textContent).toContain("Did you sell all of it?");
-  expect(host.textContent).toContain("Money you put in");
+  expect(host.textContent).toContain("You paid");
 });
 
 it("does not ask again once it was said", async () => {
   askSame({ [LISTED]: NAMED });
   await settle();
   expect(host.textContent).not.toContain("Is this the same fund?");
-  expect(offers(host)).toContain("No money moved, save");
+  expect(offers(host)).toContain("No, save it");
 });

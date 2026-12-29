@@ -79,8 +79,8 @@ export function FundQuestion(props: {
   const saleProceeds = (
     <AmountField
       id={id("sale-proceeds")}
-      label="Total money received from the sale"
-      hint="Enter the actual total paid to you when you sold the fund, not just the profit. Enter 0 if nothing was received."
+      label="You received"
+      hint="The whole amount, not only the profit. Enter 0 if it was nothing."
       value={answer.moneyOut}
       {...checked(answer.moneyOut, false)}
       onInput={(value) => {
@@ -153,7 +153,7 @@ export function FundQuestion(props: {
           <>
             <AmountField
               id={id("in")}
-              label="Money you put in"
+              label="You paid"
               hint={filled ? FOUND_TEXT.bought : "Include money switched in from another fund."}
               value={answer.moneyIn}
               {...checked(answer.moneyIn, false)}
@@ -235,7 +235,7 @@ export function FundQuestion(props: {
               <AmountField
                 id={id("in")}
                 {...(answer.moneyOut.trim() === "" ? {} : LEFT_EMPTY)}
-                label="Money added to this fund"
+                label="You paid"
                 {...(filled ? { hint: FOUND_TEXT.added } : {})}
                 value={answer.moneyIn}
                 {...checked(answer.moneyIn, true, help)}
@@ -246,7 +246,7 @@ export function FundQuestion(props: {
               <AmountField
                 id={id("out")}
                 {...(answer.moneyIn.trim() === "" ? {} : LEFT_EMPTY)}
-                label="Money received from this fund"
+                label="You received"
                 value={answer.moneyOut}
                 {...checked(answer.moneyOut, true, help)}
                 onInput={(value) => {
@@ -260,7 +260,7 @@ export function FundQuestion(props: {
                 update(row.isin, { moneyIn: "0", moneyOut: "0" });
               }}
             >
-              No money moved for this fund
+              I did not buy or sell this fund
             </Button>
           </div>
         </Presence>

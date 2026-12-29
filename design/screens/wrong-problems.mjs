@@ -4,7 +4,7 @@ import { C } from "../parts/components.mjs";
 import { kept } from "./states/checkpoint-states.mjs";
 import { PREVIOUS, TITLE, restore } from "./states/your-data-states.mjs";
 import * as P from "./signed-in/parts.mjs";
-import { message, card, button, answers, words, strongWords, hint, heading, consent, consentCard, field, full } from "./wrong-kit.mjs";
+import { message, card, button, answers, words, strongWords, hint, heading, consentCard, field, full } from "./wrong-kit.mjs";
 
 const NOTHING_LOCKED = "Finish the import or go back to the list before leaving. Your reviewed answers are still here.";
 const UPDATE = "A new version of FolioDash is ready.";
@@ -90,25 +90,20 @@ export const confirms = [
   [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", actions: [["Restore expense history", { kind: "Accent" }]] })],
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
   [["Yes or no: the money question", (p, c) => {
-    const s = card(c, p, "Money in and out");
-    words(s, "Did any money go in or out?", "small/semibold");
+    const s = card(c, p, "Bought and sold");
+    words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
     P.yesNo(s, c.phone, "Yes");
-    instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
+    instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as buying or selling" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
   }], ["The explanation, open", (p, c) => {
-    const s = card(c, p, "Money in and out");
-    instance(s, C["Disclosure row"], { Chevron: "Up", Label: "What counts as money in or out" }, full);
+    const s = card(c, p, "Bought and sold");
+    instance(s, C["Disclosure row"], { Chevron: "Up", Label: "What counts as buying or selling" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
-    hint(s, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, record money received from the old fund and money added to the new one.");
-    const both = "Money added is contributions and money switched into a fund. Money received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.", t = hint(s, both);
-    for (const term of ["Money added", "Money received"]) strongWords(t, both, term);
+    hint(s, "Include extra investments, partial sales, cash distributions and switches. New funds and full sales are reviewed separately below. For a switch, enter what you received from the old fund and what you paid into the new one.");
+    const both = "You paid is what a purchase cost you, and money switched into a fund. You received is the whole amount paid out by sales, withdrawals, cash distributions and switches out, not just the profit. Enter 0 where there was none.", t = hint(s, both);
+    for (const term of ["You paid", "You received"]) strongWords(t, both, term);
   }]],
-  [["No funds held: confirm it", (p, c) => {
-    const s = card(c, p, "By hand");
-    button(c, s, "Add a new fund");
-    consent(s, "I hold no funds on this date. Review closures and full proceeds next.");
-    hint(s, "Confirm that no funds are held, or add a fund.");
-  }], ["Confirm a correction", (p, c) => {
+  [["Confirm a correction", (p, c) => {
     const s = card(c, p, "Review correction");
     heading(s, "Review your correction");
     words(s, "Confirm the amounts below. This saves a new revision and keeps the earlier entry recoverable in history.");

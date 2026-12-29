@@ -25,8 +25,8 @@ function MoneyMoved(props: { readonly commands: readonly FundCommand[] }): JSX.E
     toEuroCents(props.commands.reduce((total, command) => total + part(command), 0));
   const parts = [
     ["Put in until then", sum((command) => command.openingNetInvested ?? 0)],
-    ["Money added", sum((command) => command.moneyIn)],
-    ["Money received", sum((command) => command.moneyOut)],
+    ["You paid", sum((command) => command.moneyIn)],
+    ["You received", sum((command) => command.moneyOut)],
   ] as const;
   return (
     <>

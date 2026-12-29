@@ -27,11 +27,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.statement-fix-aside {
-  flex: 1 1 8rem;
-  min-width: 0;
-  text-wrap: balance;
-}
 /* A wide window has room to see the answer beside its result: what is typed on the left, what it changes on the right. */
 @media (min-width: 47.5625rem) {
   dialog.detail-dialog:has(.statement-fix) {

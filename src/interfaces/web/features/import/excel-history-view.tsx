@@ -374,7 +374,7 @@ export function ExcelHistoryView(props: {
               ? "Add your history"
               : "Your history"
           : stage === "questions"
-            ? "Money in and out"
+            ? "Bought and sold"
             : stage === "done"
               ? "Your history is saved"
               : stage === "confirm"

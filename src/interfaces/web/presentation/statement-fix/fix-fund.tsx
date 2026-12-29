@@ -3,30 +3,26 @@ import { type Holding, MAX_COMMENT_LENGTH } from "../../../../core/portfolio/led
 import type { TakingOff } from "../../../../core/statements/amending/take-off";
 import { ZERO_CENTS } from "../../../../core/values/money";
 import { Button } from "../../shared/controls/actions/button";
+import { YesOrNo } from "../../shared/controls/choices/yes-or-no";
 import { Field } from "../../shared/controls/field";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { AmountField } from "../amount-field";
 import { Amount } from "../privacy/privacy";
 import { wrongAmount } from "./fix-added";
-import { answeredOpening, type Fate, type FixAnswer, needsWords, type Way } from "./fix-answer";
+import { answeredOpening, type Fate, type FixAnswer, needsWords, type Trade, turned } from "./fix-answer";
 import { TakenOff } from "./taking-off";
 
-const WAYS = [
+const TRADES = [
   { id: "none", label: "No" },
-  { id: "in", label: "Put in" },
-  { id: "out", label: "Took out" },
+  { id: "in", label: "Bought" },
+  { id: "out", label: "Sold" },
+  { id: "both", label: "Both" },
 ] as const;
-
-/** Keeps the amount typed for the other direction, so a wrong choice of direction costs one press. */
-function turned(answer: FixAnswer, way: Way): FixAnswer {
-  return {
-    ...answer,
-    way,
-    added: way === "in" && answer.added === "" ? answer.received : answer.added,
-    received: way === "out" && answer.received === "" ? answer.added : answer.received,
-  };
-}
+/** Selling all of a fund is recorded on the newest statement only, and only for a fund still held there. */
+const TRADES_TO_THE_END = [...TRADES, { id: "soldAll", label: "Sold all" }] as const;
+const TRADE_QUESTION = "Did you buy or sell this fund?";
+const PAID_LATER = "Did this fund pay you anything after you sold it?";
 
 interface FundProps {
   readonly holding: Holding;
@@ -40,7 +36,9 @@ interface FundProps {
   readonly saving: boolean;
   readonly onAnswer: (next: FixAnswer) => void;
   /** Says what happened to the fund, or with nothing goes back to what is saved. */
-  readonly onFate: (fate: Fate | undefined) => void;
+  readonly onFate: (fate: Exclude<Fate, "sold"> | undefined) => void;
+  /** Answers whether the fund was bought or sold. Focus stays on the answer. */
+  readonly onTrade: (trade: Trade) => void;
 }
 
 function Value(props: FundProps): JSX.Element {
@@ -86,12 +84,12 @@ function Opening(props: FundProps): JSX.Element {
 
 const paysIn = (answer: FixAnswer): boolean => answer.way === "in" || answer.way === "both";
 
-function PutIn(props: FundProps & { readonly label: string }): JSX.Element {
+function Paid(props: FundProps): JSX.Element {
   const { answer, saving, onAnswer } = props;
   return (
     <AmountField
       id="fix-added"
-      label={props.label}
+      label="You paid"
       currency="sign"
       value={answer.added}
       disabled={saving}
@@ -103,13 +101,14 @@ function PutIn(props: FundProps & { readonly label: string }): JSX.Element {
   );
 }
 
-/** What was got back for a sale. Nothing got back is a sale for nothing, and is typed as 0. */
-function GotBack(props: FundProps): JSX.Element {
+/** What was received for a sale. Nothing received is a sale for nothing, and is typed as 0. */
+function Received(props: FundProps): JSX.Element {
   const { answer, saving, onAnswer } = props;
   return (
     <AmountField
       id="fix-received"
-      label="What you got back"
+      label="You received"
+      hint="The whole amount, not only the profit."
       currency="sign"
       value={answer.received}
       disabled={saving}
@@ -121,50 +120,70 @@ function GotBack(props: FundProps): JSX.Element {
   );
 }
 
-function Money(props: FundProps): JSX.Element {
-  const { answer, saving, onAnswer } = props;
-  const amount = (id: string, label: string, part: "added" | "received") => (
-    <AmountField
-      id={id}
-      label={label}
-      currency="sign"
-      value={answer[part]}
-      disabled={saving}
-      onInput={(typed) => {
-        onAnswer({ ...answer, [part]: typed });
-      }}
-      error={wrongAmount(answer[part])}
-    />
-  );
+/** What happened to a fund held on the statement, then only the amounts that belong to it. */
+function Traded(props: FundProps): JSX.Element {
+  const { holding, answer } = props;
+  const soldAll = answer.fate === "sold";
+  const canEnd = props.newest && holding.action === "Keep";
   return (
-    <fieldset class="statement-fix-question">
-      <legend>Did you put money in or take it out?</legend>
+    <fieldset class="statement-fix-question" disabled={props.saving}>
+      <legend>{TRADE_QUESTION}</legend>
+      <p class="statement-fix-context">Switches and payouts count too. A payout goes under Sold.</p>
       <RangeSelector
-        label="Did you put money in or take it out?"
-        value={answer.way === "both" ? "" : answer.way}
-        onChange={(way) => {
-          onAnswer(turned(answer, way));
-        }}
-        options={WAYS}
+        label={TRADE_QUESTION}
+        value={soldAll ? "soldAll" : answer.way}
+        onChange={props.onTrade}
+        options={canEnd ? TRADES_TO_THE_END : TRADES}
       />
-      <ShowWhen value={answer.way === "in" || answer.way === "both"}>
-        {() => amount("fix-added", "Amount you put in", "added")}
+      <ShowWhen value={soldAll}>
+        <p class="statement-fix-context">
+          <span>
+            Its value becomes <Amount cents={ZERO_CENTS} />.
+          </span>
+        </p>
       </ShowWhen>
-      <ShowWhen value={answer.way === "out" || answer.way === "both"}>
-        {() => amount("fix-received", "Amount you took out", "received")}
+      <ShowWhen value={soldAll && holding.moneyOut !== 0 ? holding.moneyOut : undefined}>
+        {(cents) => (
+          <p class="statement-fix-context">
+            <span>
+              You already recorded <Amount cents={cents} /> received. Enter everything you received.
+            </span>
+          </p>
+        )}
       </ShowWhen>
+      <ShowWhen value={paysIn(answer)}>{() => <Paid {...props} />}</ShowWhen>
+      <ShowWhen value={soldAll || answer.way === "out" || answer.way === "both"}>
+        {() => <Received {...props} />}
+      </ShowWhen>
+    </fieldset>
+  );
+}
+
+/** A fund sold on an earlier statement can still pay out, and nothing else can happen to it but being bought again. */
+function PaidLater(props: FundProps): JSX.Element {
+  const { answer, onAnswer } = props;
+  const paid = answer.way === "out";
+  return (
+    <fieldset class="statement-fix-question" disabled={props.saving}>
+      <legend>{PAID_LATER}</legend>
+      <YesOrNo
+        question={PAID_LATER}
+        value={paid ? "yes" : "no"}
+        onAnswer={(said) => {
+          onAnswer(turned(answer, said === "yes" ? "out" : "none"));
+        }}
+      />
+      <ShowWhen value={paid}>{() => <Received {...props} />}</ShowWhen>
     </fieldset>
   );
 }
 
 function Choice(
   props: FundProps & {
-    readonly fate: Fate | undefined;
+    readonly fate: Exclude<Fate, "sold"> | undefined;
     readonly words: string;
     /** The words this button answers, heard with it because focus lands on it and not on them. */
     readonly describedBy?: string;
-    /** Beside the button: why the choice that would stand under it is not offered. */
-    readonly aside?: string | undefined;
   },
 ): JSX.Element {
   return (
@@ -179,12 +198,11 @@ function Choice(
       >
         {props.words}
       </Button>
-      {props.aside !== undefined && <p class="hint statement-fix-aside">{props.aside}</p>}
     </div>
   );
 }
 
-/** A sale or a repurchase being recorded, or a fund being taken off: what that asks for, and the way back. */
+/** A sale taken back or a repurchase being recorded, or a fund being taken off: what that asks for, and the way back. */
 function Fated(props: FundProps): JSX.Element {
   const { answer } = props;
   if (answer.fate === "removed")
@@ -194,40 +212,18 @@ function Fated(props: FundProps): JSX.Element {
         <Choice {...props} fate={undefined} words="Keep it" describedBy="fix-taken-off" />
       </>
     );
-  if (answer.fate === "sold")
-    return (
-      <>
-        <p class="statement-fix-context">
-          <span>
-            Sold: its value becomes <Amount cents={ZERO_CENTS} />.
-          </span>
-        </p>
-        {paysIn(answer) && <PutIn {...props} label="Amount you put in" />}
-        <ShowWhen value={props.holding.moneyOut === 0 ? undefined : props.holding.moneyOut}>
-          {(cents) => (
-            <p class="statement-fix-context">
-              <span>
-                You already recorded <Amount cents={cents} /> taken out. Enter everything you got back.
-              </span>
-            </p>
-          )}
-        </ShowWhen>
-        <GotBack {...props} />
-        <Choice {...props} fate={undefined} words="I did not sell it" />
-      </>
-    );
   if (answer.fate === "rebought")
     return (
       <>
         <Value {...props} />
-        <PutIn {...props} label="You paid" />
+        <Paid {...props} />
         <Choice {...props} fate={undefined} words="I did not buy it" />
       </>
     );
   return (
     <>
       <Value {...props} />
-      <Money {...props} />
+      <Traded {...props} />
       <Choice {...props} fate={undefined} words="I did sell it" />
     </>
   );
@@ -236,10 +232,11 @@ function Fated(props: FundProps): JSX.Element {
 /** One fund of the statement: its figures, whether it was sold or bought again, and whether it belongs there at all. */
 export function FixFundFields(props: FundProps): JSX.Element {
   const { holding, answer, opening, newest, saving, onAnswer } = props;
-  if (answer.fate !== undefined) return <Fated {...props} />;
+  if (answer.fate !== undefined && answer.fate !== "sold") return <Fated {...props} />;
+  const soldAll = answer.fate === "sold";
   const asksWords = needsWords(holding, answer);
-  const sale = newest && holding.action === "Close";
-  const bare = sale && holding.moneyIn === 0;
+  const sale = holding.action === "Close";
+  const listedBefore = props.taking.outcome === "refused" && props.taking.why === "listed-before";
   const words = (
     <ShowWhen value={asksWords}>
       {() => (
@@ -262,34 +259,29 @@ export function FixFundFields(props: FundProps): JSX.Element {
   );
   return (
     <>
-      {holding.status !== "closed" && <Value {...props} />}
+      <ShowWhen value={holding.status !== "closed" && !soldAll}>{() => <Value {...props} />}</ShowWhen>
       {opening && <Opening {...props} />}
       {newest && holding.action === "Closed" && (
         <p class="statement-fix-context">This fund was already sold on this statement.</p>
       )}
-      {bare && <GotBack {...props} />}
-      {!opening && !bare && <Money {...props} />}
+      {sale && paysIn(answer) && <Paid {...props} />}
+      {sale && <Received {...props} />}
+      {holding.action === "Closed" && <PaidLater {...props} />}
+      {!opening && holding.status !== "closed" && <Traded {...props} />}
       {words}
-      {newest && !opening && holding.action === "Keep" && (
-        <Choice
-          {...props}
-          fate="sold"
-          words="I sold all of it"
-          aside={
-            props.taking.outcome === "refused" && props.taking.why === "listed-before"
-              ? "You already had it, so it can't be removed."
-              : undefined
-          }
-        />
-      )}
-      {sale && <Choice {...props} fate="kept" words="I did not sell it" />}
+      {newest && sale && <Choice {...props} fate="kept" words="I did not sell it" />}
       {newest && !opening && holding.action === "Closed" && (
         <Choice {...props} fate="rebought" words="I bought it again" />
       )}
-      {props.taking.outcome === "refused" && props.taking.why === "sold-next" && (
+      {newest && !opening && !soldAll && holding.action === "Keep" && listedBefore && (
+        <p class="statement-fix-context">You already had this fund, so it can't be removed.</p>
+      )}
+      {!soldAll && props.taking.outcome === "refused" && props.taking.why === "sold-next" && (
         <p class="statement-fix-context">{props.taking.message}</p>
       )}
-      {props.taking.outcome !== "refused" && <Choice {...props} fate="removed" words="This fund should not be here" />}
+      {!soldAll && props.taking.outcome !== "refused" && (
+        <Choice {...props} fate="removed" words="This fund should not be here" />
+      )}
     </>
   );
 }

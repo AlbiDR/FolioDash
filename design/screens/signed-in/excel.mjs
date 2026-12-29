@@ -18,7 +18,7 @@ function dates(s, phone) {
 }
 const review = (o) => (s, phone) => money(s, phone, o);
 function list(s, saved) {
-  const moved = ["Put in until then: 31˙750,00€", "Money added: 200,00€"], rows = P.group(s, "Statements", "space/0");
+  const moved = ["Put in until then: 31˙750,00€", "You paid: 200,00€"], rows = P.group(s, "Statements", "space/0");
   SHEETS.forEach(([, date, total], i) => {
     P.divider(rows);
     P.listRow(rows, date, `3 funds. ${moved[i]}`, total, saved === undefined ? undefined : i < saved ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);
@@ -44,9 +44,9 @@ function done(s, phone) {
 
 export const states = [
   { page: "Import", title: "Excel, your history", draw: step("Your history", "Values", dates) },
-  { page: "Import", title: "Excel, the money of every statement", draw: step("Money in and out", "Money", review({})) },
-  { page: "Import", title: "Excel, the money, going on too early", draw: step("Money in and out", "Money", review({ refused: true })) },
-  { page: "Import", title: "Excel, the money answered", draw: step("Money in and out", "Money", review({ answered: true })) },
+  { page: "Import", title: "Excel, the money of every statement", draw: step("Bought and sold", "Money", review({})) },
+  { page: "Import", title: "Excel, the money, going on too early", draw: step("Bought and sold", "Money", review({ refused: true })) },
+  { page: "Import", title: "Excel, the money answered", draw: step("Bought and sold", "Money", review({ answered: true })) },
   { page: "Import", title: "Excel, confirm", draw: step("Is this right?", "Check", confirm) },
   { page: "Import", title: "Excel, saving", draw: step("Saving your history", "Saving", saving) },
   { page: "Import", title: "Excel, done", draw: step("Your history is saved", "Done", done) },

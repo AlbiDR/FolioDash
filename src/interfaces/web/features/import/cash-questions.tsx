@@ -36,8 +36,6 @@ import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
 import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
 
-const MONEY_QUESTION = "Did any money go in or out?";
-
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
   readonly date: IsoDate;
@@ -100,6 +98,7 @@ export function CashQuestions(props: {
   const rows = planImport(props.ledger, underKnownFunds(props.statement, joined));
   const listedAs = (isin: string): string | undefined => joined.find((fund) => fund.isin === isin)?.listedAs;
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
+  const moneyQuestion = `Did you buy or sell any funds${latest === undefined ? "" : ` since ${formatDateLong(latest.date)}`}?`;
   const before = props.units?.find((statement) => statement.date === latest?.date);
   const now = sharesUnder(props.statement.shares, joined);
   const found = new Map(rows.map((row) => [row.isin, foundMoney(row, before, now)]));
@@ -275,7 +274,7 @@ export function CashQuestions(props: {
       <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
         <div class="questions-head" ref={head}>
           <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
-            {latest === undefined ? "How much have you put in?" : "Money in and out"}
+            {latest === undefined ? "How much have you put in?" : "Bought and sold"}
           </h4>
           {latest === undefined ? (
             <p id={`${prefix}-opening-help`}>
@@ -286,7 +285,7 @@ export function CashQuestions(props: {
                   }`}
             </p>
           ) : (
-            <p>Since {formatDateLong(latest.date)}, count money paid in or received. Exclude price changes.</p>
+            <p>Switches and payouts count too. Price changes do not.</p>
           )}
 
           {asked.map((fund) => (
@@ -304,18 +303,18 @@ export function CashQuestions(props: {
           {quickOffered && latest !== undefined && (
             <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
               <p id={`${prefix}-quick-question`} class="quick-question">
-                Did any money go in or out since {formatDateLong(latest.date)}?
+                {moneyQuestion}
               </p>
               <PendingButton
                 level="primary"
                 busy={busy}
-                label="No money moved, save"
+                label="No, save it"
                 busyLabel={sending.busyLabel}
                 onClick={recordNothingMoved}
                 disabled={locked || stale || blocked}
               />
               <Button onClick={chooseMoneyMoved} disabled={locked}>
-                Yes, money went in or out
+                Yes, I bought or sold
               </Button>
               {!leaveOutWaits && (
                 <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
@@ -329,29 +328,29 @@ export function CashQuestions(props: {
               disabled={locked}
               aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}
             >
-              <legend>{MONEY_QUESTION}</legend>
+              <legend>{moneyQuestion}</legend>
               {changed && (
                 <p class="hint">
                   Some share counts changed since your last statement. The amounts the file can tell are filled in
                   below: check them, and enter the ones that are missing.
                 </p>
               )}
-              <YesOrNo question={MONEY_QUESTION} value={moneyMoved} onAnswer={setMoneyMoved} />
+              <YesOrNo question={moneyQuestion} value={moneyMoved} onAnswer={setMoneyMoved} />
               <ShowWhen value={moneyMoved === "yes"}>
                 <EarlierMistake />
               </ShowWhen>
               <Disclosure
-                summary="What counts as money in or out"
+                summary="What counts as buying or selling"
                 description="Extra investments, partial sales, distributions, switches."
               >
                 <p class="hint">
                   Include extra investments, partial sales, cash distributions and switches. New funds and full sales
-                  are reviewed separately below. For a switch, record money received from the old fund and money added
-                  to the new one.
+                  are reviewed separately below. For a switch, enter what you received from the old fund and what you
+                  paid into the new one.
                 </p>
                 <p id={`${prefix}-movement-help`} class="hint">
-                  <strong>Money added</strong> is contributions and money switched into a fund.{" "}
-                  <strong>Money received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
+                  <strong>You paid</strong> is what a purchase cost you, and money switched into a fund.{" "}
+                  <strong>You received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
                   and switches out, not just the profit. Enter 0 where there was none.
                 </p>
               </Disclosure>

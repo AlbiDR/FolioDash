@@ -6,6 +6,9 @@ import { typedAmount } from "../figures/italian-decimal";
 /** Whether money went in, came out, both or neither, in the words of the panel's question. */
 export type Way = "none" | "in" | "out" | "both";
 
+/** What the panel's question offers for a fund held on the statement. Selling all of it is a fate, the rest is money. */
+export type Trade = Way | "soldAll";
+
 /** What is said happened to the fund on this statement, where that differs from what is saved. */
 export type Fate = "sold" | "kept" | "rebought" | "removed";
 
@@ -78,4 +81,21 @@ export function fatedAnswer(holding: Holding, fate: Fate, typed: FixAnswer): Fix
   if (fate === "kept") return { ...saved, value: "", way: paidIn, received: "", comment: "" };
   if (fate === "rebought") return { ...saved, value: "", added: "" };
   return saved;
+}
+
+/** Keeps the amount typed for the other direction, so a wrong choice of direction costs one press. */
+export function turned(answer: FixAnswer, way: Way): FixAnswer {
+  return {
+    ...answer,
+    way,
+    added: way === "in" && answer.added === "" ? answer.received : answer.added,
+    received: way === "out" && answer.received === "" ? answer.added : answer.received,
+  };
+}
+
+/** The answer once the question is answered. Going back from having sold all of it brings back what was typed before. */
+export function traded(holding: Holding, answer: FixAnswer, trade: Trade): FixAnswer {
+  const sold = answer.fate === "sold";
+  if (trade === "soldAll") return sold ? answer : fatedAnswer(holding, "sold", answer);
+  return turned(sold ? (answer.before ?? savedAnswer(holding)) : answer, trade);
 }

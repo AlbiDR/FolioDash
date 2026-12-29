@@ -40,7 +40,7 @@ export function expenseParts(track) {
     const f = control(null, "flat", state, { name: `Checked=${on}, Interaction=${state}`, layout: "h", sizingH: "hug", h: 40, gap: "space/2", pad: ["space/0", "space/2"], radius: "shape/sm" });
     const tick = frame(f, { name: "Box", w: 20, h: 20, ...centered, radius: "shape/xs", ...(on === "Yes" ? { fill: "color/accent" } : box) });
     if (on === "Yes") icon(tick, "check", "size/icon-small", "color/on-accent");
-    cl.push(text(f, "I hold no funds on this date", "small/regular", "color/text", { name: "Label" }));
+    cl.push(text(f, "Remember this choice", "small/regular", "color/text", { name: "Label" }));
     return f;
   }));
   prop("Label", cl);
@@ -321,7 +321,7 @@ export function monthParts() {
 }
 // where a longer import stands: it informs, so it stays flat
 export function trailParts() {
-  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Money in and out", "Saved"]], ["List", ["Values", "Money", "Check", "Saving", "Done"], ["Values", "Money in and out", "Check", "Saved"]], ["Hand", ["Funds", "Values", "Check", "Saving", "Done"], ["Funds", "Values", "Check", "Saved"]]];
+  const WAYS = [["File", ["Values", "Money", "Saving", "Done"], ["Values", "Bought and sold", "Saved"]], ["List", ["Values", "Money", "Check", "Saving", "Done"], ["Values", "Bought and sold", "Check", "Saved"]], ["Hand", ["Funds", "Values", "Check", "Saving", "Done"], ["Funds", "Values", "Check", "Saved"]]];
   set("Step trail", WAYS.flatMap(([way, steps, labels]) => steps.map((at, current) => {
     const t = frame(null, { name: `Way=${way}, Step=${at}`, layout: "h", sizingH: "hug", h: 24, gap: "space/3", cross: "center" });
     labels.forEach((label, i) => {

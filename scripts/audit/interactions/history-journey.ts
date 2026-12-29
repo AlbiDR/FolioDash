@@ -36,7 +36,7 @@ export async function historyJourney({
     "one money page for every statement",
   );
   await check(
-    "document.querySelector('#excel-history-heading').textContent==='Money in and out' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1˙200,00|1˙500,00'",
+    "document.querySelector('#excel-history-heading').textContent==='Bought and sold' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1˙200,00|1˙500,00'",
     "Money page: the starting amounts are worked out from the shares and the average cost, in euros for a dollar fund",
   );
   const goOn = async (): Promise<void> => {
@@ -62,7 +62,7 @@ export async function historyJourney({
   );
   const moreMoney = async (answer: "Yes" | "No"): Promise<void> => {
     await evaluate(
-      `[...document.querySelectorAll('.money-page [aria-label*="money go in or out?"] > button')].find(b=>b.textContent.trim()==='${answer}').click()`,
+      `[...document.querySelectorAll('.money-page :is([aria-label$="sell any funds?"],[aria-label$="sell anything else?"]) > button')].find(b=>b.textContent.trim()==='${answer}').click()`,
     );
     await delay(WAIT.expand);
   };
@@ -93,18 +93,18 @@ export async function historyJourney({
     "Money page: an amount that cannot be read stops the way on and is explained at its fund",
   );
   await check(
-    "[...document.querySelectorAll('.cash-movements label')].every(n=>/Money (added to|received from) this fund/.test(n.textContent))",
+    "[...document.querySelectorAll('.cash-movements label')].every(n=>/You (paid|received)/.test(n.textContent))",
     "Money page: plain-language labels identify money direction",
   );
   await check(
-    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length===2&&document.querySelectorAll('.money-page [id$=\"-help\"]').length===1&&inputs.every(input=>(input.getAttribute('aria-describedby')??'').split(' ').some(id=>document.getElementById(id)?.textContent.includes('Money received')))})()",
-    "Money page: money added and received are explained once and every amount field points to that explanation",
+    "(()=>{const inputs=[...document.querySelectorAll('.cash-movements input')];return inputs.length===2&&document.querySelectorAll('.money-page [id$=\"-help\"]').length===1&&inputs.every(input=>(input.getAttribute('aria-describedby')??'').split(' ').some(id=>document.getElementById(id)?.textContent.includes('You received')))})()",
+    "Money page: what was paid and received is explained once and every amount field points to that explanation",
   );
   await evaluate(
     "['200','50'].forEach((v,i)=>{const n=document.querySelectorAll('.cash-movements input')[i];n.focus();n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));n.blur()})",
   );
   await delay(WAIT.click);
-  await survey("History / money added and received / desktop");
+  await survey("History / paid and received / desktop");
   await moreMoney("No");
   await evaluate("[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').click()");
   await waitFor(
@@ -112,7 +112,7 @@ export async function historyJourney({
     "summary before saving",
   );
   await check(
-    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2˙500,00€')&&lines[1].includes('Money added: 200,00€')&&lines[1].includes('Money received: 50,00€')&&!lines[2].includes('Money')})()",
+    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2˙500,00€')&&lines[1].includes('You paid: 200,00€')&&lines[1].includes('You received: 50,00€')&&!/You (paid|received)/.test(lines[2])})()",
     "Money page: the summary names the money of each statement, and none where none moved",
   );
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='No, go back').click()");
@@ -125,7 +125,7 @@ export async function historyJourney({
   );
   await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 1000, deviceScaleFactor: 1, mobile: true });
   await call("Emulation.setTouchEmulationEnabled", { enabled: true });
-  await survey("History / money added and received / phone");
+  await survey("History / paid and received / phone");
   await evaluate("document.documentElement.style.fontSize='200%'");
   await check(
     "document.documentElement.scrollWidth<=innerWidth",

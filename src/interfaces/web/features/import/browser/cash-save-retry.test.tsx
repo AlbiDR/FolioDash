@@ -50,7 +50,7 @@ async function saveWith(result: RecordResult, check?: CheckResult): Promise<read
     host,
   );
   await settle();
-  await press(host, "No money moved, save");
+  await press(host, "No, save it");
   return asked.writes;
 }
 

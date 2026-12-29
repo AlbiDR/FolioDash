@@ -44,7 +44,7 @@ const assertions = await runSyntheticJourney({
     await shows("You have an unfinished import");
     await check("window.syntheticHistory.dates().join(',')==='2026-01-31'", "an unfinished import saved nothing");
     await click("Go on");
-    await shows("Money in and out");
+    await shows("Bought and sold");
     await check(
       "[...document.querySelectorAll('.money-page input[type=text]')].some(n=>n.value==='900,00')",
       "the answer given before is still there",

@@ -127,12 +127,12 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
   await expect.poll(lines).toHaveLength(3);
   expect(lines()[2]).toContain("28 February 2026");
   await press(host, "Continue");
-  expect(host.textContent).toContain("Money in and out");
+  expect(host.textContent).toContain("Bought and sold");
   await press(host, "Continue");
   expect(host.querySelector(".money-page h4")).not.toBeNull();
   await expect.poll(() => document.activeElement).toBe(host.querySelector(".money-page input[type=text]"));
   await type(host, ".money-page input[type=text]", "880,00");
-  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did any money go in or out", "No");
+  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did you buy or sell any funds", "No");
   // What was put in by January stays what it was, so what is left of it moved in January.
   expect(
     [...host.querySelectorAll<HTMLInputElement>(".money-page input[type=text]")].map((input) => input.value),
@@ -159,7 +159,7 @@ it("goes on where it was left, with the answers given, and is gone once discarde
   expect(host.textContent).toContain("1 statement, not saved yet.");
   expect(host.textContent).not.toContain("Add several or older statements");
   await press(host, "Go on");
-  await expect.poll(() => host.textContent).toContain("Money in and out");
+  await expect.poll(() => host.textContent).toContain("Bought and sold");
   expect(field(host, ".money-page input[type=text]").value).toBe("880,00");
   // One way back at a time: from the money to the list, and only from the list out of it.
   expect(offers(host)).not.toContain("Back to adding one statement");
@@ -281,7 +281,7 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   await toList();
   await typedMonth("2026-02-28", "1˙100,00");
   await press(host, "Continue");
-  await answerTo(host, "Did any money go in or out", "No");
+  await answerTo(host, "Did you buy or sell any funds", "No");
   await press(host, "Continue");
   await press(host, "Yes, save 1 statement");
   await expect.poll(() => offers(host)).toContain("Check what happened");
