@@ -76,7 +76,13 @@ function Months(props: {
   const [parts] = useState(() => monthParts(props.model));
   useStepCamera(surface, date ?? "", parts, usePrivacy());
   const { corrections } = props;
-  const fix = useFixing(corrections, { fallback: ".month-summary .fix-start" });
+  const fix = useFixing(corrections, {
+    fallback: ".month-summary .fix-start",
+    // The month being looked at stays chosen under its new date.
+    onMoved: (from, to) => {
+      setSelected((chosen) => (chosen === from ? to : chosen));
+    },
+  });
   if (month === undefined) return null;
   return (
     <div ref={surface} class="months">

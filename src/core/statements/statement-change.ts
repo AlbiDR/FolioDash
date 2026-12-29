@@ -1,4 +1,4 @@
-import { type IsoDate, formatDateLong } from "../values/iso-date";
+import { type IsoDate, formatDateLong, parseIsoDate } from "../values/iso-date";
 import { type EuroCents, addCents, subtractCents } from "../values/money";
 import type { FundCommand } from "./import-plan";
 import { type Fund, type Holding, type LedgerState, type Snapshot, validateLedger } from "../portfolio/ledger";
@@ -96,21 +96,45 @@ export interface StatementCorrection {
   readonly comment: string;
 }
 
-/** Corrects several funds on one statement as one change, or none of them if one does not fit. */
+/**
+ * Corrects one saved statement as one change, or not at all: the figures of any of its funds, and the date it is of.
+ * A date stays between the statements on either side, so no statement changes place.
+ */
 export function amendStatements(
   state: LedgerState,
   date: IsoDate,
   corrections: readonly StatementCorrection[],
   revision: string,
+  movedTo: IsoDate = date,
 ): StatementChangeResult {
-  let result: StatementChangeResult = { ok: false, message: "There is nothing to correct." };
-  let next = state;
+  if (corrections.length === 0 && movedTo === date) return { ok: false, message: "There is nothing to correct." };
+  let result: StatementChangeResult = { ok: true, state: { ...state, revision } };
   for (const correction of corrections) {
-    result = amendStatement(next, date, correction, revision);
+    result = amendStatement(result.state, date, correction, revision);
     if (!result.ok) return result;
-    next = result.state;
   }
-  return result;
+  return movedTo === date ? result : redated(result.state, date, movedTo);
+}
+
+function redated(state: LedgerState, from: IsoDate, to: IsoDate): StatementChangeResult {
+  const index = state.snapshots.findIndex((snapshot) => snapshot.date === from);
+  const saved = state.snapshots[index];
+  if (saved === undefined) return { ok: false, message: "That statement is no longer saved." };
+  if (parseIsoDate(to) !== to) return { ok: false, message: "Choose a full date." };
+  const before = state.snapshots[index - 1]?.date;
+  const after = state.snapshots[index + 1]?.date;
+  if (before !== undefined && to <= before)
+    return { ok: false, message: `Choose a date after ${formatDateLong(before)}, the statement before this one.` };
+  if (after !== undefined && to >= after)
+    return { ok: false, message: `Choose a date before ${formatDateLong(after)}, the statement after this one.` };
+  const next: LedgerState = {
+    ...state,
+    // A fund starts at the first statement that lists it, which takes the new date with it.
+    funds: state.funds.map((fund) => (fund.firstDate === from ? { ...fund, firstDate: to } : fund)),
+    snapshots: state.snapshots.map((snapshot, at) => (at === index ? { ...snapshot, date: to } : snapshot)),
+  };
+  const issue = validateLedger(next, "valuation-date")[0];
+  return issue === undefined ? { ok: true, state: next } : { ok: false, message: issue.message };
 }
 
 /**

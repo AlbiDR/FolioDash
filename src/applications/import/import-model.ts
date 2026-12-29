@@ -132,7 +132,12 @@ export type CheckResult =
 export type StatementChange =
   | { readonly kind: "remove"; readonly of: IsoDate }
   | { readonly kind: "undo" }
-  | { readonly kind: "amend"; readonly of: IsoDate; readonly funds: readonly StatementCorrection[] }
+  | {
+      readonly kind: "amend";
+      readonly of: IsoDate;
+      readonly funds: readonly StatementCorrection[];
+      readonly date?: IsoDate;
+    }
   | ({ readonly kind: "insert"; readonly next: readonly FundCommand[] } & RecordRequest)
   | ({ readonly kind: "replace"; readonly of: IsoDate } & RecordRequest);
 

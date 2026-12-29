@@ -199,9 +199,9 @@ export function reviseOperation(
     }
 
     if (change.kind === "amend") {
-      const amended = amendStatements(state, change.of, change.funds, revision);
+      const amended = amendStatements(state, change.of, change.funds, revision, change.date);
       if (!amended.ok) return rejected(amended.message);
-      const kept = amended.state.snapshots.findIndex((snapshot) => snapshot.date === change.of);
+      const kept = amended.state.snapshots.findIndex((snapshot) => snapshot.date === (change.date ?? change.of));
       // The bank statement stays; the decisions kept with it are brought up to date, so a check still agrees.
       const read = store.loadSources();
       if (read.status !== "ok") return unreadable(read);
@@ -210,7 +210,7 @@ export function reviseOperation(
       const source =
         old === undefined || snapshot === undefined
           ? undefined
-          : { ...old, commandId, commands: keptDecisions(state, snapshot, old.commands, change) };
+          : { ...old, date: snapshot.date, commandId, commands: keptDecisions(state, snapshot, old.commands, change) };
       return revise(amended.state, kept, true, source);
     }
 

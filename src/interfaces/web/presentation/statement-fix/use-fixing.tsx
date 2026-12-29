@@ -19,13 +19,15 @@ export function useFixing(
     /** Where focus returns once what opened the panel is gone. */
     readonly fallback: string;
     readonly onRecord?: ((next: LedgerState) => void) | undefined;
+    /** A statement now carries another date, so whatever was chosen by the old one can follow. */
+    readonly onMoved?: ((from: IsoDate, to: IsoDate) => void) | undefined;
   },
 ) {
   const [picking, setPicking] = useState(false);
   const [date, setDate] = useState<IsoDate | null>(null);
   const [open, setOpen] = useState(false);
   const [fixed, setFixed] = useState<IsoDate | null>(null);
-  const sent = useRef<IsoDate | null>(null);
+  const sent = useRef<{ readonly of: IsoDate; readonly to: IsoDate } | null>(null);
   const row = useRef<HTMLElement | null>(null);
   const { change, clear, saving, locked, checking, answer, checkChange } = useStatementChange({
     ledger: corrections?.ledger ?? { revision: "", funds: [], snapshots: [] },
@@ -33,7 +35,10 @@ export function useFixing(
     workbookId: corrections?.workbookId,
     onRecord: (next) => {
       place.onRecord?.(next);
-      setFixed(sent.current);
+      const moved = sent.current;
+      // Figures are marked from the earlier of the two dates, so a statement moved back is marked too.
+      setFixed(moved === null ? null : moved.to < moved.of ? moved.to : moved.of);
+      if (moved !== null && moved.to !== moved.of) place.onMoved?.(moved.of, moved.to);
       setPicking(false);
       setOpen(false);
     },
@@ -59,12 +64,14 @@ export function useFixing(
     saving,
     locked,
     changedFrom: fixed,
+    /** The date the corrected statement carries now. */
+    fixedDate: fixed === null ? null : (sent.current?.to ?? fixed),
     saved:
       fixed === null
         ? null
         : {
             title: "Fixed and saved",
-            canPutBack: takenBack !== null && takenBack.date === fixed,
+            canPutBack: takenBack !== null && takenBack.date === sent.current?.of,
           },
     outcome: (
       <SaveOutcome
@@ -110,11 +117,11 @@ export function useFixing(
     /** Focus goes back to the row, or to the card's button once the rows are only read again. */
     opener: (): HTMLElement | null =>
       row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(place.fallback),
-    save: (funds: readonly StatementCorrection[]): void => {
+    save: (funds: readonly StatementCorrection[], to: IsoDate): void => {
       if (date === null) return;
-      sent.current = date;
+      sent.current = { of: date, to };
       setFixed(null);
-      void change({ kind: "amend", of: date, funds });
+      void change({ kind: "amend", of: date, funds, ...(to === date ? {} : { date: to }) });
     },
     putBack: (): void => {
       sent.current = null;

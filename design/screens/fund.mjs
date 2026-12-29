@@ -110,7 +110,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
     text(guide, "Pick the statement that is wrong", "small/semibold", "color/text", { fill: true });
-    text(guide, "You can fix its value, and the money you put in or took out.", "caption/regular", "color/muted", { fill: true });
+    text(guide, "You can fix its date, its value, and the money you put in or took out.", "caption/regular", "color/muted", { fill: true });
   }
   if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
@@ -134,6 +134,9 @@ export function fixPanel(b, phone, { choose = false } = {}) {
   const columns = phone ? b : frame(b, { name: "Columns", layout: "h", gap: "space/4", sizingH: "fill", cross: "min" });
   const column = (name) => (phone ? b : frame(columns, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
   const typedIn = column("Typed"), shows = column("Result");
+  const day = instance(typedIn, C["Date field"], { State: "Filled" }, full);
+  for (const [name, words] of [["Label", "Statement date"], ["Value", "15/12/2026"], ["Note", "It is the date of every fund on this statement."]])
+    fix(day, { name, type: "TEXT" }, { characters: words });
   if (choose) {
     text(typedIn, "Fund", "small/semibold", "color/text", { fill: true });
     instance(typedIn, C["Select field"], { Value: `${GLOBAL.name} · changed` }, full);

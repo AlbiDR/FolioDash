@@ -2,9 +2,10 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { Holding, LedgerState, Snapshot } from "../../../../core/portfolio/ledger";
 import { amendStatements, type StatementCorrection } from "../../../../core/statements/statement-change";
-import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, type IsoDate, parseIsoDate } from "../../../../core/values/iso-date";
 import { MAX_COMMENT_LENGTH } from "../../../../core/portfolio/ledger";
 import { AmountField, isUnusableAmount } from "../amount-field";
+import { DateField, isLateDate, todayOnDevice } from "../date-field";
 import { fundInvested } from "../cards/fund-invested";
 import { Signed } from "../figures/signed-figures";
 import { Amount, usePrivacy } from "../privacy/privacy";
@@ -79,7 +80,7 @@ export function FixForm(props: {
   readonly locked: boolean;
   /** What became of the last save, where it did not simply succeed. */
   readonly outcome: JSX.Element;
-  readonly onSave: (corrections: readonly StatementCorrection[]) => void;
+  readonly onSave: (corrections: readonly StatementCorrection[], date: IsoDate) => void;
   readonly onCancel: () => void;
 }): JSX.Element | null {
   const { corrections, date, saving } = props;
@@ -87,6 +88,7 @@ export function FixForm(props: {
   const hidden = usePrivacy();
   const [answers, setAnswers] = useState<Readonly<Record<string, FixAnswer>>>({});
   const [chosen, setChosen] = useState(props.isin);
+  const [typed, setTyped] = useState<string>(date);
   const index = ledger.snapshots.findIndex((snapshot) => snapshot.date === date);
   const snapshot = ledger.snapshots[index];
   if (snapshot === undefined) return null;
@@ -108,8 +110,13 @@ export function FixForm(props: {
   const opening = index === 0;
   const asksWords = needsWords(holding, answer);
   const changes = drafts.flatMap((each) => (each.state === "changed" ? [each.correction] : []));
-  const ready = changes.length > 0 && drafts.every((each) => each.state !== "unready");
-  const result = changes.length === 0 ? null : amendStatements(ledger, date, changes, "preview");
+  const today = todayOnDevice();
+  const movedTo = parseIsoDate(typed);
+  const redated = movedTo !== null && movedTo !== date;
+  const late = isLateDate(typed, today);
+  const anything = changes.length > 0 || redated;
+  const ready = anything && movedTo !== null && !late && drafts.every((each) => each.state !== "unready");
+  const result = !anything || movedTo === null ? null : amendStatements(ledger, date, changes, "preview", movedTo);
   const moved = drafts.some((each) => each.state === "changed" && each.figures);
   const after = result?.ok === true && moved ? figuresOf(corrections, result.state, fund.isin) : null;
   const shown = after ?? fund;
@@ -121,7 +128,7 @@ export function FixForm(props: {
       class="statement-fix"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!hidden && !props.locked && ready && result?.ok === true) props.onSave(changes);
+        if (!hidden && !props.locked && ready && result?.ok === true) props.onSave(changes, movedTo);
       }}
     >
       <p class="statement-fix-context">
@@ -133,6 +140,16 @@ export function FixForm(props: {
         )}
       </p>
       <div class="statement-fix-column">
+        <DateField
+          id="fix-date"
+          label="Statement date"
+          hint="It is the date of every fund on this statement."
+          value={typed}
+          onDate={setTyped}
+          notAfter={today}
+          disabled={saving}
+          error={typed === "" ? "Choose a full date." : undefined}
+        />
         {props.isin === undefined && (
           <SelectField label="Fund" value={fund.isin} disabled={saving} onChange={setChosen}>
             {drafts.map((each) => (

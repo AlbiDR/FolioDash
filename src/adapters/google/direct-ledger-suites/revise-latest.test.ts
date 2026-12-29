@@ -158,6 +158,26 @@ describe("changing a saved statement", () => {
     expect(kept?.commands.find((command) => command.isin === ISIN)?.correctedValue).toBe(value);
   });
 
+  it("moves a statement to another date with its bank statement, and puts the old date back", async () => {
+    const { read, change } = await savedThrice();
+    const before = await read();
+    const moved = await change("amend-date", before.state.revision, {
+      kind: "amend",
+      of: date("2026-01-03"),
+      funds: [],
+      date: date("2026-01-05"),
+    });
+    if (moved.status !== "committed") throw new Error(JSON.stringify(moved));
+    const after = await read();
+    expect(after.state.snapshots.at(-1)?.date).toBe(date("2026-01-05"));
+    expect(after.sourceDates?.at(-1)).toBe(date("2026-01-05"));
+    expect(after.takenBack).toEqual({ date: date("2026-01-03"), replaced: true });
+    expect(await change("undo-date", moved.revision, { kind: "undo" })).toMatchObject({ status: "committed" });
+    const back = await read();
+    expect(back.state.snapshots).toEqual(before.state.snapshots);
+    expect(back.sourceDates).toEqual(before.sourceDates);
+  });
+
   it("empties a history of one statement and accepts a new first one", async () => {
     const { deps, token, workbook, read, change } = await savedTwice();
     const one = await change("remove-1", (await read()).state.revision, drop("2026-01-02"));

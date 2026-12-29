@@ -275,8 +275,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 75537dc861e3-1 | [privacy.tsx:118](../../src/interfaces/web/presentation/privacy/privacy.tsx#L118) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
 | d603b120b10e-1 | [fix-dialog.tsx:73](../../src/interfaces/web/presentation/statement-fix/fix-dialog.tsx#L73) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
-| 85926d6bccfe-1 | [fix-form.tsx:210](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L210) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| a974f892dd36-1 | [fix-form.tsx:284](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L284) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
+| 85926d6bccfe-1 | [fix-form.tsx:227](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L227) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| a974f892dd36-1 | [fix-form.tsx:301](../../src/interfaces/web/presentation/statement-fix/fix-form.tsx#L301) | button / action | Cancel | SOURCE CLASSIFIED; STATES OPEN |
 | 3198ca5783d1-1 | [fix-start.tsx:22](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L22) | button / action | fix-start | SOURCE CLASSIFIED; STATES OPEN |
 | d8cf7f066934-1 | [fix-start.tsx:68](../../src/interfaces/web/presentation/statement-fix/fix-start.tsx#L68) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | f217f265fce6-1 | [index.html:141](../../src/interfaces/web/public/privacy/index.html#L141) | a / action | Contact email | SOURCE CLASSIFIED; STATES OPEN |

@@ -320,4 +320,14 @@ describe("correcting the money of a saved statement", () => {
     });
     expect(amendStatements(before, FEBRUARY, [], "r2")).toMatchObject({ ok: false });
   });
+
+  it("moves a statement to another date, but never past the one beside it", () => {
+    const before = history();
+    const later = parseIsoDate("2026-02-20") as IsoDate;
+    const moved = changed(amendStatements(before, FEBRUARY, [], "r2", later));
+    expect(moved.snapshots[1]?.date).toBe(later);
+    expect(moved.snapshots[1]?.holdings).toEqual(before.snapshots[1]?.holdings);
+    const first = before.snapshots[0]?.date as IsoDate;
+    expect(amendStatements(before, FEBRUARY, [], "r2", first)).toMatchObject({ ok: false });
+  });
 });

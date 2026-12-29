@@ -178,7 +178,7 @@ function ChangeableStatements(props: {
       <FixGuide picking={fix.picking} />
       {corrections !== undefined && (
         <FixResult fix={fix} putBack>
-          The statement of {fix.changedFrom === null ? "" : formatDateLong(fix.changedFrom)} is corrected.
+          The statement of {fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is corrected.
         </FixResult>
       )}
       <div class="saved-statements-latest">
