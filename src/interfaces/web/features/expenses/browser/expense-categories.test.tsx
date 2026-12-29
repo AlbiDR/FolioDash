@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { act } from "preact/test-utils";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { expenseReport, parseExpenseDay } from "../../../../../core/expenses/work-expenses";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
@@ -40,7 +40,7 @@ function pointAt(row: number): void {
     host
       .querySelectorAll(".expense-category-legend li")
       .item(row)
-      .dispatchEvent(new PointerEvent("pointerenter", { bubbles: false }));
+      .dispatchEvent(new PointerEvent("pointerenter", { bubbles: false, pointerType: "mouse" }));
   });
 }
 const bar = () => host.querySelector<HTMLElement>(".share-bar");
@@ -48,16 +48,18 @@ const bar = () => host.querySelector<HTMLElement>(".share-bar");
 const pieces = () => [...(bar()?.children ?? [])].filter((piece) => piece.getBoundingClientRect().width > 0);
 const standing = () => pieces().map((piece) => piece.hasAttribute("data-active"));
 
-it("makes the piece of the category pointed at stand out, and lets go when the pointer leaves", () => {
+it("makes the piece of the category pointed at stand out, and lets go when the pointer leaves", async () => {
   draw(false);
   expect(standing()).toStrictEqual([false, false, false]);
   pointAt(1);
   expect(bar()?.hasAttribute("data-pointing")).toBe(true);
   expect(standing()).toStrictEqual([false, true, false]);
   void act(() => {
-    host.querySelector(".expense-category-legend")?.dispatchEvent(new PointerEvent("pointerleave"));
+    host.querySelector(".expense-category-legend li:nth-child(2)")?.dispatchEvent(new PointerEvent("pointerleave"));
   });
-  expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+  await vi.waitFor(() => {
+    expect(bar()?.hasAttribute("data-pointing")).toBe(false);
+  });
 });
 
 it("fills the bar from edge to edge with the pieces that have a share, one gap apart", () => {

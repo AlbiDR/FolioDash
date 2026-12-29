@@ -35,7 +35,8 @@ export function HoldingsShareBar(props: {
       <div ref={stick} class="holdings-share-stick">
         <ShareBar
           class="holdings-share"
-          pointing={props.pointed !== null}
+          // A sold fund has no piece, so pointing at it dims none.
+          pointing={props.segments.some((segment) => segment.isin === props.pointed)}
           segments={props.segments.map((segment) => ({
             key: segment.isin,
             share: segment.share,

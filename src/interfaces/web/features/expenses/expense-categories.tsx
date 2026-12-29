@@ -8,6 +8,7 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { formatPercent } from "../../../../core/values/percent";
 import { ShareBar } from "../../presentation/charts/share-bar";
+import { usePointing } from "../../shared/hooks/use-pointing";
 import { ExpenseAmount, categoryToneClass } from "./expense-format";
 
 /**
@@ -23,6 +24,7 @@ export function ExpenseCategories(props: {
 }): JSX.Element {
   const { report, ready, hidden } = props;
   const [pointed, setPointed] = useState<number | null>(null);
+  const pointing = usePointing(setPointed);
   const shares = expenseCategoryShares(report.totalYearly, report.categoryTotals);
   // Hidden amounts show one plain piece, so there is no share to point out.
   const standing = hidden || pointed === null || (report.categoryTotals[pointed] ?? 0) <= 0 ? null : pointed;
@@ -52,22 +54,12 @@ export function ExpenseCategories(props: {
           segments={hidden ? [{ key: "hidden", share: 1, class: "expense-category-masked" }] : pieces}
         />
       )}
-      <ul
-        class="expense-category-legend"
-        onPointerLeave={() => {
-          setPointed(null);
-        }}
-      >
+      <ul class="expense-category-legend">
         {EXPENSE_LABELS.map((label, index) => {
           const amount = report.categoryTotals[index] ?? null;
           const share = shares[index] ?? null;
           return (
-            <li
-              key={label}
-              onPointerEnter={() => {
-                setPointed(index);
-              }}
-            >
+            <li key={label} {...pointing(index)}>
               <span class="expense-category-name">
                 <span class={`expense-category-dot ${categoryToneClass(index)}`} aria-hidden="true" />
                 <span aria-hidden="true">{EXPENSE_SHORT_LABELS[index]}</span>

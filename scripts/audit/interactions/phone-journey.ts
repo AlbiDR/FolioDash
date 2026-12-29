@@ -129,7 +129,7 @@ export async function phoneJourney(context: JourneyContext): Promise<void> {
       );
       // Pointing at or focusing a fund sets its segment of the bar apart and steps the others back, and lets go again.
       await evaluate(
-        "document.querySelectorAll('.portfolio-holdings .holdings-list > li')[1].querySelector('.holding').dispatchEvent(new FocusEvent('focusin',{bubbles:true}))",
+        "document.querySelectorAll('.portfolio-holdings .holdings-list > li')[1].querySelector('.holding').focus({focusVisible:true,preventScroll:true})",
       );
       await delay(WAIT.move);
       await check(
@@ -137,7 +137,7 @@ export async function phoneJourney(context: JourneyContext): Promise<void> {
         "focusing a fund sets its share bar segment apart and steps the others back",
       );
       await evaluate(
-        "document.querySelectorAll('.portfolio-holdings .holdings-list > li')[1].querySelector('.holding').dispatchEvent(new FocusEvent('focusout',{bubbles:true}))",
+        "document.querySelectorAll('.portfolio-holdings .holdings-list > li')[1].querySelector('.holding').blur()",
       );
       await delay(WAIT.move);
       await check(

@@ -337,6 +337,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 0e68a9a07e6e-1 | [tool-row.tsx:64](../../src/interfaces/web/shared/controls/rows/tool-row.tsx#L64) | a / action | row-link plain tool-row | SOURCE CLASSIFIED; STATES OPEN |
 | e2f4780af4e3-1 | [select-field.tsx:28](../../src/interfaces/web/shared/controls/select-field.tsx#L28) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 735aeb8d5a24-1 | [use-pending-action.test.tsx:20](../../src/interfaces/web/shared/hooks/browser/use-pending-action.test.tsx#L20) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 60acd8019877-1 | [use-pointing.test.tsx:21](../../src/interfaces/web/shared/hooks/browser/use-pointing.test.tsx#L21) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6b9aafc8b79c-1 | [use-stage-focus.test.tsx:18](../../src/interfaces/web/shared/hooks/browser/use-stage-focus.test.tsx#L18) | button / action | Elsewhere | SOURCE CLASSIFIED; STATES OPEN |
 | 9cad9846dbc6-1 | [change-cue.test.tsx:83](../../src/interfaces/web/shared/ui/browser/change-cue.test.tsx#L83) | button / action | declined | SOURCE CLASSIFIED; STATES OPEN |
 | 9b1dd5522976-1 | [icons.test.tsx:60](../../src/interfaces/web/shared/ui/browser/icons.test.tsx#L60) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |

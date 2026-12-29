@@ -295,13 +295,25 @@ it("sets the fund pointed at apart in the share bar, and draws no fund again for
   await point("pointerenter");
   expect(active()).toEqual([2]);
   await point("pointerleave");
-  expect(active()).toEqual([]);
+  await vi.waitFor(() => {
+    expect(active()).toEqual([]);
+  });
   await Promise.resolve();
   expect(readFunds()).toBe(0);
   // The same count does see the list drawn again.
   render(<Card />, host);
   expect(readFunds()).toBeGreaterThanOrEqual(funds.length);
   reads.mockRestore();
+});
+
+it("leaves no place between two funds that belongs to neither, so the light does not blink on the way", async () => {
+  await start();
+  fund("A").scrollIntoView({ block: "center", behavior: "instant" });
+  const above = fund("A").getBoundingClientRect();
+  const below = fund("B").getBoundingClientRect();
+  expect(below.top - above.bottom).toBeGreaterThan(4);
+  for (let y = above.bottom - 2; y <= below.top + 2; y += 1)
+    expect(document.elementFromPoint(above.left + 60, y)?.closest(".holdings-list > li"), String(y)).not.toBeNull();
 });
 
 it("keeps the words searched for and the order when the figures change under them", async () => {

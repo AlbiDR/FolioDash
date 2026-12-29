@@ -148,6 +148,10 @@ rule is enforced (UXC-14): **what senses a pointer stays where it is.**
   2026-12-29 in three engines). `shared/controls/actions/stray-press.ts` drops a press that comes within half a second
   on the same spot and lands on something that did not stand there for the first press. A neighbour that did still
   answers.
+- Pointing at a fund or an expense category sets its piece of the share bar apart. The mouse leaving wiped what the
+  keyboard had lit, the gap between two cards put the light out, and a finger scrolling past flashed the bar (reproduced
+  2026-12-29 in three engines). `shared/hooks/use-pointing.ts` keeps the mouse and the
+  keyboard apart, and each item reaches over the gaps before and above it (UXC-16).
 
 ## Layout changes (2026-12-08)
 

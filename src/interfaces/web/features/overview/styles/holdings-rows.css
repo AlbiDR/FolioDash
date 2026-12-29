@@ -44,6 +44,24 @@
 .holdings-list > li.row-leaving {
   z-index: -1;
 }
+/* Under a mouse each card reaches over the gaps before and above it, so no place between two cards belongs to neither and
+ * the light goes from one to the next without a blink (UXC-16). It reaches past the card's own border too, and never to the
+ * right or down, where it would make the list wider or taller than what it holds. */
+@media (hover: hover) and (pointer: fine) {
+  .holdings-list .holding {
+    position: relative;
+  }
+  .holdings-list .holding::before {
+    --reach: calc(-1 * var(--space-2-5) - 1px);
+    content: "";
+    position: absolute;
+    inset: var(--reach) 0 0 var(--reach);
+  }
+  /* A pressed card shrinks, and its reach makes up for it, as press-reach.css does for every other control. */
+  .holdings-list .holding:active::before {
+    inset: calc(var(--reach) - 2% - 2px) calc(-2% - 2px) calc(-2% - 2px) calc(var(--reach) - 2% - 2px);
+  }
+}
 /* Sorting: one list at every width. The words are drawn as a raised button and the native picker sits over them,
  * invisible, so a tap opens the system's own list. */
 .holdings-sort {

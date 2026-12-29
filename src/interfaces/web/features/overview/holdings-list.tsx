@@ -3,6 +3,7 @@ import { useRef } from "preact/hooks";
 import type { OverviewFund } from "./model/overview-model";
 import type { FundColor } from "../../presentation/fund-color";
 import { FundCard } from "../../presentation/cards/fund-card";
+import { usePointing } from "../../shared/hooks/use-pointing";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 
 /**
@@ -28,6 +29,7 @@ export function HoldingsList(props: {
   opened.current ??= new Map(props.still === true ? [] : props.funds.map((fund, turn) => [fund.isin, turn]));
   const turns = opened.current;
   for (const isin of [...props.leaving, ...props.fresh]) turns.delete(isin);
+  const pointing = usePointing(props.onPoint);
   return (
     <ul
       class="holdings-list"
@@ -55,18 +57,7 @@ export function HoldingsList(props: {
             style={turn === undefined ? undefined : chartArrivalOrder(turn)}
             inert={props.leaving.has(fund.isin)}
             aria-hidden={props.leaving.has(fund.isin) ? true : undefined}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") props.onPoint(fund.isin);
-            }}
-            onPointerLeave={() => {
-              props.onPoint(null);
-            }}
-            onFocusIn={() => {
-              props.onPoint(fund.isin);
-            }}
-            onFocusOut={() => {
-              props.onPoint(null);
-            }}
+            {...pointing(fund.isin)}
           />
         );
       })}
