@@ -54,9 +54,9 @@ it("says that a known fund stands under another one's ISIN, and offers no one-pr
   };
   show(own.fullName, ledger.funds);
   await settle();
-  expect(offers(host)).toContain("No, save it");
+  expect(offers(host)).toContain("Yes, I bought or sold");
   show("Another synthetic fund", [own, other]);
   await settle();
   expect(host.textContent).toContain(`In your saved statements that ISIN is ${own.fullName}.`);
-  expect(offers(host)).not.toContain("No, save it");
+  expect(offers(host)).not.toContain("Yes, I bought or sold");
 });

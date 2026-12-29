@@ -13,7 +13,7 @@ import {
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { notices, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { notices, offers, press, settle, saveNothingMoved } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -61,7 +61,7 @@ async function saveWith(result: () => RecordResult | Promise<RecordResult>, chec
   };
   connect(true);
   await settle();
-  await press(host, "No, save it");
+  await saveNothingMoved(host);
   return { connect };
 }
 const now = (): string[][] => notices(host);
@@ -146,11 +146,10 @@ describe("an unknown save, with no spreadsheet connected any more", () => {
     connect(false);
     await expect.poll(now).toEqual([[...WORDS, CONNECT_FIRST]]);
     expect(offers(host)).toEqual([]);
-    expect([...host.querySelectorAll("fieldset")].every((group) => group.disabled)).toBe(true);
     connect(true);
     await expect.poll(now).toEqual([[...WORDS, DO_NOT_REPEAT, CHECK]]);
     await press(host, "Check what happened");
     await expect.poll(now).toEqual(AFTER_CHECK["not-recorded"]);
-    expect(offers(host)).toEqual(["Yes, save it"]);
+    expect(offers(host)).toEqual(["Yes, save it", "No, go back"]);
   });
 });

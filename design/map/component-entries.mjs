@@ -397,13 +397,13 @@ export const components = {
   "Step trail": {
     app: "StepTrail",
     code: ["features/import/steps/step-trail.tsx", "features/import/import-view.tsx", "features/import/styles/steps.css"],
-    variants: { Way: ["File", "List", "Hand"], Step: ["Values", "Money", "Saving", "Done", "Check", "Funds"] }, states: [],
+    variants: { Way: ["File", "List", "Hand"], Step: ["Values", "Money", "Check", "Saving", "Done", "Funds"] }, states: [],
     status: "same",
-    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, the funds that were bought or sold come first and the result is checked before it is saved. Only the hand way has a Funds step. Several statements in one list have a Check step as well; one file is checked on the page of its question.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
+    notes: ["The current step has aria-current=\"step\" and a finished one is read out as completed.", "The steps wrap on a narrow phone.", "A bank file brings the values, so its question about money comes after them; typed by hand, the funds that were bought or sold come first and the result is checked before it is saved. Only the hand way has a Funds step. Every way has a Check step before anything is saved.", "A save nobody can answer for yet stays on the last step; only a confirmed one is past it."],
   },
   "Fact": {
     app: "dl.facts (.stacked for the ruled rows)",
-    code: ["app/styles/typography-and-structure.css", "features/import/cash-questions.tsx", "features/import/cash-summary.tsx", "features/import/saved/replacing-notice.tsx", "features/import/saved/saved-notice.tsx", "features/import/manual/check-step.tsx", "features/expenses/expense-data-tools.tsx"],
+    code: ["app/styles/typography-and-structure.css", "features/import/cash-questions.tsx", "features/import/steps/statement-check.tsx", "features/import/saved/replacing-notice.tsx", "features/import/saved/saved-notice.tsx", "features/import/manual/check-step.tsx", "features/expenses/expense-data-tools.tsx"],
     variants: { Layout: ["Row", "Stacked"] }, states: [],
     status: "same",
     notes: ["Keep the dl, dt and dd elements, so each value is read with its label.", "A long value wraps under its label instead of squeezing it.", "Facts sit side by side where there is room and become ruled rows on a phone.", "The saved values in the replacing notice are these rows too.", "The sentence list (.facts.prose) is drawn on Your data, under Where your data lives, and is not a variant of this part."],

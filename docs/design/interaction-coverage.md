@@ -198,7 +198,9 @@ One row is a source template; a fund-link template can render many controls. All
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:166](../../src/interfaces/web/features/import/cash-fund-question.tsx#L166) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | c41f2eeda4da-1 | [cash-fund-question.tsx:257](../../src/interfaces/web/features/import/cash-fund-question.tsx#L257) | button / action | I did not buy or sell this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 1b97bd0d6368-1 | [cash-questions.tsx:316](../../src/interfaces/web/features/import/cash-questions.tsx#L316) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
+| e0101ee3e015-1 | [cash-questions.tsx:276](../../src/interfaces/web/features/import/cash-questions.tsx#L276) | button / action | No | SOURCE CLASSIFIED; STATES OPEN |
+| 2ab1e0dcdb13-1 | [cash-questions.tsx:279](../../src/interfaces/web/features/import/cash-questions.tsx#L279) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
+| 8398cd5b6514-1 | [cash-questions.tsx:401](../../src/interfaces/web/features/import/cash-questions.tsx#L401) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:62](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L62) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 1d74a8bb051c-1 | [excel-confirm-stage.tsx:126](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L126) | button / action | Yes, save | SOURCE CLASSIFIED; STATES OPEN |
 | 0f84f8f84d97-1 | [excel-dates-step.tsx:161](../../src/interfaces/web/features/import/excel-dates-step.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -218,9 +220,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 3cadc3a20551-1 | [type-month.tsx:262](../../src/interfaces/web/features/import/history/type-month.tsx#L262) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 221fce274f9c-1 | [type-month.tsx:265](../../src/interfaces/web/features/import/history/type-month.tsx#L265) | button / action | Back to the list | SOURCE CLASSIFIED; STATES OPEN |
 | 508bd77a146e-1 | [unfinished-import.tsx:48](../../src/interfaces/web/features/import/history/unfinished-import.tsx#L48) | button / action | Go on | SOURCE CLASSIFIED; STATES OPEN |
-| 82743294ecac-1 | [import-review.tsx:159](../../src/interfaces/web/features/import/import-review.tsx#L159) | button / action | Add it to your history | SOURCE CLASSIFIED; STATES OPEN |
+| 82743294ecac-1 | [import-review.tsx:172](../../src/interfaces/web/features/import/import-review.tsx#L172) | button / action | Add it to your history | SOURCE CLASSIFIED; STATES OPEN |
 | 8c76ac6db566-1 | [import-view.tsx:450](../../src/interfaces/web/features/import/import-view.tsx#L450) | button / action | Back to adding one statement | SOURCE CLASSIFIED; STATES OPEN |
-| 224040e16ba3-1 | [check-step.tsx:141](../../src/interfaces/web/features/import/manual/check-step.tsx#L141) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | c55ea444ffb8-1 | [fresh-card.tsx:92](../../src/interfaces/web/features/import/manual/fresh-card.tsx#L92) | button / action | {'Add the shares of ${name}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 66348e44d696-1 | [fresh-card.tsx:105](../../src/interfaces/web/features/import/manual/fresh-card.tsx#L105) | button / action | {'Remove ${name} from this entry'} | SOURCE CLASSIFIED; STATES OPEN |
 | 231cc2dc83db-1 | [kept-entry.tsx:30](../../src/interfaces/web/features/import/manual/kept-entry.tsx#L30) | button / action | Start over | SOURCE CLASSIFIED; STATES OPEN |
@@ -244,6 +245,7 @@ One row is a source template; a fund-link template can render many controls. All
 | d11e226561ce-1 | [average-paid.tsx:40](../../src/interfaces/web/features/import/shares/average-paid.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 3f260bb978a9-1 | [share-count.tsx:67](../../src/interfaces/web/features/import/shares/share-count.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8a883605946e-1 | [import-ways.tsx:50](../../src/interfaces/web/features/import/steps/import-ways.tsx#L50) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
+| a4568c10636f-1 | [statement-check.tsx:136](../../src/interfaces/web/features/import/steps/statement-check.tsx#L136) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 13b04a79ab3c-1 | [statement-day.tsx:46](../../src/interfaces/web/features/import/steps/statement-day.tsx#L46) | button / action | Use this date | SOURCE CLASSIFIED; STATES OPEN |
 | dbf82249854a-1 | [fund-value-card.tsx:76](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L76) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 7718469ee2bf-1 | [history-table.tsx:16](../../src/interfaces/web/features/overview/history-table.tsx#L16) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |

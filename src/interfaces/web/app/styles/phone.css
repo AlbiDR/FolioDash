@@ -86,7 +86,7 @@
 
   .import > *,
   .connection > *,
-  .review > *,
+  .review-step > *,
   .screen > *,
   .account > * {
     min-width: 0;

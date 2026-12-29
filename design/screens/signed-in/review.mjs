@@ -67,33 +67,17 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   if (wrong) text(foot, wrong, "small/regular", "color/loss", { name: "Error", fill: true });
 }
 
-export function summary(p, phone, date, rows) {
-  const s = P.group(p, "What will be recorded", "space/2");
-  P.h(s, `What will be recorded for ${date}`, "body/semibold");
-  for (const [f, action, inn, out, net] of rows) {
-    P.divider(s);
-    text(s, f.name, "small/semibold", "color/text", { fill: true });
-    const cells = [["After this update", action], ["You paid", inn], ["You received", out], ["Net invested", net]];
-    if (phone) for (let i = 0; i < 4; i += 2) P.facts(s, false, cells.slice(i, i + 2));
-    else P.facts(s, false, cells);
-  }
-  P.hint(s, "Check the money added and received for each fund, including both sides of any switch. Percentages that depend on when cash moved are estimates.");
+/** One fund in the step before the save: what it gained or lost, and what was said of it (steps/told-list.tsx). */
+export function told(p, name, amount, words, first, tone = "color/gain") {
+  if (!first) P.divider(p);
+  const box = frame(p, { name: "Told · " + name, layout: "v", gap: "space/1", pad: ["space/2", "space/0"] });
+  const line = frame(box, { name: "Name and outcome", layout: "h", main: "spaceBetween", cross: "baseline" });
+  text(line, name, "small/semibold", "color/text");
+  text(line, amount, "small/semibold", tone);
+  P.para(box, words);
 }
 
-/** What a first statement comes to, as the hand entry shows it (steps/first-result.tsx). */
-function firstResult(p, date, funds, opening, invested, gain, worth) {
-  const s = P.group(p, "What will be recorded", "space/2");
-  P.h(s, `What will be recorded for ${date}`, "body/semibold");
-  const facts = P.group(s, "Facts", "space/0");
-  P.fact(facts, "You have put in", invested);
-  P.gainFact(facts, "Your gain so far", gain);
-  P.fact(facts, "On " + date, worth);
-  const t = frame(s, { name: "Each fund", layout: "v", gap: "space/0" });
-  instance(t, C["Table row"], { Kind: "Head", First: "Fund", Second: "Put in", Third: "Worth" }, P.full);
-  funds.forEach((f, i) => instance(t, C["Table row"], { Kind: "Row", First: f.name, Second: opening[i] + "€", Third: f.value }, P.full));
-}
-
-const RAIL = 336; // room for its longest button, "Keep these answers and continue"
+const RAIL = 336;
 export function rail(p, phone, o) {
   const r = P.sheet(p, "Ready rail", true, { box: phone ? {} : { sizingH: "fixed", w: RAIL } });
   P.h(r, o.head, "body/semibold");
@@ -105,17 +89,15 @@ export function rail(p, phone, o) {
   const after = P.fact(facts, o.gain ? "You have put in" : "Net invested after", o.after ?? "Pending");
   if (o.gain) P.gainFact(facts, "Your gain so far", o.gain);
   if (!o.after) P.fix(after, { name: "Value" }, { fill: { $var: "color/muted" } });
-  if (o.outlook) P.hint(r, o.outlook);
   if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
   P.hint(r, o.foot);
 }
 
 /**
- * mode: "quick" (the one-press routine day), "asking" (nothing answered yet), "answered" (money moved), "opening" (first statement).
- * review: true inside a longer import, where nothing is saved yet.
+ * mode: "quick" (the routine day, answered with one press), "asking" (nothing answered yet), "answered" (money moved), "opening" (first statement).
  */
 export function questions(parent, phone, o) {
-  const { mode, date = "17 December 2026", since = "15 December 2026", review = false, funds = FUNDS } = o;
+  const { mode, date = "17 December 2026", since = "15 December 2026", funds = FUNDS } = o;
   const cols = frame(parent, { name: "Questions", layout: phone ? "v" : "h", gap: phone ? "space/3" : "space/4", cross: "min" });
   const main = P.group(cols, "Questions body", "space/3");
   P.divider(main);
@@ -127,7 +109,7 @@ export function questions(parent, phone, o) {
     : "Switches and payouts count too. Price changes do not.");
   if (mode === "quick") {
     text(main, `Did you buy or sell any funds since ${since}?`, "small/semibold", "color/text", { fill: true });
-    P.actions(main, phone, [["No, save it", "Accent", 220], ["Yes, I bought or sold", "Secondary", 240]]);
+    P.actions(main, phone, [["No", "Accent", 120], ["Yes, I bought or sold", "Secondary", 240]]);
     P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
   }
   if (mode === "answered" || mode === "asking") {
@@ -143,8 +125,6 @@ export function questions(parent, phone, o) {
   }
   const opening = o.openings ?? ["17˙610,00", "12˙210,00", "1˙930,00"], amounts = o.amounts ?? [["500,00", ""], ["", "250,00"], ["", ""]];
   funds.forEach((f, i) => fundCard(main, f, mode === "opening" ? { state: null, before: false, opening: opening[i] } : { state: f.fresh ? "New fund" : "Still held", amounts: mode === "answered" ? amounts[i] : undefined, asked: o.shares && i === 0 }, phone));
-  const money = amounts.map((pair) => pair.map((x) => `${x || "0,00"}€`));
-  const after = o.after ?? ["18˙110,00€", "11˙960,00€", "1˙930,00€"];
   const first = mode === "opening", asking = mode === "asking";
   if (o.shares) { // what stays as the last statement listed it (kept-shares.tsx)
     openHead(main, "Same shares as last time");
@@ -152,18 +132,15 @@ export function questions(parent, phone, o) {
     P.fact(main, funds[1].name, "344,221 shares at 39,14€");
     P.fact(main, funds[2].name, "60,012 shares at 48,44€");
   }
-  if (mode === "answered") summary(main, phone, date, funds.map((f, i) => [f, "Still held", ...money[i], after[i]]));
-  if (first) firstResult(main, date, funds, opening, o.total ?? "31˙750,00€", o.gain ?? "+9˙964,65€", o.worth ?? TOTAL);
   const answered = asking ? 0 : funds.length;
   rail(cols, phone, {
-    head: review ? "Ready to continue?" : "Ready to save?", date,
+    head: "Ready to continue?", date,
     share: mode === "quick" ? undefined : answered / funds.length,
     status: mode === "quick" ? "Same funds as your last statement. Nothing else to answer." : asking ? `${answered} of ${funds.length} funds answered.` : "Every fund is answered.",
     gain: first ? o.gain ?? "+9˙964,65€" : undefined,
     before: o.total ?? "31˙750,00€",
     after: asking ? undefined : first ? o.total ?? "31˙750,00€" : mode === "answered" ? o.totalAfter ?? "32˙000,00€" : o.total ?? "31˙750,00€",
-    button: mode === "quick" ? undefined : review ? "Keep these answers and continue" : "Yes, save it",
-    outlook: o.outlook,
-    foot: review ? "Nothing is saved until you review the complete history and confirm." : "Saves to your own Google Sheet.",
+    button: mode === "quick" ? undefined : "Continue",
+    foot: "Nothing is saved yet. You see what it comes to first.",
   });
 }

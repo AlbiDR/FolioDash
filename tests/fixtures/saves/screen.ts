@@ -37,6 +37,19 @@ export async function press(host: HTMLElement, label: string): Promise<void> {
   await settle();
 }
 
+/** Answers a routine day with "No", which shows what the statement comes to. */
+export async function sayNothingMoved(host: HTMLElement): Promise<void> {
+  const question = host.querySelector<HTMLElement>(".quick-decision");
+  if (question === null) throw new Error(`No routine question. Offered: ${offers(host).join(" | ")}`);
+  await press(question, "No");
+}
+
+/** Goes from the questions to what they come to, and saves it. */
+export async function saveNothingMoved(host: HTMLElement): Promise<void> {
+  await sayNothingMoved(host);
+  await press(host, "Yes, save it");
+}
+
 /** Two presses in one turn of the event loop, so no render comes between them. */
 export async function pressTwice(host: HTMLElement, label: string): Promise<void> {
   const found = [...host.querySelectorAll("button")].find((button) => (button.textContent || "").trim() === label);

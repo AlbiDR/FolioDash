@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { DateField, isLateDate, todayOnDevice } from "../../presentation/date-field";
 import { SelectField } from "../../shared/controls/select-field";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -10,6 +10,7 @@ import { isOlderDay, savedDayText } from "../../../../applications/import/excel-
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { statementDateIssue } from "../../../../core/statements/import-plan";
 import { Button } from "../../shared/controls/actions/button";
+import { useImportStep } from "./steps/use-import-step";
 import { StatementDay } from "./steps/statement-day";
 import type { DateSource } from "../../../../core/statements/statement-date";
 import type { ImportReview, RemoteSave } from "../../../../applications/import/import-model";
@@ -47,10 +48,14 @@ export function Review(props: {
   readonly workbookId: string | undefined;
   readonly onSaveLock?: (locked: boolean) => void;
   readonly locked?: boolean;
+  readonly onChecking: (checking: boolean) => void;
 }): JSX.Element {
   const { review, sheetIndex, date } = props;
   // This file review and its answers belong to the ledger the reviewer started from.
   const [reviewedLedger] = useState(props.ledger);
+  /** What the answers come to is on screen, alone: the file, its day and the questions wait behind it. */
+  const [checking, setChecking] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const [doubt, setDoubt] = useState(() =>
     review.dateCandidate === null
       ? null
@@ -70,121 +75,135 @@ export function Review(props: {
         ? (statementDateIssue(chosen, previous, cadence)?.message ?? null)
         : savedDayText(chosen, reviewedLedger, cadence);
 
+  /** What the questions are about, once the sheet can be read and its day fits. */
+  const asked =
+    sheet?.outcome.ok === true && doubt === null && refusal === null && !older && chosen !== null
+      ? { name: sheet.name, raw: sheet.raw, statement: sheet.outcome.statement, date: chosen }
+      : null;
+  useImportStep(root, checking ? "2" : "1", ":scope > .review-step:not([hidden])");
+
   return (
-    <div class="review">
-      <div class="review-intro">
-        <h3>Read from your file</h3>
-        <p>Check the date, then answer the one question below.</p>
+    <div class="review" ref={root}>
+      <div class="review-step" hidden={checking}>
+        <div class="review-intro">
+          <h3>Read from your file</h3>
+          <p>Check the date, then answer the one question below.</p>
+        </div>
+
+        {doubt !== null && review.dateCandidate !== null ? (
+          <StatementDay
+            id="statement-date"
+            question={{
+              title: "Which day is this statement from?",
+              message: dateDoubtText(doubt, review.dateCandidate.date),
+            }}
+            proposed={doubt.suggested}
+            disabled={props.locked}
+            onDay={(day) => {
+              setDoubt(null);
+              props.onDate(day);
+            }}
+          />
+        ) : (
+          <DateField
+            id="statement-date"
+            label="Statement date"
+            class="statement-date"
+            hint={
+              <>
+                {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
+                {review.dateCandidate === null || review.dateCandidate.date !== chosen
+                  ? ""
+                  : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}
+                .
+              </>
+            }
+            value={date}
+            onDate={props.onDate}
+            notAfter={today}
+            disabled={props.locked}
+          />
+        )}
+
+        {review.sheets.length === 0 ? (
+          <Notice tone="error" level={4} title="No holdings sheet found">
+            <p>
+              None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as
+              the bank exported it.
+            </p>
+          </Notice>
+        ) : (
+          <>
+            {review.sheets.length > 1 && (
+              <SelectField
+                id="sheet-choice"
+                label="Sheet to import"
+                class="statement-sheet"
+                disabled={props.locked}
+                value={String(sheetIndex)}
+                onChange={(value) => {
+                  props.onSheet(Number(value));
+                }}
+              >
+                {review.sheets.map((entry, index) => (
+                  <option key={entry.name} value={String(index)}>
+                    {entry.name}
+                    {entry.outcome.ok ? "" : " (has problems)"}
+                  </option>
+                ))}
+              </SelectField>
+            )}
+            {sheet === undefined ? null : sheet.outcome.ok ? (
+              <>
+                <section class="review-holdings" aria-label="Statement holdings">
+                  <Statement statement={sheet.outcome.statement} />
+                </section>
+                {doubt !== null ? (
+                  <p class="hint">Say which day it is from to continue.</p>
+                ) : refusal !== null ? (
+                  <Notice tone="warning" level={4} title="This statement cannot be added here">
+                    <p>{refusal}</p>
+                  </Notice>
+                ) : older ? (
+                  <Notice
+                    tone="info"
+                    level={4}
+                    title="This day is before your last statement"
+                    action={<Button onClick={props.onEarlier}>Add it to your history</Button>}
+                  >
+                    <p>It goes into your history at its own place, and FolioDash asks about its money there.</p>
+                  </Notice>
+                ) : chosen === null ? (
+                  <p class="hint">Choose the statement date above to continue.</p>
+                ) : null}
+              </>
+            ) : (
+              <Issues issues={sheet.outcome.issues} />
+            )}
+          </>
+        )}
       </div>
-
-      {doubt !== null && review.dateCandidate !== null ? (
-        <StatementDay
-          id="statement-date"
-          question={{
-            title: "Which day is this statement from?",
-            message: dateDoubtText(doubt, review.dateCandidate.date),
+      {asked !== null && (
+        <CashQuestions
+          key={`${asked.name}-${asked.date}`}
+          statement={asked.statement}
+          date={asked.date}
+          ledger={reviewedLedger}
+          listed={props.listed}
+          {...(props.units === undefined ? {} : { units: props.units })}
+          createRevision={props.createRevision}
+          source={{ sheetName: asked.name, sheet: asked.raw }}
+          {...(props.save === undefined ? {} : { save: props.save })}
+          workbookId={props.workbookId}
+          {...(props.onSaveLock === undefined ? {} : { onSaveLock: props.onSaveLock })}
+          onChecking={(on) => {
+            setChecking(on);
+            props.onChecking(on);
           }}
-          proposed={doubt.suggested}
-          disabled={props.locked}
-          onDay={(day) => {
-            setDoubt(null);
-            props.onDate(day);
+          onRecord={(next) => {
+            props.onRecord(next, asked.date);
           }}
         />
-      ) : (
-        <DateField
-          id="statement-date"
-          label="Statement date"
-          class="statement-date"
-          hint={
-            <>
-              {chosen === null ? "Choose the day this statement was exported" : formatDateLong(chosen)}
-              {review.dateCandidate === null || review.dateCandidate.date !== chosen
-                ? ""
-                : `, ${SOURCE_TEXT[review.dateCandidate.source]}`}
-              .
-            </>
-          }
-          value={date}
-          onDate={props.onDate}
-          notAfter={today}
-          disabled={props.locked}
-        />
-      )}
-
-      {review.sheets.length === 0 ? (
-        <Notice tone="error" level={4} title="No holdings sheet found">
-          <p>
-            None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as the
-            bank exported it.
-          </p>
-        </Notice>
-      ) : (
-        <>
-          {review.sheets.length > 1 && (
-            <SelectField
-              id="sheet-choice"
-              label="Sheet to import"
-              class="statement-sheet"
-              disabled={props.locked}
-              value={String(sheetIndex)}
-              onChange={(value) => {
-                props.onSheet(Number(value));
-              }}
-            >
-              {review.sheets.map((entry, index) => (
-                <option key={entry.name} value={String(index)}>
-                  {entry.name}
-                  {entry.outcome.ok ? "" : " (has problems)"}
-                </option>
-              ))}
-            </SelectField>
-          )}
-          {sheet === undefined ? null : sheet.outcome.ok ? (
-            <>
-              <section class="review-holdings" aria-label="Statement holdings">
-                <Statement statement={sheet.outcome.statement} />
-              </section>
-              {doubt !== null ? (
-                <p class="hint">Say which day it is from to continue.</p>
-              ) : refusal !== null ? (
-                <Notice tone="warning" level={4} title="This statement cannot be added here">
-                  <p>{refusal}</p>
-                </Notice>
-              ) : older ? (
-                <Notice
-                  tone="info"
-                  level={4}
-                  title="This day is before your last statement"
-                  action={<Button onClick={props.onEarlier}>Add it to your history</Button>}
-                >
-                  <p>It goes into your history at its own place, and FolioDash asks about its money there.</p>
-                </Notice>
-              ) : chosen === null ? (
-                <p class="hint">Choose the statement date above to continue.</p>
-              ) : (
-                <CashQuestions
-                  key={`${sheet.name}-${chosen}`}
-                  statement={sheet.outcome.statement}
-                  date={chosen}
-                  ledger={reviewedLedger}
-                  listed={props.listed}
-                  {...(props.units === undefined ? {} : { units: props.units })}
-                  createRevision={props.createRevision}
-                  source={{ sheetName: sheet.name, sheet: sheet.raw }}
-                  {...(props.save === undefined ? {} : { save: props.save })}
-                  workbookId={props.workbookId}
-                  {...(props.onSaveLock === undefined ? {} : { onSaveLock: props.onSaveLock })}
-                  onRecord={(next) => {
-                    props.onRecord(next, chosen);
-                  }}
-                />
-              )}
-            </>
-          ) : (
-            <Issues issues={sheet.outcome.issues} />
-          )}
-        </>
       )}
     </div>
   );

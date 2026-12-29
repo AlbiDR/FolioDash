@@ -10,7 +10,14 @@ import {
   oneMonth,
   reviewedFile,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { chooseFile, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import {
+  chooseFile,
+  offers,
+  press,
+  settle,
+  type,
+  saveNothingMoved,
+} from "../../../../../../tests/fixtures/saves/screen";
 // In the app's order (app/main.tsx): two rules of one strength are settled by which comes last.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
@@ -50,7 +57,7 @@ async function openQuestions(): Promise<void> {
   );
   await settle();
   await chooseFile(host, "#statement-file", "synthetic", "synthetic.xlsx");
-  await expect.poll(() => offers(host)).toContain("No, save it");
+  await expect.poll(() => offers(host)).toContain("Yes, I bought or sold");
 }
 
 function found(selector: string): HTMLElement {
@@ -80,7 +87,7 @@ it("keeps the ISIN small and muted, under the start of the fund's name", async (
 
 it("shows the way to the portfolio after a save as the main button, and keeps it a link", async () => {
   await openQuestions();
-  await press(host, "No, save it");
+  await saveNothingMoved(host);
   await expect.poll(() => host.querySelector(".import-saved-actions")).not.toBeNull();
   const back = found(".import-saved-actions > a");
   expect(back.textContent).toBe("See my portfolio");
@@ -99,4 +106,22 @@ it("shows the way to the portfolio after a save as the main button, and keeps it
   expect(look(back).textDecorationLine).toBe("none");
   const another = found(".import-saved-actions > button");
   expect(back.getBoundingClientRect().height).toBeCloseTo(another.getBoundingClientRect().height, 0);
+});
+
+it("shows what a file comes to before it is saved, and gives the questions back as they were left", async () => {
+  await openQuestions();
+  await press(host, "Yes, I bought or sold");
+  await type(host, ".cash-movement-fields .field:first-child input", "50");
+  await press(host, "Continue");
+  await expect.poll(() => document.activeElement?.textContent).toBe("Is this right?");
+  expect(offers(host)).toEqual(expect.arrayContaining(["Yes, save it", "No, go back"]));
+  expect(offers(host)).not.toContain("Continue");
+  const result = found(".manual-result").textContent;
+  for (const words of ["You paid in+50,00€", "Your funds gained", "What changed", "You paid 50,00€"])
+    expect(result).toContain(words);
+  expect(host.querySelector("#statement-date")?.getClientRects().length).toBe(0);
+  await press(host, "No, go back");
+  await expect.poll(() => document.activeElement?.textContent).toBe("Bought and sold");
+  expect(host.querySelector<HTMLInputElement>(".cash-movement-fields input")?.value).toContain("50");
+  expect(offers(host)).toContain("Continue");
 });

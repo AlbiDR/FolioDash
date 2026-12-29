@@ -7,7 +7,7 @@ import { C } from "../../parts/components.mjs";
 import { ways, JSON_ROW } from "../import.mjs";
 import * as kit from "../wrong-kit.mjs";
 import * as P from "./parts.mjs";
-import { questions, figure, found, day, FUNDS } from "./review.mjs";
+import { questions, figure, found, day, FUNDS, told } from "./review.mjs";
 
 /** What a sheet holds on desktop: 1185 less the page, the sheet around it and its edges. */
 const SHEET = 1185 - 2 * 16 - 2 * 24 - 2;
@@ -236,16 +236,31 @@ function manualCards(body, phone) {
     fundFoot(c, "Gain since 15 Dec", "+12,41€");
   });
 }
-function told(p, name, amount, words, first) {
-  if (!first) P.divider(p);
-  const box = frame(p, { name: "Told · " + name, layout: "v", gap: "space/1", pad: ["space/2", "space/0"] });
-  const line = frame(box, { name: "Name and outcome", layout: "h", main: "spaceBetween", cross: "baseline" });
-  text(line, name, "small/semibold", "color/text");
-  text(line, amount, "small/semibold", "color/gain");
-  P.para(box, words);
-}
 function manualCheck(body, phone) {
-  const s = manualStep(body, phone, "Check", "Is this right?", "Nothing is saved yet.");
+  checkOf(manualStep(body, phone, "Check", "Is this right?", "Nothing is saved yet."), phone, (words, changed) => {
+    told(changed, FUNDS[0].name, "+151,81€", "Bought for 500,00€. Shares 1˙507,796 → 1˙537,5. Average paid 10,91€ a share, worked out", true);
+    told(changed, FUNDS[2].name, "+12,41€", "Only the price changed");
+    const same = frame(words, { name: "What stays the same", layout: "v", gap: "space/1", pad: "space/3", radius: "shape/md", stroke: "edge/raised", fill: "color/surface-2" });
+    text(same, "What stays the same", "body/semibold", "color/text", { fill: true });
+    P.hint(same, `Value: ${FUNDS[1].name}. You left it empty.`);
+    P.hint(same, "Shares: 2 of 3 funds.");
+  });
+}
+// the same step for a bank file (steps/statement-check.tsx, cash-told.tsx)
+function fileCheck(body, phone) {
+  head(body, "Check");
+  again(body, phone);
+  const s = P.sheet(body, "Review", phone);
+  P.h(s, "Is this right?");
+  P.para(s, "Nothing is saved yet.");
+  checkOf(s, phone, (words, changed) => {
+    told(changed, FUNDS[0].name, "+151,81€", "You paid 500,00€", true);
+    told(changed, FUNDS[1].name, "0,00€", "Same value as last time", false, "color/text");
+    told(changed, FUNDS[2].name, "+12,41€", "Only the price changed");
+  });
+}
+/** What a statement comes to, and the two answers to it. `say` lists the funds. */
+function checkOf(s, phone, say) {
   const both = phone ? P.group(s, "Result", "space/4") : P.columns(s, "Result");
   const result = P.group(both, "Result", "space/2");
   P.fact(result, "On 15 December 2026", "41˙564,95€");
@@ -258,12 +273,7 @@ function manualCheck(body, phone) {
   const words = P.group(both, "Told", "space/3");
   const changed = P.group(words, "What changed", "space/0");
   text(changed, "What changed", "body/semibold", "color/text", { fill: true });
-  told(changed, FUNDS[0].name, "+151,81€", "Bought for 500,00€. Shares 1˙507,796 → 1˙537,5. Average paid 10,91€ a share, worked out", true);
-  told(changed, FUNDS[2].name, "+12,41€", "Only the price changed");
-  const same = frame(words, { name: "What stays the same", layout: "v", gap: "space/1", pad: "space/3", radius: "shape/md", stroke: "edge/raised", fill: "color/surface-2" });
-  text(same, "What stays the same", "body/semibold", "color/text", { fill: true });
-  P.hint(same, `Value: ${FUNDS[1].name}. You left it empty.`);
-  P.hint(same, "Shares: 2 of 3 funds.");
+  say(words, changed);
   P.actions(s, phone, [["Yes, save it", "Accent", 200], ["No, go back"]]);
   P.para(s, "Saves to your own Google Sheet.");
 }
@@ -299,13 +309,14 @@ function replaceReview(body, phone) {
   again(body, phone, "Choose an Excel file");
   const s = P.sheet(body, "Review", phone);
   reviewTop(s, phone, ["09/12/2026", "9 December 2026, from the file name."], RIGHT, RIGHT_TOTAL);
-  questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT, outlook: "Net invested on 15 December 2026 changes from 31˙750,00€ to 32˙000,00€." });
+  questions(s, phone, { mode: "answered", date: "9 December 2026", since: "7 December 2026", funds: RIGHT });
 }
 
 export const states = [
   { page: "Import", title: "Connected, start", draw: start },
   { page: "Import", title: "Review, routine day", draw: review("quick") },
   { page: "Import", title: "Questions answered", draw: review("answered") },
+  { page: "Import", title: "Check before saving", draw: fileCheck },
   { page: "Import", title: "Saved", draw: savedNotice },
   { page: "Import", title: "Typed by hand, funds", draw: manualFunds },
   { page: "Import", title: "Typed by hand, opened again", draw: manualKept },

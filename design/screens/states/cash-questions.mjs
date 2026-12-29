@@ -3,7 +3,7 @@
 // one new fund, and one the demo portfolio closed before.
 import { instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
-import { fundCard, summary, rail } from "../signed-in/review.mjs";
+import { fundCard, rail, told } from "../signed-in/review.mjs";
 import { askDay, historyList, wrongFile } from "../signed-in/history-list.mjs";
 import * as P from "../signed-in/parts.mjs";
 import { message, card, words, hint, heading, field, fix, full } from "../wrong-kit.mjs";
@@ -48,7 +48,7 @@ const moved = (state, added, note) => (p, phone) => {
   P.button(p, phone, "I did not buy or sell this fund", "Secondary", 260);
 };
 const held = (answer) => choice("This fund was closed, and your update gives it a value. Do you hold it again?", answer);
-const RAIL = { head: "Ready to save?", date: DATE, before: "30˙649,57€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
+const RAIL = { head: "Ready to continue?", date: DATE, before: "30˙649,57€", button: "Continue", foot: "Nothing is saved yet. You see what it comes to first." };
 
 // a fund typed by name, then found in the bank's file under its ISIN (steps/same-fund-question.tsx)
 const WHY = "You typed Global Equity without an ISIN, so FolioDash cannot tell which fund of the bank file it is.";
@@ -118,10 +118,13 @@ export const cashQuestions = [
   [["Every question answered, and it still cannot be recorded", (p, c) => {
     message(c, p, "Error", { title: "This cannot be recorded yet", issues: [["", "Choose a day later than the latest saved statement."], ["", "The fund name must be plain text, up to 160 characters."]] });
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "5 of 5 funds answered.", after: "Pending" });
-  }], ["Every question answered: what each fund becomes", (p, c) => {
+  }], ["Every question answered: what each fund did, told before the save", (p, c) => {
     const s = card(c, p, "Summary");
-    summary(s, c.phone, DATE, [[HELD, "Still held", "0,00€", "0,00€", "17˙610,00€"], [NEW, "New fund", "1˙000,00€", "0,00€", "1˙000,00€"], [ZERO, "Still held", "0,00€", "0,00€", "12˙210,00€"],
-      [BACK, "Held again", "2˙500,00€", "0,00€", "1˙399,57€"], [GONE, "Fully sold", "0,00€", "2˙929,88€", "−999,88€"]]);
+    words(s, "What changed", "body/semibold");
+    told(s, HELD.name, "+151,81€", "Only the price changed", true);
+    told(s, NEW.name, "0,00€", "New. You paid 1˙000,00€", false, "color/text");
+    told(s, BACK.name, "0,00€", "Held again. You paid 2˙500,00€", false, "color/text");
+    told(s, GONE.name, "−1,22€", "Sold all. You received 2˙929,88€", false, "color/loss");
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered.", after: "31˙219,69€" });
   }]],
   [["By hand: a new fund removed", (p, c) => message(c, p, "Info", { body: "Clean Energy was removed from this entry. Nothing has been saved.", actions: [["Undo removal"]] })]],

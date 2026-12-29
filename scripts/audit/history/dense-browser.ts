@@ -40,6 +40,8 @@ try {
           input.dispatchEvent(new Event("input", { bubbles: true }));
         });
       });
+      await click("Continue");
+      await waitText("Is this right?");
       await click("Yes, save it");
       await waitText("saved to your spreadsheet and checked");
 

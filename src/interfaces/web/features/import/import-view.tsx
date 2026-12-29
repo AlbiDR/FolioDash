@@ -37,7 +37,7 @@ import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
 import { ImportWays } from "./steps/import-ways";
 import { ImportHeader } from "./steps/import-header";
-import { type ImportPhase, UNREADABLE } from "./steps/import-phase";
+import { fileStep, type ImportPhase, UNREADABLE } from "./steps/import-phase";
 import { ALL_DONE, LAST_STEP, type Step, type StepPlace, type StepWay } from "./steps/step-trail";
 import { ReadingStatus } from "./steps/reading-status";
 import { OpenRow } from "../../shared/controls/open-row";
@@ -108,7 +108,7 @@ export function ImportView(props: {
   const word = useSavedWord();
   const { recorded } = word;
   // Each review is a step of its own, also when one follows another.
-  const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
+  const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase.review : null);
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
   const fileSelection = useRef(0);
   /** A usable file was already under review when the one being read now was chosen. */
@@ -231,7 +231,8 @@ export function ImportView(props: {
   }
   // The sheet stays and takes the size of the step it shows next. A long review is simply there.
   const sheet = useRef<HTMLElement | null>(null);
-  const stage = method === "manual" ? manualStage : batchPlace.stage;
+  const checking = phase.name === "reviewed" && phase.checking === true;
+  const stage = method === "manual" ? manualStage : checking ? "check" : batchPlace.stage;
   useHeightGlide(sheet, [method, phase.name, stage, replacing === null].join(), 1.5, ["--time-notice", "--ease-morph"]);
   // The ways in come first, and one statement is a step further. Once it is saved the ways in are what comes next.
   const place = recorded !== null ? "3" : method !== "file" ? `2 ${method}` : alone ? "2 file" : "1";
@@ -254,11 +255,7 @@ export function ImportView(props: {
         ? LAST_STEP[way]
         : method === "manual"
           ? manualStage
-          : phase.name === "batch"
-            ? batchPlace.step
-            : phase.name === "reviewed"
-              ? 2
-              : 1;
+          : fileStep(phase, batchPlace.step);
   const title = props.historyMode ? "Choose your history files" : "";
   const anySaved =
     props.ledger.snapshots.length > 0 ||
@@ -430,6 +427,9 @@ export function ImportView(props: {
                   date={date}
                   onDate={setDate}
                   onSaveLock={setFileSaveLocked}
+                  onChecking={(on) => {
+                    setPhase({ ...phase, checking: on });
+                  }}
                   locked={saveLocked}
                   ledger={ledger}
                   createRevision={props.createRevision}

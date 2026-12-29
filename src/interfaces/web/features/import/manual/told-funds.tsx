@@ -1,11 +1,10 @@
 import type { ComponentChildren, JSX } from "preact";
-import { Fragment } from "preact";
 import { parseTypedAmount, ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
-import { Signed } from "../../../presentation/figures/signed-figures";
 import { Notice } from "../../../shared/controls/notice";
+import { ToldList } from "../steps/told-list";
 import { doubtWords, readable } from "../shares/share-words";
 import { boxesOf, type EntryReading, happenedTo } from "./held-fund";
 import type { FundEntry, ManualOutcome } from "./manual-path";
@@ -74,34 +73,16 @@ export function ToldFunds(props: { readonly funds: readonly Told[] }): JSX.Eleme
   const hidden = usePrivacy();
   const changed = props.funds.filter((fund) => !isUntouched(fund));
   return (
-    <section class="told" aria-labelledby="told-funds">
-      <h4 id="told-funds">What changed</h4>
-      {changed.length === 0 ? (
-        <p class="hint">Nothing. Every value is the same as last time.</p>
-      ) : (
-        <ul>
-          {changed.map(({ entry, reading }) => {
-            const parts = [moneyOf(entry), ...sharesOf(entry, reading, hidden)].filter((part) => part !== null);
-            return (
-              <li key={entry.id}>
-                <span class="told-fund">
-                  <strong data-travels={entry.kind === "held" ? entry.fund.isin : undefined}>{nameOf(entry)}</strong>
-                  {reading.result !== null && <Signed cents={reading.result} />}
-                </span>
-                <span class="hint">
-                  {parts.map((part, index) => (
-                    <Fragment key={index}>
-                      {index > 0 && ". "}
-                      {part}
-                    </Fragment>
-                  ))}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+    <ToldList
+      none="Nothing. Every value is the same as last time."
+      rows={changed.map(({ entry, reading }) => ({
+        id: entry.id,
+        name: nameOf(entry),
+        travels: entry.kind === "held" ? entry.fund.isin : undefined,
+        result: reading.result,
+        parts: [moneyOf(entry), ...sharesOf(entry, reading, hidden)].filter((part) => part !== null),
+      }))}
+    />
   );
 }
 

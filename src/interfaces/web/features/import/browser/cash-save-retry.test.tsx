@@ -12,7 +12,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { offers, press, settle, saveNothingMoved } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -50,20 +50,20 @@ async function saveWith(result: RecordResult, check?: CheckResult): Promise<read
     host,
   );
   await settle();
-  await press(host, "No, save it");
+  await saveNothingMoved(host);
   return asked.writes;
 }
 
 it("sends the same command again after a save that failed", async () => {
   const writes = await saveWith(RECORD_RESULTS["not-saved"]);
-  await expect.poll(() => offers(host)).toEqual([AGAIN]);
+  await expect.poll(() => offers(host)).toEqual([AGAIN, "No, go back"]);
   await press(host, AGAIN);
   expect(writes).toEqual(["synthetic-command-1", "synthetic-command-1"]);
 });
 
 it.each(["rejected", "damaged"] as const)("sends a new command after one that was refused: %s", async (status) => {
   const writes = await saveWith(RECORD_RESULTS[status]);
-  await expect.poll(() => offers(host)).toEqual([AGAIN]);
+  await expect.poll(() => offers(host)).toEqual([AGAIN, "No, go back"]);
   await press(host, AGAIN);
   expect(writes).toEqual(["synthetic-command-1", "synthetic-command-2"]);
 });
@@ -71,7 +71,7 @@ it.each(["rejected", "damaged"] as const)("sends a new command after one that wa
 it("sends a new command after a check that found nothing", async () => {
   const writes = await saveWith(RECORD_RESULTS.unknown, CHECK_RESULTS["not-recorded"]);
   await press(host, CHECK);
-  await expect.poll(() => offers(host)).toEqual([AGAIN]);
+  await expect.poll(() => offers(host)).toEqual([AGAIN, "No, go back"]);
   await press(host, AGAIN);
   expect(writes).toEqual(["synthetic-command-1", "synthetic-command-2"]);
 });

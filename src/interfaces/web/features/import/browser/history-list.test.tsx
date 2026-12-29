@@ -20,7 +20,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { answerTo, offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, offers, press, settle, saveNothingMoved } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -207,12 +207,12 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   await settle();
   expect(host.textContent).toContain("Is this the same fund?");
   expect(host.textContent).not.toContain("Did you sell all of it?");
-  await press(host, "Yes, save it");
+  await press(host, "Continue");
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
   await answerTo(host, "Is this the same fund?", "Yes");
   expect(host.textContent).toContain("Did you buy or sell any funds since");
-  await press(host, "No, save it");
+  await saveNothingMoved(host);
   expect(sent[0]?.commands).toEqual([expect.objectContaining({ isin: NAMED, action: "Keep", listedAs: LISTED })]);
   // What the bank wrote is sent as the bank wrote it.
   expect(sent[0]?.statement.funds[0]?.isin).toBe(LISTED);
@@ -230,5 +230,5 @@ it("does not ask again once it was said", async () => {
   askSame({ [LISTED]: NAMED });
   await settle();
   expect(host.textContent).not.toContain("Is this the same fund?");
-  expect(offers(host)).toContain("No, save it");
+  expect(offers(host)).toContain("Yes, I bought or sold");
 });

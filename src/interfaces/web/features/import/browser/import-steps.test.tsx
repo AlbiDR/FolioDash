@@ -11,7 +11,15 @@ import {
   oneMonth,
   reviewedFile,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { chooseFile, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import {
+  chooseFile,
+  field,
+  offers,
+  press,
+  settle,
+  type,
+  saveNothingMoved,
+} from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../app/styles/forms-and-buttons.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
@@ -76,10 +84,10 @@ const trail = (): string[] =>
 
 describe("the step trail", () => {
   const AFTER: Readonly<Record<"unknown" | "saved-not-reloaded" | "not-saved" | "recorded", string[]>> = {
-    unknown: ["completed", "completed", "now"],
-    "saved-not-reloaded": ["completed", "completed", "now"],
-    "not-saved": ["completed", "now", "later"],
-    recorded: ["completed", "completed", "completed"],
+    unknown: ["completed", "completed", "completed", "now"],
+    "saved-not-reloaded": ["completed", "completed", "completed", "now"],
+    "not-saved": ["completed", "completed", "now", "later"],
+    recorded: ["completed", "completed", "completed", "completed"],
   };
   it.each(Object.keys(AFTER) as (keyof typeof AFTER)[])("says a save is done only when it is: %s", async (status) => {
     show(
@@ -87,8 +95,8 @@ describe("the step trail", () => {
       () => Promise.resolve(reviewedFile(true)),
     );
     await choose();
-    await expect.poll(trail).toEqual(["completed", "now", "later"]);
-    await press(host, "No, save it");
+    await expect.poll(trail).toEqual(["completed", "now", "later", "later"]);
+    await saveNothingMoved(host);
     await expect.poll(trail).toEqual(AFTER[status]);
   });
   it("starts at the statements of the list, and is not shown before a way in is chosen", async () => {
@@ -202,7 +210,7 @@ it("sets both typed amounts to nothing on I did not buy or sell this fund, and s
     [...host.querySelectorAll<HTMLInputElement>(".cash-movement-fields input")].map((input) => input.value),
   ).toEqual(["0", "0"]);
   expect(asked.writes).toEqual([]);
-  expect(offers(host)).toContain("Yes, save it");
+  expect(offers(host)).toContain("Continue");
 });
 
 describe("from one step to the next", () => {

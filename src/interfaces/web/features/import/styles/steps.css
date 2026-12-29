@@ -153,7 +153,7 @@
 }
 
 /* A quiet way back stands on the text edge of what is above it, as it does straight on a sheet. */
-.review > .quiet-action {
+.review-step > .quiet-action {
   justify-self: start;
   margin-inline-start: calc(-1 * var(--space-2));
   text-align: start;

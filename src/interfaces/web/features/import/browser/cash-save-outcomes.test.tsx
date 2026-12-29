@@ -15,7 +15,7 @@ import {
   statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { offers, press, settle, saveNothingMoved } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -29,8 +29,8 @@ afterEach(() => {
   host.replaceChildren();
 });
 
-const SAVE = "No, save it";
 const RECORD = "Yes, save it";
+const BACK = "No, go back";
 const CHECK = "Check what happened";
 
 async function saveWith(
@@ -63,12 +63,12 @@ async function saveWith(
   };
   connect(WORKBOOK);
   await settle();
-  await press(host, SAVE);
+  await saveNothingMoved(host);
   return { asked, seen, connect, now: () => ({ locked: seen.locks.at(-1), offers: offers(host) }) };
 }
 const LEDGER = oneMonth();
 
-const FREE = { locked: false, offers: [RECORD] };
+const FREE = { locked: false, offers: [RECORD, BACK] };
 const HELD = { locked: true, offers: [CHECK] };
 const AFTER_SAVE: Readonly<Record<Exclude<RecordResult["status"], "recorded">, unknown>> = {
   "saved-not-reloaded": HELD,
@@ -77,7 +77,7 @@ const AFTER_SAVE: Readonly<Record<Exclude<RecordResult["status"], "recorded">, u
   rejected: FREE,
   damaged: FREE,
   // Nothing was saved, but the review is out of date, so it cannot be recorded again as it stands.
-  stale: { locked: false, offers: [] },
+  stale: { locked: false, offers: [BACK] },
 };
 
 describe("after a save", () => {

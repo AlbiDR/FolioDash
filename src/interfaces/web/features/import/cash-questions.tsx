@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
+import { useId, useMemo, useRef, useState } from "preact/hooks";
 import { type PlanRow, applyImport, planImport, underKnownFunds } from "../../../../core/statements/import-plan";
 import { crossedFunds } from "../../../../core/statements/crossed-funds";
 import type { StatementSource } from "../../../../applications/ledger/ledger-service";
@@ -13,18 +13,14 @@ import { type Answer, BLANK, type CashReviewDraft, build } from "./cash-answers"
 import { countChanged, foundMoney, offeredAnswer, sharesUnder, withoutShares } from "./money/found-money";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 import { FundQuestion } from "./cash-fund-question";
-import { CashSummary } from "./cash-summary";
 import { sameFunds } from "./steps/same-fund";
 import { SameFundQuestion } from "./steps/same-fund-question";
 import { EarlierMistake } from "./steps/earlier-mistake";
 import { Signed } from "../../presentation/figures/signed-figures";
-import { ChangeOutlook } from "../../presentation/statement-fix/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
-import { PendingButton } from "../../shared/controls/pending-button";
 import { YesOrNo } from "../../shared/controls/choices/yes-or-no";
 import { countOf } from "../../presentation/count-text";
-import { saveText } from "../../presentation/save-text";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { IssueList } from "../../shared/controls/issue-list";
@@ -33,8 +29,12 @@ import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useImportStep } from "./steps/use-import-step";
 import { firstUnanswered, trackIn } from "./first-unanswered";
 import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
-import { useStatementSave } from "./steps/use-statement-save";
+import { StatementCheck } from "./steps/statement-check";
+import { CashTold } from "./cash-told";
 import "./styles/review.css";
+
+/** The answers are given for one history that stays the same, so only the save itself can find them out of date. */
+const NO_PROBLEMS: readonly string[] = [];
 
 export function CashQuestions(props: {
   readonly statement: ReviewStatement;
@@ -43,10 +43,8 @@ export function CashQuestions(props: {
   readonly cadence?: StatementCadence;
   readonly createRevision: () => string;
   readonly onRecord: (next: LedgerState) => void;
-  /** Collect a reviewed decision locally for a later, explicit whole-history confirmation. */
-  readonly onReview?: (request: RecordRequest, next: LedgerState) => void;
-  readonly initialDraft?: CashReviewDraft;
-  readonly onDraft?: (draft: CashReviewDraft) => void;
+  /** The step before the save takes the place of the questions, or gives it back. */
+  readonly onChecking?: (checking: boolean) => void;
   /** Present once the user has connected a spreadsheet. Without it, a statement is kept in this tab only. */
   readonly save?: RemoteSave;
   /** The spreadsheet connected now. A save keeps the one it was sent to, so a check never looks in another. */
@@ -66,26 +64,19 @@ export function CashQuestions(props: {
   const questions = useRef<HTMLElement>(null);
   const focusAfterRender = useFocusAfterRender();
   const { save } = props;
-  const sending = useStatementSave({
-    save,
-    workbookId: props.workbookId,
-    ledger: props.ledger,
-    onRecord: props.onRecord,
-    onSaveLock: props.onSaveLock,
-  });
-  const { busy, locked, stale } = sending;
-  const [answers, setAnswers] = useState<CashReviewDraft["answers"]>(props.initialDraft?.answers ?? {});
-  const [moneySaid, setMoneyMoved] = useState<"yes" | "no" | "">(props.initialDraft?.moneyMoved ?? "");
+  /** What the answers come to, while the person says whether it is right. The answers wait behind it. */
+  const [checking, setChecking] = useState<{ readonly request: RecordRequest; readonly state: LedgerState } | null>(
+    null,
+  );
+  const [answers, setAnswers] = useState<CashReviewDraft["answers"]>({});
+  const [moneySaid, setMoneyMoved] = useState<"yes" | "no" | "">("");
   const unknown = unknownCategories(props.statement.categories);
-  const [same, setSame] = useState(props.initialDraft?.same ?? {});
-  const [leaveOut, setLeaveOut] = useState(props.initialDraft?.leaveOut ?? false);
+  const [same, setSame] = useState<Readonly<Record<string, string>>>({});
+  const [leaveOut, setLeaveOut] = useState(false);
   const [leaveOutRefused, setLeaveOutRefused] = useState(false);
   const leaveOutQuestion = useRef<HTMLFieldSetElement>(null);
   /** Money the reader has no rule for is left out only on the person's word, whichever button is pressed. */
   const leaveOutWaits = unknown.length > 0 && !leaveOut;
-  useEffect(() => {
-    props.onDraft?.({ answers, moneyMoved: moneySaid, leaveOut, same });
-  }, [answers, moneySaid, leaveOut, same, props.onDraft]);
   const [attempted, setAttempted] = useState(false);
 
   const cadence = props.cadence ?? props.save?.cadence ?? "monthly";
@@ -155,22 +146,19 @@ export function CashQuestions(props: {
     focusAfterRender(() => trackIn(leaveOutQuestion.current));
   }
 
-  /** Saves commands that have already been validated into a recordable result. */
-  function submit(commands: typeof built.commands, state: LedgerState): void {
-    if (props.onReview !== undefined) {
-      props.onReview(requestFor(commands), state);
-      return;
-    }
-    if (save !== undefined) {
-      void sending.send(requestFor(commands));
-      return;
-    }
-    const final = applyImport(props.ledger, props.statement, props.date, commands, props.createRevision(), cadence);
-    if (final.ok) props.onRecord(final.state);
+  /** Shows what valid answers come to. Only the step after this one saves them. */
+  function goOn(commands: typeof built.commands, state: LedgerState): void {
+    setChecking({ request: requestFor(commands), state });
+    props.onChecking?.(true);
+    focusAfterRender(`${prefix}-check-heading`);
+  }
+  function goBack(): void {
+    setChecking(null);
+    props.onChecking?.(false);
+    focusAfterRender(`${prefix}-questions-heading`);
   }
 
   function record(): void {
-    if (locked) return;
     setAttempted(true);
     if (leaveOutWaits) {
       askLeaveOut();
@@ -192,34 +180,18 @@ export function CashQuestions(props: {
       );
       return;
     }
-    submit(built.commands, result.state);
+    goOn(built.commands, result.state);
   }
 
   /** The routine day: every fund is one the portfolio already holds and none had money in or out. */
   const quick = useMemo(() => {
-    if (
-      changed ||
-      crossed.length > 0 ||
-      props.onReview !== undefined ||
-      !needsMoneyQuestion ||
-      !rows.every((row) => row.detected === "Held")
-    )
+    if (changed || crossed.length > 0 || !needsMoneyQuestion || !rows.every((row) => row.detected === "Held"))
       return null;
     const none = buildAnswers({}, "no");
     if (Object.keys(none.errors).length > 0) return null;
     const preview = applyImport(props.ledger, props.statement, props.date, none.commands, "preview", cadence);
     return preview.ok ? { commands: none.commands, state: preview.state } : null;
-  }, [
-    props.ledger,
-    props.statement,
-    props.date,
-    props.onReview,
-    cadence,
-    needsMoneyQuestion,
-    rows,
-    crossed.length,
-    changed,
-  ]);
+  }, [props.ledger, props.statement, props.date, cadence, needsMoneyQuestion, rows, crossed.length, changed]);
   const quickOffered = quick !== null && moneyMoved === "";
   // The one question of a routine day gives its place to the longer one, as a step.
   const head = useRef<HTMLDivElement>(null);
@@ -227,14 +199,13 @@ export function CashQuestions(props: {
   useImportStep(head, place, ":scope > :is(.quick-decision, .choice)");
   useHeightGlide(head, place, Infinity, ["--time-notice", "--ease-morph"]);
 
-  function recordNothingMoved(): void {
-    if (quick === null || locked) return;
+  function goOnUnmoved(): void {
+    if (quick === null) return;
     if (leaveOutWaits) {
       askLeaveOut();
       return;
     }
-    setMoneyMoved("no");
-    submit(quick.commands, quick.state);
+    goOn(quick.commands, quick.state);
   }
 
   function chooseMoneyMoved(): void {
@@ -251,224 +222,210 @@ export function CashQuestions(props: {
   /** And as it would stand once these answers are recorded; only known when every fund is answered and the result is valid. */
   const afterState = result?.ok === true ? result.state : quickOffered ? quick.state : undefined;
   const after = afterState === undefined ? undefined : computeMetrics(afterState).at(-1);
-  const outlook = props.save?.outlook;
-  const outcome = outlook === undefined || afterState === undefined ? undefined : outlook.after(afterState);
-  /** A correction the later statements cannot follow is never sent. */
-  const blocked = outcome?.ok === false;
   const unanswered = Object.keys(built.errors).length;
   const workedOut = (row: PlanRow): boolean => found.get(row.isin)?.paid != null;
   const answered = sameWaits ? 0 : Math.max(0, rows.length - unanswered);
 
   return (
     <>
-      {unknown.length > 0 && (
-        <LeftOutQuestion
-          categories={unknown}
-          checked={leaveOut}
-          onCheck={setLeaveOut}
-          refused={leaveOutRefused}
-          locked={locked}
-          questionRef={leaveOutQuestion}
-        />
-      )}
-      <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
-        <div class="questions-head" ref={head}>
-          <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
-            {latest === undefined ? "How much have you put in?" : "Bought and sold"}
-          </h4>
-          {latest === undefined ? (
-            <p id={`${prefix}-opening-help`}>
-              {rows.every(workedOut)
-                ? `Worked out up to ${formatDateLong(props.date)}, from the shares and the average cost in the file. Correct an amount if you paid fees.`
-                : `For each fund, enter everything you paid in up to ${formatDateLong(props.date)}, minus anything you took out. What it is worth is already filled in.${
-                    rows.some(workedOut) ? " Amounts already there are worked out from the file." : ""
-                  }`}
-            </p>
-          ) : (
-            <p>Switches and payouts count too. Price changes do not.</p>
-          )}
-
-          {asked.map((fund) => (
-            <SameFundQuestion
-              key={fund.isin}
-              fund={fund}
-              refused={attempted}
-              locked={locked}
-              onAnswer={(answer) => {
-                setSame((current) => ({ ...current, [fund.isin]: answer }));
-              }}
-            />
-          ))}
-
-          {quickOffered && latest !== undefined && (
-            <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
-              <p id={`${prefix}-quick-question`} class="quick-question">
-                {moneyQuestion}
+      <div class="review-step" hidden={checking !== null}>
+        {unknown.length > 0 && (
+          <LeftOutQuestion
+            categories={unknown}
+            checked={leaveOut}
+            onCheck={setLeaveOut}
+            refused={leaveOutRefused}
+            locked={false}
+            questionRef={leaveOutQuestion}
+          />
+        )}
+        <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>
+          <div class="questions-head" ref={head}>
+            <h4 id={`${prefix}-questions-heading`} tabIndex={-1}>
+              {latest === undefined ? "How much have you put in?" : "Bought and sold"}
+            </h4>
+            {latest === undefined ? (
+              <p id={`${prefix}-opening-help`}>
+                {rows.every(workedOut)
+                  ? `Worked out up to ${formatDateLong(props.date)}, from the shares and the average cost in the file. Correct an amount if you paid fees.`
+                  : `For each fund, enter everything you paid in up to ${formatDateLong(props.date)}, minus anything you took out. What it is worth is already filled in.${
+                      rows.some(workedOut) ? " Amounts already there are worked out from the file." : ""
+                    }`}
               </p>
-              <PendingButton
-                level="primary"
-                busy={busy}
-                label="No, save it"
-                busyLabel={sending.busyLabel}
-                onClick={recordNothingMoved}
-                disabled={locked || stale || blocked}
-              />
-              <Button onClick={chooseMoneyMoved} disabled={locked}>
-                Yes, I bought or sold
-              </Button>
-              {!leaveOutWaits && (
-                <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
-              )}
-            </div>
-          )}
+            ) : (
+              <p>Switches and payouts count too. Price changes do not.</p>
+            )}
 
-          {needsMoneyQuestion && !quickOffered && !sameWaits && (
-            <fieldset
-              class="choice"
-              disabled={locked}
-              aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}
-            >
-              <legend>{moneyQuestion}</legend>
-              {changed && (
-                <p class="hint">
-                  Some share counts changed since your last statement. The amounts the file can tell are filled in
-                  below: check them, and enter the ones that are missing.
-                </p>
-              )}
-              <YesOrNo question={moneyQuestion} value={moneyMoved} onAnswer={setMoneyMoved} />
-              <ShowWhen value={moneyMoved === "yes"}>
-                <EarlierMistake />
-              </ShowWhen>
-              <Disclosure
-                summary="What counts as buying or selling"
-                description="Extra investments, partial sales, distributions, switches."
-              >
-                <p class="hint">
-                  Include extra investments, partial sales, cash distributions and switches. New funds and full sales
-                  are reviewed separately below. For a switch, enter what you received from the old fund and what you
-                  paid into the new one.
-                </p>
-                <p id={`${prefix}-movement-help`} class="hint">
-                  <strong>You paid</strong> is what a purchase cost you, and money switched into a fund.{" "}
-                  <strong>You received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
-                  and switches out, not just the profit. Enter 0 where there was none.
-                </p>
-              </Disclosure>
-            </fieldset>
-          )}
-        </div>
-        <div class="questions-body">
-          {(sameWaits ? [] : rows).map((row) => {
-            const answer = answerOf(row);
-            const error = built.errors[row.isin];
-            const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
-            return (
-              <FundQuestion
-                key={row.isin}
-                row={row}
-                listedAs={listedAs(row.isin)}
-                answer={answer}
-                found={found.get(row.isin)}
-                error={error}
-                showMoney={showMoney}
-                attempted={attempted}
-                locked={locked}
-                prefix={prefix}
-                update={update}
+            {asked.map((fund) => (
+              <SameFundQuestion
+                key={fund.isin}
+                fund={fund}
+                refused={attempted}
+                locked={false}
+                onAnswer={(answer) => {
+                  setSame((current) => ({ ...current, [fund.isin]: answer }));
+                }}
               />
-            );
-          })}
-        </div>
-        <div class="questions-foot">
-          <ShowWhen value={result?.ok === false && result.issues}>
-            {(issues) => (
-              <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
-                <h4>This cannot be recorded yet</h4>
-                <IssueList items={issues.map((issue) => issue.message)} />
+            ))}
+
+            {quickOffered && latest !== undefined && (
+              <div class="quick-decision" role="group" aria-labelledby={`${prefix}-quick-question`}>
+                <p id={`${prefix}-quick-question`} class="quick-question">
+                  {moneyQuestion}
+                </p>
+                <Button level="primary" onClick={goOnUnmoved}>
+                  No
+                </Button>
+                <Button onClick={chooseMoneyMoved}>Yes, I bought or sold</Button>
+                {!leaveOutWaits && (
+                  <p class="hint">Same funds as your last statement, so there is nothing else to answer.</p>
+                )}
+              </div>
+            )}
+
+            {needsMoneyQuestion && !quickOffered && !sameWaits && (
+              <fieldset class="choice" aria-invalid={attempted && moneyMoved === "" ? "true" : undefined}>
+                <legend>{moneyQuestion}</legend>
+                {changed && (
+                  <p class="hint">
+                    Some share counts changed since your last statement. The amounts the file can tell are filled in
+                    below: check them, and enter the ones that are missing.
+                  </p>
+                )}
+                <YesOrNo question={moneyQuestion} value={moneyMoved} onAnswer={setMoneyMoved} />
+                <ShowWhen value={moneyMoved === "yes"}>
+                  <EarlierMistake />
+                </ShowWhen>
+                <Disclosure
+                  summary="What counts as buying or selling"
+                  description="Extra investments, partial sales, distributions, switches."
+                >
+                  <p class="hint">
+                    Include extra investments, partial sales, cash distributions and switches. New funds and full sales
+                    are reviewed separately below. For a switch, enter what you received from the old fund and what you
+                    paid into the new one.
+                  </p>
+                  <p id={`${prefix}-movement-help`} class="hint">
+                    <strong>You paid</strong> is what a purchase cost you, and money switched into a fund.{" "}
+                    <strong>You received</strong> is the whole amount paid out by sales, withdrawals, cash distributions
+                    and switches out, not just the profit. Enter 0 where there was none.
+                  </p>
+                </Disclosure>
+              </fieldset>
+            )}
+          </div>
+          <div class="questions-body">
+            {(sameWaits ? [] : rows).map((row) => {
+              const answer = answerOf(row);
+              const error = built.errors[row.isin];
+              const showMoney = moneyMoved === "yes" && (row.detected === "Held" || row.detected === "Reappeared");
+              return (
+                <FundQuestion
+                  key={row.isin}
+                  row={row}
+                  listedAs={listedAs(row.isin)}
+                  answer={answer}
+                  found={found.get(row.isin)}
+                  error={error}
+                  showMoney={showMoney}
+                  attempted={attempted}
+                  locked={false}
+                  prefix={prefix}
+                  update={update}
+                />
+              );
+            })}
+          </div>
+          <div class="questions-foot">
+            <ShowWhen value={result?.ok === false && result.issues}>
+              {(issues) => (
+                <LiveStatus as="div" class="review-problem" urgent tabIndex={-1}>
+                  <h4>This cannot be recorded yet</h4>
+                  <IssueList items={issues.map((issue) => issue.message)} />
+                </LiveStatus>
+              )}
+            </ShowWhen>
+
+            <ShowWhen value={hasErrors && attempted}>
+              <LiveStatus class="field-error" urgent>
+                Some questions above still need an answer.
               </LiveStatus>
-            )}
-          </ShowWhen>
-
-          <ShowWhen value={result?.ok === true && result}>
-            {(result) => <CashSummary result={result} rows={rows} prefix={prefix} date={props.date} />}
-          </ShowWhen>
-
-          <ShowWhen value={hasErrors && attempted}>
-            <LiveStatus class="field-error" urgent>
-              Some questions above still need an answer.
+            </ShowWhen>
+          </div>
+          <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
+            <h4 id={`${prefix}-rail-heading`}>Ready to continue?</h4>
+            <p class="rail-date">{formatDateLong(props.date)}</p>
+            <ShowWhen value={rows.length > 0 && !quickOffered && !sameWaits}>
+              <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
+                {answered} of {rows.length}
+              </progress>
+            </ShowWhen>
+            <LiveStatus class="rail-status" quietAtFirst>
+              {leaveOutWaits
+                ? "First say whether the money not counted can be left out."
+                : sameWaits
+                  ? "First say whether the funds are the same."
+                  : quickOffered
+                    ? "Same funds as your last statement. Nothing else to answer."
+                    : result?.ok === true
+                      ? "Every fund is answered."
+                      : rows.length === 0
+                        ? "No funds to answer."
+                        : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
             </LiveStatus>
-          </ShowWhen>
-          {sending.outcome}
+            <dl class="facts stacked">
+              {latest !== undefined && (
+                <div>
+                  <dt>Net invested before</dt>
+                  <dd>
+                    <Amount cents={metricsBefore?.invested ?? null} />
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>{latest === undefined ? "You have put in" : "Net invested after"}</dt>
+                <dd>
+                  {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
+                </dd>
+              </div>
+              {latest === undefined && (
+                <div>
+                  <dt>Your gain so far</dt>
+                  <dd>
+                    {after === undefined ? <span class="rail-waiting">Pending</span> : <Signed cents={after.gain} />}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <ShowWhen value={!quickOffered} class="rail-action">
+              <Button level="primary" onClick={record}>
+                Continue
+              </Button>
+            </ShowWhen>
+            <p class="hint rail-hint">Nothing is saved yet. You see what it comes to first.</p>
+          </aside>
+        </section>
+      </div>
+      {checking !== null && (
+        <div class="review-step">
+          <StatementCheck
+            headingId={`${prefix}-check-heading`}
+            request={checking.request}
+            state={checking.state}
+            problems={NO_PROBLEMS}
+            ledger={props.ledger}
+            cadence={cadence}
+            save={save}
+            workbookId={props.workbookId}
+            createRevision={props.createRevision}
+            onRecord={props.onRecord}
+            onSaveLock={props.onSaveLock}
+            onBack={goBack}
+          >
+            <CashTold state={checking.state} />
+          </StatementCheck>
         </div>
-        <aside class="questions-rail" aria-labelledby={`${prefix}-rail-heading`}>
-          <h4 id={`${prefix}-rail-heading`}>
-            {props.onReview === undefined ? "Ready to save?" : "Ready to continue?"}
-          </h4>
-          <p class="rail-date">{formatDateLong(props.date)}</p>
-          <ShowWhen value={rows.length > 0 && !quickOffered && !sameWaits}>
-            <progress class="rail-progress" value={answered} max={rows.length} aria-label="Funds answered">
-              {answered} of {rows.length}
-            </progress>
-          </ShowWhen>
-          <LiveStatus class="rail-status" quietAtFirst>
-            {leaveOutWaits
-              ? "First say whether the money not counted can be left out."
-              : sameWaits
-                ? "First say whether the funds are the same."
-                : quickOffered
-                  ? "Same funds as your last statement. Nothing else to answer."
-                  : result?.ok === true
-                    ? "Every fund is answered."
-                    : rows.length === 0
-                      ? "No funds to answer."
-                      : `${String(answered)} of ${countOf(rows.length, "fund")} answered.`}
-          </LiveStatus>
-          <dl class="facts stacked">
-            {latest !== undefined && (
-              <div>
-                <dt>Net invested before</dt>
-                <dd>
-                  <Amount cents={metricsBefore?.invested ?? null} />
-                </dd>
-              </div>
-            )}
-            <div>
-              <dt>{latest === undefined ? "You have put in" : "Net invested after"}</dt>
-              <dd>
-                {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
-              </dd>
-            </div>
-            {latest === undefined && (
-              <div>
-                <dt>Your gain so far</dt>
-                <dd>
-                  {after === undefined ? <span class="rail-waiting">Pending</span> : <Signed cents={after.gain} />}
-                </dd>
-              </div>
-            )}
-          </dl>
-          {outlook !== undefined && outcome !== undefined && (
-            <ChangeOutlook current={outlook.current} changed={outcome} />
-          )}
-          <ShowWhen value={!quickOffered} class="rail-action">
-            <PendingButton
-              level="primary"
-              busy={busy}
-              label={props.onReview === undefined ? "Yes, save it" : "Keep these answers and continue"}
-              busyLabel={sending.busyLabel}
-              onClick={record}
-              disabled={locked || stale || blocked}
-            />
-          </ShowWhen>
-          <p class="hint rail-hint">
-            {props.onReview !== undefined
-              ? "Nothing is saved until you review the complete history and confirm."
-              : props.save === undefined
-                ? saveText.notConnected
-                : "Saves to your own Google Sheet."}
-          </p>
-        </aside>
-      </section>
+      )}
     </>
   );
 }
