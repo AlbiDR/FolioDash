@@ -1,7 +1,7 @@
 // Serves a built single-page app on a free local port for the Playwright audits. Unknown paths fall back to
 // index.html, and a path can never climb out of the served folder.
 
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as createSocketServer } from "node:net";
 import { extname, join, normalize } from "node:path";
@@ -52,7 +52,8 @@ export async function serveStaticSite(root: string, hosted?: HostedSite): Promis
     }
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) file = join(root, "index.html");
     response.setHeader("content-type", TYPES[extname(file)] ?? "application/octet-stream");
-    createReadStream(file).pipe(response);
+    // Read in the same turn it was found, so a deployment played by an audit cannot remove it in between.
+    response.end(readFileSync(file));
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
