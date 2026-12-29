@@ -86,6 +86,19 @@ describe("the points of a line with published prices", () => {
     expect(continuous(paths)).toBe(true);
   });
 
+  it("have an estimate to read for a month or week with no price and no statement, and only there", () => {
+    const early = holding({ prices: [["2026-06-17" as IsoDate, 11]] });
+    const estimates = (step: Granularity, fund = early): string[] =>
+      drawn([fund], step).paths.flatMap((path) => (path.estimates ?? []).map(text));
+    // Every month has its own statement, but not every week.
+    expect(estimates("month")).toEqual([]);
+    expect(estimates("week").slice(0, 5)).toEqual([
+      ...["2026-02-06", "2026-02-13", "2026-02-20", "2026-02-27", "2026-03-13"],
+    ]);
+    expect(estimates("week", holding())).toEqual([]);
+    expect(estimates("day")).toEqual([]);
+  });
+
   it("stay the statement where a fund has no price that day", () => {
     const { statements, market } = drawn([holding(), holding({}, ["2026-03-31"])], "month");
     expect(statements).toEqual(["2026-01-31", "2026-04-02", "2026-06-02"]);

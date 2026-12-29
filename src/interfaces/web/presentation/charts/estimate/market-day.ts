@@ -23,6 +23,15 @@ export function leavesDaysOut(paths: readonly EstimatedGapPath[]): boolean {
   return paths.some(({ days, known }) => (known ?? []).length > (days ?? []).length);
 }
 
+/** Where a reading stops when the step draws one point for a month or a week: at its points, and at its estimates. */
+export function stepStops(times: readonly number[], paths: readonly EstimatedGapPath[]): readonly number[] {
+  const between = paths.flatMap(({ days, estimates }) => [
+    ...(days ?? []).map(({ time }) => time),
+    ...(estimates ?? []),
+  ]);
+  return [...new Set([...times, ...between])].sort((left, right) => left - right);
+}
+
 /** Whether a trading day lies between two days, so that something is not known there. A weekend misses nothing. */
 export function missesDay(from: number, to: number): boolean {
   for (let time = from + DAY_MILLISECONDS; time < to; time += DAY_MILLISECONDS)

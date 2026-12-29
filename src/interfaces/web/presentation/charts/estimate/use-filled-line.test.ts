@@ -43,9 +43,13 @@ describe("a pointer between published prices", () => {
   const read = (offset: number, paths = [{ ...path, known: days }]): number =>
     (restOnRecorded(paths, [monday, monday + 14 * DAY], monday + offset * DAY) - monday) / DAY;
 
-  it("reads a priced day and an estimated one as they are, and a weekend beside one as the nearest day", () => {
-    expect([4, 2, 6].map((offset) => read(offset))).toEqual([4, 2, 6]);
-    expect([12, 13].map((offset) => read(offset))).toEqual([11, 14]);
+  it("reads every day as it is, a weekend between two prices too", () => {
+    expect([2, 4, 5, 6, 12, 13].map((offset) => read(offset))).toEqual([2, 4, 5, 6, 12, 13]);
+  });
+
+  it("rests on the estimate of a month or week that has no point", () => {
+    const thinned = [{ ...path, days: [day(11)], known: days, estimates: [monday + 4 * DAY] }];
+    expect([1, 3, 6, 9].map((offset) => read(offset, thinned))).toEqual([0, 4, 4, 11]);
   });
 
   it("rests on the points alone, also where no price is known, once the step leaves days out", () => {

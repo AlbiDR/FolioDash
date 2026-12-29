@@ -28,6 +28,8 @@ export interface EstimatedGapPath {
   readonly days?: readonly MarketDay[];
   /** Every such day, also where the chosen step draws only some of them. */
   readonly known?: readonly MarketDay[];
+  /** The days a reading stops at for a week or month inside it with no price and no statement, where the step has those. */
+  readonly estimates?: readonly number[];
   /** The statements inside it that are no point of the chosen step. */
   readonly replaced?: readonly number[];
   /** It follows the last statement: nothing recorded ends it, so its end is a market day. */

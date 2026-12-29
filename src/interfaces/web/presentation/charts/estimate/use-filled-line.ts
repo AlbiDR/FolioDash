@@ -3,7 +3,7 @@ import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import { followPointer, magnetX, nextSpeed } from "../inspection/magnet";
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { lineStrength } from "./line-strength";
-import { leavesDaysOut, marketDayAt, missesDay } from "./market-day";
+import { leavesDaysOut, stepStops } from "./market-day";
 import { estimateCoordinates, filledShapes } from "./estimated-gap-layer";
 import { useEstimatedInputs } from "./use-estimated-inputs";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
@@ -95,17 +95,6 @@ function dateAtChartPosition(first: number, last: number, left: number, width: n
   return first + Math.round(((last - first) * fraction) / DAY_MILLISECONDS) * DAY_MILLISECONDS;
 }
 
-/**
- * Between published prices nothing is estimated on a weekend, so a pointer there rests on the nearest day drawn. Any other day of the gap is read as it is.
- */
-function restOnMarket(paths: readonly EstimatedGapPath[], gap: EstimatedGapPath, time: number): number {
-  if (gap.days === undefined || gap.days.length === 0 || marketDayAt(paths, time) !== null) return time;
-  const before = gap.days.findLast((day) => day.time < time)?.time ?? gap.start;
-  const after = gap.days.find((day) => day.time > time)?.time ?? gap.end;
-  if (missesDay(before, after)) return time;
-  return time - before <= after - time ? before : after;
-}
-
 function nearestOf(times: readonly number[], time: number): number {
   let nearest = time;
   let distance = Infinity;
@@ -120,7 +109,8 @@ function nearestOf(times: readonly number[], time: number): number {
 }
 
 /**
- * Where the step draws one point for a month or a week, a pointer rests on those points alone, all along the line. On
+ * Where the step draws one point for a month or a week, a pointer rests on those points alone, all along the line, and on
+ * the estimate of a month or week that has none. On
  * Daily, or without prices, a day with no recorded value and no estimate has nothing to read, so a pointer over it rests on the nearest recorded
  * time. Any other day is read as it is.
  */
@@ -130,8 +120,6 @@ export function restOnRecorded(
   time: number,
 ): number {
   if (paths === undefined || times.includes(time)) return time;
-  if (leavesDaysOut(paths))
-    return nearestOf([...times, ...paths.flatMap(({ days }) => (days ?? []).map((day) => day.time))], time);
-  const gap = estimatedGapAt(paths, time);
-  return gap === null ? nearestOf(times, time) : restOnMarket(paths, gap, time);
+  if (leavesDaysOut(paths)) return nearestOf(stepStops(times, paths), time);
+  return estimatedGapAt(paths, time) === null ? nearestOf(times, time) : time;
 }

@@ -150,6 +150,30 @@ function withMarketDays(
   return chosen;
 }
 
+/**
+ * The stretches with a day to stop at for every month or week that has no price and no statement: its last weekday, read
+ * on the line as an estimate (owner, 2026-12-29). It is never a point the line is drawn through.
+ */
+function withEstimates(
+  model: Pick<OverviewModel, "dates" | "labels">,
+  paths: readonly EstimatedGapPath[],
+  step: Granularity,
+): readonly EstimatedGapPath[] {
+  const replaced = new Set(paths.flatMap((path) => path.replaced ?? []));
+  const covered = new Set(
+    model.dates.flatMap((date, index) => (replaced.has(utcMidnight(date)) ? [] : [statedPeriod(model, index, step)])),
+  );
+  for (const { days } of paths) for (const { time } of days ?? []) covered.add(bucketOf(dateOf(time), step));
+  return paths.map((path) => {
+    const stops = new Map<number, number>();
+    for (let time = path.start + DAY_MILLISECONDS; time < path.end; time += DAY_MILLISECONDS) {
+      const period = bucketOf(dateOf(time), step);
+      if (!isWeekend(time) && !covered.has(period)) stops.set(period, time);
+    }
+    return stops.size === 0 ? path : { ...path, estimates: [...stops.values()] };
+  });
+}
+
 /** A chart's value line with its published prices: the stretches to fill, and the recorded points that stay. */
 export function marketChart(
   model: Pick<OverviewModel, "dates" | "labels">,
@@ -163,9 +187,10 @@ export function marketChart(
   invested: EuroCents | null,
 ) {
   // Two days running have nothing between them to fill, so a link that still joins only those is no stretch.
-  const paths = withMarketDays(model, chart.paths, line, step, invested).filter(
+  const drawn = withMarketDays(model, chart.paths, line, step, invested).filter(
     ({ start, end, tail }) => tail === true || !isNextDay(start, end),
   );
+  const paths = line === undefined || step === "day" ? drawn : withEstimates(model, drawn, step);
   const series = withoutReplaced(chart.series, paths);
   return {
     paths,

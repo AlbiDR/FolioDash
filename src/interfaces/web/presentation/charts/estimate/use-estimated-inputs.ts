@@ -1,7 +1,7 @@
 import { useMemo } from "preact/hooks";
 import type { ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
-import { leavesDaysOut, marketDayAt, marketKind, tailOf } from "./market-day";
+import { leavesDaysOut, marketDayAt, marketKind, stepStops, tailOf } from "./market-day";
 import { estimateExtents } from "./estimated-gap-layer";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
@@ -92,5 +92,9 @@ export function useEstimatedInputs(
   );
   // The days a reading can stop at: every one, unless the step draws one point for a month or a week.
   const everyDay = enabled && !leavesDaysOut(paths);
-  return { enabled, everyDay, chartSeries, listed, times, seriesTimes };
+  const stops = useMemo(
+    () => (everyDay || !enabled ? times : stepStops(seriesTimes, paths)),
+    [enabled, everyDay, times, seriesTimes, paths],
+  );
+  return { enabled, everyDay, chartSeries, listed, times, stops, seriesTimes };
 }

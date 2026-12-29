@@ -141,7 +141,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
-  const { enabled: estimateMode, everyDay, chartSeries, listed, times, seriesTimes } = line;
+  const { enabled: estimateMode, everyDay, chartSeries, listed, times, stops, seriesTimes } = line;
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
@@ -459,7 +459,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           // A line read on any day between statements still steps between points with PageUp and PageDown.
           scale={everyDay ? "days" : "observations"}
           input={dateControl}
-          times={everyDay ? times : seriesTimes}
+          times={stops}
           {...(everyDay ? { pageTimes: seriesTimes } : {})}
           activeTime={activeTime}
           valueText={
