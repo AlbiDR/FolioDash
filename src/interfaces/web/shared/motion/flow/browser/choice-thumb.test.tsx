@@ -333,7 +333,8 @@ it("arrives without a way when a choice follows none", async () => {
   show("All");
   await frame();
   show("none");
-  expect(everythingMoving()).toEqual([]);
+  // The option that is let go fades its own word back, which is no way of the thumb.
+  expect([thumb(), find(".choice-words")].flatMap((part) => part.getAnimations({ subtree: true }))).toEqual([]);
   expect(thumb().hasAttribute("data-moving")).toBe(false);
   show("3M");
   expectRest("3M");

@@ -219,8 +219,9 @@ function drawTelling(told: (key: string | null) => void, chosen: string | null =
 }
 
 it("keeps a month chosen by a double click, and lets it go on a later press", async () => {
-  let chosen: string | null = null;
-  const svg = drawTelling((key) => (chosen = key));
+  // Every choice in the order it was told. A choice is told after the frame that draws it, so it is waited for.
+  const told: (string | null)[] = [];
+  const svg = drawTelling((key) => told.push(key));
   await settle();
   const box = svg.getBoundingClientRect();
   const click = async (across: number): Promise<void> => {
@@ -231,15 +232,13 @@ it("keeps a month chosen by a double click, and lets it go on a later press", as
     await settle();
   };
   await click(0.15);
-  expect(chosen).toBe("a");
   await click(0.15);
-  expect(chosen).toBe("a");
-  // A quick press on another month is a choice of its own.
+  // A quick press on another month is a choice of its own, and the second half of the double click told nothing.
   await click(0.85);
-  expect(chosen).toBe("c");
+  await expect.poll(() => told).toEqual([null, "a", "c"]);
   await new Promise((resolve) => setTimeout(resolve, DOUBLE_PRESS_MS));
   await click(0.85);
-  expect(chosen).toBeNull();
+  await expect.poll(() => told).toEqual([null, "a", "c", null]);
 });
 
 it("starts with the month kept from the last visit and never reports another", async () => {

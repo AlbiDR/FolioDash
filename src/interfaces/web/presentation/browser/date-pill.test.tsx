@@ -16,6 +16,7 @@ document.body.append(host);
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
+  host.style.removeProperty("--duration-medium");
   vi.restoreAllMocks();
 });
 
@@ -270,6 +271,8 @@ it("keeps the day readable while a pointer passes over the days", async () => {
 
 it("carries the value card on from where it is drawn when it changes side in the middle of a move", async () => {
   host.style.width = "600px";
+  // Slow enough that the move still runs on a busy machine.
+  host.style.setProperty("--duration-medium", "4s");
   const at = (anchor: number): void => {
     render(<InspectionTooltip anchor={anchor} rows={[{ key: "v", label: "Value", value: "100 EUR" }]} />, host);
   };
@@ -279,13 +282,15 @@ it("carries the value card on from where it is drawn when it changes side in the
   await new Promise((resolve) => setTimeout(resolve, 80));
   const tip = host.querySelector<HTMLElement>(".chart-inspection-tooltip");
   if (!tip) throw new Error("Tooltip is missing");
-  // Hold the move halfway, then cross to the other side.
-  for (const animation of tip.getAnimations()) animation.pause();
+  // Take the move a small part of its way, then cross to the other side before another frame is drawn. It is never paused:
+  // Firefox draws a move that was paused and played again elsewhere than its own progress says.
   const glide = tip.getAnimations()[0];
   if (!glide) throw new Error("The card does not move");
-  glide.play();
+  glide.currentTime = 200;
   const before = tip.getBoundingClientRect().left;
   at(0.6);
   expect(tip.dataset.side).toBe("left");
+  // Far from its new place, so a card that jumped there would be seen.
+  expect(Math.abs(host.getBoundingClientRect().left + tip.offsetLeft - before)).toBeGreaterThan(40);
   expect(Math.abs(tip.getBoundingClientRect().left - before)).toBeLessThan(12);
 });

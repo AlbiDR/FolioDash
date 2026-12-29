@@ -188,16 +188,20 @@ it("turns the chevron of a row into the cross that closes its panel, and back wh
 
 it("takes the tint behind a panel back from the strength it has, when the panel closes while it opens", async () => {
   await show(<Panel />);
+  const panel = host.querySelector("dialog") as HTMLDialogElement;
+  // Slow enough to be read on a busy machine, and set before the panel opens: a change that has started keeps its time.
+  // The tint's own animation is not listed in every engine.
+  for (const time of ["--time-arrival", "--dialog-exit"]) panel.style.setProperty(time, "20s");
   await act(() => {
     (host.querySelector(".opener") as HTMLButtonElement).click();
   });
-  const panel = host.querySelector("dialog") as HTMLDialogElement;
   const tint = (): number => Number(getComputedStyle(panel, "::backdrop").opacity);
-  // Slow enough to be read on a busy machine. The tint's own animation is not listed in every engine.
-  for (const time of ["--time-arrival", "--dialog-exit"]) panel.style.setProperty(time, "4s");
-  await vi.waitFor(() => {
-    expect(tint()).toBeGreaterThan(0.1);
-  });
+  await vi.waitFor(
+    () => {
+      expect(tint()).toBeGreaterThan(0.1);
+    },
+    { timeout: 10_000 },
+  );
   await act(() => {
     (panel.querySelector(".detail-dialog-close") as HTMLButtonElement).click();
   });
