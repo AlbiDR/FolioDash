@@ -142,8 +142,8 @@ One row is a source template; a fund-link template can render many controls. All
 | d9dee6c8cf89-1 | [app-chrome.tsx:242](../../src/interfaces/web/app/app-chrome.tsx#L242) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:330](../../src/interfaces/web/app/app.tsx#L330) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
-| 0b8ca27c6e60-1 | [app.tsx:386](../../src/interfaces/web/app/app.tsx#L386) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:325](../../src/interfaces/web/app/app.tsx#L325) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| 0b8ca27c6e60-1 | [app.tsx:381](../../src/interfaces/web/app/app.tsx#L381) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 00a3870d80ec-1 | [page-change.test.tsx:24](../../src/interfaces/web/app/browser/page-change.test.tsx#L24) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | 76d0b6823b85-1 | [page-change.test.tsx:77](../../src/interfaces/web/app/browser/page-change.test.tsx#L77) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
@@ -298,7 +298,7 @@ One row is a source template; a fund-link template can render many controls. All
 | d268342b9aa1-1 | [button-link.tsx:21](../../src/interfaces/web/shared/controls/actions/button-link.tsx#L21) | a / action | {props.class === undefined ? level : '${level} ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | e3291cd496e6-1 | [button.tsx:41](../../src/interfaces/web/shared/controls/actions/button.tsx#L41) | button / action | {names === "" ? undefined : names} | SOURCE CLASSIFIED; STATES OPEN |
 | 6e40f9ee5794-1 | [icon-button.tsx:20](../../src/interfaces/web/shared/controls/actions/icon-button.tsx#L20) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 46039ac54619-1 | [reset-view.tsx:53](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L53) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 04218ab885f9-1 | [reset-view.tsx:54](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L54) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6f08222d9e07-1 | [button.test.tsx:25](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L25) | button / action | Add a fund | SOURCE CLASSIFIED; STATES OPEN |
 | 032432687f4f-1 | [button.test.tsx:26](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L26) | button / action | Save | SOURCE CLASSIFIED; STATES OPEN |
 | e787d4e87878-1 | [button.test.tsx:37](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L37) | button / action | Review | SOURCE CLASSIFIED; STATES OPEN |

@@ -158,6 +158,13 @@ rule is enforced (UXC-14): **what senses a pointer stays where it is.**
 - A message about a short wait came and went at once: reading a file takes 10 to 50ms, and a page's code could arrive just
   after "Loading view" had. `shared/hooks/told-wait.ts` says nothing for the first 300ms, and keeps what it has said for
   600ms, holding back what follows (UXC-18). A page opened by a press has already waited 400ms, so it speaks at once.
+- One change was played twice, or cut by the next one (reproduced 2026-12-29). Safari moves the page under a swipe back
+  and the app then played its own page change: `use-page-motion.ts` now asks the browser whether it has shown the move
+  (`hasUAVisualTransition`). A letter typed while the days of Activity faded made them jump by up to 70% of their
+  strength in one frame: they are now eased, with `@starting-style` for a day that arrives, so they turn round as drawn. A
+  second reset of a chart within 1.2s sent no ripple (UXC-19).
+- A newer version of the app took the place of a page in the background although a statement was under review there. What
+  asks before leaving (`useLeaveGuard`) now also holds the update back, so the two cannot differ (UXC-20).
 
 ## Layout changes (2026-12-08)
 

@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../tokens.css";
 import "../../../app/styles/page-chrome.css";
+import "../../ui/motion/state-icons.css";
 import { ResetView } from "../actions/reset-view";
 
 const host = document.createElement("div");
@@ -34,4 +35,25 @@ it("appears with its label and tooltip once the view is chosen, and resets on a 
   });
   await userEvent.click(button);
   expect(onReset).toHaveBeenCalledOnce();
+});
+
+it("sends a whole ripple for each of two resets that follow each other closely", async () => {
+  render(<ResetView active label="Reset chart inspection" onReset={() => undefined} />, host);
+  const button = host.querySelector("button") as HTMLButtonElement;
+  const ripple = (): Animation | undefined =>
+    button
+      .getAnimations({ subtree: true })
+      .find((animation) => (animation as CSSAnimation).animationName === "reset-ripple");
+  button.click();
+  const first = ripple();
+  expect(first).toBeDefined();
+  first?.finish();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  button.click();
+  const second = ripple();
+  expect(second).toBeDefined();
+  expect(second).not.toBe(first);
+  // The time of the first one's end: the second one is not taken off with it.
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  expect(button.dataset["resetting"]).toBe("");
 });

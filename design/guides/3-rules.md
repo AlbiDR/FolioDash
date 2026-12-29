@@ -15,6 +15,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 - Going back leads to where the person was: the same place, order, filter and search (UXC-17).
 - What scrolling or pointing chooses changes only clearly past the border, and a message about a wait shows only when there is time to read it (UXC-18).
 - Length Stages (LS): words show the longest of their stages that fits, and shorten before anything moves or is cut; every stage means the same, and money is never shortened (docs/design/components.md, Length Stages).
+- One change is played once: the browser's own move is not repeated, and a fade turns round from what is drawn (UXC-19).
 - Never change the meaning of a word, label or figure. The app's words are the reference.
 - The app's own contracts for money, privacy, motion and accessibility come before this file.
 

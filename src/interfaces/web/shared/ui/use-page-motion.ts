@@ -25,6 +25,7 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
   let pending: (() => void) | null = null;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
+  let alreadyShown = false;
   const stop = (): void => {
     generation++;
     clearTimeout(timeout);
@@ -58,7 +59,15 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
       return;
     }
     const element = page.current;
-    if (element === null || typeof element.animate !== "function" || prefersReducedMotion() || document.hidden) {
+    const shown = alreadyShown;
+    alreadyShown = false;
+    if (
+      element === null ||
+      typeof element.animate !== "function" ||
+      prefersReducedMotion() ||
+      document.hidden ||
+      shown
+    ) {
       stop();
       markEntered();
       flushSync(commit);
@@ -145,6 +154,13 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
   return {
     change,
     finish,
+    /**
+     * Says whether the browser itself has just moved to the page that comes next, as Safari does under a swipe back or
+     * forward. That page is then simply there: the same change is not played twice (UXC-19).
+     */
+    browserShowed: (it: boolean): void => {
+      alreadyShown = it;
+    },
     cancel: (): void => {
       pending = null;
       transitioning?.skipTransition();
@@ -171,7 +187,13 @@ export function usePageMotion(page: RefObject<HTMLElement | null>) {
     };
     const stopListening = onReducedMotionChange(settle);
     document.addEventListener("visibilitychange", settle);
+    // It comes before the change of address that changes the page.
+    const moved = (event: PopStateEvent): void => {
+      motion.browserShowed(event.hasUAVisualTransition);
+    };
+    window.addEventListener("popstate", moved);
     return () => {
+      window.removeEventListener("popstate", moved);
       stopListening();
       document.removeEventListener("visibilitychange", settle);
       motion.cancel();

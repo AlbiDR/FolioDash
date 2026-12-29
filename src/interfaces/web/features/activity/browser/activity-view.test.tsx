@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { parseExpenseAmounts, type ExpenseDay } from "../../../../../core/expenses/work-expenses";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import "../../../shared/tokens.css";
+import "../../../shared/ui/motion/state-content.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ActivityView } from "../activity-view";
 
@@ -102,4 +103,41 @@ it("keeps a filtered day while it fades, out of reach, then glides the others wi
   const row = host.querySelector(".activity-row");
   if (card === null || row === null) throw new Error("no list");
   expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(card.getBoundingClientRect().bottom + 1);
+});
+
+it("turns a day round at the strength it is drawn when the search is changed back while it fades", async () => {
+  render(<ActivityView days={[day("2026-11-09"), day("2026-11-10")]} />, host);
+  const search = host.querySelector('input[type="search"]') as HTMLInputElement;
+  const type = (words: string): void => {
+    search.value = words;
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const row = [...host.querySelectorAll(".activity-row")].find((found) => found.textContent.includes("10 Nov"));
+  if (row === undefined) throw new Error("no day");
+  const strength = (): number => Number(getComputedStyle(row).opacity);
+  type("9 Nov");
+  await vi.waitFor(() => {
+    expect(row.classList.contains("row-leaving")).toBe(true);
+  });
+  // Halfway out, held there so the speed of the machine does not matter.
+  const [fade] = row.getAnimations();
+  if (fade === undefined) throw new Error("the day does not fade");
+  fade.pause();
+  fade.currentTime = Number(fade.effect?.getComputedTiming().duration) / 2;
+  const drawn = strength();
+  expect(drawn).toBeGreaterThan(0.05);
+  expect(drawn).toBeLessThan(0.95);
+  type("");
+  await vi.waitFor(
+    () => {
+      expect(row.classList.contains("row-leaving")).toBe(false);
+    },
+    { interval: 1 },
+  );
+  for (const back of row.getAnimations()) {
+    back.pause();
+    back.currentTime = 0;
+  }
+  expect(Math.abs(strength() - drawn)).toBeLessThan(0.05);
+  expect(row.isConnected).toBe(true);
 });

@@ -43,3 +43,17 @@ it("a forced finish commits at once and skips the transition without an unhandle
   expect(commit).toHaveBeenCalledOnce();
   expect(rejections).toEqual([]);
 });
+
+it("does not play again a change the browser has just shown, and plays the one after it", () => {
+  const start = vi.spyOn(document, "startViewTransition");
+  const motion = createPageMotion({ current: page });
+  const swiped = vi.fn();
+  motion.browserShowed(true);
+  motion.change(swiped);
+  expect(swiped).toHaveBeenCalledOnce();
+  expect(start).not.toHaveBeenCalled();
+  motion.change(vi.fn());
+  expect(start).toHaveBeenCalledOnce();
+  motion.finish();
+  start.mockRestore();
+});

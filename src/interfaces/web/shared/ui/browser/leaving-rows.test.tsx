@@ -36,13 +36,14 @@ const ids = () =>
 
 it("keeps a removed row on screen, fading, in its own place and then drops it", async () => {
   render(<List ids={["a", "b", "c"]} />, host);
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
   render(<List ids={["a", "c"]} />, host);
   await vi.waitFor(() => {
     expect(ids()).toEqual(["a", "b*", "c"]);
   });
   const leaving = host.querySelector<HTMLElement>("li.row-leaving") as HTMLElement;
-  expect(leaving.getAnimations().map((animation) => (animation as CSSAnimation).animationName)).toContain(
-    "motion-fade-out",
+  expect(leaving.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)).toContain(
+    "opacity",
   );
   await vi.waitFor(() => {
     expect(ids()).toEqual(["a", "c"]);

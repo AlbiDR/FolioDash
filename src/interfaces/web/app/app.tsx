@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { OverviewView } from "../features/overview/overview-view";
 import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
-import { useLeaveGuard } from "../shared/hooks/use-leave-guard";
+import { holdsUnsavedWork, useLeaveGuard } from "../shared/hooks/use-leave-guard";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
@@ -263,16 +263,11 @@ export function App(): JSX.Element {
   useEffect(() => {
     if (route.name !== openedOn) setUpdateAcknowledged(true);
   }, [route.name, openedOn]);
-  const locked = useRef(false);
-  locked.current = importLocked || expenseLocked;
   useEffect(
     () =>
-      watchForUpdate(
-        (apply) => {
-          setApplyUpdate(() => apply);
-        },
-        () => locked.current,
-      ),
+      watchForUpdate((apply) => {
+        setApplyUpdate(() => apply);
+      }, holdsUnsavedWork),
     [],
   );
 
@@ -360,7 +355,7 @@ export function App(): JSX.Element {
               hidden={hidden}
               setHidden={setHidden}
               pageMotion={pageMotion}
-              reviewLocked={importLocked || expenseLocked}
+              reviewLocked={lock !== null}
               updateReady={applyUpdate !== null}
               leaveDemo={inDemo ? demo.leave : null}
               updatedTo={updatedFrom !== null && !updateAcknowledged ? build : null}

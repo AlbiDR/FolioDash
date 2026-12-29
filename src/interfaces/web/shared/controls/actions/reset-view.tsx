@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../motion/animate";
 import { Icon } from "../../ui/icons";
 import { IconButton } from "./icon-button";
@@ -49,6 +49,7 @@ export function ResetView(props: {
   readonly class?: string;
 }): JSX.Element {
   const [motion] = useState(() => createMotion());
+  const ripple = useRef(0);
   return (
     <IconButton
       class={props.class === undefined ? "reset-view" : `reset-view ${props.class}`}
@@ -66,8 +67,12 @@ export function ResetView(props: {
         // Each leg of the squircle's answer eases on its own, so the squash, the swell and the leaving each settle.
         const legs = DEPART.map((frame) => ({ ...frame, easing: timing.easing }));
         if (motion.play(button, legs, { ...timing, easing: "linear" }) !== null) {
+          // A reset soon after another sends its own ripple: the last one is taken off first, and the browser told so.
+          window.clearTimeout(ripple.current);
+          delete button.dataset.resetting;
+          button.getAnimations({ subtree: true });
           button.dataset.resetting = "";
-          setTimeout(() => {
+          ripple.current = window.setTimeout(() => {
             delete button.dataset.resetting;
           }, RIPPLE_KEPT_MS);
         }
