@@ -95,6 +95,26 @@ export async function themeJumps(browser: Browser, address: string): Promise<rea
 }
 
 /**
+ * Waits, in the page, until the hole in the old theme's picture grows. While the browser still takes that picture every press
+ * lands on the root and is lost, as theme-presses.ts says, and on a slow machine that outlasts any fixed wait. Without
+ * a reveal, as under reduced motion, there is nothing to wait for.
+ */
+async function untilSpreading(): Promise<void> {
+  const spreading = (): boolean =>
+    document
+      .getAnimations()
+      .some(
+        ({ effect, currentTime }) =>
+          effect instanceof KeyframeEffect &&
+          effect.pseudoElement === "::view-transition-old(root)" &&
+          effect.getKeyframes()[0]?.["clipPath"] !== undefined &&
+          Number(currentTime ?? 0) > 0,
+      );
+  while (document.documentElement.hasAttribute("data-theme-reveal") && !spreading())
+    await new Promise(requestAnimationFrame);
+}
+
+/**
  * Presses made while the new theme spreads, with a real pointer or finger: the amounts button hears each press once and the
  * amounts are hidden two frames later, a double press counts as two, and a press that slides off before it is let go does
  * nothing. Returns what went wrong; null where the theme or the amounts button is not shown.
@@ -121,6 +141,7 @@ export async function pressesDuringThemeChange(page: Page, touch: boolean): Prom
   const during = async (act: () => Promise<void>): Promise<void> => {
     await press(themeAt);
     await delay(WAIT.reflow);
+    await page.evaluate(untilSpreading);
     await act();
   };
   const settled = (): Promise<unknown> =>
@@ -143,6 +164,8 @@ export async function pressesDuringThemeChange(page: Page, touch: boolean): Prom
   if (!(await hidden())) wrong.push("a double press on the amounts button did not count as two");
 
   if (!touch) {
+    // Compared with what it was, so a press lost above is not told a second time as one that slid off.
+    const was = await hidden();
     await during(async () => {
       await page.mouse.move(...eyeAt);
       await page.mouse.down();
@@ -150,7 +173,8 @@ export async function pressesDuringThemeChange(page: Page, touch: boolean): Prom
       await page.mouse.up();
     });
     await settled();
-    if (!(await hidden())) wrong.push("a press that slid off the amounts button before it was let go still counted");
+    if ((await hidden()) !== was)
+      wrong.push("a press that slid off the amounts button before it was let go still counted");
     await during(() => Promise.resolve());
     await settled();
   }
