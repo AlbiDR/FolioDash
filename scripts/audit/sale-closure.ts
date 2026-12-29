@@ -45,9 +45,12 @@ const assertions = await runSyntheticJourney({
       text("Confirm whether you sold all of this fund"),
       "a missing fund must be confirmed sold or still held",
     );
-    await check(
-      text("This fund was closed and now has value again. Confirm that it is held again."),
-      "a returning fund must be confirmed held again",
+    await check(text("Say whether you hold this fund again."), "a returning fund must be confirmed held again");
+
+    await waitFor(
+      async () =>
+        (await evaluate("document.activeElement.matches('.questions-head .choice .yes-or-no button')")) === true,
+      "the first question without an answer takes the focus",
     );
 
     // Full sale: the proceeds are required; an explicit zero is a real answer.
@@ -78,7 +81,12 @@ const assertions = await runSyntheticJourney({
     await progress(2, "running summary after the zero-value fund");
 
     // Reopening is an explicit confirmation, then the shared money question applies.
-    await choose("input[type=checkbox][id], fieldset input[type=checkbox]");
+    await choose('[role=group][aria-label^="Do you hold"] > button:nth-of-type(2)');
+    await waitFor(
+      async () => (await evaluate(text("Then this update cannot be saved."))) === true,
+      "a returning fund that is not held says that the update cannot be saved",
+    );
+    await choose('[role=group][aria-label^="Do you hold"] > button:nth-of-type(1)');
     await choose('[role=group][aria-label^="Did money go in or out"] > button:nth-of-type(1)');
     await check(
       "document.querySelectorAll('.fund-question input[id*=\"-in-\"]').length>0",

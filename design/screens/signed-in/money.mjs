@@ -26,7 +26,7 @@ const side = (p, phone, draws) => {
   draws.forEach((draw) => draw(phone ? at : P.group(at, "Fund")));
 };
 
-/** answered: every amount is there and the one tick is given. refused: Continue was pressed before that, so what is missing says so. */
+/** answered: every amount is there and the last question says No. refused: Continue was pressed before that, so what is missing says so. */
 export function money(s, phone, { answered = false, refused = false } = {}) {
   P.para(s, "12 statements, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
   const start = part(s, "What you had put in by 10 January 2025", answered
@@ -60,9 +60,10 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
     ]);
   }
   const rest = part(s, "Everywhere else, nothing seems to have moved", "The share counts are the same in the other 6 statements.");
-  P.check(rest, "No other money went in or out, payouts included", answered);
-  if (refused) P.wrong(rest, "Tick the box to continue, or say below where money moved.");
-  P.disclosure(rest, "Money moved somewhere else", phone);
+  P.h(rest, "Did any other money go in or out?", "small/semibold");
+  P.para(rest, "Payouts count too.");
+  P.yesNo(rest, phone, answered ? "No" : undefined, refused);
+  if (refused) P.wrong(rest, "Choose an answer to continue.");
   P.divider(s);
   const foot = P.group(s, "Foot", "space/2");
   P.h(foot, answered ? "Everything is answered." : "4 answers are still missing.", "small/semibold");

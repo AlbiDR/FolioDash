@@ -196,9 +196,9 @@ One row is a source template; a fund-link template can render many controls. All
 | ab52556dd92f-1 | [expense-year-strip.tsx:23](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L23) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
 | fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | aadd6990a057-1 | [history-ready.tsx:27](../../src/interfaces/web/features/history/history-ready.tsx#L27) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 23d75d80ec26-1 | [cash-fund-question.tsx:162](../../src/interfaces/web/features/import/cash-fund-question.tsx#L162) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 38dc686491c2-1 | [cash-fund-question.tsx:247](../../src/interfaces/web/features/import/cash-fund-question.tsx#L247) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
-| 2d2ae81a5f4e-1 | [cash-questions.tsx:316](../../src/interfaces/web/features/import/cash-questions.tsx#L316) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
+| 23d75d80ec26-1 | [cash-fund-question.tsx:166](../../src/interfaces/web/features/import/cash-fund-question.tsx#L166) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 38dc686491c2-1 | [cash-fund-question.tsx:257](../../src/interfaces/web/features/import/cash-fund-question.tsx#L257) | button / action | No money moved for this fund | SOURCE CLASSIFIED; STATES OPEN |
+| 2d2ae81a5f4e-1 | [cash-questions.tsx:317](../../src/interfaces/web/features/import/cash-questions.tsx#L317) | button / action | Yes, money went in or out | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:62](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L62) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 1d74a8bb051c-1 | [excel-confirm-stage.tsx:126](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L126) | button / action | Yes, save | SOURCE CLASSIFIED; STATES OPEN |
 | 0f84f8f84d97-1 | [excel-dates-step.tsx:161](../../src/interfaces/web/features/import/excel-dates-step.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -233,10 +233,10 @@ One row is a source template; a fund-link template can render many controls. All
 | dbc3bc700e7a-1 | [values-step.tsx:142](../../src/interfaces/web/features/import/manual/values-step.tsx#L142) | button / action | Add another fund | SOURCE CLASSIFIED; STATES OPEN |
 | d1ca82349321-1 | [values-step.tsx:197](../../src/interfaces/web/features/import/manual/values-step.tsx#L197) | button / action | Check before saving | SOURCE CLASSIFIED; STATES OPEN |
 | 1802db80c0cf-1 | [values-step.tsx:200](../../src/interfaces/web/features/import/manual/values-step.tsx#L200) | button / action | Back | SOURCE CLASSIFIED; STATES OPEN |
-| 8d193a025a81-1 | [money-page.test.tsx:58](../../src/interfaces/web/features/import/money/browser/money-page.test.tsx#L58) | button / action | Back to the list | SOURCE CLASSIFIED; STATES OPEN |
-| a1ab8fbe547b-1 | [money-page.tsx:169](../../src/interfaces/web/features/import/money/money-page.tsx#L169) | button / action | Remove this movement | SOURCE CLASSIFIED; STATES OPEN |
-| 583a38c2be2e-1 | [money-page.tsx:377](../../src/interfaces/web/features/import/money/money-page.tsx#L377) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
-| b153c234aefe-1 | [moved-elsewhere.tsx:51](../../src/interfaces/web/features/import/money/moved-elsewhere.tsx#L51) | button / action | Add the amounts | SOURCE CLASSIFIED; STATES OPEN |
+| 8d193a025a81-1 | [money-page.test.tsx:59](../../src/interfaces/web/features/import/money/browser/money-page.test.tsx#L59) | button / action | Back to the list | SOURCE CLASSIFIED; STATES OPEN |
+| a1ab8fbe547b-1 | [money-page.tsx:170](../../src/interfaces/web/features/import/money/money-page.tsx#L170) | button / action | Remove this movement | SOURCE CLASSIFIED; STATES OPEN |
+| 583a38c2be2e-1 | [money-page.tsx:385](../../src/interfaces/web/features/import/money/money-page.tsx#L385) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| b153c234aefe-1 | [moved-elsewhere.tsx:48](../../src/interfaces/web/features/import/money/moved-elsewhere.tsx#L48) | button / action | Add the amounts | SOURCE CLASSIFIED; STATES OPEN |
 | 9a84acb9000d-1 | [replacing-notice.tsx:43](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L43) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 6e61d95e0e3d-1 | [saved-notice.tsx:40](../../src/interfaces/web/features/import/saved/saved-notice.tsx#L40) | button / action | Add another date | SOURCE CLASSIFIED; STATES OPEN |
 | 5f6465d31fc4-1 | [saved-notice.tsx:45](../../src/interfaces/web/features/import/saved/saved-notice.tsx#L45) | button / action | Edit this statement | SOURCE CLASSIFIED; STATES OPEN |

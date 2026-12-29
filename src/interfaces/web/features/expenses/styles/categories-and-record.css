@@ -153,9 +153,11 @@
   .expense-record-filters {
     grid-template-columns: 17.5rem max-content;
     align-items: end;
+    column-gap: var(--space-4);
   }
-  .expense-record-filters > .check {
-    min-height: var(--touch-target);
+  /* The track is lower than the field beside it, so it stands on the field's middle. */
+  .expense-record-filters > .range-selector {
+    margin-block-end: calc((var(--touch-target) - 2.5rem) / 2);
   }
 }
 /* Days two devices disagree on, above the days that can be read. */

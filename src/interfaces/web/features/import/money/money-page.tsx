@@ -5,7 +5,6 @@ import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { formatDateLong } from "../../../../../core/values/iso-date";
 import { countOf, titleCountOf } from "../../../presentation/count-text";
 import { Button } from "../../../shared/controls/actions/button";
-import { CheckField } from "../../../shared/controls/choices/check-field";
 import { IssueList } from "../../../shared/controls/issue-list";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
@@ -98,7 +97,8 @@ export function MoneyPage(props: {
   const help = `${prefix}-help`;
   const page = useRef<HTMLDivElement>(null);
   const focusAfterRender = useFocusAfterRender();
-  const leaveOutBox = useRef<HTMLInputElement>(null);
+  /** "Yes" to the last question: it stays open until one more movement is added, then it is asked of the rest. */
+  const [movedMore, setMovedMore] = useState(false);
   const [problems, setProblems] = useState<readonly string[]>([]);
   /** What was on the page when it was refused. A question that comes later is not marked before it was seen. */
   const [refused, setRefused] = useState<ReadonlySet<string>>(new Set());
@@ -112,6 +112,7 @@ export function MoneyPage(props: {
     change(({ answers }) => ({ answers: { ...answers, [key]: { ...answers[key], ...patch } } }));
   }
   function add(key: string): void {
+    setMovedMore(false);
     change(({ elsewhere }) => ({ elsewhere: [...elsewhere, key] }));
     focusAfterRender(() => page.current?.querySelector<HTMLElement>(`[data-fund="${CSS.escape(key)}"] input`) ?? null);
   }
@@ -213,7 +214,9 @@ export function MoneyPage(props: {
   const without = plan.stretches.reduce((sum, item) => sum + item.without, 0);
   const alone = asked("saved").length === 0 && changed === 0 && plan.stretches.length === 0 && elsewhere.length === 0;
   const unanswered = (item: UncountedStretch): boolean => refused.has(item.key) && item.answer === "";
-  const unticked = refused.has(NOTHING_ELSE) && draft.nothingElse !== plan.days;
+  const nothingElse = draft.nothingElse === plan.days;
+  const unsaid = refused.has(NOTHING_ELSE) && !nothingElse;
+  const lastQuestion = alone ? "Did any money go in or out?" : "Did any other money go in or out?";
   const uncrossed = plan.crossed.length === 0;
   const stopped = [...plan.crossed.map(({ date, issue }) => `${formatDateLong(date)}: ${issue.message}`), ...problems];
 
@@ -228,7 +231,6 @@ export function MoneyPage(props: {
           }}
           refused={refused.has(LEAVE_OUT)}
           locked={false}
-          inputRef={leaveOutBox}
         />
       )}
       {plan.same.map((fund) => (
@@ -337,22 +339,28 @@ export function MoneyPage(props: {
               title={alone ? "Nothing seems to have moved" : "Everywhere else, nothing seems to have moved"}
               lead={quietLead(plan.quiet, alone)}
             >
-              <CheckField
-                checked={draft.nothingElse === plan.days}
-                invalid={unticked}
-                describedBy={unticked ? `${prefix}-nothing` : undefined}
-                onCheck={(nothingElse) => {
-                  change(() => ({ nothingElse: nothingElse ? plan.days : "" }));
-                }}
+              <fieldset
+                class="choice"
+                aria-invalid={unsaid ? "true" : undefined}
+                aria-describedby={unsaid ? `${prefix}-nothing` : undefined}
               >
-                {alone
-                  ? "No money went in or out, payouts included"
-                  : "No other money went in or out, payouts included"}
-              </CheckField>
-              <Missing id={`${prefix}-nothing`} show={unticked}>
-                Tick the box to continue, or say below where money moved.
-              </Missing>
-              <MovedElsewhere statements={plan.statements.filter((statement) => !statement.saved)} onAdd={add} />
+                <legend>{lastQuestion}</legend>
+                <p class="hint">Payouts count too.</p>
+                <YesOrNo
+                  question={lastQuestion}
+                  value={nothingElse ? "no" : movedMore ? "yes" : ""}
+                  onAnswer={(said) => {
+                    setMovedMore(said === "yes");
+                    change(() => ({ nothingElse: said === "no" ? plan.days : "" }));
+                  }}
+                />
+                <Missing id={`${prefix}-nothing`} show={unsaid}>
+                  {movedMore ? "Add where money moved, or choose No." : "Choose an answer to continue."}
+                </Missing>
+              </fieldset>
+              <Presence show={movedMore && !nothingElse}>
+                <MovedElsewhere statements={plan.statements.filter((statement) => !statement.saved)} onAdd={add} />
+              </Presence>
             </Part>
           )}
         </div>

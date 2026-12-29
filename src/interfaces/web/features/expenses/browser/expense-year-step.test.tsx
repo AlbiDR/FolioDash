@@ -109,7 +109,7 @@ it("a filter takes the old rows out as pictures while the card goes to its new h
   await drawn();
   find(".expense-record").scrollIntoView();
   const before = high(".expense-record");
-  find(".expense-record-filters input").click();
+  button(/^Needs attention/).click();
   await rendered();
   hold(0);
   expect(find(".expense-record > .expense-record-list").textContent).toContain("14 October 2026");
@@ -131,7 +131,7 @@ it("a shorter list never pulls the page up before the card has moved", async () 
   window.scrollTo(0, document.documentElement.scrollHeight);
   const { scrollY } = window;
   expect(scrollY).toBeGreaterThan(0);
-  find(".expense-record-filters input").click();
+  button(/^Needs attention/).click();
   await rendered();
   hold(0);
   expect(window.scrollY).toBeCloseTo(scrollY, 0);

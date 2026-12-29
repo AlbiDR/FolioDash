@@ -1,8 +1,8 @@
 import type { JSX, RefObject } from "preact";
-import { useId } from "preact/hooks";
+import { useId, useState } from "preact/hooks";
 import type { ReviewCategory } from "../../../../../applications/import/import-model";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { CheckField } from "../../../shared/controls/choices/check-field";
+import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Notice } from "../../../shared/controls/notice";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -17,12 +17,15 @@ export function LeftOutQuestion(props: {
   readonly categories: readonly ReviewCategory[];
   readonly checked: boolean;
   readonly onCheck: (checked: boolean) => void;
-  /** The person tried to go on without answering. */
+  /** The person tried to go on without agreeing. */
   readonly refused: boolean;
   readonly locked: boolean;
-  readonly inputRef: RefObject<HTMLInputElement | null>;
+  /** For a screen that moves the focus to the question. */
+  readonly questionRef?: RefObject<HTMLFieldSetElement | null>;
 }): JSX.Element {
   const error = useId();
+  /** "No" agrees to nothing, so the screen only hears that it was not agreed. What to do then is said here. */
+  const [kept, setKept] = useState(false);
   const missing = props.refused && !props.checked;
   return (
     <Notice tone="warning" role="region" level={4} title="Some money in this file is not counted">
@@ -37,22 +40,35 @@ export function LeftOutQuestion(props: {
           </div>
         ))}
       </dl>
-      <p>If it belongs in your portfolio, do not save this file. Enter the values by hand and add it as a fund.</p>
-      <CheckField
-        checked={props.checked}
-        onCheck={props.onCheck}
+      <fieldset
+        ref={props.questionRef ?? null}
+        class="choice"
         disabled={props.locked}
-        inputRef={props.inputRef}
-        invalid={missing}
-        describedBy={missing ? error : undefined}
+        aria-invalid={missing ? "true" : undefined}
+        aria-describedby={missing ? error : undefined}
       >
-        Leave it out of my portfolio
-      </CheckField>
-      <ShowWhen value={missing}>
-        <LiveStatus id={error} class="field-error" urgent>
-          Tick the box to continue without this money.
-        </LiveStatus>
-      </ShowWhen>
+        <legend>Leave it out of your portfolio?</legend>
+        <p class="hint">Choose No if this money is part of your investments.</p>
+        <YesOrNo
+          question="Leave it out of your portfolio?"
+          value={props.checked ? "yes" : kept ? "no" : ""}
+          onAnswer={(answer) => {
+            setKept(answer === "no");
+            props.onCheck(answer === "yes");
+          }}
+        />
+        <ShowWhen value={props.checked}>
+          <p>You can go on. Your portfolio value will not include this money.</p>
+        </ShowWhen>
+        <ShowWhen value={kept && !props.checked}>
+          <p>Then do not save this file. Enter the values by hand and add this money as a fund.</p>
+        </ShowWhen>
+        <ShowWhen value={missing}>
+          <LiveStatus id={error} class="field-error" urgent>
+            {kept ? "This file can only be saved without this money." : "Choose an answer to continue."}
+          </LiveStatus>
+        </ShowWhen>
+      </fieldset>
     </Notice>
   );
 }

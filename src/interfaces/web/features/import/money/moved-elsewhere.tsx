@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button } from "../../../shared/controls/actions/button";
-import { Disclosure } from "../../../shared/controls/disclosure";
 import { SelectField } from "../../../shared/controls/select-field";
 import { EarlierMistake } from "../steps/earlier-mistake";
 import { betweenDates } from "./between-dates";
@@ -21,10 +20,8 @@ export function MovedElsewhere(props: {
   const chosen = open.find((statement) => statement.id === when);
   const key = chosen?.held.find((item) => item.key === fund)?.key;
   return (
-    <Disclosure summary="Money moved somewhere else">
-      <p class="hint">
-        For a payout, or a switch between two funds, say when and in which fund. Then enter the amounts.
-      </p>
+    <div class="money-more">
+      <p class="hint">Say when and in which fund. Then enter the amounts.</p>
       <EarlierMistake />
       <div class="money-where">
         <SelectField label="When" value={chosen === undefined ? "" : when} onChange={setWhen}>
@@ -58,6 +55,6 @@ export function MovedElsewhere(props: {
       >
         Add the amounts
       </Button>
-    </Disclosure>
+    </div>
   );
 }

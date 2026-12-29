@@ -12,7 +12,7 @@ import {
   oneMonth,
   statementOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { answerTo, choose, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { CashQuestions } from "../cash-questions";
@@ -27,8 +27,11 @@ afterEach(() => {
 });
 
 const TITLE = "Some money in this file is not counted";
-const TICK = "Leave it out of my portfolio";
-const ERROR = "Tick the box to continue without this money.";
+const QUESTION = "Leave it out of your portfolio?";
+const ERROR = "Choose an answer to continue.";
+/** The option of the question that Tab reaches, and the group that is marked when an answer is missing. */
+const option = () => field(host, `[aria-label="${QUESTION}"] > button[tabindex="0"]`);
+const marked = () => option().closest("fieldset");
 const UNKNOWN: ReviewCategory = { label: "Synthetic plans", subtotal: euros(500), tracked: false, known: false };
 const ACCOUNT: ReviewCategory = { label: "Conti correnti", subtotal: euros(100), tracked: false, known: true };
 
@@ -77,13 +80,20 @@ it("shows the amount and holds the one-press save until the money may be left ou
 
   await press(host, "No money moved, save");
   expect(sent).toEqual([]);
-  const box = field(host, "input[type=checkbox]");
-  await expect.poll(() => document.activeElement).toBe(box);
-  expect(box.getAttribute("aria-invalid")).toBe("true");
-  expect(document.getElementById(box.getAttribute("aria-describedby") ?? "")?.textContent).toContain(ERROR);
+  await expect.poll(() => document.activeElement).toBe(option());
+  expect(marked()?.getAttribute("aria-invalid")).toBe("true");
+  expect(document.getElementById(marked()?.getAttribute("aria-describedby") ?? "")?.textContent).toContain(ERROR);
 
-  await choose(host, TICK);
-  expect(box.getAttribute("aria-invalid")).toBeNull();
+  // "No" is an answer, and it says what to do instead. It never lets the file be saved.
+  await answerTo(host, QUESTION, "No");
+  expect(host.textContent).toContain("Enter the values by hand and add this money as a fund.");
+  await press(host, "No money moved, save");
+  expect(sent).toEqual([]);
+  expect(host.textContent).toContain("This file can only be saved without this money.");
+
+  await answerTo(host, QUESTION, "Yes");
+  expect(marked()?.getAttribute("aria-invalid")).toBeNull();
+  expect(host.textContent).toContain("Your portfolio value will not include this money.");
   await press(host, "No money moved, save");
   expect(sent).toEqual(["2026-02-28"]);
 });
@@ -93,7 +103,7 @@ it("holds the full review of a first statement too", async () => {
   await type(host, ".fund-question input[type=text]", "900,00");
   await press(host, "Yes, save it");
   expect(sent).toEqual([]);
-  await choose(host, TICK);
+  await answerTo(host, QUESTION, "Yes");
   await press(host, "Yes, save it");
   expect(sent).toEqual(["2026-02-28"]);
 });
@@ -167,14 +177,15 @@ it("asks once for several statements, names each one, and keeps the answer when 
   await answerTo(host, "Did money go in or out", "No");
   expect(host.textContent).toContain("1 answer is still missing.");
   await press(host, "Continue");
-  expect(host.textContent).toContain("Tick the box to continue without this money.");
+  expect(host.textContent).toContain(ERROR);
   expect(offers(host)).not.toContain("No, go back");
-  await choose(host, TICK);
+  await answerTo(host, QUESTION, "Yes");
   await press(host, "Continue");
   await expect.poll(() => offers(host)).toContain("No, go back");
   await press(host, "No, go back");
   await settle();
-  expect(field(host, "input[type=checkbox]").checked).toBe(true);
+  expect(option().textContent).toBe("Yes");
+  expect(option().getAttribute("aria-pressed")).toBe("true");
 });
 
 it("never takes a fund without any amount as nothing moved, once money moved", async () => {

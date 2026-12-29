@@ -29,10 +29,10 @@ No prepared JSON is required. Importing an existing FolioDash JSON history remai
    - **The start.** Shares at their average cost, for each fund. A fund bought in another currency is worked out at the exchange rate the file says it was bought at. Fees are not in it, so the page asks for a correction. A fund without a cost is asked.
    - **More shares.** What they cost now less what they cost before. More shares that cost no more altogether, such as a split, give 0.
    - **Fewer shares.** How many, and what they are worth at the statement's price. What was received is asked: the file does not say it.
-   - **The same shares.** One tick answers for every statement where nothing changed, payouts included, because a cash payout does not show in a share count. Money moved somewhere else adds the amounts of any fund on any statement.
+   - **The same shares.** One question covers every statement where nothing changed, payouts included, because a cash payout does not show in a share count: did any money go in or out? "No" answers for all of them. "Yes" opens where it moved and adds the amounts of any fund on any statement, and then the question is asked again of the rest.
    - **No share counts.** Statements in a row that do not list them are asked about once. If money moved, each of their funds is asked.
    - **New, sold, returning and zero-value funds** keep their own questions, at the statement where they appear.
-   - **Money the reader has no rule for** is left out with one tick for all the files.
+   - **Money the reader has no rule for** is left out with one answer for all the files. The answer says what follows: "Yes" goes on without that money, "No" says to enter the values by hand.
 5. **Confirm the complete history.** The final screen lists the statements with the money each one records, and explains that saving includes their sheet contents and reviewed cash decisions in the user's private Google spreadsheet. No financial writes occur before this confirmation.
 6. **Save and read back.** Each statement is one save, oldest first, with a distinct retained command ID for each statement and the revision returned by the preceding save. The whole selection is not one transaction. Earlier confirmed statements remain saved if a later statement stops.
 

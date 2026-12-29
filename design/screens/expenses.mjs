@@ -3,7 +3,7 @@ import { add, ref, run, V, frame, text, rect, instance } from "../file/lib.mjs";
 import { C, shareBar } from "../parts/components.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
-import { dateField } from "./signed-in/parts.mjs";
+import { dateField, track } from "./signed-in/parts.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const kind = (of, Kind, Label = Kind) => fixes.push({ of, find: { name: "Status" }, props: { Kind, Label } });
@@ -182,11 +182,12 @@ export function record(parent, width, phone, box, o = {}) {
   const s = sheet(parent, "Your record", { pad: phone ? "space/3" : "space/4", box });
   const inner = width - (phone ? 34 : 50);
   title(s, "Your record");
-  const tools = frame(s, { name: "Filters", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { cross: "max" }) });
+  const tools = frame(s, { name: "Filters", layout: phone ? "v" : "h", gap: phone ? "space/2" : "space/4", ...(phone ? {} : { cross: "max" }) });
   const month = frame(tools, { name: "Month", layout: "v", sizingH: "hug", gap: "space/1" });
   text(month, "Month", "small/semibold", "color/text");
   instance(month, C["Select field"], { Value: "All months in 2026" }, { width: phone ? inner : 280 });
-  instance(tools, C.Checkbox, {}, phone ? {} : { height: 48 }); // centered on the 48px select
+  const which = phone ? tools : frame(tools, { name: "Days shown", layout: "h", w: 264, h: 48, cross: "center" }); // on the middle of the 48px select
+  track(which, ["All days", "Needs attention"], 0);
   o.conflicts?.(s, inner);
   days(s, (o.list ?? RECORD).slice(0, 6), inner, phone ? 1 : 2);
   instance(s, C["Disclosure row"], { Label: "View all days" }, full);

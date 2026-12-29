@@ -50,7 +50,7 @@ const assertions = await runSyntheticJourney({
       "the answer given before is still there",
     );
     await evaluate(
-      "[...document.querySelectorAll('.money-page input[type=checkbox]:not(:checked), .money-stretch [role=group] > button:nth-of-type(2)')].forEach(n=>n.click())",
+      "[...document.querySelectorAll('.money-page .yes-or-no button:nth-of-type(2)')].forEach(n=>n.click())",
     );
     await shows("Everything is answered.");
     await click("Continue");

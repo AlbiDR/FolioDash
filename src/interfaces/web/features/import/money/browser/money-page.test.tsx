@@ -4,7 +4,7 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, expect, it } from "vitest";
 import { date, fundStatement, syntheticIsin } from "../../../../../../../tests/fixtures/ledger-builders";
-import { choose, press, settle } from "../../../../../../../tests/fixtures/saves/screen";
+import { answerTo, press, settle } from "../../../../../../../tests/fixtures/saves/screen";
 import { EMPTY_LEDGER } from "../../../../../../core/portfolio/ledger";
 import type { FundCommand } from "../../../../../../core/statements/import-plan";
 import "../../../../shared/tokens.css";
@@ -14,6 +14,7 @@ import { EMPTY_DRAFT, type MoneyEntry } from "../money-draft";
 
 const A = syntheticIsin("FUNDA");
 const B = syntheticIsin("FUNDB");
+const ELSE = "Did any other money go in or out?";
 const host = document.createElement("div");
 document.body.append(host);
 afterEach(() => {
@@ -79,7 +80,7 @@ async function enter(at: number, text: string): Promise<void> {
   await settle();
 }
 
-it("fills in the start and the purchase, and needs one tick for all the rest", async () => {
+it("fills in the start and the purchase, and asks once about all the rest", async () => {
   const sent = show([entry("2026-01-31", 100, 50), entry("2026-02-28", 100, 50), entry("2026-03-31", 150, 50)]);
   await settle();
   expect(words()).toContain("What you had put in by 31 January 2026");
@@ -92,11 +93,18 @@ it("fills in the start and the purchase, and needs one tick for all the rest", a
   // Pressed too early, it sends nothing and goes to what is missing, which says so.
   await press(host, "Continue");
   expect(sent).toEqual([]);
-  await expect.poll(() => document.activeElement?.getAttribute("type")).toBe("checkbox");
-  expect(document.activeElement?.getAttribute("aria-invalid")).toBe("true");
-  expect(words()).toContain("Tick the box to continue, or say below where money moved.");
-  await choose(host, "No other money went in or out");
-  expect(document.activeElement?.getAttribute("aria-invalid")).toBeNull();
+  const question = (): Element | null => host.querySelector(`[aria-label="${ELSE}"]`);
+  await expect.poll(() => document.activeElement?.parentElement).toBe(question());
+  expect(question()?.closest("fieldset")?.getAttribute("aria-invalid")).toBe("true");
+  expect(words()).toContain("Choose an answer to continue.");
+  // "Yes" opens where it moved, and is not an answer to go on with until something is added.
+  await answerTo(host, ELSE, "Yes");
+  expect(words()).toContain("Say when and in which fund.");
+  await press(host, "Continue");
+  expect(sent).toEqual([]);
+  expect(words()).toContain("Add where money moved, or choose No.");
+  await answerTo(host, ELSE, "No");
+  expect(question()?.closest("fieldset")?.getAttribute("aria-invalid")).toBeNull();
   await press(host, "Continue");
   expect(
     sent.map((commands) => commands.map((item) => [item.action, item.openingNetInvested ?? item.moneyIn])),
@@ -121,7 +129,7 @@ it("asks for a missing start amount and for the money of a sale, and never takes
   await settle();
   expect(words()).toContain("The average cost is not known for one fund, so FolioDash cannot work this out.");
   expect(words()).toMatch(/20 fewer shares, worth about 520,00€ at the statement's price/u);
-  await choose(host, "No other money went in or out");
+  await answerTo(host, ELSE, "No");
   expect(words()).toContain("2 answers are still missing.");
   // Nothing is marked before the person tried to go on. Then both are, and the first one has the focus.
   const marked = (): (string | null)[] => amounts().map((item) => item.getAttribute("aria-invalid"));
@@ -162,12 +170,13 @@ it("takes a payout the files do not show, and lets it be taken back", async () =
     select.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
   };
-  const row = host.querySelector("details");
-  if (row !== null) row.open = true;
+  await answerTo(host, "Did any money go in or out?", "Yes");
   await pick(0, "28 February 2026");
   await pick(1, "FUNDB");
   await press(host, "Add the amounts");
-  await choose(host, "No other money went in or out");
+  // Asked again, now of everything else.
+  expect(host.querySelector(`[aria-label="${ELSE}"] > [aria-pressed="true"]`)).toBeNull();
+  await answerTo(host, ELSE, "No");
   await expect.poll(() => document.activeElement?.closest(".money-card")).not.toBeNull();
   const before = sent.length;
   await press(host, "Continue");

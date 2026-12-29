@@ -6,7 +6,7 @@ import { C } from "../../parts/components.mjs";
 import { fundCard, summary, rail } from "../signed-in/review.mjs";
 import { askDay, historyList, wrongFile } from "../signed-in/history-list.mjs";
 import * as P from "../signed-in/parts.mjs";
-import { message, card, words, hint, heading, consent, field, fix, full } from "../wrong-kit.mjs";
+import { message, card, words, hint, heading, field, fix, full } from "../wrong-kit.mjs";
 
 const DATE = "17 December 2026";
 const HELD = { name: "Global Equity", isin: "XSDEMOEQ0008", value: "25˙337,62€", net: "17˙610,00€" };
@@ -24,7 +24,7 @@ const WRONG = {
   sold: "Confirm whether you sold all of this fund. If you still hold it, go back and include its value or choose a complete statement.",
   sale: "Enter the total money received from selling this fund, not just the profit. Use Italian notation, for example 1˙000,50. Enter 0 if there was none.",
   opening: "Enter how much you have put in so far. Enter 0 if it was nothing.",
-  back: "This fund was closed and now has value again. Confirm that it is held again.",
+  back: "Say whether you hold this fund again.",
   money: "Answer the question about money movements above.",
   read: "That amount cannot be read. Use Italian notation, for example 1˙000,50.",
 };
@@ -47,7 +47,7 @@ const moved = (state, added, note) => (p, phone) => {
   money(p, "Rest", "Money received from this fund (EUR)", "0,00", EMPTY);
   P.button(p, phone, "No money moved for this fund", "Secondary", 260);
 };
-const held = (on) => (p) => consent(p, "This fund is held again", on);
+const held = (answer) => choice("This fund was closed, and your update gives it a value. Do you hold it again?", answer);
 const RAIL = { head: "Ready to save?", date: DATE, before: "30˙649,57€", button: "Yes, save it", foot: "Saves to your own Google Sheet." };
 
 // a fund typed by name, then found in the bank's file under its ISIN (steps/same-fund-question.tsx)
@@ -63,6 +63,17 @@ const step = (c, p) => {
   return s;
 };
 
+const leftOut = (answer, then) => (p, c) => {
+  const s = card(c, p, "Money that is not counted");
+  heading(s, "Some money in this file is not counted");
+  words(s, "FolioDash does not know what to do with this part of the bank file, so your portfolio value does not include it.");
+  P.fact(s, "Insurance", "1˙250,00€");
+  words(s, "Leave it out of your portfolio?", "small/semibold");
+  hint(s, "Choose No if this money is part of your investments.");
+  P.yesNo(s, c.phone, answer);
+  if (then) words(s, then);
+};
+
 export const cashQuestions = [
   [["A new fund, asked", fund(NEW, "New fund", { ask: (p) => { money(p, "Rest", "Money you put in (EUR)", "0,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })],
    ["A new fund, answered", fund(NEW, "New fund", { ask: (p) => { money(p, "Filled", "Money you put in (EUR)", "1˙000,00", ADDED); money(p, "Rest", "Short name (optional)", " "); } })]],
@@ -72,11 +83,25 @@ export const cashQuestions = [
    ["Sold: what was received", fund(GONE, "Not included in this update", { ask: both(gone("Yes"), sale("2˙929,88")) })]],
   [["A fund listed at zero value: still held is chosen", fund(ZERO, "Still held", { ask: zero("Yes") })],
    ["Zero value because it was sold", fund(ZERO, "Still held", { ask: both(zero("No"), sale("0,00", "Rest")) })]],
-  [["A closed fund with value again, asked", fund(BACK, "Closed before, held again", { ask: held("No") })],
+  [["A closed fund with value again, asked", fund(BACK, "Closed before, held again", { ask: held() })],
    ["Held again, with the money that went in", fund(BACK, "Closed before, held again", { ask: both(held("Yes"), moved("Filled", "2˙500,00")) })]],
+  [["Not held again: the update cannot be saved", fund(BACK, "Closed before, held again", { ask: (p, phone) => { held("No")(p, phone); hint(p, "Then this update cannot be saved. Check the file, or choose another one."); } })],
+   ["Where other money moved, after Yes", (p, c) => {
+     const s = card(c, p, "Nothing seems to have moved");
+     words(s, "Did any money go in or out?", "small/semibold");
+     hint(s, "Payouts count too.");
+     P.yesNo(s, c.phone, "Yes");
+     hint(s, "Say when and in which fund. Then enter the amounts.");
+     hint(s, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
+     for (const [label, Value] of [["When", "Choose the dates"], ["Fund", "Choose a fund"]]) { words(s, label, "small/semibold"); instance(s, C["Select field"], { Value }, full); }
+     P.button(s, c.phone, "Add the amounts", "Secondary", 200);
+   }]],
+  // In the app these stand inside the warning itself (steps/left-out-question.tsx).
+  [["Bank money without a rule: asked", leftOut()], ["Left out: what follows", leftOut("Yes", "You can go on. Your portfolio value will not include this money.")]],
+  [["Not left out: what to do instead", leftOut("No", "Then do not save this file. Enter the values by hand and add this money as a fund.")]],
   [["Confirm pressed too early: each open question says so", (p, c) => {
     fundCard(p, GONE, { state: "Not included in this update", ask: gone(), wrong: WRONG.sold }, c.phone);
-    fundCard(p, BACK, { state: "Closed before, held again", ask: held("No"), wrong: WRONG.back }, c.phone);
+    fundCard(p, BACK, { state: "Closed before, held again", ask: held(), wrong: WRONG.back }, c.phone);
     words(p, "Some questions above still need an answer.", "small/regular", "color/loss");
   }], ["The panel beside them, on a phone under them", (p, c) => rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 0.6, status: "3 of 5 funds answered.", after: "Pending" })]],
   [["Sold, but nothing entered", fund(GONE, "Not included in this update", { ask: both(gone("Yes"), sale("0,00", "Invalid")), wrong: WRONG.sale })],

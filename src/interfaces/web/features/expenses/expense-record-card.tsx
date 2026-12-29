@@ -7,7 +7,6 @@ import {
   sumExpenseAmounts,
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
-import { CheckField } from "../../shared/controls/choices/check-field";
 import { SelectField } from "../../shared/controls/select-field";
 import { countOf } from "../../presentation/count-text";
 import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
@@ -18,11 +17,18 @@ import { EmptyNote } from "../../shared/ui/empty-note";
 import { ExpenseVersion } from "./expense-version";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
+import { RangeSelector } from "../../shared/ui/range-selector";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { Card } from "../../shared/controls/cards/card";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useStepCamera } from "../../shared/motion/step/step-camera";
+
+/** Which recorded days the card lists. */
+const DAYS_SHOWN = [
+  { id: "all", label: "All days" },
+  { id: "attention", label: "Needs attention" },
+] as const;
 
 /** What another year, month or filter changes. In a row that keeps its place and height only what it says moves. */
 const RECORD_PARTS = [
@@ -95,14 +101,14 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
             </option>
           ))}
         </SelectField>
-        <CheckField
-          checked={reviewOnly}
-          onCheck={(checked) => {
-            setReviewOnly(checked);
+        <RangeSelector
+          label="Days shown"
+          options={DAYS_SHOWN}
+          value={reviewOnly ? "attention" : "all"}
+          onChange={(shown) => {
+            setReviewOnly(shown === "attention");
           }}
-        >
-          Needs attention only
-        </CheckField>
+        />
       </div>
       <ShowWhen value={shownConflicts}>
         {(shown) => (

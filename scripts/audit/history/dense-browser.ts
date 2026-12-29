@@ -75,11 +75,19 @@ try {
               select.dispatchEvent(new Event("change", { bubbles: true }));
               await settle();
             };
+            const moreMoney = async (answer: "Yes" | "No"): Promise<void> => {
+              const track = page().querySelector('[aria-label*="money go in or out?"]');
+              [...(track?.querySelectorAll("button") ?? [])]
+                .find((item) => item.textContent.trim() === answer)
+                ?.click();
+              await settle();
+            };
             for (const [day, slot, amount] of [
               [59, 0, "120"],
               [60, 1, "30"],
             ] as const) {
               if (day < first || day >= last) continue;
+              await moreMoney("Yes");
               await pick(0, day - first + 1);
               await pick(1, 1);
               [...page().querySelectorAll("button")].find((item) => item.textContent === "Add the amounts")?.click();
@@ -92,7 +100,7 @@ try {
               input.dispatchEvent(new Event("input", { bubbles: true }));
               await settle();
             }
-            page().querySelector<HTMLInputElement>("input[type=checkbox]")?.click();
+            await moreMoney("No");
           },
           offset,
           offset + size,

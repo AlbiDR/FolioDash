@@ -45,7 +45,7 @@ export async function historyJourney({
   };
   await goOn();
   await check(
-    "document.activeElement.matches('.money-page input[type=checkbox][aria-invalid=true]') && document.querySelector('.money-foot').textContent.includes('1 answer is still missing')",
+    "document.activeElement.matches('.money-page fieldset[aria-invalid=true] .yes-or-no button') && document.querySelector('.money-foot').textContent.includes('1 answer is still missing')",
     "Money page: nothing goes on until the person says that no other money moved, and the button leads to that question",
   );
   // Clearing a worked-out amount makes it a question again: it is never taken as zero.
@@ -60,7 +60,13 @@ export async function historyJourney({
   await evaluate(
     "(()=>{const n=document.querySelector('.money-amount input');n.value='1.000,00';n.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
-  await openDetails();
+  const moreMoney = async (answer: "Yes" | "No"): Promise<void> => {
+    await evaluate(
+      `[...document.querySelectorAll('.money-page [aria-label*="money go in or out?"] > button')].find(b=>b.textContent.trim()==='${answer}').click()`,
+    );
+    await delay(WAIT.expand);
+  };
+  await moreMoney("Yes");
   await survey("History / money page, somewhere else open");
   const choose = async (at: number): Promise<void> => {
     await evaluate(
@@ -99,8 +105,7 @@ export async function historyJourney({
   );
   await delay(WAIT.click);
   await survey("History / money added and received / desktop");
-  await evaluate("document.querySelector('.money-page input[type=checkbox]').click()");
-  await delay(WAIT.click);
+  await moreMoney("No");
   await evaluate("[...document.querySelectorAll('.money-page button')].find(b=>b.textContent==='Continue').click()");
   await waitFor(
     async () => (await evaluate("!!document.querySelector('.excel-order')")) === true,

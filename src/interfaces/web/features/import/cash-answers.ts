@@ -10,7 +10,8 @@ export interface Answer {
   readonly sold: "yes" | "no" | "";
   /** For a fund the bank lists at zero value. */
   readonly zero: "keep" | "close";
-  readonly reopen: boolean;
+  /** For a fund that was closed and has value again: is it held again? Null until it is answered. */
+  readonly reopen: boolean | null;
 }
 
 export const BLANK: Answer = {
@@ -20,7 +21,7 @@ export const BLANK: Answer = {
   name: "",
   sold: "",
   zero: "keep",
-  reopen: false,
+  reopen: null,
 };
 export interface CashReviewDraft {
   /** What was typed. A field nobody touched is not here, so it shows what the file offers. */
@@ -31,6 +32,8 @@ export interface CashReviewDraft {
   /** For a fund typed by name: the ISIN the bank file lists it under, or that it is another fund. */
   readonly same?: Readonly<Record<string, string>>;
 }
+/** A statement that gives a fund value cannot be saved with that fund closed. */
+export const NOT_HELD_AGAIN = "Then this update cannot be saved. Check the file, or choose another one.";
 const AMOUNT_HINT = "Type it like 1000,50. Enter 0 if there was none.";
 const UNREADABLE_AMOUNT = "That amount cannot be read. Euros have two decimals: type it like 1000,50.";
 
@@ -122,8 +125,8 @@ export function build(
       if (proceeds !== null) commands.push({ ...base, action: "Close", moneyIn: ZERO_CENTS, moneyOut: proceeds });
     } else {
       // Held or Reappeared: cash movements depend on the one question above.
-      if (row.detected === "Reappeared" && !answer.reopen) {
-        fail("This fund was closed and now has value again. Confirm that it is held again.");
+      if (row.detected === "Reappeared" && answer.reopen !== true) {
+        fail(answer.reopen === false ? NOT_HELD_AGAIN : "Say whether you hold this fund again.");
         continue;
       }
       if (row.detected === "Held" && row.value === 0 && answer.zero === "close") {

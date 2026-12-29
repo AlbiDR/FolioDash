@@ -31,6 +31,7 @@ import { IssueList } from "../../shared/controls/issue-list";
 import { Button } from "../../shared/controls/actions/button";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useImportStep } from "./steps/use-import-step";
+import { firstUnanswered, trackIn } from "./first-unanswered";
 import { LeftOutQuestion, unknownCategories } from "./steps/left-out-question";
 import { useStatementSave } from "./steps/use-statement-save";
 import "./styles/review.css";
@@ -81,7 +82,7 @@ export function CashQuestions(props: {
   const [same, setSame] = useState(props.initialDraft?.same ?? {});
   const [leaveOut, setLeaveOut] = useState(props.initialDraft?.leaveOut ?? false);
   const [leaveOutRefused, setLeaveOutRefused] = useState(false);
-  const leaveOutBox = useRef<HTMLInputElement>(null);
+  const leaveOutQuestion = useRef<HTMLFieldSetElement>(null);
   /** Money the reader has no rule for is left out only on the person's word, whichever button is pressed. */
   const leaveOutWaits = unknown.length > 0 && !leaveOut;
   useEffect(() => {
@@ -152,7 +153,7 @@ export function CashQuestions(props: {
 
   function askLeaveOut(): void {
     setLeaveOutRefused(true);
-    focusAfterRender(() => leaveOutBox.current);
+    focusAfterRender(() => trackIn(leaveOutQuestion.current));
   }
 
   /** Saves commands that have already been validated into a recordable result. */
@@ -187,8 +188,8 @@ export function CashQuestions(props: {
     if (result === null || !result.ok) {
       focusAfterRender(() =>
         needsMoneyQuestion && moneyMoved === ""
-          ? questions.current?.querySelector<HTMLInputElement>(".choice input")
-          : questions.current?.querySelector<HTMLElement>('[data-invalid="true"] input, .review-problem'),
+          ? trackIn(questions.current?.querySelector<HTMLElement>(".choice"))
+          : firstUnanswered(questions.current),
       );
       return;
     }
@@ -268,7 +269,7 @@ export function CashQuestions(props: {
           onCheck={setLeaveOut}
           refused={leaveOutRefused}
           locked={locked}
-          inputRef={leaveOutBox}
+          questionRef={leaveOutQuestion}
         />
       )}
       <section ref={questions} class="questions" aria-labelledby={`${prefix}-questions-heading`}>

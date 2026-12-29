@@ -84,6 +84,16 @@
 .money-where .field {
   margin: 0;
 }
+/* Where money moved, under the "Yes" that opens it. */
+.money-more {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.money-more > .money-where {
+  inline-size: 100%;
+  margin-block: 0;
+}
 .money-foot {
   display: grid;
   gap: var(--space-2);

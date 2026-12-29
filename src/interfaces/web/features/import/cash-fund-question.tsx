@@ -1,7 +1,6 @@
 import type { JSX } from "preact";
 import { shownIsin } from "../../../../core/values/isin";
 import { StatusTag } from "../../shared/controls/status-tag";
-import { CheckField } from "../../shared/controls/choices/check-field";
 import { Field } from "../../shared/controls/field";
 import type { PlanRow } from "../../../../core/statements/import-plan";
 import { YesOrNo } from "../../shared/controls/choices/yes-or-no";
@@ -11,7 +10,7 @@ import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { Amount } from "../../presentation/privacy/privacy";
 import { Signed } from "../../presentation/figures/signed-figures";
 import { type EuroCents, subtractCents } from "../../../../core/values/money";
-import { type Answer, amount } from "./cash-answers";
+import { type Answer, NOT_HELD_AGAIN, amount } from "./cash-answers";
 import { type FoundMoney, FOUND_TEXT, countChanged, offeredAnswer } from "./money/found-money";
 import { ShareWords } from "./money/share-words";
 import "./styles/fund-cards.css";
@@ -59,6 +58,11 @@ export function FundQuestion(props: {
   const paid =
     row.detected === "Opening" ? amount(answer.opening) : row.detected === "New" ? amount(answer.moneyIn) : null;
   const gain = paid === null ? null : subtractCents(row.value, paid);
+  /** An answer above already says that no money is asked for here. */
+  const settled =
+    row.detected === "Reappeared"
+      ? answer.reopen === false
+      : row.detected === "Held" && row.value === 0 && answer.zero === "close";
   // The fund's one message sits at its foot; each amount that caused it is marked and points there.
   const wrong = attempted && error !== undefined;
   const checked = (text: string, mayBeEmpty: boolean, help?: string) => {
@@ -210,16 +214,22 @@ export function FundQuestion(props: {
           </>
         )}
         {row.detected === "Reappeared" && (
-          <CheckField
-            checked={answer.reopen}
-            onCheck={(reopen) => {
-              update(row.isin, { reopen });
-            }}
-          >
-            This fund is held again
-          </CheckField>
+          <>
+            <p>This fund was closed, and your update gives it a value. Do you hold it again?</p>
+            <YesOrNo
+              question={`Do you hold ${row.name} again?`}
+              value={answer.reopen === null ? "" : answer.reopen ? "yes" : "no"}
+              onAnswer={(held) => {
+                update(row.isin, { reopen: held === "yes" });
+              }}
+            />
+            {/* Once the person tried to go on, the fund's own message says the same. */}
+            <ShowWhen value={answer.reopen === false && !wrong}>
+              <p class="hint">{NOT_HELD_AGAIN}</p>
+            </ShowWhen>
+          </>
         )}
-        <Presence show={showMoney && !(row.detected === "Held" && row.value === 0 && answer.zero === "close")}>
+        <Presence show={showMoney && !settled}>
           <div class="cash-movements">
             <div class="cash-movement-fields">
               <AmountField
