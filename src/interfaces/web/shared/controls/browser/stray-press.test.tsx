@@ -31,8 +31,9 @@ it("drops a second press on something that appeared under the first", async () =
     ask.remove();
     button("Yes", 100, answered);
   });
-  await userEvent.click(ask);
-  await userEvent.click(host.querySelector("button") as HTMLButtonElement);
+  // One real double click: two clicks sent one by one drift apart on a busy machine, until they are no double click.
+  await userEvent.dblClick(ask);
+  expect(host.querySelector("button")?.textContent).toBe("Yes");
   expect(answered).not.toHaveBeenCalled();
 });
 
