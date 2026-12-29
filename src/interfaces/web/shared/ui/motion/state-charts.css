@@ -109,34 +109,34 @@
     opacity: 1;
   }
 }
-/* The Holdings share bar takes the width of the section tabs, and the corners of their surface, over the last 120px before it is pinned under them. Being
+/* A pinned share bar takes the width of the section tabs, and the corners of their surface, over the last 120px before it is pinned under them. Being
  * pinned is the browser's own work and does not depend on this. */
-[data-holdings-native-morph] {
-  timeline-scope: --holdings-share-entry;
+[data-pinned-share-morph] {
+  timeline-scope: --pinned-share-entry;
 }
-[data-holdings-native-morph] .holdings-share-mark {
-  view-timeline: --holdings-share-entry block;
+[data-pinned-share-morph] .pinned-share-mark {
+  view-timeline: --pinned-share-entry block;
   view-timeline-inset: calc(var(--section-nav-top) + var(--touch-target) + var(--space-1)) 0px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-holdings-native-morph] .holdings-share {
-    animation: holdings-share-dock auto linear both;
-    animation-timeline: --holdings-share-entry;
+  [data-pinned-share-morph] .pinned-share-width {
+    animation: pinned-share-dock auto linear both;
+    animation-timeline: --pinned-share-entry;
     animation-range: exit-crossing -120px exit-crossing 0px;
   }
   /* The corners are told by its parent: the width stays the compositor's own work, and in a list of two animations the build
    * writes `auto` as no time at all. */
-  [data-holdings-native-morph] .holdings-share-stick {
-    animation: holdings-share-corners auto linear both;
-    animation-timeline: --holdings-share-entry;
+  [data-pinned-share-morph] .pinned-share {
+    animation: pinned-share-corners auto linear both;
+    animation-timeline: --pinned-share-entry;
     animation-range: exit-crossing -120px exit-crossing 0px;
   }
-  /* The surface under the section tabs makes room over the bar's last 24px, and closes with it at the end of Holdings. Once
+  /* The surface under the section tabs makes room over the bar's last 24px, and closes with it at the end of its list. Once
    * the bar is docked the surface no longer waits for this. */
-  [data-holdings-native-morph] .page-nav[data-share="arriving"]::before {
+  [data-pinned-share-morph] .page-nav[data-share="arriving"]::before {
     --bar-share: 1;
     animation: bar-makes-room auto linear both;
-    animation-timeline: --holdings-share-entry;
+    animation-timeline: --pinned-share-entry;
     animation-range: exit-crossing -24px exit-crossing 0px;
   }
   @keyframes bar-makes-room {
@@ -145,14 +145,14 @@
       inset-block-end: calc(-1 * var(--bar-rim));
     }
   }
-  @keyframes holdings-share-corners {
+  @keyframes pinned-share-corners {
     to {
       --share-dock: 1;
     }
   }
-  @keyframes holdings-share-dock {
+  @keyframes pinned-share-dock {
     to {
-      transform: scaleX(var(--holdings-share-scale, 1));
+      transform: scaleX(var(--pinned-share-scale, 1));
     }
   }
 }

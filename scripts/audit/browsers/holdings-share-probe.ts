@@ -1,11 +1,13 @@
 /** Run in the browser with the many-funds demo open and its page arrival settled. */
 export async function inspectShareBar(): Promise<string[]> {
   const card = document.querySelector(".portfolio-holdings");
-  const stick = card?.querySelector(".holdings-share-stick");
-  const mark = card?.querySelector(".holdings-share-mark");
+  const stick = card?.querySelector(".pinned-share");
+  const mark = card?.querySelector(".pinned-share-mark");
   const bar = stick?.querySelector(".holdings-share");
+  const width = stick?.querySelector(".pinned-share-width");
   const nav = document.querySelector(".page-nav");
-  if (card == null || stick == null || mark == null || bar == null || nav == null) return ["missing share bar"];
+  if (width == null || card == null || stick == null || mark == null || bar == null || nav == null)
+    return ["missing share bar"];
   if (bar.children.length < 7) return ["the probe needs a bar of many funds"];
 
   const problems: string[] = [];
@@ -29,7 +31,7 @@ export async function inspectShareBar(): Promise<string[]> {
   const morphs =
     !reduced &&
     CSS.supports(
-      "(animation-timeline: --holdings-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --holdings-share-entry)",
+      "(animation-timeline: --pinned-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --pinned-share-entry)",
     );
   /** How far the surface under the tabs has made room for the pinned bar: 0 for the tabs alone, 1 with the bar and 8px in it. */
   const roomForBar = line + height - parseFloat(getComputedStyle(nav).top) - nav.getBoundingClientRect().height + 8;
@@ -62,7 +64,7 @@ export async function inspectShareBar(): Promise<string[]> {
       /** The lower corner of the first piece as it is drawn, across and down. */
       corner: cornerOf(),
       tabs: nav.getBoundingClientRect(),
-      nativeTravel: bar
+      nativeTravel: width
         .getAnimations()
         .some((animation) => animation.timeline !== document.timeline && animation.timeline !== null),
     };
@@ -137,8 +139,8 @@ export async function inspectShareBar(): Promise<string[]> {
       // A constructed sheet: the page's Content Security Policy refuses a style tag.
       const stale = new CSSStyleSheet();
       stale.replaceSync(`
-        .holdings-share, .page-nav::before { animation-name: none !important }
-        .holdings-share { transform: translate(48px, 60px) }
+        .pinned-share-width, .page-nav::before { animation-name: none !important }
+        .pinned-share-width { transform: translate(48px, 60px) }
       `);
       document.adoptedStyleSheets.push(stale);
       try {

@@ -1,5 +1,5 @@
-import { layoutTop } from "../../shared/motion/page/layout-top";
-import { onReducedMotionChange, prefersReducedMotion } from "../../shared/motion/reduced-motion";
+import { layoutTop } from "../../../shared/motion/page/layout-top";
+import { onReducedMotionChange, prefersReducedMotion } from "../../../shared/motion/reduced-motion";
 
 /** The way before its line over which the bar takes the width of the tabs, and the way before the card's end over which it goes. */
 const TRAVEL = 120;
@@ -7,19 +7,31 @@ const DEPARTURE = 32;
 /** The room around the pinned bar on the surface under the tabs: the same on every side, so one corner follows it. */
 const SURFACE_ROOM = 8;
 
+/** The section tabs of the screen the bar stands on, or null on a screen without them. */
+function tabsOver(stick: HTMLElement): HTMLElement | null {
+  for (let around = stick.parentElement; around !== null; around = around.parentElement) {
+    const tabs = around.querySelector<HTMLElement>(":scope > .page-nav");
+    if (tabs !== null) return tabs;
+  }
+  return null;
+}
+
 /**
  * The browser pins the bar (`position: sticky`), so it never trails the page: Safari scrolls apart from scripts, and a
  * copy handed over by one stood still for a moment and then jumped. This part only says how wide the pinned bar is, and
- * tells the section bar when to make room for it (`data-share`, `--holdings-share-opacity`). `mark` stands where the bar
- * lies in the card and never sticks.
+ * tells the section bar when to make room for it (`data-share`, `--pinned-share-opacity`). `mark` stands where the bar
+ * lies in the card and never sticks. The bar's room is the element around it, with the list it sums up.
+ *
+ * It pins only over a list long enough that it stays there for at least as long as its way there took.
  */
-export function connectHoldingsShareMotion(mark: HTMLElement, stick: HTMLElement, navigation: HTMLElement): () => void {
-  const holdings = stick.closest<HTMLElement>(".portfolio-holdings");
-  const dashboard = navigation.closest<HTMLElement>(".portfolio-dashboard");
-  if (holdings === null || dashboard === null) return () => undefined;
+export function connectPinnedShare(mark: HTMLElement, stick: HTMLElement): () => void {
+  const room = stick.parentElement;
+  const navigation = tabsOver(stick);
+  const screen = navigation?.parentElement ?? null;
+  if (room === null || navigation === null || screen === null) return () => undefined;
 
   const supportsTimeline = CSS.supports(
-    "(animation-timeline: --holdings-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --holdings-share-entry)",
+    "(animation-timeline: --pinned-share-entry) and (animation-range: exit-crossing -120px exit-crossing 0px) and (timeline-scope: --pinned-share-entry)",
   );
   let limits: { start: number; pin: number; end: number; fade: boolean } | null = null;
   let place: "docked" | "arriving" | null = null;
@@ -34,7 +46,7 @@ export function connectHoldingsShareMotion(mark: HTMLElement, stick: HTMLElement
     }
     if (alpha !== opacity) {
       opacity = alpha;
-      for (const part of [navigation, stick]) part.style.setProperty("--holdings-share-opacity", String(alpha));
+      for (const part of [navigation, stick]) part.style.setProperty("--pinned-share-opacity", String(alpha));
     }
   };
   // Layout is read only when it changes. A scroll within the pinned interval needs no DOM writes either.
@@ -65,19 +77,27 @@ export function connectHoldingsShareMotion(mark: HTMLElement, stick: HTMLElement
     }
     const pin = layoutTop(mark) - line;
     const end =
-      layoutTop(holdings) +
-      holdings.offsetHeight -
-      Number.parseFloat(getComputedStyle(holdings).paddingBottom) -
+      layoutTop(room) +
+      room.offsetHeight -
+      Number.parseFloat(getComputedStyle(room).paddingBottom) -
       Number.parseFloat(style.marginBottom) -
       stick.offsetHeight -
       line;
     const next = ((surface - 2 * SURFACE_ROOM) / own).toFixed(5);
     if (next !== scale) {
       scale = next;
-      stick.style.setProperty("--holdings-share-scale", next);
+      stick.style.setProperty("--pinned-share-scale", next);
     }
-    if (supportsTimeline && !dashboard.hasAttribute("data-holdings-native-morph"))
-      dashboard.setAttribute("data-holdings-native-morph", "");
+    // A short list is over as soon as the bar is pinned over it, and the bar would come and go at once.
+    const pins = end - DEPARTURE - pin >= TRAVEL;
+    if (pins !== stick.hasAttribute("data-pins")) stick.toggleAttribute("data-pins", pins);
+    if (screen.hasAttribute("data-pinned-share-morph") !== (pins && supportsTimeline))
+      screen.toggleAttribute("data-pinned-share-morph", pins && supportsTimeline);
+    if (!pins) {
+      limits = null;
+      paint(null, 1);
+      return;
+    }
     const fade = supportsTimeline && !prefersReducedMotion();
     limits = { start: pin - (fade ? TRAVEL : 0), pin, end, fade };
     followScroll();
@@ -86,14 +106,14 @@ export function connectHoldingsShareMotion(mark: HTMLElement, stick: HTMLElement
   // The observer answers every frame of a resize before it is painted, so the bar never lags its layout. The window's own
   // resize event adds nothing while that goes on; it only catches a change that resized none of the watched elements, once
   // the resizing has stopped. The first measure is the observer's too: it comes once the page is laid out, so opening
-  // Portfolio does not lay it out twice.
+  // the page does not lay it out twice.
   let settling = 0;
   const measureWhenStill = (): void => {
     clearTimeout(settling);
     settling = window.setTimeout(measure, 120);
   };
   const observer = new ResizeObserver(measure);
-  for (const element of [stick, navigation, holdings, dashboard]) observer.observe(element);
+  for (const element of [stick, navigation, room, screen]) observer.observe(element);
   const header = document.querySelector(".topbar");
   if (header !== null) observer.observe(header);
   window.addEventListener("resize", measureWhenStill);
@@ -106,7 +126,8 @@ export function connectHoldingsShareMotion(mark: HTMLElement, stick: HTMLElement
     clearTimeout(settling);
     window.removeEventListener("resize", measureWhenStill);
     window.removeEventListener("scroll", followScroll);
-    dashboard.removeAttribute("data-holdings-native-morph");
+    screen.removeAttribute("data-pinned-share-morph");
+    stick.removeAttribute("data-pins");
     paint(null, 1);
   };
 }

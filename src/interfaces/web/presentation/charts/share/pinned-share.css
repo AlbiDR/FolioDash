@@ -1,0 +1,52 @@
+/* A share bar over the list it sums up (pinned-share-bar.tsx). While the list scrolls by, the browser pins it 4px under the
+ * section tabs, on their surface, which makes room for it (.page-nav::before in app/styles/content-and-notices.css), over
+ * the tabs' own layer. `data-pins` is there only where the list is long enough for that (pinned-share.ts). */
+.pinned-share {
+  top: calc(var(--section-nav-top, 0px) + var(--touch-target) + var(--space-1));
+  z-index: 10;
+  opacity: var(--pinned-share-opacity, 1);
+}
+.pinned-share[data-pins] {
+  position: sticky;
+  pointer-events: none;
+}
+/* Stands where the bar lies in its card, and scrolls with it: the timeline of the bar's way to the tabs. */
+.pinned-share-mark {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+}
+/* How far the bar has come on its way to the tabs: 0 in its place, 1 pinned. The scroll writes it (state-charts.css). */
+@property --share-dock {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* Pinned, it is as wide as the tabs' surface has room for, also where its movement is not drawn. */
+.pinned-share[data-docked] {
+  --share-dock: 1 !important;
+}
+.pinned-share[data-docked] > .pinned-share-width {
+  transform: scaleX(var(--pinned-share-scale, 1)) !important;
+}
+/* Pinned, it lies 8px inside the round corners of the surface, so its two lower ends follow them: 16px less 8px. They take
+ * that shape over the whole way there, together with the width. The upper corner beside each keeps what is left of the 10px,
+ * or the browser would shrink them all. The bar's width is a scale, which would draw every corner narrower than it is high,
+ * so each gets back what the scale takes. */
+.pinned-share .share-bar > span {
+  --across: calc(1 + (var(--pinned-share-scale, 1) - 1) * var(--share-dock));
+  --end: calc(var(--shape-xs) + (var(--shape-sm) - var(--shape-xs)) * var(--share-dock));
+  --left-over: min(var(--shape-xs), 0.625rem - var(--end));
+  border-radius: calc(var(--shape-xs) / var(--across)) / var(--shape-xs);
+}
+.pinned-share .share-bar > span:nth-child(1 of :not([data-empty])) {
+  border-start-start-radius: calc(var(--left-over) / var(--across)) var(--left-over);
+  border-end-start-radius: calc(var(--end) / var(--across)) var(--end);
+}
+.pinned-share .share-bar > span:nth-last-child(1 of :not([data-empty])) {
+  border-start-end-radius: calc(var(--left-over) / var(--across)) var(--left-over);
+  border-end-end-radius: calc(var(--end) / var(--across)) var(--end);
+}
+.page-nav[data-share="docked"] {
+  --bar-share: var(--pinned-share-opacity, 1);
+}

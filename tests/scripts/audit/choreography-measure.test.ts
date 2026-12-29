@@ -50,18 +50,18 @@ const measure = (...animations: readonly CSSAnimation[]): Measured =>
 
 describe("the time an arrival takes", () => {
   it("is the end of the last time-driven animation, wherever a scroll-driven one stands among them", () => {
-    const [early, late, share] = [timed("rise", 400), timed("chart-rise", 793), scrolled("holdings-share-dock")];
+    const [early, late, share] = [timed("rise", 400), timed("chart-rise", 793), scrolled("pinned-share-dock")];
     expect(measure(share, early, late).settle).toBe(793);
     expect(measure(early, share, late).settle).toBe(793);
     expect(measure(early, late, share).settle).toBe(793);
   });
   it("still counts the scroll-driven animation as motion on the page", () => {
-    const { kinds, elements, loops, names } = measure(timed("rise", 400), scrolled("holdings-share-dock"));
+    const { kinds, elements, loops, names } = measure(timed("rise", 400), scrolled("pinned-share-dock"));
     expect({ kinds, elements, loops, names }).toEqual({
       kinds: 2,
       elements: 2,
       loops: 0,
-      names: ["holdings-share-dock", "rise"],
+      names: ["pinned-share-dock", "rise"],
     });
   });
   it("counts an endless animation as a loop, and leaves out what nobody can see", () => {
@@ -69,7 +69,7 @@ describe("the time an arrival takes", () => {
     expect({ kinds, settle, loops }).toEqual({ kinds: 2, settle: 400, loops: 1 });
   });
   it("fails a slow arrival on a page that also has a scroll-driven animation", () => {
-    const measured = { "overview:enter": measure(timed("rise", 5000), scrolled("holdings-share-dock")) };
+    const measured = { "overview:enter": measure(timed("rise", 5000), scrolled("pinned-share-dock")) };
     const ceilings = { "overview:enter": { kinds: 2, elements: 2, settle: 793, loops: 0 } };
     expect(choreographyProblems(measured, ceilings)).toEqual(["choreography-settle overview:enter: 5000 > 793"]);
   });

@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import type { Snapshot } from "../../../../../core/portfolio/ledger";
 import { ratio, statementAmounts } from "../../../../../core/portfolio/metrics";
 import { formatDateBrief } from "../../../../../core/values/iso-date";
-import { ShareBar } from "../../../presentation/charts/share-bar";
+import { ShareBar } from "../../../presentation/charts/share/share-bar";
 import { countOf } from "../../../presentation/count-text";
 import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";

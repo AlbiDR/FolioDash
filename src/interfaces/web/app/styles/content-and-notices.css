@@ -26,7 +26,7 @@
   grid-column: 1 / -1;
 }
 .page-nav {
-  /* 1 while a second row stands docked under the tabs (Holdings' share bar), and what its room adds to the surface. */
+  /* 1 while a second row stands docked under the tabs (a pinned share bar), and what its room adds to the surface. */
   --bar-share: 0;
   --bar-share-room: calc(var(--space-2) + 0.625rem);
   /* How far the surface reaches past the bar: the bar is 48px high, as its hit boxes are, around a track of 40px. */

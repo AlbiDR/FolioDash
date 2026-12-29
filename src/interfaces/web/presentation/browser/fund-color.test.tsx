@@ -4,7 +4,7 @@ import "../../shared/tokens.css";
 import "../charts/charts.css";
 import "../charts/bars.css";
 import "../../shared/ui/motion/state-charts.css";
-import { ShareBar } from "../charts/share-bar";
+import { ShareBar } from "../charts/share/share-bar";
 import { fundClass, fundStyle } from "../fund-color";
 
 let host: HTMLElement;

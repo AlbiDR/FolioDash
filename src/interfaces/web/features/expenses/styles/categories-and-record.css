@@ -1,12 +1,14 @@
 /* ---------- Categories, definitions, record ---------- */
-/* Categories, inside Your averages: one shared share bar (presentation/charts/share-bar.tsx), the category legend under
+/* Categories, inside Your averages: one shared share bar (presentation/charts/share/share-bar.tsx), the category legend under
  * it with each amount and share, and a caption. The bar is a picture of the legend's figures. */
 .expense-categories {
-  display: grid;
-  gap: var(--space-3);
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--edge-divider);
+}
+/* Blocks and no grid: the mark that says where the bar lies stands in the flow (pinned-share-bar.tsx). */
+.expense-categories > :not(:first-child) {
+  margin-top: var(--space-3);
 }
 .expense-categories:focus {
   outline: none;

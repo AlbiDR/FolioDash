@@ -7,7 +7,7 @@ import {
   expenseCategoryShares,
 } from "../../../../core/expenses/work-expenses";
 import { formatPercent } from "../../../../core/values/percent";
-import { ShareBar } from "../../presentation/charts/share-bar";
+import { PinnedShareBar } from "../../presentation/charts/share/pinned-share-bar";
 import { usePointing } from "../../shared/hooks/use-pointing";
 import { ExpenseAmount, categoryToneClass } from "./expense-format";
 
@@ -47,7 +47,7 @@ export function ExpenseCategories(props: {
         </span>
       </div>
       {ready && (hidden || pieces.some((piece) => piece.share > 0)) && (
-        <ShareBar
+        <PinnedShareBar
           class="expense-share"
           arrival="whole"
           pointing={standing !== null}

@@ -4,6 +4,7 @@ import "../shared/ui/drawings/icon-shapes.css";
 import "../presentation/charts/charts.css";
 import "../presentation/charts/chart-header.css";
 import "../presentation/charts/bars.css";
+import "../presentation/charts/share/pinned-share.css";
 import "../presentation/charts/chart-arrival.css";
 import "./styles/shell.css";
 import "./styles/page-chrome.css";

@@ -1,5 +1,5 @@
 import type { JSX, Ref } from "preact";
-import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
+import { chartArrivalClass, chartArrivalOrder } from "../motion/recipe";
 
 /** One part of a share bar: its key, its share (any positive weight), and the class and style that give it its color. */
 export interface ShareBarSegment {
@@ -44,6 +44,7 @@ export function ShareBar(props: {
         <span
           key={segment.key}
           class={arrival === "segments" ? `${segment.class} ${chartArrivalClass("segment")}` : segment.class}
+          data-empty={segment.share > 0 ? undefined : ""}
           data-active={segment.active === true ? "" : undefined}
           style={{
             ...segment.style,
