@@ -1,6 +1,6 @@
 import type { MarketDay } from "../../../../../core/prices/market-days";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
-import { type EstimatedGapPath, estimatedGapAt } from "./estimated-gap";
+import { type EstimatedGapPath, estimatedGapAt, isNextDay } from "./estimated-gap";
 
 /** The day a published price gives a value, or null for a statement, an estimated day or a day the step leaves out. */
 export function marketDayAt(paths: readonly EstimatedGapPath[] | undefined, time: number): MarketDay | null {
@@ -39,23 +39,15 @@ export interface EstimatedStretch {
   /** How much of the value is factual at either end, from 0 to 1: three funds of four with a price are 0.75. */
   readonly start: number;
   readonly end: number;
-  /** Whether a day that can be read lies between them, where nothing is factual. */
+  /** Whether a day lies between them, where nothing is factual. */
   readonly gap: boolean;
 }
 
 /**
- * Whether a day without a price or a statement can be read between two days. Daily reads every day, so any day counts,
- * weekends too. Weekly and Monthly never stop on a weekend, so one between two prices hides nothing there.
+ * Where the line is not wholly factual, in order. A statement is always factual, and a price is for the funds it has.
+ * The day of the week plays no part: a day with nothing known is an estimate (owner, 2026-12-29).
  */
-function readsBetween(from: number, to: number, everyDay: boolean): boolean {
-  for (let time = from + DAY_MILLISECONDS; time < to; time += DAY_MILLISECONDS)
-    if (everyDay || ![0, 6].includes(new Date(time).getUTCDay())) return true;
-  return false;
-}
-
-/** Where the line is not wholly factual, in order. A statement is always factual, and a price is for the funds it has. */
 export function estimatedStretches(paths: readonly EstimatedGapPath[]): readonly EstimatedStretch[] {
-  const everyDay = !leavesDaysOut(paths);
   return paths.flatMap((path) => {
     const known = (path.known ?? []).map(({ time, priced, held }) => ({ time, factual: priced / held }));
     const ends = path.tail === true ? [] : [{ time: path.end, factual: 1 }];
@@ -63,8 +55,37 @@ export function estimatedStretches(paths: readonly EstimatedGapPath[]): readonly
     return [...known, ...ends].flatMap((day): EstimatedStretch[] => {
       const { time: from, factual: start } = before;
       before = day;
-      const gap = readsBetween(from, day.time, everyDay);
+      const gap = !isNextDay(from, day.time);
       return gap || start < 1 || day.factual < 1 ? [{ from, to: day.time, start, end: day.factual, gap }] : [];
+    });
+  });
+}
+
+/** A piece of the line between two places a reading can stop, and how much of it is factual, from 0 to 1. */
+export interface LineSegment {
+  readonly from: number;
+  readonly to: number;
+  readonly factual: number;
+}
+
+/**
+ * The line of a step that draws one point for a month or a week, piece by piece. The days inside a piece cannot be read,
+ * so it counts as a whole, by the part of its days that is known.
+ */
+export function lineSegments(paths: readonly EstimatedGapPath[]): readonly LineSegment[] {
+  return paths.flatMap((path) => {
+    const known = [
+      ...(path.known ?? []).map(({ time, priced, held }) => ({ time, factual: priced / held })),
+      ...(path.tail === true ? [] : [{ time: path.end, factual: 1 }]),
+    ];
+    let from = path.start;
+    let next = 0;
+    return stepStops([path.end], [path]).map((to): LineSegment => {
+      let sum = 0;
+      for (let day = known[next]; day !== undefined && day.time <= to; day = known[++next]) sum += day.factual;
+      const segment = { from, to, factual: sum / Math.max(1, Math.round((to - from) / DAY_MILLISECONDS)) };
+      from = to;
+      return segment;
     });
   });
 }

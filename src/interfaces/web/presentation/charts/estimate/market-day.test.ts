@@ -3,7 +3,7 @@ import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateExtents, filledValue } from "./estimated-gap-layer";
 import { lineStrength } from "./line-strength";
-import { marketDayAt, marketKind, estimatedStretches } from "./market-day";
+import { estimatedStretches, lineSegments, marketDayAt, marketKind } from "./market-day";
 import { estimatedName, withListedDays } from "./use-estimated-inputs";
 
 const DAY = 86_400_000;
@@ -79,7 +79,7 @@ describe("the strength of the line", () => {
   const strengthOn = (offset: number, drawn: readonly EstimatedGapPath[] = paths): number | undefined =>
     lineStrength(geometry, drawn)?.stops[offset * 10];
 
-  it("counts every day without a price as estimated on Daily, weekends too", () => {
+  it("counts every day without a price as estimated, whatever day it is", () => {
     expect(estimatedStretches(paths)).toEqual([
       { from: at(1), to: at(3), start: 1, end: 1, gap: true },
       { from: at(4), to: at(7), start: 1, end: 0.5, gap: true },
@@ -88,13 +88,17 @@ describe("the strength of the line", () => {
     ]);
   });
 
-  it("leaves a weekend between two prices alone on Weekly and Monthly, which never stop there", () => {
-    expect(estimatedStretches([{ ...between, days: [] }]).map(({ from, gap }) => [from, gap])).toEqual([
-      [at(1), true],
-      [at(4), false],
-      [at(7), false],
-      [at(8), true],
+  it("is one tone for each piece between two points on Weekly and Monthly, by the days known in it", () => {
+    const stepped = [{ ...between, days: [day(4, 104_00)], estimates: [at(11)] }, tail];
+    expect(lineSegments(stepped)).toEqual([
+      { from: at(0), to: at(4), factual: 0.75 },
+      { from: at(4), to: at(11), factual: 1.5 / 7 },
+      { from: at(11), to: at(14), factual: 1 / 3 },
+      { from: at(14), to: at(15), factual: 1 },
+      { from: at(15), to: at(16), factual: 1 },
     ]);
+    for (const offset of [1, 2, 3]) expect(strengthOn(offset, stepped)).toBeCloseTo(0.85, 5);
+    for (const offset of [5, 7, 9, 10]) expect(strengthOn(offset, stepped)).toBeCloseTo(0.4 + (0.6 * 1.5) / 7, 5);
   });
 
   it("is as strong as the value is factual on each day, whatever day it is", () => {
