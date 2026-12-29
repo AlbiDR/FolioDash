@@ -97,6 +97,7 @@
     translate: 0 -1px;
   }
   .chart-date-control input:active {
+    /* style-allow target-motion: the date slider is dragged, not clicked, so no press is lost at its edge. */
     scale: 0.995;
   }
 }

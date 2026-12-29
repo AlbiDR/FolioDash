@@ -9,6 +9,7 @@ For anyone, person or AI, who turns this design into code or adds to it.
 - Use the token's code name, shown on every variable. Never copy a raw color or size.
 - A status of "change" means the app has another value today. "New" means the app does not have it yet, and the name is a proposal. "Same" means the app has it already. "Merge" means it joins several pieces of the app into one.
 - Take behavior from the annotations: motion, focus, reduced motion and hidden amounts are not visible in a picture.
+- What senses a pointer stays put: a hover never moves or resizes a control, and a press shrinks it only by the shared tokens (UXC-14).
 - Never change the meaning of a word, label or figure. The app's words are the reference.
 - The app's own contracts for money, privacy, motion and accessibility come before this file.
 

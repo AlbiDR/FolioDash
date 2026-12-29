@@ -194,6 +194,22 @@ describe("sizes and places a script animates", () => {
     scriptViolations([{ path, text }]).map((violation) => violation.split(" ")[0] ?? "");
   const frames = "[{ left: `${a}px`, right: far(b) }, { left: `${c}px`, right: far(d) }]";
 
+  it("reports an element that moves under the pointer that senses it, and leaves what only answers alone (UXC-14)", () => {
+    const moved = (css: string): string[] =>
+      styleViolations([{ path: "src/example.css", text: css }]).map((line) => line.split(" ")[0] ?? "");
+    expect(moved(".row:hover { translate: 0 -2px; }")).toEqual(["target-motion"]);
+    expect(moved(".list tr:has(.pick:hover) { translate: 0 -2px; }")).toEqual(["target-motion"]);
+    expect(moved("@media (hover: hover) { .card { &:hover { margin-top: var(--space-1); } } }")).toEqual([
+      "target-motion",
+    ]);
+    expect(moved(".row:active { scale: 0.9; }")).toEqual(["target-motion"]);
+    expect(moved(".row:active { scale: var(--motion-press); translate: 0 0; }")).toEqual([]);
+    expect(moved(".row:hover > svg, .row:not(:hover) { translate: 4px 0; }")).toEqual([]);
+    expect(moved(".row:active::before { inset: -2%; } .row:hover { color: var(--color-text); }")).toEqual([]);
+    expect(moved(".row:hover { /* style-allow target-motion: a reason that is long */ translate: 0 -2px; }")).toEqual(
+      [],
+    );
+  });
   it("reports a layout property with a written value in a script that starts motion", () => {
     expect(script(`node.animate(${frames}, timing);`)).toEqual(["layout-motion", "layout-motion"]);
     expect(script('const frames: Keyframe[] = [{ paddingLeft: "4px" }];')).toEqual(["layout-motion"]);

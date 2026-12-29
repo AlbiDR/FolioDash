@@ -50,30 +50,78 @@ const LAYOUT_PROPERTY = new RegExp(
 /**
  * A deliberate exception is written inside the block, directly above the declaration it covers:
  * `/* style-allow layout-motion: the reason *\/`. It covers that one declaration, needs a real reason, and is a
- * violation when nothing used it, so a waiver cannot outlive the code it excused. Only `layout-motion` can be
- * waived: a duration, an easing or a colour becomes a token instead.
+ * violation when nothing used it, so a waiver cannot outlive the code it excused. Only `layout-motion` and
+ * `target-motion` can be waived: a duration, an easing or a colour becomes a token instead.
  */
 const WAIVER_COMMENT = /\/\*\s*style-allow\s+([a-z-]+)\s*:([\s\S]*?)\*\//g;
 const WAIVER_PROPERTY = "--style-allow-";
-const WAIVABLE = new Set(["layout-motion"]);
+const WAIVABLE = new Set(["layout-motion", "target-motion"]);
 const MIN_REASON_LENGTH = 12;
+
+// What moves, resizes or shifts the box it is declared on (UXC-14).
+const MOVES_BOX = new RegExp(
+  `^(?:transform|translate|scale|rotate|zoom|font-size|font-weight|(?:min-|max-)?(?:width|height|block-size|inline-size)|top|left|right|bottom|inset${SIDE}|margin${SIDE}|padding${SIDE}|border${SIDE}-width)$`,
+);
+const AT_REST = /^(?:none|0(?:px)?(?: 0(?:px)?)?)$/;
+/** A press may shrink what is pressed by these tokens alone: the shared contract keeps such a press clickable. */
+const PRESS_TOKENS = /^var\(--(?:motion-press|motion-control-press|motion-icon-press|control-sink)\b/;
+
+/** A selector list, or a selector's compounds, split only outside brackets. */
+function splitOutside(selector: string, separators: string): string[] {
+  const parts: string[] = [""];
+  let depth = 0;
+  for (const character of selector) {
+    if (character === "(" || character === "[") depth += 1;
+    else if (character === ")" || character === "]") depth -= 1;
+    if (depth === 0 && separators.includes(character)) parts.push("");
+    else parts.push(`${parts.pop() ?? ""}${character}`);
+  }
+  return parts.map((part) => part.trim()).filter((part) => part !== "");
+}
+
+/**
+ * The states, hover or press, under which a rule styles the very element that senses the pointer: named on the last
+ * compound of a selector, or inside its `:has()`. A child that answers, or a pseudo-element drawn for it, is another box.
+ */
+function sensedStates(stack: readonly string[]): Set<"hover" | "active"> {
+  let selectors = [""];
+  for (const level of stack) {
+    if (level.startsWith("@")) continue;
+    selectors = selectors.flatMap((outer) =>
+      splitOutside(level, ",").map((inner) =>
+        inner.includes("&") ? inner.replaceAll("&", outer) : `${outer} ${inner}`.trim(),
+      ),
+    );
+  }
+  const states = new Set<"hover" | "active">();
+  for (const selector of selectors) {
+    const subject = splitOutside(selector.replace(/\s+/g, " "), " >+~").at(-1) ?? "";
+    let counted = subject;
+    while (/:not\((?:[^()]|\([^()]*\))*\)/.test(counted))
+      counted = counted.replace(/:not\((?:[^()]|\([^()]*\))*\)/, "");
+    if (counted.includes("::")) continue;
+    if (/:hover\b/.test(counted)) states.add("hover");
+    if (/:active\b/.test(counted)) states.add("active");
+  }
+  return states;
+}
 
 const withoutVariables = (value: string): string => value.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "");
 
-/** Every declaration as [property, value, whether it sits inside @keyframes]. Waiver comments are kept as pseudo declarations. */
-function declarations(source: string): [string, string, boolean][] {
+/** Every declaration as [property, value, whether it sits inside @keyframes, the rules around it]. Waiver comments are kept as pseudo declarations. */
+function declarations(source: string): [string, string, boolean, readonly string[]][] {
   const text = source
     .replace(
       WAIVER_COMMENT,
       (_all, rule: string, reason: string) => ` ${WAIVER_PROPERTY}${rule}: ${reason.replace(/[{};]/g, " ").trim()};`,
     )
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  const found: [string, string, boolean][] = [];
+  const found: [string, string, boolean, readonly string[]][] = [];
   const stack: string[] = [];
   let buffer = "";
   const take = (): void => {
     const match = /^([a-z-]+)\s*:\s*([\s\S]*)$/.exec(buffer.trim());
-    if (match !== null) found.push([match[1] ?? "", match[2] ?? "", stack.some((s) => KEYFRAMES.test(s))]);
+    if (match !== null) found.push([match[1] ?? "", match[2] ?? "", stack.some((s) => KEYFRAMES.test(s)), [...stack]]);
     buffer = "";
   };
   for (const character of text) {
@@ -92,7 +140,8 @@ function declarations(source: string): [string, string, boolean][] {
 /**
  * Rules: `motion-literal` (a duration or easing written out instead of a token), `raw-color` (a colour written out
  * instead of a token), `layout-motion` (a layout property transitioned or animated) and `rebound-easing` (the
- * overshooting easing used anywhere but a selected chart mark's rebound, or under its retired name), plus the waiver rules
+ * overshooting easing used anywhere but a selected chart mark's rebound, or under its retired name), `target-motion`
+ * (the element that senses a hover or a press is moved or resized by it, other than by a press token), plus the waiver rules
  * `unknown-waiver`, `waiver-without-reason` and `unused-waiver`. A repeated identical declaration in one file gets a
  * numeric suffix, so a second copy is reported too.
  */
@@ -114,7 +163,7 @@ export function styleViolations(files: readonly StyleFile[]): string[] {
       for (const rule of pending) add("unused-waiver", `${WAIVER_PROPERTY}${rule}`, rule);
       pending.clear();
     };
-    for (const [property, value, inKeyframes] of declarations(text)) {
+    for (const [property, value, inKeyframes, stack] of declarations(text)) {
       if (property.startsWith(WAIVER_PROPERTY)) {
         const rule = property.slice(WAIVER_PROPERTY.length);
         if (!WAIVABLE.has(rule)) add("unknown-waiver", property, rule);
@@ -146,6 +195,14 @@ export function styleViolations(files: readonly StyleFile[]): string[] {
       if (animated !== "" && LAYOUT_PROPERTY.test(animated)) {
         if (pending.has("layout-motion")) pending.delete("layout-motion");
         else add("layout-motion", property, value);
+      }
+      if (!inKeyframes && MOVES_BOX.test(name) && !AT_REST.test(value.trim())) {
+        const states = sensedStates(stack);
+        const pressOnly = !states.has("hover") && PRESS_TOKENS.test(value.trim());
+        if (states.size > 0 && !pressOnly) {
+          if (pending.has("target-motion")) pending.delete("target-motion");
+          else add("target-motion", property, value);
+        }
       }
       unused();
     }

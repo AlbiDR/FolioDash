@@ -42,7 +42,7 @@ const unowned = motionOwnerProblems(
 );
 if (breaches.length > 0) {
   console.error(
-    `Style check failed: ${String(breaches.length)} breaches of UXC-12. Use a token from src/interfaces/web/shared/tokens.css, animate transform and opacity, keep the rebound easing for a selected chart mark, or explain a deliberate layout transition with /* style-allow layout-motion: reason */ above the declaration.\n${breaches.join("\n")}`,
+    `Style check failed: ${String(breaches.length)} breaches of UXC-12 or UXC-14. Use a token from src/interfaces/web/shared/tokens.css, animate transform and opacity, keep the rebound easing for a selected chart mark, keep what senses a pointer still, or explain a deliberate exception with /* style-allow layout-motion (or target-motion): reason */ above the declaration.\n${breaches.join("\n")}`,
   );
 }
 if (unowned.length > 0) {

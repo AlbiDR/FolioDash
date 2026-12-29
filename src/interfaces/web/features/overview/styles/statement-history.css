@@ -190,9 +190,11 @@
  * bottom edge does not lose the row it just lifted (UXC-14). */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .history-list tbody tr:has(.history-pick:hover) {
+    /* style-allow target-motion: the reach below grows by as much as the row rises, so the pointer stays on it. */
     translate: 0 calc(-1 * var(--motion-nudge));
   }
   .history-list .history-pick:hover {
+    /* style-allow target-motion: this is that reach, which only ever grows what senses the pointer. */
     inset-block-end: calc(-1 * var(--motion-nudge));
   }
 }

@@ -1,0 +1,24 @@
+/* A press shrinks a control, and so would pull its edge from under a pointer resting there and lose the click (UXC-14).
+ * While it is pressed an unseen face, a little larger than the shrunk control, keeps the whole resting box pressable.
+ * Both rules weigh next to nothing, so a control placed or drawn by its own rules stays as it is. */
+:where(
+  .shell :is(button, a[href], summary, label.check, .file-pick, [role="button"], [role="tab"], [role="switch"]):active
+) {
+  position: relative;
+}
+:where(
+  .shell
+    :is(button, a[href], summary, label.check, .file-pick, [role="button"], [role="tab"], [role="switch"]):not(
+      svg *,
+      :disabled,
+      [aria-disabled="true"],
+      .value-card-copy,
+      .reset-view,
+      .row-link-warning
+    ):active
+)::before,
+:where(.shell .row-link-warning:active)::after {
+  content: "";
+  position: absolute;
+  inset: calc(-2% - 2px);
+}

@@ -8,6 +8,7 @@ const PLACES = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
 // True for every control, so it is said once and not repeated on each entry.
 export const everyControl = [
   "Feedback comes from shared/ui/control-feedback.css: hover only where a pointer can hover, a tint on press plus a 3% shrink, and nothing moves under reduced motion.",
+  "What senses a pointer stays put (UXC-14): while pressed, a control keeps its whole resting box clickable.",
   "The hit box is at least 48px (--touch-target) whatever size is drawn; the design draws many controls at 28 to 40px.",
   "Focus is a 2px ring just outside the edge, with a transparent outline that forced colors can draw.",
   "Hiding amounts is immediate: from the press on no digit can be read, and the figure becomes a line and then four dots (Veil, presentation/privacy/veil/). A hidden amount keeps its room (Amount in presentation/privacy/privacy.tsx).",

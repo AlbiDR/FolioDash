@@ -125,6 +125,20 @@ An action that takes time shows how far it is and never more than is known.
 - Work does not turn round, because the work is real. Under Reduce Motion the ring stands still, the bar is at its count and the tick is there at once.
 - The saving steps of Import and History take their button away when the save starts, so there the count fills the bar and not a button.
 
+## Calm changes (2026-12-29)
+
+One intent makes one change: nothing on screen starts twice, flips back and forth or loses what was pressed. The first
+rule is enforced (UXC-14): **what senses a pointer stays where it is.**
+
+- A control shrinks under a press, so a pointer resting on the edge of a wide one was left outside it and the click was
+  lost (2 px inside a navigation link or a statement row, Chrome, WebKit and Firefox). While pressed, every control
+  carries an unseen face a little larger than itself (`shared/controls/actions/press-reach.css`).
+- The statement picking row lifted its own click area, so a pointer on its bottom edge lost the row, which dropped and
+  lifted again (WebKit and Firefox). The lift stays, and the click area reaches down by as much as the row rises.
+- Hover answers with shadow and tint, or moves something inside the control. `npm run verify:style` refuses a hover or
+  press that moves or resizes the element that senses it; `browser/press-reach.test.tsx` presses the edge of a wide
+  button in three engines.
+
 ## Layout changes (2026-12-08)
 
 A change of layout, such as the sidebar opening, is the one place a layout property is animated, and only as the owner-approved exception in the sidebar slide (`ui-system.md`). The rules, learned from three failed designs and one that held:

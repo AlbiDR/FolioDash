@@ -43,6 +43,7 @@ import "../shared/ui/motion/statement-history.css";
 import "../shared/ui/motion/state-fields.css";
 import "../shared/ui/motion/state-controls.css";
 import "../shared/ui/control-feedback.css";
+import "../shared/controls/actions/press-reach.css";
 import "../shared/ui/motion/screens.css";
 import "./styles/controls-compact.css";
 import { copyPlainFigures } from "../presentation/copy-figures";
