@@ -61,6 +61,9 @@ function Page(props: { readonly connect: () => Promise<ConnectOutcome>; readonly
         restoreBackup: () => Promise.resolve({ status: "superseded" }),
         checkFolder: () => Promise.resolve(),
         placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
+        checkPrices: () => Promise.resolve(),
+        addPriceKey: unused,
+        removePriceKey: unused,
         setClientId: () => false,
       }}
     />

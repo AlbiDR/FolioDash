@@ -267,22 +267,22 @@ export function useAccountController(props: AccountViewProps) {
 
   async function addPriceKey(key: string): Promise<void> {
     if (busy) return;
-    await start("price-key", async () => {
-      setPriceMessage(null);
-      try {
-        setPriceMessage(describeAddKey(await actions.addPriceKey(key)));
-      } catch {
-        setPriceMessage(UNCONFIRMED);
-      }
-    });
+    await start("price-key", () =>
+      answer([priceMessage, setPriceMessage], () => actions.addPriceKey(key), describeAddKey),
+    );
   }
 
   async function lookForPrices(): Promise<void> {
     if (busy) return;
-    await start("prices", async () => {
-      setPriceMessage(null);
-      await actions.checkPrices().catch(() => undefined);
-    });
+    // What it finds shows in the row itself.
+    await start("prices", () =>
+      answer(
+        [priceMessage, setPriceMessage],
+        () => actions.checkPrices(),
+        () => null,
+        null,
+      ),
+    );
   }
 
   /** The question that asks for it shows that it runs. */
