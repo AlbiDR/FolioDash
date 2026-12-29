@@ -1,0 +1,135 @@
+import { priceVerdict, statedCurrency } from "../../core/prices/fund-prices";
+import { type IsoDate, addDays, mondayOf } from "../../core/values/iso-date";
+import {
+  DOLLAR_RATE,
+  type FundCoverage,
+  type PriceBook,
+  type PriceEntry,
+  type PriceRefusal,
+  type PriceUse,
+} from "./price-model";
+import type { PricedFund } from "./stated-prices";
+
+/** What the free plan of the price service allows in a day, less two that stay for a second device. */
+export const REQUESTS_A_DAY = 18;
+/** How far back the free plan goes. */
+const FREE_DAYS = 365;
+/** A later request starts this long before the last saved price, to pick up prices that were corrected. */
+const OVERLAP_DAYS = 14;
+/** A statement can be valued with a price some days older than itself. */
+const LEAD_DAYS = 7;
+
+export interface PriceRequest {
+  readonly code: string;
+  readonly name: string;
+  readonly from: IsoDate;
+  /** The last day that is wanted, for a fund that is no longer held. */
+  readonly until: IsoDate | null;
+}
+
+const later = (one: IsoDate, other: IsoDate): IsoDate => (one > other ? one : other);
+/** The years a statement can have are far from the edges of the calendar, so a date always comes back. */
+const moved = (date: IsoDate, days: number): IsoDate => addDays(date, days) ?? date;
+
+/** The last weekday before today: the newest day a price can be expected for. */
+export function lastPriceDay(today: IsoDate): IsoDate {
+  const yesterday = moved(today, -1);
+  const friday = moved(mondayOf(yesterday) ?? yesterday, 4);
+  return yesterday > friday ? friday : yesterday;
+}
+
+function requestFor(fund: PricedFund & { code: string }, book: PriceBook, today: IsoDate): PriceRequest | null {
+  const entry = book.entries.find(({ code }) => code === fund.code);
+  const last = book.prices[fund.code]?.at(-1)?.date;
+  const start = later(moved(fund.from, -LEAD_DAYS), moved(today, -FREE_DAYS));
+  if (entry?.asked === today || (fund.until !== null && fund.until < start)) return null;
+  const { code, name, until } = fund;
+  // Never asked for, or an older statement was added since.
+  if (last === undefined || entry?.since == null || start < entry.since) return { code, name, from: start, until };
+  if (last >= (until ?? lastPriceDay(today))) return null;
+  // The days after a closed fund's last price had their chance to arrive.
+  if (until !== null && entry.asked !== null && entry.asked >= moved(until, OVERLAP_DAYS)) return null;
+  return { code, name, from: later(start, moved(last, -OVERLAP_DAYS)), until };
+}
+
+/** The requests to make now: what is missing, the fund that waited longest first, within what is left of the day. */
+export function priceRequests(
+  funds: readonly PricedFund[],
+  book: PriceBook,
+  use: PriceUse,
+  today: IsoDate,
+): { readonly requests: readonly PriceRequest[]; readonly waiting: number } {
+  const asked = (code: string): string => book.entries.find((entry) => entry.code === code)?.asked ?? "";
+  const wanted = funds
+    .flatMap((fund) => (fund.code === null ? [] : (requestFor({ ...fund, code: fund.code }, book, today) ?? [])))
+    .toSorted((one, other) => (asked(one.code) < asked(other.code) ? -1 : asked(one.code) > asked(other.code) ? 1 : 0));
+  const left = Math.max(0, REQUESTS_A_DAY - (use.day === today ? use.count : 0));
+  return {
+    requests: wanted.slice(0, left),
+    waiting: Math.max(0, wanted.length - left),
+  };
+}
+
+/** The dollar rate, asked for only when a statement prices a fund in dollars. It is not one of the counted requests. */
+export function rateRequest(funds: readonly PricedFund[], book: PriceBook, today: IsoDate): PriceRequest | null {
+  const [first, ...others] = funds.filter(({ stated }) => statedCurrency(stated) === "USD");
+  if (first === undefined) return null;
+  const from = others.reduce((earliest, fund) => (fund.from < earliest ? fund.from : earliest), first.from);
+  return requestFor(
+    {
+      ...first,
+      code: DOLLAR_RATE,
+      name: "Dollars for one euro",
+      from,
+      until: null,
+    },
+    book,
+    today,
+  );
+}
+
+/** Why a fund's prices cannot be used, or null when they can, or when nobody can tell yet. */
+export function refusalOf(fund: PricedFund, book: PriceBook): PriceRefusal | null {
+  // Without an ISIN there is nothing to ask for.
+  if (fund.code === null) return "missing";
+  const currency = statedCurrency(fund.stated);
+  if (currency !== null && currency !== "EUR" && currency !== "USD") return "currency";
+  const series = book.prices[fund.code] ?? [];
+  if (series.length === 0)
+    return book.entries.some(({ code, asked }) => code === fund.code && asked !== null) ? "missing" : null;
+  return priceVerdict(series, fund.stated) === "differs" ? "differs" : null;
+}
+
+/** The book with every fund's name, state and refusal as they are now. Funds that were never asked for are not in it. */
+export function describedBook(book: PriceBook, funds: readonly PricedFund[]): PriceBook {
+  const described = (entry: PriceEntry): PriceEntry => {
+    const fund = funds.find(({ code }) => code === entry.code);
+    if (fund === undefined) return entry;
+    const currency = statedCurrency(fund.stated) ?? entry.currency;
+    return {
+      ...entry,
+      name: fund.name,
+      currency,
+      held: fund.until === null,
+      refusal: refusalOf(fund, book),
+    };
+  };
+  return { ...book, entries: book.entries.map(described) };
+}
+
+/** How far the prices of every fund held now reach, for Your data. */
+export function fundCoverage(funds: readonly PricedFund[], book: PriceBook): readonly FundCoverage[] {
+  return funds
+    .filter(({ until }) => until === null)
+    .map((fund) => {
+      const series = fund.code === null ? [] : (book.prices[fund.code] ?? []);
+      const confirmed = priceVerdict(series, fund.stated) === "matches";
+      return {
+        id: fund.id,
+        name: fund.name,
+        first: series[0]?.date ?? null,
+        last: series.at(-1)?.date ?? null,
+        state: refusalOf(fund, book) ?? (confirmed ? "used" : "waiting"),
+      };
+    });
+}

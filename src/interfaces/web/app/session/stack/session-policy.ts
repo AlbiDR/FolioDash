@@ -51,6 +51,10 @@ export interface SessionDeps {
   readonly newId: () => string;
   /** How long to wait for quiet before writing the readable tabs, so a run of saves writes them once. */
   readonly quietMilliseconds?: number;
+  /** Waits before each look at prices Google is fetching. Defaults suit real Google. */
+  readonly priceDelays?: readonly number[];
+  /** How to wait for them. Tests pass the time at once. */
+  readonly wait?: (milliseconds: number) => Promise<void>;
   /** Waits before each read-back that confirms an organization whose answer was lost. Defaults suit real Google. */
   readonly organizationConfirmDelays?: readonly number[];
 }

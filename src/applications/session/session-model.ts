@@ -4,6 +4,7 @@ import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { StatementUnits } from "../../core/portfolio/share-price";
 import type { RebuildReport } from "../import/rebuild";
+import type { PricePlace, PriceProblem } from "../prices/price-model";
 import type { FolderPlace } from "./folder-model";
 
 export interface Workbook {
@@ -116,6 +117,8 @@ export interface SessionState {
   readonly archive?: ArchivePlace;
   /** The backups of the spreadsheet, known once they were looked for in this visit. */
   readonly backups?: BackupPlace;
+  /** The published prices between the statements, known once their file was looked for in this visit. */
+  readonly prices?: PricePlace;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
   /** The statement the latest change removed or replaced, while it can still be put back. */
@@ -170,6 +173,15 @@ export type ArchiveOutcome =
   | { readonly status: "failed"; readonly failure: CallFailure };
 
 /** What came of putting the spreadsheet in its Drive folder. */
+/** What came of keeping the key for market prices. */
+export type AddKeyOutcome =
+  | { readonly status: "on" }
+  /** What was typed cannot be a key, so nothing was sent. */
+  | { readonly status: "not-a-key" }
+  | { readonly status: "superseded" }
+  | { readonly status: "sign-in-failed"; readonly reason: SignInFailure }
+  | { readonly status: "failed"; readonly problem: PriceProblem };
+
 export type FolderOutcome =
   /** `moved` is false when it was already there. */
   | { readonly status: "placed"; readonly moved: boolean }

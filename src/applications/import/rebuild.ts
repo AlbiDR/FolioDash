@@ -15,6 +15,8 @@ export type InterpretStatement = (sheet: RawSheet) =>
       readonly units?: Readonly<Record<string, string>>;
       /** What one unit cost on average, by ISIN, where the statement gives it in euros. */
       readonly costs?: Readonly<Record<string, string>>;
+      /** The price of one unit by ISIN, in the currency the statement gives it in. Compared with published prices only. */
+      readonly prices?: Readonly<Record<string, { readonly price: string; readonly currency: string }>>;
     }
   | { readonly ok: false; readonly message: string };
 

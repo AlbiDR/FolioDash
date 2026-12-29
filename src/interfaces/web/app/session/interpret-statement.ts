@@ -34,5 +34,12 @@ export const interpretStatement: InterpretStatement = (sheet) => {
       fundsSubtotal: result.statement.fundsSubtotal,
     },
     ...listedShares(result.statement.funds),
+    prices: Object.fromEntries(
+      result.statement.funds.flatMap(({ isin, price, priceCurrency }) =>
+        price === null || priceCurrency === null
+          ? []
+          : [[isin, { price: decimalToString(price), currency: priceCurrency }]],
+      ),
+    ),
   };
 };

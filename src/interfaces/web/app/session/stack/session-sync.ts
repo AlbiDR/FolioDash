@@ -26,6 +26,7 @@ import type { SessionTidy } from "./session-tidy";
 import type { SessionFolder } from "./session-folder";
 import type { SessionArchive } from "./session-archive";
 import type { SessionBackups } from "./session-backups";
+import type { SessionPrices } from "./session-prices";
 import { replacementOf } from "../../../../../adapters/google/workbook/backup-restore";
 import { DEFAULT_IDENTITY } from "../../../../../adapters/google/google-workbook";
 
@@ -39,6 +40,7 @@ export class SessionSync {
   private readonly folder: SessionFolder;
   private readonly archive: SessionArchive;
   private readonly backups: SessionBackups;
+  private readonly prices: SessionPrices;
   private readonly features: SessionFeatures;
   syncSequence = 0;
   freshness: Promise<void> | null = null;
@@ -49,16 +51,20 @@ export class SessionSync {
     access: SessionAccess,
     tidy: SessionTidy,
     folder: SessionFolder,
-    archive: SessionArchive,
-    backups: SessionBackups,
+    behind: {
+      readonly archive: SessionArchive;
+      readonly backups: SessionBackups;
+      readonly prices: SessionPrices;
+    },
     features: SessionFeatures,
   ) {
     this.core = core;
     this.access = access;
     this.tidy = tidy;
     this.folder = folder;
-    this.archive = archive;
-    this.backups = backups;
+    this.archive = behind.archive;
+    this.backups = behind.backups;
+    this.prices = behind.prices;
     this.features = features;
   }
 
@@ -196,6 +202,7 @@ export class SessionSync {
     if (this.tidy.pendingView !== null && !this.tidy.organizationPending) this.tidy.queueViews(workbook, ledger, []);
     this.archive.saw(workbook, read.sources);
     this.backups.saw(workbook);
+    this.prices.saw(workbook, read.sources);
     this.refreshFeatures();
     return {
       status: "connected",
@@ -336,6 +343,7 @@ export class SessionSync {
     this.tidy.queueViews(workbook, read.state, mirror);
     this.archive.saw(workbook, read.sources);
     this.backups.saw(workbook);
+    this.prices.saw(workbook, read.sources);
     return { status: "recorded", ledger: read.state };
   }
 }

@@ -40,6 +40,7 @@ src/
 │   │   ├── direct-ledger-suites/
 │   │   ├── expenses/
 │   │   ├── ledger/
+│   │   ├── prices/
 │   │   ├── synthetic/
 │   │   └── workbook/
 │   ├── ledger/
@@ -47,11 +48,13 @@ src/
 ├── applications/
 │   ├── import/
 │   ├── ledger/
+│   ├── prices/
 │   └── session/
 ├── core/
 │   ├── expenses/
 │   ├── integrity/
 │   ├── portfolio/
+│   ├── prices/
 │   ├── statements/
 │   │   ├── amending/
 │   │   └── statement-change-suites/

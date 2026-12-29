@@ -12,6 +12,10 @@ import {
   type GridSize,
   type ParsedUrl,
   copyTab,
+  cellsOf,
+  putCells,
+  type FakeImport,
+  shownCell,
 } from "./fake-google-model";
 import { applyBatchRequest } from "./fake-google-batch";
 
@@ -50,6 +54,9 @@ export class FakeGoogle {
   afterRead: { readonly count: number; readonly run: () => void } | null = null;
   /** The time Google stamps on a file it makes. Without it every file is one second younger than the last. */
   now: (() => number) | null = null;
+  /** Answers a formula that asks the web for a table. The spreadsheet must allow it first, as on real Google. */
+  imports: ((formula: string, keyCell: unknown) => FakeImport) | null = null;
+  readonly importsAllowed = new Set<string>();
   private readCount = 0;
   private nextId = 1;
   private clock = 1;
@@ -148,6 +155,9 @@ export class FakeGoogle {
     if (request.method === "GET" && info !== null) {
       const tabs = this.workbooks.get(info[1] ?? "");
       if (tabs === undefined) return this.respond(404, {});
+      const range = url.query("ranges");
+      if (range !== null && url.query("fields")?.includes("effectiveValue") === true)
+        return this.shownGrid(info[1] ?? "", tabs, range);
       return this.respond(200, {
         developerMetadata: this.spreadsheetMetadata.get(info[1] ?? "") ?? [],
         namedRanges: [...(this.namedRanges.get(info[1] ?? "") ?? [])].map((namedRangeId) => ({ namedRangeId })),
@@ -173,7 +183,14 @@ export class FakeGoogle {
       const ranges = url.queryAll("ranges");
       if (ranges.some((range) => !tabs.has(tabNameOf(range)))) return this.respond(400, {});
       return this.respond(200, {
-        valueRanges: ranges.map((range) => ({ range, values: tabs.get(tabNameOf(range))?.rows })),
+        valueRanges: ranges.map((range) => {
+          const { row, column, lastRow, lastColumn } = cellsOf(range);
+          const rows = tabs.get(tabNameOf(range))?.rows.slice(row, lastRow + 1);
+          return {
+            range,
+            values: rows?.map((cells) => cells.slice(column, lastColumn + 1)),
+          };
+        }),
       });
     }
     const bulk = /^\/v4\/spreadsheets\/([^/]+)\/values:(batchClear|batchUpdate)$/u.exec(path);
@@ -184,6 +201,26 @@ export class FakeGoogle {
     const values = /^\/v4\/spreadsheets\/([^/]+)\/values\/(.+?)(:append|:clear)?$/u.exec(path);
     if (values !== null) return this.values(request, body, values[1] ?? "", values[2] ?? "", values[3] ?? "");
     return this.respond(400, { error: "unknown route" });
+  }
+
+  /** The cells of a range with what they show. A formula at its first cell spreads its answer from there. */
+  private shownGrid(id: string, tabs: ReadonlyMap<string, FakeTab>, range: string): RestResponse {
+    const tab = tabs.get(tabNameOf(range));
+    if (tab === undefined) return this.respond(400, { error: "Unable to parse range" });
+    const { row, column } = cellsOf(range);
+    const entered = tab.rows[row]?.[column];
+    const formula = typeof entered === "string" && entered.startsWith("=") ? entered : null;
+    if (formula === null) return this.respond(200, { sheets: [{ data: [{}] }] });
+    const answer: FakeImport = this.importsAllowed.has(id)
+      ? (this.imports?.(formula, tab.rows[0]?.[1]) ?? {
+          error: "Could not fetch url",
+        })
+      : { error: "Please use a desktop web browser to allow access" };
+    const cells = "error" in answer ? [[answer]] : answer;
+    const rowData = cells.map((values, down) => ({
+      values: values.map((value, across) => shownCell(down === 0 && across === 0 ? formula : undefined, value)),
+    }));
+    return this.respond(200, { sheets: [{ data: [{ rowData }] }] });
   }
 
   private bulkValues(id: string, action: string, body: Record<string, unknown> | null): RestResponse {
@@ -225,6 +262,8 @@ export class FakeGoogle {
     };
     for (const request of requests) {
       this.requests.push(request);
+      const spreadsheet = request["updateSpreadsheetProperties"] as { properties: Record<string, unknown> } | undefined;
+      if (spreadsheet?.properties["importFunctionsExternalUrlAccessAllowed"] === true) this.importsAllowed.add(id);
       const named = request["addNamedRange"] as { namedRange: { namedRangeId: string } } | undefined;
       if (named !== undefined) {
         if (markers.has(named.namedRange.namedRangeId)) {
@@ -381,8 +420,13 @@ export class FakeGoogle {
       return answer;
     }
     const incoming = ((body?.["values"] as unknown[][] | undefined) ?? []).map((row) => [...row]);
+    const { row: top, column: left, lastRow, lastColumn } = cellsOf(range);
+    const whole = top === 0 && left === 0;
     if (action === ":clear") {
-      tab.rows = [];
+      if (whole) tab.rows = [];
+      else
+        for (const cells of tab.rows.slice(top, lastRow + 1))
+          for (let at = left; at < cells.length && at <= lastColumn; at++) cells[at] = "";
       return this.respond(200, {});
     }
     if (action === ":append") {
@@ -391,7 +435,8 @@ export class FakeGoogle {
     }
     // Writes at the top left of the range, replacing what is there.
     incoming.forEach((row, index) => {
-      tab.rows[index] = row;
+      if (whole) tab.rows[index] = row;
+      else putCells(tab, top + index, left, row);
     });
     return this.respond(200, { updatedRows: incoming.length });
   }

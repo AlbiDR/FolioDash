@@ -1,4 +1,4 @@
-import { type FakeTab, type GridSize, newTab, resizeTab } from "./fake-google-model";
+import { type FakeTab, type GridSize, newTab, putCells, resizeTab } from "./fake-google-model";
 
 export function applyBatchRequest(
   tabs: Map<string, FakeTab>,
@@ -141,9 +141,11 @@ export function applyBatchRequest(
       const rowIndex = cells.start.rowIndex + rowOffset;
       if (rowIndex >= tab.rowCount || cells.start.columnIndex + row.values.length > tab.columnCount)
         return "Range exceeds grid limits";
-      tab.rows[rowIndex] = row.values.map(
+      const values = row.values.map(
         (cell) => cell.userEnteredValue?.numberValue ?? cell.userEnteredValue?.stringValue ?? "",
       );
+      if (cells.start.columnIndex === 0) tab.rows[rowIndex] = values;
+      else putCells(tab, rowIndex, cells.start.columnIndex, values);
       tab.formats[rowIndex] = row.values.map((cell) => cell.userEnteredFormat ?? null);
     }
   }

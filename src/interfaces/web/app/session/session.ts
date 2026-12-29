@@ -6,7 +6,7 @@ import type {
   VerifyOutcome,
   Workbook,
 } from "../../../../applications/session/session-model";
-import type { FolderOutcome } from "../../../../applications/session/session-model";
+import type { AddKeyOutcome, FolderOutcome } from "../../../../applications/session/session-model";
 import type {
   BackupOutcome,
   BackupSettings,
@@ -30,6 +30,7 @@ import { SessionFolder } from "./stack/session-folder";
 import { SessionArchive } from "./stack/session-archive";
 import { SessionBankTabs } from "./stack/session-bank-tabs";
 import { SessionBackups } from "./stack/session-backups";
+import { SessionPrices } from "./stack/session-prices";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
@@ -78,6 +79,7 @@ export class Session {
   private readonly archive: SessionArchive;
   private readonly bankTabs: SessionBankTabs;
   private readonly backups: SessionBackups;
+  private readonly prices: SessionPrices;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
 
@@ -92,7 +94,9 @@ export class Session {
     this.tidy = new SessionTidy(this.core, this.access, this.archive, this);
     this.bankTabs = new SessionBankTabs(this.core, this.access, this.tidy, this.archive);
     this.backups = new SessionBackups(this.core, this.access, this.folder, this);
-    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, this.archive, this.backups, this);
+    this.prices = new SessionPrices(this.core, this.access, this.folder);
+    const { archive, backups, prices } = this;
+    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, { archive, backups, prices }, this);
     this.save = new SessionRecords(this.core, this.access, this.sync, this.backups).save;
     const bound = <Draft>(drafts: KeptDrafts<Draft> | undefined): KeptDrafts<Draft> => ({
       load: (workbookId) => drafts?.load(workbookId) ?? null,
@@ -228,6 +232,21 @@ export class Session {
     return this.restore.restoreBackup(backupId);
   }
 
+  /** Collects the published prices that are missing, with access it already has. */
+  checkPrices(): Promise<void> {
+    return this.prices.look();
+  }
+
+  /** Keeps the person's key for the price service and tries it at once. */
+  addPriceKey(key: string): Promise<AddKeyOutcome> {
+    return this.prices.addKey(key);
+  }
+
+  /** Takes that key away. The prices stay. Says whether Google took it. */
+  removePriceKey(): Promise<boolean> {
+    return this.prices.removeKey();
+  }
+
   /** Looks, with access it already has, whether the spreadsheet is in the FolioDash folder. It reads only. */
   checkFolder(): Promise<void> {
     return this.folder.check();
@@ -250,6 +269,7 @@ export class Session {
     await this.tidy.idle();
     await this.archive.idle();
     await this.backups.idle();
+    await this.prices.idle();
   }
 
   /** Whether the next click should renew Google access quietly: a remembered connection with little or no access left. */
@@ -410,6 +430,7 @@ export class Session {
     this.folder.forget();
     this.archive.forget();
     this.backups.forget();
+    this.prices.forget();
     this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,

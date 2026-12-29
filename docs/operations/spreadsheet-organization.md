@@ -116,6 +116,20 @@ Restoring replaces the whole spreadsheet, after the person agreed, and never mix
 
 A device that finds its spreadsheet closed or gone follows the pointer, or the note the restored file carries of the one it replaced (`foliodash.tookOver`), and finishes the third step if it was cut off. A pointer on a spreadsheet that was never closed is ignored, because that restore was given up. An unanswered expense save comes along, to be checked or given up. A restore does not begin while a save is unresolved on the device that starts it. The link to the spreadsheet changes, because a restored copy is another file.
 
+## The market prices file
+
+Built on `beta` on 2026-12-29 and checked with synthetic providers only. Nothing on screen offers it yet, so no person can turn it on, and no chart or figure reads it.
+
+1. Published fund prices between the bank statements are kept in a spreadsheet of their own, `FolioDash market prices`, found by its tag (`foliodash` = `prices-v1`). It is made in the FolioDash folder when the app knows it, and otherwise simply in Google Drive. The portfolio spreadsheet is never written for it, and every bank statement stays the only record of its own day.
+2. It has three tabs, however many funds there are: `Prices` (a day in each row, a fund in each column), `Funds` (what was asked and found for each fund) and a hidden `Work` tab.
+3. It exists only for a person who adds their own free key for the price service EODHD. The key stands in one cell of the hidden tab. It is never read back, shown, logged, copied to the device or put in an address the app itself opens. The service sees the key and the ISIN codes, never an amount.
+4. Each connection asks for what is missing: a year for a fund that was never asked for, later the days since its last price and two weeks before them, for corrections. A fund is asked for once a day at most and the app stops at 18 of the 20 free requests a day, so with more funds they take turns, the longest waiting first.
+5. Google fetches the answer through one formula on the hidden tab. The app reads the result, saves plain values and removes the formula. Each fund is saved before the next is asked for, so a run that is cut short loses nothing.
+6. An answer with a wrong date, a repeated day or days out of order is refused whole. A price that is not above zero is skipped. The same prices again change nothing, a corrected one takes the place of the old one and is counted, and a saved day is never dropped.
+7. A fund's prices are used only when they agree with the prices on its own statements. One that differs, has no published prices or is in a currency without a rate is left out alone, with the reason.
+8. A file whose content is not recognized is left as it is and reported. A deleted file means the prices are off; adding the key again collects them again. Taking the key away keeps the prices.
+9. No failure here touches a save, a read or another screen. A wrong key and a service that is down give the same answer from Google, so the app names both.
+
 ## Automatic maintenance
 
 1. A connection reads the spreadsheet's presentation-version marker with existing access. An absent or old version schedules one full organization after the normal quiet period, using fresh checked portfolio, source and expense records.

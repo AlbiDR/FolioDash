@@ -115,3 +115,44 @@ export function resizeTab(tab: FakeTab, rowCount: number, columnCount: number): 
   tab.rowCount = rowCount;
   tab.columnCount = columnCount;
 }
+
+/** The first and last cell of a range such as 'Work'!B2:C4, counted from zero. A range without cells is the whole tab. */
+export function cellsOf(range: string): {
+  row: number;
+  column: number;
+  lastRow: number;
+  lastColumn: number;
+} {
+  const match = /!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+)?)?$/u.exec(range);
+  if (match === null) return { row: 0, column: 0, lastRow: Infinity, lastColumn: Infinity };
+  const columnOf = (letters: string): number =>
+    Array.from(letters).reduce((sum, letter) => sum * 26 + (letter.codePointAt(0) ?? 64) - 64, 0) - 1;
+  const [, first = "A", start = "1", last = first, end] = match;
+  const row = Number(start) - 1;
+  const lastRow = end !== undefined ? Number(end) - 1 : match[3] === undefined ? row : Infinity;
+  return { row, column: columnOf(first), lastRow, lastColumn: columnOf(last) };
+}
+
+/** What a formula that asks the web for a table gives: its cells, or the error Google shows instead. */
+export type FakeImport = readonly (readonly (string | number)[])[] | { readonly error: string };
+
+/** A cell as Google describes it: what was entered, and what it shows. */
+export function shownCell(entered: unknown, shown: unknown): Record<string, unknown> {
+  const valueOf = (value: unknown): Record<string, unknown> | null =>
+    typeof value === "number" ? { numberValue: value } : typeof value === "string" ? { stringValue: value } : null;
+  const formula = typeof entered === "string" && entered.startsWith("=") ? { formulaValue: entered } : valueOf(entered);
+  const error = (shown as { error?: string } | null)?.error;
+  const effective = error === undefined ? valueOf(shown) : { errorValue: { type: "N_A", message: error } };
+  return {
+    ...(formula === null ? {} : { userEnteredValue: formula }),
+    ...(effective === null ? {} : { effectiveValue: effective }),
+  };
+}
+
+/** Writes cells into a row from a column on, and leaves the ones beside them. */
+export function putCells(tab: FakeTab, row: number, column: number, values: readonly unknown[]): void {
+  for (let index = tab.rows.length; index <= row; index++) tab.rows[index] = [];
+  const cells = (tab.rows[row] ??= []);
+  while (cells.length < column) cells.push("");
+  cells.splice(column, values.length, ...values);
+}

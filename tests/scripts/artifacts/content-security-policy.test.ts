@@ -51,11 +51,18 @@ describe("the Content Security Policy", () => {
     expect(() => withContentSecurityPolicy("<head></head>")).toThrow("charset");
   });
 
-  it("covers every Google address the adapters ask", () => {
+  it("covers every Google address the adapters ask, and none that only a spreadsheet formula fetches", () => {
     const adapters = "src/adapters";
-    const asked = readdirSync(adapters, { recursive: true, encoding: "utf8" })
+    const code = readdirSync(adapters, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-      .flatMap((file) => [...readFileSync(join(adapters, file), "utf8").matchAll(/"(https:\/\/[^"]+)"/gu)])
+      .map((file) => readFileSync(join(adapters, file), "utf8"));
+    // Google's servers fetch these for a formula in the market prices file. The page itself must not be able to.
+    const formula = /IMPORTDATA\("(https:\/\/[^"]+)"/gu;
+    const fetched = code.flatMap((text) => [...text.matchAll(formula)]).map((match) => match[1] ?? "");
+    expect(fetched.map((address) => new URL(address).host).sort()).toEqual(["data-api.ecb.europa.eu", "eodhd.com"]);
+    for (const address of fetched) expect(policy).not.toContain(new URL(address).host);
+    const asked = code
+      .flatMap((text) => [...text.replaceAll(formula, "").matchAll(/"(https:\/\/[^"]+)"/gu)])
       .map((match) => match[1] ?? "")
       // The name of the permission, which is written like an address but never asked.
       .filter((address) => !address.startsWith("https://www.googleapis.com/auth/"));
