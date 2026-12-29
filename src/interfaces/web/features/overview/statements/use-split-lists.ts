@@ -22,6 +22,10 @@ export function useSplitLists(box: { readonly current: HTMLDivElement | null }, 
       element.clientWidth >= SIDE_BY_SIDE * parseFloat(getComputedStyle(document.documentElement).fontSize);
     let split = wide();
     element.toggleAttribute("data-split", split);
+    // Splitting restyles the rows' corners and edges. They are read first and the rows may move only from here on, so
+    // opening the page animates none of them.
+    element.getBoundingClientRect();
+    element.setAttribute("data-laid-out", "");
     let again = 0;
     const observer = new ResizeObserver(() => {
       if (wide() === split) return;

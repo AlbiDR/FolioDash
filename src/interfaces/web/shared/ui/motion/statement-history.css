@@ -1,7 +1,7 @@
 /* The motion of a fund's Statement history (features/overview/statements): rows rise into tiles while one is picked to
  * be fixed, and the figures a correction changed are marked once. */
 @media (prefers-reduced-motion: no-preference) {
-  .history-list tbody tr {
+  .statement-columns[data-laid-out] .history-list tbody tr {
     /* style-allow layout-motion: rows move apart as real layout, so their words stay sharp and the card grows with them. */
     transition:
       margin-block-start var(--time-layer) var(--ease-state),
@@ -12,7 +12,7 @@
       translate var(--time-state) var(--ease-state),
       scale var(--time-release) var(--ease-state);
   }
-  .history-list tbody tr:has(.history-pick:active) {
+  .statement-columns[data-laid-out] .history-list tbody tr:has(.history-pick:active) {
     transition-duration: var(--time-press);
   }
   .history-pencil,
