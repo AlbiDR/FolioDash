@@ -64,8 +64,8 @@ it("an earlier month comes from the left in every card on one clock, exact in th
   open();
   await press("Previous");
   expect(find(".statement-position").textContent).toBe("Month 1 of 2");
-  expect(find(".month-summary .hero-value").textContent).toBe("1.000,00€");
-  expect(find(".holding-value").textContent).toBe("Value 1.000,00€");
+  expect(find(".month-summary .hero-value").textContent).toBe("1˙000,00€");
+  expect(find(".holding-value").textContent).toBe("Value 1˙000,00€");
   const clocks = new Set<unknown>();
   for (const selector of MOVED) {
     const [animation] = find(selector).getAnimations();

@@ -135,7 +135,7 @@ export async function portfolioJourney({
       const marks=[...plot.querySelectorAll('.chart-series circle.is-active')];
       const dots=[...plot.querySelectorAll('.chart-inspection-dot')];
       const bounds=plot.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
-      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'€');
+      const exact=marks.map(mark=>Number(mark.dataset.value).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).replaceAll('.','\\u02d9')+'€');
       const readout=plot.parentElement.querySelector('.chart-readout');
       const pill=plot.querySelector('.date-pill-primary');
       const latest=readout.textContent;

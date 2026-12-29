@@ -209,7 +209,7 @@ export function TypeMonth(props: {
                     ? undefined
                     : typed.amount.trim() === ""
                       ? "Enter what this fund was worth."
-                      : "Use a comma for cents, for example 1.000,50."
+                      : "Euros have two decimals. Type it like 1000,50."
                 }
                 onInput={(amount) => {
                   if (fund !== null) setAmounts((current) => ({ ...current, [key]: amount }));

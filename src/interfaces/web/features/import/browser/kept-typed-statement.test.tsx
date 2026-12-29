@@ -74,7 +74,7 @@ const heading = (): string => step()?.querySelector("h3")?.textContent ?? "";
 const typeValue = async (): Promise<void> => {
   await answerTo(host, "Did you buy or sell any funds?", "No");
   await press(host, "Continue");
-  await type(host, `#held-${FUND}-value`, "10.020,50");
+  await type(host, `#held-${FUND}-value`, "10˙020,50");
 };
 
 it("comes back at the step it was left on, and can be started over", async () => {
@@ -87,7 +87,7 @@ it("comes back at the step it was left on, and can be started over", async () =>
   await leave();
   await open();
   expect(heading()).toBe("What is each fund worth now?");
-  expect(field(host, `#held-${FUND}-value`).value).toBe("10.020,50");
+  expect(field(host, `#held-${FUND}-value`).value).toBe("10˙020,50");
   expect(host.textContent).toContain("This is what you typed before");
   await press(host, "Start over");
   expect(heading()).toBe("Did you buy or sell any funds?");

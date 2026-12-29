@@ -16,9 +16,9 @@ const MESSAGE = "Sample fund. Continue with Google to see your own funds.";
 const SHORT = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), GLOBAL = D.model.funds[0];
 const STATEMENTS = D.model.dates.map((date, i) => [`${date.slice(8)} ${SHORT[date.slice(5, 7) - 1]} ${date.slice(0, 4)}`, D.eur(GLOBAL.values[i]), D.eur(GLOBAL.netInvested[i])]).reverse();
 const HISTORY = STATEMENTS.slice(0, 12), EARLIER = STATEMENTS.slice(12, 34);
-const NET = "17.610,00€";
+const NET = "17˙610,00€";
 
-const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "25.185,81€", net: NET, gain: ["Gain", "+7.575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
+const SHOWN = { date: "15 Dec 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
 // what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
 const COPY = { rest: ["copy"], copying: ["copy", "Copying ISIN…"], copied: ["check"], failed: ["copy", (isin) => `Could not copy. The ISIN is ${isin}.`] };
 /** One fund's deep card. fund.parts: Open Gain and Closed Gain, when it was sold and bought again. No isin: the fund is known by its name alone. */
@@ -86,7 +86,7 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
   performanceChart(s, inner, height, live, { reading, hidden });
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
-const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "25.185,81€"], ["Net invested", NET, true]], LIVE[layout][0], o);
+const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "25˙185,81€"], ["Net invested", NET, true]], LIVE[layout][0], o);
 const price = (p, layout, o) => chart(p, "Value per share", [["Value per share", "16,7037€"]], LIVE[layout][1], o);
 
 function table(parent, rows) {
@@ -137,8 +137,8 @@ export function desktop(x) {
 const DATES = [["26 January 2022", "January 2022 close"], ["27 February 2022", "February 2022 close"], ["27 March 2022", "March 2022 close"], ["17 April 2022", "Statement"],
   ["25 May 2022", "May 2022 close"], ["28 June 2022", "June 2022 close"], ["28 July 2022", "July 2022 close"],
   ["26 August 2022", "August 2022 close"], ["19 September 2022", "Statement"], ["28 October 2022", "October 2022 close"]];
-const VALUES = [["11.901,95€", "11.000,00€"], ["12.360,09€", "11.000,00€"], ["15.388,81€", "14.080,00€"], ["15.657,63€", "14.080,00€"], ["20.537,50€", "18.820,00€"], ["20.844,54€", "18.820,00€"], ["24.235,41€", "22.960,00€"],
-  ["24.190,15€", "22.960,00€"], ["23.679,88€", "22.960,00€"], ["23.250,50€", "22.960,00€"]];
+const VALUES = [["11˙901,95€", "11˙000,00€"], ["12˙360,09€", "11˙000,00€"], ["15˙388,81€", "14˙080,00€"], ["15˙657,63€", "14˙080,00€"], ["20˙537,50€", "18˙820,00€"], ["20˙844,54€", "18˙820,00€"], ["24˙235,41€", "22˙960,00€"],
+  ["24˙190,15€", "22˙960,00€"], ["23˙679,88€", "22˙960,00€"], ["23˙250,50€", "22˙960,00€"]];
 const PRICES = ["10,9101€", "11,3301€", "11,2831€", "11,4802€", "11,5827€", "11,7559€", "11,3958€", "11,3745€", "11,1346€", "10,9327€"];
 
 export const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });

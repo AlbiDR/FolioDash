@@ -33,7 +33,7 @@ const ended = () =>
   );
 
 it("says the mask at once, and draws no digit of the amount from that task on", async () => {
-  show("1.234,56€");
+  show("1˙234,56€");
   expect(figure().childElementCount).toBe(0);
   show(HIDDEN);
   expect(figure().textContent).toBe(HIDDEN);
@@ -51,19 +51,19 @@ it("says the mask at once, and draws no digit of the amount from that task on", 
 
 it("says the exact amount at once when it is shown, and draws its own digits, unseen by assistive technology", async () => {
   show(HIDDEN);
-  show("−1.234,56€");
-  expect(figure().textContent).toBe("−1.234,56€");
+  show("−1˙234,56€");
+  expect(figure().textContent).toBe("−1˙234,56€");
   await restOfTask();
-  expect(drawn()).toContain("1.234,56");
+  expect(drawn()).toContain("1˙234,56");
   expect(host.querySelector(".veil")?.getAttribute("aria-hidden")).toBe("true");
   await ended();
-  expect(figure().textContent).toBe("−1.234,56€");
+  expect(figure().textContent).toBe("−1˙234,56€");
 });
 
 it("turns round midway without a jump, and its true digits go in the task of the press", async () => {
   const line = () => new DOMMatrixReadOnly(getComputedStyle(host.querySelector(".veil-digit") as Element).transform).d;
   show(HIDDEN);
-  show("1.234,56€");
+  show("1˙234,56€");
   await restOfTask();
   await new Promise((resolve) => setTimeout(resolve, 380));
   const before = line();
@@ -73,13 +73,13 @@ it("turns round midway without a jump, and its true digits go in the task of the
   await restOfTask();
   expect(line()).toBeLessThanOrEqual(before + 0.05);
   await ended();
-  show("1.234,56€");
+  show("1˙234,56€");
   show(HIDDEN);
-  show("1.234,56€");
+  show("1˙234,56€");
   await restOfTask();
-  expect(drawn()).toContain("1.234,56");
+  expect(drawn()).toContain("1˙234,56");
   await ended();
-  expect(figure().textContent).toBe("1.234,56€");
+  expect(figure().textContent).toBe("1˙234,56€");
 });
 
 it("simply changes a figure that has no mask of its own shape, or that goes away", async () => {

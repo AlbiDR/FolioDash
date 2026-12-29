@@ -17,10 +17,10 @@ const node = () => host.querySelector(".animated-figure") as HTMLElement;
 const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
 
 it("is one span holding its exact text from the first frame, and never counts", async () => {
-  show("1.234,00€");
+  show("1˙234,00€");
   for (let frame = 0; frame < 10; frame++) {
     expect(node().childElementCount).toBe(0);
-    expect(node().textContent).toBe("1.234,00€");
+    expect(node().textContent).toBe("1˙234,00€");
     expect(node().getAnimations()).toHaveLength(0);
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }

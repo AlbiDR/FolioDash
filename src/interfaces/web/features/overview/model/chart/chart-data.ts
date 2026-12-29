@@ -7,7 +7,7 @@ import {
   utcMidnight,
 } from "../../../../../../core/values/iso-date";
 import { formatEuro, toEuroCents } from "../../../../../../core/values/money";
-import { MINUS_SIGN } from "../../../../../../core/values/signs";
+import { MINUS_SIGN, THOUSANDS_MARK, groupThousands } from "../../../../../../core/values/signs";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
 
@@ -24,14 +24,12 @@ export function euroLabel(value: number): string {
 
 /**
  * One share's euro price (FD-034), in the same style as an amount but to the four decimal places a bank prints, with
- * trailing zeros past the cents left out: 12,3456€, 12,30€, 1.204,50€.
+ * trailing zeros past the cents left out: 12,3456€, 12,30€, 1˙204,50€.
  */
 export function priceLabel(value: number): string {
   if (!Number.isFinite(value)) return "";
   const scaled = Math.round(Math.abs(value) * 10_000);
-  const whole = Math.trunc(scaled / 10_000)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/gu, ".");
+  const whole = groupThousands(Math.trunc(scaled / 10_000).toString());
   const fraction = (scaled % 10_000)
     .toString()
     .padStart(4, "0")
@@ -58,7 +56,8 @@ function axisFormat(digits: number, least: number): Intl.NumberFormat {
 
 /** The number formatter writes a hyphen for a negative figure; an axis shows the same minus sign as every amount. */
 function axisNumber(value: number, digits: number, least = 0): string {
-  return axisFormat(digits, least).format(value).replace("-", MINUS_SIGN);
+  // The formatter is the Italian one, whose only point is between thousands.
+  return axisFormat(digits, least).format(value).replace("-", MINUS_SIGN).replaceAll(".", THOUSANDS_MARK);
 }
 
 /** The most decimals an axis price is written with, as many as a bank prints. */

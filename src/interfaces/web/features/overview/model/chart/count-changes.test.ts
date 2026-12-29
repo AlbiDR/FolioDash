@@ -17,7 +17,7 @@ describe("a share count that changed with no money", () => {
     expect(countChangeNote(dates, changes, 2, false)).toBeUndefined();
   });
   it("says when and by how much, and leaves the counts out while amounts are hidden", () => {
-    expect(countChangeNote(dates, changes, 0, false)).toContain("14 February 2026 (100 → 1.200,5)");
+    expect(countChangeNote(dates, changes, 0, false)).toContain("14 February 2026 (100 → 1˙200,5)");
     const hidden = countChangeNote(dates, changes, 0, true);
     expect(hidden).toContain("14 February 2026");
     expect(hidden).not.toContain("100");

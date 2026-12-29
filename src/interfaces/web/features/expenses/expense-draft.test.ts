@@ -8,12 +8,12 @@ describe("expense entry boundary", () => {
   });
 
   it("retains invalid field locations and never accepts negatives or foreign decimal guesses", () => {
-    expect(parseExpenseDraft(["-2", "1.5", "1,000.50", "1,234", "word"]).invalid).toEqual([0, 1, 2, 3, 4]);
+    expect(parseExpenseDraft(["-2", "1.500", "1,000,500", "1,234", "word"]).invalid).toEqual([0, 1, 2, 3, 4]);
   });
 
   it("formats and edits Italian cents without creating false corrections", () => {
     const original = [toEuroCents(123456), toEuroCents(0), null, null, null] as const;
-    expect(expenseDraftFor(original)).toEqual(["1.234,56", "0,00", "", "", ""]);
+    expect(expenseDraftFor(original)).toEqual(["1˙234,56", "0,00", "", "", ""]);
     expect(expenseDraftChanged(["1234,56", "0", "", "", ""], original)).toBe(false);
     expect(expenseDraftChanged(["1234,56", "", "", "", ""], original)).toBe(true);
   });

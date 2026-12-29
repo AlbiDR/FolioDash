@@ -1,6 +1,14 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { addCents, formatEuro, parseItalianAmount, subtractCents, toEuroCents, type EuroCents } from "./money";
+import {
+  addCents,
+  formatEuro,
+  parseItalianAmount,
+  parseTypedAmount,
+  subtractCents,
+  toEuroCents,
+  type EuroCents,
+} from "./money";
 
 const safeInteger = fc.integer({ min: Number.MIN_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER });
 const cents = (value: number): EuroCents => {
@@ -64,7 +72,7 @@ describe("Italian notation", () => {
   it("parses what it formats, for every safe amount", async () => {
     await fc.assert(
       fc.property(safeInteger, (value) => {
-        expect(parseItalianAmount(formatEuro(cents(value)))).toBe(value === 0 ? 0 : value);
+        expect(parseTypedAmount(formatEuro(cents(value)))).toBe(value === 0 ? 0 : value);
       }),
     );
   });

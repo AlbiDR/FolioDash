@@ -151,7 +151,7 @@ export const type = {
   "title/semibold": [22, 600],
   "figure/semibold": [28, 600],
   "display/semibold": [40, 600], // the main figure, phone
-  "display-wide/semibold": [44, 600], // and desktop: 999.999,99€ still fits the 360px card
+  "display-wide/semibold": [44, 600], // and desktop: 999˙999,99€ still fits the 360px card
 };
 
 // Depth: what a surface does in the hierarchy decides which one it takes.

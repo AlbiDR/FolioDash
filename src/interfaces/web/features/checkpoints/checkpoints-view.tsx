@@ -6,7 +6,7 @@ import type { CheckpointSaveOutcome } from "../../../../applications/session/che
 import type { Checkpoint, CheckpointCommand } from "../../../../core/portfolio/checkpoints";
 import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoints";
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
-import { type EuroCents, parseItalianAmount } from "../../../../core/values/money";
+import { type EuroCents, parseTypedAmount } from "../../../../core/values/money";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
@@ -84,7 +84,7 @@ export function CheckpointsView(props: {
     setOutcome("");
     setUndo(null);
     const parsedDate = parseIsoDate(date);
-    const cents = parseItalianAmount(amount);
+    const cents = parseTypedAmount(amount);
     if (parsedDate === null) {
       setProblem("Choose a date.");
       return;
@@ -94,7 +94,7 @@ export function CheckpointsView(props: {
       return;
     }
     if (cents === null || cents < 0) {
-      setProblem("Enter the total value as a positive amount in Italian notation, for example 12.345,67.");
+      setProblem("Enter the total value as a positive amount, for example 12345,67.");
       amountInput.current?.focus();
       return;
     }
@@ -212,7 +212,7 @@ export function CheckpointsView(props: {
               id="checkpoint-value"
               label="Total value"
               value={amount}
-              placeholder="12.345,67"
+              placeholder="12345,67"
               disabled={blocked}
               invalid={amountWrong}
               describedBy={amountWrong ? "checkpoint-problem" : undefined}

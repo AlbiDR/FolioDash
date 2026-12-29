@@ -109,7 +109,7 @@ it("opens what waits, says both figures, and goes on once it is left out", async
   // It goes to the statement that waits, and not on.
   await press(host, "Continue");
   await expect.poll(() => document.activeElement).toBe(open?.querySelector("summary"));
-  expect(open?.textContent).toMatch(/Global Equity do not make its value.*1\.450,00.*1\.540,00/u);
+  expect(open?.textContent).toMatch(/Global Equity do not make its value.*1˙450,00.*1˙540,00/u);
   await press(open as HTMLElement, "Leave it out");
   expect(button("Continue")?.disabled).toBe(false);
   expect(lines()[1]).toContain("Left out");

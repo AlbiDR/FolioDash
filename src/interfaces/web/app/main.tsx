@@ -43,6 +43,7 @@ import "../shared/ui/motion/state-controls.css";
 import "../shared/ui/control-feedback.css";
 import "../shared/ui/motion/screens.css";
 import "./styles/controls-compact.css";
+import { copyPlainFigures } from "../presentation/copy-figures";
 import { App } from "./app";
 import { backgroundViews, pageLoading } from "./app-views";
 import { START_WAIT_MS, loadAfterStart, within } from "./platform/background-loading";
@@ -64,6 +65,7 @@ if (import.meta.hot) import.meta.hot.dispose(stopKeepingPlace);
 const mount = document.getElementById("app");
 if (mount === null) throw new Error("The page has no #app element to render into.");
 const start = (): void => {
+  document.addEventListener("copy", copyPlainFigures);
   render(<App />, mount);
   loadAfterStart(backgroundViews);
 };

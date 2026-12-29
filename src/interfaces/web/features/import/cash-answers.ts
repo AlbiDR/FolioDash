@@ -1,5 +1,5 @@
 import { type FundCommand, type PlanRow } from "../../../../core/statements/import-plan";
-import { type EuroCents, ZERO_CENTS, parseItalianAmount } from "../../../../core/values/money";
+import { type EuroCents, ZERO_CENTS, parseTypedAmount } from "../../../../core/values/money";
 
 export interface Answer {
   readonly opening: string;
@@ -31,8 +31,8 @@ export interface CashReviewDraft {
   /** For a fund typed by name: the ISIN the bank file lists it under, or that it is another fund. */
   readonly same?: Readonly<Record<string, string>>;
 }
-const AMOUNT_HINT = "Use Italian notation, for example 1.000,50. Enter 0 if there was none.";
-const UNREADABLE_AMOUNT = "That amount cannot be read. Use Italian notation, for example 1.000,50.";
+const AMOUNT_HINT = "Type it like 1000,50. Enter 0 if there was none.";
+const UNREADABLE_AMOUNT = "That amount cannot be read. Euros have two decimals: type it like 1000,50.";
 
 /** What a fund still misses when it is not said how much money went into it. The bank file and the hand entry say the same. */
 export const MISSING_PAID = {
@@ -45,7 +45,7 @@ const MISSING_MOVED =
   'Enter what you added to this fund or received from it. If nothing moved here, press "No money moved for this fund".';
 
 export function amount(text: string): EuroCents | null {
-  return text.trim() === "" ? null : parseItalianAmount(text);
+  return text.trim() === "" ? null : parseTypedAmount(text);
 }
 
 export interface Built {

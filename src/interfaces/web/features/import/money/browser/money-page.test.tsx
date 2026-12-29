@@ -88,7 +88,7 @@ it("fills in the start and the purchase, and needs one tick for all the rest", a
   expect(words()).toContain("Between 28 February and 31 March 2026.");
   expect(words()).toContain("50 more shares");
   expect(words()).toContain("The share counts are the same in the other statement.");
-  expect(amounts().map((item) => item.value)).toEqual(["1.000,00", "1.200,00", "500,00"]);
+  expect(amounts().map((item) => item.value)).toEqual(["1˙000,00", "1˙200,00", "500,00"]);
   // Pressed too early, it sends nothing and goes to what is missing, which says so.
   await press(host, "Continue");
   expect(sent).toEqual([]);
@@ -129,7 +129,7 @@ it("asks for a missing start amount and for the money of a sale, and never takes
   await press(host, "Continue");
   await expect.poll(() => document.activeElement).toBe(amounts()[1]);
   expect(marked()).toEqual(["false", "true", "true"]);
-  await enter(1, "1.200");
+  await enter(1, "1200");
   expect(marked()).toEqual(["false", "false", "true"]);
   await enter(2, "abc");
   expect(host.querySelector(".money-amount .field-error")?.textContent).toBeTruthy();

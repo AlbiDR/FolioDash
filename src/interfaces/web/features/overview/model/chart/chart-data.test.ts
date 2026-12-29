@@ -14,7 +14,7 @@ describe("chart axis text", () => {
   });
 
   it("writes an amount in euros with Italian notation, rounded to the cent", () => {
-    expect(euroLabel(1234.5)).toBe("1.234,50€");
+    expect(euroLabel(1234.5)).toBe("1˙234,50€");
     expect(euroLabel(-0.004)).toBe("0,00€");
     expect(euroLabel(0.005)).toBe("0,01€");
   });
@@ -42,7 +42,7 @@ describe("euroAxisLabel", () => {
     expect(euroAxisLabel(-1250)).toBe("−1,3k");
     expect(euroAxisLabel(136078.49)).toBe("136,1k");
     expect(euroAxisLabel(1250000)).toBe("1,3M");
-    expect(euroLabel(136078.49)).toContain("136.078,49");
+    expect(euroLabel(136078.49)).toContain("136˙078,49");
   });
   it("does not turn unavailable or non-finite data into a zero", () => {
     expect(euroAxisLabel(Number.NaN)).toBe("");
@@ -55,7 +55,7 @@ it("moves an axis label to the next unit when rounding reaches it, and never pri
   expect(euroAxisLabel(999_950)).toBe("1M");
   expect(euroAxisLabel(999_949)).toBe("999,9k");
   expect(euroAxisLabel(-999_999)).toBe("−1M");
-  expect(euroAxisLabel(999_999_999)).toBe("1.000M");
+  expect(euroAxisLabel(999_999_999)).toBe("1˙000M");
   expect(euroAxisLabel(999.6)).toBe("1k");
   expect(euroAxisLabel(-0.4)).toBe("0");
   expect(euroAxisLabel(1500)).toBe("1,5k");
@@ -67,7 +67,7 @@ describe("value per share text (FD-034)", () => {
     expect(priceLabel(12.3)).toBe("12,30€");
     expect(priceLabel(12.34)).toBe("12,34€");
     expect(priceLabel(12.345)).toBe("12,345€");
-    expect(priceLabel(1204.5)).toBe("1.204,50€");
+    expect(priceLabel(1204.5)).toBe("1˙204,50€");
     // 0.123456 € rounds to 0.1235 €.
     expect(priceLabel(0.123456)).toBe("0,1235€");
     expect(priceLabel(-1.5)).toBe("−1,50€");
@@ -92,8 +92,8 @@ describe("value per share text (FD-034)", () => {
     expect(priceAxisLabel(12)).toBe("12");
     expect(priceAxisLabel(9.25)).toBe("9,25");
     // Thousands are marked from four digits on, as in every amount beside the axis.
-    expect(priceAxisLabel(1250)).toBe("1.250");
-    expect(priceAxisLabel(12500)).toBe("12.500");
+    expect(priceAxisLabel(1250)).toBe("1˙250");
+    expect(priceAxisLabel(12500)).toBe("12˙500");
     expect(priceAxisLabel(0)).toBe("0");
     expect(priceAxisLabel(Number.POSITIVE_INFINITY)).toBe("");
   });

@@ -1,4 +1,4 @@
-import { formatEuro, parseItalianAmount } from "../../../../core/values/money";
+import { formatEuro, parseTypedAmount } from "../../../../core/values/money";
 import type { ExpenseAmounts } from "../../../../core/expenses/work-expenses";
 
 export type ExpenseDraft = readonly [string, string, string, string, string];
@@ -18,7 +18,7 @@ export function parseExpenseDraft(draft: ExpenseDraft): {
   const invalid: number[] = [];
   const amounts = draft.map((text, index) => {
     if (text.trim() === "") return null;
-    const cents = parseItalianAmount(text);
+    const cents = parseTypedAmount(text);
     if (cents === null || cents < 0) {
       invalid.push(index);
       return null;

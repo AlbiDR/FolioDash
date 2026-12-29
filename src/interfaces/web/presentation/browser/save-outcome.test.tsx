@@ -264,17 +264,17 @@ describe("coming, staying and going", () => {
   it("keeps an amount in its words hidden, also while the notice leaves", async () => {
     const amount = told(RECORD_RESULTS.unknown, { words: <Amount cents={toEuroCents(123_456)} /> });
     show(amount);
-    expect(host.textContent).toContain("1.234,56");
+    expect(host.textContent).toContain("1˙234,56");
     show(amount, { onCheck }, true);
     await settle();
-    expect(host.textContent).not.toContain("1.234,56");
+    expect(host.textContent).not.toContain("1˙234,56");
     show(amount);
     await settle();
     show(null);
     show(null, { onCheck }, true);
     await Promise.resolve();
     expect(wrapper()).not.toBeNull();
-    expect(host.textContent).not.toContain("1.234,56");
+    expect(host.textContent).not.toContain("1˙234,56");
     await gone();
   });
 });

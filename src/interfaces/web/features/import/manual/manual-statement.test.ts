@@ -31,7 +31,7 @@ describe("manual statement validation", () => {
     expect(result.ok && result.statement.total).toBe(null);
   });
   it("rejects blanks, foreign decimals, negatives, invalid identifiers and duplicate identities", () => {
-    for (const amount of ["", "100.25", "-10,00"]) expect(prepareManualStatement([{ ...row, amount }]).ok).toBe(false);
+    for (const amount of ["", "100.250", "-10,00"]) expect(prepareManualStatement([{ ...row, amount }]).ok).toBe(false);
     expect(prepareManualStatement([{ ...row, isin: "IE0004445016" }]).ok).toBe(false);
     expect(prepareManualStatement([row, { ...row, isin: "ie0004445015" }]).ok).toBe(false);
   });
@@ -122,7 +122,7 @@ describe("a typed statement and an imported one are two ways to one result", () 
     expect(plainDecimal("1.234,5678")).toBe("1234.5678");
     expect(plainDecimal("12,5")).toBe("12.5");
     expect(plainDecimal("7")).toBe("7");
-    for (const bad of ["0", "0,00", "-3", "1.2", "1,2,3", "abc", ""]) expect(plainDecimal(bad)).toBeNull();
+    for (const bad of ["0", "0,00", "-3", "1.2.3", "1,2,3", "abc", ""]) expect(plainDecimal(bad)).toBeNull();
     expect(wrongParts({ ...row, shares: "abc" }).shares).toBe(true);
     expect(wrongParts({ ...row, shares: "", cost: "" })).toMatchObject({ shares: false, cost: false });
     expect(prepareManualStatement([{ ...row, cost: "-1" }]).ok).toBe(false);

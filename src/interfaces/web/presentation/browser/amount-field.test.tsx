@@ -76,8 +76,8 @@ const shakes = (element: Element): number =>
     ).length;
 
 it("tells unusable amounts from usable ones", () => {
-  for (const text of ["", "abc", "12.5", "-1,00"]) expect(isUnusableAmount(text)).toBe(true);
-  for (const text of ["0", "12,50", "1.000,50"]) expect(isUnusableAmount(text)).toBe(false);
+  for (const text of ["", "abc", "12.500", "-1,00"]) expect(isUnusableAmount(text)).toBe(true);
+  for (const text of ["0", "12,50", "12.5", "1˙000,50"]) expect(isUnusableAmount(text)).toBe(false);
 });
 
 it("names the amount and its currency, and links only the texts that are shown", async () => {
@@ -142,17 +142,17 @@ it("does not shake for an error that was there when the screen opened", async ()
 
 it("hides a typed amount at once, and Enter or Space shows it again without typing", async () => {
   for (const key of ["{Enter}", " "]) {
-    render(<Screen start="1.234,56" />, host);
+    render(<Screen start="1˙234,56" />, host);
     press("Hide");
     await vi.waitFor(() => {
       expect(input().readOnly).toBe(true);
     });
-    expect(host.innerHTML).not.toContain("1.234,56");
+    expect(host.innerHTML).not.toContain("1˙234,56");
     expect(input().value).not.toContain("1");
     input().focus();
     await userEvent.keyboard(key);
     await vi.waitFor(() => {
-      expect(input().value).toBe("1.234,56");
+      expect(input().value).toBe("1˙234,56");
     });
     render(null, host);
   }
@@ -162,14 +162,14 @@ it("masks a placeholder that holds an amount while amounts are hidden", () => {
   const draw = (hidden: boolean) => {
     render(
       <PrivacyProvider hidden={hidden} onReveal={() => undefined}>
-        <AmountField id="last" label="Synthetic value" value="" placeholder="1.234,56" onInput={() => undefined} />
+        <AmountField id="last" label="Synthetic value" value="" placeholder="1˙234,56" onInput={() => undefined} />
       </PrivacyProvider>,
       host,
     );
     return host.querySelector("input")?.getAttribute("placeholder");
   };
   expect(draw(true)).not.toMatch(/\d/u);
-  expect(draw(false)).toBe("1.234,56");
+  expect(draw(false)).toBe("1˙234,56");
 });
 
 it("says what empty means only while the field is empty", async () => {
@@ -188,11 +188,16 @@ it("shows the amount as it was read once the person leaves it, and leaves alone 
   // Never under the person's hands.
   expect(input().value).toBe("1500");
   await userEvent.tab();
-  await expect.poll(() => input().value).toBe("1.500,00");
+  await expect.poll(() => input().value).toBe("1˙500,00");
+  await userEvent.clear(input());
+  // Three decimals cannot be an amount, so they stay as typed rather than being cut or taken for thousands.
+  await userEvent.type(input(), "1.500");
+  await userEvent.tab();
+  expect(input().value).toBe("1.500");
   await userEvent.clear(input());
   await userEvent.type(input(), "1.5");
   await userEvent.tab();
-  expect(input().value).toBe("1.5");
+  await expect.poll(() => input().value).toBe("1,50");
   await userEvent.clear(input());
   await userEvent.tab();
   expect(input().value).toBe("");

@@ -27,7 +27,7 @@ const assertions = await runSyntheticJourney({
     await set(amount, "not an amount");
     await click("Save checkpoint");
     await waitFor(
-      async () => (await evaluate(text("positive amount in Italian notation"))) === true,
+      async () => (await evaluate(text("positive amount, for example"))) === true,
       "an invalid amount is explained",
     );
     await check("window.syntheticCheckpoints.appends()===0", "an invalid amount sends nothing");
@@ -124,7 +124,7 @@ const assertions = await runSyntheticJourney({
       "an unknown save keeps a receipt and blocks other saves",
     );
     await check(
-      "(document.querySelector('.checkpoint-pending')?.textContent ?? '').includes('12.500') && (document.querySelector('.checkpoint-pending')?.textContent ?? '').includes('Save of')",
+      "(document.querySelector('.checkpoint-pending')?.textContent ?? '').includes('12\\u02d9500') && (document.querySelector('.checkpoint-pending')?.textContent ?? '').includes('Save of')",
       "the unconfirmed save is described, not only counted",
     );
     const sent = await evaluate("window.syntheticCheckpoints.appends()");
@@ -218,7 +218,7 @@ const assertions = await runSyntheticJourney({
       "the old workbook's checkpoints are kept",
     );
     await check(
-      "!!document.querySelector('.checkpoint-preserved textarea[readonly]') && document.querySelector('.checkpoint-preserved textarea').value.includes('12.345,67'.replace('.','').replace(',','.'))",
+      "!!document.querySelector('.checkpoint-preserved textarea[readonly]') && document.querySelector('.checkpoint-preserved textarea').value.includes('12345,67')",
       "the preserved list is read only and copyable as text",
     );
     // The kept copy is shown at once; the replacement workbook becomes writable when its own log has been read.

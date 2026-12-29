@@ -5,11 +5,11 @@ export const performance = {
   help: ["Explore dates with the slider. Escape, or the reset icon beside the chart, returns it to its default view.",
     "Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."],
   recorded: "Every plotted date in the selected range. An empty cell means no observation for that series on that date.",
-  rows: [["26 January 2022", "January 2022 close", "23.650,48€", "22.300,00€"], ["27 February 2022", "February 2022 close", "24.160,86€", "22.300,00€"],
-    ["27 March 2022", "March 2022 close", "35.976,29€", "34.280,00€"], ["17 April 2022", "Statement", "35.422,09€", "33.080,00€"],
-    ["25 May 2022", "May 2022 close", "35.201,81€", "32.519,57€"], ["28 June 2022", "June 2022 close", "33.862,91€", "30.849,57€"],
-    ["28 July 2022", "July 2022 close", "40.538,75€", "38.289,57€"], ["26 August 2022", "August 2022 close", "40.411,23€", "38.289,57€"],
-    ["19 September 2022", "Statement", "39.591,39€", "38.289,57€"], ["28 October 2022", "October 2022 close", "46.190,06€", "45.889,57€"]],
+  rows: [["26 January 2022", "January 2022 close", "23˙650,48€", "22˙300,00€"], ["27 February 2022", "February 2022 close", "24˙160,86€", "22˙300,00€"],
+    ["27 March 2022", "March 2022 close", "35˙976,29€", "34˙280,00€"], ["17 April 2022", "Statement", "35˙422,09€", "33˙080,00€"],
+    ["25 May 2022", "May 2022 close", "35˙201,81€", "32˙519,57€"], ["28 June 2022", "June 2022 close", "33˙862,91€", "30˙849,57€"],
+    ["28 July 2022", "July 2022 close", "40˙538,75€", "38˙289,57€"], ["26 August 2022", "August 2022 close", "40˙411,23€", "38˙289,57€"],
+    ["19 September 2022", "Statement", "39˙591,39€", "38˙289,57€"], ["28 October 2022", "October 2022 close", "46˙190,06€", "45˙889,57€"]],
 };
 export const change = {
   title: "Change in gain: chart details",
@@ -19,7 +19,7 @@ export const change = {
   rows: [["26 January 2022", "January 2022 close", " "], ["27 February 2022", "February 2022 close", "510,38€"], ["27 March 2022", "March 2022 close", "−164,57€"],
     ["17 April 2022", "Statement", "645,80€"], ["25 May 2022", "May 2022 close", "340,15€"], ["28 June 2022", "June 2022 close", "331,10€"],
     ["28 July 2022", "July 2022 close", "−764,16€"], ["26 August 2022", "August 2022 close", "−127,52€"],
-    ["19 September 2022", "Statement", "−819,84€"], ["28 October 2022", "October 2022 close", "−1.001,33€"], ["28 November 2022", "November 2022 close", "−1.519,60€"]],
+    ["19 September 2022", "Statement", "−819,84€"], ["28 October 2022", "October 2022 close", "−1˙001,33€"], ["28 November 2022", "November 2022 close", "−1˙519,60€"]],
 };
 export const chartLinesNote = "Dotted line: net invested. A gap in a line means the fund was not held that month.";
 export const returns = { title: "Returns: how they’re measured", body: "Each month is measured from the previous month’s close. Money paid in or taken out counts at the statement that records it, so when it moved during a month, its percentage is an estimate." };

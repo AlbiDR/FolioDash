@@ -48,7 +48,7 @@ const GLYPHS: Readonly<Record<string, readonly [wide: number, low: number, high:
   "7": [50, 0, 73],
   "8": [54, 0, 73],
   "9": [54, 0, 73],
-  ".": [15, 0, 14],
+  "\u02d9": [15, 58, 73],
   ",": [16, -14, 11],
 };
 
@@ -61,7 +61,7 @@ export interface InkStyle {
   readonly pitch: number;
   /** The space between letters. It follows each of them, so what a letter draws stands half of it before its middle. */
   readonly spacing: number;
-  /** The room of one digit (every digit has the same), of the point and of the comma. */
+  /** The room of one digit (every digit has the same), of the thousands mark and of the comma. */
   readonly digit: number;
   readonly point: number;
   readonly comma: number;
@@ -76,13 +76,13 @@ export interface AmountParts {
 
 /** Splits an amount's text, or answers null for any other text, which simply changes. */
 export function amountParts(text: string): AmountParts | null {
-  const match = /^([+\u2212]?)([\d.,]+)(€)$/u.exec(text);
+  const match = /^([+\u2212]?)([\d,\u02d9]+)(€)$/u.exec(text);
   return match === null ? null : { sign: match[1] ?? "", digits: match[2] ?? "", unit: match[3] ?? "" };
 }
 
 /** A chart's axis label, such as "+2,4k": its mask is the dots alone, so its sign and its suffix go into the line too. */
 export function labelParts(text: string): AmountParts | null {
-  return /^[+\u2212-]?[\d.,]+[kM]?$/u.test(text) ? { sign: "", digits: text, unit: "" } : null;
+  return /^[+\u2212-]?[\d,\u02d9]+[kM]?$/u.test(text) ? { sign: "", digits: text, unit: "" } : null;
 }
 
 /** The same figure with every digit a zero: its shape, and nothing of its value. */
@@ -94,7 +94,7 @@ const lead = (part: number): number => {
   return t * (1 + QUICK - QUICK * t);
 };
 const roomOf = (style: InkStyle, character: string): number =>
-  character === "." ? style.point : character === "," ? style.comma : style.digit;
+  character === "\u02d9" ? style.point : character === "," ? style.comma : style.digit;
 
 /** How thick a line of four round pieces is that holds the ink of four dots, by its length and the gaps in it. */
 function thickness(long: number, gaps: readonly number[]): number {

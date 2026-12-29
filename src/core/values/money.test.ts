@@ -5,6 +5,7 @@ import {
   formatSignedEuro,
   parseDecimalAsCents,
   parseItalianAmount,
+  parseTypedAmount,
   parseUsAmount,
   subtractCents,
   toEuroCents,
@@ -128,17 +129,17 @@ describe("parseDecimalAsCents", () => {
 
 describe("formatEuro", () => {
   it.each([
-    [123456, "1.234,56€"],
+    [123456, "1˙234,56€"],
     [5, "0,05€"],
-    [-100000, "−1.000,00€"],
+    [-100000, "−1˙000,00€"],
     [0, "0,00€"],
   ])("formats %i cents as %j", (value, expected) => {
     expect(formatEuro(cents(value))).toBe(expected);
   });
 
-  it("round-trips through the Italian parser", () => {
+  it("round-trips through what a person can type", () => {
     for (const value of [0, 1, 99, 100, 12345, 100000, 123456789, -1, -123456789]) {
-      expect(parseItalianAmount(formatEuro(cents(value)))).toBe(value);
+      expect(parseTypedAmount(formatEuro(cents(value)))).toBe(value);
     }
   });
 });
@@ -148,5 +149,26 @@ describe("formatSignedEuro", () => {
     expect(formatSignedEuro(cents(7000))).toBe("+70,00€");
     expect(formatSignedEuro(cents(-5000))).toBe("−50,00€");
     expect(formatSignedEuro(cents(0))).toBe("0,00€");
+  });
+});
+
+describe("parseTypedAmount", () => {
+  it.each([
+    ["1000", 100000],
+    ["123,45", 12345],
+    ["123.45", 12345],
+    ["12.5", 1250],
+    ["1\u02d9234,56", 123456],
+    ["1 234.56", 123456],
+    ["1.234,56", 123456],
+    ["1,234.56", 123456],
+    ["-12.34", -1234],
+  ])("reads %j", (text, expected) => {
+    expect(parseTypedAmount(text)).toBe(expected);
+  });
+
+  // Three decimals are refused rather than cut, or taken for thousands.
+  it.each(["1.234", "1,234", "0.500", "1.234.567", "1.23,456", ".50", "123.", "word", ""])("refuses %j", (text) => {
+    expect(parseTypedAmount(text)).toBeNull();
   });
 });

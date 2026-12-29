@@ -133,8 +133,8 @@ describe("a ticked fund", () => {
   it("wants an amount above zero, in a form it can read", () => {
     expect(reading({ happened: "bought", added: "0" })?.problems.added).toContain("Other");
     expect(reading({ happened: "sold", takenOut: "0,00" })?.problems.takenOut).toContain("above zero");
-    expect(reading({ happened: "sold", takenOut: "20.00" })?.problems.takenOut).toContain("comma");
-    expect(reading({ happened: "sold", takenOut: "-5" })?.problems.takenOut).toContain("comma");
+    expect(reading({ happened: "sold", takenOut: "20.000" })?.problems.takenOut).toContain("two decimals");
+    expect(reading({ happened: "sold", takenOut: "-5" })?.problems.takenOut).toBeDefined();
     expect(reading({ happened: "sold", shares: "abc" })?.problems.shares).toContain("above zero");
   });
 });

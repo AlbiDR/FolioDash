@@ -170,7 +170,7 @@ export function components() {
       return f;
     }
     stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : part ? "Open Gain" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
-    stats.amount.push(text(f, total ? "+18.363,54€" : plain ? "97.098,35€" : part ? "+136,42€" : "+690,60€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
+    stats.amount.push(text(f, total ? "+18˙363,54€" : plain ? "97˙098,35€" : part ? "+136,42€" : "+690,60€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
     stats.percent.push(text(f, plain || part ? " " : total ? "+18,91%" : "+0,60%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
     return f;
   }), 1);
@@ -211,7 +211,7 @@ export function components() {
     slot.Name.push(text(l, gain ? "Global Equity" : "Emerging Markets", "body/semibold", "color/text", { name: "Name" }));
     fullNames.push(text(l, gain ? "Demo Global Equity Fund, Class R Accumulating" : "Demo Emerging Markets Fund, Class R Accumulating", "caption/regular", "color/muted", { name: "Full name", w: 160 })); // the bank's own name, when the fund goes by a shorter one
     slot.ISIN.push(text(l, gain ? "XSDEMOEQ0008" : "XSDEMOEM0002", "caption/regular", "color/muted", { name: "ISIN" }));
-    slot.Value.push(text(r, gain ? "25.185,81€" : "37.908,12€", "body/semibold", "color/text", { name: "Value" }));
+    slot.Value.push(text(r, gain ? "25˙185,81€" : "37˙908,12€", "body/semibold", "color/text", { name: "Value" }));
     slot.Return.push(text(r, gain ? "+43,02%" : "−4,03%", "small/semibold", c, { name: "Return" }));
     rect(f, { name: "Divider", fill: "edge/divider", w: 292, h: 1, sizingH: "fill" });
     const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" }); // the two amounts share the width, so a longer one has room
@@ -222,7 +222,7 @@ export function components() {
         const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
         rect(s, { name: "Swatch", fill: gain ? "fund/1" : "fund/2", w: 8, h: 8, radius: "shape/full" });
         slot[key].push(text(s, gain ? "21,81%" : "32,83%", "small/semibold", color, { name: "Share value" }));
-      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+7.575,81€" : "−1.591,88€") : gain ? "17.610,00€" : "39.500,00€", "small/semibold", color, { name: label + " value" }));
+      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+7˙575,81€" : "−1˙591,88€") : gain ? "17˙610,00€" : "39˙500,00€", "small/semibold", color, { name: label + " value" }));
     }
     icon(bottom, "chevron", "size/icon-small", "color/muted");
     return f;
@@ -277,7 +277,7 @@ export function components() {
   const slots = [["Invested", [2, 4], "caption/regular", "color/muted"], ["Value", [], "small/semibold", "color/text"]].map(([name, dash, style, color]) => {
     const k = frame(fl, { name: name + " line", layout: "h", gap: "space/1" });
     line(k, name + " key", "M0 0 L14 0", "fund/1", 2, { dashes: dash });
-    return text(k, name === "Invested" ? "17.610,00€" : "25.185,81€", style, color, { name });
+    return text(k, name === "Invested" ? "17˙610,00€" : "25˙185,81€", style, color, { name });
   });
   single("Fund legend", fl); prop("Name", [fn]); prop("Invested", [slots[0]]); prop("Value", [slots[1]]);
 
@@ -286,7 +286,7 @@ export function components() {
   const lk = frame(lg, { name: "Key", layout: "h", gap: "space/2" });
   line(lk, "Key line", "M0 0 L24 0", "color/accent", 2.5);
   const ll = text(lk, "Portfolio value", "caption/regular", "color/muted", { name: "Series" });
-  const lv = text(lg, "115.461,89€", "title/semibold", "color/text", { name: "Amount" });
+  const lv = text(lg, "115˙461,89€", "title/semibold", "color/text", { name: "Amount" });
   single("Series figure", lg); prop("Series", [ll]); prop("Amount", [lv]);
 
   // Navigation

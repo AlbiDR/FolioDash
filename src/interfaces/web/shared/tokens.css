@@ -19,6 +19,19 @@
   size-adjust: 97%;
 }
 
+/* The thousands mark, which Inter has no glyph for: our own one-character font (scripts/artifacts/thousands-dot.ts),
+ * taken for that character alone and in the same family, so every text that sets Inter has it. Its weights must be the
+ * ones of the face above: a browser joins two faces of a family by their character ranges only when they match. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/thousands-dot.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+  unicode-range: U+02D9;
+}
+
 :root {
   /* Light or dark follows the system unless the person chose one: the theme control (app/toolbar/theme-switch.tsx) marks
    * that choice on the root as data-theme, and every colour below is a light-dark() pair that follows it. Without

@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { parseItalianAmount } from "../../../../../core/values/money";
+import { parseTypedAmount } from "../../../../../core/values/money";
 import { AmountField } from "../../../presentation/amount-field";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { LiveStatus } from "../../../shared/controls/live-status";
@@ -45,7 +45,7 @@ export function HeldCard(
   const happened = happenedTo(entry);
   const boxes = boxesOf(entry);
   const open = problem("happened");
-  const price = priceWords(entry, reading, happened === "soldAll" ? null : parseItalianAmount(entry.amount));
+  const price = priceWords(entry, reading, happened === "soldAll" ? null : parseTypedAmount(entry.amount));
   return (
     <NamedCard class="manual-fund" name={<span data-travels={fund.isin}>{fund.name}</span>} inert={props.leaving}>
       <p class="hint">

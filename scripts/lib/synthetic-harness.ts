@@ -52,6 +52,7 @@ export async function runSyntheticJourney(journey: SyntheticJourney): Promise<nu
     // The app ships its own font (FD-032). Without it a page here is set in whatever the machine has, and measures that.
     mkdirSync(fonts);
     copyFileSync(resolve("dist/web/fonts/inter-latin.woff2"), resolve(fonts, "inter-latin.woff2"));
+    copyFileSync(resolve("dist/web/fonts/thousands-dot.ttf"), resolve(fonts, "thousands-dot.ttf"));
     writeFileSync(
       html,
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="./styles.css"><title>Synthetic ${journey.name} test</title></head><body><div class="shell"><main class="content-inner" id="root"></main></div><script type="module" src="./synthetic-audit.js"></script></body></html>`,

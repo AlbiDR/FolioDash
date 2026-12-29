@@ -111,3 +111,33 @@ describe("a statement being typed on this device", () => {
     expect(drafts.load("one")).toEqual(DRAFT);
   });
 });
+
+describe("a draft kept before periods meant decimals", () => {
+  const typed = { after: null, step: 1, draft: { amount: "1.234,56", shares: "1.500", cost: "12,5", name: "1.000" } };
+  const marksOf = (kept: unknown): void => {
+    expect(kept).toEqual({
+      after: null,
+      step: 1,
+      // A name is not a figure.
+      draft: { amount: "1\u02d9234,56", shares: "1\u02d9500", cost: "12,5", name: "1.000" },
+    });
+  };
+
+  it("keeps what was meant: its thousands get the upper dot", () => {
+    const device = createMemoryStore();
+    const drafts = createTypedDraftStore(() => device, "kept");
+    drafts.save("one", typed);
+    // As it was written before: the same body, with nothing said about its marks.
+    const stored = JSON.parse(device.getItem("kept") ?? "") as Record<string, unknown>;
+    delete stored["marks"];
+    device.setItem("kept", JSON.stringify(stored));
+    marksOf(drafts.load("one"));
+  });
+
+  it("leaves a draft written now exactly as typed, where 1.500 is one and a half", () => {
+    const device = createMemoryStore();
+    const drafts = createTypedDraftStore(() => device, "kept");
+    drafts.save("one", typed);
+    expect(drafts.load("one")).toEqual(typed);
+  });
+});

@@ -31,7 +31,7 @@ export const MASK = "••••";
  * The currency symbol, sign and spacing are kept: only the number is hidden.
  */
 export function maskNumbers(formatted: string): string {
-  return formatted.replace(/[\d.,]+/u, MASK);
+  return formatted.replace(/[\d.,\u02d9]+/u, MASK);
 }
 
 /** Formats a chart value without exposing digits when privacy hiding is active. */

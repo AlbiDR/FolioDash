@@ -68,8 +68,11 @@ it("shows the count as it was read once the person leaves the box, and leaves wh
   await expect.poll(() => box().readOnly).toBe(false);
   await userEvent.fill(box(), "1500");
   box().blur();
-  await expect.poll(() => box().value).toBe("1.500");
+  await expect.poll(() => box().value).toBe("1˙500");
   await userEvent.fill(box(), "0.500");
   box().blur();
-  await expect.poll(() => box().value).toBe("0.500");
+  await expect.poll(() => box().value).toBe("0,5");
+  await userEvent.fill(box(), "1.234.567");
+  box().blur();
+  await expect.poll(() => box().value).toBe("1.234.567");
 });

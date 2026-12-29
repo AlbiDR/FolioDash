@@ -118,7 +118,7 @@ it("saves values typed by hand as a replacement, never as one more statement", a
   const id = field(host, ".manual-entry input[id$='-value']").id;
   await type(host, `#${id.replace("-value", "-name")}`, "Synthetic");
   await type(host, `#${id.replace("-value", "-isin")}`, "US0378331005");
-  await type(host, `#${id}`, "1.020,50");
+  await type(host, `#${id}`, "1˙020,50");
   await type(host, `#${id.replace("-value", "-paid")}`, "900");
   await press(host, "Check before saving");
   await press(host, "Yes, save it");

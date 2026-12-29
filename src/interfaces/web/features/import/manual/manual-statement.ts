@@ -1,6 +1,6 @@
 import { fundIdFor } from "../../../../../core/values/isin";
 import { isSafeFundName } from "../../../../../core/portfolio/ledger";
-import { addCents, type EuroCents, parseItalianAmount, ZERO_CENTS } from "../../../../../core/values/money";
+import { addCents, type EuroCents, parseTypedAmount, ZERO_CENTS } from "../../../../../core/values/money";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { StatementUnits } from "../../../../../core/portfolio/share-price";
 import type { ManualSheetBuilder, ReviewStatement } from "../../../../../applications/import/import-model";
@@ -66,7 +66,7 @@ export function wrongParts(row: ManualRow): {
   readonly shares: boolean;
   readonly cost: boolean;
 } {
-  const amount = parseItalianAmount(row.amount);
+  const amount = parseTypedAmount(row.amount);
   const unchanged = row.last !== undefined && row.amount.trim() === "";
   return {
     name: !isSafeFundName(row.name.trim()),
@@ -91,20 +91,18 @@ export function prepareManualStatement(
       name = row.name.trim(),
       isin = fundIdFor(row.isin, name),
       same = row.last !== undefined && row.amount.trim() === "",
-      amount = same ? (row.last ?? null) : parseItalianAmount(row.amount);
+      amount = same ? (row.last ?? null) : parseTypedAmount(row.amount);
     if (isin === null) errors.push(`${label}: enter a valid ISIN, including its check digit, or leave it empty.`);
     else if (seen.has(isin))
       errors.push(`${label}: this fund is already listed, with the same ISIN or the same name and no ISIN.`);
     else seen.add(isin);
     if (!isSafeFundName(name)) errors.push(`${label}: enter a valid fund name.`);
     if (amount === null || amount < 0)
-      errors.push(
-        `${label}: enter a non-negative value in Italian notation, for example 10.000,00. Blank is not zero.`,
-      );
+      errors.push(`${label}: enter a non-negative value for example 10000. Blank is not zero.`);
     if (isUnreadableFigure(row.shares))
-      errors.push(`${label}: the number of shares must be above zero, in Italian notation, for example 12,5.`);
+      errors.push(`${label}: the number of shares must be above zero, for example 12,5.`);
     if (isUnreadableFigure(row.cost))
-      errors.push(`${label}: the cost per share must be above zero, in Italian notation, for example 45,67.`);
+      errors.push(`${label}: the cost per share must be above zero, for example 45,67.`);
     if (isin !== null && amount !== null && amount >= 0 && isSafeFundName(name)) {
       const sum = addCents(total, amount);
       if (sum === null) errors.push("The total exceeds the supported amount.");

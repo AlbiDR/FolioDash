@@ -25,7 +25,7 @@ export function facts(f, date, { hidden = false, isin = f.isin } = {}) {
 const deep = (name, date, o, copy) => (p, c) => value(p, !c.phone, full, facts(named(name), date, o), copy);
 const DEC = "15 Dec 2026";
 
-export const CLEAN = [["Fund value", "7.145,33€"], ["Net invested", "6.531,64€", true]], CLEAN_PRICE = [["Value per share", "38,2549€"]];
+export const CLEAN = [["Fund value", "7˙145,33€"], ["Net invested", "6˙531,64€", true]], CLEAN_PRICE = [["Value per share", "38,2549€"]];
 const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TECH_PRICE = [["Value per share", "12,7898€"]];
 // A split, drawn by hand: the demo funds have none. The line stops and starts again, because the prices are of different shares.
 const SPLIT = {

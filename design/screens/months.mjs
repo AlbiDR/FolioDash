@@ -35,7 +35,7 @@ export function picker(parent, wide, now = LATEST) {
   if (!wide) text(pick, now.at, "caption/regular", "color/muted");
 }
 
-const NEWEST = { date: "15 Dec 2026", value: "115.461,89€", invested: "97.098,35€", gain: ["+18.363,54€", "+18,91%"], month: ["+690,60€", "+0,60%"], year: ["+8.152,08€", "+8,61%"], before: ["+8.152,08€", "+8,61%"] };
+const NEWEST = { date: "15 Dec 2026", value: "115˙461,89€", invested: "97˙098,35€", gain: ["+18˙363,54€", "+18,91%"], month: ["+690,60€", "+0,60%"], year: ["+8˙152,08€", "+8,61%"], before: ["+8˙152,08€", "+8,61%"] };
 export function statement(parent, wide, box, now = NEWEST) {
   const c = deepCard(parent, "Statement card", box);
   deepHead(stratum(c, 0, wide), wide, "Statement", now.date, now.value);

@@ -63,7 +63,15 @@ function inkStyle(style: CSSStyleDeclaration): InkStyle {
     return (probe.getBoundingClientRect().width / size) * 5;
   };
   const spacing = ((parseFloat(style.letterSpacing) || 0) / size) * 100;
-  const measured = { key, size, pitch: room("\u2022"), spacing, digit: room("0"), point: room("."), comma: room(",") };
+  const measured = {
+    key,
+    size,
+    pitch: room("\u2022"),
+    spacing,
+    digit: room("0"),
+    point: room("\u02d9"),
+    comma: room(","),
+  };
   probe.remove();
   // Measured before the page's own font has arrived, it is right for now only.
   if (document.fonts.status === "loaded") styles.set(key, measured);

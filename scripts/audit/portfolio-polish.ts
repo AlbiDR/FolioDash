@@ -83,7 +83,7 @@ await withLocalBrowser(async (browser) => {
   await inspectArrival(".portfolio-dashboard > *", "Portfolio cold open");
   assert.match(
     String(await evaluate("document.querySelector('.hero-value')?.textContent")),
-    /^[1-9][\d.]*,\d\d€$/,
+    /^[1-9][\d\u02d9]*,\d\d€$/,
     "the opening headline is exact in the first frame",
   );
   const details = (await evaluate(`(() => {

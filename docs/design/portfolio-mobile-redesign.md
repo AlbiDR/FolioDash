@@ -154,7 +154,7 @@ From top to bottom:
 
 ## Number formatting
 
-- European format, with no space before the symbol: `12.345,67€`, `+1,59%`, `-1.234,56€`. The maintainer dislikes the gap and a symbol wrapping alone onto a new line, so there is no non-breaking space either.
+- European format, with no space before the symbol: `12˙345,67€`, `+1,59%`, `-1˙234,56€` (the upper dot since 2026-12-29: ui-system.md, "Numbers"). The maintainer dislikes the gap and a symbol wrapping alone onto a new line, so there is no non-breaking space either.
 - Every change carries a sign.
 - Axis labels use the same format, in round, evenly spaced steps (for example 40k, 42k … 56k, or -1k, 0, +1k, +2k).
 - **Dates:**

@@ -8,6 +8,7 @@ import {
 } from "../../../../core/values/iso-date";
 import { groupBy, optionOf } from "../../../../core/values/collections";
 import { formatEuro, type EuroCents } from "../../../../core/values/money";
+import { THOUSANDS_MARK } from "../../../../core/values/signs";
 import {
   EXPENSE_LABELS,
   expenseEntryStatus,
@@ -103,11 +104,17 @@ export function activityMonths(days: readonly ExpenseDay[]): readonly ActivityMo
     .map(([key, date]) => ({ key, label: formatMonthYear(date) }));
 }
 
-/** An amount is found as it is shown (`1.234,56`) and as it is typed without its thousands mark (`1234`, `1 234`). */
+/**
+ * An amount is found as it is shown (`1˙234,56`) and however it is typed: with a comma or a point for the cents, and
+ * with its thousands unmarked (`1234`), spaced (`1 234`) or marked as elsewhere (`1.234`).
+ */
 function matchesAmount(total: EuroCents, query: string): boolean {
   const shown = formatEuro(total);
-  const joined = query.replace(/(?<=\d)\s(?=\d)/gu, "");
-  return shown.includes(query) || shown.replaceAll(".", "").includes(joined);
+  const plain = shown.replaceAll(THOUSANDS_MARK, "");
+  const typed = query.replace(/(?<=\d)[\s\u02d9](?=\d)/gu, "");
+  // Thousands typed with points are matched against the same amount written with points.
+  if (shown.replaceAll(THOUSANDS_MARK, ".").includes(typed)) return true;
+  return [typed, typed.replace(".", ",")].some((as) => plain.includes(as));
 }
 
 function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): boolean {

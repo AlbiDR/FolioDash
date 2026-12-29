@@ -22,6 +22,7 @@ export const OFFLINE_FILES = [
   "assets/*.js",
   "assets/*.css",
   "fonts/inter-latin.woff2",
+  "fonts/thousands-dot.ttf",
   "icons/apple-touch-icon.png",
   "icons/favicon-48.png",
   "icons/icon-192.png",

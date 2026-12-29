@@ -58,7 +58,7 @@ export function foundationsPage() {
   for (const [n, [size, weight]] of Object.entries(T.type)) {
     const row = frame(type, { name: n, layout: "h", gap: "space/3" });
     text(row, `${n} · ${size} / ${weight}`, "caption/regular", "color/muted", { w: 200 });
-    text(row, "115.461,89€", n, "color/text");
+    text(row, "115˙461,89€", n, "color/text");
   }
   const sizes = sheet("Space, radius and depth", 640);
   heading(sizes, "Space");
@@ -125,7 +125,7 @@ export function statesPage() {
     states(name, "Disclosure row", { Chevron: way, Label: "Explore demo portfolios" }, null, { width: 216 });
   for (const [name, chosen] of [["Demo choice", false], ["Demo, chosen", true]])
     row(name, STATES.map((state) => (cell) => demoChoice(cell, "A completely different set", { chosen, state, width: 144 })));
-  const fund = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "25.185,81€", Return: "+43,02%", Gain: "+7.575,81€", "Net invested": "17.610,00€", Share: "21,81%" };
+  const fund = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "25˙185,81€", Return: "+43,02%", Gain: "+7˙575,81€", "Net invested": "17˙610,00€", Share: "21,81%" };
   head(324, STATES);
   row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...fund })), 324);
   add("node.set", { ids: [ref(s)], width: 1900 });

@@ -59,6 +59,7 @@
     "docs:readme": "node scripts/docs/render-readme-gallery.ts",
     "build:design": "node design/build.mjs",
     "build:icons": "node design/app-icons.mjs",
+    "build:dot-font": "node scripts/artifacts/thousands-dot.ts",
     "audit:design": "node design/check.mjs",
     "verify:design": "node design/check.mjs --source",
     "build:pages": "node scripts/artifacts/pages.ts",

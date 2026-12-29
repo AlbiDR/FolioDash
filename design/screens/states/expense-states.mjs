@@ -142,7 +142,7 @@ export const corrections = [
 /** The Total card with its two figures replaced. */
 function total(p, c, amount, days) {
   const t = instance(p, C["Total card"], { Layout: c.phone ? "Phone" : "Desktop" }, full);
-  for (const was of ["174,20€", "3.551,78€"]) fix(t, { type: "TEXT", text: was }, { characters: amount });
+  for (const was of ["174,20€", "3˙551,78€"]) fix(t, { type: "TEXT", text: was }, { characters: amount });
   if (days) fix(t, { type: "TEXT", text: "13 · 1 incomplete" }, { characters: days });
 }
 /** The year's heading and, beside it, the years on record, newest first. */

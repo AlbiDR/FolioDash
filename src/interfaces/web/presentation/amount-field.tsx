@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { parseItalianAmount } from "../../../core/values/money";
+import { parseTypedAmount } from "../../../core/values/money";
 import { Field } from "../shared/controls/field";
 import { ShowWhen } from "../shared/ui/show-when";
 import { typedAmount } from "./figures/italian-decimal";
@@ -7,13 +7,13 @@ import { maskNumbers } from "./privacy/privacy-choice";
 import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
 
 /**
- * Whether a typed amount cannot be used: it is not in Italian notation, or it is below zero. Blank counts as unusable.
+ * Whether a typed amount cannot be used: it cannot be read as one, or it is below zero. Blank counts as unusable.
  *
  * @catalogue Amounts and privacy
  * @instead checking a typed amount by hand
  */
 export function isUnusableAmount(text: string): boolean {
-  const cents = parseItalianAmount(text);
+  const cents = parseTypedAmount(text);
   return cents === null || cents < 0;
 }
 
@@ -21,7 +21,7 @@ export function isUnusableAmount(text: string): boolean {
  * The one field a person types a euro amount into: a Field that names the currency, hides the amount with the privacy
  * choice and says what empty means. While amounts are hidden it shows the mask, and a press, Enter or Space shows the
  * amounts again. A placeholder is masked too, because it may hold an earlier amount. Once the person leaves it, it shows the
- * amount as it was read (`1500` becomes `1.500,00`), so a slip is seen at once; what cannot be read stays as it was typed.
+ * amount as it was read (`1500` becomes `1˙500,00`), so a slip is seen at once; what cannot be read stays as it was typed.
  *
  * @catalogue Fields and choices
  * @instead a text input for euros
@@ -103,7 +103,7 @@ export function AmountField(props: {
             onBlur={(event) => {
               // From the box itself: what was typed last may not have been drawn yet.
               const typed = event.currentTarget.value;
-              const read = hidden ? null : parseItalianAmount(typed);
+              const read = hidden ? null : parseTypedAmount(typed);
               if (read !== null && typedAmount(read) !== typed) props.onInput(typedAmount(read));
             }}
           />

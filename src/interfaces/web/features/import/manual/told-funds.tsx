@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Fragment } from "preact";
-import { parseItalianAmount, ZERO_CENTS } from "../../../../../core/values/money";
+import { parseTypedAmount, ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
@@ -13,7 +13,7 @@ import type { FundEntry, ManualOutcome } from "./manual-path";
 type Told = Extract<ManualOutcome, { readonly ok: true }>["funds"][number];
 
 const nameOf = (entry: FundEntry): string => (entry.kind === "held" ? entry.fund.name : entry.name.trim());
-const typed = (text: string): JSX.Element => <Amount cents={parseItalianAmount(text) ?? ZERO_CENTS} />;
+const typed = (text: string): JSX.Element => <Amount cents={parseTypedAmount(text) ?? ZERO_CENTS} />;
 /** A fund nothing was said about: its value was left empty and no shares were added. */
 const isUntouched = ({ entry, reading }: Told): boolean =>
   entry.kind === "held" &&

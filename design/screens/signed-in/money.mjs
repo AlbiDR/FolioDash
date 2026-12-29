@@ -33,16 +33,16 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
     ? "Worked out from the shares and the average cost in your file. Correct it if you paid fees."
     : "The average cost is not known for one fund, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
   side(start, phone, [
-    (p) => amount(p, "Global Equity", "1.200 shares at an average cost of 15,60€", "Money you have put in so far", "18.720,00", undefined, "+3.480,00€"),
+    (p) => amount(p, "Global Equity", "1˙200 shares at an average cost of 15,60€", "Money you have put in so far", "18˙720,00", undefined, "+3˙480,00€"),
     (p) => answered
-      ? amount(p, "Euro Bonds", "90 shares at an average cost of 98,00€", "Money you have put in so far", "8.820,00", undefined, "+610,00€")
+      ? amount(p, "Euro Bonds", "90 shares at an average cost of 98,00€", "Money you have put in so far", "8˙820,00", undefined, "+610,00€")
       : amount(p, "Euro Bonds", "90 shares, no cost in euros in the file", "Money you have put in so far", undefined, NEEDED, undefined, refused && "Enter how much you have put in so far. Enter 0 if it was nothing."),
   ]);
   const changes = part(s, "Two changes found");
   P.para(changes, "Between 10 April and 10 May 2025.");
-  side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "Money added", "2.400,00", FEE), () => {}]);
+  side(changes, phone, [(p) => amount(p, "Global Equity", "120 more shares", "Money added", "2˙400,00", FEE), () => {}]);
   P.para(changes, "Between 10 August and 10 September 2025.");
-  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2.092,00€ at the statement's price", "Money received", answered ? "2.085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
+  side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2˙092,00€ at the statement's price", "Money received", answered ? "2˙085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
   const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether money moved here, so it asks.");
   P.h(none, "Did money go in or out between 10 October and 10 December 2025?", "small/semibold");
   P.yesNo(none, phone, answered ? "No" : undefined, refused);
@@ -74,12 +74,12 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
 export function savedNext(s, phone) {
   P.para(s, "1 statement, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
   const start = part(s, "What you had put in by 31 October 2021", "The average cost is not known for these funds, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
-  side(start, phone, [["Global Equity", "18.000,00", "+420,00€"], ["Euro Bonds", "9.000,00", "−90,00€"]].map(([name, value, gain]) =>
+  side(start, phone, [["Global Equity", "18˙000,00", "+420,00€"], ["Euro Bonds", "9˙000,00", "−90,00€"]].map(([name, value, gain]) =>
     (p) => amount(p, name, "No share count for this day", "Money you have put in so far", value, undefined, gain)));
   const next = part(s, "15 December 2021, already saved", "Its values stay as they are. Its money in and out now counts from 31 October 2021, so check what is left of it.");
   side(next, phone, [
-    (p) => fundCard(p, { ...FUNDS[0], value: "19.640,00€", net: "18.000,00€", gain: "+640,00€" }, { amounts: ["1.000,00", "0,00"] }, phone),
-    (p) => fundCard(p, { ...FUNDS[1], value: "8.705,00€", net: "9.000,00€", gain: "−295,00€" }, { amounts: ["0,00", "0,00"] }, phone),
+    (p) => fundCard(p, { ...FUNDS[0], value: "19˙640,00€", net: "18˙000,00€", gain: "+640,00€" }, { amounts: ["1˙000,00", "0,00"] }, phone),
+    (p) => fundCard(p, { ...FUNDS[1], value: "8˙705,00€", net: "9˙000,00€", gain: "−295,00€" }, { amounts: ["0,00", "0,00"] }, phone),
   ]);
   P.divider(s);
   const foot = P.group(s, "Foot", "space/2");

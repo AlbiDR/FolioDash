@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { parseItalianAmount } from "../../../../../core/values/money";
+import { parseTypedAmount } from "../../../../../core/values/money";
 import { AmountField } from "../../../presentation/amount-field";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
 import { usePrivacy } from "../../../presentation/privacy/privacy";
@@ -35,7 +35,7 @@ export function ValueRow(
   const known = readable(entry.position.shares);
   const adding = known === null && (opened || entry.shares.trim() !== "");
   const typed = entry.amount.trim() !== "";
-  const value = typed ? parseItalianAmount(entry.amount) : entry.before;
+  const value = typed ? parseTypedAmount(entry.amount) : entry.before;
   const price = priceWords(entry, reading, value);
   const told = (typed && reading.result !== null) || (adding && !isUnreadableFigure(entry.shares) && price !== null);
   return (

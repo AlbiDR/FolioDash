@@ -258,7 +258,7 @@ describe("checkpoint session", () => {
     const kept = restarted.state.preserved.find((entry) => entry.workbookId === original.workbook.id);
     expect(kept?.active.map((entry) => entry.cents)).toEqual([euros(900)]);
     expect(kept?.pending).toHaveLength(1);
-    expect(restarted.preservedText(original.workbook.id)).toContain("2026-11-10\t900.00");
+    expect(restarted.preservedText(original.workbook.id)).toContain("2026-11-10\t900,00");
     // Only the explicit Forget removes them.
     restarted.forget();
     expect(original.make({ workbookId: replacement.id }).state.preserved).toEqual([]);

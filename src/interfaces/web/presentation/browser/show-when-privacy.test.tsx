@@ -24,17 +24,17 @@ function show(cents: number | null, hidden: boolean): void {
 
 it("masks an amount at once when amounts are hidden while it is leaving", async () => {
   show(123_456, false);
-  expect(host.textContent).toContain("1.234,56");
+  expect(host.textContent).toContain("1˙234,56");
   show(null, false);
   expect(host.querySelector(".presence")?.getAttribute("data-present")).toBe("false");
-  expect(host.textContent).toContain("1.234,56");
+  expect(host.textContent).toContain("1˙234,56");
 
   show(null, true);
   // Waits only for the redraw, far less than the exit takes: the amount is still leaving, and already masked.
   await Promise.resolve();
   expect(host.querySelector(".presence")?.getAttribute("data-present")).toBe("false");
   expect(host.querySelector(".amount")?.classList.contains("masked")).toBe(true);
-  expect(host.textContent).not.toContain("1.234,56");
+  expect(host.textContent).not.toContain("1˙234,56");
 
   await vi.waitFor(
     () => {

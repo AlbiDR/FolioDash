@@ -146,7 +146,7 @@ describe("checkpoint session", () => {
     await first.add(request("2026-11-10", 900));
     const elsewhere = original.make({ workbookId: "some-other-workbook" });
     const id = original.workbook.id;
-    expect(elsewhere.preservedText(id)).toContain("900.00");
+    expect(elsewhere.preservedText(id)).toContain("900,00");
     expect(elsewhere.preservedText(id, true)).not.toContain("900");
     expect(elsewhere.preservedText(id, true)).toContain("hidden");
   });
@@ -303,7 +303,7 @@ describe("checkpoint session", () => {
     await first.add(request("2026-11-10", 900));
     const elsewhere = original.make({ workbookId: "some-other-workbook" });
     const text = elsewhere.preservedText(original.workbook.id);
-    expect(text).toContain("UNCONFIRMED\t2026-11-10\t900.00");
+    expect(text).toContain("UNCONFIRMED\t2026-11-10\t900,00");
     expect(elsewhere.preservedText(original.workbook.id, true)).not.toContain("900");
     expect(elsewhere.state.preserved[0]?.pending).toHaveLength(1);
   });

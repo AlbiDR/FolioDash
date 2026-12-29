@@ -24,7 +24,7 @@ function field(): HTMLInputElement {
 it("shows only the mask while amounts are hidden, whatever was typed", () => {
   render(
     <PrivacyProvider hidden={true}>
-      <Field typed="12.345,67" />
+      <Field typed="12˙345,67" />
     </PrivacyProvider>,
     host,
   );
@@ -38,11 +38,11 @@ it("shows what was typed and lets it be edited while amounts are shown", () => {
   const reveal = vi.fn();
   render(
     <PrivacyProvider hidden={false} onReveal={reveal}>
-      <Field typed="12.345,67" />
+      <Field typed="12˙345,67" />
     </PrivacyProvider>,
     host,
   );
-  expect(field().value).toBe("12.345,67");
+  expect(field().value).toBe("12˙345,67");
   expect(field().readOnly).toBe(false);
   field().click();
   expect(reveal).not.toHaveBeenCalled();

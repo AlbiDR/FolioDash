@@ -57,7 +57,7 @@ describe("amountText", () => {
   });
 
   it("shows the amount when not hidden", () => {
-    expect(amountText(cents, false)).toContain("1.234,56");
+    expect(amountText(cents, false)).toContain("1˙234,56");
     expect(amountText(cents, false, true)).toContain("+");
   });
 });

@@ -60,9 +60,9 @@ it.each(Object.entries(KEPT) as [CheckpointAction["status"], boolean][])(
       return Promise.resolve({ status, message: "Synthetic answer." });
     });
     await settle();
-    await type(host, "#checkpoint-value", "1.000,00");
+    await type(host, "#checkpoint-value", "1˙000,00");
     await press(host, SAVE);
-    expect(field(host, "#checkpoint-value").value).toBe(kept ? "1.000,00" : "");
+    expect(field(host, "#checkpoint-value").value).toBe(kept ? "1˙000,00" : "");
     expect(offers(host)).toEqual([SAVE]);
     expect(sent).toBe(1);
   },

@@ -36,7 +36,7 @@ export async function historyJourney({
     "one money page for every statement",
   );
   await check(
-    "document.querySelector('#excel-history-heading').textContent==='Money in and out' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1.200,00|1.500,00'",
+    "document.querySelector('#excel-history-heading').textContent==='Money in and out' && [...document.querySelectorAll('.money-amount input')].map(n=>n.value).join('|')==='1˙200,00|1˙500,00'",
     "Money page: the starting amounts are worked out from the shares and the average cost, in euros for a dollar fund",
   );
   const goOn = async (): Promise<void> => {
@@ -107,7 +107,7 @@ export async function historyJourney({
     "summary before saving",
   );
   await check(
-    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2.500,00€')&&lines[1].includes('Money added: 200,00€')&&lines[1].includes('Money received: 50,00€')&&!lines[2].includes('Money')})()",
+    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2˙500,00€')&&lines[1].includes('Money added: 200,00€')&&lines[1].includes('Money received: 50,00€')&&!lines[2].includes('Money')})()",
     "Money page: the summary names the money of each statement, and none where none moved",
   );
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='No, go back').click()");

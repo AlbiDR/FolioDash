@@ -81,7 +81,7 @@ const months = (count: number, from = 1): MoneyEntry[] =>
 describe("a history whose share counts never change", () => {
   it("fills in the start and needs one answer for all the rest", () => {
     const made = plan([START, ...months(16)]);
-    expect(fund(made, START.id, A).answer.opening).toBe("1.000,00");
+    expect(fund(made, START.id, A).answer.opening).toBe("1˙000,00");
     expect(made).toMatchObject({ quiet: 16, missing: 1, stretches: [], needsNothingElse: true });
     const ready = plan([START, ...months(16)], { nothingElse: true });
     expect(ready.missing).toBe(0);
@@ -233,7 +233,7 @@ describe("what else a statement asks", () => {
     const made = plan([START, next], { nothingElse: true });
     expect(fund(made, next.id, syntheticIsin("FUNDC")).answer.moneyIn).toBe("490,00");
     expect(fund(made, next.id, B).error).toContain("Confirm whether you sold all");
-    const sold = { [fundKey(next.id, B)]: { sold: "yes", moneyOut: "1.250" } } as const;
+    const sold = { [fundKey(next.id, B)]: { sold: "yes", moneyOut: "1250" } } as const;
     const last = entry("2025-09-01", { [A]: [1100, "100", "10"], [syntheticIsin("FUNDC")]: [500, "10", "49"] });
     const done = plan([START, next, last], { nothingElse: true, answers: sold });
     expect(done.missing).toBe(0);

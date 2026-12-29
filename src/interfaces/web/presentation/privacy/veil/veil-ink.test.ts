@@ -16,7 +16,7 @@ const lengths = (dashes: unknown): number[] => String(dashes).split(" ").map(Num
 
 describe("an amount's parts", () => {
   it.each([
-    ["1.234,56€", "", "1.234,56"],
+    ["1˙234,56€", "", "1˙234,56"],
     ["+0,05€", "+", "0,05"],
     ["−12,00€", "−", "12,00"],
   ])("reads %s", (text, sign, digits) => {
@@ -26,16 +26,16 @@ describe("an amount's parts", () => {
     expect(amountParts(text)).toBeNull();
   });
   it("reads what the app writes", () => {
-    expect(amountParts(formatEuro(-123456 as EuroCents))).toEqual({ sign: "−", digits: "1.234,56", unit: "€" });
+    expect(amountParts(formatEuro(-123456 as EuroCents))).toEqual({ sign: "−", digits: "1˙234,56", unit: "€" });
   });
   it("keeps the shape of a hidden figure and nothing of its value", () => {
-    expect(blanked("1.234,56")).toBe("0.000,00");
+    expect(blanked("1˙234,56")).toBe("0˙000,00");
   });
 });
 
 describe("the line of an amount", () => {
   it("parts into four dots whose places depend on the style only", () => {
-    const [short, long] = ["9,99", "1.234.567,89"].map((digits) => lineInk(style, digits).line);
+    const [short, long] = ["9,99", "1˙234˙567,89"].map((digits) => lineInk(style, digits).line);
     const last = short?.at(-1);
     expect(last).toEqual(long?.at(-1));
     expect(last?.offset).toBe(1);
@@ -45,10 +45,10 @@ describe("the line of an amount", () => {
   });
   it("shows nothing of a figure's length once it has parted", () => {
     const after = (digits: string) => lineInk(style, digits).line.filter(({ offset }) => Number(offset) >= 0.72);
-    expect(after("9,99")).toEqual(after("1.234.567,89"));
+    expect(after("9,99")).toEqual(after("1˙234˙567,89"));
   });
   it("is no longer than its room", () => {
-    const [first] = lineInk(style, "1.234.567,89", 0).line.filter(({ offset }) => offset === 0.62);
+    const [first] = lineInk(style, "1˙234˙567,89", 0).line.filter(({ offset }) => offset === 0.62);
     expect(
       lengths(first?.["strokeDasharray"])
         .slice(0, 7)

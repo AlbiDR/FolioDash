@@ -5,7 +5,7 @@ import { fundColors } from "../../src/interfaces/web/features/overview/model/fun
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
 /** The comparison tables of Month by month: the last seven statements. The capture predates the app's true minus sign. */
 export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
-const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace("-", "−");
+const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replaceAll(".", "\u02d9").replace("-", "−");
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
 /** An amount while amounts are hidden: its sign stays. */
 export const hide = (cents = 0) => (cents > 0 ? "+" : cents < 0 ? "−" : "") + "••••€";

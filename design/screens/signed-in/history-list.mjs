@@ -38,7 +38,7 @@ export const wrongFile = (c, issues) => (p) => {
 };
 /** A day that was typed and is also in a file (history/day-versions.tsx). */
 export const versions = (c) => (p) => {
-  kit.message(c, p, "Warning", { title: "Two versions of this day", body: "Global Equity is 18.420,00€ in october.xlsx and 18.240,00€ in what you typed." });
+  kit.message(c, p, "Warning", { title: "Two versions of this day", body: "Global Equity is 18˙420,00€ in october.xlsx and 18˙240,00€ in what you typed." });
   kit.answers(c, p, [["Use the bank's file", { kind: "Accent" }], ["Keep what I typed"]]);
 };
 /** A day only the person can say. more: a further answer, such as that both days are right. */

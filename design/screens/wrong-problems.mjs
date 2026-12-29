@@ -15,7 +15,7 @@ export const errors = [
    ["The file has problems", (p, c) => message(c, p, "Warning", { body: "The file was checked. It has problems, described below." })]],
   [["The file cannot be read", (p, c) => message(c, p, "Error", { title: "This file cannot be read", body: "The file could not be read.", extra: "Choose the file exactly as the bank exported it." })],
    ["No holdings sheet", (p, c) => message(c, p, "Error", { title: "No holdings sheet found", body: "None of the sheets in this file match the supported Fideuram holdings layout. Choose the file exactly as the bank exported it." })]],
-  [["A file that cannot be used, with its cells", (p, c) => message(c, p, "Error", { title: "This file cannot be used as it is", issues: [["M5", "The shares and price of Global Equity do not make its value. They make 23.337,62€, but the file says 25.337,62€."], ["E7", "Gold is in this file twice."]], hintText: "The file was probably changed after the bank made it. Download it again and choose the new file." })],
+  [["A file that cannot be used, with its cells", (p, c) => message(c, p, "Error", { title: "This file cannot be used as it is", issues: [["M5", "The shares and price of Global Equity do not make its value. They make 23˙337,62€, but the file says 25˙337,62€."], ["E7", "Gold is in this file twice."]], hintText: "The file was probably changed after the bank made it. Download it again and choose the new file." })],
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Below is what was different and what was left out. Nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
   [["Typed by hand: no answer yet", (p, c) => {
     const s = card(c, p, "Typed by hand");
@@ -33,7 +33,7 @@ export const errors = [
   }], ["Fields: the other states", (p, c) => {
     const s = card(c, p, "Record a checkpoint");
     field(s, "Date field", "Filled", "Date", "18/11/2026");
-    field(s, "Text field", "Focus", "Total value (EUR)", "12.345,67");
+    field(s, "Text field", "Focus", "Total value (EUR)", "12˙345,67");
     field(s, "Text field", "Disabled", "Note (optional)", " ");
   }]],
   [["Client ID that is not one", (p, c) => {
@@ -73,7 +73,7 @@ export const confirms = [
    ["Forget this device: asked", (p, c) => forget(c, p)]],
   [["Remove a checkpoint: asked", (p, c) => {
     const s = card(c, p, "Your checkpoints");
-    words(s, "18 Aug 2026 · 99.064,71€ · Sample", "small/semibold");
+    words(s, "18 Aug 2026 · 99˙064,71€ · Sample", "small/semibold");
     words(s, "Take it off the chart? It stays in the log.");
     answers(c, s, [["Remove", { kind: "Accent" }], ["Keep", { state: "Focus" }]]);
   }], ["Removed, with a way back", (p, c) => message(c, p, "Info", { body: "Checkpoint removed.", actions: [["Undo"]] })]],

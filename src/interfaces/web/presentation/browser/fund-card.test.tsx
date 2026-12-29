@@ -50,7 +50,7 @@ it("is one link to its fund, holding every figure under its name", () => {
   expect(card.querySelector(".holding-id")?.textContent).toBe(
     "Global EquitySynthetic Global Equity Fund Class AXSDEMOEQ0008",
   );
-  expect(card.querySelector(".holding-headline")?.textContent).toContain("1.500,00€");
+  expect(card.querySelector(".holding-headline")?.textContent).toContain("1˙500,00€");
   expect([...card.querySelectorAll(".holding-label")].map((label) => label.textContent)).toEqual([
     "Gain",
     "Net invested",
@@ -65,6 +65,6 @@ it("shows the bank's name only when it differs, and says a closed fund has no sh
   expect(card.querySelector(".holding-key")).toBeNull();
   const invested = card.querySelectorAll(".holding-fact")[1];
   expect(invested?.querySelector(".holding-label")?.textContent).toBe("Total invested");
-  expect(invested?.textContent).toContain("1.200,00€");
+  expect(invested?.textContent).toContain("1˙200,00€");
   expect(card.querySelector('.holding-detail [aria-label="None, closed"]')).not.toBeNull();
 });

@@ -2,7 +2,7 @@ import type { Fund } from "../../../../../core/portfolio/ledger";
 import { averagePaid } from "../../../../../core/statements/share-moves";
 import { stepResult } from "../../../../../core/statements/statement-step";
 import { compareDecimals, parseDecimal } from "../../../../../core/values/decimal";
-import { type EuroCents, parseItalianAmount, ZERO_CENTS } from "../../../../../core/values/money";
+import { type EuroCents, parseTypedAmount, ZERO_CENTS } from "../../../../../core/values/money";
 import { type Answer, BLANK } from "../cash-answers";
 import {
   figureProblem,
@@ -81,13 +81,13 @@ export interface EntryReading {
   readonly doubt: ShareDoubt | null;
 }
 
-const AMOUNT = "Use a comma for cents, for example 1.000,50.";
+const AMOUNT = "Euros have two decimals. Type it like 1000,50.";
 const NOTHING: SharePosition = { shares: null, cost: null };
 
 /** An amount as typed: nothing, unreadable, or a figure. */
 export function amountOf(text: string, belowZero = false): EuroCents | "none" | "unreadable" {
   if (text.trim() === "") return "none";
-  const cents = parseItalianAmount(text);
+  const cents = parseTypedAmount(text);
   return cents === null || (cents < 0 && !belowZero) ? "unreadable" : cents;
 }
 export const isAmount = (read: EuroCents | "none" | "unreadable"): read is EuroCents => typeof read === "number";

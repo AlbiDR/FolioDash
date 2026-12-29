@@ -593,3 +593,16 @@ Request: four findings from an outside first-visit review, each confirmed on the
 - **Remove, not Withdraw, for a checkpoint.** In a money app "withdraw" reads as taking money out. The stored command is unchanged.
 
 Reference considered: the existing card row (`CardDisclosure`) and field hint (`Field`), so no library search was needed and no new component was drawn.
+
+## Numbers: the upper dot and typed decimals, 2026-12-29
+
+One style on screen, and nothing a person types can be read two ways.
+
+- **Shown:** `12˙345,67€`. The upper dot (U+02D9) marks thousands and the comma starts the decimals. Only `core/values/signs.ts` writes the mark (`tests/regression/thousands-mark.test.ts` holds that).
+- **Typed:** a period and a comma both start the decimals, so `123,45` and `123.45` are the same amount and nobody types a thousands mark. Pasted text with both marks reads the last as the decimal mark. `1.234` means 1,234 for a share count or a cost, and is refused as money, which has two decimals. Anything that fits two readings is refused, never guessed.
+- **Bank files** are read by their own strict rules and are not affected.
+- **Stored** figures keep their form: whole cents, and plain decimal text with a period.
+- **Copying** page text leaves the upper dot out, so another program reads a number (`presentation/copy-figures.ts`).
+- **Hidden amounts** mask the upper dot with the digits.
+- **Font:** the bundled Inter has no upper dot. `public/fonts/thousands-dot.ttf`, one character drawn by `scripts/artifacts/thousands-dot.ts`, joins the Inter family for U+02D9. Its `font-weight` range must equal that of the Inter face, or a browser never takes it.
+- **Drafts** kept before this rule hold periods as thousands marks and are converted once when opened.

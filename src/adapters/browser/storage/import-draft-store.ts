@@ -9,9 +9,29 @@ import type {
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { parseStoredSheet, toStoredSheet } from "../../../core/statements/raw-sheet";
 import { asRecord } from "../../../core/values/record";
+import { THOUSANDS_MARK } from "../../../core/values/signs";
 import type { KeyValueStore } from "./ledger-cache";
 
 const VERSION = 1;
+
+/** A figure with its thousands marked by periods, as people typed it and the app showed it before the upper dot. */
+const DOTTED = /^[+\u2212-]? ?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?\s?€?$/u;
+/** What holds a file's own text, or a name: never a figure a person typed. */
+const NOT_TYPED = new Set(["sheet", "content", "name", "setAside"]);
+
+/**
+ * A draft kept before periods began to mean decimals, with what was typed in it as it was meant then: its `1.234` was
+ * one thousand two hundred and thirty-four, so it gets the upper dot. A save says which way it was written.
+ */
+function marked(value: unknown): unknown {
+  if (typeof value === "string") return DOTTED.test(value) ? value.replaceAll(".", THOUSANDS_MARK) : value;
+  if (Array.isArray(value)) return value.map(marked);
+  const record = asRecord(value);
+  if (record === null) return value;
+  return Object.fromEntries(
+    Object.entries(record).map(([key, part]) => [key, NOT_TYPED.has(key) ? part : marked(part)]),
+  );
+}
 /** Shares the browser's storage with the copy of the ledger, so one import may not fill it. */
 const MAX_CHARACTERS = 2_000_000;
 
@@ -58,7 +78,8 @@ function createKeptDrafts<Draft>(
           return null;
         const { workbook } = stored;
         if (workbook !== "" && workbook !== workbookId) return null;
-        return form.unpack(JSON.parse(body) as Record<string, unknown>);
+        const kept = JSON.parse(body) as Record<string, unknown>;
+        return form.unpack(stored["marks"] === THOUSANDS_MARK ? kept : (marked(kept) as Record<string, unknown>));
       } catch {
         return null;
       }
@@ -68,6 +89,7 @@ function createKeptDrafts<Draft>(
         const body = JSON.stringify(form.pack(draft));
         const text = JSON.stringify({
           version: VERSION,
+          marks: THOUSANDS_MARK,
           workbook: workbookId ?? "",
           checksum: sha256Hex(body),
           body,

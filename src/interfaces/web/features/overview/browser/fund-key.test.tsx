@@ -150,14 +150,14 @@ it("hides every amount in the frame privacy is chosen while the chart is pointed
   await draw(false);
   await settled();
   await pointAt(0.4);
-  expect(key()).toContain("1.234");
+  expect(key()).toContain("1˙234");
   await draw(true);
-  for (const figure of ["1.234", "5.678", "1.000"]) expect(host.textContent).not.toContain(figure);
+  for (const figure of ["1˙234", "5˙678", "1˙000"]) expect(host.textContent).not.toContain(figure);
   expect(host.textContent).not.toMatch(/\d EUR/u);
   await pointAt(0.6);
-  expect(key()).not.toContain("1.234");
+  expect(key()).not.toContain("1˙234");
   await draw(false);
-  expect(key()).toContain("1.234");
+  expect(key()).toContain("1˙234");
 });
 
 it("steps the other funds back when a line is highlighted, also while pointing", async () => {

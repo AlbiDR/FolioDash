@@ -311,7 +311,7 @@ export abstract class CheckpointSessionCore {
   preservedText(workbookId: string, masked = false): string {
     const entry = this.current.preserved.find((item) => item.workbookId === workbookId);
     if (entry === undefined) return "";
-    const amount = (cents: number): string => (masked ? "hidden" : (cents / 100).toFixed(2));
+    const amount = (cents: number): string => (masked ? "hidden" : (cents / 100).toFixed(2).replace(".", ","));
     const confirmed = entry.active.map((item) => `${item.date}\t${amount(item.cents)}\t${item.note}`);
     // A save whose outcome was never confirmed may be the only record of that observation, so it is exported, labelled.
     const unconfirmed = entry.pending.map((command) =>

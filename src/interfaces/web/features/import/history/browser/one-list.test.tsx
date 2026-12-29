@@ -182,7 +182,7 @@ it("offers what an import still holds only where it belongs, and not what was sa
   const { port } = realSave();
   await open(port);
   await toList();
-  await typedMonth("2026-02-28", "1.100,00");
+  await typedMonth("2026-02-28", "1˙100,00");
   await expect.poll(kept).toBe(true);
   const [fund] = ledger.funds;
   if (fund === undefined) throw new Error("No synthetic fund.");
@@ -212,13 +212,13 @@ it("types a missing month from its own place in the list", async () => {
   const { port } = realSave();
   await open(port);
   await toList();
-  await typedMonth("2026-03-31", "1.200,00");
+  await typedMonth("2026-03-31", "1˙200,00");
   const gap = [...host.querySelectorAll("details")].find((item) => item.textContent.includes("February 2026"));
   if (gap === undefined) throw new Error("The gap is not named.");
   gap.open = true;
   await press(host, "Type this month");
   expect(field(host, ".type-month input[type=date]").value).toBe("2026-02-28");
-  await month("2026-02-28", "1.100,00");
+  await month("2026-02-28", "1˙100,00");
   await expect.poll(() => lines().map((line) => line.slice(0, 16))).toEqual(["28 February 2026", "31 March 2026Typ"]);
 });
 
@@ -226,10 +226,10 @@ it("asks which of two versions of a day to use, and takes the bank's", async () 
   const { port } = realSave();
   await open(port);
   await toList();
-  await typedMonth("2026-02-28", "1.200,00");
+  await typedMonth("2026-02-28", "1˙200,00");
   await chooseFile(host, "#history-more", "synthetic", "february.xlsx");
   await expect.poll(() => host.textContent).toContain("Two versions of this day");
-  expect(host.textContent).toMatch(/1\.100,00.*in february\.xlsx and.*1\.200,00.*in what you typed/u);
+  expect(host.textContent).toMatch(/1˙100,00.*in february\.xlsx and.*1˙200,00.*in what you typed/u);
   await press(host, "Continue");
   await expect.poll(() => document.activeElement?.textContent).toContain("Needs you");
   await press(host, "Use the bank's file");
@@ -268,8 +268,8 @@ it("hides every amount of the list with the rest of the money", async () => {
   await toList();
   await press(host, "Type a month");
   await type(host, ".type-month input[type=date]", "2026-02-28");
-  expect(host.textContent).not.toContain("1.000,00");
-  await month("2026-02-28", "1.200,00");
+  expect(host.textContent).not.toContain("1˙000,00");
+  await month("2026-02-28", "1˙200,00");
   await chooseFile(host, "#history-more", "synthetic", "february.xlsx");
   await expect.poll(() => host.textContent).toContain("Two versions of this day");
   expect(host.textContent).not.toMatch(/1\.[12]00,00/u);
@@ -279,7 +279,7 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   const { port, sent } = realSave(() => RECORD_RESULTS.unknown);
   await open(port);
   await toList();
-  await typedMonth("2026-02-28", "1.100,00");
+  await typedMonth("2026-02-28", "1˙100,00");
   await press(host, "Continue");
   await answerTo(host, "Did money go in or out", "No");
   await press(host, "Continue");

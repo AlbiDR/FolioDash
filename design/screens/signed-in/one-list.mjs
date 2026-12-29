@@ -27,7 +27,7 @@ const twice = (s, phone) => historyList({ phone }, s, "0 of 2 statements ready. 
   ["31 October 2021", "Typed by you · 2 funds", "needs"],
 ]);
 // what each fund was worth in the first saved statement, which these amounts are typed beside
-const FIRST = [["Global Equity", "19.640,00€", "18.420,00"], ["Euro Bonds", "8.705,00€", "8.910,00"]];
+const FIRST = [["Global Equity", "19˙640,00€", "18˙420,00"], ["Euro Bonds", "8˙705,00€", "8˙910,00"]];
 function typing(s, phone) {
   P.hint(s, "Copy the values from your bank for that day.");
   P.dateField(P.group(s, "Day"), "Statement date", "31/10/2021");

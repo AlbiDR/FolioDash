@@ -268,10 +268,10 @@ async function showForm(onAdd: () => Promise<CheckpointAction>): Promise<void> {
     host,
   );
   const value = host.querySelector("#checkpoint-value") as HTMLInputElement;
-  value.value = "12.345,67";
+  value.value = "12˙345,67";
   value.dispatchEvent(new InputEvent("input", { bubbles: true }));
   await vi.waitFor(() => {
-    expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12.345,67");
+    expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12˙345,67");
   });
   // The typed value is in the form only once it has rendered.
   await new Promise((done) => setTimeout(done, 50));
@@ -324,5 +324,5 @@ it("frees the form when a save throws, keeps what was typed and lets the error b
   // Not sent again, and never called saved.
   expect(onAdd).toHaveBeenCalledOnce();
   expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("");
-  expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12.345,67");
+  expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12˙345,67");
 });

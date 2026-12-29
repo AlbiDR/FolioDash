@@ -89,7 +89,7 @@ it("splits Gain into Open Gain and Closed Gain under it for a fund sold out and 
   const labels = [...card.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
   expect(labels).toEqual(["Net invested", "Gain", "Open Gain", "Closed Gain", "Month on month", "Share of portfolio"]);
   const parts = [...card.querySelectorAll(".value-ledger-part .value-ledger-amount")].map((cell) => cell.textContent);
-  expect(parts).toEqual(["+1.231,86€", "+1.133,01€"]);
+  expect(parts).toEqual(["+1˙231,86€", "+1˙133,01€"]);
   // A fund never sold out, and a fund that is closed now, keep one Gain.
   await act(() => {
     (card.querySelector(".card-dialog > button") as HTMLButtonElement).click();
@@ -120,7 +120,7 @@ it("marks the gain of a closed fund as closed, and shows the total invested it i
   );
   const card = host.querySelector(".value-card") as HTMLElement;
   expect(card.querySelector(".value-ledger-invested dt")?.textContent).toBe("Total invested");
-  expect(card.querySelector(".value-ledger-invested dd")?.textContent).toContain("3.000,00€");
+  expect(card.querySelector(".value-ledger-invested dd")?.textContent).toContain("3˙000,00€");
   expect(card.querySelector(".value-ledger-gain dt")?.textContent).toBe("Gain · closed");
 });
 
