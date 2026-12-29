@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX, RefObject } from "preact";
 import { parseTypedAmount } from "../../../core/values/money";
 import { Field } from "../shared/controls/field";
 import { ShowWhen } from "../shared/ui/show-when";
+import { LengthStages, type StagedWords } from "../shared/ui/words/length-stages";
 import { typedAmount } from "./figures/italian-decimal";
 import { maskNumbers } from "./privacy/privacy-choice";
 import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
@@ -28,7 +29,10 @@ export function isUnusableAmount(text: string): boolean {
  */
 export function AmountField(props: {
   readonly id: string;
-  readonly label: string;
+  /** What the amount is, in one length or in stages. */
+  readonly label: StagedWords;
+  /** The longest label of the fields in the same row, so they shorten together. */
+  readonly labelBeside?: readonly StagedWords[];
   readonly value: string;
   readonly onInput: (value: string) => void;
   /** Where the currency is said: after the label, or as a sign inside the box, which then is the whole field. */
@@ -57,6 +61,7 @@ export function AmountField(props: {
     inputRef,
     onReveal,
     emptyMeans,
+    labelBeside,
     note,
     placeholder,
     required,
@@ -72,7 +77,11 @@ export function AmountField(props: {
       edge={currency === "sign" ? "field" : "control"}
       label={
         <>
-          {props.label}
+          {typeof props.label === "string" ? (
+            props.label
+          ) : (
+            <LengthStages words={props.label} {...(labelBeside === undefined ? {} : { beside: labelBeside })} />
+          )}
           {currency === "label" && <span class="amount-currency"> (EUR)</span>}
         </>
       }

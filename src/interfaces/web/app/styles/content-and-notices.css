@@ -346,6 +346,7 @@ html:has(.page-nav) {
 }
 .banner > .banner-text {
   flex: 1 1 16rem;
+  container: banner-text / inline-size;
   min-width: 0;
   anchor-name: --banner-text;
 }
@@ -353,6 +354,27 @@ html:has(.page-nav) {
   padding-block: 0.25rem;
   color: var(--color-text);
   text-underline-offset: 0.2rem;
+}
+/* The sentence that sends to Your data is one line, and its link follows the words, so they stand in a box of their own
+ * width: the short ones wherever the longest of these sentences, Work expenses', has no room, the same on every screen. A
+ * small phone with large text has no room for even those, so there the full ones take the lines they need. */
+.demo-start {
+  display: flex;
+  column-gap: 0.25em;
+}
+.demo-start-link {
+  white-space: nowrap;
+}
+@container banner-text (max-width: 22.25rem) {
+  .demo-start {
+    --length-stage: shortest;
+  }
+}
+@container banner-text (max-width: 13.5rem) {
+  .demo-start {
+    --length-stage: whole;
+    display: block;
+  }
 }
 .notice.banner::before {
   --notice-icon: var(--notice-icon-small);

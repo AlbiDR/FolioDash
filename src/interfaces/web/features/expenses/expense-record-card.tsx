@@ -2,14 +2,14 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { formatDateLong, MONTH_NAMES } from "../../../../core/values/iso-date";
 import {
+  EXPENSE_REQUIRED_INDICES,
   expenseDayKind,
   expenseEntryStatus,
   sumExpenseAmounts,
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
 import { SelectField } from "../../shared/controls/select-field";
-import { countOf } from "../../presentation/count-text";
-import { ExpenseAmount, dayTone, labelFor } from "./expense-format";
+import { ExpenseAmount, dayTone, labelFor, missingCostWords } from "./expense-format";
 import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
 import { Notice } from "../../shared/controls/notice";
@@ -19,6 +19,7 @@ import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { usePanelClose } from "../../shared/controls/dialog/panel-close";
 import { RangeSelector } from "../../shared/ui/range-selector";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { LengthStages } from "../../shared/ui/words/length-stages";
 import { usePanelRows } from "../../shared/controls/dialog/panel-rows";
 import { Card } from "../../shared/controls/cards/card";
 import { useHeightGlide } from "../../shared/motion/height-glide";
@@ -196,11 +197,16 @@ function DayList(p: {
             <DayRow
               date={formatDateLong(day.date)}
               tone={dayTone(kind, status.partial)}
-              state={`${labelFor(kind)}${
-                status.partial
-                  ? ` · ${countOf(status.missingRequired.length, "daily cost", "daily costs")} missing`
-                  : ""
-              }`}
+              state={
+                status.partial ? (
+                  <LengthStages
+                    words={missingCostWords(status.missingRequired.length)}
+                    beside={[missingCostWords(EXPENSE_REQUIRED_INDICES.length)]}
+                  />
+                ) : (
+                  labelFor(kind)
+                )
+              }
               amount={<ExpenseAmount compact cents={filledDay === 0 ? null : sumExpenseAmounts(day.amounts)} />}
               disabled={busy || waiting}
               onClick={() => {

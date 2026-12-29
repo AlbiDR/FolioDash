@@ -151,7 +151,7 @@ export const components = {
     code: ["presentation/amount-field.tsx", "features/expenses/expense-entry-form.tsx", "features/expenses/styles/record-a-day.css"],
     variants: { Content: ["Empty", "Typed", "Hidden"] }, states: FIELD,
     status: "same",
-    notes: ["The whole box is the target and the box, not the input, draws the focus ring.", "While amounts are hidden the typed amount is masked and a press reveals it.", "A wrong amount shakes once and says why under the figure; no shake under reduced motion.", "An error makes only its own box taller; its label and amount stay level with the boxes beside it.", "Hidden draws the mask in every field, filled or not."],
+    notes: ["The whole box is the target and the box, not the input, draws the focus ring.", "While amounts are hidden the typed amount is masked and a press reveals it.", "A wrong amount shakes once and says why under the figure; no shake under reduced motion.", "An error makes only its own box taller; its label and amount stay level with the boxes beside it.", "Hidden draws the mask in every field, filled or not.", "The label is one line and may come in stages (LengthStages): Outbound commute, or Outbound. Boxes side by side change together."],
   },
   "Select field": {
     app: "SelectField",
@@ -205,7 +205,7 @@ export const components = {
     code: ["shared/controls/banner.tsx", "shared/controls/notice.tsx", "features/account/demo-notice.tsx", "app/styles/content-and-notices.css"],
     variants: { Layout: ["Stacked", "Row", "Message"] }, states: [],
     status: "same",
-    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "It slips out from under what caused it and back, with its height, and is there or gone at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone is drawn as Message. So is the sample notice while it waits or after a failed sign-in, where the app keeps its row, so the button pressed stays under the finger."],
+    notes: ["Stacked and Row are one component that wraps when it runs out of width.", "The sentence that sends to Your data has a short stage (LengthStages): \"Sample. Start yours on Your data.\"", "It slips out from under what caused it and back, with its height, and is there or gone at once under reduced motion.", "Status and error notices speak to a screen reader; this one does not.", "Flat means it only informs: the sample notice. Success, warning and error notices take a solid edge in their tone.", "Every other tone is drawn as Message. So is the sample notice while it waits or after a failed sign-in, where the app keeps its row, so the button pressed stays under the finger."],
   },
   "Record card": {
     app: "a row of ChartValuesTable on a phone",

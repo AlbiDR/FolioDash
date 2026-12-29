@@ -7,7 +7,7 @@ import {
   EXPENSE_REQUIRED_INDICES,
   isWorkday,
 } from "../../../../core/expenses/work-expenses";
-import { ExpenseAmount } from "./expense-format";
+import { COMMUTE_WORDS, ExpenseAmount, commuteWords } from "./expense-format";
 import { ExpenseSaveStatus } from "./expense-save-status";
 import type { ExpenseShared } from "./use-expense-editor";
 import { AmountField } from "../../presentation/amount-field";
@@ -60,7 +60,8 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
         key={EXPENSE_LABELS[index]}
         id={`expense-${String(index)}`}
         class="expense-field"
-        label={EXPENSE_LABELS[index]}
+        label={commuteWords(index) ?? EXPENSE_LABELS[index]}
+        labelBeside={COMMUTE_WORDS}
         currency="sign"
         value={editor.draft[index]}
         error={parsed.invalid.includes(index) ? "Use a non-negative amount, for example 12,50." : undefined}

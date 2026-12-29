@@ -8,6 +8,7 @@ import { PendingButton } from "../../shared/controls/pending-button";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { useChangeCue } from "../../shared/ui/change-cue";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { LengthStages } from "../../shared/ui/words/length-stages";
 
 /**
  * The one form of the sample notice, the same on every screen while nobody is connected: "Sample <thing>." and the
@@ -86,15 +87,20 @@ export function DemoNotice(props: {
         )
       }
     >
-      Sample {props.thing}.{" "}
-      {busy ? (
-        "Complete the Google sign-in to continue."
-      ) : !props.clientConfigured && connect !== undefined ? (
-        <>
-          Start your own on <a href="#connection">Your data</a>.
-        </>
+      {!busy && !props.clientConfigured && connect !== undefined ? (
+        // One line: the words before the link shorten, and the link keeps its room.
+        <span class="demo-start">
+          <LengthStages words={[`Sample ${props.thing}. Start your own on `, "Sample. Start yours on "]} />
+          <span class="demo-start-link">
+            <a href="#connection">Your data</a>.
+          </span>
+        </span>
       ) : (
-        `Continue with Google${connect === undefined ? " below" : ""} to ${props.next}.`
+        `Sample ${props.thing}. ${
+          busy
+            ? "Complete the Google sign-in to continue."
+            : `Continue with Google${connect === undefined ? " below" : ""} to ${props.next}.`
+        }`
       )}
     </Banner>
   );

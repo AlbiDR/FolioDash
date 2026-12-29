@@ -115,8 +115,9 @@ it("a filter takes the old rows out as pictures while the card goes to its new h
   expect(find(".expense-record > .expense-record-list").textContent).toContain("14 October 2026");
   expect(find(".expense-record > .expense-record-list").textContent).not.toContain("21 October 2026");
   expect(high(".expense-record")).toBeCloseTo(before, 0);
-  // Six rows and the way to all of them leave, and no picture holds the panel behind that way.
-  expect(copies(".expense-record").filter((copy) => copy.matches("li"))).toHaveLength(6);
+  // Five rows and the way to all of them leave; the row that stays keeps its height, so only its words change. No picture
+  // holds the panel behind that way.
+  expect(copies(".expense-record").filter((copy) => copy.matches("li"))).toHaveLength(5);
   expect(copies(".expense-record").some((copy) => copy.matches(".card-dialog"))).toBe(true);
   expect(host.querySelector(".step-copy dialog")).toBeNull();
   await ended();

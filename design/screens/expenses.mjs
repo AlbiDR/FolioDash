@@ -35,7 +35,7 @@ export function days(parent, list, width, columns) {
       if (review) {
         kind(d, "Needs review");
         fix(d, { name: "Status" }, { sizingH: "fill" });
-        fix(d, { name: "Label", type: "TEXT" }, { characters: "Needs review · 1 daily cost missing", fill: V("color/warning"), sizingH: "fill", textAutoResize: "height" });
+        fix(d, { name: "Label", type: "TEXT" }, { characters: "1 daily cost missing", fill: V("color/warning"), sizingH: "fill", textAutoResize: "height" });
       }
     }
   }
@@ -83,7 +83,7 @@ export function entry(parent, width, phone, box, o = {}) {
   o.note?.(s, inner);
   if (!form) return s;
   const amounts = (name, list, from) => {
-    const r = row(s, name), tall = phone && list.length === 3 ? 76 : 64; // two lines of label on a phone
+    const r = row(s, name), tall = 64;
     list.forEach((l, i) => {
       const v = values[from + i], wrong = v?.wrong, w = (inner - (list.length - 1) * 8) / list.length;
       const content = v === undefined ? "Empty" : v === "hidden" ? "Hidden" : "Typed";
@@ -93,7 +93,7 @@ export function entry(parent, width, phone, box, o = {}) {
     });
   };
   text(s, "Daily essentials", "small/semibold", "color/muted");
-  amounts("Essentials", ["Outbound commute", "Lunch", "Inbound commute"], 0);
+  amounts("Essentials", phone ? ["Outbound", "Lunch", "Inbound"] : ["Outbound commute", "Lunch", "Inbound commute"], 0); // the longest names that fit (LengthStages)
   const opt = frame(s, { name: "Optional head", layout: phone ? "v" : "h", gap: "space/1", ...(phone ? {} : { main: "spaceBetween" }) });
   text(opt, "Optional work costs", "small/semibold", "color/muted");
   text(opt, "Either one completes a day, including 0", "caption/regular", "color/muted");
