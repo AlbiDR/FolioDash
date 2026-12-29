@@ -8,7 +8,13 @@ import { ToolRow } from "../../../shared/controls/rows/tool-row";
 import { SelectField } from "../../../shared/controls/select-field";
 import { StatusTag } from "../../../shared/controls/status-tag";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { describeBackup, describeBackupProblem, describeBackups, describeReplacing } from "../drive/backup-text";
+import {
+  describeBackup,
+  describeBackupProblem,
+  describeBackups,
+  describeReplacing,
+  describeTaking,
+} from "../drive/backup-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
 
@@ -72,21 +78,27 @@ export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
         </SelectField>
       )}
       <ShowWhen value={backup}>
-        {({ id }) => (
+        {({ id, made }) => (
           <div class="backup-restore">
             <p>{describeReplacing(state)}</p>
             <ConsentAction
               subject={[id, state.workbook?.id, state.sheet, state.ledger.revision].join(" ")}
-              sentence="Yes, replace my sheet with this backup"
               level="primary"
               label="Restore this backup"
+              question={
+                state.sheet === "missing" ? "Make this backup your sheet?" : "Replace your sheet with this backup?"
+              }
+              confirmLabel={state.sheet === "missing" ? "Yes, restore it" : "Yes, replace it"}
+              keepLabel={state.sheet === "missing" ? "Not now" : "Keep my sheet"}
               busyLabel="Restoring and checking…"
               disabled={busy}
               onConfirm={async () => {
                 await restoreBackup(id);
                 setChosen("");
               }}
-            />
+            >
+              {describeTaking(made, state)}
+            </ConsentAction>
           </div>
         )}
       </ShowWhen>

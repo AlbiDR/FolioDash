@@ -61,10 +61,6 @@ label.check > input:checked::before {
     content: none;
   }
 }
-/* The sentence a `ConsentAction` asks the person to agree to carries weight of its own. */
-label.check-consent {
-  font-weight: var(--weight-semibold);
-}
 
 /* `FilePicker` (shared/controls/file-picker.tsx): a quiet box with the raised button and the file's name. */
 .file-box {

@@ -84,17 +84,18 @@ export function message(c, parent, tone, { title, body, extra, issues = [], fact
 
 export const card = (c, parent, name) => sheet(parent, name, { pad: c.phone ? "space/3" : "space/4", gap: "space/2-5" });
 export const consent = (parent, sentence, on = "No", state = "Rest") => instance(parent, C["Consent check"], { Sentence: sentence, Checked: on, Interaction: state }, full);
-/** A card whose button waits for a tick, as the app's ConsentAction. to: the words of the body that are a link. */
-export function consentCard(c, p, { title, subtitle, body, to, sentence, label, on = "No", state = "Rest", hintText }) {
+/** A card whose button asks before it acts, as the app's ConsentAction. ask: { question, detail, yes, keep, busy }. to: the words of the body that are a link. */
+export function consentCard(c, p, { title, subtitle, body, to, label, ask, kind = "Accent", state = "Rest" }) {
   const s = card(c, p, title);
   heading(s, title);
   if (subtitle) words(s, subtitle, "small/regular", "color/muted");
   const b = words(s, body);
   if (to) add("node.set", { ids: [ref(b)], start: body.indexOf(to), end: body.indexOf(to) + to.length, textDecoration: "underline" }); // a link; a color here would paint the whole sentence
-  consent(s, sentence, on, state === "Busy" ? "Disabled" : "Rest");
-  if (hintText) hint(s, hintText);
-  button(c, s, label, { kind: "Accent", state });
+  if (state === "Rest") button(c, s, label, { kind });
+  else message(c, s, "Warning", { title: ask.question, body: ask.detail, actions: asked(ask, state === "Busy") });
 }
+/** The two answers of a question that took its button's place: the safe one has the focus, and while it works neither answers. */
+export const asked = ({ yes, keep, busy }, working = false) => [[working ? busy : yes, { kind: "Accent", state: working ? "Busy" : "Rest" }], [keep, { state: working ? "Disabled" : "Focus" }]];
 export const none = (parent, s, icon = "None") => instance(parent, C["Empty note"], { Icon: icon, Words: s }, full);
 export function field(parent, set, state, label, value, note) {
   const f = instance(parent, C[set], { State: state, Label: label, Value: value, Note: note ?? " " }, full);

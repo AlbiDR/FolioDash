@@ -65,8 +65,8 @@ export const errors = [
 
 // a question that takes its button's place
 const forget = (c, p) => message(c, p, "Warning", { title: "Forget this device?", body: "This removes the saved copy, any unfinished import or typed statement, Google access and the remembered account from this device and signs you out. Your Google Sheet is not touched, and you can continue with Google again any time.", actions: [["Yes, forget this device", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
-const REPLACE = "I understand that this replaces the current portfolio history.";
-const prev = (c, p, on, state) => consentCard(c, p, { title: TITLE, body: PREVIOUS, sentence: REPLACE, label: state === "Busy" ? "Restoring…" : "Restore previous history", on, state });
+const REPLACE = { question: "Replace the current portfolio history?", detail: "Changes made since then will no longer appear.", yes: "Yes, replace it", keep: "Keep the current one", busy: "Restoring…" };
+const prev = (c, p, state) => consentCard(c, p, { title: TITLE, body: PREVIOUS, label: "Restore previous history", ask: REPLACE, kind: "Secondary", state });
 
 export const confirms = [
   [["Forget this device: the button", (p, c) => { const s = card(c, p, "Where your data lives"); button(c, s, "Forget this device"); }],
@@ -83,11 +83,11 @@ export const confirms = [
    ["Delete the only statement: asked", (p, c) => message(c, p, "Warning", { title: "Delete the statement of 15 December 2026?", body: "Your portfolio will be empty until you add another statement. You can put it back afterwards.", actions: [["Yes, delete it", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] })]],
   [["Put a deleted statement back: asked", (p, c) => message(c, p, "Warning", { title: "Put back the statement of 15 December 2026?", actions: [["Yes, put it back", { kind: "Accent" }], ["Leave it", { state: "Focus" }]] })],
    ["Put a statement back: running", (p, c) => message(c, p, "Warning", { title: "Put back the statement of 15 December 2026?", actions: [["Putting it back…", { kind: "Accent", state: "Busy" }], ["Leave it", { state: "Disabled" }]] })]],
-  [["Consent: locked until ticked", (p, c) => prev(c, p, "No", "Disabled")],
-   ["Consent: ticked", (p, c) => prev(c, p, "Yes", "Rest")]],
-  [["Consent: running", (p, c) => prev(c, p, "Yes", "Busy")],
+  [["Consent: the button", (p, c) => prev(c, p)],
+   ["Consent: asked", (p, c) => prev(c, p, "Asked")]],
+  [["Consent: running", (p, c) => prev(c, p, "Busy")],
    ["Restore from this device", (p, c) => restore(c, p, { empty: true, expenses: false })]],
-  [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", consent: ["Restore this history into my empty expense store"], hintText: "Tick the confirmation above to enable restore once Google is checked.", actions: [["Restore expense history", { kind: "Accent", state: "Disabled" }]] })],
+  [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", actions: [["Restore expense history", { kind: "Accent" }]] })],
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
   [["Yes or no: the money question", (p, c) => {
     const s = card(c, p, "Money in and out");

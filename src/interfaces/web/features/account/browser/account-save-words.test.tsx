@@ -12,7 +12,7 @@ import {
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, notices, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { notices, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
@@ -64,8 +64,8 @@ async function undoWith(result: () => RecordResult | Promise<RecordResult>, chec
     host,
   );
   await settle();
-  await choose(host, "I understand that this replaces");
   await press(host, "Restore previous history");
+  await press(host, "Yes, replace it");
 }
 /** The result in the section that restores the previous history. */
 const now = (): string[][] =>

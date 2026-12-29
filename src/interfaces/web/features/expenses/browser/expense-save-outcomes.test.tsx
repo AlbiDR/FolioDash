@@ -4,7 +4,6 @@ import type { ExpenseSaveOutcome } from "../../../../../applications/session/exp
 import { date } from "../../../../../../tests/fixtures/ledger-builders";
 import { EXPENSE_OUTCOMES, statusesOf } from "../../../../../../tests/fixtures/saves/outcomes";
 import {
-  choose,
   chooseFile,
   field,
   offers,
@@ -176,6 +175,7 @@ describe("a readable tab that turns out to be behind the saved records", () => {
 
 describe("restoring an expense backup", () => {
   const RESTORE = "Restore expense history";
+  const YES = "Yes, restore it";
   const CHECK = "Check original recovery or save";
   const locks: boolean[] = [];
 
@@ -216,8 +216,9 @@ describe("restoring an expense backup", () => {
     tools.open = true;
     await chooseFile(host, "input[type=file]", "{}");
     await expect.poll(() => host.querySelector(".review-adjustments")).not.toBeNull();
-    await choose(host, "Restore this history");
     await press(host, RESTORE);
+    expect(asked.restores).toBe(0);
+    await press(host, YES);
     return asked;
   }
   const now = () => ({
@@ -227,8 +228,8 @@ describe("restoring an expense backup", () => {
   });
 
   const HELD = { locked: true, fileOffered: false, offers: [CHECK] };
-  /** Nothing is held and the backup is kept, but its tick is spent: restoring again needs a new one. */
-  const AGAIN = { locked: false, fileOffered: true, offers: [] };
+  /** Nothing is held and the backup is kept, but its yes is spent: the button asks again. */
+  const AGAIN = { locked: false, fileOffered: true, offers: [RESTORE] };
   const AFTER: Readonly<Record<ExpenseSaveOutcome["status"], unknown>> = {
     saved: { locked: false, fileOffered: true, offers: [] },
     conflict: AGAIN,
@@ -240,8 +241,10 @@ describe("restoring an expense backup", () => {
     await expect.poll(now).toEqual(AFTER[status]);
     expect(asked).toEqual({ restores: 1, checks: 0 });
     if (AFTER[status] !== AGAIN) return;
-    await choose(host, "Restore this history");
-    expect(now().offers).toEqual([RESTORE]);
+    expect(offers(host)).not.toContain(YES);
+    await press(host, RESTORE);
+    expect(offers(host)).toContain(YES);
+    expect(asked.restores).toBe(1);
   });
   it("a restore that throws is held like an unknown one", async () => {
     await restoreWith(() => Promise.reject(new Error("synthetic")));

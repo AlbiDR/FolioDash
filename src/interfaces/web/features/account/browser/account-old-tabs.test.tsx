@@ -4,7 +4,7 @@ import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SessionState, TidyOutcome } from "../../../../../applications/session/session-model";
 import { WORKBOOK, oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
-import { press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { answerTo, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
@@ -67,38 +67,43 @@ const row = (): HTMLElement => {
   if (found === null) throw new Error("There is no Organize row.");
   return found;
 };
-const tick = (): HTMLInputElement | null => row().querySelector<HTMLInputElement>('input[type="checkbox"]');
+const question = (): HTMLElement | null => row().querySelector<HTMLElement>(".account-old-tabs");
+/** The answer the track shows, or null while nobody has given one. */
+const answer = (): string | null => question()?.querySelector('[aria-pressed="true"]')?.textContent ?? null;
 
 describe("the old bank tabs on Your data", () => {
   it("are not mentioned for a sheet that has none", async () => {
     const { ready } = open({ bankTabs: 0 });
     await ready;
-    expect(tick()).toBeNull();
+    expect(question()).toBeNull();
   });
 
-  it("stay unless the person ticks, and the tick is for one press", async () => {
+  it("stay unless the person says yes, and a yes is for one press", async () => {
     const { ready, tidy } = open({ bankTabs: 12 });
     await ready;
-    expect(row().textContent).toContain("Also remove the 12 old bank tabs");
-    expect(tick()?.checked).toBe(false);
+    expect(row().textContent).toContain("They stay unless you choose Yes.");
+    expect(answer()).toBeNull();
     await press(row(), "Organize your data");
     expect(tidy).toHaveBeenLastCalledWith({ removeBankTabs: false });
-    tick()?.click();
-    await settle();
+    await answerTo(row(), "Remove the 12 old bank tabs too?", "No");
+    expect(row().textContent).toContain("They stay in your sheet.");
+    await press(row(), "Organize your data");
+    expect(tidy).toHaveBeenLastCalledWith({ removeBankTabs: false });
+    await answerTo(row(), "Remove the 12 old bank tabs too?", "Yes");
+    expect(row().textContent).toContain("They go only once a backup is made.");
     await press(row(), "Organize your data");
     expect(tidy).toHaveBeenLastCalledWith({ removeBankTabs: true });
-    expect(tick()?.checked).toBe(false);
+    expect(answer()).toBeNull();
     await press(row(), "Organize your data");
     expect(tidy).toHaveBeenLastCalledWith({ removeBankTabs: false });
   });
 
-  it("need a new tick when their number changes", async () => {
+  it("need a new answer when their number changes", async () => {
     const { ready, draw } = open({ bankTabs: 12 });
     await ready;
-    tick()?.click();
-    await settle();
-    expect(tick()?.checked).toBe(true);
+    await answerTo(row(), "Remove the 12 old bank tabs too?", "Yes");
+    expect(answer()).toBe("Yes");
     await draw({ bankTabs: 13 });
-    expect(tick()?.checked).toBe(false);
+    expect(answer()).toBeNull();
   });
 });

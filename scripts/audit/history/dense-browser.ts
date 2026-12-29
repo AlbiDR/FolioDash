@@ -165,31 +165,18 @@ try {
       await waitText("Your sheet needs restoring");
       await click("See how to restore it");
       await waitText("Restore your Google Sheet");
-      assert.equal(
-        await evaluate(
-          'Array.from(document.querySelectorAll("button")).find(button => button.textContent.trim() === "Restore from this device").disabled',
-        ),
-        true,
-      );
-      const consent = () =>
-        evaluateWith(() => {
-          const label = [...document.querySelectorAll("label")].find((item) =>
-            item.textContent.includes("Yes, restore my Google Sheet"),
-          );
-          const checkbox = label?.querySelector<HTMLInputElement>("input");
-          if (checkbox === undefined || checkbox === null) throw new Error("No restore consent control");
-          if (!checkbox.checked) checkbox.click();
-        });
-      await consent();
       await evaluate("window.denseAudit.fault(false)");
       await click("Restore from this device");
+      await waitText("Restore your Google Sheet from this device?");
+      await click("Yes, restore it");
       await waitText("The result is not known yet");
       assert.equal(await evaluate("window.denseAudit.writes()"), count, "failed restore publishes no rows");
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery commissions one destination");
 
-      await consent();
       await evaluate("window.denseAudit.fault(true)");
       await click("Restore from this device");
+      await waitText("Restore your Google Sheet from this device?");
+      await click("Yes, restore it");
       await waitText("Your spreadsheet was restored");
       assert.equal(await evaluate("window.denseAudit.writes()"), count + 1, "recovery publishes exactly one revision");
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery reuses the checked destination");

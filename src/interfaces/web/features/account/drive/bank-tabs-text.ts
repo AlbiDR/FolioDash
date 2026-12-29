@@ -2,7 +2,7 @@ import type { BankTabsOutcome } from "../../../../../applications/session/sessio
 import { countOf } from "../../../presentation/count-text";
 import { type Message, describeConnect } from "../connect-text";
 
-/** Why the old bank tabs can go, beside the tick that lets them. The archive may still have to be made in the same press. */
+/** Why the old bank tabs can go, above the question that lets them. The archive may still have to be made in the same press. */
 export function describeOldTabs(count: number, archived: boolean): string {
   const one = count === 1;
   const holds = `${archived ? "Your statement archive holds" : "Once your statement archive holds"} the same ${one ? "page" : "pages"}`;
@@ -10,7 +10,16 @@ export function describeOldTabs(count: number, archived: boolean): string {
 }
 
 export function askRemoval(count: number): string {
-  return count === 1 ? "Also remove the old bank tab" : `Also remove the ${String(count)} old bank tabs`;
+  return count === 1 ? "Remove the old bank tab too?" : `Remove the ${String(count)} old bank tabs too?`;
+}
+
+/** What the next press of Organize does with them. Without an answer they stay, and that is said. */
+export function describeRemovalAnswer(answer: "yes" | "no" | "", count: number): string {
+  const one = count === 1;
+  if (answer === "yes") return one ? "It goes only once a backup is made." : "They go only once a backup is made.";
+  if (answer === "no")
+    return `${one ? "It stays" : "They stay"} in your sheet. You can remove ${one ? "it" : "them"} another time.`;
+  return `${one ? "It stays" : "They stay"} unless you choose Yes.`;
 }
 
 /** Enough names to find them by; a longer list would hide the rest of the answer. */

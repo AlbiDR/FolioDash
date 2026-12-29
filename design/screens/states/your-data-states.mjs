@@ -3,7 +3,8 @@
 import { add, ref, frame, instance } from "../../file/lib.mjs";
 import { C } from "../../parts/components.mjs";
 import { safe } from "../your-data.mjs";
-import { message, card, button, words, hint, heading, consent, consentCard, fix, full } from "../wrong-kit.mjs";
+import * as P from "../signed-in/parts.mjs";
+import { message, card, button, words, hint, heading, asked, consentCard, fix, full } from "../wrong-kit.mjs";
 
 export const TITLE = "Restore the previous history";
 export const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
@@ -17,12 +18,13 @@ function waiting(c, p, busy) {
 
 const SHEET = "Restore your Google Sheet";
 /** Restoring the device's copy, into a new sheet or, when `empty`, back into the one that lost its rows. */
-export const restore = (c, p, { empty = false, expenses = true, on, state = "Disabled" } = {}) => consentCard(c, p, { title: SHEET, to: "Checkpoints screen", on, state,
+export const restore = (c, p, { empty = false, expenses = true, state = "Rest" } = {}) => consentCard(c, p, { title: SHEET, to: "Checkpoints screen", state,
   subtitle: `${empty ? "Your sheet is empty." : "Your sheet cannot be opened."} This device still has 12 statements.`,
   body: `Restoring writes the copy on this device ${empty ? "back into your empty Google Sheet" : "into a new Google Sheet"}, then reads it back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need to be imported again. `
     + (expenses ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved." : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately, under Work expenses backup.")
     + " Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.",
-  sentence: "Yes, restore my Google Sheet from this device", label: state === "Busy" ? "Restoring and checking…" : "Restore from this device" });
+  label: "Restore from this device",
+  ask: { question: "Restore your Google Sheet from this device?", detail: `12 statements are written into ${empty ? "your empty Google Sheet" : "a new Google Sheet"}.`, yes: "Yes, restore it", keep: "Not now", busy: "Restoring and checking…" } });
 
 /** The Backups row, opened: the way back first, then how they are made. */
 function backups(c, p, chosen = "Choose a backup", after = () => {}) {
@@ -55,8 +57,11 @@ function backup(c, p, { file, field = "Rest", after = () => {} } = {}) {
   after(s);
 }
 const original = (c, s) => button(c, s, "Check original recovery or save");
-const SENTENCE = "Restore this history into my empty expense store", TICK = "Tick the confirmation above to enable restore once Google is checked.";
-const counted = (c, s, on, check, label, state, o = {}) => message(c, s, "Result", { body: COUNTS, consent: [SENTENCE, on, check], actions: [[label, { kind: "Accent", state }]], ...o });
+const INTO = { question: "Restore this history into your empty expense record? Your portfolio is not changed.", yes: "Yes, restore it", keep: "Not now", busy: "Restoring…" };
+/** What the backup holds. state: "Rest" or "Disabled" for its button, "Asked" or "Busy" for the question in its place. */
+const counted = (c, s, state = "Rest", extra) => message(c, s, "Result", state === "Asked" || state === "Busy"
+  ? { body: COUNTS, extra: INTO.question, actions: asked(INTO, state === "Busy") }
+  : { body: COUNTS, ...(extra ? { extra } : {}), actions: [["Restore expense history", { kind: "Accent", state }]] });
 const stay = "Your selected backup stays here.";
 
 const VERIFIED = "Replayed 12 of 12 months exactly from attached bank statements.";
@@ -72,26 +77,26 @@ export const yourData = [
     message(c, p, "Unknown", { title: "Restored, but not reloaded", body: "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing." });
   }], ["The check could not run", (p, c) => message(c, p, "Unknown", { title: "The result is not known yet", body: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
   [["Restoring into a new Google Sheet, with an expense history", (p, c) => restore(c, p)],
-   ["The same, ticked, with no expense history on this device", (p, c) => restore(c, p, { expenses: false, on: "Yes", state: "Rest" })]],
-  [["Restoring, running", (p, c) => restore(c, p, { on: "Yes", state: "Busy" })],
+   ["The same, asked, with no expense history on this device", (p, c) => restore(c, p, { expenses: false, state: "Asked" })]],
+  [["Restoring, running", (p, c) => restore(c, p, { state: "Busy" })],
    ["What the restore answered", (p, c) => {
     message(c, p, "Success", { title: "Your spreadsheet was restored", body: "Everything saved on this device was written back, then read back and checked. Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen." });
     message(c, p, "Error", { title: "Could not restore", body: "The spreadsheet could not be restored. Nothing on this device was changed." });
   }]],
   [["Expense backup, opened", (p, c) => backup(c, p)],
    ["A backup chosen and checked", (p, c) => {
-    backup(c, p, { file: FILE, after: (s) => counted(c, s, "No", "Rest", "Restore expense history", "Disabled", { hintText: TICK }) });
-    message(c, p, "Info", { body: "Backup checked. Review its coverage before confirming." });
+    backup(c, p, { file: FILE, after: (s) => counted(c, s, "Asked") });
+    message(c, p, "Info", { body: "Backup checked. Review what it holds before you restore it." });
   }]],
   [["Restoring the backup", (p, c) => {
     backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
-      counted(c, s, "Yes", "Disabled", "Restoring…", "Busy");
+      counted(c, s, "Busy");
       words(s, "Restoring your expense records and checking the result…"); // a plain line in the app, not a notice
     } });
   }], ["A result nobody knows: check it first", (p, c) => {
     backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
-      // the tick is spent once the attempt ends, whatever came of it
-      counted(c, s, "No", "Disabled", "Restore expense history", "Disabled", { hintText: TICK, extra: "Check the original operation below before starting another restore." });
+      // the yes is spent once the attempt ends, whatever came of it
+      counted(c, s, "Disabled", "Check the original operation below before starting another restore.");
       original(c, s);
     } });
     message(c, p, "Info", { body: "This may or may not have been restored. Check what happened before trying again. Keep the backup until then." });
@@ -103,7 +108,7 @@ export const yourData = [
   }]],
   [["What the expense tools answer", (p, c) => {
     for (const s of ["Expense backup downloaded. It includes the complete saved correction history.", "Expense history restored and checked. Your portfolio records were preserved.", "The original operation is confirmed and your expense records are checked.",
-      "Google and your expense records are checked. Your chosen backup and confirmation are still here.", "The backup could not be read. Nothing was changed."]) message(c, p, "Info", { body: s });
+      "Google and your expense records are checked. Your chosen backup is still here.", "The backup could not be read. Nothing was changed."]) message(c, p, "Info", { body: s });
   }], ["Check my history: the good answers, and a check that could not run", (p, c) => {
     message(c, p, "Success", { title: "Your whole history can be rebuilt", body: VERIFIED });
     message(c, p, "Success", { title: "What can be checked, matches", body: "Replayed 10 of 12 months exactly from attached bank statements. " + NO_SOURCE(2) });
@@ -138,11 +143,13 @@ export const yourData = [
     message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });
     message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet. Your portfolio works as usual." });
   }]],
-  [["The old bank tabs, ticked to go, and gone", (p, c) => {
+  [["The old bank tabs, chosen to go, and gone", (p, c) => {
     const s = card(c, p, "Organize your data");
     heading(s, "Organize your data");
     words(s, "Your sheet still has 248 tabs of bank statements. Your statement archive holds the same pages, so they can go. Any tab you changed stays.");
-    consent(s, "Also remove the 248 old bank tabs", "Yes");
+    words(s, "Remove the 248 old bank tabs too?", "small/semibold");
+    P.yesNo(s, c.phone, "Yes");
+    hint(s, "They go only once a backup is made.");
     button(c, s, "Organize your data", { kind: "Accent" });
     message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " A backup was made and checked. 246 old bank tabs were removed. Their pages are in your statement archive. 2 bank tabs stayed: Bank 2023-04-28, Bank 2024-01-31. A tab stays when it was changed, when something else in your sheet uses it, or when the archive has no page for it. You can delete them yourself in Google Sheets." });
   }], ["The old bank tabs: nothing removed, and not confirmed", (p, c) => {
@@ -152,7 +159,7 @@ export const yourData = [
   [["Backups, opened", (p, c) => backups(c, p)],
    ["A backup chosen", (p, c) => backups(c, p, "19 December 2026, 247 statements", (s) => {
     words(s, "Anything saved after this backup is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
-    message(c, s, "Result", { consent: ["Yes, replace my sheet with this backup", "Yes", "Rest"], actions: [["Restore this backup", { kind: "Accent" }]] });
+    message(c, s, "Warning", { title: "Replace your sheet with this backup?", body: "The backup of 19 December 2026 takes its place.", actions: asked({ yes: "Yes, replace it", keep: "Keep my sheet" }) });
   })]],
   [["What a restored backup answers", (p, c) => {
     message(c, p, "Success", { title: "Your backup was restored", body: "Your sheet holds 247 statements, and every record was checked. Your other devices follow by themselves." });

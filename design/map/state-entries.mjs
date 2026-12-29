@@ -12,7 +12,7 @@ export const stateComponents = {
     status: "same", notes: ["IssueList reads \"Cell\" or \"Cells\" aloud before the reference."],
   },
   "Consent check": {
-    app: "CheckField as ConsentAction and the import reviews use it", code: ["shared/controls/consent-action.tsx", "shared/controls/choices/check-field.tsx"],
+    app: "CheckField with a sentence, which no screen draws now", code: ["shared/controls/choices/check-field.tsx"],
     variants: { Checked: ["No", "Yes"] }, states: ["Rest", "Focus", "Disabled"],
     status: "same", notes: ["The tick is forgotten when what it was given for changes.", "After a keyboard confirm, focus returns to the box."],
   },

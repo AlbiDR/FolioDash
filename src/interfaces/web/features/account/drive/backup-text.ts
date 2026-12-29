@@ -82,6 +82,13 @@ export function describeReplacing(state: SessionState): string {
   }`;
 }
 
+/** The question's own line: which backup it is. */
+export function describeTaking(made: number, state: SessionState): string {
+  return state.sheet === "missing"
+    ? `The backup of ${dayOf(made)} becomes your sheet.`
+    : `The backup of ${dayOf(made)} takes its place.`;
+}
+
 export function describeBackupRestore(outcome: RestoreBackupOutcome): Message {
   switch (outcome.status) {
     case "sign-in-failed":

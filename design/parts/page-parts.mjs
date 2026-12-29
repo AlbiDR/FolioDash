@@ -40,7 +40,7 @@ export function expenseParts(track) {
     const f = control(null, "flat", state, { name: `Checked=${on}, Interaction=${state}`, layout: "h", sizingH: "hug", h: 40, gap: "space/2", pad: ["space/0", "space/2"], radius: "shape/sm" });
     const tick = frame(f, { name: "Box", w: 20, h: 20, ...centered, radius: "shape/xs", ...(on === "Yes" ? { fill: "color/accent" } : box) });
     if (on === "Yes") icon(tick, "check", "size/icon-small", "color/on-accent");
-    cl.push(text(f, "Also remove the 248 old bank tabs", "small/regular", "color/text", { name: "Label" }));
+    cl.push(text(f, "I hold no funds on this date", "small/regular", "color/text", { name: "Label" }));
     return f;
   }));
   prop("Label", cl);

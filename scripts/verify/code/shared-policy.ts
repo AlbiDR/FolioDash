@@ -61,7 +61,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     allowed: ["presentation/date-field.tsx"],
   },
   "checkbox-input": {
-    use: "Use CheckField (shared/controls/choices/check-field.tsx), or ConsentAction when the tick unlocks an action.",
+    use: "Use CheckField (shared/controls/choices/check-field.tsx). A tick never unlocks an action: that is ConsentAction.",
     allowed: ["shared/controls/choices/check-field.tsx"],
   },
   "radio-input": {

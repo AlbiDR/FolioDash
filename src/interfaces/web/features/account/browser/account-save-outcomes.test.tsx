@@ -15,12 +15,12 @@ import {
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, offers, openRows, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { offers, openRows, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
 // What Your data allows after each outcome of restoring the previous history, of checking it, and of restoring the
-// sheet from this device. Pinned before the shared rule for an uncertain save took over. Since `ConsentAction`, a tick is spent by every attempt.
+// sheet from this device. Pinned before the shared rule for an uncertain save took over. Since `ConsentAction`, a yes is spent by every attempt.
 const host = document.createElement("div");
 document.body.append(host);
 afterEach(() => {
@@ -40,6 +40,7 @@ const STATE: SessionState = {
 };
 
 const UNDO = "Restore previous history";
+const YES = "Yes, replace it";
 const CHECK = "Check what happened";
 const RESTORE = "Restore from this device";
 
@@ -88,15 +89,15 @@ const now = () => ({
 });
 
 const HELD = { undo: false, check: true, others: 0 };
-/** Nothing is held, and the tick is spent: restoring again takes a new one. */
-const FREE = { undo: false, check: false, others: OTHERS.length };
+/** Nothing is held, and the yes is spent: the button asks again. */
+const FREE = { undo: true, check: false, others: OTHERS.length };
 
 describe("restoring the previous history", () => {
   async function undoWith(result: () => RecordResult | Promise<RecordResult>, check?: () => CheckResult) {
     const { save, asked } = answeringSave(result, check);
     await open(STATE, save);
-    await choose(host, "I understand that this replaces");
     await press(host, UNDO);
+    await press(host, YES);
     return asked;
   }
   const AFTER_UNDO: Readonly<Record<RecordResult["status"], unknown>> = {
@@ -114,31 +115,30 @@ describe("restoring the previous history", () => {
     expect(asked.writes).toHaveLength(1);
   });
   it.each(["not-saved", "stale", "rejected", "damaged"] as const)(
-    "%s: the old tick does not approve restoring another version",
+    "%s: the old yes does not approve restoring another version",
     async (status) => {
       const { save, asked } = answeringSave(() => RECORD_RESULTS[status]);
-      const ticked = (): boolean => host.querySelector<HTMLInputElement>("label.check input")?.checked === true;
       await open(STATE, save);
-      await choose(host, "I understand that this replaces");
       await press(host, UNDO);
+      await press(host, YES);
       await expect.poll(now).toEqual(FREE);
       await open({ ...STATE, ledger: { ...STATE.ledger, revision: "synthetic-newer" }, recoveryTarget: "other" }, save);
-      expect(ticked()).toBe(false);
-      expect(offers(host)).not.toContain(UNDO);
-      await choose(host, "I understand that this replaces");
+      expect(offers(host)).not.toContain(YES);
       await press(host, UNDO);
+      expect(asked.writes).toHaveLength(1);
+      await press(host, YES);
       await expect.poll(() => asked.writes.length).toBe(2);
     },
   );
-  it("a tick lapses when the history changes before the restore is pressed", async () => {
+  it("the question closes when the history changes before it is answered", async () => {
     const { save, asked } = answeringSave(() => RECORD_RESULTS.recorded);
     await open(STATE, save);
-    await choose(host, "I understand that this replaces");
-    expect(offers(host)).toContain(UNDO);
+    await press(host, UNDO);
+    expect(offers(host)).toContain(YES);
     await open({ ...STATE, ledger: { ...STATE.ledger, revision: "synthetic-newer" } }, save);
-    expect(offers(host)).not.toContain(UNDO);
+    expect(offers(host)).not.toContain(YES);
     await open(STATE, save);
-    expect(offers(host)).not.toContain(UNDO);
+    expect(offers(host)).not.toContain(YES);
     expect(asked.writes).toHaveLength(0);
   });
   it("a restore that throws is held like an unknown one", async () => {
@@ -168,8 +168,8 @@ describe("restoring the previous history", () => {
       foundNowhere(() => connected),
     );
     await open(STATE, save);
-    await choose(host, "I understand that this replaces");
     await press(host, UNDO);
+    await press(host, YES);
     connected = OTHER_WORKBOOK;
     await open(other, save);
     await expect.poll(now).toEqual(FREE);
@@ -199,7 +199,7 @@ describe("restoring the previous history", () => {
 });
 
 describe("restoring the sheet from this device", () => {
-  // The screen holds nothing after any outcome: the write is repeatable under one command id, and the tick goes away.
+  // The screen holds nothing after any outcome: the write is repeatable under one command id, and the question closes.
   it.each(statusesOf(RESTORE_OUTCOMES))("%s", async (status) => {
     let writes = 0;
     await open({ ...STATE, sheet: "missing" }, answeringSave(() => RECORD_RESULTS.unknown).save, () => {
@@ -208,12 +208,11 @@ describe("restoring the sheet from this device", () => {
     });
     expect(offers(host)).not.toContain(RESTORE);
     await press(host, "See how to restore it");
-    expect(offers(host)).not.toContain(RESTORE);
-    await choose(host, "Yes, restore my Google Sheet");
     await press(host, RESTORE);
+    expect(writes).toBe(0);
+    await press(host, "Yes, restore it");
     expect(writes).toBe(1);
-    expect(offers(host)).not.toContain(RESTORE);
-    await choose(host, "Yes, restore my Google Sheet");
-    expect(offers(host)).toContain(RESTORE);
+    await expect.poll(() => offers(host)).toContain(RESTORE);
+    expect(offers(host)).not.toContain("Yes, restore it");
   });
 });

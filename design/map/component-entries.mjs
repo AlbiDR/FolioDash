@@ -173,7 +173,7 @@ export const components = {
     code: ["shared/controls/choices/check-field.tsx", "app/styles/choices-and-files.css", "shared/ui/motion/state-fields.css"],
     variants: { Checked: ["No", "Yes"] }, states: RFPD,
     status: "same",
-    notes: ["The real control with appearance: none, so its keys, its name and its form stay; under forced colors the browser draws its own box again.", "The tick grows into place and shrinks out of it; at once under reduced motion.", "Only for a consent, inside ConsentAction too, and for a list where many can be chosen. A question is a Segment track, never a tick."],
+    notes: ["The real control with appearance: none, so its keys, its name and its form stay; under forced colors the browser draws its own box again.", "The tick grows into place and shrinks out of it; at once under reduced motion.", "No screen draws the box now: several of many are a Pick, a question is a Segment track and a consent is asked by its own button."],
   },
   "Pick": {
     app: "one row of PickMany",

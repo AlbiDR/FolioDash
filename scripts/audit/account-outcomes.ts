@@ -170,17 +170,11 @@ const assertions = await runSyntheticJourney({
     await click("See how to restore it");
     await seen("Restore your Google Sheet", "restore offer");
     await seen("Your sheet cannot be opened.", "why restore is offered");
-    await check(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore from this device').disabled",
-      "restore stays disabled until confirmed",
-    );
     await check("window.syntheticAccount.statements()===1", "the device copy is kept while the sheet is missing");
-    await evaluate("document.querySelector('.card input[type=checkbox]').click()");
-    await check(
-      "![...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore from this device').disabled",
-      "confirmation enables restore",
-    );
     await click("Restore from this device");
+    await seen("Restore your Google Sheet from this device?", "restore asks before it acts");
+    await check("!window.syntheticAccount.workbookExists()", "asking writes nothing");
+    await click("Yes, restore it");
     await seen("Your spreadsheet was restored", "restored sheet");
     await check(
       "window.syntheticAccount.workbookExists() && window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===1",
@@ -228,12 +222,10 @@ const assertions = await runSyntheticJourney({
       "(()=>{const list=document.querySelector('.account-backups select');list.value=list.options[1].value;list.dispatchEvent(new Event('change',{bubbles:true}))})()",
     );
     await seen("Your current sheet is set aside in the Backups folder.", "what restoring does is said beforehand");
-    await check(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore this backup').disabled",
-      "a backup is restored only with consent",
-    );
-    await evaluate("document.querySelector('.account-backups input[type=checkbox]').click()");
     await click("Restore this backup");
+    await seen("Replace your sheet with this backup?", "a backup is restored only with consent");
+    await check("window.syntheticAccount.sheet()!=='ok'", "asking restores nothing");
+    await click("Yes, replace it");
     await seen("Your backup was restored", "restored backup");
     await check(
       "window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===2",

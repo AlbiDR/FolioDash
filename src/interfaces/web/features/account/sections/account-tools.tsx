@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
-import { CheckField } from "../../../shared/controls/choices/check-field";
+import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
 import { Disclosure } from "../../../shared/controls/disclosure";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { Notice } from "../../../shared/controls/notice";
@@ -13,7 +13,7 @@ import { useHeightGlide } from "../../../shared/motion/height-glide";
 import { ChangeCue } from "../../../shared/ui/change-cue";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { describeArchivePlan } from "../drive/archive-text";
-import { askRemoval, describeOldTabs } from "../drive/bank-tabs-text";
+import { askRemoval, describeOldTabs, describeRemovalAnswer } from "../drive/bank-tabs-text";
 import { describeFolderChoice, describeFolderPlan } from "../drive/folder-text";
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
@@ -57,10 +57,11 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
   const toDo = plan !== "" || several !== null || state.organization?.status === "needs-attention";
   const words = state.organization?.message ?? "";
   const oldTabs = healthy && state.bankTabs !== undefined && state.bankTabs > 0 ? state.bankTabs : null;
-  // The tick is for these tabs of this sheet, and for one attempt: another number of them is another question.
+  // The answer is for these tabs of this sheet, and for one attempt: another number of them is another question.
   const question = `${state.workbook?.id ?? ""} ${String(oldTabs)}`;
-  const [ticked, setTicked] = useState<string | null>(null);
-  const removeBankTabs = oldTabs !== null && ticked === question;
+  const [answered, setAnswered] = useState<{ readonly to: string; readonly answer: "yes" | "no" } | null>(null);
+  const answer = answered?.to === question ? answered.answer : "";
+  const removeBankTabs = oldTabs !== null && answer === "yes";
   const line = useRef<HTMLElement>(null);
   useHeightGlide(line, words, Infinity, ["--time-notice", "--ease-morph"]);
   return (
@@ -104,15 +105,19 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
         {(count) => (
           <div class="account-old-tabs">
             <p>{describeOldTabs(count, state.archive?.status === "ready")}</p>
-            <CheckField
-              checked={removeBankTabs}
-              disabled={busy}
-              onCheck={(checked) => {
-                setTicked(checked ? question : null);
-              }}
-            >
-              {askRemoval(count)}
-            </CheckField>
+            <fieldset disabled={busy}>
+              <legend>{askRemoval(count)}</legend>
+              <YesOrNo
+                question={askRemoval(count)}
+                value={answer}
+                onAnswer={(given) => {
+                  setAnswered({ to: question, answer: given });
+                }}
+              />
+              <LiveStatus class="hint" quietAtFirst>
+                <ChangeCue value={answer}>{describeRemovalAnswer(answer, count)}</ChangeCue>
+              </LiveStatus>
+            </fieldset>
           </div>
         )}
       </ShowWhen>
@@ -124,7 +129,7 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
         disabled={busy}
         onClick={() => {
           void tidy(removeBankTabs).finally(() => {
-            setTicked(null);
+            setAnswered(null);
           });
         }}
       />

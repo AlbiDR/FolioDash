@@ -10,7 +10,7 @@ import type {
 } from "../../../../../applications/session/backup-model";
 import type { SessionState } from "../../../../../applications/session/session-model";
 import { WORKBOOK, oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
-import { choose, press, settle } from "../../../../../../tests/fixtures/saves/screen";
+import { offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
 
@@ -95,12 +95,13 @@ describe("the Backups row", () => {
     const actions = await open(KEPT);
     expect(row().textContent).not.toContain("Restore this backup");
     await pick("Go back to", "new");
-    await choose(host, "Yes, replace my sheet");
-    await pick("Go back to", "old");
-    await press(host, "Restore this backup").catch(() => undefined);
-    expect(actions.restoreBackup).not.toHaveBeenCalled();
-    await choose(host, "Yes, replace my sheet");
     await press(host, "Restore this backup");
+    expect(offers(row())).toContain("Yes, replace it");
+    await pick("Go back to", "old");
+    expect(offers(row())).not.toContain("Yes, replace it");
+    expect(actions.restoreBackup).not.toHaveBeenCalled();
+    await press(host, "Restore this backup");
+    await press(host, "Yes, replace it");
     expect(actions.restoreBackup.mock.calls).toEqual([["old"]]);
     await expect.poll(() => host.textContent).toContain("Your backup was restored");
   });

@@ -287,6 +287,15 @@ html:has(.page-nav) {
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+/* A lasting change (`ConsentAction`) is as wide as a phone, wherever it stands: its button and both its answers. */
+@media (max-width: 47.5rem) {
+  .consent-action > .confirm-rest {
+    display: grid;
+  }
+  .consent-action .confirm-answers > button {
+    flex: 1 0 100%;
+  }
+}
 /* ---------- The banner: one slim row ----------
  * The sample notice above a page (shared/controls/banner.tsx) is the notice family in one slim row: the sentence in
  * secondary text with its link in the text color, then the one action as a raised neutral button (no accent, so blue

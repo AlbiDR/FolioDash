@@ -96,9 +96,7 @@ export function ExpenseDataTools(props: {
       try {
         await props.onSync();
         if (mounted.current)
-          setMessage(
-            "Google and your expense records are checked. Your chosen backup and confirmation are still here.",
-          );
+          setMessage("Google and your expense records are checked. Your chosen backup is still here.");
       } catch (error) {
         if (mounted.current)
           setMessage(
@@ -129,7 +127,7 @@ export function ExpenseDataTools(props: {
       return;
     }
     setPreview({ text, ...checked });
-    setMessage("Backup checked. Review its coverage before confirming.");
+    setMessage("Backup checked. Review what it holds before you restore it.");
   }
   return (
     <ToolRow
@@ -202,15 +200,21 @@ export function ExpenseDataTools(props: {
                 !hasHistory && (
                   <ConsentAction
                     subject={preview.text}
-                    sentence="Restore this history into my empty expense store"
-                    hint="Tick the confirmation above to enable restore once Google is checked."
+                    look="plain"
                     level="primary"
                     label="Restore expense history"
+                    question="Restore this history into your empty expense record?"
+                    confirmLabel="Yes, restore it"
+                    keepLabel="Not now"
                     busyLabel="Restoring…"
                     disabled={busy || uncertain}
                     blocked={!props.ready || props.pending}
-                    onConfirm={recover}
-                  />
+                    onConfirm={() => recover()}
+                  >
+                    {props.ready
+                      ? "Your portfolio is not changed."
+                      : "Your portfolio is not changed. You can restore once your expense records are checked."}
+                  </ConsentAction>
                 )
               }
             >

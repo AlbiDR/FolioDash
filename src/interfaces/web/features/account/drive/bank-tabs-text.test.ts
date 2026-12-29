@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { TidyOutcome } from "../../../../../applications/session/session-model";
 import { describeTidy } from "../account-text";
-import { askRemoval, describeBankTabs, describeOldTabs } from "./bank-tabs-text";
+import { askRemoval, describeBankTabs, describeOldTabs, describeRemovalAnswer } from "./bank-tabs-text";
 
 const tidied: Extract<TidyOutcome, { status: "tidied" }> = { status: "tidied", months: 0, withoutStatement: 0 };
 
 describe("the words about the old bank tabs", () => {
   it("asks for exactly the tabs there are, and says that a changed one stays", () => {
-    expect(askRemoval(248)).toBe("Also remove the 248 old bank tabs");
-    expect(askRemoval(1)).toBe("Also remove the old bank tab");
+    expect(askRemoval(248)).toBe("Remove the 248 old bank tabs too?");
+    expect(askRemoval(1)).toBe("Remove the old bank tab too?");
     expect(describeOldTabs(248, true)).toBe(
       "Your sheet still has 248 tabs of bank statements. Your statement archive holds the same pages, so they can go. Any tab you changed stays.",
     );
     expect(describeOldTabs(1, false)).toBe(
       "Your sheet still has a tab for one bank statement. Once your statement archive holds the same page, it can go. If you changed it, it stays.",
     );
+  });
+
+  it("says what each answer does, and that no answer keeps them", () => {
+    expect(describeRemovalAnswer("", 248)).toBe("They stay unless you choose Yes.");
+    expect(describeRemovalAnswer("yes", 248)).toBe("They go only once a backup is made.");
+    expect(describeRemovalAnswer("no", 1)).toBe("It stays in your sheet. You can remove it another time.");
   });
 
   it("names the tabs that stayed, and not an endless list of them", () => {

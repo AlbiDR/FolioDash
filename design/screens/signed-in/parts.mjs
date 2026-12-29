@@ -87,7 +87,6 @@ export function field(p, label, value, { muted = false, help, error, box = {} } 
 export const wrong = (p, s) => text(p, s, "small/regular", "color/loss", { name: "Error", fill: true });
 /** The app's one date field, on every screen that asks for a day. */
 export const dateField = (p, label, value, help, state = "Filled") => kit.field(p, "Date field", state, label, value, help);
-export const check = (p, label, on) => kit.consent(p, label, on ? "Yes" : "No");
 export function trail(p, step, way = "File") { return instance(p, C["Step trail"], { Way: way, Step: step }); }
 
 /** One row of a list that is only read (ListRow): a name over a quiet line, with a figure and a state at the right. */

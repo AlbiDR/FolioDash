@@ -31,13 +31,17 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
           {state.recoveryTarget != null && pendingChange === null && (
             <ConsentAction
               subject={[workbook.id, state.recoveryTarget, state.ledger.revision].join(" ")}
-              sentence="I understand that this replaces the current portfolio history."
               label="Restore previous history"
+              question="Replace the current portfolio history?"
+              confirmLabel="Yes, replace it"
+              keepLabel="Keep the current one"
               busyLabel="Restoring…"
               disabled={busy}
               blocked={state.sheet !== "ok"}
               onConfirm={restoreHistory}
-            />
+            >
+              Changes made since then will no longer appear.
+            </ConsentAction>
           )}
           {pendingChange !== null && (
             <>
@@ -98,13 +102,18 @@ function RestoreCard(p: { readonly shared: AccountShared; readonly asked: number
       </p>
       <ConsentAction
         subject={[state.workbook?.id, state.sheet, state.ledger.revision, props.expenseCommands].join(" ")}
-        sentence="Yes, restore my Google Sheet from this device"
         level="primary"
         label="Restore from this device"
+        question="Restore your Google Sheet from this device?"
+        confirmLabel="Yes, restore it"
+        keepLabel="Not now"
         busyLabel="Restoring and checking…"
         disabled={busy}
         onConfirm={restore}
-      />
+      >
+        {countOf(statements, "statement is", "statements are")} written into{" "}
+        {state.sheet === "missing" ? "a new Google Sheet" : "your empty Google Sheet"}.
+      </ConsentAction>
     </Card>
   );
 }

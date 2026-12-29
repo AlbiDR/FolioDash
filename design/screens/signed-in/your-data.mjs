@@ -16,7 +16,9 @@ const OPEN = {
     P.para(p, "This creates a FolioDash folder in your Google Drive and moves your sheet into it. It stays the same file, with the same link and history. A second file, FolioDash statements, is added with a readable copy of each of your 248 bank statements. From then on, a backup is made every week.", "color/text");
     P.disclosure(p, "What organizing changes");
     P.para(p, "Your sheet still has 248 tabs of bank statements. Once your statement archive holds the same pages, they can go. Any tab you changed stays.", "color/text");
-    P.check(p, "Also remove the 248 old bank tabs", false);
+    text(p, "Remove the 248 old bank tabs too?", "small/semibold", "color/text", { fill: true });
+    P.yesNo(p, phone);
+    P.hint(p, "They stay unless you choose Yes.");
     P.actions(p, phone, [["Organize your data", "Accent"]]);
   },
   Backups: (p) => {

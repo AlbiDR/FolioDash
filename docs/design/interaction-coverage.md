@@ -164,9 +164,9 @@ One row is a source template; a fund-link template can render many controls. All
 | b9a4846e7d85-1 | [account-client-id.tsx:41](../../src/interfaces/web/features/account/sections/account-client-id.tsx#L41) | button / action | Save client ID | SOURCE CLASSIFIED; STATES OPEN |
 | 7d606f96651c-1 | [account-foot.tsx:18](../../src/interfaces/web/features/account/sections/account-foot.tsx#L18) | button / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
 | 461466140e63-1 | [account-place-card.tsx:17](../../src/interfaces/web/features/account/sections/account-place-card.tsx#L17) | a / action | place-link | SOURCE CLASSIFIED; STATES OPEN |
-| 99214724a044-1 | [account-recovery.tsx:97](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L97) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
-| c5bbd932dafe-1 | [account-tools.tsx:94](../../src/interfaces/web/features/account/sections/account-tools.tsx#L94) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 758fcc710471-1 | [account-tools.tsx:144](../../src/interfaces/web/features/account/sections/account-tools.tsx#L144) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| 99214724a044-1 | [account-recovery.tsx:101](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L101) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| c5bbd932dafe-1 | [account-tools.tsx:95](../../src/interfaces/web/features/account/sections/account-tools.tsx#L95) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 758fcc710471-1 | [account-tools.tsx:149](../../src/interfaces/web/features/account/sections/account-tools.tsx#L149) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 00b91cabc489-1 | [activity-view.tsx:218](../../src/interfaces/web/features/activity/activity-view.tsx#L218) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:129](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L129) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:154](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L154) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
@@ -174,9 +174,9 @@ One row is a source template; a fund-link template can render many controls. All
 | faa2e18d2593-1 | [checkpoints-view.tsx:223](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L223) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4d949a683bb7-1 | [checkpoints-view.tsx:237](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L237) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:297](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L297) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
-| 4936bb755018-1 | [expense-data-tools.tsx:164](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L164) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4bb57375429c-1 | [expense-data-tools.tsx:182](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L182) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
-| 2059f98f6ef4-1 | [expense-data-tools.tsx:232](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L232) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
+| 4936bb755018-1 | [expense-data-tools.tsx:162](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L162) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4bb57375429c-1 | [expense-data-tools.tsx:180](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L180) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
+| 2059f98f6ef4-1 | [expense-data-tools.tsx:236](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L236) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
 | 72916ead97a3-1 | [expense-entry-card.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L114) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | dc08a802ec1c-1 | [expense-entry-card.tsx:123](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L123) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
 | 31f623d3d464-1 | [expense-entry-card.tsx:131](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L131) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |

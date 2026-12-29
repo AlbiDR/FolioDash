@@ -32,19 +32,19 @@ const assertions = await runSyntheticJourney({
       "window.syntheticRestore.writes()===0 && window.syntheticRestore.commands()===0",
       "previewing a backup writes nothing",
     );
-    await check(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore expense history').disabled",
-      "restore stays disabled until confirmed",
+    await click("Restore expense history");
+    await waitFor(
+      async () => (await evaluate(text("Restore this history into your empty expense record?"))) === true,
+      "restore asks before it acts",
     );
-    await evaluate("document.querySelector('.review-adjustments input[type=checkbox]').click()");
     await check(
-      "![...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore expense history').disabled",
-      "confirmation enables restore",
+      "window.syntheticRestore.writes()===0 && window.syntheticRestore.commands()===0",
+      "asking writes nothing",
     );
 
     // A lost answer is unknown: restore cannot be submitted again; only the original is checked.
     await evaluate("window.syntheticRestore.loseAnswerAndFirstCheck()");
-    await click("Restore expense history");
+    await click("Yes, restore it");
     await waitFor(
       async () =>
         (await evaluate(
