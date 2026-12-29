@@ -138,7 +138,9 @@ function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, t
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const live = (file, name, x, y) => livePicture(on, sc.live, file, name, x, y);
   const size = (nodeId) => get(on, [nodeId])[0].height;
-  const X = [0, 430, 950, 2430]; // desktop columns are the content alone; the sidebar and header have their own pages // live phone, proposal phone, live desktop, proposal desktop
+  // live phone, proposal phone, live desktop, proposal desktop: 40 between each pair. Desktop columns are the content alone (1185);
+  // a desktop popup is photographed with the page behind it (1440), so its proposal stands further right.
+  const X = [0, 430, 950, 2175], POPUP_X = 2430;
   X.forEach((x, i) => place(id(heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
   let y = Math.max(live("phone-light", "phone", X[0], 0), live("desktop-light", "desktop", X[2], 0), size(id(phoneRef)), size(id(desktopRef)));
@@ -147,10 +149,10 @@ function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, t
   popups.forEach((p, i) => {
     y += 200;
     place(id(titles[i]), 0, y - 72);
-    columns[i].forEach((c, n) => c && place(id(c), X[n], y - 32));
+    columns[i].forEach((c, n) => c && place(id(c), n === 3 ? POPUP_X : X[n], y - 32));
     const tall = Math.max(live(popupFile("phone", p.title), "phone popup", X[0], y), live(popupFile("desktop", p.title), "desktop popup", X[2], y), size(id(p.phone)), size(id(p.desktop)));
     place(id(p.phone), X[1], y);
-    place(id(p.desktop), X[3], y);
+    place(id(p.desktop), POPUP_X, y);
     y += tall;
   });
   y += 240;
@@ -162,9 +164,9 @@ function sideBySide(on, sc, [phoneRef, desktopRef, sheetRef], { popups, heads, t
 function sidebarPage(on, sc, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const height = livePicture(on, sc.live, "desktop-light-navigation", "sidebar", 0, 0);
-  sidebar.states.forEach((s, i) => place(id(s), 280 + i * 240 + 16, 16, { height: height - 32 }));
+  sidebar.states.forEach((s, i) => place(id(s), 264 + i * 240, 16, { height: height - 32 }));
   livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", 1560, 0);
-  [0, 296, 1560].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
+  [0, 264, 1560].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
 
@@ -172,9 +174,9 @@ function sidebarPage(on, sc, sheetRef) {
 function navbarPage(on, sc, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   livePicture(on, sc.live, "phone-light-navigation", "navbar", 0, 0);
-  navbar.states.forEach((s, i) => place(id(s), 486, i * 72, { width: 358 })); // 16 in from each side of a 390 phone
+  navbar.states.forEach((s, i) => place(id(s), 398, i * 72, { width: 358 })); // 16 in from each side of a 390 phone
   livePicture(on, sc.live, "phone-dark-navigation", "navbar, dark", 940, 0);
-  [0, 470, 940].forEach((x, i) => place(id(navbar.heads[i]), x, -48));
+  [0, 398, 940].forEach((x, i) => place(id(navbar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
 
@@ -182,14 +184,14 @@ function navbarPage(on, sc, sheetRef) {
 function headerPage(on, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const live = (i, file, name, x, y) => livePicture(on, header.bars[i].live, file + "-header", `${header.bars[i].live} ${name}`, x, y);
-  const X = [0, 430, 950, 2175], ROW = 120; // 40 between a live bar and its proposal
+  const X = [0, 398, 950, 2175], ROW = 120; // 40 between a live bar and its proposal
   X.forEach((x, i) => place(id(header.heads[i]), x, -48));
   header.bars.forEach((bar, i) => {
     const y = i * ROW; // each proposal is centered on the live header beside it
     live(i, "phone-light", "header, phone", X[0], y);
-    place(id(bar.phone), X[1] + 16, y + 4, { width: 358 });
+    place(id(bar.phone), X[1], y + 4, { width: 358 });
     live(i, "desktop-light", "header, desktop", X[2], y);
-    place(id(bar.desktop), X[3] + 16, y + 12, { width: 1153 });
+    place(id(bar.desktop), X[3], y + 12, { width: 1153 });
   });
   const dark = header.bars.length * ROW + 120;
   place(id(header.heads[4]), 0, dark - 48);
@@ -207,7 +209,7 @@ for (const [name, refs] of made) {
   const sc = screens.find((s) => s.page === name);
   if (pairs[name]) {
     const top = sideBySide(on, sc, refs, pairs[name]);
-    placeSignedIn({ get, on, id, made: signedIn[name] ?? [], top, x: [430, 2430] });
+    placeSignedIn({ get, on, id, made: signedIn[name] ?? [], top, x: [430, 2175] });
     continue;
   }
   if (name === "Sidebar") { sidebarPage(on, sc, refs[0]); continue; }
