@@ -94,6 +94,15 @@ function rounded(value: Decimal, scale: number): Decimal {
   return decimalFromParts((value.units * TWO + step) / (step * TWO), scale);
 }
 
+/** The digits up to `scale` decimals, with the rest left off. */
+function cut(value: Decimal, scale: number): Decimal {
+  return value.scale <= scale ? value : decimalFromParts(value.units / TEN ** BigInt(value.scale - scale), scale);
+}
+
+/** Whether two prices are one price at `scale` decimals. Some banks round the longer one, others leave its last digits off. */
+const samePriceAt = (one: Decimal, other: Decimal, scale: number): boolean =>
+  [rounded, cut].some((shortened) => decimalsEqual(shortened(one, scale), shortened(other, scale)));
+
 const scaleOf = (prices: readonly (string | undefined)[]): number =>
   Math.max(0, ...prices.map((price) => (price === undefined ? 0 : (parseDecimal(price)?.scale ?? 0))));
 
@@ -106,7 +115,8 @@ function worth(units: Decimal, price: Decimal, value: EuroCents): boolean {
 
 /**
  * Compares published prices with every statement that names one, digit by digit and with no margin to guess: both are
- * rounded to the decimals the shorter of the two is written with, never fewer than two. One statement can miss, because the bank may have used
+ * shortened to the decimals the shorter of the two is written with, never fewer than two, by rounding or by leaving digits
+ * off. One statement can miss, because the bank may have used
  * a price that was corrected later, so the fund matches when at least as many statements agree as do not.
  */
 export function priceVerdict(series: PriceSeries, stated: readonly StatedPrice[]): PriceVerdict {
@@ -114,7 +124,10 @@ export function priceVerdict(series: PriceSeries, stated: readonly StatedPrice[]
     LEAST_DECIMALS,
     Math.min(scaleOf(series.map(({ price }) => price)), scaleOf(stated.map(({ price }) => price))),
   );
+  const begin = series[0]?.date;
   const last = series.at(-1)?.date;
+  const reaches = (first: IsoDate, day: IsoDate): boolean =>
+    begin !== undefined && last !== undefined && begin <= first && last >= day;
   let same = 0;
   let different = 0;
   for (const statement of stated) {
@@ -126,11 +139,12 @@ export function priceVerdict(series: PriceSeries, stated: readonly StatedPrice[]
     const units = parseDecimal(statement.units ?? "");
     const agrees =
       price !== null
-        ? near.some((published) => decimalsEqual(rounded(published, scale), rounded(price, scale)))
+        ? near.some((published) => samePriceAt(published, price, scale))
         : units !== null && near.some((published) => worth(units, published, statement.value));
     if (agrees) same++;
-    // Without a listed price a difference may only mean another currency, and a price still to come may be the one used.
-    else if (price !== null && near.length > 0 && last !== undefined && last >= statement.date) different++;
+    // Without a listed price a difference may only mean another currency. And the price the bank used must be one that
+    // could be here: not one from before the first day known, nor one still to come.
+    else if (price !== null && first !== null && reaches(first, statement.date)) different++;
   }
   if (same > 0 && same >= different) return "matches";
   return different > 0 ? "differs" : "unconfirmed";

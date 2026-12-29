@@ -123,13 +123,19 @@ describe("what is said of the prices", () => {
   const at = (price: string, currency = "EUR", date = "2026-12-11") => [
     { date: day(date), value: 0 as EuroCents, price, currency },
   ];
-  const saved = book(
+  const newest = book(
     [entry("GOOD", TODAY), "2026-12-11"],
     [entry("BAD", TODAY), "2026-12-14"],
     [entry("EMPTY", TODAY), ""],
     [entry("POUNDS", TODAY), "2026-12-15"],
     [entry("SOLD", TODAY), "2026-12-11"],
   );
+  // Known from well before its statement, so a difference counts.
+  const early = { date: day("2026-12-01"), price: "10" };
+  const saved: PriceBook = {
+    ...newest,
+    prices: { ...newest.prices, BAD: [early, ...(newest.prices["BAD"] ?? [])] },
+  };
   const funds = [
     fund("GOOD", { stated: at("10") }),
     fund("BAD", { stated: at("99", "EUR", "2026-12-14") }),

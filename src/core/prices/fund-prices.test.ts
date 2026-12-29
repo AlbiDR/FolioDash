@@ -61,10 +61,23 @@ describe("laying an answer over the saved prices", () => {
 });
 
 describe("whether published prices belong to the fund on the statements", () => {
-  const prices = series(["2026-03-26", "12.34"], ["2026-03-27", "12.41"], ["2026-04-02", "12.6"]);
+  const prices = series(
+    ["2026-03-20", "12.29"],
+    ["2026-03-26", "12.34"],
+    ["2026-03-27", "12.41"],
+    ["2026-04-02", "12.6"],
+  );
 
   it("matches the last price before the statement, rounded to the decimals both have", () => {
     expect(priceVerdict(prices, [stated("2026-03-31", { price: "12.412", currency: "EUR" })])).toBe("matches");
+  });
+  it("matches a bank that leaves the last digits off instead of rounding", () => {
+    const longer = series(["2026-03-20", "12.3011"], ["2026-03-27", "12.4186"], ["2026-03-31", "12.5279"]);
+    const says = (price: string) => priceVerdict(longer, [stated("2026-03-31", { price })]);
+    expect(says("12.418")).toBe("matches");
+    expect(says("12.419")).toBe("matches");
+    expect(says("12.417")).toBe("differs");
+    expect(says("12.420")).toBe("differs");
   });
   it("differs when the statement names another price", () => {
     expect(priceVerdict(prices, [stated("2026-03-31", { price: "14.31" })])).toBe("differs");
@@ -79,6 +92,11 @@ describe("whether published prices belong to the fund on the statements", () => 
     expect(priceVerdict(prices, [stated("2026-04-05", { price: "13" })])).toBe("unconfirmed");
     expect(priceVerdict(prices, [stated("2025-12-31", { price: "13" })])).toBe("unconfirmed");
     expect(priceVerdict([], [stated("2026-03-31", { price: "12.41" })])).toBe("unconfirmed");
+  });
+  it("holds nothing against a statement whose price may be from before the first day known", () => {
+    const early = stated("2026-03-25", { price: "12.27" });
+    expect(priceVerdict(prices, [early])).toBe("unconfirmed");
+    expect(priceVerdict(prices, [early, stated("2026-03-31", { price: "12.41" })])).toBe("matches");
   });
   it("uses the shares and the value when a typed statement names no price", () => {
     const typed = (value: number): StatedPrice => stated("2026-03-31", { units: "100.5", value: value as EuroCents });
