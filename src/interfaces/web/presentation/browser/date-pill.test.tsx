@@ -230,3 +230,26 @@ it("stays in bounds when the plot narrows during a glide", async () => {
     expect(bounds.right).toBeLessThanOrEqual(plot.right + 1);
   }
 });
+
+it("shortens what the observation is in steps as the plot narrows, on one line and at one height", () => {
+  const detail = ["Statement of 7 of 8 funds", "Statement of 7 of 8", "Statement 7/8"] as const;
+  const shownAt = (width: number): { words: string | null; height: number } => {
+    host.style.width = `${String(width)}px`;
+    render(<DatePill text="25 Nov" detail={detail} details={[detail, "Estimated"]} anchor={0.5} order={0} />, host);
+    const box = host.querySelector(".date-pill-detail > .fit-text")?.getBoundingClientRect() ?? new DOMRect();
+    const shown = [
+      ...host.querySelectorAll<HTMLElement>(".date-pill-detail :is(.fit-text-words, .fit-text-last)"),
+    ].find((node) => {
+      const place = node.getBoundingClientRect();
+      return place.width > 1 && Math.abs(place.top - box.top) < 2;
+    });
+    return { words: shown?.dataset["words"] ?? shown?.textContent ?? null, height: box.height };
+  };
+  const roomy = shownAt(400);
+  expect(roomy.words).toBe(detail[0]);
+  const seen = [360, 170, 150, 130, 110, 100].map(shownAt);
+  expect([...new Set(seen.map(({ words }) => words))]).toEqual([...detail]);
+  for (const { height } of seen) expect(height).toBeCloseTo(roomy.height, 1);
+  // The full words are the text whatever is drawn.
+  expect(host.querySelector(".date-pill-detail > .fit-text")?.textContent).toBe(detail[0]);
+});

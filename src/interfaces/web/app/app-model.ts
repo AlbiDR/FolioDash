@@ -56,7 +56,8 @@ export interface SourceStatus {
   readonly short: string;
 }
 
-// The full sentence is the accessible name everywhere. On phones only the short word, always contained in it, is drawn.
+// The full sentence is the accessible name everywhere. A phone and a narrow bar draw only the short
+// words, always contained in it.
 // Only a state that asks something of the person is shown: healthy Google syncing, the demo (which has its own notice)
 // and a quick access renewal show nothing.
 export function sourceOf(data: SessionState, needsAttention: boolean): SourceStatus | null {

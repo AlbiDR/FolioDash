@@ -1,18 +1,14 @@
 import type { JSX } from "preact";
+import { FitText } from "../../shared/ui/words/fit-text";
 import type { SourceStatus } from "../app-model";
 
-/** The status in words: a dot, the full sentence, and on phones the short word the sentence contains. */
+/** The status in words: a dot, and the full sentence or the short words it contains, as the bar has room. */
 export function SourceLabel(props: { readonly source: SourceStatus }): JSX.Element {
   const { source } = props;
   return (
     <>
       <span class="status-dot" aria-hidden="true" />
-      <span class="source-label">
-        <span class="source-full">{source.label}</span>
-        <span class="source-short" aria-hidden="true">
-          {source.short}
-        </span>
-      </span>
+      <FitText words={[source.label, source.short]} />
     </>
   );
 }

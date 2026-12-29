@@ -115,9 +115,9 @@
   --dot: var(--color-caution-mark);
   position: relative;
   display: inline-flex;
-  /* The title gives way first; the status keeps its words whole, the short word below 60rem. */
+  /* Without room for its full sentence the status draws its short words (FitText), before the title is cut. */
   flex: 0 1 auto;
-  min-width: min-content;
+  min-width: 0;
   align-items: center;
   gap: var(--space-2);
   height: var(--control-compact);
@@ -148,6 +148,7 @@ button.status-chip {
  * color because it says where every figure on the screen comes from. */
 .status-chip.demo-chip {
   --dot: var(--color-accent);
+  min-width: min-content;
   color: var(--color-text);
   white-space: nowrap;
 }
@@ -203,23 +204,12 @@ button.status-chip {
   background: var(--dot);
 }
 
-.source-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Phones and a narrow bar draw the short word; the full sentence stays the accessible name. */
-.source-short {
-  display: none;
-}
+/* Phones and a narrow bar draw the short words even where the full sentence would fit, and always whole; the full sentence
+ * stays the accessible name. */
 @container topbar (max-width: 60rem) {
-  .source-full {
-    display: none;
-  }
-  .source-short {
-    display: inline;
+  .status-chip {
+    --fit-words: shortest;
+    min-width: min-content;
   }
 }
 .privacy-toggle {

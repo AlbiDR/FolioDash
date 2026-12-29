@@ -156,7 +156,9 @@ src/
                 ├── browser/
                 ├── drawings/
                 ├── motion/
-                └── storage/
+                ├── storage/
+                └── words/
+                    └── browser/
 ```
 
 ```text

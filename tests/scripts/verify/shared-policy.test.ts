@@ -323,6 +323,41 @@ describe("shared component contract", () => {
     ).toEqual([]);
   });
 
+  it("refuses words in two lengths swapped by a stylesheet or by a flag for the window's width", () => {
+    expect(
+      rules(
+        check(
+          "features/x/view.tsx",
+          [
+            '<b><span class="source-full">{a.label}</span><span class="source-short" aria-hidden="true">{a.short}</span></b>;',
+            '<b><i class="long">Saturday</i><i class="short">Sat</i></b>;',
+            'const a = narrow ? "Tap to sync" : "Saved on this device · tap to sync";',
+            "const b = !isPhone ? `${n} of 8 funds` : `${n}/8`;",
+          ].join("\n"),
+        ),
+      ),
+    ).toEqual(["short-words-by-hand", "short-words-by-hand", "short-words-by-hand", "short-words-by-hand"]);
+  });
+
+  it("accepts FitText, one length alone, the lengths of two different things, and a flag that chooses no words", () => {
+    expect(
+      check(
+        "features/x/view.tsx",
+        [
+          "<FitText words={[source.label, source.short]} />;",
+          '<b><span class="chart-swatch-short" /><span class="chart-swatch" /></b>;',
+          '<b><span class="month-short">Dec</span><span class="title-long">Portfolio</span></b>;',
+          "<b>{wide && <SidebarToggle />}</b>;",
+          "const size = wide ? 20 : 16;",
+          'const word = open ? "Close" : "Open the list";',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+    expect(
+      check("shared/ui/words/fit-text.tsx", '<b><i class="words-full">a b</i><i class="words-short">a</i></b>;'),
+    ).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

@@ -57,13 +57,12 @@
 /* The kind shown and every kind the chart can show share one cell: the hidden ones only hold the width. */
 .date-pill-detail > * {
   grid-area: 1 / 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .date-pill-sizer {
   visibility: hidden;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .chart-plot:has(.chart-date-control input:focus-visible) .date-pill-content {

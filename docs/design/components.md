@@ -60,6 +60,23 @@ Each component of the [design file](../../design/README.md) becomes one componen
 | An entry names a component that exists, one for one, with the same name                                                       | **Not yet enforced.** `node design/drift.mjs` prints how many entries name one, and fails on none; belongs in `verify:design`                            |
 | Files in subfolders of `shared/controls/` and `presentation/`, and in `shared/ui/` and `shared/motion/`, are in the catalogue | **Not yet enforced**; they are listed when they carry `@catalogue`; belongs in `verify:docs`                                                             |
 
+## When words do not fit
+
+Owner direction, 2026-12-29. **Shorten the words before moving or cutting anything.** Give [FitText](../../src/interfaces/web/shared/ui/words/fit-text.tsx) every length, longest first, and it shows the longest that fits the room it has.
+
+1. **Shorten:** "Google unavailable · device copy", then "Device copy".
+2. **Move:** only when the shortest words have no room, the layout changes (the [compression ladder](portfolio-mobile-redesign.md)).
+3. **Cut:** an ellipsis is the last resort, for words nobody can shorten, such as a fund's name.
+
+- **Every length means the same.** If a shorter one would say less than a person needs, or something else, it is not a length.
+- **Money is never shortened, clipped or cut.** An amount, a percentage or a date with an amount is not given to FitText.
+- **A screen reader always gets the full words.**
+- **A new or changed length is new wording,** so the owner sees it first.
+
+`npm run verify:shared` (`short-words-by-hand`) refuses two lengths swapped by a stylesheet or by a flag for the window's width. **Not yet enforced:** that every length means the same, that no length holds money, and that an ellipsis was the last resort; review only.
+
+FitText draws no box of its own. A box drawn around it keeps the room it was given when the words shorten, so prefer a place whose width the layout sets. The status in the top bar asks for its short words below 60rem of bar (`--fit-words: shortest`), which keeps its chip as wide as they are.
+
 ## When to make a new one
 
 A pattern becomes a shared component when it is used in **two or more places**, or when getting it wrong once would cost one of these:
@@ -124,6 +141,7 @@ Make it only when its shape can be predicted. With one use and no risk above, wa
 | `reveal-gate-by-hand`    | a button turned off while amounts are hidden, outside a RevealGate                                                                  | RevealGate                                                                   |
 | `button-by-hand`         | a `<button>` outside the shared button, a level written as a class (`primary`, `quiet-action`), or a Button that holds only an icon | Button with its `level`, IconButton, or the component for the kind of action |
 | `card-by-hand`           | the class of a card (`card`, `card-plain`) or of its header (`card-title`, `card-subtitle`, `card-head`) on any element             | Card with its title, words, state and controls, or CardHeader                |
+| `short-words-by-hand` | the same words in two lengths side by side (`x-full`, `x-short`), or words chosen by a flag such as `narrow` | FitText with every length, longest first |
 
 A rule is added when every copy of its pattern has been moved onto the component, so the check never starts with a list of things to fix later. Comments and strings that only mention a pattern are ignored.
 
@@ -269,13 +287,14 @@ The charts a screen places. Their internals stay inside `presentation/charts/`.
 
 Sentences and counts that must read the same on every screen.
 
-| Component              | What it is                                                                                                            | Use it instead of                                                                      | Built from                  | File                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
-| **countOf**            | A count with its words, in the one form every screen uses: "1 fund", "3 funds", "1 day needs", "2 days need".         | writing "1 fund" and "3 funds" by hand                                                 | -                           | [count-text.ts](../../src/interfaces/web/presentation/count-text.ts)                     |
-| **saveText**           | The sentence each screen shows for a save result, by status.                                                          | a screen's own sentence for a save result                                              | countOf, unresolvedSaveText | [save-text.ts](../../src/interfaces/web/presentation/save-text.ts)                       |
-| **signInFailed**       | A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been.            | a screen's own sentence for a failed Google sign-in                                    | -                           | [google-text.ts](../../src/interfaces/web/presentation/google-text.ts)                   |
-| **titleCountOf**       | The same count at the start of a title, where a small number is a word: "One change", "Two statements", "12 changes". | a digit at the start of a title                                                        | countOf                     | [count-text.ts](../../src/interfaces/web/presentation/count-text.ts)                     |
-| **unresolvedSaveText** | What a person reads about a save from before, still without a known result, wherever they meet it.                    | `saveText.unresolved` on the first screen, or a screen's own words for an earlier save | -                           | [unresolved-save-text.ts](../../src/interfaces/web/presentation/unresolved-save-text.ts) |
+| Component              | What it is                                                                                                                    | Use it instead of                                                                            | Built from                  | File                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
+| **countOf**            | A count with its words, in the one form every screen uses: "1 fund", "3 funds", "1 day needs", "2 days need".                 | writing "1 fund" and "3 funds" by hand                                                       | -                           | [count-text.ts](../../src/interfaces/web/presentation/count-text.ts)                     |
+| **FitText**            | Words that shorten in steps when space is tight: the longest of their lengths that fits the room they have, not the window's. | a long and a short form swapped by a breakpoint, or an ellipsis where shorter words would do | -                           | [fit-text.tsx](../../src/interfaces/web/shared/ui/words/fit-text.tsx)                    |
+| **saveText**           | The sentence each screen shows for a save result, by status.                                                                  | a screen's own sentence for a save result                                                    | countOf, unresolvedSaveText | [save-text.ts](../../src/interfaces/web/presentation/save-text.ts)                       |
+| **signInFailed**       | A failed sign-in, followed by what it means here: "Nothing was saved." only where nothing could have been.                    | a screen's own sentence for a failed Google sign-in                                          | -                           | [google-text.ts](../../src/interfaces/web/presentation/google-text.ts)                   |
+| **titleCountOf**       | The same count at the start of a title, where a small number is a word: "One change", "Two statements", "12 changes".         | a digit at the start of a title                                                              | countOf                     | [count-text.ts](../../src/interfaces/web/presentation/count-text.ts)                     |
+| **unresolvedSaveText** | What a person reads about a save from before, still without a known result, wherever they meet it.                            | `saveText.unresolved` on the first screen, or a screen's own words for an earlier save       | -                           | [unresolved-save-text.ts](../../src/interfaces/web/presentation/unresolved-save-text.ts) |
 
 ### Behaviour
 

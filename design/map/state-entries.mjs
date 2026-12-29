@@ -41,9 +41,9 @@ export const stateComponents = {
     unknown: "Whether the app should replace native titles.",
   },
   "Status chip": {
-    app: "SourceLabel inside the header's status link, and the Leave demo mode button", code: ["app/toolbar/source-label.tsx", "app/app-chrome.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
+    app: "SourceLabel inside the header's status link, and the Leave demo mode button", code: ["app/toolbar/source-label.tsx", "shared/ui/words/fit-text.tsx", "app/app-chrome.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
     variants: {}, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "same", notes: ["Phones show the short words, on a row of their own under the title; the full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
+    status: "same", notes: ["The words are a FitText: the full sentence, or the short words when it has no room. Phones and a narrow bar always show the short words; phones on a row of their own under the title; the full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
   },
   "Update chip": {
     app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css"], variants: {}, states: [],

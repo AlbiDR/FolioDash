@@ -281,6 +281,36 @@ export function namesTone(node: Node): boolean {
   return is(inner, "ConditionalExpression") && (namesTone(inner.consequent) || namesTone(inner.alternate));
 }
 
+/** A class that names one length of some words: `source-full`, `label-short`, or `short` alone. */
+const LENGTH_CLASS = /^(?:(.+)-)?(?:full|long|longer|medium|short|shorter|shortest|brief|compact|abbr|abbreviated)$/u;
+
+/** Whether an element holds the same words in two lengths, side by side, for a stylesheet to show one of them. */
+export function holdsTwoLengths(element: Element, source: ParsedSource): boolean {
+  const lengths = new Map<string, string>();
+  for (const child of element.children) {
+    if (!is(child, "JSXElement")) continue;
+    for (const word of new Set(classWords(child.openingElement, source))) {
+      const match = LENGTH_CLASS.exec(word);
+      if (match === null) continue;
+      const stem = match[1] ?? "";
+      const other = lengths.get(stem);
+      if (other !== undefined && other !== word) return true;
+      lengths.set(stem, word);
+    }
+  }
+  return false;
+}
+
+/** The names a flag for a narrow or a wide window goes by: `narrow`, `isPhone`, `wide`. */
+const WIDTH_FLAG = /^(?:is)?(?:narrow|wide|phone|mobile|desktop|compact|small)$/iu;
+
+/** Whether words are chosen by such a flag: `narrow ? "Tap to sync" : "Saved on this device · tap to sync"`. */
+export function wordsByWidth(node: NodeOf<"ConditionalExpression">): boolean {
+  let test = unwrap(node.test);
+  if (is(test, "UnaryExpression") && test.operator === "!") test = unwrap(test.argument);
+  return is(test, "Identifier") && WIDTH_FLAG.test(test.name) && isText(node.consequent) && isText(node.alternate);
+}
+
 /** Whether a function given to a timer moves focus: it calls `.focus(` somewhere in its body. */
 export function focuses(node: Node): boolean {
   let found = false;
