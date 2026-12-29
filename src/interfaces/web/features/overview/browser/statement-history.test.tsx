@@ -2,6 +2,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
+import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundView } from "../fund-view";
 import type { OverviewFund, OverviewModel } from "../model/overview-model";
@@ -30,8 +31,14 @@ const dates = Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1)
 const settled = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 const [short, long] = [950, 1_234_567_890];
 
-function show(width: number, amounts: readonly number[], hidden = false): readonly HTMLTableElement[] {
-  const values = dates.map((_, index) => cents(amounts[index % amounts.length] ?? 0));
+function show(
+  width: number,
+  amounts: readonly number[],
+  hidden = false,
+  days: readonly IsoDate[] = dates,
+  changeable = false,
+): readonly HTMLTableElement[] {
+  const values = days.map((_, index) => cents(amounts[index % amounts.length] ?? 0));
   const latest = {
     value: cents(950),
     netInvested: cents(950),
@@ -49,11 +56,16 @@ function show(width: number, amounts: readonly number[], hidden = false): readon
     netInvested: values,
     latest: { ...latest, gainPercent: 0, monthlyGain: null, monthlyGainPercent: null, share: 1 },
   };
-  const model = { dates, labels: new Map(), months: [], funds: [fund] } as unknown as OverviewModel;
+  const model = { dates: days, labels: new Map(), months: [], funds: [fund] } as unknown as OverviewModel;
+  const holding = { units: null, value: cents(950), moneyIn: cents(0), moneyOut: cents(0) };
+  const snapshots = days.map((date) => ({ date, holdings: { [fund.isin]: holding } }));
+  const corrections = changeable
+    ? ({ ledger: { snapshots }, workbookId: "test", takenBack: null } as unknown as Corrections)
+    : undefined;
   host.style.width = `${String(width)}px`;
   render(
     <PrivacyProvider hidden={hidden}>
-      <FundView model={model} isin={fund.isin} range="All" onRangeChange={() => undefined} />
+      <FundView model={model} isin={fund.isin} range="All" onRangeChange={() => undefined} corrections={corrections} />
     </PrivacyProvider>,
     host,
   );
@@ -103,6 +115,43 @@ it("sets the halves side by side where there is room, each with its heading", as
   expect(right.left).toBeGreaterThan(left.right);
   expect(second.tHead?.getBoundingClientRect().height).toBe(first.tHead?.getBoundingClientRect().height);
   expect(second.tHead?.getBoundingClientRect().height).toBeGreaterThan(15);
+});
+
+/** How much of the card's width each list takes. */
+const shares = (): number[] => {
+  const box = host.querySelector(".statement-columns")?.getBoundingClientRect().width ?? 0;
+  return [...host.querySelectorAll(".statement-list")].map((list) =>
+    Math.round((100 * list.getBoundingClientRect().width) / box),
+  );
+};
+
+async function choose(year: string): Promise<void> {
+  const select = host.querySelector(".history-year select") as HTMLSelectElement;
+  select.value = year;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+  await settled();
+}
+
+it.each([
+  ["wide", 960, false],
+  ["a phone", 326, false],
+  ["wide, while picking", 960, true],
+  ["a phone, while picking", 326, true],
+] as const)("gives a year's only list the whole width: %s", async (_, width, picking) => {
+  const days = ["2025-12-15" as IsoDate, ...dates];
+  show(width, [short], false, days, picking);
+  if (picking) (host.querySelector(".fix-start") as HTMLButtonElement).click();
+  await settled();
+  const long = width > 800 ? [49, 49] : [100, 100];
+  expect(shares()).toEqual(long);
+  await choose("2025");
+  expect(shares()).toEqual([100]);
+  // Alone, the list keeps the rounded corners of its last row.
+  const last = host.querySelector(".history-list tbody tr:last-child") as HTMLElement;
+  await Promise.all(last.getAnimations().map((animation) => animation.finished));
+  expect(parseFloat(getComputedStyle(last).borderEndStartRadius)).toBeGreaterThan(0);
+  await choose("2026");
+  expect(shares()).toEqual(long);
 });
 
 it("offers no way to change anything where nothing can be changed", () => {

@@ -7,7 +7,8 @@ const SIDE_BY_SIDE = 47.5;
 const CLEARED = 0.45;
 
 /**
- * Two lists side by side where their box has room, one under the other where it has not. This alone decides, by setting
+ * Two lists side by side where their box has room, one under the other where it has not. A list alone always takes the
+ * whole box. This alone decides, by setting
  * `data-split`: a second rule elsewhere could disagree with it and leave one list without its heading.
  *
  * Crossing the width moves the same two tables in two beats, so neither crosses the other: the second clears downward,
@@ -18,9 +19,10 @@ export function useSplitLists(box: { readonly current: HTMLDivElement | null }, 
   useLayoutEffect(() => {
     const element = box.current;
     if (element === null) return;
-    const wide = (): boolean =>
+    const sideBySide = (): boolean =>
+      element.childElementCount > 1 &&
       element.clientWidth >= SIDE_BY_SIDE * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    let split = wide();
+    let split = sideBySide();
     element.toggleAttribute("data-split", split);
     // Splitting restyles the rows' corners and edges. They are read first and the rows may move only from here on, so
     // opening the page animates none of them.
@@ -28,7 +30,7 @@ export function useSplitLists(box: { readonly current: HTMLDivElement | null }, 
     element.setAttribute("data-laid-out", "");
     let again = 0;
     const observer = new ResizeObserver(() => {
-      if (wide() === split) return;
+      if (sideBySide() === split) return;
       split = !split;
       // The move changes this box's own height, which the observer would report within the same frame and give up on.
       observer.disconnect();
@@ -58,7 +60,6 @@ export function useSplitLists(box: { readonly current: HTMLDivElement | null }, 
       // the new places are read, or they would be read under it (R4, turn from where it is).
       for (const part of [element, ...parts]) motion.stop(part);
       element.toggleAttribute("data-split", split);
-      if (parts.length < 2) return;
       const to = read();
       const style = getComputedStyle(element);
       const { duration, easing } = timingFrom(style, "--time-page", "--ease-morph");

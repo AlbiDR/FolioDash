@@ -145,7 +145,11 @@
 .statement-columns:not([data-split]) .history-continued thead th {
   line-height: 0;
 }
-.statement-columns:not([data-split]) > :first-child .history-list:not([data-picking]) tbody tr:last-child {
+.statement-columns:not([data-split])
+  > :first-child:not(:last-child)
+  .history-list:not([data-picking])
+  tbody
+  tr:last-child {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
