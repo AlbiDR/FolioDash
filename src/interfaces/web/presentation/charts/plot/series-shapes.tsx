@@ -53,7 +53,13 @@ export function SeriesShapes(props: {
         </defs>
       )}
       {first && (
-        <AreaShading id={props.id} areas={(filled ?? entry).areas} foot={props.foot} filled={filled !== null} />
+        <AreaShading
+          id={props.id}
+          areas={(filled ?? entry).areas}
+          lines={(filled ?? entry).paths}
+          foot={props.foot}
+          filled={filled !== null}
+        />
       )}
       {(filled === null ? entry.paths : []).map((d) => (
         <path key={d} class="line" d={d} fill="none" />

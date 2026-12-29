@@ -160,7 +160,7 @@
   transform: scale(calc(1 / var(--camera-x)), calc(1 / var(--camera-y)));
   transition: none;
 }
-[data-morphing] .chart-series path.line {
+[data-morphing] .chart-series :is(path.line, path.area-cut) {
   vector-effect: non-scaling-stroke;
 }
 .camera-ghost,

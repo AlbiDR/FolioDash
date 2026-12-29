@@ -21,6 +21,8 @@ export function holdShade(root: Element, foot: number): HeldShade | null {
     areas: [...shade.querySelectorAll<SVGPathElement>("path.area")],
     fills: [...shade.querySelectorAll<SVGPathElement>("path.area-fill")],
     layers: [...shade.querySelectorAll<SVGPathElement>("path.area-layer")],
+    cuts: [...shade.querySelectorAll<SVGPathElement>("path.area-cut")],
+    lines: [...(shade.parentElement?.querySelectorAll<SVGPathElement>("path.line") ?? [])],
     gradient: shade.querySelector("linearGradient"),
     stops: [...shade.querySelectorAll("stop")],
   }));
@@ -28,7 +30,7 @@ export function holdShade(root: Element, foot: number): HeldShade | null {
   const hold = createHold();
   return {
     follow: (map) => {
-      for (const { areas, fills, layers, gradient, stops } of held) {
+      for (const { areas, fills, layers, cuts, lines, gradient, stops } of held) {
         const drawn = areas.map((area) => area.getAttribute("d") ?? "");
         const shade = areaShade(drawn, readShape(drawn), (foot - map.translateY) / map.scaleY, 1 / map.scaleX);
         if (shade === null || gradient === null) continue;
@@ -37,6 +39,9 @@ export function holdShade(root: Element, foot: number): HeldShade | null {
         });
         layers.forEach((layer, index) => {
           hold.set(layer, "d", shade.layers[index] ?? "");
+        });
+        cuts.forEach((cut, index) => {
+          hold.set(cut, "d", lines[index]?.getAttribute("d") ?? "");
         });
         hold.set(gradient, "x1", shade.start.toFixed(3));
         hold.set(gradient, "x2", shade.end.toFixed(3));

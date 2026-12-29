@@ -225,3 +225,24 @@ it("goes on with the names of the axes as strong as they are drawn when a second
   expect(now.size).toBeGreaterThan(0);
   for (const [name, opacity] of now) expect(Math.abs(opacity - (midway.get(name) ?? 0)), name).toBeLessThan(0.02);
 });
+
+it("starts the color under the line at the line's lower edge, still and on the way", async () => {
+  const cutAndLine = (): readonly string[][] =>
+    ["path.area-cut", "path.line"].map((kind) =>
+      [...(layers().at(-1)?.querySelectorAll(kind) ?? [])].flatMap((path) => {
+        const { strokeWidth, vectorEffect } = getComputedStyle(path);
+        return [path.getAttribute("d") ?? "", strokeWidth, vectorEffect];
+      }),
+    );
+  draw("All", 0, "month");
+  await drawn();
+  const [stillCut, stillLine] = cutAndLine();
+  expect(stillLine).not.toEqual([]);
+  expect(stillCut).toEqual(stillLine);
+  draw("1M", 240, "day");
+  await takeOff();
+  await at(0.4);
+  const [movingCut, movingLine] = cutAndLine();
+  expect(movingLine).not.toEqual(stillLine);
+  expect(movingCut).toEqual(movingLine);
+});

@@ -141,6 +141,9 @@
 
 .chart-series path.line {
   stroke: var(--series-color);
+}
+/* The color under a line leaves out exactly the line (plot/area-shading.tsx). */
+.chart-series :is(path.line, path.area-cut) {
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;

@@ -15,6 +15,8 @@ const gray = (light: number): string => {
 export const AreaShading = memo(function AreaShading(props: {
   readonly id: string;
   readonly areas: readonly string[];
+  /** The line over the fill, which the color starts below. */
+  readonly lines: readonly string[];
   readonly foot: number;
   /** The shape changes with the axes and keeps its element, as the filled line does. */
   readonly filled: boolean;
@@ -28,6 +30,11 @@ export const AreaShading = memo(function AreaShading(props: {
         <mask id={picture}>
           {shade.layers.map((d, index) => (
             <path key={index} class="area-layer" d={d} fill={gray(LAYER_LIGHT[index] ?? 0)} />
+          ))}
+          {/* Black lets nothing through: the color starts at the line's lower edge, not at its middle, where it showed
+              through the lower half of a line that is quiet because it is estimated. */}
+          {props.lines.map((d, index) => (
+            <path key={`cut-${String(index)}`} class="area-cut" d={d} fill="none" stroke={gray(0)} />
           ))}
         </mask>
         <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={shade.start} x2={shade.end} y1={0} y2={0}>
