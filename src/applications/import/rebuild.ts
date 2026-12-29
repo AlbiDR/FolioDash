@@ -1,6 +1,11 @@
 import type { SourceRecord } from "./statement-source";
 import { canonicalJson } from "../../core/integrity/canonical-json";
-import { type FundCommand, type StatementInput, applyImport } from "../../core/statements/import-plan";
+import {
+  type FundCommand,
+  type StatementInput,
+  applyImport,
+  withCorrectedValues,
+} from "../../core/statements/import-plan";
 import type { IsoDate } from "../../core/values/iso-date";
 import { EMPTY_LEDGER, type LedgerState, type Snapshot, type StatementCadence } from "../../core/portfolio/ledger";
 import { type RawSheet, parseStoredSheet } from "../../core/statements/raw-sheet";
@@ -81,7 +86,8 @@ export function replayedMonth(
   commands: readonly FundCommand[],
   cadence: StatementCadence = "monthly",
 ): Snapshot | undefined {
-  const replayed = applyImport(before(ledger, index), statement, date, commands, "replay", cadence);
+  const corrected = withCorrectedValues(statement, commands);
+  const replayed = applyImport(before(ledger, index), corrected, date, commands, "replay", cadence);
   return replayed.ok ? replayed.state.snapshots[index] : undefined;
 }
 

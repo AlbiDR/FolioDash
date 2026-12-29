@@ -3,6 +3,7 @@ import { cents, date, interpret, twoSavedMonths } from "../../../tests/fixtures/
 import { fromSpreadsheetSerial, toSpreadsheetSerial } from "../../core/values/iso-date";
 import { parseStoredSheet } from "../../core/statements/raw-sheet";
 import { validateLedger } from "../../core/portfolio/ledger";
+import { amendStatement } from "../../core/statements/statement-change";
 import { applyImport } from "../../core/statements/import-plan";
 import { rebuildLedger, verifyRebuild } from "./rebuild";
 
@@ -27,6 +28,29 @@ describe("verifyRebuild", () => {
       differing: [],
       unreadable: [],
     });
+  });
+
+  it("takes a value the person corrected in place of the statement's own", () => {
+    const { ledger, sources } = twoSavedMonths();
+    const saved = ledger.snapshots[1];
+    const [isin, holding] = Object.entries(saved?.holdings ?? {})[0] ?? [];
+    if (saved === undefined || isin === undefined || holding === undefined) throw new Error("No holding.");
+    const value = cents(holding.value + 500);
+    const correction = { isin, value, moneyIn: holding.moneyIn, moneyOut: holding.moneyOut, comment: holding.comment };
+    const amended = amendStatement(ledger, saved.date, correction, "corrected");
+    if (!amended.ok) throw new Error(amended.message);
+    expect(verifyRebuild(amended.state, sources, interpret).differing).toEqual([saved.date]);
+    const noted = sources.map((source) =>
+      source.date !== saved.date
+        ? source
+        : {
+            ...source,
+            commands: source.commands.map((command) =>
+              command.isin === isin ? { ...command, correctedValue: value } : command,
+            ),
+          },
+    );
+    expect(verifyRebuild(amended.state, noted, interpret)).toMatchObject({ matching: 2, differing: [] });
   });
 
   it("flags a month whose saved figures no longer match what its statement produces", () => {

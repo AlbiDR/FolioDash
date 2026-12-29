@@ -67,7 +67,7 @@ async function startFixing(): Promise<void> {
   });
 }
 
-it("lets rows be picked only after asking to fix a mistake, and never the very first statement", async () => {
+it("lets rows be picked only after asking to fix a mistake, the very first one too", async () => {
   show();
   expect(picks()).toHaveLength(0);
   await startFixing();
@@ -82,7 +82,7 @@ it("lets rows be picked only after asking to fix a mistake, and never the very f
   button(`Show all of ${year}`)?.click();
   await startFixing();
   await vi.waitFor(() => {
-    expect(find(`.history-list time[datetime="${first}"]`).closest("tr")?.querySelector("button")).toBeNull();
+    expect(find(`.history-list time[datetime="${first}"]`).closest("tr")?.querySelector("button")).not.toBeNull();
   });
 });
 
@@ -109,7 +109,33 @@ it("sends one correction, and while its outcome is unknown offers only the check
     expect(host.textContent).toContain("Check");
   });
   expect(revise).toHaveBeenCalledTimes(1);
-  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", isin, moneyIn: 12_345, moneyOut: 0 });
+  expect(revise.mock.calls[0]?.[0]).toMatchObject({
+    kind: "amend",
+    isin,
+    moneyIn: 12_345,
+    moneyOut: 0,
+  });
   expect(save().disabled).toBe(true);
   expect(locks.at(-1)).toBe(true);
+});
+
+it("sends a corrected value on its own, with the money as it was", async () => {
+  const { revise } = show();
+  await startFixing();
+  picks()[0]?.click();
+  await vi.waitFor(() => {
+    find("#fix-value");
+  });
+  const value = find("#fix-value") as HTMLInputElement;
+  value.value = "1234,56";
+  value.dispatchEvent(new Event("input", { bubbles: true }));
+  const save = (): HTMLButtonElement => find('.statement-fix button[type="submit"]') as HTMLButtonElement;
+  await vi.waitFor(() => {
+    expect(save().disabled).toBe(false);
+  });
+  save().click();
+  await vi.waitFor(() => {
+    expect(revise).toHaveBeenCalledTimes(1);
+  });
+  expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", value: 123_456 });
 });

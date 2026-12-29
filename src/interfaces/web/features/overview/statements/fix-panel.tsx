@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
-import { amendStatement, type MoneyCorrection } from "../../../../../core/statements/statement-change";
+import { amendStatement, type StatementCorrection } from "../../../../../core/statements/statement-change";
 import { formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
 import { MAX_COMMENT_LENGTH } from "../../../../../core/portfolio/ledger";
 import { AmountField, isUnusableAmount } from "../../../presentation/amount-field";
@@ -19,7 +19,7 @@ import { RangeSelector } from "../../../shared/ui/range-selector";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import type { OverviewFund } from "../model/overview-model";
 import type { Corrections } from "./corrections";
-import { answeredMoney, type FixAnswer, needsWords, savedAnswer, type Way } from "./fix-answer";
+import { answeredMoney, answeredValue, type FixAnswer, needsWords, savedAnswer, type Way } from "./fix-answer";
 
 const WAYS = [
   { id: "none", label: "No" },
@@ -41,7 +41,7 @@ function turned(answer: FixAnswer, way: Way): FixAnswer {
 }
 
 /**
- * One statement's money for one fund, to be corrected: what it is about, the question, what the answer changes, then
+ * One statement's figures for one fund, to be corrected: what it is about, its value and the money, what that changes, then
  * save. Mounted for one date at a time, so it always starts from what is saved.
  */
 export function FixForm(props: {
@@ -53,7 +53,7 @@ export function FixForm(props: {
   readonly locked: boolean;
   /** What became of the last save, where it did not simply succeed. */
   readonly outcome: JSX.Element;
-  readonly onSave: (correction: MoneyCorrection) => void;
+  readonly onSave: (correction: StatementCorrection) => void;
   readonly onCancel: () => void;
 }): JSX.Element | null {
   const { corrections, fund, date, saving } = props;
@@ -67,13 +67,19 @@ export function FixForm(props: {
   const previous =
     ledger.snapshots[index - 1]?.holdings[fund.isin] === undefined ? undefined : ledger.snapshots[index - 1];
   const money = answeredMoney(answer);
+  const value = answeredValue(holding, answer);
   const comment = answer.comment.trim();
-  const moneyChanged = money !== null && (money.moneyIn !== holding.moneyIn || money.moneyOut !== holding.moneyOut);
-  const changed = money !== null && (moneyChanged || comment !== holding.comment);
+  // The first statement holds opening balances, so only its value can be fixed.
+  const opening = index === 0;
+  const figuresChanged =
+    money !== null &&
+    value !== null &&
+    (value !== holding.value || money.moneyIn !== holding.moneyIn || money.moneyOut !== holding.moneyOut);
+  const changed = money !== null && value !== null && (figuresChanged || comment !== holding.comment);
   const asksWords = needsWords(holding, answer);
-  const correction = changed && !(asksWords && comment === "") ? { isin: fund.isin, ...money, comment } : null;
+  const correction = changed && !(asksWords && comment === "") ? { isin: fund.isin, value, ...money, comment } : null;
   const result = correction === null ? null : amendStatement(ledger, date, correction, "preview");
-  const after = result?.ok === true && moneyChanged ? figuresOf(corrections, result.state, fund.isin) : null;
+  const after = result?.ok === true && figuresChanged ? figuresOf(corrections, result.state, fund.isin) : null;
   const shown = after ?? fund;
   const closed = shown.status === "closed";
   const invested = fundInvested(closed, shown.latest);
@@ -93,51 +99,64 @@ export function FixForm(props: {
             {formatDateLong(previous.date)} to {formatDateLong(date)}
           </span>
         )}
-        <span>
-          Worth <Amount cents={holding.value} /> on this statement
-        </span>
       </p>
-      <fieldset class="statement-fix-question">
-        <legend>Did you put money in or take it out?</legend>
-        <RangeSelector
-          label="Did you put money in or take it out?"
-          value={answer.way === "both" ? "" : answer.way}
-          onChange={(way) => {
-            setAnswer(turned(answer, way));
+      {holding.status !== "closed" && (
+        <AmountField
+          id="fix-value"
+          label="Value on this statement"
+          currency="sign"
+          value={answer.value}
+          disabled={saving}
+          onInput={(typed) => {
+            setAnswer({ ...answer, value: typed });
           }}
-          options={WAYS}
+          error={wrong(answer.value)}
         />
-        <ShowWhen value={answer.way === "in" || answer.way === "both"}>
-          {() => (
-            <AmountField
-              id="fix-added"
-              label="Amount you put in"
-              currency="sign"
-              value={answer.added}
-              disabled={saving}
-              onInput={(added) => {
-                setAnswer({ ...answer, added });
-              }}
-              error={wrong(answer.added)}
-            />
-          )}
-        </ShowWhen>
-        <ShowWhen value={answer.way === "out" || answer.way === "both"}>
-          {() => (
-            <AmountField
-              id="fix-received"
-              label="Amount you took out"
-              currency="sign"
-              value={answer.received}
-              disabled={saving}
-              onInput={(received) => {
-                setAnswer({ ...answer, received });
-              }}
-              error={wrong(answer.received)}
-            />
-          )}
-        </ShowWhen>
-      </fieldset>
+      )}
+      {opening && <p class="statement-fix-context">This is your first statement, so only its value can be fixed.</p>}
+      {!opening && (
+        <fieldset class="statement-fix-question">
+          <legend>Did you put money in or take it out?</legend>
+          <RangeSelector
+            label="Did you put money in or take it out?"
+            value={answer.way === "both" ? "" : answer.way}
+            onChange={(way) => {
+              setAnswer(turned(answer, way));
+            }}
+            options={WAYS}
+          />
+          <ShowWhen value={answer.way === "in" || answer.way === "both"}>
+            {() => (
+              <AmountField
+                id="fix-added"
+                label="Amount you put in"
+                currency="sign"
+                value={answer.added}
+                disabled={saving}
+                onInput={(added) => {
+                  setAnswer({ ...answer, added });
+                }}
+                error={wrong(answer.added)}
+              />
+            )}
+          </ShowWhen>
+          <ShowWhen value={answer.way === "out" || answer.way === "both"}>
+            {() => (
+              <AmountField
+                id="fix-received"
+                label="Amount you took out"
+                currency="sign"
+                value={answer.received}
+                disabled={saving}
+                onInput={(received) => {
+                  setAnswer({ ...answer, received });
+                }}
+                error={wrong(answer.received)}
+              />
+            )}
+          </ShowWhen>
+        </fieldset>
+      )}
       <ShowWhen value={asksWords}>
         {() => (
           <Field label="What was this money?">
@@ -162,10 +181,10 @@ export function FixForm(props: {
           <strong class="statement-fix-figure">
             <Signed cents={shown.latest?.gain ?? null} />
           </strong>
-          <ShowWhen value={after === null ? undefined : (fund.latest?.gain ?? null)}>
-            {(was) => (
+          <ShowWhen value={was(after?.latest?.gain, fund.latest?.gain)}>
+            {(before) => (
               <span class="statement-fix-was">
-                was <Signed cents={was} />
+                was <Signed cents={before} />
               </span>
             )}
           </ShowWhen>
@@ -175,10 +194,16 @@ export function FixForm(props: {
             <span>{invested.label}</span>
             <strong>{invested.cents === null ? null : <Amount cents={invested.cents} />}</strong>
           </span>
-          <ShowWhen value={after === null ? undefined : fundInvested(fund.status === "closed", fund.latest).cents}>
-            {(was) => (
+          <ShowWhen
+            value={
+              after === null
+                ? undefined
+                : was(invested.cents, fundInvested(fund.status === "closed", fund.latest).cents)
+            }
+          >
+            {(before) => (
               <span class="statement-fix-was">
-                was <Amount cents={was} />
+                was <Amount cents={before} />
               </span>
             )}
           </ShowWhen>
@@ -212,6 +237,11 @@ export function FixForm(props: {
       </div>
     </form>
   );
+}
+
+/** The saved figure, shown as "was" only where the change moves it. */
+function was<Cents>(next: Cents | null | undefined, saved: Cents | null | undefined): Cents | undefined {
+  return next === undefined || saved === null || saved === next ? undefined : saved;
 }
 
 function figuresOf(corrections: Corrections, ledger: LedgerState, isin: string): OverviewFund | null {

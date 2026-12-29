@@ -86,23 +86,25 @@ export function changeStatement(
       };
 }
 
-/** The money of one fund on one saved statement, as it should have been recorded. */
-export interface MoneyCorrection {
+/** One fund's figures on one saved statement, as they should have been recorded. */
+export interface StatementCorrection {
   readonly isin: string;
+  /** What the fund was worth. Left out to keep the saved value. */
+  readonly value?: EuroCents;
   readonly moneyIn: EuroCents;
   readonly moneyOut: EuroCents;
   readonly comment: string;
 }
 
 /**
- * Corrects the money put in or taken out of one fund on the statement of `date`, and recalculates net invested on it and
- * on every later one. Nothing else changes: values are the bank's, and what each statement records as bought or sold
- * stays as it was.
+ * Corrects one fund on the statement of `date`: its value, and the money put in or taken out, from which net invested
+ * is recalculated on it and on every later one. What each statement records as bought or sold stays as it was. The
+ * first statement holds opening balances, so only its value can be corrected.
  */
 export function amendStatement(
   state: LedgerState,
   date: IsoDate,
-  correction: MoneyCorrection,
+  correction: StatementCorrection,
   revision: string,
 ): StatementChangeResult {
   const { isin, moneyIn, moneyOut } = correction;
@@ -111,11 +113,11 @@ export function amendStatement(
   const saved = state.snapshots[index];
   const holding = saved?.holdings[isin];
   if (saved === undefined || holding === undefined) return { ok: false, message: "That statement is no longer saved." };
-  if (index === 0)
-    return {
-      ok: false,
-      message: "The first statement holds opening balances, not money put in or taken out.",
-    };
+  const value = correction.value ?? holding.value;
+  if (index === 0 && (moneyIn !== holding.moneyIn || moneyOut !== holding.moneyOut))
+    return { ok: false, message: "The first statement holds opening balances, not money put in or taken out." };
+  if (!Number.isSafeInteger(value) || value < 0) return { ok: false, message: "A value cannot be negative." };
+  if (holding.status === "closed" && value !== 0) return { ok: false, message: "A sold fund has no value." };
   if ([moneyIn, moneyOut].some((amount) => !Number.isSafeInteger(amount) || amount < 0))
     return { ok: false, message: "Money in and out cannot be negative." };
   if (holding.action === "Closed" && moneyIn !== 0)
@@ -130,16 +132,17 @@ export function amendStatement(
     };
 
   const nameOf = (of: string): string => state.funds.find((fund) => fund.isin === of)?.name ?? of;
+  const corrected =
+    index === 0 ? { ...holding, value } : { ...holding, value, moneyIn, moneyOut, comment, cashVerified: true };
   const amended: Snapshot = {
     ...saved,
-    holdings: {
-      ...saved.holdings,
-      [isin]: { ...holding, moneyIn, moneyOut, comment, cashVerified: true },
-    },
+    fundsSubtotal: (saved.fundsSubtotal + value - holding.value) as EuroCents,
+    holdings: { ...saved.holdings, [isin]: corrected },
   };
   const snapshots = state.snapshots.slice(0, index);
+  if (index === 0) snapshots.push(amended);
   try {
-    for (const snapshot of [amended, ...state.snapshots.slice(index + 1)])
+    for (const snapshot of [...(index === 0 ? [] : [amended]), ...state.snapshots.slice(index + 1)])
       snapshots.push(replay(snapshots.at(-1), snapshot, nameOf));
   } catch (error) {
     if (error instanceof Refusal) return { ok: false, message: error.message };
@@ -270,7 +273,7 @@ function replay(previous: Snapshot | undefined, snapshot: Snapshot, nameOf: (isi
 export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]): readonly FundCommand[] {
   const before = new Map(earlier.map((command) => [command.isin, command]));
   return Object.entries(snapshot.holdings).map(([isin, holding]) => {
-    const { name, listedAs } = before.get(isin) ?? {};
+    const { name, listedAs, correctedValue } = before.get(isin) ?? {};
     return {
       isin,
       action: holding.action,
@@ -280,6 +283,7 @@ export function decisionsFor(snapshot: Snapshot, earlier: readonly FundCommand[]
       ...(holding.action === "Start" ? { openingNetInvested: holding.netInvested } : {}),
       ...(name === undefined ? {} : { name }),
       ...(listedAs === undefined ? {} : { listedAs }),
+      ...(correctedValue === undefined ? {} : { correctedValue }),
     };
   });
 }

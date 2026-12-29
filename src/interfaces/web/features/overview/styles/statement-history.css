@@ -282,11 +282,13 @@
   gap: var(--space-3);
   min-width: 0;
   border: 0;
+  background: none;
 }
+/* A question of the same rank as the value above it, so it reads as that field's label does. */
 .statement-fix-question legend {
   float: left;
   width: 100%;
-  font-size: var(--text-lead);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 .statement-fix :is(.field, .amount-box, .field input) {

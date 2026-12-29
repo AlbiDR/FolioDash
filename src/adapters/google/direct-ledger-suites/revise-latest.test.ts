@@ -127,6 +127,29 @@ describe("changing a saved statement", () => {
     expect((await read()).state.snapshots).toEqual(before.state.snapshots);
   });
 
+  it("records a corrected value beside the bank statement, so the statement still replays to the history", async () => {
+    const { deps, token, workbook, read, change } = await savedThrice();
+    const before = await read();
+    const holding = before.state.snapshots[1]?.holdings[ISIN];
+    if (holding === undefined) throw new Error("No holding.");
+    const value = (holding.value + 700) as typeof holding.value;
+    const corrected = await change("amend-value", before.state.revision, {
+      kind: "amend",
+      of: date("2026-01-02"),
+      isin: ISIN,
+      value,
+      moneyIn: holding.moneyIn,
+      moneyOut: holding.moneyOut,
+      comment: "",
+    });
+    if (corrected.status !== "committed") throw new Error(JSON.stringify(corrected));
+    expect((await read()).state.snapshots[1]?.holdings[ISIN]?.value).toBe(value);
+    const all = await readAllDirect(deps.rest, token, workbook.id, true);
+    if (all.status !== "ok") throw new Error(all.status);
+    const kept = all.sources.find((source) => source.date === date("2026-01-02"));
+    expect(kept?.commands.find((command) => command.isin === ISIN)?.correctedValue).toBe(value);
+  });
+
   it("empties a history of one statement and accepts a new first one", async () => {
     const { deps, token, workbook, read, change } = await savedTwice();
     const one = await change("remove-1", (await read()).state.revision, drop("2026-01-02"));

@@ -289,4 +289,21 @@ describe("correcting the money of a saved statement", () => {
     });
     expect(amendStatement(sold, MARCH, { ...late, moneyIn: cents(5) }, "r2")).toMatchObject({ ok: false });
   });
+
+  it("corrects a value, moving the statement's subtotal with it and no other statement", () => {
+    const before = history();
+    const february = before.snapshots[1];
+    const next = changed(amendStatement(before, FEBRUARY, { ...paid, moneyIn: cents(100), value: cents(1900) }, "r2"));
+    expect(next.snapshots[1]?.holdings[A]).toMatchObject({ value: 1900, netInvested: 1100 });
+    expect(next.snapshots[1]?.fundsSubtotal).toBe((february?.fundsSubtotal ?? 0) + 650);
+    expect(next.snapshots[2]).toEqual(before.snapshots[2]);
+  });
+
+  it("corrects the value on the first statement, and leaves its opening balances", () => {
+    const before = history();
+    const opening = { isin: A, moneyIn: cents(0), moneyOut: cents(0), comment: "", value: cents(1150) };
+    const next = changed(amendStatement(before, JANUARY, opening, "r2"));
+    expect(next.snapshots[0]?.holdings[A]).toEqual({ ...before.snapshots[0]?.holdings[A], value: 1150 });
+    expect(amendStatement(before, JANUARY, { ...opening, value: cents(-1) }, "r2")).toMatchObject({ ok: false });
+  });
 });

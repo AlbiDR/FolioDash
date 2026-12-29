@@ -110,7 +110,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
     text(guide, "Pick the statement that is wrong", "small/semibold", "color/text", { fill: true });
-    text(guide, "You can fix the money you put in or took out. Values come from your bank.", "caption/regular", "color/muted", { fill: true });
+    text(guide, "You can fix its value, and the money you put in or took out.", "caption/regular", "color/muted", { fill: true });
   }
   if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
@@ -127,8 +127,8 @@ export function fixPanel(b, phone) {
   const context = frame(b, { name: "Context", layout: "v", gap: "space/1", sizingH: "fill" });
   text(context, GLOBAL.name, "body/semibold", "color/text", { fill: true });
   text(context, `${before} to ${date}`, "small/regular", "color/muted", { fill: true });
-  text(context, `Worth ${worth} on this statement`, "small/regular", "color/muted", { fill: true });
-  text(b, "Did you put money in or take it out?", "lead/semibold", "color/text", { fill: true });
+  instance(b, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Value on this statement", Amount: worth.replace("€", "") }, full);
+  text(b, "Did you put money in or take it out?", "small/semibold", "color/text", { fill: true });
   const track = frame(b, { name: "Way", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
   ["No", "Put in", "Took out"].forEach((label, i) => instance(track, C.Segment, { State: i === 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 88, sizingV: "fill" }));
   instance(b, C["Amount field"], { Content: "Typed", Interaction: "Rest", Label: "Amount you put in", Amount: "1˙250,00" }, full);

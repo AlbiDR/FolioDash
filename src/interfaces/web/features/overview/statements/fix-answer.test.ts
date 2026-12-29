@@ -1,7 +1,8 @@
+import { typedAmount } from "../../../presentation/figures/italian-decimal";
 import { describe, expect, it } from "vitest";
 import type { Holding } from "../../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../../core/values/money";
-import { answeredMoney, needsWords, savedAnswer } from "./fix-answer";
+import { answeredMoney, answeredValue, needsWords, savedAnswer } from "./fix-answer";
 
 const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = "Keep"): Holding => ({
   value: 100 as EuroCents,
@@ -17,6 +18,7 @@ const holding = (moneyIn: number, moneyOut: number, action: Holding["action"] = 
 describe("the answer in the fix panel", () => {
   it("starts from what is saved", () => {
     expect(savedAnswer(holding(0, 0))).toMatchObject({
+      value: typedAmount(100 as EuroCents),
       way: "none",
       added: "",
       received: "",
@@ -32,6 +34,7 @@ describe("the answer in the fix panel", () => {
 
   it("counts only the amounts it asks for, and gives none while one is missing or unreadable", () => {
     const typed = {
+      value: "1",
       way: "in",
       added: "12,50",
       received: "99",
@@ -46,9 +49,17 @@ describe("the answer in the fix panel", () => {
     expect(answeredMoney({ ...typed, added: "-5" })).toBeNull();
   });
 
+  it("reads the value it was given, and keeps a sold fund at nothing", () => {
+    expect(answeredValue(holding(0, 0), savedAnswer(holding(0, 0)))).toBe(100);
+    expect(answeredValue(holding(0, 0), { ...savedAnswer(holding(0, 0)), value: "" })).toBeNull();
+    const sold = { ...holding(0, 0, "Closed"), value: 0 as EuroCents };
+    expect(answeredValue(sold, { ...savedAnswer(sold), value: "9" })).toBe(0);
+  });
+
   it("asks for words only when money comes from a fund already sold", () => {
     expect(
       needsWords(holding(0, 0, "Closed"), {
+        value: "1",
         way: "out",
         added: "",
         received: "5",
@@ -57,6 +68,7 @@ describe("the answer in the fix panel", () => {
     ).toBe(true);
     expect(
       needsWords(holding(0, 0), {
+        value: "1",
         way: "out",
         added: "",
         received: "5",

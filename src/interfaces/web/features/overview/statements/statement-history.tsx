@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import type { MoneyCorrection } from "../../../../../core/statements/statement-change";
+import type { StatementCorrection } from "../../../../../core/statements/statement-change";
 import { formatDateLong, type IsoDate } from "../../../../../core/values/iso-date";
 import { ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
@@ -121,7 +121,7 @@ function History(
           <LiveStatus as="div">
             <div class="history-guide">
               <strong>Pick the statement that is wrong</strong>
-              <span>You can fix the money you put in or took out. Values come from your bank.</span>
+              <span>You can fix its value, and the money you put in or took out.</span>
             </div>
           </LiveStatus>
         )}
@@ -204,13 +204,13 @@ function History(
   );
 }
 
-/** Each statement with what the list says about it. The very first one holds opening balances, so it is not offered. */
+/** Each statement with what the list says about it, and the ones that can be picked. */
 function listedStatements(
   rows: readonly ReturnType<typeof historyRow>[],
   fund: OverviewFund,
   corrections: Corrections | undefined,
 ): readonly ListedStatement[] {
-  const saved = new Map(corrections?.ledger.snapshots.slice(1).map((snapshot) => [snapshot.date, snapshot]) ?? []);
+  const saved = new Map(corrections?.ledger.snapshots.map((snapshot) => [snapshot.date, snapshot]) ?? []);
   return rows.map((row, index) => {
     const older = rows[index + 1];
     return {
@@ -319,7 +319,7 @@ function useFixing(corrections: Corrections | undefined) {
     /** Focus goes back to the row, or to the card's button once the rows are only read again. */
     opener: (): HTMLElement | null =>
       row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(".history-fix"),
-    save: (correction: MoneyCorrection): void => {
+    save: (correction: StatementCorrection): void => {
       if (date === null) return;
       sent.current = date;
       setFixed(null);

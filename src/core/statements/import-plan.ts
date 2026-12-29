@@ -52,6 +52,11 @@ export interface FundCommand {
    * said that both are the same fund. The statement is kept as the bank wrote it, so this is what joins the two.
    */
   readonly listedAs?: string;
+  /**
+   * The value the person corrected this fund to, after saving. The statement is kept as it was written, so a replay
+   * takes this figure in place of its own.
+   */
+  readonly correctedValue?: EuroCents;
   readonly comment: string;
 }
 
@@ -61,7 +66,7 @@ export interface FundCommand {
  */
 export function isFundCommand(value: unknown): value is FundCommand {
   if (!isRecord(value)) return false;
-  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name, listedAs } = value;
+  const { isin, action, moneyIn, moneyOut, comment, openingNetInvested, name, listedAs, correctedValue } = value;
   const whole = (amount: unknown): boolean => typeof amount === "number" && toEuroCents(amount) !== null;
   return (
     typeof isin === "string" &&
@@ -72,8 +77,28 @@ export function isFundCommand(value: unknown): value is FundCommand {
     typeof comment === "string" &&
     (openingNetInvested === undefined || whole(openingNetInvested)) &&
     (name === undefined || typeof name === "string") &&
+    (correctedValue === undefined || whole(correctedValue)) &&
     (listedAs === undefined || (typeof listedAs === "string" && parseIsin(listedAs) === listedAs))
   );
+}
+
+/**
+ * The statement with the values the person corrected in place of its own, and its subtotal moved by the same amounts.
+ * Without a correction it is returned as it is.
+ */
+export function withCorrectedValues(statement: StatementInput, commands: readonly FundCommand[]): StatementInput {
+  let subtotal: number = statement.fundsSubtotal;
+  const funds = statement.funds.map((fund) => {
+    const corrected = commands.find(
+      (command) => command.isin === fund.isin || command.listedAs === fund.isin,
+    )?.correctedValue;
+    if (corrected === undefined) return fund;
+    subtotal += corrected - fund.marketValue;
+    return { ...fund, marketValue: corrected };
+  });
+  return subtotal === statement.fundsSubtotal && funds.every((fund, index) => fund === statement.funds[index])
+    ? statement
+    : { funds, fundsSubtotal: subtotal as EuroCents };
 }
 
 /**

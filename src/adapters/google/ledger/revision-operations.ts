@@ -5,7 +5,7 @@ import { toStoredSheet } from "../../../core/statements/raw-sheet";
 import { RowLedgerStore } from "../../ledger/row-ledger-store";
 import type { RecordRequest, StatementChange } from "../../../applications/import/import-model";
 import type { SourceRecord } from "../../../applications/import/statement-source";
-import { type LedgerState, validateLedger } from "../../../core/portfolio/ledger";
+import { type LedgerState, type Snapshot, validateLedger } from "../../../core/portfolio/ledger";
 import { insertStatement } from "../../../core/statements/insertion";
 import {
   amendStatement,
@@ -13,7 +13,7 @@ import {
   decisionsFor,
   historyBefore,
 } from "../../../core/statements/statement-change";
-import { applyImport } from "../../../core/statements/import-plan";
+import { type FundCommand, applyImport } from "../../../core/statements/import-plan";
 import { DenseStore } from "./dense-store";
 import { type Operation, type Outcome, rejected, unwritten, written } from "./operation-outcome";
 
@@ -36,6 +36,22 @@ function openLedger(environment: ServiceEnvironment) {
     });
   const loaded = store.load();
   return loaded.status === "ok" ? { store, state: loaded.state } : unreadable(loaded);
+}
+
+/**
+ * The decisions of a corrected statement. A corrected value is recorded as the person's, since the statement kept
+ * beside it still says the old one.
+ */
+function keptDecisions(
+  state: LedgerState,
+  snapshot: Snapshot,
+  earlier: readonly FundCommand[],
+  { of, isin, value }: Extract<StatementChange, { readonly kind: "amend" }>,
+): readonly FundCommand[] {
+  const was = state.snapshots.find((saved) => saved.date === of)?.holdings[isin]?.value;
+  return decisionsFor(snapshot, earlier).map((command) =>
+    command.isin === isin && value !== undefined && value !== was ? { ...command, correctedValue: value } : command,
+  );
 }
 
 /** A repeated command id replays or conflicts; a moved revision is stale; otherwise the request may proceed. */
@@ -191,7 +207,7 @@ export function reviseOperation(
       const source =
         old === undefined || snapshot === undefined
           ? undefined
-          : { ...old, commandId, commands: decisionsFor(snapshot, old.commands) };
+          : { ...old, commandId, commands: keptDecisions(state, snapshot, old.commands, change) };
       return revise(amended.state, kept, true, source);
     }
 
