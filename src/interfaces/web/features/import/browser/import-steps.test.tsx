@@ -260,6 +260,9 @@ describe("from one step to the next", () => {
     await go("Enter values");
     await type(host, ".value-row input", "1234");
     goBack();
+    await Promise.resolve();
+    // A slow machine would otherwise be past the movement, and the picture gone, before it is looked at.
+    hold(0);
     await settle();
     const typed = (part: ParentNode | undefined): string | undefined =>
       part?.querySelector<HTMLInputElement>(".value-row input")?.value;

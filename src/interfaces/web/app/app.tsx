@@ -198,6 +198,7 @@ export function App(): JSX.Element {
   );
   // Refresh the listener during commit so immediate navigation sees the route that just mounted.
   const openPage = useRef<(waited: boolean) => void>(() => undefined);
+  const pressedOn = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const update = (waited: boolean): void => {
       if (lock !== null && !leaving.current && routeFrom(window.location.hash).name !== route.name) {
@@ -233,11 +234,16 @@ export function App(): JSX.Element {
         setTrail((way) => trailTo(way, destination));
         places.turn(hrefOf(destination), trail.map(hrefOf));
         // shared-allow focus-after-frame: the page takes focus inside the page change's own transition, timed by the motion layer
-        requestAnimationFrame(() => page.current?.focus({ preventScroll: true }));
+        requestAnimationFrame(() => {
+          // Someone who has moved on since the press, to the header for one, keeps the focus and the key they press there.
+          const now = document.activeElement;
+          if (now === pressedOn.current || now === document.body) page.current?.focus({ preventScroll: true });
+        });
       });
     };
     openPage.current = update;
     const moved = (): void => {
+      pressedOn.current = document.activeElement;
       update(false);
     };
     window.addEventListener("hashchange", moved);
