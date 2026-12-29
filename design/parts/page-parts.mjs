@@ -1,5 +1,5 @@
 // Components first drawn for one page: Expenses, Activity, Import, Fund, Month by month, Your data and the popups.
-import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark, swapIcon, decorate } from "../file/lib.mjs";
+import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark, decorate } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
 import { current, months } from "../system/data.mjs";
 import { C, each, single, set, prop, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
@@ -225,7 +225,7 @@ export function importParts() {
     return file;
   }), 3);
 
-  // one saved statement and its two changes
+  // one saved statement, read until one is being picked
   const dates = [], counts = [];
   const row = frame(null, { name: "Statement row", w: 326, layout: "v", gap: "space/0" });
   rect(row, { name: "Divider", fill: "edge/divider", w: 326, h: 1, sizingH: "fill" });
@@ -233,8 +233,6 @@ export function importParts() {
   const words = frame(body, { name: "Words", layout: "v", gap: "space/1" });
   dates.push(text(words, "15 December 2026", "small/semibold", "color/text", { name: "Date", fill: true }));
   counts.push(text(words, "3 funds", "caption/regular", "color/muted", { name: "Funds", fill: true }));
-  instance(body, C.Link, { Kind: "Action", Label: "Replace" });
-  swapIcon(instance(body, C["Icon button"], { Icon: "close" }), "close", "trash", "size/icon");
   single("Statement row", row); prop("Date", dates); prop("Funds", counts);
 }
 // Fund: a row that says what it opens in two lines

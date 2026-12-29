@@ -6,8 +6,9 @@ import type { StatementChange, RecordResult, RemoteSave } from "../../../../../a
 import type { TakenBackStatement } from "../../../../../applications/session/session-model";
 import { date } from "../../../../../../tests/fixtures/ledger-builders";
 import { RECORD_RESULTS, WORKBOOK, answeringSave, oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
-import { field, offers, press, settle, type } from "../../../../../../tests/fixtures/saves/screen";
+import { offers, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
+import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ImportView } from "../import-view";
 import { buildManualSheet } from "../../../../../adapters/fideuram/fideuram-manual-sheet";
@@ -43,6 +44,7 @@ function show(result: RecordResult, takenBack: TakenBackStatement | null = null)
         save={port}
         workbookId={WORKBOOK}
         takenBack={takenBack}
+        overviewOf={(ledger) => overviewFromLedger(ledger, "recorded", undefined)}
       />
     </PrivacyProvider>,
     host,
@@ -50,20 +52,37 @@ function show(result: RecordResult, takenBack: TakenBackStatement | null = null)
   return changes;
 }
 
-function button(name: string): HTMLButtonElement {
-  const found = host.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`);
-  if (found === null) throw new Error(`No button: ${name}`);
+function button(words: string): HTMLButtonElement {
+  const found = [...host.querySelectorAll("button")].find((each) => each.textContent.trim() === words);
+  if (found === undefined) throw new Error(`No button: ${words}`);
   return found;
 }
 
+/** Presses Edit, picks the newest statement, and waits for its panel. */
+async function openNewest(): Promise<void> {
+  button("Edit").click();
+  await settle();
+  host.querySelector<HTMLButtonElement>(".fix-pick")?.click();
+  await expect.poll(() => host.querySelector("#fix-statement .statement-whole")).not.toBeNull();
+}
+
 async function ask(): Promise<void> {
-  button("Delete the statement of").click();
+  await openNewest();
+  button("Delete statement").click();
   await settle();
 }
 
 async function replace(): Promise<void> {
-  button("Replace the statement of").click();
+  await openNewest();
+  const input = host.querySelector<HTMLInputElement>("#fix-new-file");
+  if (input === null) throw new Error("No file control");
+  const chosen = new DataTransfer();
+  chosen.items.add(new File(["synthetic"], "synthetic.xlsx"));
+  input.files = chosen.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
   await settle();
+  button("Check it").click();
+  await expect.poll(() => host.querySelector(".import-replacing")).not.toBeNull();
 }
 
 it("asks before deleting a statement, then deletes it against the history on screen", async () => {
@@ -82,8 +101,8 @@ it("offers only the check while a removal's outcome is unknown", async () => {
   await new Promise((done) => setTimeout(done, 550));
   await press(host, "Yes, delete it");
   await expect.poll(() => offers(host)).toContain("Check what happened");
-  expect(button("Delete the statement of").disabled).toBe(true);
-  expect(button("Replace the statement of").disabled).toBe(true);
+  expect(button("Delete statement").disabled).toBe(true);
+  expect(host.querySelector<HTMLInputElement>("#fix-new-file")?.disabled).toBe(true);
 });
 
 it("shows what is being replaced, and lets it be kept", async () => {
@@ -109,18 +128,9 @@ it("offers to put back a deleted statement", async () => {
   expect(changes).toEqual([["undo", LEDGER.revision]]);
 });
 
-it("saves values typed by hand as a replacement, never as one more statement", async () => {
-  const changes = show(RECORD_RESULTS.recorded);
+it("takes only a file in place of a saved statement: typing one again is editing it", async () => {
+  show(RECORD_RESULTS.recorded);
   await replace();
-  await press(host, "Enter values");
-  // The month being replaced was the first, so the entry starts again with no funds and no earlier value.
-  await press(host, "Continue");
-  const id = field(host, ".manual-entry input[id$='-value']").id;
-  await type(host, `#${id.replace("-value", "-name")}`, "Synthetic");
-  await type(host, `#${id.replace("-value", "-isin")}`, "US0378331005");
-  await type(host, `#${id}`, "1˙020,50");
-  await type(host, `#${id.replace("-value", "-paid")}`, "900");
-  await press(host, "Check before saving");
-  await press(host, "Yes, save it");
-  expect(changes).toEqual([["replace", LEDGER.revision]]);
+  await settle();
+  expect([...host.querySelectorAll("button")].map((each) => each.textContent.trim())).not.toContain("Enter values");
 });

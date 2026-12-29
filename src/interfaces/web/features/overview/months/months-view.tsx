@@ -1,13 +1,13 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import type { IsoDate } from "../../../../../core/values/iso-date";
+import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import type { OverviewModel } from "../model/overview-model";
 import { CompareMonths } from "./compare-months";
 import { MonthFunds } from "./month-funds";
 import { StatementCard } from "./statement-card";
 import { StatementPicker } from "./statement-picker";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
-import { FixDialog } from "../../../presentation/statement-fix/fix-dialog";
+import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { usePrivacy } from "../../../presentation/privacy/privacy";
 import { useStepCamera } from "../../../shared/motion/step/step-camera";
@@ -45,28 +45,20 @@ export function MonthsView(props: {
 }): JSX.Element {
   return (
     <section class="screen months-frame" aria-label="Statements by month">
-      {props.model.months.length === 0 ? (
-        <Card class="empty-portfolio">
-          <p>No statements have been imported yet.</p>
-          <ButtonLink level="primary" href="#import">
-            Add your first statement <Icon name="chevron" size={16} />
-          </ButtonLink>
-        </Card>
-      ) : (
-        <Months key={props.corrections?.workbookId ?? ""} {...props} />
-      )}
+      <Months key={props.corrections?.workbookId ?? ""} {...props} />
     </section>
   );
 }
 
-function Months(props: {
-  readonly model: OverviewModel;
-  readonly corrections?: Corrections | undefined;
-}): JSX.Element | null {
+function Months(props: { readonly model: OverviewModel; readonly corrections?: Corrections | undefined }): JSX.Element {
   const { months } = props.model;
   const dates = months.map((month) => month.date);
   const [selected, setSelected] = useState<IsoDate | "">("");
-  const date = dates.find((entry) => entry === selected) ?? dates[dates.length - 1];
+  // A deleted statement gives its place to the one after it, or to the one before it where it was the newest.
+  const date =
+    dates.find((entry) => entry === selected) ??
+    (selected === "" ? undefined : dates.find((entry) => entry > selected)) ??
+    dates[dates.length - 1];
   const index = dates.findIndex((entry) => entry === date);
   const month = months[index];
   const observation = props.model.dates.indexOf(date as IsoDate);
@@ -83,19 +75,37 @@ function Months(props: {
       setSelected((chosen) => (chosen === from ? to : chosen));
     },
   });
-  if (month === undefined) return null;
+  const dialog = corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />;
   return (
-    <div ref={surface} class="months">
-      <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
-      <StatementCard
-        month={month}
-        label={labels[index]}
-        invested={props.model.totals[observation]?.invested ?? null}
-        fixing={corrections === undefined ? undefined : fix}
-      />
-      <MonthFunds funds={props.model.funds} month={month} />
-      <CompareMonths model={props.model} index={index} />
-      {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />}
-    </div>
+    <>
+      {month === undefined ? (
+        <>
+          {corrections !== undefined && (
+            <FixResult fix={fix} putBack>
+              {fix.deleted === null ? "" : `The statement of ${formatDateLong(fix.deleted)} is deleted.`}
+            </FixResult>
+          )}
+          <Card class="empty-portfolio">
+            <p>No statements have been imported yet.</p>
+            <ButtonLink level="primary" href="#import">
+              Add your first statement <Icon name="chevron" size={16} />
+            </ButtonLink>
+          </Card>
+        </>
+      ) : (
+        <div ref={surface} class="months">
+          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
+          <StatementCard
+            month={month}
+            label={labels[index]}
+            invested={props.model.totals[observation]?.invested ?? null}
+            fixing={corrections === undefined ? undefined : fix}
+          />
+          <MonthFunds funds={props.model.funds} month={month} />
+          <CompareMonths model={props.model} index={index} />
+        </div>
+      )}
+      {dialog}
+    </>
   );
 }

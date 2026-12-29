@@ -116,11 +116,11 @@ it("does not record a first statement until its starting amount is given, and po
   expect(sent).toEqual(["2026-02-28"]);
 });
 
-it("sends a correction of an earlier amount to Replace, once money is said to have moved", async () => {
+it("sends a correction of an earlier amount to Edit, once money is said to have moved", async () => {
   show([ACCOUNT]);
   expect(host.textContent).not.toContain("under Saved statements");
   await press(host, "Yes, money went in or out");
-  expect(host.textContent).toContain("Fix a mistake");
+  expect(host.textContent).toContain('Press "Edit" under Saved statements.');
 });
 
 it("asks also when the amount cannot be read, and says so", () => {

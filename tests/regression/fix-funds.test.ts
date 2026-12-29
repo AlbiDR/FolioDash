@@ -212,7 +212,7 @@ describe("fixing which funds a saved statement holds keeps its bank statement in
     const world = await history(BOTH);
     expect(await world.change({ kind: "amend", of: date("2026-01-31"), funds: [], changes: [missed] })).toEqual({
       status: "rejected",
-      messages: ["To add or sell a fund, fix your newest statement."],
+      messages: ["To add or sell a fund, edit your newest statement."],
     });
   });
 });

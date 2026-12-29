@@ -7,23 +7,24 @@ import * as P from "./parts.mjs";
 import { questions, figure, found, day, FUNDS } from "./review.mjs";
 
 const SAVED = ["17", "15", "13", "11", "9", "7", "5", "3"].map((d) => `${d} December 2026`);
-/** What replaces a row, or stands after the list, while a saved statement is being deleted or put back. */
+/** What stands after the list while a saved statement is being put back. */
 const ask = (p, phone, title, body, yes, no, hintText) => P.message(p, "warning", { title, body, hintText, actions: [[yes, "Accent"], [no, "Secondary", , { Interaction: "Focus" }]] }, phone);
 /**
- * The saved statements, newest first, six at a time. first: the newest one's date. asking: [date, words, outlook] of the
- * one whose delete button was pressed. after(box): what stands under the list once a statement was changed.
+ * The saved statements, newest first, six at a time. first: the newest one's date. picking: Edit was pressed and each row
+ * can be picked. after(box): what stands under the list once a statement was changed.
  */
-function saved(body, phone, { first = "15 December 2026", count = 248, asking, after } = {}) {
+function saved(body, phone, { first = "15 December 2026", count = 248, picking = false, after } = {}) {
   const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
   P.hint(s, `${count} statements in your spreadsheet, newest first.`);
-  P.button(s, phone, "Fix a mistake");
-  const list = P.group(s, "List", "space/0"), at = SAVED.indexOf(first);
-  for (const date of SAVED.slice(at, at + 6)) {
-    if (date !== asking?.[0]) { instance(list, C["Statement row"], { Date: date, Funds: "3 funds" }, P.full); continue; }
-    P.divider(list);
-    ask(frame(list, { name: "Question", layout: "v", gap: "space/0", pad: ["space/2", "space/0"] }), phone, `Delete the statement of ${date}?`, [asking[1]], "Yes, delete it", "Keep it", asking[2]);
+  P.button(s, phone, picking ? "Cancel" : "Edit");
+  if (picking) {
+    const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
+    P.h(guide, "Pick a statement", "small/semibold");
+    P.hint(guide, "You can fix it, use a new file for it, or delete it.");
   }
+  const list = P.group(s, "List", "space/0"), at = SAVED.indexOf(first);
+  for (const date of SAVED.slice(at, at + 6)) instance(list, C["Statement row"], { Date: date, Funds: "3 funds" }, P.full);
   after?.(s);
   P.link(s, `Show all ${count}`);
   instance(s, C["Disclosure row"], { Label: "Month by month" }, P.full);
@@ -70,7 +71,7 @@ const review = (mode) => (body, phone) => {
 };
 function savedNotice(body, phone) {
   P.trail(body, "Done", "Hand");
-  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "42˙229,17€"], ["Net invested", "32˙250,00€"], ["Gain", "9˙979,17€"]], hintText: "Spotted a mistake? Change this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
+  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "42˙229,17€"], ["Net invested", "32˙250,00€"], ["Gain", "9˙979,17€"]], hintText: "Spotted a mistake? Edit this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
   entry(body, phone, { first: "17 December 2026", count: 249 });
 }
 
@@ -98,7 +99,7 @@ function manualFunds(body, phone, kept) {
   FUNDS.forEach((f, i) => P.check(which, f.name, i === 0));
   P.check(which, "A fund I did not have before", false);
   P.hint(which, "For a switch, tick both funds.");
-  P.hint(which, "To fix a figure you entered wrong before, do not add it here. Press the pencil beside that statement under Saved statements.");
+  P.hint(which, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
   day(s, phone, "Statement date", TODAY, "The day your values are from. It is today unless you change it.");
   P.actions(s, phone, [["Continue", "Accent", 200]]);
   otherWay(s);
@@ -215,13 +216,12 @@ function manualCheck(body, phone) {
   P.para(s, "Saves to your own Google Sheet.");
 }
 
-/* ---------- a saved statement deleted, put back or replaced (saved/*.tsx) ---------- */
+/* ---------- a saved statement picked, deleted, put back or replaced (saved/*.tsx) ---------- */
 const changing = (list) => (body, phone) => {
   P.para(body, `Latest statement: ${list(phone).first ?? "15 December 2026"}.`);
   entry(body, phone, list(phone));
 };
-const deleteNewest = changing(() => ({ asking: ["15 December 2026", "Your figures go back to the statement before it. You can put it back afterwards."] }));
-const deleteOlder = changing(() => ({ asking: ["9 December 2026", "3 later statements are recalculated. Money recorded in this one is counted in the next, and you can put it back afterwards.", "Net invested on 15 December 2026 stays 31˙750,00€."] }));
+const picking = changing(() => ({ picking: true }));
 const deleted = changing((phone) => ({ first: "13 December 2026", count: 247, after: takenBack(phone, "The statement of 15 December 2026 was deleted.") }));
 const putBack = changing((phone) => ({ after: takenBack(phone, "The statement of 9 December 2026 was replaced.",
   ["Put back the statement of 9 December 2026?", ["It takes the place of the statement saved instead of it."], "Yes, put it back", "Leave it"]) }));
@@ -234,13 +234,16 @@ const replacing = (body, phone) => P.message(body, "warning", { title: "Replacin
 function replaceStart(body, phone) {
   replacing(body, phone);
   const w = P.sheet(body, "Add a statement", phone);
-  ways(w, phone, "Choose an Excel file");
+  ways(w, phone, "Choose an Excel file", { hand: false });
   P.disclosure(w, "How it works and what you need");
   json(body, phone);
 }
 function replaceReview(body, phone) {
   P.trail(body, "Money");
-  replacing(body, phone);
+  // the new file is chosen: the saved values stay folded away above what was read from it
+  P.message(body, "warning", { title: "Replacing the statement of 9 December 2026",
+    body: ["Check the new one below. Nothing changes until you save it. The statements after it are recalculated."], actions: [["Keep it as it is"]] }, phone);
+  P.disclosure(body, "What is saved now", phone);
   again(body, phone, "Choose an Excel file");
   const s = P.sheet(body, "Review", phone);
   reviewTop(s, phone, ["09/12/2026", "9 December 2026, from the file name."], RIGHT, RIGHT_TOTAL);
@@ -257,8 +260,7 @@ export const states = [
   { page: "Import", title: "Typed by hand, values", draw: manualValues },
   { page: "Import", title: "Typed by hand, what happened", draw: manualCards },
   { page: "Import", title: "Typed by hand, check", draw: manualCheck },
-  { page: "Import", title: "Saved statements, delete the newest", draw: deleteNewest },
-  { page: "Import", title: "Saved statements, delete an older one", draw: deleteOlder },
+  { page: "Import", title: "Saved statements, picking one", draw: picking },
   { page: "Import", title: "Saved statements, deleted", draw: deleted },
   { page: "Import", title: "Saved statements, put one back", draw: putBack },
   { page: "Import", title: "Replace a statement, start", draw: replaceStart },

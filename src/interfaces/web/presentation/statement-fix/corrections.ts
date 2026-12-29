@@ -1,6 +1,7 @@
 import type { RemoteSave } from "../../../../applications/import/import-model";
 import type { TakenBackStatement } from "../../../../applications/session/session-model";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
+import type { IsoDate } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 
 /** What the panel reads of a fund's own figures. */
@@ -24,4 +25,6 @@ export interface Corrections {
   /** The app's own figures for a history, so what a correction would show is worked out in one place. */
   readonly overviewOf: (ledger: LedgerState) => { readonly funds: readonly FixFund[] };
   readonly onLock: (locked: boolean) => void;
+  /** Takes a chosen bank file to the import, where it is checked against the history before it takes a statement's place. */
+  readonly onNewFile: (of: IsoDate, files: readonly [File, ...File[]]) => void;
 }

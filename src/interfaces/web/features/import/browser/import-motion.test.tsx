@@ -16,6 +16,7 @@ import "../../../app/styles/forms-and-buttons.css";
 import "../../../shared/ui/motion/layers.css";
 import "../../../shared/ui/motion/screens.css";
 import "../../../shared/ui/motion/state-controls.css";
+import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { ImportView } from "../import-view";
 import { StandAside } from "../steps/stand-aside";
@@ -82,6 +83,7 @@ function open(): void {
         onRecord={() => undefined}
         save={{ ...save, cadence: "valuation-date", revise: refuse }}
         workbookId={WORKBOOK}
+        overviewOf={(ledger) => overviewFromLedger(ledger, "recorded", undefined)}
       />
     </PrivacyProvider>,
     host,
@@ -164,10 +166,25 @@ it("the saved statements leave for the values, and come back", async () => {
   });
 });
 
-it("a correction opens and closes with what it says", async () => {
-  await glides(() => {
-    pressed("Replace the statement of 31 July 2026");
-  });
+it("a correction closes with what it said", async () => {
+  await go("Edit");
+  find(".fix-pick").click();
+  await expect.poll(() => host.querySelector("#fix-new-file")).not.toBeNull();
+  const chosen = new DataTransfer();
+  chosen.items.add(new File(["synthetic"], "synthetic.xlsx"));
+  const input = find("#fix-new-file") as HTMLInputElement;
+  input.files = chosen.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  await expect.poll(() => host.querySelector("#fix-check-file")).not.toBeNull();
+  // The panel leaves on its own clock, and the correction opens behind it.
+  find("#fix-check-file").click();
+  await expect
+    .poll(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+      return host.querySelector(".import-replacing");
+    })
+    .not.toBeNull();
+  await rested();
   await glides(() => {
     pressed("Keep it as it is");
   });

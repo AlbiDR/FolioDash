@@ -46,6 +46,7 @@ function show() {
           takenBack: null,
           overviewOf: (next) => overviewFromLedger(next, "recorded", undefined),
           onLock: (locked) => locks.push(locked),
+          onNewFile: () => undefined,
         }}
       />
     </PrivacyProvider>,
@@ -64,7 +65,7 @@ function button(words: string): HTMLButtonElement | undefined {
   return [...host.querySelectorAll("button")].find((each) => each.textContent.trim() === words);
 }
 const picks = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>(".fix-pick")];
-/** Asks to fix a mistake and waits for the rows to be pickable. */
+/** Presses Edit and waits for the rows to be pickable. */
 async function startFixing(): Promise<void> {
   find(".fix-start").click();
   await vi.waitFor(() => {
@@ -72,7 +73,7 @@ async function startFixing(): Promise<void> {
   });
 }
 
-it("lets rows be picked only after asking to fix a mistake, the very first one too", async () => {
+it("lets rows be picked only after Edit is pressed, the very first one too", async () => {
   show();
   expect(picks()).toHaveLength(0);
   await startFixing();
@@ -85,7 +86,7 @@ it("lets rows be picked only after asking to fix a mistake, the very first one t
     expect(find(".history-foot button").textContent).toContain(year);
   });
   button(`Show all of ${year}`)?.click();
-  // Still fixing: asking again would press "Cancel".
+  // Still picking: pressing again would press "Cancel".
   await vi.waitFor(() => {
     expect(find(`.history-list time[datetime="${first}"]`).closest("tr")?.querySelector("button")).not.toBeNull();
   });
@@ -150,7 +151,15 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
     <PrivacyProvider hidden={false}>
       <MonthsView
         model={overviewOf(ledger)}
-        corrections={{ ledger, save, workbookId: "book", takenBack: null, overviewOf, onLock: () => undefined }}
+        corrections={{
+          ledger,
+          save,
+          workbookId: "book",
+          takenBack: null,
+          overviewOf,
+          onLock: () => undefined,
+          onNewFile: () => undefined,
+        }}
       />
     </PrivacyProvider>,
     host,
@@ -209,6 +218,7 @@ async function openNewest(history: typeof ledger = ledger) {
           takenBack: null,
           overviewOf,
           onLock: () => undefined,
+          onNewFile: () => undefined,
         }}
       />
     </PrivacyProvider>,
@@ -426,7 +436,7 @@ it("offers adding and selling on the newest statement only", async () => {
   await startFixing();
   picks()[1]?.click();
   await vi.waitFor(() => {
-    expect(host.textContent).toContain("To add or sell a fund, fix your newest statement.");
+    expect(host.textContent).toContain("To add or sell a fund, edit your newest statement.");
   });
   expect(button("I sold all of it")).toBeUndefined();
 });

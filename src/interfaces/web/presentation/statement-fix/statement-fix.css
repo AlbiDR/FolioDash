@@ -36,7 +36,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-4);
   }
-  .statement-fix > :not(.statement-fix-column) {
+  .statement-fix > :not(.statement-fix-column, .statement-fix-left),
+  .statement-fix[data-aside] > .statement-fix-end {
     grid-column: 1 / -1;
   }
   .statement-fix-top {
@@ -139,13 +140,15 @@
   text-align: end;
 }
 /* The answer buttons stay in reach however far the panel scrolls. */
-.statement-fix-actions {
+.statement-fix-foot {
   position: sticky;
   bottom: calc(-1 * var(--space-4));
+  margin-bottom: calc(-1 * var(--space-4));
+}
+.statement-fix-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
-  margin-bottom: calc(-1 * var(--space-4));
   padding-block: var(--space-3) var(--space-4);
   border-top: 1px solid var(--edge-divider);
   background: var(--sheet-bottom);
@@ -154,10 +157,50 @@
 .statement-fix-actions .reveal-gate > button {
   width: 100%;
 }
+/* ---------- What is done to the whole statement, under the fields about one fund ---------- */
+.statement-whole,
+.statement-whole-file {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.statement-whole-file {
+  gap: var(--space-3);
+}
+.statement-whole-file p {
+  font-size: var(--text-small);
+}
+.statement-whole .confirm-rest,
+.statement-whole-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.statement-whole .confirm-rest > :is(button, label),
+.statement-whole-answers > * {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-small);
+}
+.statement-whole .confirm-rest > :is(button, label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.statement-whole .change-outlook {
+  font-size: var(--text-caption);
+}
 /* A phone sheet is short: the gaps close up and the two figures stand side by side, so nothing has to be scrolled. */
 @media (max-width: 47.5rem) {
   dialog.detail-dialog:has(.statement-fix) {
-    max-height: 94dvh;
+    max-height: 98dvh;
+  }
+  /* The panel's heading closes up too: its fields and the two changes of the whole statement need the room. */
+  dialog.detail-dialog:has(.statement-fix) .detail-dialog-header {
+    padding-block: var(--space-2);
   }
   .detail-dialog-body > .statement-fix:first-child {
     margin-top: var(--space-1);
@@ -172,9 +215,14 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .statement-fix-outcome .stratum {
-    gap: 0;
+  /* Side by side, both halves start on one line and set their figures at one size. */
+  .statement-fix .statement-fix-outcome > .stratum {
+    gap: var(--space-1);
     padding-block: var(--space-2);
+    border-block-start-width: 0;
+  }
+  .statement-fix-outcome .statement-fix-figure {
+    font-size: var(--text-lead);
   }
   .statement-fix-outcome .statement-fix-line {
     flex-direction: column;
@@ -185,7 +233,7 @@
     text-align: start;
   }
   .statement-fix-actions {
-    padding-block: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
   }
 }
 
@@ -214,21 +262,9 @@
   color: var(--color-muted);
   font-size: var(--text-caption);
 }
-/* A row that can be picked rises into a tile and takes a pencil, whatever list it stands in. */
+/* A row that can be picked rises into a tile, whatever list it stands in. */
 .fix-row {
   position: relative;
-}
-.fix-pencil {
-  display: inline-flex;
-  align-self: center;
-  width: 0;
-  overflow: hidden;
-  color: var(--color-accent);
-  opacity: 0;
-}
-.fix-pencil[data-shown] {
-  width: var(--space-5);
-  opacity: 1;
 }
 [data-picking] .fix-row:has(.fix-pick) {
   margin-block-start: var(--space-2);

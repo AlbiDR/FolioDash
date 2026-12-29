@@ -45,7 +45,7 @@ it("names only the six newest of a long history", () => {
   expect(host.querySelector(".card-subtitle")?.textContent).toContain("9 statements");
 });
 
-it("turns every row into one thing to press while a mistake is being fixed", async () => {
+it("turns every row into one thing to press once Edit is pressed", async () => {
   const actions = {
     save: { revise: vi.fn() } as unknown as RemoteSave,
     workbookId: "book",
@@ -57,12 +57,30 @@ it("turns every row into one thing to press while a mistake is being fixed", asy
   };
   render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28"])} actions={actions} />, host);
   const start = host.querySelector<HTMLButtonElement>(".fix-start");
-  expect(start?.textContent).toBe("Fix a mistake");
+  expect(start?.textContent).toBe("Edit");
   expect(host.querySelector(".fix-pick")).toBeNull();
+  expect(host.querySelector(".saved-statements-list button")).toBeNull();
   start?.click();
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".fix-pick")).toHaveLength(2);
   });
   expect(start?.textContent).toBe("Cancel");
-  expect(host.querySelector(".fix-pick")?.getAttribute("aria-label")).toBe("Fix 28 February 2026");
+  expect(host.querySelector(".fix-pick")?.getAttribute("aria-label")).toBe("Edit 28 February 2026");
+});
+
+it("keeps no Replace or delete control on the rows", () => {
+  const actions = {
+    save: { revise: vi.fn() } as unknown as RemoteSave,
+    workbookId: "book",
+    takenBack: null,
+    disabled: false,
+    onReplace: vi.fn(),
+    overviewOf: () => ({ funds: [] }),
+    onRecord: vi.fn(),
+  };
+  render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28"])} actions={actions} />, host);
+  expect(host.querySelectorAll(".saved-statements-list button, .saved-statements-list input")).toHaveLength(0);
+  const words = [...host.querySelectorAll("button")].map((each) => each.textContent.trim());
+  expect(words.filter((each) => each !== "")).toEqual(["Edit"]);
+  expect(host.textContent).not.toContain("Replace");
 });

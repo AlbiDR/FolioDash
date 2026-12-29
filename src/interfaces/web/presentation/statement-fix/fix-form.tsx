@@ -55,10 +55,14 @@ export function FixForm(props: {
   readonly locked: boolean;
   /** What became of the last save, where it did not simply succeed. */
   readonly outcome: JSX.Element;
+  /** The panel asks about the statement as a whole, so the fields about one fund step aside. */
+  readonly aside: boolean;
+  /** What can be done to the whole statement, under the figures. */
+  readonly whole: JSX.Element;
   readonly onSave: (corrections: readonly StatementCorrection[], date: IsoDate, changes: readonly FundChange[]) => void;
   readonly onCancel: () => void;
 }): JSX.Element | null {
-  const { corrections, date, saving } = props;
+  const { corrections, date, saving, aside } = props;
   const { ledger } = corrections;
   const hidden = usePrivacy();
   const [answers, setAnswers] = useState<Readonly<Record<string, FixAnswer>>>({});
@@ -123,6 +127,7 @@ export function FixForm(props: {
   return (
     <form
       class="statement-fix"
+      data-aside={aside ? "" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         if (!hidden && !props.locked && ready && result?.ok === true) props.onSave(fixes, movedTo, changes);
@@ -133,86 +138,94 @@ export function FixForm(props: {
           <strong>{fund.name}</strong>
         </p>
       )}
-      <div class="statement-fix-top">
-        <DateField
-          id="fix-date"
-          label="Statement date"
-          value={typed}
-          onDate={setTyped}
-          notAfter={today}
-          disabled={saving}
-          error={typed === "" ? "Choose a full date." : undefined}
-        />
-        {props.isin === undefined && (
-          <SelectField
-            id="fix-fund"
-            label="Fund"
-            value={adding ? NEW : fund.isin}
-            disabled={saving}
-            onChange={(next) => {
-              if (next === NEW && added === null) {
-                setAdded(BLANK);
-                focusAfterRender("fix-new-name");
-              }
-              setChosen(next);
-            }}
-          >
-            {drafts.map((each) => (
-              <option key={each.fund.isin} value={each.fund.isin}>
-                {each.fund.name}
-                {markOf(each)}
-              </option>
-            ))}
-            {newest && (
-              <option value={NEW}>
-                {added === null
-                  ? "+ Add a missing fund"
-                  : `${added.name.trim() || "New fund"} · ${addition === null ? "unfinished" : "new"}`}
-              </option>
-            )}
-          </SelectField>
-        )}
-      </div>
-      <div class="statement-fix-column">
-        {!newest && <p class="statement-fix-context">To add or sell a fund, fix your newest statement.</p>}
-        <div class="statement-fix-column" ref={fields}>
-          <div class="statement-fix-column" key={adding ? NEW : fund.isin} data-fate={answer.fate ?? ""}>
-            {adding ? (
-              <FixAdded
-                added={added}
-                opening={opening}
-                saving={saving}
-                onChange={setAdded}
-                onDrop={() => {
-                  setAdded(null);
-                  setChosen(undefined);
-                  focusAfterRender("fix-fund");
+      <ShowWhen value={!aside}>
+        {() => (
+          <div class="statement-fix-top">
+            <DateField
+              id="fix-date"
+              label="Statement date"
+              value={typed}
+              onDate={setTyped}
+              notAfter={today}
+              disabled={saving}
+              error={typed === "" ? "Choose a full date." : undefined}
+            />
+            {props.isin === undefined && (
+              <SelectField
+                id="fix-fund"
+                label="Fund"
+                value={adding ? NEW : fund.isin}
+                disabled={saving}
+                onChange={(next) => {
+                  if (next === NEW && added === null) {
+                    setAdded(BLANK);
+                    focusAfterRender("fix-new-name");
+                  }
+                  setChosen(next);
                 }}
-              />
-            ) : (
-              <FixFundFields
-                holding={holding}
-                answer={answer}
-                opening={opening}
-                newest={newest}
-                removable={removable}
-                saving={saving}
-                onAnswer={(next) => {
-                  // A box removed by a change of fate still reports its blur, with the fate that is gone.
-                  setAnswers((now) => (now[fund.isin]?.fate === next.fate ? { ...now, [fund.isin]: next } : now));
-                }}
-                onFate={setFate}
-              />
+              >
+                {drafts.map((each) => (
+                  <option key={each.fund.isin} value={each.fund.isin}>
+                    {each.fund.name}
+                    {markOf(each)}
+                  </option>
+                ))}
+                {newest && (
+                  <option value={NEW}>
+                    {added === null
+                      ? "+ Add a missing fund"
+                      : `${added.name.trim() || "New fund"} · ${addition === null ? "unfinished" : "new"}`}
+                  </option>
+                )}
+              </SelectField>
             )}
           </div>
-        </div>
-      </div>
-      <div class="statement-fix-column">
+        )}
+      </ShowWhen>
+      <ShowWhen value={!aside} class="statement-fix-left">
+        {() => (
+          <div class="statement-fix-column">
+            {!newest && <p class="statement-fix-context">To add or sell a fund, edit your newest statement.</p>}
+            <div class="statement-fix-column" ref={fields}>
+              <div class="statement-fix-column" key={adding ? NEW : fund.isin} data-fate={answer.fate ?? ""}>
+                {adding ? (
+                  <FixAdded
+                    added={added}
+                    opening={opening}
+                    saving={saving}
+                    onChange={setAdded}
+                    onDrop={() => {
+                      setAdded(null);
+                      setChosen(undefined);
+                      focusAfterRender("fix-fund");
+                    }}
+                  />
+                ) : (
+                  <FixFundFields
+                    holding={holding}
+                    answer={answer}
+                    opening={opening}
+                    newest={newest}
+                    removable={removable}
+                    saving={saving}
+                    onAnswer={(next) => {
+                      // A box removed by a change of fate still reports its blur, with the fate that is gone.
+                      setAnswers((now) => (now[fund.isin]?.fate === next.fate ? { ...now, [fund.isin]: next } : now));
+                    }}
+                    onFate={setFate}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </ShowWhen>
+      <div class="statement-fix-column statement-fix-end">
         {/* A refused change has no figures of its own, so its reason stands where they were and nothing scrolls. */}
-        <ShowWhen value={refusal === null} class="statement-fix-result">
+        <ShowWhen value={!aside && refusal === null} class="statement-fix-result">
           <FixOutcome saved={adding ? undefined : fund} after={after} removed={!adding && answer.fate === "removed"} />
         </ShowWhen>
-        <ShowWhen value={refusal}>
+        <ShowWhen value={aside ? null : refusal}>
           {(message) => (
             <Notice tone="error" role="alert" title="This change does not fit your history">
               <p>{message}</p>
@@ -220,25 +233,30 @@ export function FixForm(props: {
           )}
         </ShowWhen>
         {props.outcome}
+        {props.whole}
       </div>
-      <div class="statement-fix-actions">
-        <RevealGate level="primary">
-          {(gate) => (
-            <PendingButton
-              {...gate}
-              type="submit"
-              level="primary"
-              busy={saving}
-              label="Save"
-              busyLabel="Saving…"
-              disabled={props.locked || !ready || result?.ok !== true}
-            />
-          )}
-        </RevealGate>
-        <Button disabled={saving} onClick={props.onCancel}>
-          Cancel
-        </Button>
-      </div>
+      <ShowWhen value={!aside} class="statement-fix-foot">
+        {() => (
+          <div class="statement-fix-actions">
+            <RevealGate level="primary">
+              {(gate) => (
+                <PendingButton
+                  {...gate}
+                  type="submit"
+                  level="primary"
+                  busy={saving}
+                  label="Save"
+                  busyLabel="Saving…"
+                  disabled={props.locked || !ready || result?.ok !== true}
+                />
+              )}
+            </RevealGate>
+            <Button disabled={saving} onClick={props.onCancel}>
+              Cancel
+            </Button>
+          </div>
+        )}
+      </ShowWhen>
     </form>
   );
 }

@@ -18,7 +18,7 @@ import { sameFunds } from "./steps/same-fund";
 import { SameFundQuestion } from "./steps/same-fund-question";
 import { EarlierMistake } from "./steps/earlier-mistake";
 import { Signed } from "../../presentation/figures/signed-figures";
-import { ChangeOutlook } from "./saved/change-outlook";
+import { ChangeOutlook } from "../../presentation/statement-fix/change-outlook";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { Disclosure } from "../../shared/controls/disclosure";
 import { PendingButton } from "../../shared/controls/pending-button";

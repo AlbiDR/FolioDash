@@ -42,7 +42,7 @@ export function statement(parent, wide, box, now = NEWEST) {
   // the card's one control stands at the right of its title, as on every card that shows saved statements
   const top = frame(stratum(c, 0, wide), { name: "Top", layout: "h", main: "spaceBetween", cross: "min", sizingH: "fill" });
   deepHead(frame(top, { name: "Head", layout: "v", gap: "space/2" }), wide, "Statement", now.date, now.value);
-  instance(top, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Fix a mistake" }, { width: 150, height: 44 });
+  instance(top, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Edit" }, { width: 150, height: 44 });
   ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", now.invested]]);
   ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", ...now.gain]]);
   ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", ...now.month], ["Change", "Year to date", ...now.year], ["Change", "Year on year", ...now.before]]);
@@ -168,6 +168,11 @@ export function popups() {
     ["Compared with which statements", (b) => para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date), 1 January 2026 (year on year).")],
     ["How the marks work", marks],
   ];
-  list.push(["Fix 15 December 2026, choosing the fund", (b, phone) => fixPanel(b, phone, { choose: true })]);
-  return list.map(([title, fill]) => ({ title, phone: popup(null, "Phone", title, fill, { tall: false }), desktop: popup(null, "Desktop", title, fill, { tall: false }) }));
+  list.push(["Edit 15 December 2026, choosing the fund", (b, phone) => fixPanel(b, phone, { choose: true })]);
+  list.push(["Edit 15 December 2026, deleting it", (b, phone) => fixPanel(b, phone, { choose: true, step: "ask" })]);
+  list.push(["Edit 15 December 2026, a new file", (b, phone) => fixPanel(b, phone, { choose: true, step: "file" })]);
+  return list.map(([title, fill]) => {
+    const o = { tall: false, heading: title.split(",")[0] }; // the panel is titled by its date alone
+    return { title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) };
+  });
 }

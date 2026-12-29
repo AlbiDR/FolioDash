@@ -1,12 +1,17 @@
 import type { JSX } from "preact";
-import type { LedgerState } from "../../../../../core/portfolio/ledger";
-import { computeMetrics } from "../../../../../core/portfolio/metrics";
-import type { StatementChangeResult } from "../../../../../core/statements/statement-change";
-import { formatDateLong } from "../../../../../core/values/iso-date";
-import { Amount } from "../../../presentation/privacy/privacy";
-import { LiveStatus } from "../../../shared/controls/live-status";
+import type { LedgerState } from "../../../../core/portfolio/ledger";
+import { computeMetrics } from "../../../../core/portfolio/metrics";
+import type { StatementChangeResult } from "../../../../core/statements/statement-change";
+import { formatDateLong } from "../../../../core/values/iso-date";
+import { Amount } from "../privacy/privacy";
+import { LiveStatus } from "../../shared/controls/live-status";
 
-/** What a change further back does to net invested at the latest statement, said before anything is saved. */
+/**
+ * What a change further back does to net invested at the latest statement, said before anything is saved.
+ *
+ * @catalogue Messages and status
+ * @instead a screen's own words on what a change to an older statement does
+ */
 export function ChangeOutlook(props: {
   readonly current: LedgerState;
   readonly changed: StatementChangeResult;

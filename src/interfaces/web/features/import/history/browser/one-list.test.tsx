@@ -244,7 +244,7 @@ it("says that a day is saved already in the form, before any value is asked for 
   await press(host, "Type a month");
   await type(host, ".type-month input[type=date]", "2026-01-31");
   expect(host.querySelector(".type-month .field-error")?.textContent).toContain(
-    "You already have a statement for this day.",
+    'You already have a statement for this day. To correct it, press "Edit" under Saved statements.',
   );
   await press(host, "Add to your history");
   expect(host.querySelector(".type-month")).not.toBeNull();

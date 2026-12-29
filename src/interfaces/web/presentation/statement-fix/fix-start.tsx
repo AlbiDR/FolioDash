@@ -1,15 +1,14 @@
 import type { JSX } from "preact";
 import { Button } from "../../shared/controls/actions/button";
 import { LiveStatus } from "../../shared/controls/live-status";
-import { Icon } from "../../shared/ui/icons";
 import { ShowWhen } from "../../shared/ui/show-when";
 
 /**
- * The one way into fixing a statement, at the head of every card that shows saved statements. Where the card lists them
+ * The one way into changing a saved statement, at the head of every card that shows saved statements. Where the card lists them
  * it turns picking on and off; where it shows one, it opens that one.
  *
  * @catalogue Actions
- * @instead a screen's own button, row or icon for correcting a saved statement
+ * @instead a screen's own button, row or icon for correcting, replacing or deleting a saved statement
  */
 export function FixButton(props: {
   /** Given where the card lists statements: whether one is being picked. */
@@ -26,8 +25,7 @@ export function FixButton(props: {
       disabled={props.disabled}
       onClick={props.onClick}
     >
-      {picking !== true && <Icon name="pencil" size={16} />}
-      {picking === true ? "Cancel" : "Fix a mistake"}
+      {picking === true ? "Cancel" : "Edit"}
     </Button>
   );
 }
@@ -36,7 +34,7 @@ export function FixButton(props: {
  * What to do while a statement is being picked, above the list it is picked from.
  *
  * @catalogue Messages and status
- * @instead a screen's own words on picking a statement to fix
+ * @instead a screen's own words on picking a statement to edit
  */
 export function FixGuide(props: { readonly picking: boolean }): JSX.Element {
   return (
@@ -44,24 +42,12 @@ export function FixGuide(props: { readonly picking: boolean }): JSX.Element {
       {() => (
         <LiveStatus as="div">
           <div class="fix-guide">
-            <strong>Pick the statement that is wrong</strong>
-            <span>
-              You can fix its date, its value, and the money you put in or took out. On your newest one you can also add
-              or sell a fund.
-            </span>
+            <strong>Pick a statement</strong>
+            <span>You can fix it, use a new file for it, or delete it.</span>
           </div>
         </LiveStatus>
       )}
     </ShowWhen>
-  );
-}
-
-/** The pencil that grows in front of a date while it can be picked. */
-export function FixPencil(props: { readonly shown: boolean }): JSX.Element {
-  return (
-    <span class="fix-pencil" data-shown={props.shown ? "" : undefined}>
-      <Icon name="pencil" size={16} />
-    </span>
   );
 }
 

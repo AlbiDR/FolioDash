@@ -3,6 +3,7 @@ import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import type { JSX } from "preact";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import { formatDateLong } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
 import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
@@ -51,7 +52,9 @@ export function StatementCard(props: {
       note={
         fix === undefined ? undefined : (
           <FixResult fix={fix} putBack>
-            This statement is corrected.
+            {fix.deleted === null
+              ? "This statement is corrected."
+              : `The statement of ${formatDateLong(fix.deleted)} is deleted.`}
           </FixResult>
         )
       }

@@ -13,7 +13,7 @@ import { IssueList } from "../../../shared/controls/issue-list";
 import { Notice } from "../../../shared/controls/notice";
 import { PendingButton } from "../../../shared/controls/pending-button";
 import { ShowWhen } from "../../../shared/ui/show-when";
-import { ChangeOutlook } from "../saved/change-outlook";
+import { ChangeOutlook } from "../../../presentation/statement-fix/change-outlook";
 import { useStatementSave } from "../steps/use-statement-save";
 import { Fact, FirstResult, WorthNow } from "../steps/first-result";
 import type { ManualOutcome } from "./manual-path";

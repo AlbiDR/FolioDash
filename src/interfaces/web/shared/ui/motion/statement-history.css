@@ -1,4 +1,4 @@
-/* The motion of picking a statement to fix, on a fund's Statement history and under Saved statements: rows rise into
+/* The motion of picking a statement to edit, on a fund's Statement history and under Saved statements: rows rise into
  * tiles while one is picked, and the figures a correction changed are marked once. */
 @media (prefers-reduced-motion: no-preference) {
   .statement-columns[data-laid-out] .history-list tbody tr,
@@ -16,11 +16,9 @@
   .saved-statements-list[data-laid-out] > .fix-row:has(.fix-pick:active) {
     transition-duration: var(--time-press);
   }
-  .fix-pencil,
   .history-note {
-    /* style-allow layout-motion: the pencil and the note take their room as they appear, in a list of a dozen rows. */
+    /* style-allow layout-motion: the note takes its room as it appears, in a list of a dozen rows. */
     transition:
-      width var(--time-layer) var(--ease-state),
       max-height var(--time-layer) var(--ease-state),
       opacity var(--time-layer) var(--ease-state);
   }

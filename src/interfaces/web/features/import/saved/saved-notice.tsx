@@ -17,8 +17,12 @@ export function SavedNotice(props: {
   readonly remote: boolean;
   readonly message: RefObject<HTMLParagraphElement | null>;
   readonly onAnother: () => void;
-  /** Present where a saved statement can be replaced. */
-  readonly onChange?: (() => void) | undefined;
+  /** It took the place of a saved statement. */
+  readonly replaced: boolean;
+  /** Present where a saved statement can be edited. */
+  readonly onChange?: ((from: HTMLElement) => void) | undefined;
+  /** A save or another change is under way or unanswered, so nothing else may be changed yet. */
+  readonly changeDisabled?: boolean;
 }): JSX.Element {
   const { date, ledger, remote, onChange } = props;
   const latest = ledger.snapshots.at(-1);
@@ -26,7 +30,7 @@ export function SavedNotice(props: {
   return (
     <Notice
       tone={remote ? "success" : "warning"}
-      {...(remote ? { title: "Your portfolio is up to date" } : {})}
+      {...(remote ? { title: props.replaced ? "Saved" : "Your portfolio is up to date" } : {})}
       action={
         <>
           <div class="import-saved-actions">
@@ -38,8 +42,15 @@ export function SavedNotice(props: {
           {onChange !== undefined && (
             <p class="import-saved-mistake">
               <span>Spotted a mistake?</span>
-              <Button level="quiet" onClick={onChange}>
-                Change this statement
+              <Button
+                level="quiet"
+                aria-haspopup="dialog"
+                disabled={props.changeDisabled}
+                onClick={(event) => {
+                  onChange(event.currentTarget);
+                }}
+              >
+                Edit this statement
               </Button>
             </p>
           )}

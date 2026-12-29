@@ -133,7 +133,7 @@ export function questions(parent, phone, o) {
   if (mode === "answered" || mode === "asking") {
     text(main, "Did money go in or out?", "small/semibold", "color/text", { fill: true });
     P.yesNo(main, phone, mode === "asking" ? undefined : "Yes");
-    if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press the pencil beside that statement under Saved statements.");
+    if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
     (mode === "asking" ? P.disclosure : openHead)(main, "What counts as money in or out");
     P.hint(main, "Extra investments, partial sales, distributions, switches.");
   }

@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
+import { useRef } from "preact/hooks";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { Button } from "../../shared/controls/actions/button";
 import { DetailDialog } from "../../shared/controls/dialog/detail-dialog";
@@ -7,10 +8,11 @@ import { Notice } from "../../shared/controls/notice";
 import { ShowWhen } from "../../shared/ui/show-when";
 import type { Corrections } from "./corrections";
 import { FixForm } from "./fix-form";
+import { StatementWhole } from "./statement-whole";
 import type { useFixing } from "./use-fixing";
 
 /**
- * The panel that fixes one saved statement, the same wherever it is opened from.
+ * The panel that edits one saved statement, the same wherever it is opened from.
  *
  * @catalogue Layout and navigation
  * @instead a screen's own form for correcting a saved statement
@@ -21,23 +23,29 @@ export function FixDialog(props: {
   readonly isin?: string;
 }): JSX.Element {
   const { fix } = props;
+  // A deleted or redated statement is gone from the history while the panel is still leaving: it keeps what it showed.
+  const held = useRef(props.corrections);
+  if (fix.open && !fix.saving && props.corrections.ledger.snapshots.some((each) => each.date === fix.date))
+    held.current = props.corrections;
   return (
     <DetailDialog
       id="fix-statement"
       open={fix.open}
       onClose={fix.closed}
       opener={fix.opener}
-      title={fix.date === null ? "Fix a statement" : `Fix ${formatDateLong(fix.date)}`}
+      title={fix.date === null ? "Edit a statement" : `Edit ${formatDateLong(fix.date)}`}
     >
       {fix.date !== null && (
         <FixForm
           key={fix.date}
-          corrections={props.corrections}
+          corrections={held.current}
           date={fix.date}
           isin={props.isin}
           saving={fix.saving}
           locked={fix.locked}
           outcome={<LiveStatus as="div">{fix.outcome}</LiveStatus>}
+          aside={fix.step.name !== "fields"}
+          whole={<StatementWhole corrections={held.current} date={fix.date} isin={props.isin} fix={fix} />}
           onSave={fix.save}
           onCancel={fix.close}
         />
@@ -65,6 +73,7 @@ export function FixResult(props: {
       <ShowWhen value={fix.saved}>
         {(saved) => (
           <Notice
+            class="fix-saved"
             tone="success"
             role="status"
             title={saved.title}

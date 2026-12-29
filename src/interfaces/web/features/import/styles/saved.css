@@ -1,6 +1,6 @@
 /* ---------- Import: the statements already saved, and the one being replaced ---------- */
 
-/* Ruled rows of a date over its fund count, with the two changes at the right. */
+/* Ruled rows of a date over its fund count. */
 .saved-statements {
   display: grid;
   gap: var(--space-2);
@@ -26,14 +26,14 @@
   border-top: 1px solid var(--edge-divider);
   font-variant-numeric: tabular-nums;
 }
-.saved-statements-list > li:not(:has(.saved-statements-row)) {
+.saved-statements-list > li:not(.fix-row) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
   padding-block: var(--space-2);
 }
-.saved-statements-list > li:not(:has(.saved-statements-row)) > :first-child,
+.saved-statements-list > li:not(.fix-row) > :first-child,
 .saved-statements-date {
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
@@ -50,28 +50,6 @@
   margin-inline-end: auto;
   line-height: var(--leading-tight);
 }
-.saved-statements-row .confirm-rest {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.saved-statements-row .confirm-rest > button {
-  flex: none;
-}
-.saved-statements-row .change-outlook {
-  font-size: var(--text-caption);
-}
-/* The bin is an icon on a small raised square. */
-.saved-statements-row .confirm-rest > .secondary {
-  inline-size: var(--control-crowded);
-  min-width: 0;
-  padding: 0;
-}
-@media (max-width: 47.5rem) {
-  .saved-statements-row .confirm-rest > .secondary {
-    inline-size: var(--touch-target);
-  }
-}
 /* While a statement is picked, each row is a tile with one thing to press. */
 .saved-statements-list > li {
   border-inline: 1px solid transparent;
@@ -80,21 +58,16 @@
 .saved-statements-list[data-picking] > li {
   padding-inline: var(--space-3);
 }
-.saved-statements-list[data-picking] .confirm-rest > button {
-  display: none;
-}
-/* A tile with nothing beside the date keeps the height its buttons gave it. */
-.saved-statements-list[data-picking] .confirm-rest {
+/* A row keeps the height of a finger's press, picked from or not, so picking moves only the tiles' gaps. */
+.saved-statements-list > li.fix-row {
+  display: flex;
+  align-items: center;
   min-block-size: var(--touch-target);
 }
 @media (max-width: 30rem) {
   .saved-statements .fix-start {
     inline-size: 100%;
   }
-}
-.saved-statements-day {
-  display: flex;
-  align-items: center;
 }
 /* A statement taken back: the words with the button beside them. The question takes the whole width under the words. */
 .saved-statements-taken-back {

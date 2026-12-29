@@ -3,7 +3,7 @@ import type { Holding } from "../../../../../core/portfolio/ledger";
 import { type IsoDate, formatDateLong, formatDayMonth } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { Amount } from "../../../presentation/privacy/privacy";
-import { FixPencil, FixPick } from "../../../presentation/statement-fix/fix-start";
+import { FixPick } from "../../../presentation/statement-fix/fix-start";
 import type { HistoryRow } from "../model/history/history-row";
 
 export interface ListedStatement extends HistoryRow {
@@ -14,7 +14,7 @@ export interface ListedStatement extends HistoryRow {
 }
 
 /**
- * Part of one year's statements. Its rows are read; while a statement is being picked, the ones that can be corrected
+ * Part of one year's statements. Its rows are read; while a statement is being picked, the ones that can be edited
  * stand up and can be pressed. Both states are one drawing, so every part of the change is a transition.
  */
 export function StatementList(props: {
@@ -62,7 +62,6 @@ function Row(props: {
     <tr class="fix-row" data-changed={props.changedFrom !== null && row.date >= props.changedFrom ? "" : undefined}>
       <th scope="row">
         <span class="history-date">
-          <FixPencil shown={picking && holding !== undefined} />
           <time dateTime={row.date}>
             {formatDayMonth(row.date)}
             <span class="visually-hidden"> {row.date.slice(0, 4)}</span>
@@ -70,7 +69,7 @@ function Row(props: {
         </span>
         {picking && holding !== undefined && (
           <FixPick
-            label={`Fix ${formatDateLong(row.date)}`}
+            label={`Edit ${formatDateLong(row.date)}`}
             onPick={(from) => {
               props.onPick(row.date, from);
             }}

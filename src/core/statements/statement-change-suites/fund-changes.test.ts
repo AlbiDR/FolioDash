@@ -179,7 +179,7 @@ describe("taking a fund off the statement", () => {
 describe("what does not fit a statement", () => {
   it("changes funds on the newest statement only", () => {
     for (const change of [added, { kind: "remove", isin: C } as const])
-      expect(refusal(third, FEBRUARY, change)).toBe("To add or sell a fund, fix your newest statement.");
+      expect(refusal(third, FEBRUARY, change)).toBe("To add or sell a fund, edit your newest statement.");
     expect(refusal(third, date("2026-04-30"), added)).toBe("That statement is no longer saved.");
   });
 

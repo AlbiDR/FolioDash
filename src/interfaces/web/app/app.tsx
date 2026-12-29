@@ -35,7 +35,7 @@ import { CheckpointsRoute } from "./app-checkpoints-route";
 import { ConnectionRoute } from "./app-connection-route";
 import { ExpensesRoute } from "./app-expenses-route";
 import { correctionsFor } from "./corrections";
-import { ImportRoutes } from "./app-import-routes";
+import { ImportRoutes, type HandedFile } from "./app-import-routes";
 import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
 import { createPageGate } from "./platform/background-loading";
 import { activityDaysFor } from "../features/activity/activity-model";
@@ -70,6 +70,7 @@ export function App(): JSX.Element {
   const importLocked = statementLocked || jsonImportLocked;
   const [expenseLocked, setExpenseLocked] = useState(false);
   const [importUnsaved, setImportUnsaved] = useState(false);
+  const [handed, setHanded] = useState<HandedFile | null>(null);
   const [leaveNotice, setLeaveNotice] = useState("");
   // Where the person was going when unsaved values stopped them, and whether they chose to go anyway.
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
@@ -273,6 +274,10 @@ export function App(): JSX.Element {
   const source = sourceOf(data, needsAttention);
   const clientConfigured = inDemo || clientId !== "";
   const pageTitle = titleOf(route, model);
+  const corrections = correctionsFor(data, session, setStatementLocked, (of, files) => {
+    setHanded({ of, files, workbookId: data.workbook?.id });
+    window.location.hash = "#import";
+  });
   useEffect(() => {
     document.title = `${pageTitle} · FolioDash`;
   }, [pageTitle]);
@@ -400,16 +405,14 @@ export function App(): JSX.Element {
 
                 {route.name === "overview" && data.mode === "signed-out" && <DemoPicker variant={variant} />}
 
-                {route.name === "months" && (
-                  <MonthsView model={model} corrections={correctionsFor(data, session, setStatementLocked)} />
-                )}
+                {route.name === "months" && <MonthsView model={model} corrections={corrections} />}
                 {route.name === "fund" && (
                   <FundView
                     model={model}
                     isin={route.isin}
                     range={resolveRange(range, model.dates)}
                     onRangeChange={setRange}
-                    corrections={correctionsFor(data, session, setStatementLocked)}
+                    corrections={corrections}
                   />
                 )}
                 <ImportRoutes
@@ -421,6 +424,10 @@ export function App(): JSX.Element {
                   setImportUnsaved={setImportUnsaved}
                   setJsonImportLocked={setJsonImportLocked}
                   session={session}
+                  handed={handed}
+                  onHanded={() => {
+                    setHanded(null);
+                  }}
                 />
                 {route.name === "connection" && (
                   <ConnectionRoute

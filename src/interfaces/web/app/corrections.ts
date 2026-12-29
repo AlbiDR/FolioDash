@@ -12,6 +12,7 @@ export function correctionsFor(
   data: SessionState,
   session: Session,
   onLock: (locked: boolean) => void,
+  onNewFile: Corrections["onNewFile"],
 ): Corrections | undefined {
   const workbookId = data.workbook?.id;
   if (data.mode === "signed-out" || session.save.revise === undefined || workbookId === undefined) return undefined;
@@ -25,5 +26,6 @@ export function correctionsFor(
         ? overviewFor(ledger, "recorded", data.units)
         : overviewFromLedger(ledger, "recorded", data.units),
     onLock,
+    onNewFile,
   };
 }

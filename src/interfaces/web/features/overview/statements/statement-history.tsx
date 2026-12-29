@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import type { IsoDate } from "../../../../../core/values/iso-date";
+import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
 import { ZERO_CENTS } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Amount } from "../../../presentation/privacy/privacy";
@@ -12,9 +12,9 @@ import { EmptyNote } from "../../../shared/ui/empty-note";
 import { historyRow } from "../model/history/history-row";
 import type { OverviewFund } from "../model/overview-model";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
-import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
+import { FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { FixButton, FixGuide } from "../../../presentation/statement-fix/fix-start";
-import { useFixing } from "../../../presentation/statement-fix/use-fixing";
+import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { type ListedStatement, StatementList } from "./statement-list";
 import { useSplitLists } from "./use-split-lists";
 
@@ -25,6 +25,15 @@ interface HistoryProps {
   readonly fund: OverviewFund;
   readonly dates: readonly IsoDate[];
   readonly corrections?: Corrections | undefined;
+  /** The page's own picking and saving, held above so its answer outlasts a fund or a history that is gone. */
+  readonly fix: ReturnType<typeof useFixing>;
+}
+
+/** What a fund's page says of the statement it just deleted. */
+export function deletedSentence(fix: ReturnType<typeof useFixing>): string {
+  if (fix.deleted === null) return "";
+  const all = fix.deletedFunds > 1 ? " for all funds" : "";
+  return `The statement of ${formatDateLong(fix.deleted)} is deleted${all}. `;
 }
 
 /**
@@ -39,6 +48,11 @@ export function StatementHistory(props: HistoryProps): JSX.Element {
   if (rows.length === 0)
     return (
       <Card as="section" class="cell-12 fund-history" title="Statement history" titleId="fund-history-heading">
+        {props.corrections !== undefined && (
+          <FixResult fix={props.fix} putBack>
+            {deletedSentence(props.fix)}
+          </FixResult>
+        )}
         <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
         <RowLink href="#months">Compare all statements month by month</RowLink>
       </Card>
@@ -52,7 +66,7 @@ function History(
     readonly rows: readonly ReturnType<typeof historyRow>[];
   },
 ): JSX.Element {
-  const { fund, corrections } = props;
+  const { fund, corrections, fix } = props;
   const listed = listedStatements(props.rows, fund, corrections);
   const years = [...new Set(listed.map((row) => row.date.slice(0, 4)))];
   const [chosen, setYear] = useState<string | null>(null);
@@ -65,8 +79,6 @@ function History(
   const parts = shown.length > 6 ? [shown.slice(0, half), shown.slice(half)] : [shown];
   const columns = useRef<HTMLDivElement>(null);
   useSplitLists(columns, `${year} ${String(parts.length)}`);
-  const fix = useFixing(corrections, { fallback: ".fund-history .fix-start" });
-
   return (
     <Card
       as="section"
@@ -108,6 +120,7 @@ function History(
     >
       <FixGuide picking={fix.picking} />
       <FixResult fix={fix} putBack>
+        {deletedSentence(fix)}
         {fund.status === "closed" ? "Total invested" : "Net invested"} in this fund is now{" "}
         <Amount
           cents={(fund.status === "closed" ? fund.latest?.totalInvested : fund.latest?.netInvested) ?? ZERO_CENTS}
@@ -140,7 +153,6 @@ function History(
         )}
         <RowLink href="#months">Compare all statements month by month</RowLink>
       </div>
-      {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} isin={fund.isin} />}
     </Card>
   );
 }

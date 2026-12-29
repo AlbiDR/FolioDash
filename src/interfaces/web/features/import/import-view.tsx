@@ -11,10 +11,10 @@ import { keptEntry } from "./manual/kept-entry";
 import { ManualEntry, type ManualStage } from "./manual/manual-entry";
 import { ExcelHistoryView } from "./excel-history-view";
 import { Review, RecordedSummary } from "./import-review";
-import { SavedStatements } from "./saved/saved-statements";
-import { SavedNotice } from "./saved/saved-notice";
+import { ImportSaved } from "./saved/import-saved";
+import { ImportNotices } from "./saved/import-notices";
 import { replacingSave } from "./saved/replacing-save";
-import { ReplacingNotice } from "./saved/replacing-notice";
+import { useSavedWord } from "./saved/use-saved-word";
 import type { ImportDrafts, TypedStatementDrafts } from "../../../../applications/import/import-draft";
 import { NOTHING_FOUND, listPhase, useUnfinished } from "./history/open-list";
 import { UnfinishedImport } from "./history/unfinished-import";
@@ -30,7 +30,6 @@ import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
-import { StandAside } from "./steps/stand-aside";
 import { useImportStep } from "./steps/use-import-step";
 import { useHeightGlide } from "../../shared/motion/height-glide";
 import { ImportGuide } from "./import-guide";
@@ -62,6 +61,9 @@ export function ImportView(props: {
   readonly takenBack?: TakenBackStatement | null;
   /** The app's own figures for a history. With it, a saved statement can be corrected in place. */
   readonly overviewOf?: Corrections["overviewOf"] | undefined;
+  /** A bank file chosen elsewhere to take a saved statement's place, which is taken up once. */
+  readonly handed?: { readonly of: IsoDate; readonly files: readonly [File, ...File[]] } | undefined;
+  readonly onHanded?: () => void;
   /** Keeps an unfinished list on this device until it is saved or discarded. */
   readonly drafts?: ImportDrafts;
   /** Keeps the statement being typed in the same way. */
@@ -84,10 +86,7 @@ export function ImportView(props: {
   const [manualSaveLocked, setManualSaveLocked] = useState(false);
   const [manualUnsaved, setManualUnsaved] = useState(false);
   const [latestLocked, setLatestLocked] = useState(false);
-  /**
-   * The statement being corrected, and the history as it was when that started. The new statement is reviewed against
-   * what came before it.
-   */
+  /** The statement being replaced, and the history as it was then: the new one is reviewed against what came before. */
   const [replacing, setReplacing] = useState<{
     readonly ledger: LedgerState;
     readonly of: IsoDate;
@@ -98,10 +97,10 @@ export function ImportView(props: {
   const [batchLocked, setBatchLocked] = useState(false);
   /** What the list says of itself. */
   const [batchPlace, setBatchPlace] = useState<StepPlace>({ step: 1, stage: "dates" });
-  const [recorded, setRecorded] = useState<IsoDate | null>(null);
   /** The way the last statement was added, whose steps stay on the page while it says that all of them are done. */
   const [recordedWay, setRecordedWay] = useState<StepWay>("file");
-  const recordedMessage = useStageFocus<HTMLParagraphElement>(recorded);
+  const word = useSavedWord();
+  const { recorded } = word;
   // Each review is a step of its own, also when one follows another.
   const reviewHeading = useStageFocus<HTMLDivElement>(phase.name === "reviewed" ? phase : null);
   useReportedLock(batchLocked || saveLocked, props.onWorkflowLock);
@@ -109,8 +108,8 @@ export function ImportView(props: {
   /** A usable file was already under review when the one being read now was chosen. */
   const [rereading, setRereading] = useState(false);
 
-  const replaced = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
-  const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, replaced);
+  const at = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
+  const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, at);
   const save = replacing === null ? props.save : replacingSave(props.save, replacing);
 
   /** Starts over with an empty entry, either to correct a saved statement or to leave it. */
@@ -123,7 +122,7 @@ export function ImportView(props: {
     setManualStarted(false);
     setManualStage(1);
     setManualUnsaved(false);
-    setRecorded(null);
+    word.clear();
   }
 
   function saved(date: IsoDate, way: StepWay): void {
@@ -131,12 +130,12 @@ export function ImportView(props: {
     // The ways in are what comes next.
     setMethod("file");
     setRecordedWay(way);
-    setRecorded(date);
+    word.say(date, replacing !== null);
   }
 
   function openList(list: ImportPhase): void {
     fileSelection.current++;
-    setRecorded(null);
+    word.clear();
     setMethod("file");
     setBatchPlace({ step: 1, stage: "dates" });
     setPhase(list);
@@ -152,15 +151,25 @@ export function ImportView(props: {
     openList(await list.files([file], () => Promise.resolve(dated)));
   }
 
-  /** Starts the correction of a saved statement, from the top of the page. */
-  function replace(of: IsoDate): void {
-    restart({ ledger: props.ledger, of });
+  /** Starts the replacement of a saved statement with the file chosen for it, from the top of the page. */
+  function replace(of: IsoDate, files: readonly File[]): void {
+    const correction = { ledger: props.ledger, of };
+    restart(correction);
     window.scrollTo({ top: 0 });
+    void choose(files, correction);
   }
 
-  async function choose(files: readonly File[]): Promise<void> {
+  const { handed, onHanded } = props;
+  useLayoutEffect(() => {
+    if (handed === undefined) return;
+    onHanded?.();
+    // A statement that is gone from the history by now has no place to take.
+    if (props.ledger.snapshots.some((snapshot) => snapshot.date === handed.of)) replace(handed.of, handed.files);
+  }, [handed]);
+
+  async function choose(files: readonly File[], correction = replacing): Promise<void> {
     const selection = ++fileSelection.current;
-    setRecorded(null);
+    word.clear();
     setRereading(usable);
     setPhase({ name: "reading" });
     const wrapped: ImportFile[] = files.map((file) => fileBytesLater(file));
@@ -174,7 +183,7 @@ export function ImportView(props: {
       if (first === undefined) return;
       const review = await props.prepare(first);
       if (
-        replacing === null &&
+        correction === null &&
         review.status === "reviewed" &&
         (review.sheets.length > 1 || (review.workbookSheetCount ?? 0) > 1)
       ) {
@@ -208,7 +217,12 @@ export function ImportView(props: {
   const list = useUnfinished(props.drafts, props.workbookId, props.ledger, beginning && replacing === null);
   // The picker above a review comes in with its motion and goes at once, because the page then has its other place for it.
   const left = useRef({ alone, round: 0 });
-  if (left.current.alone !== alone) left.current = { alone, round: left.current.round + (alone ? 0 : 1) };
+  /** A kept statement leaves no other review behind, so the picker above the one dropped leaves with its motion. */
+  const kept = useRef(false);
+  if (left.current.alone !== alone) {
+    left.current = { alone, round: left.current.round + (alone || kept.current ? 0 : 1) };
+    kept.current = false;
+  }
   // The sheet stays and takes the size of the step it shows next. A long review is simply there.
   const sheet = useRef<HTMLElement | null>(null);
   const stage = method === "manual" ? manualStage : batchPlace.stage;
@@ -216,7 +230,7 @@ export function ImportView(props: {
   // The ways in come first, and one statement is a step further. Once it is saved the ways in are what comes next.
   const place = recorded !== null ? "3" : method !== "file" ? `2 ${method}` : alone ? "2 file" : "1";
   useImportStep(sheet, place, ":scope > .entry-panel:not([hidden])");
-  // The way into the list and back stands under every stage, and a correction takes it away as well.
+  // The way into the list and back stands under every stage, and a replacement takes it away.
   const below = replacing === null ? place : `${place} replacing`;
   useImportStep(sheet, below, ":scope > :is(.list-row, .list-back)");
   const { onBeginning } = props;
@@ -243,7 +257,7 @@ export function ImportView(props: {
   const anySaved =
     props.ledger.snapshots.length > 0 ||
     (props.save?.revise !== undefined && props.workbookId !== undefined && (props.takenBack ?? null) !== null);
-  const picker = (
+  const picker = (): JSX.Element => (
     <FilePicker
       id="statement-file"
       look="button"
@@ -268,40 +282,31 @@ export function ImportView(props: {
           recorded !== null || method !== "file" || phase.name !== "idle" || props.historyMode === true ? step : null
         }
       />
-      <ShowWhen value={recorded}>
-        {(savedDate) => (
-          <SavedNotice
-            date={savedDate}
-            ledger={props.ledger}
-            remote={props.save !== undefined}
-            message={recordedMessage}
-            onAnother={() => {
-              setRecorded(null);
-            }}
-            onChange={
-              props.save?.revise === undefined || props.workbookId === undefined
-                ? undefined
-                : () => {
-                    replace(savedDate);
-                  }
-            }
-          />
-        )}
-      </ShowWhen>
-      <ShowWhen value={replacing}>
-        {(correction) => (
-          <ReplacingNotice
-            ledger={correction.ledger}
-            of={correction.of}
-            disabled={saveLocked || batchLocked}
-            onCancel={() => {
-              restart(null);
-            }}
-          />
-        )}
-      </ShowWhen>
+      <ImportNotices
+        recorded={recorded}
+        replaced={word.replaced}
+        replacing={replacing}
+        ledger={props.ledger}
+        remote={props.save !== undefined}
+        message={word.message}
+        disabled={saveLocked || batchLocked}
+        round={word.round}
+        chosen={phase.name === "reading" || usable}
+        onAnother={() => {
+          word.clear();
+        }}
+        onEdit={
+          props.save?.revise === undefined || props.workbookId === undefined || props.overviewOf === undefined
+            ? undefined
+            : word.ask
+        }
+        onKeep={() => {
+          kept.current = alone;
+          restart(null);
+        }}
+      />
       <ShowWhen key={left.current.round} value={alone && !batch}>
-        <div class="import-again">{picker}</div>
+        <div class="import-again">{picker()}</div>
       </ShowWhen>
       <Card ref={sheet} class="import-workspace" data-history={props.historyMode ? "true" : undefined}>
         <div id="manual-entry-panel" class="entry-panel" hidden={method !== "manual"}>
@@ -315,9 +320,9 @@ export function ImportView(props: {
               onSaveLock={setManualSaveLocked}
               onUnsaved={setManualUnsaved}
               onStage={setManualStage}
-              drafts={replacing === null ? props.typed : undefined}
+              drafts={props.typed}
               onOlder={
-                replacing === null && save?.revise !== undefined
+                save?.revise !== undefined
                   ? (day) => {
                       openList(listPhase(NOTHING_FOUND, list.read(), { day }));
                     }
@@ -363,17 +368,17 @@ export function ImportView(props: {
                 )}
               </ShowWhen>
               <ImportWays
-                picker={picker}
+                picker={picker()}
                 connected={props.workbookId !== undefined}
                 disabled={saveLocked || batchLocked || phase.name === "reading"}
                 typed={
                   replacing === null && (manualUnsaved || keptEntry(props.typed, props.workbookId, ledger) !== null)
                 }
                 onHand={
-                  props.historyMode
+                  props.historyMode || replacing !== null
                     ? undefined
                     : () => {
-                        setRecorded(null);
+                        word.clear();
                         setManualStarted(true);
                         setMethod("manual");
                       }
@@ -467,30 +472,26 @@ export function ImportView(props: {
       </Card>
       {props.save === undefined && <RecordedSummary ledger={props.ledger} />}
       {props.save !== undefined && !props.historyMode && anySaved && (
-        // Put aside while a statement is entered or reviewed, never taken away: it can hold a change nobody can answer for yet.
-        <StandAside aside={!beginning || replacing !== null}>
-          <SavedStatements
-            key={corrections}
-            ledger={props.ledger}
-            {...(props.save.revise === undefined || props.workbookId === undefined
-              ? {}
-              : {
-                  actions: {
-                    save: props.save,
-                    workbookId: props.workbookId,
-                    takenBack: props.takenBack ?? null,
-                    disabled: saveLocked || batchLocked || phase.name === "reading",
-                    onReplace: replace,
-                    overviewOf: props.overviewOf,
-                    onRecord: (next) => {
-                      setRecorded(null);
-                      props.onRecord(next);
-                    },
-                    onLock: setLatestLocked,
-                  },
-                })}
-          />
-        </StandAside>
+        <ImportSaved
+          round={corrections}
+          ledger={props.ledger}
+          save={props.save}
+          workbookId={props.workbookId}
+          aside={!beginning || replacing !== null}
+          takenBack={props.takenBack ?? null}
+          disabled={saveLocked || batchLocked || phase.name === "reading"}
+          onReplace={replace}
+          asked={word.asked}
+          onAsked={() => {
+            word.ask(null);
+          }}
+          overviewOf={props.overviewOf}
+          onRecord={(next) => {
+            word.overtaken();
+            props.onRecord(next);
+          }}
+          onLock={setLatestLocked}
+        />
       )}
     </section>
   );

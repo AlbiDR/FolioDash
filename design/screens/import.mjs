@@ -40,15 +40,15 @@ export function guide(p, phone) {
 }
 const TYPED = "I want to type it myself";
 /** The two ways to add a statement, signed out and signed in. */
-export function ways(parent, phone, choose = "Choose Excel files") {
+export function ways(parent, phone, choose = "Choose Excel files", { hand: typed = true } = {}) {
   const row = frame(parent, { name: "Ways in", layout: phone ? "v" : "h", gap: "space/3", cross: "min" });
   // each way states its own words: a text property's default is shared by both variants
   const way = (name, body) => instance(row, C["Import choice"], { Way: name === TYPED ? "By hand" : "Bank file", Title: name, Body: body }, full);
   const bank = way("I have my bank's Excel file", "The quickest way: the .xlsx file of your holdings from Fideuram fills in every value and share count. It is read in this browser and never uploaded. Only what you confirm is saved, to your own Google Sheet.");
-  const hand = way(TYPED, "Good after adding or taking out money. You need each fund's value from your bank.");
+  const hand = typed && way(TYPED, "Good after adding or taking out money. You need each fund's value from your bank.");
   if (choose !== "Choose Excel files") fix(bank, { name: "Label", type: "TEXT" }, { characters: choose }); // a replacement is one file
-  if (!phone) for (const c of [bank, hand]) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
-  if (!phone) for (const c of [bank, hand]) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160 }), fix(c, { name: "Body" }, { sizingV: "fill" }); // one height, buttons level
+  if (!phone) for (const c of [bank, hand].filter(Boolean)) fix(c, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
+  if (!phone) for (const c of [bank, hand].filter(Boolean)) add("node.set", { ids: [ref(c)], sizingV: "fixed", height: 160 }), fix(c, { name: "Body" }, { sizingV: "fill" }); // one height, buttons level
 }
 function workspace(parent, phone) {
   const s = sheet(parent, "Add a statement", { pad: phone ? "space/3" : "space/4" });

@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import type { RemoteSave } from "../../../../../applications/import/import-model";
 import type { TakenBackStatement } from "../../../../../applications/session/session-model";
@@ -11,6 +11,7 @@ import { useFixing } from "../../../presentation/statement-fix/use-fixing";
 import { countOf } from "../../../presentation/count-text";
 import { SaveOutcome } from "../../../presentation/save-outcome";
 import { saveText } from "../../../presentation/save-text";
+import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
@@ -21,6 +22,9 @@ import { useStatementChange } from "../../../presentation/use-statement-change";
 import { Button } from "../../../shared/controls/actions/button";
 import { Card } from "../../../shared/controls/cards/card";
 
+/** The panel's lock is reported by the list, with its own. */
+const NOT_HERE = (): void => undefined;
+
 /** How many of the newest statements the list shows until all are asked for. */
 const SHOWN = 6;
 
@@ -30,7 +34,11 @@ export interface StatementActions {
   readonly workbookId: string;
   readonly takenBack: TakenBackStatement | null;
   readonly disabled: boolean;
-  readonly onReplace: (of: IsoDate) => void;
+  /** Starts the replacement of a statement with the bank file chosen for it. */
+  readonly onReplace: Corrections["onNewFile"];
+  /** A statement asked for elsewhere on the page, whose panel opens here. */
+  readonly asked?: { readonly date: IsoDate; readonly from: HTMLElement } | null;
+  readonly onAsked?: () => void;
   /** The app's own figures for a history, which correcting a statement in place shows. */
   readonly overviewOf?: Corrections["overviewOf"] | undefined;
   readonly onRecord: (next: LedgerState) => void;
@@ -39,7 +47,7 @@ export interface StatementActions {
 
 /**
  * The statements already saved to the connected spreadsheet, newest first, so a person can see what is there before
- * adding another, and can replace or delete any of them. It names dates and fund counts only; every figure stays on
+ * adding another, and can edit any of them. It names dates and fund counts only; every figure stays on
  * Month by month.
  */
 export function SavedStatements(props: {
@@ -129,13 +137,14 @@ function ChangeableStatements(props: {
 }): JSX.Element {
   const { ledger, actions } = props;
   const { takenBack } = actions;
-  const [asking, setAsking] = useState<IsoDate | "undo" | null>(null);
+  const [asking, setAsking] = useState(false);
   const { change, saving, locked, checking, answer, checkChange } = useStatementChange({
     ledger,
     save: actions.save,
     workbookId: actions.workbookId,
     onRecord: actions.onRecord,
-    onLock: actions.onLock,
+    // Reported below, together with the panel's: two reports of one lock would each undo the other's.
+    onLock: undefined,
   });
   const corrections: Corrections | undefined =
     actions.overviewOf === undefined
@@ -146,10 +155,18 @@ function ChangeableStatements(props: {
           workbookId: actions.workbookId,
           takenBack,
           overviewOf: actions.overviewOf,
-          onLock: (held) => actions.onLock?.(held),
+          onLock: NOT_HERE,
+          onNewFile: actions.onReplace,
         };
   const fix = useFixing(corrections, { fallback: ".saved-statements .fix-start", onRecord: actions.onRecord });
+  useReportedLock(locked || fix.locked, actions.onLock);
   const disabled = actions.disabled || saving || locked || fix.saving || fix.locked;
+  const { asked, onAsked } = actions;
+  useLayoutEffect(() => {
+    if (asked === undefined || asked === null) return;
+    fix.pick(asked.date, asked.from);
+    onAsked?.();
+  }, [asked]);
   const list = useRef<HTMLUListElement>(null);
   const rows = useChangingRows(list, props.shown, (snapshot) => snapshot.date);
   const [title, text] =
@@ -168,7 +185,7 @@ function ChangeableStatements(props: {
             picking={fix.picking}
             disabled={disabled}
             onClick={() => {
-              setAsking(null);
+              setAsking(false);
               fix.toggle();
             }}
           />
@@ -178,7 +195,8 @@ function ChangeableStatements(props: {
       <FixGuide picking={fix.picking} />
       {corrections !== undefined && (
         <FixResult fix={fix} putBack>
-          The statement of {fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is corrected.
+          The statement of {fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is{" "}
+          {fix.deleted === null ? "corrected" : "deleted"}.
         </FixResult>
       )}
       <div class="saved-statements-latest">
@@ -192,22 +210,12 @@ function ChangeableStatements(props: {
           {rows.map(({ item: snapshot, leaving }) => (
             <StatementRow
               key={snapshot.date}
-              ledger={ledger}
               snapshot={snapshot}
               leaving={leaving}
-              asking={asking === snapshot.date}
-              disabled={disabled}
-              onAsk={(open) => {
-                setAsking(open ? snapshot.date : null);
-              }}
               picking={fix.picking}
               onFix={(from) => {
                 fix.pick(snapshot.date, from);
               }}
-              onReplace={() => {
-                actions.onReplace(snapshot.date);
-              }}
-              onDelete={() => change({ kind: "remove", of: snapshot.date })}
             />
           ))}
         </ul>
@@ -217,10 +225,8 @@ function ChangeableStatements(props: {
               The statement of {formatDateLong(takenBack.date)} was {takenBack.replaced ? "replaced" : "deleted"}.
             </p>
             <ConfirmAction
-              asking={asking === "undo"}
-              onAsk={(open) => {
-                setAsking(open ? "undo" : null);
-              }}
+              asking={asking}
+              onAsk={setAsking}
               label="Put it back"
               question={`Put back the statement of ${formatDateLong(takenBack.date)}?`}
               confirmLabel="Yes, put it back"
@@ -234,7 +240,6 @@ function ChangeableStatements(props: {
             </ConfirmAction>
           </div>
         )}
-        {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />}
         <LiveStatus as="div" busy={saving}>
           <SaveOutcome
             level={3}
@@ -243,6 +248,8 @@ function ChangeableStatements(props: {
           />
         </LiveStatus>
       </div>
+      {/* Outside the block above, whose spacing between its parts would pull the panel to the top of the screen. */}
+      {corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />}
     </SavedCard>
   );
 }

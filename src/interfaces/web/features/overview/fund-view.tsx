@@ -23,7 +23,9 @@ import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
 import type { Corrections } from "../../presentation/statement-fix/corrections";
-import { StatementHistory } from "./statements/statement-history";
+import { deletedSentence, StatementHistory } from "./statements/statement-history";
+import { FixDialog, FixResult } from "../../presentation/statement-fix/fix-dialog";
+import { useFixing } from "../../presentation/statement-fix/use-fixing";
 
 /** One stretch of consecutive statements drawn while nothing is held, with the Closed Gain the sale left. */
 export interface IdleSpan {
@@ -61,7 +63,12 @@ export function idleRuns(
  * statement history. The whole comes first and its parts after: on a wide page Performance stands beside the card and Value
  * per share takes the row below them (fund.css). Both charts carry the shared time range and step.
  */
-export function FundView(props: {
+export function FundView(props: Parameters<typeof FundPage>[0]): JSX.Element {
+  // Keyed by what can be changed, so a page opened in another spreadsheet starts with nothing picked.
+  return <FundPage key={props.corrections?.workbookId ?? ""} {...props} />;
+}
+
+function FundPage(props: {
   readonly model: OverviewModel;
   readonly isin: string;
   readonly range: ChartRange;
@@ -72,13 +79,29 @@ export function FundView(props: {
   const step = usePointStep(props.model.dates, props.range);
   const hidden = usePrivacy();
   const fund = props.model.funds.find((entry) => entry.isin === props.isin);
+  const { corrections } = props;
+  const fix = useFixing(corrections, { fallback: ".fund-history .fix-start" });
+  const dialog = corrections !== undefined && <FixDialog corrections={corrections} fix={fix} isin={props.isin} />;
+  // The panel stands after the page in both cases, so it stays the same one when the fund goes with its only statement.
+  const framed = (page: JSX.Element): JSX.Element => (
+    <>
+      {page}
+      {dialog}
+    </>
+  );
   if (fund === undefined) {
-    return (
+    return framed(
       <section class="screen" aria-labelledby="fund-heading">
         <Card title="Fund not found" titleId="fund-heading" subtitle="No fund with that identifier is in your history.">
+          {/* Deleting a fund's only statement leaves nothing of it: the answer and the way back stay here. */}
+          {corrections !== undefined && (
+            <FixResult fix={fix} putBack>
+              {deletedSentence(fix)}
+            </FixResult>
+          )}
           <RowLink href="#overview">See the funds you hold</RowLink>
         </Card>
-      </section>
+      </section>,
     );
   }
 
@@ -205,7 +228,7 @@ export function FundView(props: {
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
   const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
   const color = fundColors(props.model.funds).get(fund.isin);
-  return (
+  return framed(
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} color={color} />
       <div class="cell-8 portfolio-trend">
@@ -273,7 +296,7 @@ export function FundView(props: {
           emptyMessage="No saved statement gives this fund's number of shares yet, so there is no value per share to plot."
         />
       </div>
-      <StatementHistory fund={fund} dates={dates} corrections={props.corrections} />
-    </section>
+      <StatementHistory fund={fund} dates={dates} corrections={corrections} fix={fix} />
+    </section>,
   );
 }

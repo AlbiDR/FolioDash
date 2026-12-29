@@ -158,7 +158,7 @@ function changeFunds(
   const saved = state.snapshots[index];
   if (saved === undefined) return { ok: false, message: "That statement is no longer saved." };
   if (index !== state.snapshots.length - 1)
-    return { ok: false, message: "To add or sell a fund, fix your newest statement." };
+    return { ok: false, message: "To add or sell a fund, edit your newest statement." };
   const previous = state.snapshots[index - 1];
   let next: LedgerState = { ...state, revision };
   try {

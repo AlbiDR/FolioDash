@@ -11,13 +11,13 @@ const fix = (of, find, s) => fixes.push({ of, find, set: s });
 const PHONE = [390, 844], DESKTOP = [1440, 900], DIALOG = 896, TALL = { phone: 776, desktop: 765 }; // a tall one scrolls, and ends at 92% or 85% of the screen
 
 /** top: for a list that would end on a whole row at the edge of that device: it starts a little higher, so the cut shows that it goes on. */
-export function popup(parent, device, title, fill, { tall = true, top = {} } = {}) {
+export function popup(parent, device, title, fill, { tall = true, top = {}, heading = title } = {}) {
   const phone = device === "Phone", [w, h] = phone ? PHONE : DESKTOP;
   const screen = frame(parent, { name: `${device} · ${title}`, w, h, layout: "v", fill: "color/background", clip: true }); // flat: a run of color shows bands under the scrim
   const scrim = frame(screen, { name: "Scrim", w, h, layout: "v", main: phone ? "max" : "center", cross: "center", fill: "overlay/scrim" });
   const panel = frame(scrim, { name: "Panel", w: phone ? w : DIALOG, h: tall ? TALL[phone ? "phone" : "desktop"] : undefined, layout: "v", ...floating });
   set(panel, { clip: true, ...(phone ? { cornerRadius: [16, 16, 0, 0] } : {}) });
-  instance(panel, C["Popup header"], { Title: title }, { sizingH: "fill" });
+  instance(panel, C["Popup header"], { Title: heading }, { sizingH: "fill" });
   const body = frame(panel, { name: "Body", layout: "v", gap: "space/2-5", pad: [top[device] ?? "space/3", "space/3", "space/4", "space/3"] });
   fill(body, phone, (phone ? w : DIALOG) - 34); // both 16px pads and the panel's 1px edges
   return screen;

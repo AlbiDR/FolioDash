@@ -7,6 +7,7 @@ import { sheet, fixes, quiet, performanceChart, KEY_DASHES } from "./sections.mj
 import { reset } from "./states/chart-reading.mjs";
 import { popup, chartDetails } from "./popups.mjs";
 import * as W from "./popup-text.mjs";
+import { message } from "./wrong-kit.mjs";
 
 const LIVE = JSON.parse(readFileSync(new URL("../data/fund-charts.json", import.meta.url), "utf8"));
 const fix = (of, find, set) => fixes.push({ of, find, set });
@@ -96,7 +97,7 @@ function table(parent, rows) {
   for (const [date, v, net] of rows) instance(t, C["Table row"], { Kind: "Row", First: date, Second: v, Third: net }, full);
 }
 /**
- * The Statement history: one year at a time. picking: a statement is being chosen to be fixed. saved: what stands there after a correction. guide, button: the words that change with it.
+ * The Statement history: one year at a time. picking: a statement is being chosen to be edited. saved: what stands there after a correction. guide, button: the words that change with it.
  */
 export function history(parent, phone, { picking = false, saved = false } = {}) {
   const s = sheet(parent, "Statement history", { pad: phone ? "space/3" : "space/4" });
@@ -106,13 +107,13 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   text(words, `${HISTORY.length < IN_YEAR.length ? `${HISTORY.length} of ${IN_YEAR.length}` : IN_YEAR.length} statements in ${YEAR} · newest first`, "caption/regular", "color/muted");
   const tools = frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
   instance(tools, C["Select field"], { Interaction: "Rest", Value: YEAR }, { width: 112 });
-  instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Fix a mistake" }, { width: phone ? 222 : 160, height: 48 });
+  instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: phone ? 222 : 160, height: 48 });
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
-    text(guide, "Pick the statement that is wrong", "small/semibold", "color/text", { fill: true });
-    text(guide, "You can fix its date, its value, and the money you put in or took out. On your newest one you can also add or sell a fund.", "caption/regular", "color/muted", { fill: true });
+    text(guide, "Pick a statement", "small/semibold", "color/text", { fill: true });
+    text(guide, "You can fix it, use a new file for it, or delete it.", "caption/regular", "color/muted", { fill: true });
   }
-  if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Fixed and saved. Net invested in this fund is now ${NET}.` });
+  if (saved) fix(instance(s, C.Notice, { Layout: "Stacked" }, full), { name: "Message", type: "TEXT" }, { characters: `Saved. Net invested in this fund is now ${NET}.` });
   const cols = frame(s, { name: "Columns", layout: "h", gap: "space/4", cross: "min" });
   const halves = phone ? [HISTORY] : [HISTORY.slice(0, HALF), HISTORY.slice(HALF)];
   for (const half of halves) table(cols, half.map(dayMonth));
@@ -122,18 +123,34 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
 }
 
 /**
- * The panel that fixes one statement: its date and fund, the question, what the answer changes, then save.
- * choose: opened where a statement holds every fund, so the fund is picked, and an edited one is marked.
+ * The panel that edits one statement: its date and fund, the question, what the answer changes, what can be done to the
+ * whole statement, then save. choose: opened where a statement holds every fund, so the fund is picked, and an edited one
+ * is marked. step: the fields have stepped aside for the question before deleting, or for a chosen file.
  */
-export function fixPanel(b, phone, { choose = false } = {}) {
+export function fixPanel(b, phone, { choose = false, step } = {}) {
   const [, worth, net] = HISTORY[0];
   if (!choose) text(b, GLOBAL.name, "body/semibold", "color/text", { fill: true });
+  if (step === "ask") {
+    // on a fund's page the question says that every fund's figures of that day go
+    message({ phone }, b, "Warning", { title: choose ? "Delete 15 December 2026?" : "Delete it for all funds?",
+      body: `${choose ? "The whole statement goes, with its 3 funds." : "The statement of 15 December 2026 is deleted for all 3 funds, not only this one."} Your figures go back to the statement before it. You can put it back until your next change.`,
+      actions: [[choose ? "Yes, delete it" : "Yes, for all funds", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] });
+    return;
+  }
+  if (step === "file") {
+    text(b, `Il Mio Patrimonio.xlsx takes the place of the whole statement${choose ? "" : ", for all funds"}. Nothing changes until you have checked it and saved.`, "small/regular", "color/text", { fill: true });
+    const answers = frame(b, { name: "Answers", layout: "h", gap: "space/2", sizingH: "fill" });
+    instance(answers, C.Button, { Kind: "Accent", Interaction: "Rest", Label: "Check it" }, { sizingH: "fill", height: 48 });
+    instance(answers, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Back" }, { sizingH: "fill", height: 48 });
+    return;
+  }
   // a wide window sets the date beside the fund, and what is typed beside what it changes
   const row = (name) => (phone ? b : frame(b, { name, layout: "h", gap: "space/4", sizingH: "fill", cross: "min" }));
   const column = (of, name) => (phone ? b : frame(of, { name, layout: "v", gap: "space/3", sizingH: "fill" }));
   const top = row("Top");
   const day = instance(column(top, "Date"), C["Date field"], { State: "Filled" }, full);
   for (const [name, words] of [["Label", "Statement date"], ["Value", "15/12/2026"]]) fix(day, { name, type: "TEXT" }, { characters: words });
+  fix(day, { name: "Note", type: "TEXT" }, { visible: false }); // the panel says nothing under its date
   if (choose) {
     const fund = column(top, "Fund");
     text(fund, "Fund", "small/semibold", "color/text", { fill: true });
@@ -154,9 +171,11 @@ export function fixPanel(b, phone, { choose = false } = {}) {
   text(gain, "Gain after saving", "small/regular", "color/hero-muted");
   text(gain, "+6˙325,81€", "lead/semibold", "color/on-hero");
   text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");
-  const invested = frame(stratum(figures, 2, !phone), { name: "Net invested", layout: "v", gap: "space/1" });
+  const invested = frame(stratum(figures, 2, !phone, phone ? { pad: "space/3" } : {}), { name: "Net invested", layout: "v", gap: "space/1" });
   text(invested, "Net invested", "small/regular", "color/hero-muted");
   text(invested, net, "lead/semibold", "color/on-hero");
+  const whole = frame(shows, { name: "Whole statement", layout: "h", gap: "space/2", sizingH: "fill" });
+  for (const label of ["Use a new file", "Delete statement"]) instance(whole, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: label }, { sizingH: "fill", height: 48 });
   const actions = frame(b, { name: "Actions", layout: "h", gap: "space/2", sizingH: "fill" });
   instance(actions, C.Button, { Kind: "Accent", Interaction: "Rest", Label: "Save" }, { sizingH: "fill" });
   instance(actions, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: "Cancel" }, { sizingH: "fill", height: 48 });
@@ -207,7 +226,8 @@ export function popups() {
     ["Fund value: how it's measured", (b) => para(b, "Net invested is cash in minus cash out. Gain % is measured against it."), { tall: false }],
     ["Performance: chart details", details("Fund value against net invested. Each point is the last statement of a month.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
     ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
-    [`Fix ${HISTORY[0][0]}`, fixPanel, { tall: false }],
+    [`Edit ${HISTORY[0][0]}`, fixPanel, { tall: false }],
+    [`Edit ${HISTORY[0][0]}, deleting it`, (b, phone) => fixPanel(b, phone, { step: "ask" }), { tall: false, heading: `Edit ${HISTORY[0][0]}` }],
   ];
   return list.map(([title, fill, o]) => ({ title, phone: popup(null, "Phone", title, fill, o), desktop: popup(null, "Desktop", title, fill, o) }));
 }

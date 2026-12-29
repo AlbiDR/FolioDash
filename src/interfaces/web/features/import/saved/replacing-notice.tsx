@@ -4,17 +4,35 @@ import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-dat
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Notice } from "../../../shared/controls/notice";
 import { Button } from "../../../shared/controls/actions/button";
+import { Disclosure } from "../../../shared/controls/disclosure";
 
 /** Says which statement the one being added will replace, with the saved values beside it to compare against. */
 export function ReplacingNotice(props: {
   readonly ledger: LedgerState;
   readonly of: IsoDate;
   readonly disabled: boolean;
+  /** The new file is already chosen, so the saved values are kept out of the way of what was read from it. */
+  readonly chosen: boolean;
   readonly onCancel: () => void;
 }): JSX.Element | null {
   const saved = props.ledger.snapshots.find((snapshot) => snapshot.date === props.of);
   if (saved === undefined) return null;
   const later = saved !== props.ledger.snapshots.at(-1);
+  const values = (
+    <dl class="facts stacked">
+      {props.ledger.funds.map((fund) => {
+        const holding = saved.holdings[fund.isin];
+        return holding?.status === "active" ? (
+          <div key={fund.isin}>
+            <dt>{fund.name}</dt>
+            <dd>
+              <Amount cents={holding.value} />
+            </dd>
+          </div>
+        ) : null;
+      })}
+    </dl>
+  );
   return (
     <Notice
       tone="warning"
@@ -28,22 +46,11 @@ export function ReplacingNotice(props: {
       }
     >
       <p>
-        Add the right one below. Nothing changes until you save it.
-        {later && " The statements after it are recalculated."} Saved now:
+        {props.chosen ? "Check the new one below." : "Add the right one below."} Nothing changes until you save it.
+        {later && " The statements after it are recalculated."}
+        {!props.chosen && " Saved now:"}
       </p>
-      <dl class="facts stacked">
-        {props.ledger.funds.map((fund) => {
-          const holding = saved.holdings[fund.isin];
-          return holding?.status === "active" ? (
-            <div key={fund.isin}>
-              <dt>{fund.name}</dt>
-              <dd>
-                <Amount cents={holding.value} />
-              </dd>
-            </div>
-          ) : null;
-        })}
-      </dl>
+      {props.chosen ? <Disclosure summary="What is saved now">{values}</Disclosure> : values}
     </Notice>
   );
 }

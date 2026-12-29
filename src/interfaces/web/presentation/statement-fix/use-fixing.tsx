@@ -7,6 +7,12 @@ import { saveText } from "../save-text";
 import { useStatementChange } from "../use-statement-change";
 import type { Corrections } from "./corrections";
 
+/** What the open panel is about: the statement's fields, the question before deleting it, or a file chosen for it. */
+export type FixStep =
+  { readonly name: "fields" | "ask" } | { readonly name: "file"; readonly files: readonly [File, ...File[]] };
+
+const FIELDS: FixStep = { name: "fields" };
+
 /**
  * The picking, the panel and the save of one correction, and the word on how it went.
  *
@@ -27,7 +33,17 @@ export function useFixing(
   const [date, setDate] = useState<IsoDate | null>(null);
   const [open, setOpen] = useState(false);
   const [fixed, setFixed] = useState<IsoDate | null>(null);
-  const sent = useRef<{ readonly of: IsoDate; readonly to: IsoDate } | null>(null);
+  /** What the latest change was, kept until it is recorded as put back: a refused or unknown put-back changes nothing. */
+  const sent = useRef<{
+    readonly of: IsoDate;
+    readonly to: IsoDate;
+    readonly gone: boolean;
+    readonly funds: number;
+  } | null>(null);
+  const undoing = useRef(false);
+  const [step, setStep] = useState<FixStep>(FIELDS);
+  /** The change is recorded and the panel is leaving, so it keeps showing what it showed. */
+  const done = useRef(false);
   const row = useRef<HTMLElement | null>(null);
   const { change, clear, saving, locked, checking, answer, checkChange } = useStatementChange({
     ledger: corrections?.ledger ?? { revision: "", funds: [], snapshots: [] },
@@ -35,10 +51,18 @@ export function useFixing(
     workbookId: corrections?.workbookId,
     onRecord: (next) => {
       place.onRecord?.(next);
+      done.current = true;
       const moved = sent.current;
-      // Figures are marked from the earlier of the two dates, so a statement moved back is marked too.
-      setFixed(moved === null ? null : moved.to < moved.of ? moved.to : moved.of);
-      if (moved !== null && moved.to !== moved.of) place.onMoved?.(moved.of, moved.to);
+      if (undoing.current) {
+        undoing.current = false;
+        sent.current = null;
+        setFixed(null);
+        if (moved !== null && moved.to !== moved.of) place.onMoved?.(moved.to, moved.of);
+      } else {
+        // Figures are marked from the earlier of the two dates, so a statement moved back is marked too.
+        setFixed(moved === null ? null : moved.to < moved.of ? moved.to : moved.of);
+        if (moved !== null && moved.to !== moved.of) place.onMoved?.(moved.of, moved.to);
+      }
       setPicking(false);
       setOpen(false);
     },
@@ -63,6 +87,15 @@ export function useFixing(
     open,
     saving,
     locked,
+    step,
+    /** Says what the panel asks about: its fields, the statement's deletion, or a chosen file. */
+    show: (next: FixStep): void => {
+      if (!done.current) setStep(next);
+    },
+    /** The statement the latest change deleted. */
+    deleted: fixed !== null && sent.current?.gone === true ? sent.current.of : null,
+    /** How many funds the deleted statement held. */
+    deletedFunds: sent.current?.funds ?? 0,
     changedFrom: fixed,
     /** The date the corrected statement carries now. */
     fixedDate: fixed === null ? null : (sent.current?.to ?? fixed),
@@ -70,7 +103,7 @@ export function useFixing(
       fixed === null
         ? null
         : {
-            title: "Fixed and saved",
+            title: "Saved",
             canPutBack: takenBack !== null && takenBack.date === sent.current?.of,
           },
     outcome: (
@@ -104,6 +137,8 @@ export function useFixing(
     pick: (picked: IsoDate, from: HTMLElement | null): void => {
       clear();
       row.current = from;
+      done.current = false;
+      setStep(FIELDS);
       setDate(picked);
       setOpen(true);
     },
@@ -113,13 +148,15 @@ export function useFixing(
     closed: (): void => {
       setOpen(false);
       setDate(null);
+      if (done.current) keepFocus(place.fallback);
     },
     /** Focus goes back to the row, or to the card's button once the rows are only read again. */
     opener: (): HTMLElement | null =>
       row.current?.isConnected === true ? row.current : document.querySelector<HTMLElement>(place.fallback),
     save: (funds: readonly StatementCorrection[], to: IsoDate, changes: readonly FundChange[]): void => {
       if (date === null) return;
-      sent.current = { of: date, to };
+      sent.current = { of: date, to, gone: false, funds: funds.length };
+      undoing.current = false;
       setFixed(null);
       void change({
         kind: "amend",
@@ -129,11 +166,34 @@ export function useFixing(
         ...(to === date ? {} : { date: to }),
       });
     },
+    remove: (): Promise<void> => {
+      if (date === null) return Promise.resolve();
+      const held = corrections?.ledger.snapshots.find((each) => each.date === date)?.holdings ?? {};
+      sent.current = { of: date, to: date, gone: true, funds: Object.keys(held).length };
+      undoing.current = false;
+      setFixed(null);
+      return change({ kind: "remove", of: date });
+    },
     putBack: (): void => {
-      sent.current = null;
+      undoing.current = true;
       void change({ kind: "undo" });
     },
   };
+}
+
+/**
+ * After a change, what opened the panel can be gone: a deleted row, or the word that a statement was saved. Focus then
+ * goes to the card's button, or to the way back where the card has none left, and the page shows it with the answer.
+ */
+function keepFocus(fallback: string): void {
+  const at = document.activeElement;
+  if (at !== null && at !== document.body && at.closest("[inert], #fix-statement") === null) return;
+  const target =
+    document.querySelector<HTMLElement>(fallback) ?? document.querySelector<HTMLElement>(".fix-saved button");
+  if (target === null) return;
+  target.focus({ preventScroll: true });
+  const { top, bottom } = target.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight * 0.7) target.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
 /** Where nothing can be changed, nothing is ever sent: the button that would is not drawn. */

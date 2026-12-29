@@ -139,6 +139,8 @@ export function ConfirmAction(props: {
           onKeyDown={(event) => {
             if (event.key !== "Escape" || busy) return;
             event.stopPropagation();
+            // Inside a panel, Escape answers the question and leaves the panel open.
+            event.preventDefault();
             onAsk(false);
           }}
         >
