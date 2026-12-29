@@ -13,6 +13,7 @@ import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { nameFundId } from "../../../../../core/values/isin";
 import { command, date, euros, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
+import { between, everyFrame } from "../../../../../../tests/fixtures/saves/frames";
 import {
   RECORD_RESULTS,
   WORKBOOK,
@@ -131,6 +132,22 @@ it("takes a doubtful day only when the person presses the button", async () => {
   expect(button("Continue")?.disabled).toBe(false);
 });
 
+it("shuts the answered statement and makes room for the month it brings, without a hop", async () => {
+  const doubt = { reason: "other-month" as const, suggested: date("2026-03-31") };
+  show(review([entry("march again", "2026-04-27", { doubt })]));
+  await new Promise((done) => setTimeout(done, 700));
+  const list = host.querySelector(".history-list") as HTMLElement;
+  // What is under the list tells its height as the page has it.
+  const under = (): number =>
+    (button("Continue") as HTMLButtonElement).getBoundingClientRect().top - list.getBoundingClientRect().top;
+  const seen = await everyFrame(1000, under, () => press(host, "Use this date"));
+  expect(host.querySelectorAll(".history-list > li")).toHaveLength(2);
+  const [from, to] = [seen[0] ?? 0, seen.at(-1) ?? 0];
+  expect(to).toBeLessThan(from);
+  expect(Math.max(...seen)).toBeLessThan(from + 4);
+  expect(between(seen)).toBeGreaterThan(0);
+});
+
 it("takes another file in the place of a bad one, by date", async () => {
   const prepare: ImportPreparer = () =>
     Promise.resolve({
@@ -152,6 +169,25 @@ it("takes another file in the place of a bad one, by date", async () => {
   input.files = files.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
   await expect.poll(() => lines().map((line) => line.slice(0, 16))).toEqual(["28 February 2026", "31 March 2026mar"]);
+});
+
+it("keeps its buttons as they look while a file is read in a moment, and lets none of them answer", async () => {
+  let read: (review: Awaited<ReturnType<ImportPreparer>>) => void = () => undefined;
+  show(review([entry("march", "2026-03-31")]), () => new Promise((done) => (read = done)));
+  await settle();
+  const input = host.querySelector<HTMLInputElement>("#history-more") as HTMLInputElement;
+  const files = new DataTransfer();
+  files.items.add(new File(["synthetic"], "february.xlsx"));
+  input.files = files.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle();
+  expect(button("Continue")?.disabled).toBe(false);
+  await press(host, "Continue");
+  expect(host.textContent).not.toContain("nothing saved yet");
+  // One that takes long is told.
+  await expect.poll(() => button("Continue")?.disabled).toBe(true);
+  read({ status: "unreadable-file", message: "Synthetic." });
+  await expect.poll(() => button("Continue")?.disabled).toBe(false);
 });
 
 const NAMED = nameFundId("Global Equity");

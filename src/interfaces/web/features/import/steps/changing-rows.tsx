@@ -1,10 +1,11 @@
-import type { RefObject } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import type { JSX, RefObject } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { useHeightGlide } from "../../../shared/motion/height-glide";
 import { type LeavingRow, useLeavingRows } from "../../../shared/motion/leaving-rows";
 import { prefersReducedMotion } from "../../../shared/motion/reduced-motion";
 import { departureFrames } from "../../../shared/motion/step/step-plan";
+import "../styles/changing-list.css";
 
 /** Where a row is drawn in its list, and how solid. */
 interface Place {
@@ -138,4 +139,24 @@ export function useChangingRows<T>(
   });
   useHeightGlide(list, key, FARTHEST, CLOCK);
   return rows;
+}
+
+/** Parts that come and go under a person's hand, each in a box of its own (`useChangingRows`). `class` lays them out. */
+export function ChangingList<T>(props: {
+  readonly items: readonly T[];
+  readonly keyOf: (item: T) => string;
+  readonly class: string;
+  readonly children: (item: T) => JSX.Element;
+}): JSX.Element {
+  const list = useRef<HTMLDivElement>(null);
+  const rows = useChangingRows(list, props.items, props.keyOf);
+  return (
+    <div class={`changing-list ${props.class}`} ref={list}>
+      {rows.map(({ item, leaving }) => (
+        <div key={props.keyOf(item)} inert={leaving}>
+          {props.children(item)}
+        </div>
+      ))}
+    </div>
+  );
 }

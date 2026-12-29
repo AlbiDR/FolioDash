@@ -154,6 +154,18 @@ summary::-webkit-details-marker {
     margin-block-end: calc(-1 * var(--presence-pull, 0px));
   }
 }
+/* The panel that edits a statement: a question about the whole of it takes the room of the fields as they leave
+ * (statement-fix.css), so both go on one clock. */
+.statement-fix {
+  /* style-allow layout-motion: a column gives its room to the one beside it, whose words take the width they are given */
+  transition:
+    grid-template-columns var(--time-notice) var(--ease-morph),
+    column-gap var(--time-notice) var(--ease-morph);
+}
+.detail-dialog-body:has(> .statement-fix) {
+  /* style-allow layout-motion: the room under the buttons is the panel's own once they have left */
+  transition: padding-bottom var(--time-notice) var(--ease-morph);
+}
 /* In the header's row nothing is laid out above or below, so what comes and goes there keeps its height and is never cut. The
  * back button opens a room along the row: the title moves aside first, then the button is seen in it, and going back the
  * button has faded before the title is over its place. */

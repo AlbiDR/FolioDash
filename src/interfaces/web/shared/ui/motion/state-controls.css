@@ -33,7 +33,7 @@ summary {
 #main-content > .route-frame > .import > .presence[data-initial="false"] {
   animation: none;
 }
-/* 21, 22, 23: A fund's card comes and goes with its list (features/import/steps/changing-rows.ts). Add, remove and undo focus handoffs live in ManualEntry. */
+/* 21, 22, 23: A fund's card comes and goes with its list (features/import/steps/changing-rows.tsx). Add, remove and undo focus handoffs live in ManualEntry. */
 /* 24, 25: The ways in, and the values and their review, slide as the steps they are (shared/motion/step/step-camera.ts).
  * What a file with problems says comes in under the choices, which stay. */
 .entry-panel > .import-file ~ .status ~ * {

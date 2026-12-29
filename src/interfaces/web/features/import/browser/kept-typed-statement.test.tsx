@@ -109,3 +109,23 @@ it("is gone once it is saved, and is not offered after another statement was sav
   await press(host, "Yes, save it");
   await expect.poll(() => localStorage.getItem(KEY)).toBeNull();
 });
+
+it("keeps the box of a share count that came back open while it is emptied and typed again", async () => {
+  await open();
+  await answerTo(host, "Did you buy or sell any funds since 31 Oct?", "No");
+  await press(host, "Continue");
+  await press(host, "Add shares");
+  await type(host, `#held-${FUND}-shares`, "41");
+  await vi.waitFor(() => {
+    expect(unsaved.at(-1)).toBe(false);
+  });
+  await leave();
+  await open();
+  const box = field(host, `#held-${FUND}-shares`);
+  expect(box.value).toBe("41");
+  box.focus();
+  await type(host, `#held-${FUND}-shares`, "");
+  await settle();
+  expect(box.closest("[inert], [data-present=false]")).toBeNull();
+  expect(document.activeElement).toBe(box);
+});

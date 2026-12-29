@@ -68,10 +68,26 @@ export function Presence(props: {
     // Additive translations allow adjacent notices to collapse together without overwriting each other.
     // With nothing after it in the grid, the last gap makes the grid itself higher, so the grid gives it back below. With
     // items after it the last of them gives it back, or the grid's lower edge would step by the gap that they hide.
-    const gapSize = inGrid ? Number.parseFloat(gap) || 0 : 0;
+    // Beside another part in the same row it takes no gap with it: the row stays.
+    const shares =
+      inGrid &&
+      [...(parent?.children ?? [])].some(
+        (other) =>
+          other !== node &&
+          other instanceof HTMLElement &&
+          other.offsetTop === node.offsetTop &&
+          // What is hidden, or placed out of the grid, stands in no row, and says it is at the top.
+          other.getClientRects().length > 0 &&
+          !/absolute|fixed/u.test(getComputedStyle(other).position),
+      );
+    const gapSize = inGrid && !shares ? Number.parseFloat(gap) || 0 : 0;
     const siblings =
       parent === null ? [] : Array.from(parent.children).slice(Array.from(parent.children).indexOf(node) + 1);
-    const moved = siblings.length === 0 && parent !== null ? [parent] : siblings;
+    // One that comes or goes itself has no height to give back, so there too the grid gives it back.
+    const last = siblings.at(-1);
+    const byGrid =
+      last?.matches('.presence:is([data-present="false"], [data-settled="false"], :not([data-settled]))') ?? true;
+    const moved = byGrid && parent !== null ? [...siblings, parent] : siblings;
     const previous = spacing.current;
     const shifts: typeof previous = [];
     for (const sibling of moved) {
@@ -91,7 +107,7 @@ export function Presence(props: {
           ? [{ marginBlockEnd: `${String(from)}px` }, { marginBlockEnd: `${String(to)}px` }]
           : [from, to].map((at) => ({
               translate: `0 ${String(at)}px`,
-              ...(sibling === siblings.at(-1) ? { marginBlockEnd: `${String(at)}px` } : {}),
+              ...(sibling === last && !byGrid ? { marginBlockEnd: `${String(at)}px` } : {}),
             })),
         // Turned round midway, it takes the part of the time its way back is of the whole, as the row's transition does.
         {

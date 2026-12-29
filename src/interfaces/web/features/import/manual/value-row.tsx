@@ -107,7 +107,11 @@ export function ValueRow(
               withAverage
               doubt={null}
               errors={{ shares: problem("shares"), cost: problem("cost") }}
-              onChange={onChange}
+              onChange={(patch) => {
+                // A box that is open because of what it held stays open while that is typed anew.
+                setOpened(true);
+                onChange(patch);
+              }}
             />
           </Presence>
         </>

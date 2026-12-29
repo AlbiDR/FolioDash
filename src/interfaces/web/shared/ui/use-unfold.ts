@@ -21,6 +21,11 @@ interface Unfolding {
 }
 const running = new WeakMap<HTMLDetailsElement, Unfolding>();
 
+/** Whether a row inside `box` is on its way, so that the height of the box is not at rest. */
+export function unfoldsIn(box: Element): boolean {
+  return [...box.querySelectorAll("details")].some((details) => running.has(details));
+}
+
 /** The height the row is laid out at. The box as drawn is no use: a pressed row is drawn smaller. */
 const heightOf = (details: HTMLDetailsElement): number => parseFloat(getComputedStyle(details).height);
 
@@ -64,12 +69,12 @@ function head(details: HTMLDetailsElement, unfolding: Unfolding, opening: boolea
  * real layout, and each part of its content. Going shut plays the same timeline back, so a press at any moment only turns
  * it round. The row is open for as long as it moves, because a closed disclosure's content is given no room.
  */
-function start(details: HTMLDetailsElement, summary: Element): void {
+function start(details: HTMLDetailsElement, summary: Element, drawn?: number): void {
   const opening = !details.open;
   details.open = false;
   const closed = heightOf(details);
   details.open = true;
-  const open = heightOf(details);
+  const open = opening || drawn === undefined ? heightOf(details) : drawn;
   const style = getComputedStyle(details);
   const timing = { ...timingFrom(style, "--time-page", "--ease-morph"), fill: "both" } as const;
   const rise = style.getPropertyValue("--motion-unfold-rise").trim();
@@ -95,6 +100,21 @@ function start(details: HTMLDetailsElement, summary: Element): void {
     },
     () => undefined, // taken off by a row that has settled
   );
+}
+
+/**
+ * Opens or shuts a row without a press, as when an answer closes its row and the next one opens, by the same motion. `drawn` is
+ * the height it was drawn at before what it holds changed, so a row that shuts starts from there.
+ */
+export function unfoldTo(details: HTMLDetailsElement, opening: boolean, drawn?: number): void {
+  const unfolding = running.get(details);
+  if (unfolding === undefined ? details.open === opening : unfolding.opening === opening) return;
+  const summary = details.querySelector(":scope > summary");
+  if (summary === null || prefersReducedMotion() || details.getClientRects().length === 0) {
+    if (unfolding !== undefined) settle(details, unfolding);
+    details.open = opening;
+  } else if (unfolding === undefined) start(details, summary, drawn);
+  else head(details, unfolding, opening);
 }
 
 /**

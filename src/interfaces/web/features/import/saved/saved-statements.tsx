@@ -14,6 +14,7 @@ import { SaveOutcome } from "../../../presentation/save-outcome";
 import { saveText } from "../../../presentation/save-text";
 import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
 import { ConfirmAction } from "../../../shared/controls/confirm-action";
+import { ShowWhen } from "../../../shared/ui/show-when";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { RowLink } from "../../../shared/controls/row-link";
 import { StatementRow } from "./statement-row";
@@ -222,27 +223,29 @@ function ChangeableStatements(props: {
             />
           ))}
         </ul>
-        {takenBack !== null && !(fix.saved?.canPutBack ?? false) && (
-          <div class="saved-statements-taken-back">
-            <p>
-              The statement of {formatDateLong(takenBack.date)} was {takenBack.replaced ? "replaced" : "deleted"}.
-            </p>
-            <ConfirmAction
-              asking={asking}
-              onAsk={setAsking}
-              label="Put it back"
-              question={`Put back the statement of ${formatDateLong(takenBack.date)}?`}
-              confirmLabel="Yes, put it back"
-              busyLabel="Putting it back…"
-              keepLabel="Leave it"
-              disabled={disabled}
-              look="panel"
-              onConfirm={() => change({ kind: "undo" })}
-            >
-              {takenBack.replaced && <p>It takes the place of the statement saved instead of it.</p>}
-            </ConfirmAction>
-          </div>
-        )}
+        <ShowWhen value={fix.saved?.canPutBack === true ? null : takenBack}>
+          {(gone) => (
+            <div class="saved-statements-taken-back">
+              <p>
+                The statement of {formatDateLong(gone.date)} was {gone.replaced ? "replaced" : "deleted"}.
+              </p>
+              <ConfirmAction
+                asking={asking}
+                onAsk={setAsking}
+                label="Put it back"
+                question={`Put back the statement of ${formatDateLong(gone.date)}?`}
+                confirmLabel="Yes, put it back"
+                busyLabel="Putting it back…"
+                keepLabel="Leave it"
+                disabled={disabled}
+                look="panel"
+                onConfirm={() => change({ kind: "undo" })}
+              >
+                {gone.replaced && <p>It takes the place of the statement saved instead of it.</p>}
+              </ConfirmAction>
+            </div>
+          )}
+        </ShowWhen>
         <LiveStatus as="div" busy={saving}>
           <SaveOutcome
             level={3}

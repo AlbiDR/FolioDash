@@ -98,9 +98,11 @@ src/
         │   │   ├── money/
         │   │   │   └── browser/
         │   │   ├── saved/
+        │   │   │   └── browser/
         │   │   ├── shares/
         │   │   │   └── browser/
         │   │   ├── steps/
+        │   │   │   └── browser/
         │   │   └── styles/
         │   └── overview/
         │       ├── browser/

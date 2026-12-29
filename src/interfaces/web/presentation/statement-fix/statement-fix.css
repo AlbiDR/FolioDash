@@ -34,12 +34,33 @@
   }
   .statement-fix {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Plain fractions, because a column in minmax() changes in one step. The parts themselves may be as narrow as it takes. */
+    grid-template-columns: 1fr 1fr;
     column-gap: var(--space-4);
   }
-  .statement-fix > :not(.statement-fix-column, .statement-fix-left),
-  .statement-fix[data-aside] > .statement-fix-end {
+  .statement-fix > * {
+    min-width: 0;
+  }
+  /* A question about the whole statement takes the whole width: the fields' column gives its room up as they leave. */
+  .statement-fix[data-aside] {
+    grid-template-columns: 0fr 1fr;
+    column-gap: 0;
+  }
+  .statement-fix > :not(.statement-fix-column, .statement-fix-left) {
     grid-column: 1 / -1;
+  }
+  /* The fields keep their width while their column changes, so no words in them break anew on the way. */
+  .detail-dialog-body:has(> .statement-fix) {
+    container-type: inline-size;
+  }
+  .statement-fix > .statement-fix-end {
+    grid-column: 2;
+  }
+  .statement-fix > .statement-fix-left {
+    grid-column: 1;
+  }
+  .statement-fix-left > .presence-content {
+    width: calc((100cqi - var(--space-4)) / 2);
   }
   .statement-fix-top {
     flex-direction: row;
@@ -140,11 +161,14 @@
 .statement-fix-outcome .stratum[data-step="2"] .statement-fix-was {
   text-align: end;
 }
-/* The answer buttons stay in reach however far the panel scrolls. */
+/* The answer buttons stay in reach however far the panel scrolls. They bring the room under them, so the panel has none of its
+ * own until they leave. */
 .statement-fix-foot {
   position: sticky;
-  bottom: calc(-1 * var(--space-4));
-  margin-bottom: calc(-1 * var(--space-4));
+  bottom: 0;
+}
+.detail-dialog-body:has(> .statement-fix:not([data-aside])) {
+  padding-bottom: 0;
 }
 .statement-fix-actions {
   display: grid;

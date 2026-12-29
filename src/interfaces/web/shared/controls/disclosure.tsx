@@ -1,4 +1,6 @@
 import type { ComponentChildren } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { unfoldTo } from "../ui/use-unfold";
 
 /** The class of every row that grows (app/styles/rows.css), with the ones a screen adds. */
 export const unfolding = (own: string | undefined): string => (own === undefined ? "unfold-row" : `unfold-row ${own}`);
@@ -64,8 +66,20 @@ export function InlineDisclosure(props: {
   readonly class?: string | undefined;
   readonly children: ComponentChildren;
 }) {
+  const { open = false } = props;
+  const row = useRef<HTMLDetailsElement>(null);
+  // The element is told only how it starts; from then on the row itself is moved, so it never opens or shuts in one frame.
+  const [first] = useState(open);
+  const last = useRef(open);
+  // Read while rendering: the row is still drawn with what it held.
+  const drawn = last.current === open ? undefined : row.current?.getBoundingClientRect().height;
+  useLayoutEffect(() => {
+    if (last.current === open) return;
+    last.current = open;
+    if (row.current !== null) unfoldTo(row.current, open, drawn);
+  });
   return (
-    <details class={unfolding(props.class)} open={props.open}>
+    <details class={unfolding(props.class)} open={first} ref={row}>
       <UnfoldHead>{props.summary}</UnfoldHead>
       {props.children}
     </details>

@@ -163,12 +163,18 @@ describe("parseTypedAmount", () => {
     ["1.234,56", 123456],
     ["1,234.56", 123456],
     ["-12.34", -1234],
+    // The decimals are still to come.
+    ["123.", 12300],
+    ["123,", 12300],
   ])("reads %j", (text, expected) => {
     expect(parseTypedAmount(text)).toBe(expected);
   });
 
   // Three decimals are refused rather than cut, or taken for thousands.
-  it.each(["1.234", "1,234", "0.500", "1.234.567", "1.23,456", ".50", "123.", "word", ""])("refuses %j", (text) => {
-    expect(parseTypedAmount(text)).toBeNull();
-  });
+  it.each(["1.234", "1,234", "0.500", "1.234.567", "1.23,456", ".50", "1.234,", "12,,", ",", "word", ""])(
+    "refuses %j",
+    (text) => {
+      expect(parseTypedAmount(text)).toBeNull();
+    },
+  );
 });

@@ -1,0 +1,8 @@
+/* The box the parts are placed in while they move (steps/changing-rows.tsx). While it glides its parts keep their height. */
+.changing-list {
+  position: relative;
+  align-content: start;
+}
+.changing-list > * {
+  min-width: 0;
+}

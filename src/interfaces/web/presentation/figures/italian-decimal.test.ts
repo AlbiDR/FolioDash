@@ -15,12 +15,15 @@ describe("a count or a price as a person types it", () => {
     ["1,234.5", "1234.5"],
     ["12\u02d9345\u02d9678", "12345678"],
     ["0500", "500"],
+    // The decimals are still to come.
+    ["123.", "123"],
+    ["12,", "12"],
   ])("reads %j as %s", (typed, plain) => {
     expect(plainDecimal(typed)).toBe(plain);
   });
 
   // Two readings are possible, or none is, so nothing is guessed.
-  it.each(["12.345.678", "1,234,567", "0 500", "00.500,5", "0.500,5", "1.23,456", ".50", "123.", "+5"])(
+  it.each(["12.345.678", "1,234,567", "0 500", "00.500,5", "0.500,5", "1.23,456", ".50", "+5"])(
     "refuses %j",
     (typed) => {
       expect(plainDecimal(typed)).toBeNull();

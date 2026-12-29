@@ -18,6 +18,7 @@ import { TWO_FUNDS } from "../steps/same-fund";
 import { SameFundQuestion } from "../steps/same-fund-question";
 import { betweenDates } from "./between-dates";
 import { unusable } from "./found-money";
+import { ChangingList } from "../steps/changing-rows";
 import { MoneyAmount } from "./money-amount";
 import { type MoneyDraft, type MoneyEntry } from "./money-draft";
 import { type FundMoney, type FundPlace, type StatementMoney, type UncountedStretch, planMoney } from "./money-plan";
@@ -178,19 +179,17 @@ export function MoneyPage(props: {
       )}
     </div>
   );
+  const asking = (fund: FundMoney): JSX.Element =>
+    fund.single ? (
+      <MoneyAmount key={fund.key} fund={fund} refused={refused.has(fund.key)} onAnswer={answer} />
+    ) : (
+      card(fund)
+    );
   const list = (statements: readonly StatementMoney[], dated = true): JSX.Element[] =>
     statements.map(({ entry, since, funds }) => (
       <div key={entry.id} class="money-between">
         {dated && since !== null && <p class="money-lead">{betweenDates(since, entry.date)}.</p>}
-        <div class="money-funds">
-          {funds.map((fund) =>
-            fund.single ? (
-              <MoneyAmount key={fund.key} fund={fund} refused={refused.has(fund.key)} onAnswer={answer} />
-            ) : (
-              card(fund)
-            ),
-          )}
-        </div>
+        <div class="money-funds">{funds.map(asking)}</div>
       </div>
     ));
 
@@ -322,20 +321,36 @@ export function MoneyPage(props: {
             {(statements) => (
               <Part title="What else you bought or sold">
                 {explain("elsewhere")}
-                {list(statements)}
+                <ChangingList items={statements} keyOf={({ entry }) => entry.id} class="money-between">
+                  {({ entry, since, funds }) => (
+                    <div class="money-between">
+                      {since !== null && <p class="money-lead">{betweenDates(since, entry.date)}.</p>}
+                      <ChangingList items={funds} keyOf={(fund) => fund.key} class="money-funds">
+                        {asking}
+                      </ChangingList>
+                    </div>
+                  )}
+                </ChangingList>
               </Part>
             )}
           </ShowWhen>
-          {asked("saved").map(({ entry, since, funds }) => (
-            <Part
-              key={entry.id}
-              title={`${formatDateLong(entry.date)}, already saved`}
-              lead={`Its values stay as they are. What you paid and received now counts ${since === null ? "from the start" : `from ${formatDateLong(since)}`}, so check what is left of it.`}
-            >
-              {explain("saved")}
-              <div class="money-funds">{funds.map(card)}</div>
-            </Part>
-          ))}
+          <ShowWhen value={asked("saved")}>
+            {(statements) => (
+              <ChangingList items={statements} keyOf={({ entry }) => entry.id} class="money-parts">
+                {({ entry, since, funds }) => (
+                  <Part
+                    title={`${formatDateLong(entry.date)}, already saved`}
+                    lead={`Its values stay as they are. What you paid and received now counts ${since === null ? "from the start" : `from ${formatDateLong(since)}`}, so check what is left of it.`}
+                  >
+                    {explain("saved")}
+                    <ChangingList items={funds} keyOf={(fund) => fund.key} class="money-funds">
+                      {card}
+                    </ChangingList>
+                  </Part>
+                )}
+              </ChangingList>
+            )}
+          </ShowWhen>
           {plan.needsNothingElse && (
             <Part
               title={alone ? "Nothing seems to have moved" : "Everywhere else, nothing seems to have moved"}

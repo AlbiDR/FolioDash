@@ -5,6 +5,7 @@ import { Amount } from "../../../presentation/privacy/privacy";
 import { Notice } from "../../../shared/controls/notice";
 import { Button } from "../../../shared/controls/actions/button";
 import { Disclosure } from "../../../shared/controls/disclosure";
+import { ShowWhen } from "../../../shared/ui/show-when";
 
 /** Says which statement the one being added will replace, with the saved values beside it to compare against. */
 export function ReplacingNotice(props: {
@@ -50,7 +51,10 @@ export function ReplacingNotice(props: {
         {later && " The statements after it are recalculated."}
         {!props.chosen && " Saved now:"}
       </p>
-      {props.chosen ? <Disclosure summary="What is saved now">{values}</Disclosure> : values}
+      <ShowWhen value={!props.chosen}>{values}</ShowWhen>
+      <ShowWhen value={props.chosen}>
+        <Disclosure summary="What is saved now">{values}</Disclosure>
+      </ShowWhen>
     </Notice>
   );
 }

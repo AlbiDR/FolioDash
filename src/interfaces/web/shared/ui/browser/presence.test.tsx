@@ -240,3 +240,38 @@ it("keeps the page's height when it is too busy to draw while one part takes the
   expect(Math.min(...heights)).toBeGreaterThan(before - 1);
   expect(host.getBoundingClientRect().height).toBeCloseTo(300, 0);
 });
+
+it("gives back the gap of its own row, and none of a row that another part keeps", async () => {
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;position:relative;row-gap:20px;grid-template-columns:1fr 1fr";
+  host.append(grid);
+  const draw = (show: boolean, beside: "hidden" | "drawn"): void => {
+    render(
+      <>
+        <Presence show={show}>
+          <p>Saved</p>
+        </Presence>
+        <p style={{ margin: 0, display: beside === "hidden" ? "none" : "block" }}>Beside</p>
+        <p id="under" style={{ gridColumn: "1 / -1" }}>
+          Under
+        </p>
+      </>,
+      grid,
+    );
+  };
+  const shifted = (): boolean =>
+    grid
+      .querySelector("#under")
+      ?.getAnimations()
+      .some((each) => JSON.stringify((each.effect as KeyframeEffect).getKeyframes()).includes("-20px")) ?? false;
+  for (const beside of ["hidden", "drawn"] as const) {
+    draw(true, beside);
+    await vi.waitFor(() => {
+      expect(grid.querySelector(".presence")?.getAttribute("data-settled")).toBe("true");
+    });
+    draw(false, beside);
+    // A hidden part says it is at the top, where this one is, and yet stands in no row.
+    expect(shifted()).toBe(beside === "hidden");
+    render(null, grid);
+  }
+});

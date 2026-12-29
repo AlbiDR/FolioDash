@@ -11,8 +11,9 @@ type ButtonChange = Exclude<StatementChange, { readonly kind: "replace" }>;
 
 type ChangeState =
   | { readonly name: "idle" }
-  | { readonly name: "saving"; readonly checking?: boolean }
-  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
+  | { readonly name: "saving" }
+  /** It stays while it is checked, with the button that was pressed. */
+  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem; readonly checking?: boolean };
 
 /**
  * Deleting or correcting a saved statement, or putting one back: sent once, and only checked while its outcome is
@@ -37,6 +38,7 @@ export function useStatementChange(screen: {
     workbookId: screen.workbookId,
     sent,
   });
+  const checking = state.name === "answered" && state.checking === true;
   const locked = state.name === "saving" || (state.name === "answered" && isUncertainSave(state.answer));
   useReportedLock(locked, screen.onLock);
 
@@ -78,7 +80,7 @@ export function useStatementChange(screen: {
   }
 
   function checkChange(): void {
-    setState({ name: "saving", checking: true });
+    setState((now) => (now.name === "answered" ? { ...now, checking: true } : now));
     void check(saveText.statement.notChecked, settle);
   }
 
@@ -86,8 +88,8 @@ export function useStatementChange(screen: {
     change,
     clear,
     locked,
-    saving: state.name === "saving",
-    checking: state.name === "saving" && state.checking === true,
+    saving: state.name === "saving" || checking,
+    checking,
     answer: state.name === "answered" ? state.answer : null,
     checkChange,
   };

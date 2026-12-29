@@ -18,8 +18,11 @@ import { useReportedLock } from "../../../shared/hooks/use-reported-lock";
 type SaveState =
   | { readonly name: "idle" }
   | { readonly name: "saving"; readonly checking?: boolean }
-  /** The save, or a check of it, was answered, and the answer still has to be explained. */
-  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem };
+  /**
+   * The save, or a check of it, was answered, and the answer still has to be explained. It stays while it is checked, with
+   * the button that was pressed.
+   */
+  | { readonly name: "answered"; readonly answer: SaveProblem | CheckProblem; readonly checking?: boolean };
 
 /** The notice for an answer. A rejection lists its reasons. */
 function explain(answer: SaveProblem | CheckProblem): SaveToExplain<SaveProblem | CheckProblem> {
@@ -68,8 +71,8 @@ export function useStatementSave(props: {
 }): StatementSave {
   const [saving, setSaving] = useState<SaveState>({ name: "idle" });
   const inFlight = useRef(false);
-  const busy = saving.name === "saving";
-  const checking = saving.name === "saving" && saving.checking === true;
+  const checking = saving.name !== "idle" && saving.checking === true;
+  const busy = saving.name === "saving" || checking;
   const locked = busy || (saving.name === "answered" && isUncertainSave(saving.answer));
   useReportedLock(locked, props.onSaveLock);
   // One id per user action. It is kept across a failed attempt so a retry cannot be recorded twice.
@@ -79,6 +82,8 @@ export function useStatementSave(props: {
   function settle(answer: RecordResult | CheckResult): void {
     switch (answer.status) {
       case "recorded":
+        // Nothing is left to explain, and nothing more may be sent from here.
+        setSaving((now) => ({ name: "saving", checking: now.name === "answered" && now.checking === true }));
         props.onRecord(answer.ledger);
         return;
       // This command is over: what is sent next is a new save with an id of its own.
@@ -116,7 +121,7 @@ export function useStatementSave(props: {
 
   function checkSave(): void {
     if (sent === null) return;
-    setSaving({ name: "saving", checking: true });
+    setSaving((now) => (now.name === "answered" ? { ...now, checking: true } : now));
     void check(saveText.statement.notChecked, settle);
   }
 
@@ -128,13 +133,14 @@ export function useStatementSave(props: {
     send,
     outcome: (
       <>
-        <LiveStatus as="div" busy={busy} class="status">
+        {/* The button that was pressed shows it, so on the page nothing comes and goes for it. */}
+        <LiveStatus as="div" hidden>
           {busy && <p>{checking ? "Checking your spreadsheet without writing…" : "Saving to your spreadsheet…"}</p>}
         </LiveStatus>
         <SaveOutcome
           level={4}
           outcome={saving.name === "answered" ? explain(saving.answer) : null}
-          check={props.save === undefined ? undefined : { onCheck: checkSave }}
+          check={props.save === undefined ? undefined : { onCheck: checkSave, checking }}
         />
       </>
     ),

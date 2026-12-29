@@ -11,7 +11,7 @@ const US_AMOUNT = /^([+-]?) ?(\d+|[1-9]\d{0,2}(?:(?:,\d{3})+|(?: \d{3})+))(?:\.(
 // A figure a person typed or pasted: one decimal mark, a comma or a point, and thousands marked by the upper dot or a
 // space, or not at all. With both a point and a comma, as in a pasted figure, the last one is the decimal mark.
 const TYPED =
-  /^([+\u2212-]?) ?(?:(\d+|[1-9]\d{0,2}(?:(?:\u02d9\d{3})+|(?: \d{3})+))(?:[.,](\d+))?|([1-9]\d{0,2}(?:\.\d{3})+),(\d+)|([1-9]\d{0,2}(?:,\d{3})+)\.(\d+))$/u;
+  /^([+\u2212-]?) ?(?:(\d+|[1-9]\d{0,2}(?:(?:\u02d9\d{3})+|(?: \d{3})+))(?:[.,](\d*))?|([1-9]\d{0,2}(?:\.\d{3})+),(\d+)|([1-9]\d{0,2}(?:,\d{3})+)\.(\d+))$/u;
 const PLAIN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d+))?$/u;
 
 // Built with BigInt() calls rather than literals, so the constants are ordinary values.
@@ -79,7 +79,9 @@ export interface TypedFigure {
 /**
  * Reads a figure as a person types it into the app. A period and a comma both start the decimals, so `12.5` is `12,5`
  * and `1.234` is one and a bit, never a thousand: thousands are never typed, and are only read where they are marked
- * with the upper dot or a space, or stand before the other mark (`1.000,50`, `1,000.50`). Anything else is null.
+ * with the upper dot or a space, or stand before the other mark (`1.000,50`, `1,000.50`). A mark with no decimals after it
+ * yet (`12,`) is on its way to `12,5` and reads as 12, so a form does not turn over and back at that key. Anything else is
+ * null.
  */
 export function typedFigure(text: string): TypedFigure | null {
   const match = TYPED.exec(bareFigure(text));

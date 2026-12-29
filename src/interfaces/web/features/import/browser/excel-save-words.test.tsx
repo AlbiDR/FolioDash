@@ -173,17 +173,12 @@ describe("after checking an unknown save", () => {
     await press(host, "Check what happened");
     await expect.poll(now).toEqual(AFTER_CHECK[status]);
   });
-  it("while the check runs the notice stays and its button says so", async () => {
+  it("while the check runs the notice stays, its button says so, and no second message comes", async () => {
     await saveWith(
       () => RECORD_RESULTS.unknown,
       () => new Promise(() => undefined),
     );
     await press(host, "Check what happened");
-    await expect
-      .poll(now)
-      .toEqual([
-        told("Checking your spreadsheet without writing…"),
-        [...UNKNOWN.slice(0, -1), "button: Checking the save… (disabled)"],
-      ]);
+    await expect.poll(now).toEqual([[...UNKNOWN.slice(0, -1), "button: Checking the save… (disabled)"]]);
   });
 });

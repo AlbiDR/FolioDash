@@ -15,6 +15,7 @@ import { FilePicker } from "../../shared/controls/file-picker";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { Notice } from "../../shared/controls/notice";
 import { StatusTag, type StatusTone } from "../../shared/controls/status-tag";
+import { useToldBusy } from "../../shared/hooks/told-wait";
 import { useFocusAfterRender } from "../../shared/hooks/use-focus-after-render";
 import { SheetProblems } from "./import-statement";
 import { AddMore } from "./history/add-more";
@@ -83,7 +84,16 @@ export function ExcelDatesStep(props: {
   readonly reading: boolean;
   readonly begin: () => void;
 }): JSX.Element {
-  const { rows, plan, reading, onType } = props;
+  const { rows, plan } = props;
+  // A file is read in a few hundredths of a second. The buttons only look off when it takes longer, and answer to nothing
+  // meanwhile.
+  const reading = useToldBusy(props.reading);
+  const unlessReading =
+    <Given extends readonly unknown[]>(act: (...given: Given) => void) =>
+    (...given: Given): void => {
+      if (!props.reading) act(...given);
+    };
+  const onType = props.onType === undefined ? undefined : unlessReading(props.onType);
   const focusAfterRender = useFocusAfterRender();
   const items: readonly Item[] = [
     ...[
@@ -109,14 +119,15 @@ export function ExcelDatesStep(props: {
         kind="excel"
         label={label}
         disabled={reading}
-        onChoose={([file]) => {
+        onChoose={unlessReading(([file]: readonly [File, ...File[]]) => {
           props.onReplace?.(id, file);
-        }}
+        })}
       />
     );
 
   /** An answer closes its row, so the focus goes to the row's own line, wherever that now stands. */
   function answer(id: string, patch: Partial<ExcelHistoryEntry>): void {
+    if (props.reading) return;
     props.change(id, patch);
     focusAfterRender(() => document.getElementById(summaryId(id))?.closest("summary"));
   }
@@ -213,7 +224,7 @@ export function ExcelDatesStep(props: {
         <AddMore
           first={empty}
           disabled={reading}
-          onFiles={props.onFiles}
+          onFiles={props.onFiles === undefined ? undefined : unlessReading(props.onFiles)}
           onType={
             onType === undefined
               ? undefined
@@ -225,7 +236,11 @@ export function ExcelDatesStep(props: {
       )}
       {!empty && (
         <div class="step-actions">
-          <Button level="primary" disabled={(!plan.ok && firstWaiting === undefined) || reading} onClick={goOn}>
+          <Button
+            level="primary"
+            disabled={(!plan.ok && firstWaiting === undefined) || reading}
+            onClick={unlessReading(goOn)}
+          >
             Continue
           </Button>
         </div>

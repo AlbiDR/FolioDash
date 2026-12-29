@@ -142,7 +142,7 @@
   font-weight: var(--weight-semibold);
 }
 
-/* ---------- Lists whose rows come and go (changing-rows.ts) ---------- */
+/* ---------- Lists whose rows come and go (changing-rows.tsx) ---------- */
 
 /* A row that leaves fades at its place in the list, and while the list glides its rows keep their height. */
 .manual-funds,

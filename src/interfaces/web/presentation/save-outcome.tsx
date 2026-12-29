@@ -1,8 +1,10 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, JSX, RefObject } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { CheckResult, RecordResult } from "../../../applications/import/import-model";
 import { type UncertainSave, isUncertainSave } from "../../../applications/session/uncertain-save";
 import { CheckSaveButton } from "../shared/controls/check-save-button";
 import { Notice } from "../shared/controls/notice";
+import { announce, spokenKey, spokenText } from "../shared/hooks/announce";
 import { ShowWhen } from "../shared/ui/show-when";
 import { saveText } from "./save-text";
 
@@ -29,6 +31,21 @@ export interface SaveToExplain<T extends Answer> {
 }
 
 /**
+ * Speaks a notice again when a check has ended with the very same words: they stayed on the page and are not news to it.
+ * One that is on its way out has nothing more to say.
+ */
+function useSameAnswerSpoken(heading: RefObject<HTMLElement | null>, shown: boolean, checking: boolean): void {
+  const asked = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const notice = shown ? (heading.current?.closest("[data-spoken]") ?? null) : null;
+    const words = notice === null ? null : spokenKey(notice);
+    if (!checking && asked.current !== null && asked.current === words && notice !== null)
+      announce(spokenText(notice), notice.getAttribute("data-spoken") === "urgent" ? "urgent" : "polite");
+    asked.current = checking ? words : null;
+  }, [heading, shown, checking]);
+}
+
+/**
  * What a screen shows when a save to the person's spreadsheet did not simply succeed. An uncertain answer offers the
  * check and never anything else, in the quiet card of an unknown outcome; a settled one offers the screen's next step
  * and never the check, as an error; `recorded` shows nothing.
@@ -47,13 +64,17 @@ export function SaveOutcome<T extends Answer>(props: {
   readonly level: 3 | 4;
 }): JSX.Element {
   const { outcome, check, level } = props;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const explained = outcome?.answer.status === "recorded" ? null : outcome;
+  useSameAnswerSpoken(heading, explained !== null, check?.checking === true);
   return (
-    <ShowWhen value={outcome?.answer.status === "recorded" ? null : outcome}>
+    <ShowWhen value={explained}>
       {({ answer, title, words, next }: SaveToExplain<T>) => (
         <Notice
           tone={isUncertainSave(answer) ? "unknown" : "error"}
           level={level}
           title={title}
+          titleRef={heading}
           action={
             isUncertainSave(answer)
               ? check !== undefined && <CheckSaveButton {...check} />

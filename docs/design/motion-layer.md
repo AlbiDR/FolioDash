@@ -172,6 +172,13 @@ rule is enforced (UXC-14): **what senses a pointer stays where it is.**
   move, and checkpoints came in anew with every period. Elsewhere: Your data announced waits too short to read, corrected
   rows lit up again with "Show all", the box of a chosen history file was rebuilt for the next one, and the tint behind a
   panel jumped when the panel closed while it opened.
+- Import and editing a statement had the same faults (reproduced 2026-12-29 in Chrome). **The control that was pressed tells
+  its own wait**: no line comes under it, and an answer stays, with its button and the focus, while it is checked
+  (`SaveOutcome`; UXC-18). A decimal mark typed before its decimals (`800,`) reads as the whole amount, so parts of the page
+  that follow from it do not go and come back at that key. A box that is open because of what it holds stays open while that
+  is typed anew. Rows and cards that come and go under a person's hand use `ChangingList` (`features/import/steps`), a
+  disclosure whose `open` changes without a press moves as if pressed (`unfoldTo`), and the question about a whole statement
+  takes the fields' column over the same moment as they leave.
 
 ## Layout changes (2026-12-08)
 

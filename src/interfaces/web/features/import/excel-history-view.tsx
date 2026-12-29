@@ -314,7 +314,6 @@ export function ExcelHistoryView(props: {
   }
 
   function checkStopped(): void {
-    setMessage("Checking your spreadsheet without writing…");
     void check(saveText.excelImport.notChecked, (outcome) => {
       if (outcome.status === "recorded") {
         setBase(outcome.ledger);
@@ -393,7 +392,8 @@ export function ExcelHistoryView(props: {
           </Notice>
         )}
       </ShowWhen>
-      <LiveStatus as="div" class="status" busy={checking}>
+      {/* The button that was pressed shows it. */}
+      <LiveStatus as="div" hidden>
         {checking && <p>Checking the interrupted save. Nothing more is being written.</p>}
       </LiveStatus>
       <ShowWhen value={kept === false && props.drafts !== undefined && unfinished !== null}>

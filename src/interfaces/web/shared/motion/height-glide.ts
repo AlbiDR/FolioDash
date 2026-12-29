@@ -1,5 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
+import { unfoldsIn } from "../ui/use-unfold";
 import { createMotion, timingFrom } from "./animate";
 
 interface GlideState {
@@ -14,6 +15,8 @@ interface GlideState {
   watching: HTMLElement | null;
   observer: ResizeObserver | null;
 }
+
+const marginOf = (node: HTMLElement): number => Number.parseFloat(getComputedStyle(node).marginBlockEnd) || 0;
 
 /**
  * Eases a box from its last height to its new one when `changeKey` changes, so a card that gains or loses rows does not
@@ -83,7 +86,9 @@ export function useHeightGlide(
     }
     // The glide still running is part of what is drawn: measure the box at rest, then restart from where it was drawn.
     const drawn = node.getBoundingClientRect().height;
+    const held = marginOf(node);
     state.motion.stop(node);
+    const eased = held - marginOf(node);
     state.gliding = null;
     const height = node.getBoundingClientRect().height;
     // The observer may have seen the new layout already, in the frame that changed it: the height to glide from is then
@@ -92,9 +97,21 @@ export function useHeightGlide(
     state.before = height;
     state.height = height;
     state.key = changeKey;
-    const from = Math.abs(drawn - height) >= 1 ? drawn : previous;
+    const from = Math.abs(eased) >= 1 ? previous + eased : Math.abs(drawn - height) >= 1 ? drawn : previous;
     if (previous === 0 || Math.abs(from - height) < 1) return;
     if (Math.max(from, height) > upTo * window.innerHeight) return;
+    const timing = timingFrom(getComputedStyle(node), ...clock);
+    // A row inside it that opens or shuts moves the box by real layout, to a height that is not known yet. The box follows
+    // it, and only what came or went beside the row is eased, or two motions would each go to a height of their own.
+    if (unfoldsIn(node)) {
+      state.motion.play(
+        node,
+        // style-allow layout-motion: as below, for a box whose height is on its way already
+        [{ marginBlockEnd: `${String(from - height)}px` }, { marginBlockEnd: "0px" }],
+        { ...timing, composite: "add" },
+      );
+      return;
+    }
     const animation = state.motion.play(
       node,
       // style-allow layout-motion: the box's own height is the change, and nothing cheaper moves what is below it
@@ -102,7 +119,7 @@ export function useHeightGlide(
         { height: `${String(from)}px`, overflow: "clip" },
         { height: `${String(height)}px`, overflow: "clip" },
       ],
-      timingFrom(getComputedStyle(node), ...clock),
+      timing,
     );
     if (animation === null) return;
     state.gliding = animation;

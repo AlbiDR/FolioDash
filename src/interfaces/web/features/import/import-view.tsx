@@ -295,7 +295,7 @@ export function ImportView(props: {
         message={word.message}
         disabled={saveLocked || batchLocked}
         round={word.round}
-        chosen={phase.name === "reading" || usable}
+        chosen={alone}
         onAnother={() => {
           word.clear();
         }}
