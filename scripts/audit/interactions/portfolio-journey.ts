@@ -304,13 +304,13 @@ export async function portfolioJourney({
     "document.activeElement?.id==='monthly-change-title' && !!document.activeElement.closest('.dashboard-analysis') && !document.activeElement.closest('details:not([open])')",
     "the section bar focuses the Monthly change in gain card, the first of the trends",
   );
-  // Chart lines opens a panel above the page and builds its content on first opening; opened and closed, the
+  // Compare funds opens a panel above the page and builds its content on first opening; opened and closed, the
   // explanation stays in the page for the check below.
   await evaluate(
     "(async()=>{const row=document.getElementById('funds-chart-title').closest('figure').querySelector('.card-dialog > button');row.click();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));row.parentElement.querySelector('.detail-dialog-close').click();await new Promise(r=>setTimeout(r,400))})()",
   );
   // The decided Value of each fund (portfolio-mobile-redesign.md): a two-column legend of nickname, dotted key with what was
-  // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Chart lines.
+  // put in, solid key with what it is worth, a value axis that starts at 0, and the explanation inside Compare funds.
   await check(
     "(()=>{const fig=document.getElementById('funds-chart-title').closest('figure');const legend=fig.querySelector('.fund-legend');const items=[...legend.children];const cols=new Set(items.map(li=>Math.round(li.getBoundingClientRect().left))).size;const labels=[...fig.querySelectorAll('.chart-grid text')].map(t=>t.textContent);const note=fig.querySelector('.chart-highlight .chart-note')?.textContent??'';const stroke=(el)=>getComputedStyle(el).stroke;return items.length>0&&cols>=2&&items.every(li=>li.querySelector('.fund-legend-key.dotted')&&li.querySelector('.fund-legend-value .fund-legend-key:not(.dotted)')&&stroke(li.querySelector('.dotted'))===stroke(li.querySelector('.fund-legend-value svg')))&&labels[0]==='0'&&!labels.some(t=>t.startsWith('-'))&&note.startsWith('Dotted line: net invested.')&&!fig.querySelector('.chart-subtitle')&&!legend.matches('[aria-hidden=true]')})()",
     "Value of each fund reads put in and now worth in two or more columns, on an axis from 0",

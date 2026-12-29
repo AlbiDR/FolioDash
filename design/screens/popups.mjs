@@ -29,7 +29,7 @@ const rows = (p, name) => frame(p, { name, layout: "v", gap: "space/0" });
 /** The lines of a chart to pick from, in the track of a PickMany: one under the other on a phone, side by side where they fit. */
 export const keys = (p, list, inner, picked = []) => {
   const columns = Math.min(list.length, Math.max(1, Math.floor(inner / 172))), width = Math.floor((inner - 10 - (columns - 1) * 4) / columns); // the pads and the edge, and the gaps between
-  const k = frame(p, { name: "Chart lines", layout: columns > 1 ? "h" : "v", wrap: columns > 1, gap: "space/1", pad: "space/1", radius: "shape/md", ...well });
+  const k = frame(p, { name: "Lines to pick", layout: columns > 1 ? "h" : "v", wrap: columns > 1, gap: "space/1", pad: "space/1", radius: "shape/md", ...well });
   for (const [label, color, dash] of list) {
     const diamond = color === "color/checkpoint";
     const i = instance(k, C.Pick, { Picked: picked.includes(label) ? "Yes" : "No", Label: label, "Has figure": false }, { width });
@@ -111,7 +111,7 @@ export function popups() {
     [W.performance.title, (b, p, inner) => chartDetails(b, p, W.performance, ["Portfolio value", "Net invested"], perf, inner)],
     ["Recent fund history", history],
     [W.change.title, (b, p) => chartDetails(b, p, W.change, ["Change in gain"])],
-    ["Chart lines", (b, p, inner) => chartLines(b, inner), { tall: false }],
+    ["Compare funds", (b, p, inner) => chartLines(b, inner), { tall: false }],
     [W.returns.title, (b) => para(b, W.returns.body), { tall: false }],
     ["Definitions", definitions],
   ];

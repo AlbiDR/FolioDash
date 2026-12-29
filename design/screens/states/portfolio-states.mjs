@@ -68,9 +68,9 @@ export const portfolioStates = [
     heading(s, "Monthly change in gain");
     none(s, "No month has a figure to show yet.");
   }]],
-  [["Three funds picked and read together: the others step back, in the names too", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, read: 30 })], ["Chart lines, with those three picked", (p, c) => {
-    const s = card(c, p, "Chart lines");
-    heading(s, "Chart lines");
+  [["Three funds picked and read together: the others step back, in the names too", (p, c) => fundValues(p, { ...size(c), columns: c.phone ? 2 : 4, chartHeight: 260, picked: COMPARED, read: 30 })], ["Compare funds, with those three picked", (p, c) => {
+    const s = card(c, p, "Compare funds");
+    heading(s, "Compare funds");
     keys(s, D.model.funds.map((f) => [f.name, D.fundColor(f)]), inner(c), COMPARED);
     hint(s, W.chartLinesNote);
   }]],

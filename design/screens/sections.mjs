@@ -302,7 +302,7 @@ export function fundValues(parent, { width, pad, columns, chartHeight, box, pick
     }
   }
   fundChart(s, inner, chartHeight, { picked, read, hidden });
-  disclosure(s, "Chart lines");
+  disclosure(s, "Compare funds");
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -164,7 +164,7 @@ it("steps the funds back that are not picked, also while pointing", async () => 
   await draw(false);
   await settled();
   await pointAt(0.4);
-  await press("Chart lines");
+  await press("Compare funds");
   const dimmed = (): boolean[] => [...find(".fund-legend").children].map((row) => row.hasAttribute("data-dim"));
   const boxes = [...host.querySelectorAll<HTMLInputElement>("label.pick input")];
   const toggle = (index: number): Promise<void> =>

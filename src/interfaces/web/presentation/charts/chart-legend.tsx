@@ -74,7 +74,7 @@ export function ChartLinesDetails(props: {
   readonly note: string | undefined;
 }): JSX.Element {
   return (
-    <CardDialog class="chart-table chart-highlight" summary="Chart lines">
+    <CardDialog class="chart-table chart-highlight" summary="Compare funds">
       {props.legend}
       {props.note !== undefined && <p class="chart-note">{props.note}</p>}
     </CardDialog>

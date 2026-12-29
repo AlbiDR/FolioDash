@@ -357,7 +357,7 @@ export function factParts() {
 export function popupParts() {
   const header = frame(null, { name: "Popup header", w: 360, layout: "v", gap: "space/0" });
   const bar = frame(header, { name: "Bar", layout: "h", gap: "space/2-5", pad: "space/3" });
-  const t = text(bar, "Chart lines", "lead/semibold", "color/text", { name: "Title", fill: true });
+  const t = text(bar, "Compare funds", "lead/semibold", "color/text", { name: "Title", fill: true });
   instance(bar, C["Icon button"], { Icon: "close" });
   rect(header, { name: "Divider", fill: "edge/divider", w: 360, h: 1, sizingH: "fill" });
   single("Popup header", header); prop("Title", [t]);

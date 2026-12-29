@@ -122,7 +122,7 @@ it.each([
   expect(getComputedStyle(name).whiteSpace).toBe("normal");
 });
 
-/** Picks a line in Chart lines, or lets a picked one go. */
+/** Picks a line in Compare funds, or lets a picked one go. */
 async function pick(name: string): Promise<HTMLInputElement> {
   if (host.querySelector("dialog[open]") === null) {
     await act(() => {
