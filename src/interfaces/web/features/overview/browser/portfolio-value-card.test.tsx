@@ -88,3 +88,31 @@ it("shows no month rows for a single statement", () => {
   const card = show({ current: null, inProgress: true, missingClose: null, previous: null });
   expect(labels(card)).toEqual(["Net invested", "Total gain"]);
 });
+
+it("shows its value whole, inside the card, on a phone with large text", async () => {
+  await document.fonts.load("600 16px Inter");
+  const card = show(inProgress);
+  try {
+    // The room a card has on phones of 320 and 390px, at text sizes from 125% to 200%.
+    for (const [width, size] of [
+      [280, 125],
+      [272, 150],
+      [342, 150],
+      [264, 175],
+      [256, 200],
+      [326, 200],
+    ] as const) {
+      host.style.width = `${String(width)}px`;
+      document.documentElement.style.fontSize = `${String(size)}%`;
+      const at = `${String(width)}px at ${String(size)}%`;
+      const value = card.querySelector(".hero-value") as HTMLElement;
+      expect(value.scrollWidth - value.clientWidth, `value, ${at}`).toBeLessThanOrEqual(0);
+      const edge = card.getBoundingClientRect().right;
+      for (const band of card.querySelectorAll(".ledger-band"))
+        expect(Math.abs(band.getBoundingClientRect().right - edge), `band, ${at}`).toBeLessThan(1);
+    }
+  } finally {
+    host.style.width = "358px";
+    document.documentElement.style.removeProperty("font-size");
+  }
+});

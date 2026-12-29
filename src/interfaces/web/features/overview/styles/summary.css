@@ -54,16 +54,32 @@
 .value-card-title {
   margin: 0;
 }
-/* A small phone with large text: the figures make the card wider than the screen, so the date is as short as it can be. */
-@container value-card (max-width: 16.75rem) {
+/* A small phone with large text: not even the short date fits, so the full one takes the lines it needs. */
+@container value-card (max-width: 11.25rem) {
   .value-card-context {
-    --length-stage: shortest;
+    --length-stage: whole;
   }
 }
 /* A 375px phone's card keeps the display size; a narrower one steps down to the widest size that still fits whole. */
 @container value-card (max-width: 21.25rem) {
   .value-card .hero-value {
     font-size: var(--text-figure);
+  }
+}
+/* Large text on a phone: each step is the largest that holds a figure of hundreds of thousands. */
+@container value-card (max-width: 12.75rem) {
+  .value-card .hero-value {
+    font-size: var(--text-title);
+  }
+}
+@container value-card (max-width: 10.5rem) {
+  .value-card .hero-value {
+    font-size: var(--text-lead);
+  }
+}
+@container value-card (max-width: 9rem) {
+  .value-card .hero-value {
+    font-size: var(--text-body);
   }
 }
 /* A figure that still cannot fit scrolls inside the card; it is never clipped or broken. */

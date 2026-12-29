@@ -383,6 +383,11 @@ button.status-chip {
 
 /* On a phone every card takes the full width: a figure is never clipped to fit a half-width tile. */
 @media (max-width: 47.5rem) {
+  /* One card a row: the gaps between twelve columns part nothing here, and with large text they alone were wider than a
+   * phone and pushed the cards off its edge. */
+  .dash {
+    column-gap: 0;
+  }
   .cell-4,
   .cell-6,
   .cell-8,

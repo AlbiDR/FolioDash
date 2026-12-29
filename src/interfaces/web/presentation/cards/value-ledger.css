@@ -150,8 +150,8 @@
 }
 @container value-card (max-width: 14rem) {
   .value-ledger {
-    grid-template-columns: max-content;
-    justify-content: start;
+    /* As wide as the card, so the bands reach its edge. */
+    grid-template-columns: minmax(max-content, 1fr);
   }
   .value-ledger-percent {
     grid-column: 1;

@@ -40,6 +40,7 @@
 }
 .months {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 @container months (min-width: 62rem) {
