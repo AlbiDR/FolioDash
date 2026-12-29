@@ -92,6 +92,22 @@ export function knownUnits(
   });
 }
 
+/** `knownUnits` for one fund of the saved statements. */
+export function unitsOnDates(
+  dates: readonly IsoDate[],
+  values: readonly (EuroCents | null)[],
+  isin: string,
+  statements: readonly StatementUnits[],
+  cashUnmoved: readonly boolean[] = [],
+): (string | undefined)[] {
+  const byDate = new Map(statements.map((statement) => [statement.date, statement.units[isin]]));
+  return knownUnits(
+    dates.map((date) => byDate.get(date)),
+    values,
+    cashUnmoved,
+  );
+}
+
 /**
  * One fund's value per share at each date: the price wherever its units are known (`knownUnits`), and null everywhere
  * else. The price itself is never interpolated.
@@ -103,12 +119,7 @@ export function sharePrices(
   statements: readonly StatementUnits[],
   cashUnmoved: readonly boolean[] = [],
 ): (number | null)[] {
-  const byDate = new Map(statements.map((statement) => [statement.date, statement.units[isin]]));
-  const units = knownUnits(
-    dates.map((date) => byDate.get(date)),
-    values,
-    cashUnmoved,
-  );
+  const units = unitsOnDates(dates, values, isin, statements, cashUnmoved);
   return dates.map((_, index) => {
     const value = values[index];
     return value === null || value === undefined ? null : sharePrice(value, units[index]);

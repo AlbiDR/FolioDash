@@ -1,3 +1,4 @@
+import type { MarketDay } from "../../../../../core/prices/market-days";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 
 /** One illustrative value segment. Amounts are cents; dates are UTC milliseconds. */
@@ -23,6 +24,14 @@ export interface EstimatedGapPath {
   readonly endCents: number;
   /** Net invested on every day of the interval, known exactly when the later statement records no money in or out. */
   readonly heldNetInvestedCents?: number | null;
+  /** The days inside it that a published price draws, oldest first. */
+  readonly days?: readonly MarketDay[];
+  /** Every such day, also where the chosen step draws only some of them. */
+  readonly known?: readonly MarketDay[];
+  /** The statements inside it that are no point of the chosen step. */
+  readonly replaced?: readonly number[];
+  /** It follows the last statement: nothing recorded ends it, so its end is a market day. */
+  readonly tail?: boolean;
 }
 
 /** A recorded statement, with a boundary preventing a link from its predecessor. */
@@ -161,5 +170,6 @@ export function estimatedGapAt(paths: readonly EstimatedGapPath[], time: number)
     else high = middle;
   }
   const candidate = paths[low - 1];
-  return candidate !== undefined && time > candidate.start && time < candidate.end ? candidate : null;
+  if (candidate === undefined || time <= candidate.start) return null;
+  return time < candidate.end || (candidate.tail === true && time === candidate.end) ? candidate : null;
 }

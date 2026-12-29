@@ -142,8 +142,8 @@ One row is a source template; a fund-link template can render many controls. All
 | d9dee6c8cf89-1 | [app-chrome.tsx:247](../../src/interfaces/web/app/app-chrome.tsx#L247) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:264](../../src/interfaces/web/app/app-chrome.tsx#L264) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:330](../../src/interfaces/web/app/app.tsx#L330) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
-| 0b8ca27c6e60-1 | [app.tsx:386](../../src/interfaces/web/app/app.tsx#L386) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:331](../../src/interfaces/web/app/app.tsx#L331) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| 0b8ca27c6e60-1 | [app.tsx:387](../../src/interfaces/web/app/app.tsx#L387) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 00a3870d80ec-1 | [page-change.test.tsx:25](../../src/interfaces/web/app/browser/page-change.test.tsx#L25) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | 76d0b6823b85-1 | [page-change.test.tsx:78](../../src/interfaces/web/app/browser/page-change.test.tsx#L78) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
@@ -262,7 +262,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 0ada75dee17f-1 | [overview-holdings.tsx:53](../../src/interfaces/web/features/overview/overview-holdings.tsx#L53) | select / field | holdings-sort | SOURCE CLASSIFIED; STATES OPEN |
 | ebf6ed5fe131-1 | [overview-holdings.tsx:151](../../src/interfaces/web/features/overview/overview-holdings.tsx#L151) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6d3488fd7e9e-1 | [overview-holdings.tsx:168](../../src/interfaces/web/features/overview/overview-holdings.tsx#L168) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:111](../../src/interfaces/web/features/overview/overview-view.tsx#L111) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:127](../../src/interfaces/web/features/overview/overview-view.tsx#L127) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 62e9b24aced7-1 | [statement-history.tsx:153](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L153) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | afe9cc389a46-1 | [amount-field.tsx:90](../../src/interfaces/web/presentation/amount-field.tsx#L90) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |

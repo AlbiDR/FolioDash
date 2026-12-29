@@ -45,7 +45,8 @@ function weekOf(date: IsoDate): number {
   return Math.floor((days + 3) / 7);
 }
 
-function bucketOf(date: IsoDate, granularity: Granularity): number {
+/** The day, week or month a date falls in, as a number that grows with time. */
+export function bucketOf(date: IsoDate, granularity: Granularity): number {
   if (granularity === "month") return monthSerial(date);
   if (granularity === "week") return weekOf(date);
   return Number(date.replaceAll("-", ""));

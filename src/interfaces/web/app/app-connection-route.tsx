@@ -48,7 +48,7 @@ export function ConnectionRoute(props: {
       now={now}
       clientConfigured={clientConfigured}
       demo={demo.open !== null}
-      fundColors={fundColors(overviewFor(data.ledger, "recorded", data.units).funds)}
+      fundColors={fundColors(overviewFor(data.ledger, "recorded", data.units, data.market).funds)}
       expenseCommands={expenseData.commands.length}
       checkpointCount={
         checkpointData.active.length + checkpointData.preserved.reduce((total, entry) => total + entry.active.length, 0)

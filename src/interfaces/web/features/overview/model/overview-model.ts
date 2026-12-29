@@ -1,4 +1,5 @@
 import type { CountChange } from "../../../../../core/portfolio/share-price";
+import type { MarketLine } from "../../../../../core/prices/market-days";
 import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
@@ -84,6 +85,10 @@ export interface OverviewFund {
     /** The fund's Closed Gain at each statement (core `closedGains`), read in the popup while nothing is held. */
     readonly closedGain: readonly (EuroCents | null)[];
   };
+  /** What the fund was worth on the days with a published price, for its chart only. Absent when there are none. */
+  readonly marketValue?: MarketLine;
+  /** The published price of one share on those days, in hundredths of a euro. */
+  readonly marketShare?: MarketLine;
   readonly latest: OverviewFundLatest | null;
 }
 
@@ -155,6 +160,8 @@ export interface OverviewModel {
   /** How each statement is named on screen, aligned with `dates`. Display only. */
   readonly labels: readonly StatementLabel[];
   readonly funds: readonly OverviewFund[];
+  /** What the funds were worth together on the days with a published price, for the chart only. Absent without any. */
+  readonly marketValue?: MarketLine;
   /** Portfolio value and net invested per statement date, aligned with `dates`. `cashUnmoved`: the statement records no
    * money in or out and its cash figures are confirmed, so net invested held the previous statement's amount on every
    * day in between. */

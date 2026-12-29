@@ -3,9 +3,12 @@ import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../core/statements/statement-labels";
 import { availableRanges, type ChartRange } from "./model/chart/chart-range";
+import { marketChart } from "./model/chart/market-points";
+import type { Granularity } from "./model/chart/chart-points";
+import { memoizeLast } from "../../shared/memo";
 import { usePointStep } from "./use-point-step";
 import { PageNav } from "../../shared/ui/page-nav";
-import { NO_MARKERS, dashboardFor } from "./model/dashboard-data";
+import { type Dashboard, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { Icon } from "../../shared/ui/icons";
@@ -24,6 +27,17 @@ import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
+
+/** The portfolio's line with its published prices, remembered so an unchanged chart is not drawn again. */
+const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Granularity) =>
+  marketChart(
+    model,
+    { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
+    model.marketValue,
+    step,
+    model.totals.at(-1)?.invested ?? null,
+  ),
+);
 
 /** What may need attention, most urgent first: each comes and goes in its own place. */
 const ATTENTION: readonly AttentionItem["id"][] = ["pending-change", "statement-due"];
@@ -44,7 +58,8 @@ export function OverviewView(props: {
   // The analysis and the facts lie below the first screen: a page change is not kept waiting for them.
   const settled = usePageSettled();
   const { dates, funds, totals, kpis, months, headline } = props.model;
-  const step = usePointStep(dates, props.range);
+  const market = props.model.marketValue;
+  const step = usePointStep(dates, props.range, market !== undefined);
   const latestTotal = totals[totals.length - 1];
   const lastDate = dates[dates.length - 1];
 
@@ -74,6 +89,7 @@ export function OverviewView(props: {
   const markers = props.checkpoints ?? NO_MARKERS;
   const d = dashboardFor(props.model, props.range, markers, step.points);
   const { held, bars } = d;
+  const line = totalLineFor(props.model, d, step.step);
   const attention =
     props.today === undefined
       ? []
@@ -138,20 +154,16 @@ export function OverviewView(props: {
           id="total-chart"
           inspectionTooltip
           fillHeight
-          updateKey={props.range}
+          updateKey={`${props.range}${market === undefined ? "" : " market"}`}
           title="Performance"
           rings="always"
-          note={`Portfolio value against net invested.${
-            step.points === undefined || step.points === "day"
-              ? ""
-              : ` Each point is the last statement of a ${step.points}.`
-          }`}
+          note={`Portfolio value against net invested.${step.note}`}
           range={{ value: props.range, options: availableRanges(props.model.dates), onChange: props.onRangeChange }}
           {...step.chartProps(d.buckets)}
           description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
-          series={d.totalSeries}
-          estimatedIntervals={d.estimatedIntervals}
-          estimateObservations={d.estimateObservations}
+          series={line.series}
+          estimatedIntervals={line.paths}
+          estimateObservations={line.observations}
           fillFirst
           formatTime={monthLabel}
           nameObservation={observationName(

@@ -1,5 +1,6 @@
 import { type ChartView, type MorphTransform, mapTo } from "./geometry-morph";
 import { type LineGlide, type Span, drawGlide, heightAt, moveShape, planGlide, readShape } from "./line-shape";
+import { readStrengths, strengthOf, strengthsBetween } from "../estimate/strength-glide";
 
 /**
  * The drawing under the camera. A period also sets how many points the line has, so the old drawing and the new one are
@@ -148,6 +149,21 @@ export function glideDrawing(options: {
     return glide;
   };
 
+  const glideStrength = (group: SVGGElement, old: SVGGElement): void => {
+    const [gradient, before] = [strengthOf(group), strengthOf(old)];
+    if (gradient === null || before === null) return;
+    const [start, own] = [readStrengths(before, placed), readStrengths(gradient)];
+    const stops = [...gradient.children];
+    steps.push((share, view) => {
+      const now = strengthsBetween(start, own, share, view);
+      hold.set(gradient, "x1", now.from.toFixed(3));
+      hold.set(gradient, "x2", now.to.toFixed(3));
+      stops.forEach((stop, index) => {
+        hold.set(stop, "stop-opacity", (now.values[index] ?? 1).toFixed(3));
+      });
+    });
+  };
+
   const glideMarks = (group: SVGGElement, old: SVGGElement, glide: LineGlide | null): void => {
     const oldMarks = new Map(
       [...old.querySelectorAll<SVGElement>(MARKS)].map((mark) => [mark.getAttribute("data-time"), mark]),
@@ -198,7 +214,10 @@ export function glideDrawing(options: {
     const old = oldSeries.get(id);
     oldSeries.delete(id);
     if (old === undefined) fade(group, 0, opacityOf(group));
-    else glideMarks(group, old, glideLines(group, old));
+    else {
+      glideStrength(group, old);
+      glideMarks(group, old, glideLines(group, old));
+    }
   }
   for (const group of oldSeries.values()) fade(group, opacityOf(group), 0);
 

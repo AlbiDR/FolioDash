@@ -1,5 +1,17 @@
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
-import { type StatementUnits, sharePrices, unpaidCountChanges } from "../../../../core/portfolio/share-price";
+import {
+  type StatementUnits,
+  sharePrices,
+  unitsOnDates,
+  unpaidCountChanges,
+} from "../../../../core/portfolio/share-price";
+import {
+  type MarketPrices,
+  type PricedHolding,
+  NO_MARKET_PRICES,
+  marketShares,
+  marketValues,
+} from "../../../../core/prices/market-days";
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
@@ -65,6 +77,8 @@ export function overviewFromLedger(
   state: LedgerState,
   source: OverviewModel["source"],
   units: readonly StatementUnits[] = [],
+  /** Published prices between the statements. They only add days to the charts: every figure below reads the ledger. */
+  market: MarketPrices = NO_MARKET_PRICES,
 ): OverviewModel {
   const metrics = computeMetrics(state);
   // Month rows and headline comparisons are month closes (FD-031); each statement keeps its own figures, under the same policy.
@@ -83,6 +97,7 @@ export function overviewFromLedger(
   // Each change carries how it built up, statement by statement, from the statement it is measured against.
   const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(state, from));
 
+  const priced: PricedHolding[] = [];
   const funds: OverviewFund[] = state.funds.map((fund) => {
     const current = latest?.funds[fund.isin];
     const names = fundNames(fund);
@@ -94,6 +109,15 @@ export function overviewFromLedger(
       const holding = snapshot.holdings[fund.isin];
       return holding !== undefined && cashUnmoved(holding);
     });
+    const holding: PricedHolding = {
+      values,
+      netInvested: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.netInvested ?? null),
+      units: unitsOnDates(dates, values, fund.isin, units, unmoved),
+      prices: market[fund.isin] ?? [],
+    };
+    priced.push(holding);
+    const marketValue = marketValues([holding], dates);
+    const marketShare = marketShares(holding, dates);
     return {
       isin: fund.isin,
       name: names.short,
@@ -110,6 +134,8 @@ export function overviewFromLedger(
       prices: sharePrices(dates, values, fund.isin, units, unmoved),
       countChanges: unpaidCountChanges(dates, values, fund.isin, units, unmoved),
       plotted: plottedLines(state, fund.isin, monthOf, metrics),
+      ...(marketValue === null ? {} : { marketValue }),
+      ...(marketShare === null ? {} : { marketShare }),
       latest:
         current === undefined
           ? null
@@ -189,9 +215,11 @@ export function overviewFromLedger(
     labels,
     dates,
   );
+  const marketValue = marketValues(priced, dates);
   return {
     source,
     dates,
+    ...(marketValue === null ? {} : { marketValue }),
     // The same rule that names a statement decides the month row it is reported in.
     labels,
     funds,

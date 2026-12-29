@@ -4,6 +4,7 @@ import type { IsoDate } from "../../core/values/iso-date";
 import type { LedgerState } from "../../core/portfolio/ledger";
 import type { StatementUnits } from "../../core/portfolio/share-price";
 import type { RebuildReport } from "../import/rebuild";
+import type { MarketPrices } from "../../core/prices/market-days";
 import type { PricePlace, PriceProblem } from "../prices/price-model";
 import type { FolderPlace } from "./folder-model";
 
@@ -119,6 +120,8 @@ export interface SessionState {
   readonly backups?: BackupPlace;
   /** The published prices between the statements, known once their file was looked for in this visit. */
   readonly prices?: PricePlace;
+  /** The confirmed ones in euros, for the charts. Never part of the ledger, and no figure is worked out from them. */
+  readonly market?: MarketPrices;
   /** Rows after the last commit: an interrupted write, ignored and harmless. */
   readonly trailingRows: number;
   /** The statement the latest change removed or replaced, while it can still be put back. */

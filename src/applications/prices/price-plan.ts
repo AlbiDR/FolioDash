@@ -1,4 +1,5 @@
 import { priceVerdict, statedCurrency } from "../../core/prices/fund-prices";
+import { type MarketPrices, euroPrices } from "../../core/prices/market-days";
 import { type IsoDate, addDays, mondayOf } from "../../core/values/iso-date";
 import {
   DOLLAR_RATE,
@@ -115,6 +116,22 @@ export function describedBook(book: PriceBook, funds: readonly PricedFund[]): Pr
     };
   };
   return { ...book, entries: book.entries.map(described) };
+}
+
+/**
+ * The prices the charts may draw, in euros: only those a statement confirms. A dollar price needs that day's rate, and a
+ * fund whose statements name no currency was confirmed by its value in euros.
+ */
+export function confirmedPrices(funds: readonly PricedFund[], book: PriceBook): MarketPrices {
+  return Object.fromEntries(
+    funds.flatMap((fund) => {
+      const series = fund.code === null ? [] : (book.prices[fund.code] ?? []);
+      if (refusalOf(fund, book) !== null || priceVerdict(series, fund.stated) !== "matches") return [];
+      const rates = statedCurrency(fund.stated) === "USD" ? (book.prices[DOLLAR_RATE] ?? []) : null;
+      const prices = euroPrices(series, rates);
+      return prices.length === 0 ? [] : [[fund.id, prices] as const];
+    }),
+  );
 }
 
 /** How far the prices of every fund held now reach, for Your data. */

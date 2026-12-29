@@ -9,7 +9,10 @@ import { ZERO_CENTS } from "../../../../../core/values/money";
 import { OPENING, februarySheet, januarySheet } from "../../../../../../tests/fixtures/saved-months";
 import { date, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
 import { ISIN_A, ISIN_B } from "../../../../../../tests/fixtures/synthetic-fideuram-sheet";
+import { createLedgerCache } from "../../../../../adapters/browser/storage/ledger-cache";
+import type { OverviewModel } from "../../../features/overview/model/overview-model";
 import { interpretStatement } from "../interpret-statement";
+import { overviewFromLedger } from "../overview-from-ledger";
 import type { Session } from "../session";
 
 const KEY = "synthetic-key-1234";
@@ -87,6 +90,10 @@ const fundsOf = (session: Session): readonly FundCoverage[] => {
 };
 const states = (session: Session) => fundsOf(session).map(({ last, state }) => [last, state]);
 
+/** Everything a screen shows, as text, without the days the charts were given. */
+const withoutMarket = (model: OverviewModel): string =>
+  JSON.stringify(model, (key, value: unknown) => (key === "marketValue" || key === "marketShare" ? undefined : value));
+
 /** A portfolio with two statements, on Wednesday 4 March 2026, and a price service beside it. */
 async function portfolio() {
   const setup = world();
@@ -147,6 +154,30 @@ describe("market prices in a session", () => {
     expect(JSON.stringify([...(google.workbooks.get(id) ?? [])])).toBe(sheet);
     await session.refresh();
     expect(session.state.ledger).toEqual(ledger);
+  });
+
+  it("give the charts the days between the statements and after them, and change no figure", async () => {
+    const { store, session } = await turnedOn();
+    const { ledger, units, market } = session.state;
+    expect(market?.[ISIN_A]?.at(-1)).toEqual(["2026-03-03", 13.2]);
+    const figures = overviewFromLedger(ledger, "recorded", units, market);
+    const plain = overviewFromLedger(ledger, "recorded", units);
+    // The second fund is priced in dollars, and only the last day has a rate.
+    const days = [
+      { priced: 1, held: 2 },
+      { priced: 2, held: 2, real: 1 },
+    ];
+    expect(figures.marketValue?.stretches.at(-1)).toMatchObject({ end: null, days });
+    expect(withoutMarket(figures)).toEqual(withoutMarket(plain));
+    // The device opens with them, before Google was asked anything.
+    expect(createLedgerCache(() => store).load()?.market).toEqual(market);
+  });
+
+  it("leave the charts when they are turned off", async () => {
+    const { store, session } = await turnedOn();
+    await session.removePriceKey();
+    expect(session.state.market).toEqual({});
+    expect(createLedgerCache(() => store).load()?.market).toEqual({});
   });
 
   it("never show the key anywhere but in its own cell", async () => {

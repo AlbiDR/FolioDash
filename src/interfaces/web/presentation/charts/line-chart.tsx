@@ -27,15 +27,15 @@ import {
   ChartSeriesLayer,
   PlotClip,
 } from "./line-chart-parts";
+import { marketDayAt } from "./estimate/market-day";
 import { estimatedName } from "./estimate/use-estimated-inputs";
-import { NO_HOLDING } from "./inspection/observation-name";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { ReadingFade } from "./inspection/reading-fade";
 import { ChartCrosshair } from "./inspection/chart-crosshair";
 import { useLabelsAside } from "./inspection/use-labels-aside";
 import { usePlotScrub } from "./inspection/use-plot-scrub";
 import { nearestLine } from "./inspection/nearest-line";
-import { type ObservationName, spokenName } from "./inspection/observation-name";
+import { NO_HOLDING, type ObservationName, spokenName } from "./inspection/observation-name";
 import { ChartDateControl } from "./chart-date-control";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { type ChartRangeChoice, chartControls } from "./chart-controls";
@@ -141,7 +141,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
-  const { enabled: estimateMode, chartSeries, times, seriesTimes } = line;
+  const { enabled: estimateMode, everyDay, chartSeries, listed, times, seriesTimes } = line;
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
@@ -281,10 +281,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const baseline = geometry.plot.top + geometry.plot.height;
   const readFrom = [geometry, show];
   const read = { series: inspectionSeries, only: namesOneLine ? lineRead : undefined };
-  // A day between statements is named as estimated, in the same shape as a statement or a checkpoint.
+  // A day between statements is named as a market day or as estimated, in the same shape as a statement or a checkpoint.
   const plainName = (time: number): ObservationName =>
-    estimateMode && !times.includes(time)
-      ? estimatedName(time)
+    estimateMode && (!times.includes(time) || marketDayAt(props.estimatedIntervals, time) !== null)
+      ? estimatedName(time, props.estimatedIntervals)
       : (props.nameObservation?.(time) ?? {
           date: props.formatTime(time),
           kind: null,
@@ -456,11 +456,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
         <ChartDateControl
           id={props.id}
           title={props.title}
-          // Filled lines can be read on any day between statements; PageUp and PageDown still step between points.
-          scale={estimateMode ? "days" : "observations"}
+          // A line read on any day between statements still steps between points with PageUp and PageDown.
+          scale={everyDay ? "days" : "observations"}
           input={dateControl}
-          times={times}
-          {...(estimateMode ? { pageTimes: seriesTimes } : {})}
+          times={everyDay ? times : seriesTimes}
+          {...(everyDay ? { pageTimes: seriesTimes } : {})}
           activeTime={activeTime}
           valueText={
             activeTime === undefined
@@ -489,7 +489,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           {...(props.note === undefined ? {} : { note: props.note })}
           legend={legend}
           toolNote="Select a legend name to highlight its line. Select it again to show all equally. The scale stays the same. Lines between statements are drawn smoothly; only the marked points are recorded values."
-          series={props.series}
+          series={listed}
           times={seriesTimes}
           nameObservation={nameOf}
           show={show}

@@ -32,3 +32,27 @@ describe("restOnRecorded", () => {
     expect(restOnRecorded(undefined, times, 28)).toBe(28);
   });
 });
+
+describe("a pointer between published prices", () => {
+  const DAY = 86_400_000;
+  // From Monday 5 to Monday 19 January 2026, with prices on two Fridays and the Wednesday after the first.
+  const monday = Date.UTC(2026, 0, 5);
+  const day = (offset: number) => ({ time: monday + offset * DAY, cents: 100, priced: 1, held: 1, real: 1 });
+  const days = [day(4), day(9), day(11)];
+  const path: EstimatedGapPath = { ...gap, start: monday, middle: monday + 7 * DAY, end: monday + 14 * DAY, days };
+  const read = (offset: number, paths = [{ ...path, known: days }]): number =>
+    (restOnRecorded(paths, [monday, monday + 14 * DAY], monday + offset * DAY) - monday) / DAY;
+
+  it("reads a priced day and an estimated one as they are, and a weekend beside one as the nearest day", () => {
+    expect([4, 2, 6].map((offset) => read(offset))).toEqual([4, 2, 6]);
+    expect([12, 13].map((offset) => read(offset))).toEqual([11, 14]);
+  });
+
+  it("rests on the points alone, also where no price is known, once the step leaves days out", () => {
+    const thinned = [{ ...path, days: [day(11)], known: days }];
+    expect([2, 4, 9, 13].map((offset) => read(offset, thinned))).toEqual([0, 0, 11, 14]);
+    const older = { ...gap, start: monday - 30 * DAY, middle: monday - 15 * DAY, end: monday, days: [], known: [] };
+    const stops = [monday - 30 * DAY, monday, monday + 14 * DAY];
+    expect((restOnRecorded([older, ...thinned], stops, monday - 20 * DAY) - monday) / DAY).toBe(-30);
+  });
+});

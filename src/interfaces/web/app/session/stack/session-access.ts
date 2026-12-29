@@ -159,11 +159,13 @@ export class SessionAccess {
   }
 
   keep(workbook: Workbook, ledger: LedgerState, units?: readonly StatementUnits[]): void {
+    const { workbook: open, market } = this.core.current;
     this.core.deps.cache.save({
       workbook,
       ledger,
       syncedAt: this.core.deps.now(),
       ...(units === undefined ? {} : { units }),
+      ...(market === undefined || open?.id !== workbook.id ? {} : { market }),
     });
     if (this.token !== null && this.validToken() !== null)
       this.core.deps.googleSession?.save({

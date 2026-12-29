@@ -1,14 +1,18 @@
 import { useMemo } from "preact/hooks";
 import type { ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
+import { leavesDaysOut, marketDayAt, marketKind, tailOf } from "./market-day";
 import { estimateExtents } from "./estimated-gap-layer";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
+import { centsToEuros } from "../../../../../core/values/money";
 import { dayName, type ObservationName } from "../inspection/observation-name";
 
 /** Names an inspected day between statements in the shape of an observation's name; it is not an observation. */
-export function estimatedName(time: number): ObservationName {
+export function estimatedName(time: number, paths?: readonly EstimatedGapPath[]): ObservationName {
   const date = parseIsoDate(new Date(time).toISOString().slice(0, 10));
-  return date === null ? { date: "", kind: "Estimated" } : dayName(date, "Estimated");
+  const market = marketDayAt(paths, time);
+  const kind = market === null ? "Estimated" : marketKind(market);
+  return date === null ? { date: "", kind } : dayName(date, kind);
 }
 
 /** The times at which some line has a value: a statement where nothing is held has nothing to inspect. */
@@ -30,9 +34,40 @@ export function withRecordedSteps(
   );
 }
 
+/** Money put in stays as it was after the last statement, so its dashed line goes on beside the prices. */
+function withTail(series: readonly ChartSeries[], tail: EstimatedGapPath | undefined): readonly ChartSeries[] {
+  if (tail === undefined) return series;
+  return series.map((entry) => {
+    const last = entry.points.at(-1);
+    return entry.dashed !== true || last?.time !== tail.start
+      ? entry
+      : { ...entry, points: [...entry.points, { ...last, time: tail.end }] };
+  });
+}
+
+/** What the chart lists and pages through: its own points, and the days a published price draws between them. */
+export function withListedDays(
+  series: readonly ChartSeries[],
+  paths: readonly EstimatedGapPath[],
+): readonly ChartSeries[] {
+  const days = paths.flatMap((path) =>
+    (path.days ?? []).map((day) => ({ day, held: path.heldNetInvestedCents ?? null })),
+  );
+  if (days.length === 0) return series;
+  return series.map((entry) => {
+    if (entry.markers === true || entry.muted === true) return entry;
+    const added = days.map(({ day, held }) => ({
+      time: day.time,
+      value: centsToEuros(entry.dashed === true ? held : day.cents),
+    }));
+    return { ...entry, points: [...entry.points, ...added].sort((one, other) => one.time - other.time) };
+  });
+}
+
 /**
  * Prepare axes and inspection dates without expanding a gap into daily points. With the line filled, every recorded
- * observation can be inspected and the axes include the illustration; the values table keeps the chart's own points.
+ * observation can be inspected and the axes include the illustration; the values table keeps the chart's own points and the days a
+ * published price draws.
  */
 export function useEstimatedInputs(
   series: readonly ChartSeries[],
@@ -40,14 +75,22 @@ export function useEstimatedInputs(
   observations: readonly ChartSeries[] | undefined,
 ) {
   const enabled = paths !== undefined && observations !== undefined;
+  const tail = tailOf(paths);
   const chartSeries = useMemo(
-    () => (enabled ? [...withRecordedSteps(series, observations), estimateExtents(paths, observations)] : series),
+    () =>
+      enabled
+        ? [...withTail(withRecordedSteps(series, observations), tail), estimateExtents(paths, observations)]
+        : series,
     [enabled, series, paths, observations],
   );
-  const seriesTimes = useMemo(() => sortedTimes(series), [series]);
+  const listed = useMemo(() => (enabled ? withListedDays(series, paths) : series), [enabled, series, paths]);
+  const seriesTimes = useMemo(() => sortedTimes(listed), [listed]);
   const times = useMemo(
-    () => (enabled ? sortedTimes([...series, ...observations]) : seriesTimes),
-    [enabled, series, observations, seriesTimes],
+    () =>
+      enabled ? [...sortedTimes([...series, ...observations]), ...(tail === undefined ? [] : [tail.end])] : seriesTimes,
+    [enabled, series, observations, seriesTimes, tail],
   );
-  return { enabled, chartSeries, times, seriesTimes };
+  // The days a reading can stop at: every one, unless the step draws one point for a month or a week.
+  const everyDay = enabled && !leavesDaysOut(paths);
+  return { enabled, everyDay, chartSeries, listed, times, seriesTimes };
 }

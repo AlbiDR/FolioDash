@@ -206,6 +206,18 @@ describe("ledger cache", () => {
     }).not.toThrow();
   });
 
+  it("keeps the published prices with the copy, and leaves them out first where there is no room", async () => {
+    const store = memory();
+    const cache = createLedgerCache(() => store);
+    const units: readonly StatementUnits[] = [{ date: isoDay("2026-01-31"), units: { XS1: "12.5" } }];
+    const copy = { ...copyOf(await realLedger()), units, market: { XS1: [[isoDay("2026-01-30"), 12.5] as const] } };
+    expect(cache.save(copy)).toBe(true);
+    expect(cache.load()).toEqual(copy);
+    const many = Array.from({ length: 90_000 }, () => [isoDay("2026-01-30"), 123.456789] as const);
+    expect(cache.save({ ...copy, market: { XS1: many } })).toBe(true);
+    expect(cache.load()).toEqual({ ...copyOf(copy.ledger), units });
+  });
+
   it("keeps the statements' units with the copy, and drops only malformed or oversized units, never the figures", async () => {
     const store = memory();
     const cache = createLedgerCache(() => store);

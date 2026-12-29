@@ -23,9 +23,17 @@ const HELD_STEPS: readonly HeldStep[] = [
 
 type StepProps = Pick<ComponentProps<typeof LineChart>, "interval" | "pageTarget" | "bucketNote">;
 
+function pointNote(points: Granularity | undefined, market: boolean): string {
+  const prices = market ? " Days named Market use published prices." : "";
+  if (points === undefined || points === "day") return prices;
+  return market
+    ? `${prices} Each point is the last trading day of a ${points}, or your statement where that day has no price for every fund.`
+    : ` Each point is the last statement of a ${points}.`;
+}
+
 /**
  * The point step of a line chart (portfolio-mobile-redesign.md, Performance): what one point stands for, Daily, Weekly
- * or Monthly. It is offered only where a month holds several statements. Each period has its own step. One picked by hand
+ * or Monthly. It is offered only where a month holds several points: several statements, or published prices. Each period has its own step. One picked by hand
  * holds until another period is picked, across pages, so the Portfolio and a fund's page share it (owner, 2026-12-26).
  * `points` is the step in force (undefined when the step is not offered) and `chartProps` is what the line chart needs
  * to draw and page by it.
@@ -33,8 +41,14 @@ type StepProps = Pick<ComponentProps<typeof LineChart>, "interval" | "pageTarget
 export function usePointStep(
   dates: readonly IsoDate[],
   range: ChartRange,
+  /** Whether published prices give days between the statements a point of their own. */
+  market = false,
 ): {
+  /** What one point of the published prices stands for: every statement is handed to them, and they choose. */
+  readonly step: Granularity;
   readonly points: Granularity | undefined;
+  /** What the chart's note adds about its points, starting with a space, or nothing. */
+  readonly note: string;
   readonly chartProps: (buckets: ReadonlyMap<number, PointBucket>) => StepProps;
 } {
   const [held, setHeld] = useChartChoice<HeldStep>("points", HELD_STEPS, "auto");
@@ -45,9 +59,11 @@ export function usePointStep(
   useLayoutEffect(() => {
     if (stale) setHeld("auto");
   }, [stale]);
-  const points = hasSeveralPerMonth(dates) ? (picked ?? autoGranularity(range)) : undefined;
+  const points = market || hasSeveralPerMonth(dates) ? (picked ?? autoGranularity(range)) : undefined;
   return {
-    points,
+    step: points ?? "day",
+    points: market ? "day" : points,
+    note: pointNote(points, market),
     chartProps: (buckets) => {
       if (points === undefined) return {};
       return {

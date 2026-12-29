@@ -2,6 +2,7 @@ import { type LedgerState, hasDenseHistory, parseLedgerState } from "../../../co
 import { canonicalJson } from "../../../core/integrity/canonical-json";
 import { sha256Hex } from "../../../core/integrity/sha256";
 import { packLedgerCopy, unpackLedgerCopy } from "../../ledger/compact-ledger-copy";
+import { type MarketPrices, isMarketPrices } from "../../../core/prices/market-days";
 import { asRecord } from "../../../core/values/record";
 import { type StatementUnits, isStatementUnits } from "../../../core/portfolio/share-price";
 
@@ -31,6 +32,8 @@ export interface DeviceCopy {
   readonly syncedAt: number;
   /** The units read from the retained statements (FD-034), so the value per share opens offline too. */
   readonly units?: readonly StatementUnits[];
+  /** The confirmed published prices in euros, so the charts open with them. */
+  readonly market?: MarketPrices;
 }
 
 export interface LedgerCache {
@@ -49,6 +52,7 @@ function decodeCopy(stored: Record<string, unknown>, length: number): LedgerStat
     syncedAt: stored["syncedAt"],
     ledger: stored["ledger"],
     ...("units" in stored ? { units: stored["units"] } : {}),
+    ...("market" in stored ? { market: stored["market"] } : {}),
   };
   const checked = dense ? { ...payload, version: DENSE_VERSION } : payload;
   return stored["checksum"] === sha256Hex(canonicalJson(checked))
@@ -61,29 +65,35 @@ function unitsOf(value: unknown): readonly StatementUnits[] | undefined {
   return Array.isArray(value) && value.every(isStatementUnits) ? value : undefined;
 }
 
-/** The copy with its units when they fit; a copy too large with them is kept without them, never dropped for them. */
+/** The copy with what fits beside the ledger: the prices are left out first, then the units. It is never dropped for them. */
 function encodeCopy(copy: DeviceCopy): string | null {
-  if (copy.units === undefined) return encodeFigures(copy);
-  const withUnits = encodeFigures(copy);
-  return withUnits !== null && withUnits.length <= MAX_CHARACTERS
-    ? withUnits
-    : encodeFigures({ workbook: copy.workbook, ledger: copy.ledger, syncedAt: copy.syncedAt });
+  const { workbook, ledger, syncedAt, units } = copy;
+  const bare = { workbook, ledger, syncedAt };
+  const tries = [...(copy.market === undefined ? [] : [copy]), ...(units === undefined ? [] : [{ ...bare, units }])];
+  for (const attempt of tries) {
+    const text = encodeFigures(attempt);
+    if (text !== null && text.length <= MAX_CHARACTERS) return text;
+  }
+  return encodeFigures(bare);
 }
 
 function encodeFigures(copy: DeviceCopy): string | null {
   const dense = hasDenseHistory(copy.ledger);
-  const units = copy.units === undefined ? {} : { units: copy.units };
+  const beside = {
+    ...(copy.units === undefined ? {} : { units: copy.units }),
+    ...(copy.market === undefined ? {} : { market: copy.market }),
+  };
   if (!dense) {
     const plain = JSON.stringify({
       version: VERSION,
       workbook: copy.workbook,
       ledger: copy.ledger,
       syncedAt: copy.syncedAt,
-      ...units,
+      ...beside,
     });
     if (plain.length <= MAX_CHARACTERS) return plain;
   }
-  const payload = { workbook: copy.workbook, syncedAt: copy.syncedAt, ledger: packLedgerCopy(copy.ledger), ...units };
+  const payload = { workbook: copy.workbook, syncedAt: copy.syncedAt, ledger: packLedgerCopy(copy.ledger), ...beside };
   if (JSON.stringify(payload).length > MAX_CHARACTERS) return null;
   const version = dense ? DENSE_VERSION : COMPACT_VERSION;
   const checked = dense ? { ...payload, version } : payload;
@@ -118,11 +128,13 @@ export function createLedgerCache(open: () => KeyValueStore, key = KEY): LedgerC
           return null;
         }
         const units = unitsOf(stored["units"]);
+        const market = stored["market"];
         return {
           workbook: { id: workbook["id"], url: workbook["url"] },
           ledger,
           syncedAt: stored["syncedAt"],
           ...(units === undefined ? {} : { units }),
+          ...(isMarketPrices(market) ? { market } : {}),
         };
       } catch {
         clear();

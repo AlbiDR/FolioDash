@@ -19,6 +19,7 @@ import { type EuroCents, centsToEuros } from "../../../../core/values/money";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColors } from "./model/fund-colors";
 import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
+import { marketChart } from "./model/chart/market-points";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
@@ -76,9 +77,10 @@ function FundPage(props: {
   /** Left out where the history cannot be changed, as in the demo. */
   readonly corrections?: Corrections | undefined;
 }): JSX.Element {
-  const step = usePointStep(props.model.dates, props.range);
-  const hidden = usePrivacy();
   const fund = props.model.funds.find((entry) => entry.isin === props.isin);
+  const market = fund?.marketValue !== undefined;
+  const step = usePointStep(props.model.dates, props.range, market);
+  const hidden = usePrivacy();
   const { corrections } = props;
   const fix = useFixing(corrections, { fallback: ".fund-history .fix-start" });
   const dialog = corrections !== undefined && <FixDialog corrections={corrections} fix={fix} isin={props.isin} />;
@@ -212,8 +214,6 @@ function FundPage(props: {
           ).map((bucket) => [timeAt(bucket.index), bucket] as const),
         )
       : new Map();
-  const everyNote =
-    step.points === undefined || step.points === "day" ? "" : ` Each point is the last statement of a ${step.points}.`;
   const buckets: ReadonlyMap<number, PointBucket> =
     step.points === "week" || step.points === "month"
       ? new Map(
@@ -228,6 +228,21 @@ function FundPage(props: {
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
   const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
   const color = fundColors(props.model.funds).get(fund.isin);
+  const updateKey = `${props.range}${market ? " market" : ""}`;
+  const value = marketChart(
+    props.model,
+    { paths: estimateIntervals, series, observations: series },
+    fund.marketValue,
+    step.step,
+    lineInvested.at(-1) ?? null,
+  );
+  const price = marketChart(
+    props.model,
+    { paths: priceIntervals, series: priceSeries, observations: priceSeries },
+    fund.marketShare,
+    step.step,
+    null,
+  );
   return framed(
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard fund={fund} lastDate={lastDate} color={color} />
@@ -236,14 +251,10 @@ function FundPage(props: {
           id="fund-chart"
           inspectionTooltip
           fillHeight
-          updateKey={props.range}
+          updateKey={updateKey}
           title="Performance"
           rings="always"
-          note={`Fund value against net invested.${
-            step.points === undefined || step.points === "day"
-              ? ""
-              : ` Each point is the last statement of a ${step.points}.`
-          }`}
+          note={`Fund value against net invested.${step.note}`}
           range={{
             value: props.range,
             options: availableRanges(props.model.dates),
@@ -251,9 +262,9 @@ function FundPage(props: {
           }}
           {...step.chartProps(buckets)}
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
-          series={series}
-          estimatedIntervals={estimateIntervals}
-          estimateObservations={series}
+          series={value.series}
+          estimatedIntervals={value.paths}
+          estimateObservations={value.observations}
           idleAt={idleAt}
           idleReading={idleReading}
           fillFirst
@@ -268,7 +279,7 @@ function FundPage(props: {
         <LineChart
           id="fund-price-chart"
           inspectionTooltip
-          updateKey={props.range}
+          updateKey={updateKey}
           title="Value per share"
           {...(restartNote === undefined ? {} : { subtitle: restartNote })}
           rings="always"
@@ -282,12 +293,12 @@ function FundPage(props: {
                 },
               }
             : {})}
-          note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap.${everyNote}`}
+          note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap.${step.note}`}
           {...step.chartProps(priceBuckets)}
           description="One line over time for this fund: what one share was worth in euros, with gaps where the number of shares is not known."
-          series={priceSeries}
-          estimatedIntervals={priceIntervals}
-          estimateObservations={priceSeries}
+          series={price.series}
+          estimatedIntervals={price.paths}
+          estimateObservations={price.observations}
           fillFirst
           formatTime={monthLabel}
           nameObservation={(time) => (restartTimes.has(time) ? countChangeName(nameOf(time)) : nameOf(time))}

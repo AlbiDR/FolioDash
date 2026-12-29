@@ -23,7 +23,7 @@ export function correctionsFor(
     takenBack: data.takenBack ?? null,
     overviewOf: (ledger) =>
       ledger === data.ledger
-        ? overviewFor(ledger, "recorded", data.units)
+        ? overviewFor(ledger, "recorded", data.units, data.market)
         : overviewFromLedger(ledger, "recorded", data.units),
     onLock,
     onNewFile,

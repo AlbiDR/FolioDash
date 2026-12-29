@@ -47,7 +47,7 @@ export function ImportRoutes(props: {
             buildSheet={buildManualSheet}
             {...(data.units === undefined ? {} : { units: data.units })}
             ledger={data.ledger}
-            colors={fundColors(overviewFor(data.ledger, "recorded", data.units).funds)}
+            colors={fundColors(overviewFor(data.ledger, "recorded", data.units, data.market).funds)}
             createRevision={() => crypto.randomUUID()}
             onRecord={() => undefined}
             save={session.save}

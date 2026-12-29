@@ -1,8 +1,16 @@
 import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "../line-chart-geometry";
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
 import { type CurvePoint, monotoneSegments, monotoneValue } from "./monotone";
+import { marketDayAt, marketKind, tailOf } from "./market-day";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
+
+/** What the line passes between two statements: every day with a published price, or else the half-way value. */
+function anchorsOf(path: EstimatedGapPath): readonly CurvePoint[] {
+  return path.days === undefined || path.days.length === 0
+    ? [{ x: path.middle, y: centsToEuros(path.middleCents) }]
+    : path.days.map(({ time, cents }) => ({ x: time, y: centsToEuros(cents) }));
+}
 
 /** Values used only to set the axes; this series is never rendered or exposed as recorded data. */
 export function estimateExtents(paths: readonly EstimatedGapPath[], observations: readonly ChartSeries[]): ChartSeries {
@@ -13,7 +21,7 @@ export function estimateExtents(paths: readonly EstimatedGapPath[], observations
     points: [
       ...observations.flatMap((series) => series.points),
       ...paths.flatMap((path) => [
-        { time: path.middle, value: centsToEuros(path.middleCents) },
+        ...anchorsOf(path).map(({ x, y }) => ({ time: x, value: y })),
         { time: path.end, value: centsToEuros(path.beforeCashCents) },
       ]),
     ],
@@ -45,6 +53,8 @@ export function estimatedInspection(
 ): readonly PlottedSeries[] {
   if (time === undefined) return series;
   const gap = estimatedGapAt(paths, time);
+  const market = marketDayAt(paths, time);
+  const between = market === null ? "Estimated" : marketKind(market);
   return series.map((entry) => {
     if (entry.markers || entry.muted || entry.points.some((point) => point.time === time)) return entry;
     const recorded = observations
@@ -66,7 +76,7 @@ export function estimatedInspection(
       seriesId: entry.id,
       time,
       value,
-      detail: recorded === undefined && held === null ? "Estimated" : (recorded?.detail ?? null),
+      detail: recorded === undefined && held === null ? between : (recorded?.detail ?? null),
       role: recorded === undefined && held === null ? "estimate" : (recorded?.role ?? null),
       ...at,
     };
@@ -153,9 +163,11 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
     if (!joined) flush();
     if (run.length === 0) run.push([]);
     if (joined && gap !== undefined && gap.end === point.time) {
-      // The half-way anchor keeps the curve's shape; the cash then steps the line at the statement that records it.
-      run.at(-1)?.push({ x: gap.middle, y: centsToEuros(gap.middleCents) });
-      run.push([{ x: gap.middle, y: centsToEuros(gap.middleCents) }]);
+      // The anchors keep the curve's shape; the cash then steps the line at the statement that records it.
+      for (const anchor of anchorsOf(gap)) {
+        run.at(-1)?.push(anchor);
+        run.push([anchor]);
+      }
       if (gap.beforeCashCents !== gap.endCents) {
         run.at(-1)?.push({ x: gap.end, y: centsToEuros(gap.beforeCashCents) });
         run.push([]);
@@ -164,6 +176,8 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
     run.at(-1)?.push({ x: point.time, y: point.value });
     previous = point.time;
   }
+  const tail = tailOf(paths);
+  if (tail !== undefined && tail.start === previous) run.at(-1)?.push(...anchorsOf(tail));
   flush();
   return runs;
 }

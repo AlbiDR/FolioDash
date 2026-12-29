@@ -1,6 +1,12 @@
-import { type PriceBook, type PriceProblem, type PriceUse } from "../../../../../applications/prices/price-model";
+import {
+  type PriceBook,
+  type PricePlace,
+  type PriceProblem,
+  type PriceUse,
+} from "../../../../../applications/prices/price-model";
 import {
   type PriceRequest,
+  confirmedPrices,
   describedBook,
   fundCoverage,
   priceRequests,
@@ -22,6 +28,7 @@ import {
 } from "../../../../../adapters/google/prices/price-file";
 import { canonicalJson } from "../../../../../core/integrity/canonical-json";
 import { daysToArrive, mergedPrices, type PriceSeries } from "../../../../../core/prices/fund-prices";
+import { type MarketPrices, NO_MARKET_PRICES } from "../../../../../core/prices/market-days";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { SessionCore } from "./session-core";
 import type { SessionFolder } from "./session-folder";
@@ -109,7 +116,23 @@ export class PriceWork {
 
   private off(file: PriceFile | null): void {
     const kept = file !== null && Object.values(file.book.prices).some((series) => series.length > 0);
-    this.core.set({ ...this.core.current, prices: { status: "off", kept } });
+    this.set({ status: "off", kept }, NO_MARKET_PRICES);
+  }
+
+  /**
+   * What is known of the prices, and the ones the charts draw. Where those are the ones already there no chart is drawn
+   * again. The device keeps them beside its copy of the record, so the charts open with them, also with no connection.
+   */
+  private set(prices: PricePlace, market: MarketPrices): void {
+    const { current } = this.core;
+    if (canonicalJson(current.market ?? NO_MARKET_PRICES) === canonicalJson(market)) {
+      this.core.set({ ...current, prices });
+      return;
+    }
+    this.core.set({ ...current, prices, market });
+    const { workbook, ledger, syncedAt, units } = current;
+    if (workbook === null || syncedAt === null) return;
+    this.core.deps.cache.save({ workbook, ledger, syncedAt, ...(units === undefined ? {} : { units }), market });
   }
 
   private tell(
@@ -118,15 +141,15 @@ export class PriceWork {
     problem: PriceProblem | null,
     filling?: { readonly done: number; readonly total: number },
   ): void {
-    this.core.set({
-      ...this.core.current,
-      prices: {
+    this.set(
+      {
         status: "on",
         funds: fundCoverage(funds, book),
         ...(problem === null ? {} : { problem }),
         ...(filling === undefined ? {} : { filling }),
       },
-    });
+      confirmedPrices(funds, book),
+    );
   }
 
   /**
