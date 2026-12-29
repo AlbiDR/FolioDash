@@ -8,6 +8,7 @@ import { COMMUTE_WORDS, commuteWords } from "../expense-format";
 import "../../../shared/tokens.css";
 import "../../../app/styles/forms-and-buttons.css";
 import "../styles/record-a-day.css";
+import "../styles/save-panel.css";
 import "../styles/responsive-and-hover.css";
 
 const host = document.createElement("div");

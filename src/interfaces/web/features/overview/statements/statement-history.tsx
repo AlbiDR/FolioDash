@@ -135,7 +135,7 @@ function History(
         />
         .
       </FixResult>
-      <div class="statement-columns" ref={columns} style={columnWidths(inYear)}>
+      <div class="statement-columns" ref={columns} {...figureRoom(inYear)}>
         {parts.map((part, index) => (
           <StatementList
             key={index}
@@ -184,10 +184,20 @@ function listedStatements(
 }
 
 /** Both halves take the same column widths, from the longest figure of the year, so they line up as one list. */
-function columnWidths(rows: readonly ListedStatement[]): string {
+function figureRoom(rows: readonly ListedStatement[]): {
+  readonly style: string;
+  readonly "data-figures": "usual" | "long" | "longest";
+} {
   const digits = (cents: number | null): number => (cents === null ? 0 : Math.abs(cents).toString().length);
   const longest = (of: (row: ListedStatement) => number | null): number =>
     Math.max(0, ...rows.map((row) => digits(of(row))));
   // Room for the separators, the decimals and the currency sign beside the digits.
-  return `--history-value: ${String(longest((row) => row.value) + 4)}ch; --history-net: ${String(longest((row) => row.netInvested) + 4)}ch`;
+  const value = longest((row) => row.value);
+  const net = longest((row) => row.netInvested);
+  const most = Math.max(value, net);
+  return {
+    style: `--history-value: ${String(value + 4)}ch; --history-net: ${String(net + 4)}ch`,
+    // Hundreds of thousands have eight digits with their cents. The rows step to two lines sooner for them.
+    "data-figures": most > 8 ? "longest" : most === 8 ? "long" : "usual",
+  };
 }

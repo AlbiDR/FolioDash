@@ -203,7 +203,7 @@ One row is a source template; a fund-link template can render many controls. All
 | a4496c546d9b-1 | [expense-week-card.tsx:81](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L81) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
 | f4dd44931f36-1 | [expense-week-card.tsx:90](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L90) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |
 | ab52556dd92f-1 | [expense-year-strip.tsx:23](../../src/interfaces/web/features/expenses/expense-year-strip.tsx#L23) | button / action | expense-year-chip | SOURCE CLASSIFIED; STATES OPEN |
-| fa5d7e80ce48-1 | [expenses-view.tsx:36](../../src/interfaces/web/features/expenses/expenses-view.tsx#L36) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
+| fa5d7e80ce48-1 | [expenses-view.tsx:37](../../src/interfaces/web/features/expenses/expenses-view.tsx#L37) | button / action | Check records | SOURCE CLASSIFIED; STATES OPEN |
 | 2a5014e587f6-1 | [history-ready.tsx:29](../../src/interfaces/web/features/history/history-ready.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:166](../../src/interfaces/web/features/import/cash-fund-question.tsx#L166) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | c41f2eeda4da-1 | [cash-fund-question.tsx:257](../../src/interfaces/web/features/import/cash-fund-question.tsx#L257) | button / action | I did not buy or sell this fund | SOURCE CLASSIFIED; STATES OPEN |

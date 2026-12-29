@@ -1,0 +1,270 @@
+/* ---------- The save panel ----------
+ * A floating sheet that keeps the running total and the one action that saves it together and within reach: the name of the
+ * total and its state, the total and how complete the day is, the buttons, then what a save answered. */
+.expense-save-dock {
+  position: relative;
+  z-index: 2;
+  /* No gap between the rows: a row that comes or goes brings its own distance, which a grid would keep for it. */
+  display: grid;
+  padding: var(--space-3);
+  border: 1px solid var(--edge-raised);
+  border-radius: var(--shape-md);
+  background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+  box-shadow: var(--depth-float);
+}
+.expense-day-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label chip" "value progress";
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+.expense-day-total > div:first-child {
+  display: contents;
+}
+.expense-day-total .card-label {
+  grid-area: label;
+}
+.expense-total {
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  font-variant-numeric: tabular-nums;
+}
+.expense-day-total .expense-total {
+  grid-area: value;
+}
+/* The state chips (zero-cost day, needs review) share the label's row; the count shares the total's row. */
+.expense-entry-completeness {
+  display: contents;
+}
+.expense-entry-completeness > span:first-child {
+  grid-area: progress;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: right;
+}
+.expense-entry-completeness > .expense-state {
+  grid-area: chip;
+  justify-self: end;
+}
+.expense-zero-slot[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.expense-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.expense-entry-actions > button {
+  flex: 1 1 10rem;
+}
+/* The button for a day without costs stands over Save, or beside it where there is room. It brings its own distance, so it
+ * comes and goes without moving Save (its motion: screens.css). */
+.expense-save-dock > .expense-entry-actions {
+  margin-top: var(--space-2);
+  flex-flow: column nowrap;
+  gap: 0;
+}
+.expense-save-dock .expense-entry-actions > .expense-save-slot {
+  flex: none;
+}
+.expense-no-costs {
+  width: 100%;
+  margin-block-end: var(--space-2);
+}
+@container expense-editor (min-width: 23rem) {
+  .expense-save-dock > .expense-entry-actions {
+    flex-direction: row;
+  }
+  /* Both buttons are as wide as each other: the room also holds the distance between them. */
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room {
+    flex: 1 1 var(--space-2);
+    min-width: 0;
+  }
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="false"] {
+    flex: 0 1 0;
+  }
+  .expense-save-dock .expense-entry-actions > .expense-save-slot {
+    flex: 1 1 0;
+  }
+  /* As high as Save. */
+  .expense-no-costs-room > .presence-content {
+    display: grid;
+  }
+  .expense-no-costs {
+    width: calc(100% - var(--space-2));
+    min-width: max-content;
+    margin-block-end: 0;
+  }
+}
+.expense-secondary-actions {
+  justify-content: end;
+}
+/* The slot is never narrower than its longer label (Save or Show amounts to edit), so showing or hiding amounts moves
+ * nothing, and on a narrow phone the row breaks instead of clipping the label. */
+.expense-save-slot {
+  display: grid;
+  flex: 1 1 10rem;
+  min-width: max-content;
+}
+.expense-save-dock .expense-no-costs,
+.expense-save-dock .expense-save-slot > button {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+.expense-save-dock .expense-save-slot > button {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+/* Large text on a phone: a long label takes two lines inside its button, and the button stays inside the panel. */
+@container expense-editor (max-width: 15.5rem) {
+  .expense-save-slot {
+    min-width: 0;
+  }
+  .expense-save-dock .expense-no-costs,
+  .expense-save-dock .expense-save-slot > button {
+    white-space: normal;
+  }
+}
+@container expense-editor (max-width: 10rem) {
+  .expense-save-dock {
+    padding: var(--space-2);
+  }
+  .expense-save-dock .expense-no-costs,
+  .expense-save-dock .expense-save-slot > button {
+    font-size: var(--text-small);
+  }
+}
+.expense-save-slot[data-private="true"] > .expense-save-button,
+.expense-save-slot[data-private="false"] > .expense-reveal {
+  visibility: hidden;
+  pointer-events: none;
+}
+.expense-save-feedback {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+/* With nothing to say it takes no row, so no gap stands under the buttons or at the card's foot. */
+.expense-save-feedback:not(:has(> :not(:empty))) {
+  display: none;
+}
+.expense-save-dock .expense-save-feedback {
+  padding-top: var(--space-2);
+}
+.expense-save-feedback .notice {
+  margin-top: var(--space-2);
+}
+/* Whether the day is saved: the card's last line, after the way out of a draft. Beside a taller week it stands in the
+ * middle of the height to spare. */
+.expense-saved-line {
+  flex: 1 0 auto;
+}
+.expense-saved-line > .presence-content {
+  display: grid;
+  align-content: center;
+}
+.expense-saved-state {
+  font-size: var(--text-caption);
+}
+.expense-version-count {
+  float: inline-end;
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+}
+.expense-old-version {
+  margin-top: var(--space-2);
+}
+
+/* Density follows the card, including zoom and the optional sidebar. */
+@container expense-editor (max-width: 20rem) {
+  .expense-day-total {
+    grid-template-areas: "label chip" "value value" "progress progress";
+  }
+  .expense-entry-completeness > span:first-child {
+    text-align: left;
+  }
+}
+@container expense-editor (min-width: 36rem) {
+  .expense-date-controls {
+    grid-template-columns: repeat(3, 6rem) minmax(9rem, 1fr);
+  }
+  .field.expense-jump {
+    grid-column: auto;
+  }
+  .expense-note-actions > button {
+    flex: 0 1 auto;
+    padding-inline: var(--space-4);
+  }
+  /* A group's name and its one rule on one line. */
+  .expense-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  /* The panel is one row: the total on the left, the quiet button and the blue one on the right, both as wide as each
+   * other, so the one that can be pressed is never the smaller. */
+  .expense-save-dock {
+    /* Save is as wide as its longest name, and beside the quiet button as wide as that. The column is set and not left to
+     * the names: Safari kept it as wide as before when only they changed, and Save stood out of the panel. */
+    --save-beside: 12.25rem;
+    --save-alone: 14.5rem;
+    grid-template-columns: minmax(10rem, 1fr) var(--save-alone);
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+  .expense-save-dock:has(.expense-no-costs-room[data-present="true"]) {
+    grid-template-columns: minmax(10rem, 1fr) calc(2 * var(--save-beside) + var(--space-2));
+  }
+  /* The label, how complete the day is and its state chip flow on one line and wrap as words; the total is the
+   * line under them. */
+  .expense-save-dock .expense-day-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+  .expense-save-dock .expense-day-total .expense-total {
+    flex: 1 0 100%;
+    order: 4;
+  }
+  .expense-save-dock .expense-entry-completeness > span:first-child {
+    text-align: left;
+  }
+  .expense-save-dock .expense-entry-completeness > .expense-state {
+    white-space: nowrap;
+  }
+  /* Save holds the right edge, also while the quiet button leaves to its left. */
+  .expense-save-dock > .expense-entry-actions {
+    justify-content: end;
+    margin-top: 0;
+  }
+  .expense-save-dock .expense-entry-actions > .expense-save-slot {
+    flex: none;
+    width: var(--save-alone);
+  }
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present="true"] ~ .expense-save-slot {
+    width: var(--save-beside);
+  }
+  /* Leaving, it keeps its place and its width. */
+  .expense-save-dock .expense-entry-actions > .expense-no-costs-room[data-present] {
+    flex: none;
+    width: calc(var(--save-beside) + var(--space-2));
+  }
+  .expense-save-dock .expense-no-costs {
+    width: var(--save-beside);
+  }
+  .expense-save-dock .expense-no-costs,
+  .expense-save-dock .expense-save-slot > button {
+    padding-inline: var(--space-3);
+  }
+  /* What a save answered spans the panel, under the button that caused it. */
+  .expense-save-dock > .presence {
+    grid-column: 1 / -1;
+  }
+  .expense-secondary-actions > button {
+    flex: 0 0 10rem;
+  }
+}

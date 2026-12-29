@@ -118,3 +118,11 @@
     bottom: var(--expense-dock-rest);
   }
 }
+/* With large text on a phone the panel is so tall that it would cover the very boxes being filled in, so there it waits in
+ * its place under them. */
+@container expense-editor (max-width: 13rem) {
+  .expense-entry:is([data-dirty], :not([data-dirty])) .expense-save-dock {
+    position: relative;
+    bottom: auto;
+  }
+}

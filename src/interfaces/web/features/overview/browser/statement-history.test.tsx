@@ -37,6 +37,7 @@ function show(
   hidden = false,
   days: readonly IsoDate[] = dates,
   changeable = false,
+  moneyIn = 0,
 ): readonly HTMLTableElement[] {
   const values = days.map((_, index) => cents(amounts[index % amounts.length] ?? 0));
   const latest = {
@@ -57,7 +58,7 @@ function show(
     latest: { ...latest, gainPercent: 0, monthlyGain: null, monthlyGainPercent: null, share: 1 },
   };
   const model = { dates: days, labels: new Map(), months: [], funds: [fund] } as unknown as OverviewModel;
-  const holding = { units: null, value: cents(950), moneyIn: cents(0), moneyOut: cents(0) };
+  const holding = { units: null, value: cents(950), moneyIn: cents(moneyIn), moneyOut: cents(0) };
   const snapshots = days.map((date) => ({ date, holdings: { [fund.isin]: holding } }));
   const corrections = changeable
     ? ({ ledger: { snapshots }, workbookId: "test", takenBack: null } as unknown as Corrections)
@@ -157,4 +158,74 @@ it.each([
 it("offers no way to change anything where nothing can be changed", () => {
   show(960, [short]);
   expect(host.querySelector(".fix-start")).toBeNull();
+});
+
+/** Every part of a row inside the list, and none touching the one beside it. The smallest distance between two parts. */
+function closest(lists: readonly HTMLTableElement[]): number {
+  let least = Infinity;
+  for (const list of lists) {
+    const edge = list.getBoundingClientRect().right;
+    for (const row of list.tBodies[0]?.rows ?? []) {
+      const parts = [row.querySelector("time")?.firstChild, ...row.querySelectorAll("td > .amount")].map((part) => {
+        const text = document.createRange();
+        text.selectNodeContents(part as Node);
+        return text.getBoundingClientRect();
+      });
+      for (const [index, part] of parts.entries()) {
+        least = Math.min(least, edge - part.right);
+        for (const next of parts.slice(index + 1))
+          // On one line: a browser may draw the box of a text taller than its line.
+          if (Math.abs(next.top - part.top) < part.height / 2) least = Math.min(least, next.left - part.right);
+      }
+    }
+  }
+  return Math.round(least);
+}
+
+it("keeps every figure whole and apart from the next, on every phone and at every text size", async () => {
+  host.style.fontFamily = "var(--font-body)";
+  await Promise.all(["400", "600"].map((weight) => document.fonts.load(`${weight} 16px Inter`)));
+  try {
+    for (const amounts of [[2_518_581], [12_518_581], [88_888_888], [112_518_581]])
+      for (const size of [100, 125, 150, 200]) {
+        document.documentElement.style.fontSize = `${String(size)}%`;
+        for (const phone of [320, 344, 360, 375, 390, 412, 430]) {
+          // The page's margin and the card's padding on a phone, on both sides.
+          const lists = show(phone - 0.64 * size, amounts);
+          await settled();
+          expect(closest(lists), `${String(amounts[0])} at ${String(phone)}px, ${String(size)}%`).toBeGreaterThan(4);
+        }
+      }
+  } finally {
+    document.documentElement.style.removeProperty("font-size");
+    host.style.removeProperty("font-family");
+  }
+});
+
+it("keeps what was put in inside the list while a statement is picked, with large text on a phone", async () => {
+  host.style.fontFamily = "var(--font-body)";
+  try {
+    for (const size of [100, 125, 150, 200]) {
+      document.documentElement.style.fontSize = `${String(size)}%`;
+      for (const phone of [320, 360, 390, 430]) {
+        show(phone - 0.64 * size, [2_518_581], false, dates, true, 1_250_000);
+        await settled();
+        const start = host.querySelector<HTMLButtonElement>(".fix-start");
+        if (start?.getAttribute("aria-pressed") !== "true") start?.click();
+        await settled();
+        const list = (host.querySelector(".history-list[data-picking]") as Element).getBoundingClientRect();
+        const notes = [...host.querySelectorAll(".history-list .history-note > span")];
+        expect(notes.length).toBeGreaterThan(0);
+        for (const note of notes) {
+          const { left, right } = note.getBoundingClientRect();
+          const at = `${String(phone)}px, ${String(size)}%`;
+          expect(left, at).toBeGreaterThanOrEqual(list.left);
+          expect(right, at).toBeLessThanOrEqual(list.right);
+        }
+      }
+    }
+  } finally {
+    document.documentElement.style.removeProperty("font-size");
+    host.style.removeProperty("font-family");
+  }
 });

@@ -60,9 +60,10 @@
 /* Every row takes the table's columns, so the room left over is split evenly between the three. */
 .data-table.history-list {
   display: grid;
-  grid-template-columns:
-    6rem max(5.5rem, var(--history-value, 0px))
-    max(6.5rem, var(--history-net, 0px));
+  grid-template-columns: var(
+    --history-columns,
+    6rem max(5.5rem, var(--history-value, 0px)) max(6.5rem, var(--history-net, 0px))
+  );
   justify-content: space-between;
 }
 .history-list :is(thead, tbody, tr) {
@@ -72,8 +73,14 @@
 }
 .history-list tr {
   align-items: baseline;
-  padding-inline: var(--space-3);
+  padding-inline: var(--history-row-room, var(--space-3));
   border: 1px solid transparent;
+}
+.history-list td {
+  font-size: var(--history-figure, var(--text-small));
+}
+.history-list tr > :nth-child(3) {
+  grid-area: var(--history-net-place, auto);
 }
 .data-table.history-list :is(th, td) {
   display: block;
@@ -129,6 +136,80 @@
 .history-list[data-picking] .history-note {
   max-height: 2lh;
   opacity: 1;
+}
+/* A narrower card, or larger text: the columns give up their spare room, then the figures step down a size, then net
+ * invested stands under the value, then each part of a row has a line of its own. The headings always move with their
+ * figures, and no figure is ever cut. Longer figures (data-figures) need each step sooner: from hundreds of thousands,
+ * and again from millions. The first and last columns also hold the row's own padding. */
+@container fund-history (max-width: 19.75rem) {
+  .statement-columns {
+    --history-columns: 4.25rem calc(var(--history-value, 9ch) - 1ch)
+      max(5.5rem, var(--history-net, 9ch) - 1ch + var(--space-2));
+    --history-row-room: var(--space-2);
+  }
+}
+@container fund-history (max-width: 17.5rem) {
+  .statement-columns {
+    --history-columns: 4.25rem calc(0.857 * (var(--history-value, 9ch) - 1ch))
+      max(5.5rem, 0.857 * (var(--history-net, 9ch) - 1ch) + var(--space-2));
+    --history-figure: var(--text-caption);
+  }
+}
+@container fund-history (max-width: 22.5rem) {
+  .statement-columns[data-figures="long"] {
+    --history-columns: 4.25rem calc(var(--history-value, 9ch) - 1ch)
+      max(5.5rem, var(--history-net, 9ch) - 1ch + var(--space-2));
+    --history-row-room: var(--space-2);
+  }
+  .statement-columns[data-figures="longest"] {
+    --history-columns: minmax(0, 1fr) max-content;
+    --history-row-room: var(--space-2);
+    --history-figure: var(--text-small);
+    --history-net-place: 2 / 1 / auto / -1;
+  }
+}
+@container fund-history (max-width: 19.25rem) {
+  .statement-columns[data-figures="long"] {
+    --history-columns: minmax(0, 1fr) max-content;
+    --history-figure: var(--text-small);
+    --history-net-place: 2 / 1 / auto / -1;
+  }
+}
+@container fund-history (max-width: 15.25rem) {
+  .statement-columns {
+    --history-columns: minmax(0, 1fr) max-content;
+    --history-figure: var(--text-small);
+    --history-net-place: 2 / 1 / auto / -1;
+  }
+}
+@container fund-history (max-width: 10.75rem) {
+  .history-tools {
+    flex-wrap: wrap;
+  }
+  .history-tools .history-year {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: min(100%, 7rem);
+  }
+  .history-tools .select-box {
+    inline-size: 100%;
+  }
+  .data-table.history-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .data-table.history-list tr > * {
+    grid-area: auto / 1;
+    text-align: start;
+  }
+  .history-list td {
+    font-size: var(--text-caption);
+  }
+  .history-note {
+    justify-content: flex-start;
+    white-space: normal;
+  }
+  .history-list[data-picking] .history-note {
+    max-height: 4lh;
+  }
 }
 /* Stacked, the two halves are one list: the second half's heading takes no room and shows nothing. It stays in the
  * table, so the figures of the second half still have their names when read out. */
