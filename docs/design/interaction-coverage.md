@@ -154,9 +154,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 20c78aa57dd9-1 | [page-change.test.tsx:209](../../src/interfaces/web/app/browser/page-change.test.tsx#L209) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | e2962888f853-1 | [page-change.test.tsx:259](../../src/interfaces/web/app/browser/page-change.test.tsx#L259) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
 | 1860f2cd30dd-1 | [sidebar-place.test.tsx:46](../../src/interfaces/web/app/browser/sidebar-place.test.tsx#L46) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
-| bf031ce4f080-1 | [price-offer.tsx:52](../../src/interfaces/web/app/portfolio/price-offer.tsx#L52) | button / action | Add real prices | SOURCE CLASSIFIED; STATES OPEN |
-| e2b68abf86dc-1 | [price-offer.tsx:61](../../src/interfaces/web/app/portfolio/price-offer.tsx#L61) | button / action | No thanks | SOURCE CLASSIFIED; STATES OPEN |
-| 914eb4fe89c1-1 | [price-offer.tsx:76](../../src/interfaces/web/app/portfolio/price-offer.tsx#L76) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
+| bf031ce4f080-1 | [price-offer.tsx:53](../../src/interfaces/web/app/portfolio/price-offer.tsx#L53) | button / action | Add real prices | SOURCE CLASSIFIED; STATES OPEN |
+| e2b68abf86dc-1 | [price-offer.tsx:62](../../src/interfaces/web/app/portfolio/price-offer.tsx#L62) | button / action | No thanks | SOURCE CLASSIFIED; STATES OPEN |
+| 914eb4fe89c1-1 | [price-offer.tsx:77](../../src/interfaces/web/app/portfolio/price-offer.tsx#L77) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | 93eb4db027ef-1 | [theme-switch.tsx:111](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L111) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | b9db5ad9aaa4-1 | [theme-switch.tsx:123](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L123) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |

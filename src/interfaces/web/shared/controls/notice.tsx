@@ -50,6 +50,8 @@ export function Notice(props: {
   readonly children?: ComponentChildren;
   /** What the person can do: one or more buttons, always after the words. */
   readonly action?: ComponentChildren;
+  /** The answers stand beside the words where there is room, and share one row under them where there is not. */
+  readonly beside?: boolean;
   /** Needed only where a field's `describedBy` points here. */
   readonly id?: string;
   readonly class?: string;
@@ -60,16 +62,8 @@ export function Notice(props: {
   const Title = props.level === 4 ? "h4" : "h3";
   const root = useRef<HTMLElement>(null);
   useSpoken(root, role === "alert" ? "urgent" : role === "status" ? "polite" : null, props.quietAtFirst === true);
-  return (
-    <Root
-      ref={root as never}
-      id={props.id}
-      class={`${TONE_CLASS[tone]}${props.class === undefined ? "" : ` ${props.class}`}`}
-      aria-label={role === "region" ? props.label : undefined}
-      aria-labelledby={role === "region" && props.label === undefined ? titleId : undefined}
-      data-busy={tone === "busy" ? true : undefined}
-      data-spoken={role === "alert" ? "urgent" : role === "status" ? "polite" : undefined}
-    >
+  const words = (
+    <>
       {title !== undefined && (
         <Title
           id={role === "region" ? titleId : undefined}
@@ -80,7 +74,29 @@ export function Notice(props: {
         </Title>
       )}
       {props.children}
-      {props.action}
+    </>
+  );
+  return (
+    <Root
+      ref={root as never}
+      id={props.id}
+      class={`${TONE_CLASS[tone]}${props.class === undefined ? "" : ` ${props.class}`}`}
+      aria-label={role === "region" ? props.label : undefined}
+      aria-labelledby={role === "region" && props.label === undefined ? titleId : undefined}
+      data-busy={tone === "busy" ? true : undefined}
+      data-spoken={role === "alert" ? "urgent" : role === "status" ? "polite" : undefined}
+    >
+      {props.beside === true ? (
+        <div class="notice-beside">
+          <div>{words}</div>
+          <div class="notice-answers">{props.action}</div>
+        </div>
+      ) : (
+        <>
+          {words}
+          {props.action}
+        </>
+      )}
     </Root>
   );
 }

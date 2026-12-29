@@ -264,6 +264,35 @@ html:has(.page-nav) {
     min-inline-size: min(15rem, 100%);
   }
 }
+/* Answers beside the words (`beside`). The words take the room the answers leave. Where that is too little to read in, the
+ * answers go under them, the main one as wide as it can be. */
+.notice-beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5) var(--space-4);
+}
+.notice-beside > :first-child {
+  flex: 999 1 18rem;
+  min-inline-size: 0;
+}
+.notice-beside p {
+  text-wrap: pretty;
+}
+.notice-answers {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* On the narrowest phones the second answer takes a row of its own, centered under the first. */
+.notice-answers > button {
+  flex: 1 0 auto;
+}
+.notice-answers > .primary {
+  flex-grow: 999;
+}
 /* ---------- A button that asks before it acts ----------
  * `ConfirmAction` (shared/controls/confirm-action.tsx). The button and its question share one cell, so the room glides
  * from the one to the other and nothing below jumps. The button keeps its place unseen while the question is open. */

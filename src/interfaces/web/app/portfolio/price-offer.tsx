@@ -47,6 +47,7 @@ export function PriceOffer(props: {
           tone="info"
           role="region"
           title="See every day in between"
+          beside
           action={
             <>
               <Button
@@ -71,9 +72,9 @@ export function PriceOffer(props: {
             </>
           }
         >
-          <p>The days between your statements are estimated. Real published prices can fill them, for free.</p>
           <p>
-            You can also do this later, in <a href={PRICES_HREF}>Your data</a>.
+            Real published prices can fill the estimated days, for free. You can also do this later, in{" "}
+            <a href={PRICES_HREF}>Your data</a>.
           </p>
         </Notice>
       </ShowWhen>

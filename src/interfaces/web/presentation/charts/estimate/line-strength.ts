@@ -3,14 +3,14 @@ import type { EstimatedGapPath } from "./estimated-gap";
 import { estimateCoordinates } from "./estimated-gap-layer";
 import { quietStretches } from "./market-day";
 
-/** How strong the line is where all of it is estimated, beside a line of published prices. */
-const QUIET_STRENGTH = 0.25;
+/** How strong the line is where all of it is estimated. At 0.25 it could not be seen on the dark theme. */
+const QUIET_STRENGTH = 0.4;
 /** How far the change of strength runs into each side, in pixels, so an estimated part never looks like a gap. */
 const EASE = 30;
 /** A stretch narrower than this, in pixels, never gets as quiet as a wide one. */
 const NARROW = 8;
 /** A day where only some funds are estimated is at least this quiet, or a small fund's missing price would not show. */
-const LEAST_QUIET = 0.75;
+const LEAST_QUIET = 0.9;
 const STOPS = 80;
 
 /** The strength of a line from one side of its plot to the other, as the stops of a gradient. */

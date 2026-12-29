@@ -91,7 +91,7 @@ describe("the strength of the line", () => {
     const stops = lineStrength(geometry, paths)?.stops ?? [];
     expect(stops[0]).toBe(1);
     expect(stops.at(-1)).toBe(1);
-    expect(Math.min(...stops)).toBeCloseTo(0.25, 2);
+    expect(Math.min(...stops)).toBeCloseTo(0.4, 2);
     for (const [index, stop] of stops.entries()) expect(Math.abs(stop - (stops[index - 1] ?? stop))).toBeLessThan(0.35);
     expect(lineStrength(geometry, [{ ...between, days: [], known: [] }])).toBeUndefined();
   });
