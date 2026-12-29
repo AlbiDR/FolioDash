@@ -254,7 +254,7 @@ export const components = {
     code: ["features/expenses/day-row.tsx", "features/expenses/styles/day-rows.css", "shared/controls/open-row.tsx", "features/expenses/expense-week-card.tsx", "features/expenses/expense-record-card.tsx"],
     variants: { Open: ["No", "Yes"] }, states: RFPD,
     status: "same",
-    notes: ["Open is the day in the editor: aria-pressed, an accent tint, and here an accent edge, and depth only while it is hovered.", "The amount keeps a fixed width, so hiding it moves nothing."],
+    notes: ["Open is the day in the editor: aria-pressed, an accent tint, and here an accent edge, and depth only while it is hovered.", "The amount keeps a fixed width, so hiding it moves nothing.", "The date and a missing cost shorten before they take a second line, all rows of the list at once (StagedDate, LengthStages)."],
   },
   "Day tile": {
     app: "the week list's DayRow on a phone",
@@ -299,7 +299,7 @@ export const components = {
     code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/manual/check-step.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
     variants: { Kind: ["Head", "Row", "Noted", "Unconfirmed"] }, states: [],
     status: "same",
-    notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
+    notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "In Recent fund history and Checkpoints the date is a StagedDate: 18 August 2026, or 18 Aug 2026 where it has no room, all rows at once.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
   },
   "Month cell": {
     app: "Cell in ReturnsCard",

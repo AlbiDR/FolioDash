@@ -77,17 +77,6 @@ table {
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
-/* A date is read as text here: the slots that keep a chart's popup at one width (chart-inspection.css) left gaps in it. */
-.data-table .chart-day {
-  display: inline;
-  white-space: normal;
-}
-.data-table .chart-day-month {
-  display: inline;
-}
-.data-table .chart-day-month::after {
-  content: none;
-}
 /* What the row's name means, under it: an ISIN, a state, what a date is. */
 .table-note {
   display: block;
@@ -158,6 +147,15 @@ table {
 /* A statement list's figures keep one width, so hiding them moves nothing; the date takes the rest. */
 .statement-table {
   table-layout: fixed;
+}
+/* A small phone with large text: the dates take the lines they need. */
+.table-scroll:has(> .statement-table) {
+  container: statement-table / inline-size;
+}
+@container statement-table (max-width: 17.75rem) {
+  .statement-table tbody th {
+    --length-stage: whole;
+  }
 }
 .statement-table .amount {
   min-width: 0;

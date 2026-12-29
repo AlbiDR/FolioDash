@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
+import { LengthStages } from "../../shared/ui/words/length-stages";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { expenseReportFor } from "./expense-reports";
@@ -160,7 +161,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
             <CardDialog
               class="expense-definitions"
               summary="How these summaries work"
-              title="How the expense summaries work"
+              title={<LengthStages words={["How the expense summaries work", "How summaries work"]} />}
             >
               <SelectField
                 label="Weekly and monthly view"

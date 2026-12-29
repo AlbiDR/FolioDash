@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { formatDateLong } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDateBrief, formatDateLong, formatDayMonth } from "../../../../core/values/iso-date";
 import {
   expenseDayKind,
   filledExpenseFields,
@@ -17,6 +17,7 @@ import { MissingValue } from "../../presentation/missing-value";
 import { IconButton } from "../../shared/controls/actions/icon-button";
 import { Card } from "../../shared/controls/cards/card";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 import { useStepCamera } from "../../shared/motion/step/step-camera";
 import { usePassingMarker } from "../../shared/motion/flow/passing-marker";
 
@@ -29,6 +30,14 @@ const WEEK_PARTS = [
   ".expense-week-footer .expense-total",
   ".expense-week-footer .hint",
 ];
+
+/** The five days as their first and last, in stages; the shortest leaves the year to the days themselves. */
+function weekStages(first: IsoDate, last: IsoDate): StagedWords {
+  return [formatDateLong, formatDateBrief, formatDayMonth].map((format) => `${format(first)} to ${format(last)}`) as [
+    string,
+    ...string[],
+  ];
+}
 
 export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { props, x } = p.shared;
@@ -65,10 +74,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
       // Said when the week changes, so the arrows are not silent to a screen reader.
       spoken="subtitle"
       subtitle={
-        <>
-          {dates[0] === undefined ? "" : formatDateLong(dates[0])} to{" "}
-          {dates[4] === undefined ? "" : formatDateLong(dates[4])}
-        </>
+        dates[0] === undefined || dates[4] === undefined ? "" : <LengthStages words={weekStages(dates[0], dates[4])} />
       }
       controls={
         <div class="expense-week-controls">

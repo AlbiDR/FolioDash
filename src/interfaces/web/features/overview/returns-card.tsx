@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { LengthStages } from "../../shared/ui/words/length-stages";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef } from "preact/hooks";
 import { useColumnCount } from "../../shared/motion/column-count";
@@ -104,7 +105,11 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
         ))}
       </div>
       <ColorKey />
-      <CardDialog class="returns-method" summary="How it's measured" title="Returns: how they're measured">
+      <CardDialog
+        class="returns-method"
+        summary="How it's measured"
+        title={<LengthStages words={["Returns: how they're measured", "How it's measured"]} />}
+      >
         <p>
           Each month is measured from the previous month's close. Money paid in or taken out counts at the statement
           that records it, so when it moved during a month, its percentage is an estimate.

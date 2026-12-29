@@ -9,6 +9,7 @@ import {
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
 import { SelectField } from "../../shared/controls/select-field";
+import { StagedDate } from "../../presentation/figures/staged-date";
 import { ExpenseAmount, dayTone, labelFor, missingCostWords } from "./expense-format";
 import { DayRow } from "./day-row";
 import type { ExpenseShared } from "./use-expense-editor";
@@ -195,7 +196,7 @@ function DayList(p: {
           // Keyed by its place, as in the week: another view is the same rows with other days in them.
           <li key={place}>
             <DayRow
-              date={formatDateLong(day.date)}
+              date={<StagedDate date={day.date} />}
               tone={dayTone(kind, status.partial)}
               state={
                 status.partial ? (
