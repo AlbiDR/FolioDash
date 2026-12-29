@@ -13,6 +13,16 @@ export function headerChips() {
   }), 4);
   prop("Label", chips);
 
+  // On a phone the status is a line of words under the title, not a chip.
+  const lines = [];
+  set("Status line", STATES.filter((s) => s !== "Disabled").map((state) => {
+    const f = control(null, "flat", state, { name: "Interaction=" + state, layout: "h", sizingH: "hug", h: 18, gap: "space/2", pad: ["space/0"], radius: "shape/sm" });
+    rect(f, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "color/warning" });
+    lines.push(text(f, "Reconnect with Google", "caption/regular", "color/muted", { name: "Label" }));
+    return f;
+  }), 4);
+  prop("Label", lines);
+
   const up = frame(null, { name: "Update chip", layout: "h", sizingH: "hug", h: 36, gap: "space/1", pad: ["space/0", "space/2"], radius: "shape/md", stroke: "edge/raised", fill: "color/surface" });
   text(up, "Updated to", "small/regular", "color/muted");
   const rev = text(up, "3bd393c", "small/semibold", "color/text", { name: "Revision", underline: true });

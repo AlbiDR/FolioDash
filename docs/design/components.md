@@ -84,7 +84,7 @@ When space runs out, the order is always:
 
 `npm run verify:shared` (`length-stages-by-hand`) refuses two lengths swapped by a stylesheet or by a flag for the window's width. **Not yet enforced:** that every stage means the same, that no stage holds money, and that an ellipsis was the last resort; review only.
 
-LengthStages draws no box of its own. A box drawn around it keeps the room it was given when the words shorten, so prefer a place whose width the layout sets. The status in the top bar asks for its short words below 60rem of bar (`--length-stage: shortest`), which keeps its chip as wide as they are.
+LengthStages draws no box of its own. A box drawn around it keeps the room it was given when the words shorten, so prefer a place whose width the layout sets. On a phone the status in the top bar is a line of words under the title, which has no box to be left hollow (owner, 2026-12-29). In a one-row bar below 60rem it asks for its short words (`--length-stage: shortest`), which keeps its chip as wide as they are and leaves the title its room.
 
 ## When to make a new one
 

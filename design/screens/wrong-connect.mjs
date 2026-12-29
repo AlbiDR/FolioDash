@@ -69,14 +69,14 @@ export const signIn = [
   }]],
 ];
 
-const CHIPS = [["Saved on this device · tap to sync", "Tap to sync"], ["Reconnect with Google", "Reconnect"], ["Google unavailable · device copy", "Device copy"], ["Sheet needs attention", "Needs attention"]];
+const CHIPS = ["Saved on this device · tap to sync", "Reconnect with Google", "Google unavailable · device copy", "Sheet needs attention"];
 const TWO_LINES = 45; // the words of a longer tooltip need a second line on a phone
 const UPDATES = [["Rest", "Get the latest version"], ["Ready", "A new version is ready. Press to load it."], ["Checking", "Checking for a newer version…"], ["Current", "This is the latest version"], ["Failed", "The newer version couldn't be downloaded. Try again."], ["Failed", "Can't reach the server"], ["Failed", "Updates aren't available here"], ["Checking", "Loading the latest version…"], ["Rest", "A newer version is ready. It loads when you finish."], ["Rest", "A newer version is still downloading. You can load it when it's ready."], ["Locked", "Finish or cancel the review first"]];
 
 export const header = [
   [["Status chip: only when something is asked of you", (p, c) => {
     const s = card(c, p, "Status chips");
-    for (const [long, short] of CHIPS) instance(s, C["Status chip"], { Label: c.phone ? short : long });
+    for (const Label of CHIPS) instance(s, C[c.phone ? "Status line" : "Status chip"], { Label });
   }], ["Healthy, demo and quiet renewal: no chip", (p, c) => {
     instance(p, C["Top bar"], { Place: c.phone ? "Phone" : "Desktop", Back: "No", Title: "Portfolio" }, full);
     hint(p, "The header holds its buttons alone.");

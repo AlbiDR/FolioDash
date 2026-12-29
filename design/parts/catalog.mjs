@@ -8,7 +8,7 @@ export const GROUPS = {
   "Cards": ["Value card", "Stat row", "Fund card", "Notice", "Record card", "Definition", "Total card", "Save panel", "View card", "Day row", "Day tile"],
   "Data": ["Series figure", "Share bar piece", "Mover row", "Fund legend", "Table row", "Month cell", "Status", "Column head", "Week head", "Activity row", "Import choice", "File field", "Detail row", "Statement field", "Statement row", "Step button", "Month row", "Step trail", "Fact", "Chart values", "Date pill"],
   "Navigation and frames": ["Top bar", "Popup header", "Tab bar", "Sidebar", "Nav item"],
-  "Messages, answers and states": ["Message", "Issue item", "Consent check", "Text field", "Text area", "Date field", "Save progress", "Tooltip", "Status chip", "Update chip", "Update button", "Privacy hidden", "Empty note"],
+  "Messages, answers and states": ["Message", "Issue item", "Consent check", "Text field", "Text area", "Date field", "Save progress", "Tooltip", "Status chip", "Status line", "Update chip", "Update button", "Privacy hidden", "Empty note"],
 };
 
 export function titles() {

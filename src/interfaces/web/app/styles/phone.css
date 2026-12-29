@@ -22,7 +22,7 @@
     flex: 1 1 0;
     padding-inline-start: var(--space-2);
   }
-  /* The title stands 8px from the button, as far as from the bar's edge without one. */
+  /* The title stands 12px from the button: the bar's gap and its own 8px. */
   .back-room {
     --room-gap: var(--space-1);
     width: var(--control-crowded);
@@ -55,18 +55,83 @@
       flex: 1 1 100%;
       flex-wrap: wrap;
       justify-content: flex-end;
+      /* Clear of the back button above it. */
+      margin-block-start: var(--space-2);
+    }
+    /* The row starts under the title and ends at the far edge, like the one above it. */
+    .topbar-controls > .theme-split {
+      margin-inline-end: auto;
     }
   }
-  /* A status has no room beside the title and the controls on a phone, so while one shows it takes a row of its own
-   * under them, its short word whole on one line. The bar is one row again when the status clears. */
-  .topbar:has(> .status-chip)::after {
-    content: "";
-    order: 1;
-    flex: 1 0 100%;
+  /* While a status shows, it is a small line under the title, and the two stand as one between the back button and the
+   * controls (owner, 2026-12-29): the bar keeps its height and nothing below it moves. The words are the longest that fit
+   * there (LengthStages). The columns have no gap of their own, or an absent back button would leave one. */
+  .topbar:has(> .status-chip) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0;
   }
-  .topbar > .status-chip {
-    order: 2;
-    margin-block: var(--space-2-5) var(--space-1);
+  .topbar:has(> .status-chip) > .back-room {
+    grid-area: 1 / 1 / span 2;
+    margin-inline-end: var(--space-1);
+  }
+  .topbar:has(> .status-chip) > .topbar-title {
+    grid-area: 1 / 2;
+    align-content: end;
+    min-height: 1.375rem; /* with the status, the height of a button */
+  }
+  .topbar:has(> .status-chip) > .topbar-controls {
+    grid-area: 1 / 3 / span 2;
+    margin-inline-start: var(--space-1);
+  }
+  /* A line of words and no longer a raised chip. Its hit box is 48px high all the same: it reaches up over the title, which
+   * answers no press of its own, and stops short of the back button's. */
+  .shell .topbar > .status-chip {
+    --control-rest: 0 0 transparent;
+    --control-lift: inset 0 0 0 999px var(--tint-hover);
+    --control-press: inset 0 0 0 999px var(--tint-press);
+    grid-column: 2;
+    place-self: start;
+    /* Its end reaches over the gap before the controls, so the words have all of their column. */
+    max-width: calc(100% + var(--space-1));
+    margin-inline-end: calc(-1 * var(--space-1));
+    height: 1.125rem;
+    min-height: 1.125rem;
+    padding: 0 var(--space-1) 0 var(--space-2);
+    gap: var(--space-2);
+    border-radius: var(--shape-sm);
+    background: none;
+    font-size: var(--text-caption);
+  }
+  .topbar > .status-chip::after {
+    inset: calc(100% - var(--touch-target)) 0 0 var(--space-1);
+  }
+  /* Beside a back button even the short words need 21.5rem, and the way out of demo mode, which has one length, 24.25rem.
+   * Under that the controls take the second row on every screen, with a back button or not, so the bar never changes its
+   * height between two of them, and the words have the whole width. */
+  @container topbar (max-width: 21.5rem) {
+    .topbar:has(> .status-chip) > .topbar-controls {
+      grid-area: 4 / 1 / auto / -1;
+      margin: var(--space-2) 0 0;
+    }
+    .topbar:has(> .status-chip) > .topbar-controls > .theme-split {
+      margin-inline-end: auto;
+    }
+  }
+  @container topbar (max-width: 24.25rem) {
+    .topbar:has(> .demo-chip) > .topbar-controls {
+      grid-area: 4 / 1 / auto / -1;
+      margin: var(--space-2) 0 0;
+    }
+    .topbar:has(> .demo-chip) > .topbar-controls > .theme-split {
+      margin-inline-end: auto;
+    }
+  }
+  /* Large text on a small phone: the line starts under the back button, or not even the short words fit. */
+  @container topbar (max-width: 16rem) {
+    .shell .topbar > .status-chip {
+      grid-column: 1 / -1;
+    }
   }
   /* With 8px between the bar's controls their 48px hit boxes meet and never overlap. */
   .topbar-controls {

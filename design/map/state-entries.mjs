@@ -43,7 +43,12 @@ export const stateComponents = {
   "Status chip": {
     app: "SourceLabel inside the header's status link, and the Leave demo mode button", code: ["app/toolbar/source-label.tsx", "shared/ui/words/length-stages.tsx", "app/app-chrome.tsx", "app/styles/page-chrome.css", "shared/ui/control-feedback.css"],
     variants: {}, states: ["Rest", "Hover", "Pressed", "Focus"],
-    status: "same", notes: ["The words are a LengthStages: the full sentence, or the short words when it has no room. Phones and a narrow bar always show the short words; phones on a row of their own under the title; the full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
+    status: "same", notes: ["The words are a LengthStages: the full sentence, or the short words when it has no room. A narrow bar of one row shows the short words. On a phone it is a Status line. The full sentence stays for screen readers.", "Drawn 36px high with a 48px hit box.", "Leave demo mode is the same chip with the accent dot and words in the text color; it stands before the status on every screen while demo mode is on."],
+  },
+  "Status line": {
+    app: "the same status link and Leave demo mode button, on a phone", code: ["app/toolbar/source-label.tsx", "app/app-chrome.tsx", "app/styles/phone.css"],
+    variants: {}, states: ["Rest", "Hover", "Pressed", "Focus"],
+    status: "same", notes: ["Words and a dot under the page title, without a chip around them; the longest words that fit (LengthStages).", "Its hit box is 48px high all the same: it reaches up over the title, which answers no press."],
   },
   "Update chip": {
     app: "UpdateChip", code: ["app/toolbar/update-chip.tsx", "app/styles/page-chrome.css"], variants: {}, states: [],

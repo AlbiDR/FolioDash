@@ -38,7 +38,7 @@
   display: none;
 }
 /* Where the bar has the room the word stands beside its icon. */
-@container topbar (min-width: 23rem) {
+@container topbar (min-width: 23.125rem) {
   .theme-split {
     --theme-auto: 4.125rem;
   }

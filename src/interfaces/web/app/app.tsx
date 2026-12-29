@@ -285,7 +285,7 @@ export function App(): JSX.Element {
   const current = navigationEntry;
   const portfolioScreen = route.name === "overview" || route.name === "months" || route.name === "fund";
   const needsAttention = data.sheet !== "ok" && data.sheet !== "unchecked";
-  // The full sentence is the accessible name everywhere. A phone draws only the short words, always contained in it.
+  // The full sentence is the accessible name everywhere. Where it does not fit, the short words are drawn, always contained in it.
   const source = sourceOf(data, needsAttention);
   const clientConfigured = inDemo || clientId !== "";
   const pageTitle = titleOf(route, model);

@@ -324,27 +324,30 @@ export function components() {
   // Phone: 16 outer, 4 gap, 12 control, so the corners nest; 40px controls take a 44px hit box in the app.
   const titles2 = [];
   headerChips();
-  // Status=Shown is the same bar while the data's home asks something: a chip in the row, or on a phone in a row of its own.
+  // Status=Shown is the same bar while the data's home asks something: a chip in the row, or on a phone a line under the title.
+  // Two rows is a phone too narrow for that line beside the controls, which then stand under it.
   // Updated is the chip of a version that just arrived; a phone has no room for it.
-  const places = ["Desktop", "Phone"].flatMap((place) => ["No", "Yes"].flatMap((back) => ["None", "Shown"].map((status) => [place, back, status])));
+  const places = ["Desktop", "Phone"].flatMap((place) => ["No", "Yes"].flatMap((back) => ["None", "Shown", ...(place === "Phone" ? ["Two rows"] : [])].map((status) => [place, back, status])));
   set("Top bar", [...places, ["Desktop", "No", "Updated"]].map(([place, back, status]) => {
-    const phone = place === "Phone", within = phone ? "space/1" : "space/2", two = phone && status === "Shown";
+    const phone = place === "Phone", within = phone ? "space/1" : "space/2", two = status === "Two rows", line = phone && status !== "None";
     const box = { name: `Place=${place}, Back=${back}, Status=${status}`, w: phone ? 358 : 1153 };
-    const row = { h: phone ? 48 : 72, layout: "h", gap: phone ? "space/1" : "space/3", pad: phone ? ["space/0", "space/1"] : ["space/0", "space/3"] };
+    const row = { ...(line ? {} : { h: phone ? 48 : 72 }), layout: "h", gap: phone ? "space/1" : "space/3", pad: phone ? [line ? "space/1" : "space/0", "space/1"] : ["space/0", "space/3"] };
     const outer = frame(null, two ? { ...box, layout: "v", gap: "space/0", ...glass } : { ...box, ...row, ...glass });
-    const bar2 = two ? frame(outer, { name: "Title and controls", ...row }) : outer;
+    const bar2 = two ? frame(outer, { name: "Title and status", ...row }) : outer;
     const group = (name) => frame(bar2, { name, layout: "h", sizingH: "hug", gap: within });
     if (!phone || back === "Yes") {
       const lead = group("Leading");
       if (!phone) instance(lead, C["Icon button"], { Icon: "panel" }, { name: "Sidebar" });
       if (back === "Yes") instance(lead, C["Icon button"], { Icon: "chevron-left" });
     }
-    const heading = frame(bar2, { name: "Heading", layout: "h", pad: ["space/0", "space/0", "space/0", !phone ? "space/0" : back === "Yes" ? "space/1" : "space/2"] });
+    const heading = frame(bar2, { name: "Heading", layout: line ? "v" : "h", pad: ["space/0", "space/0", "space/0", !phone ? "space/0" : "space/2"] });
     titles2.push(text(heading, "Portfolio", phone ? "body/semibold" : "title/semibold", "color/text", { name: "Title", fill: true }));
-    if (status === "Shown") instance(two ? frame(outer, { name: "Status", layout: "h", pad: ["space/0", "space/2", "space/2", back === "Yes" ? "space/1" : "space/2"] }) : bar2, C["Status chip"], { Label: phone ? "Reconnect" : "Reconnect with Google" });
-    const actions = group("Actions");
+    if (line) instance(heading, C["Status line"], { Label: "Reconnect with Google" });
+    else if (status === "Shown") instance(bar2, C["Status chip"], { Label: "Reconnect with Google" });
+    const actions = two ? frame(outer, { name: "Actions", ...row, gap: "space/2" }) : group("Actions");
     if (status === "Updated") instance(actions, C["Update chip"]);
     instance(actions, C["Theme switch"], { Words: phone ? "No" : "Yes" }); // set once and rarely touched, so it sits furthest from the corner
+    if (two) frame(actions, { name: "Space", layout: "h", h: 1 });
     instance(actions, C["Icon button"], { Icon: "refresh" });
     if (phone) instance(actions, C["Icon button"], { Icon: "eye" }, { name: "Privacy" });
     else instance(actions, C["Privacy button"], {}, { width: 176 });

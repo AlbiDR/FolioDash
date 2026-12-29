@@ -4,11 +4,13 @@ import { C } from "../../parts/components.mjs";
 import { fixes } from "../sections.mjs";
 import { message, card, words, fix, full, WHOLE } from "../wrong-kit.mjs";
 
-const CHIPS = [["Saved on this device · tap to sync", "Tap to sync"], ["Reconnect with Google", "Reconnect"], ["Google unavailable · device copy", "Device copy"], ["Sheet needs attention", "Needs attention"]];
+const CHIPS = ["Saved on this device · tap to sync", "Reconnect with Google", "Google unavailable · device copy", "Sheet needs attention"];
+/** What a phone shows beside its controls, where the sentence has no room. */
+const SHORT = ["Tap to sync", "Reconnect", "Device copy", "Needs attention"];
 /** One bar. `chip` is the words in it; the bar carries the first chip's words until they are changed here. */
 function bar(p, place, Title, { back = "No", chip, status = chip ? "Shown" : "None", width = full, hidden, closed } = {}) {
   const b = instance(p, C["Top bar"], { Place: place, Back: back, Status: status, Title }, width);
-  const own = place === "Phone" ? "Reconnect" : "Reconnect with Google";
+  const own = "Reconnect with Google";
   if (chip && chip !== own) fix(b, { type: "TEXT", text: own }, { characters: chip });
   if (hidden) fixes.push({ of: b, find: { name: "Privacy" }, props: { Icon: "eye-off" } });
   if (closed) fixes.push({ of: b, find: { name: "Sidebar" }, props: { Icon: "sidebar-closed" } });
@@ -27,25 +29,26 @@ const notes = (p, c) => {
 const failed = (p, c) => message(c, p, "Info", { body: "Sample import history. Continue with Google to import your own history.", extra: "Google connection did not complete. Nothing was changed. Try again.", actions: [["Continue with Google"]] });
 /** Demo mode's way out: the status chip with the accent dot and its words in the text color. */
 const LEAVE = "Leave demo mode";
-const inDemo = (place) => (p) => {
-  const own = place === "Phone" ? "Reconnect" : "Reconnect with Google";
-  const b = bar(p, place, "Portfolio", { chip: own });
+const inDemo = (place, status) => (p) => {
+  const own = "Reconnect with Google";
+  const b = bar(p, place, "Portfolio", { chip: own, status });
   fix(b, { type: "TEXT", text: own }, { characters: LEAVE, fill: V("color/text") });
   fix(b, { name: "Dot" }, { fill: V("color/accent") });
 };
 const skip = (p) => instance(p, C.Button, { Kind: "Secondary", Interaction: "Focus", Label: "Skip to content" });
 
 export const phone = [
-  CHIPS.map(([full_, short]) => ["Beside a long title: " + full_, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: short })]),
+  SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", "Checkpoints", { back: "Yes", chip: short })]),
+  CHIPS.map((long) => ["On a phone up to 384px, in full: " + long, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: long, status: "Two rows" })]),
   [["Nothing asked: one row", (p) => bar(p, "Phone", LONG, { back: "Yes" })],
    ["A title of two lines, with a status", (p) => bar(p, "Phone", "Global Small Caps", { back: "Yes", chip: "Reconnect" })],
-   ["A screen with no way back", (p) => bar(p, "Phone", "Add a statement", { chip: "Tap to sync" })],
+   ["A screen with no way back", (p) => bar(p, "Phone", "Work expenses", { chip: "Sheet needs attention" })],
    ["Amounts hidden", (p) => bar(p, "Phone", LONG, { back: "Yes", hidden: true })]],
-  [["Demo mode, on every screen", inDemo("Phone")]],
+  [["Demo mode, on every screen", inDemo("Phone", "Two rows")]],
   [["Words on hover, or read out", notes], ["Signing in failed without a reason", failed]],
 ];
 export const desktop = [
-  ...CHIPS.map(([long]) => [["Status in the header: " + long, (p) => bar(p, "Desktop", LONG, { back: "Yes", chip: long }), WHOLE]]),
+  ...CHIPS.map((long) => [["Status in the header: " + long, (p) => bar(p, "Desktop", LONG, { back: "Yes", chip: long }), WHOLE]]),
   [["A bar under 960px keeps the short words", (p) => bar(p, "Desktop", LONG, { back: "Yes", chip: "Tap to sync", width: { width: 880 } }), WHOLE]],
   [["A version that just arrived", (p) => bar(p, "Desktop", "Portfolio", { status: "Updated" }), WHOLE]],
   [["Demo mode, on every screen", inDemo("Desktop"), WHOLE]],

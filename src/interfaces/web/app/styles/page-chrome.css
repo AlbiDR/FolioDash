@@ -204,12 +204,14 @@ button.status-chip {
   background: var(--dot);
 }
 
-/* Phones and a narrow bar draw the short words even where the full sentence would fit, and always whole; the full sentence
- * stays the accessible name. */
-@container topbar (max-width: 60rem) {
-  .status-chip {
-    --length-stage: shortest;
-    min-width: min-content;
+/* A narrow bar of one row draws the short words, in a chip as wide as they are, so the title keeps its room. On a phone
+ * the status is a line under the title (phone.css), in the longest words that fit. */
+@media not (max-width: 47.5rem) {
+  @container topbar (max-width: 60rem) {
+    .status-chip {
+      --length-stage: shortest;
+      min-width: min-content;
+    }
   }
 }
 .privacy-toggle {
