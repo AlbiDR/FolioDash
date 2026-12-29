@@ -11,7 +11,10 @@ export async function hideWhileFundOpens(page: Page): Promise<readonly string[] 
   const fund = page.locator('a[href^="#fund/"]').first();
   if ((await fund.count()) === 0 || !(await eye.isVisible())) return null;
   if ((await eye.getAttribute("aria-pressed")) === "true") await eye.click();
+  // The focus is on what is pressed, as after a real press. Left on the amounts button, going there next would not be a
+  // move, and the page that opens takes the focus from someone who has not moved (app.tsx), on a slow machine before the key.
   await fund.evaluate((link: HTMLElement) => {
+    link.focus({ preventScroll: true });
     link.click();
   });
   await delay(WAIT.click);
