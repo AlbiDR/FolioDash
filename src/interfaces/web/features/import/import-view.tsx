@@ -29,6 +29,7 @@ import type {
 } from "../../../../applications/import/import-model";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
 import { useLeaveGuard } from "../../shared/hooks/use-leave-guard";
+import { useToldWait } from "../../shared/hooks/told-wait";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { FilePicker, fileBytesLater } from "../../shared/controls/file-picker";
 import { Notice } from "../../shared/controls/notice";
@@ -113,7 +114,7 @@ export function ImportView(props: {
   const fileSelection = useRef(0);
   /** A usable file was already under review when the one being read now was chosen. */
   const [rereading, setRereading] = useState(false);
-
+  const { told, wait } = useToldWait();
   const at = replacing?.ledger.snapshots.findIndex((snapshot) => snapshot.date === replacing.of) ?? -1;
   const ledger = replacing === null ? props.ledger : historyBefore(replacing.ledger, at);
   const save = replacing === null ? props.save : replacingSave(props.save, replacing);
@@ -181,13 +182,13 @@ export function ImportView(props: {
     const wrapped: ImportFile[] = files.map((file) => fileBytesLater(file));
     try {
       if (props.historyMode || wrapped.length > 1) {
-        const next = await list.files(wrapped, props.prepare);
+        const next = await wait(list.files(wrapped, props.prepare));
         if (selection === fileSelection.current) openList(next);
         return;
       }
       const first = wrapped[0];
       if (first === undefined) return;
-      const review = await props.prepare(first);
+      const review = await wait(props.prepare(first));
       if (
         correction === null &&
         review.status === "reviewed" &&
@@ -386,7 +387,7 @@ export function ImportView(props: {
             </>
           )}
 
-          <ReadingStatus reading={phase.name === "reading"} problems={reviewProblems} />
+          <ReadingStatus reading={phase.name === "reading" && told} problems={reviewProblems} />
 
           {phase.name === "batch" && (
             <ExcelHistoryView

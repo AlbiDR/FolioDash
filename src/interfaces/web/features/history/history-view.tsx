@@ -18,6 +18,7 @@ import { SaveProgress } from "../../shared/controls/save-progress";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { useReportedLock } from "../../shared/hooks/use-reported-lock";
+import { useToldWait } from "../../shared/hooks/told-wait";
 import { useStageFocus } from "../../shared/hooks/use-stage-focus";
 import { SaveOutcome } from "../../presentation/save-outcome";
 import { saveText } from "../../presentation/save-text";
@@ -47,6 +48,7 @@ export function HistoryView(props: {
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const [fileName, setFileName] = useState("");
   const { run: startOnce } = usePendingAction();
+  const { told, wait } = useToldWait();
   const { checking, check } = useSaveCheck({
     save: props.save,
     workbookId: props.workbookId,
@@ -72,7 +74,7 @@ export function HistoryView(props: {
     setFileName(file.name);
     setCheckMessage("");
     setPhase({ name: "reading" });
-    const read = await readTextFile(file);
+    const read = await wait(readTextFile(file));
     if (!read.ok) {
       setPhase({ name: "problem", message: "The file could not be read." });
       return;
@@ -216,7 +218,8 @@ export function HistoryView(props: {
     });
   }
 
-  const busy = phase.name === "reading" || phase.name === "saving" || phase.name === "attaching" || checking;
+  const reading = phase.name === "reading";
+  const busy = reading || phase.name === "saving" || phase.name === "attaching" || checking;
   const uncertain = (phase.name === "stopped" || phase.name === "attach-stopped") && isUncertainSave(phase.failure);
   const locked = phase.name === "saving" || phase.name === "attaching" || checking || uncertain;
   useReportedLock(locked, props.onWorkflowLock);
@@ -259,8 +262,8 @@ export function HistoryView(props: {
             : { onStart: () => void startOnce(() => start(save, phase.statements, phase.toSave)) })}
         />
       )}
-      <LiveStatus as="div" elementRef={progress} tabIndex={-1} class="status" busy={busy}>
-        {phase.name === "reading" && <p>Reading and checking your history file…</p>}
+      <LiveStatus as="div" elementRef={progress} tabIndex={-1} class="status" busy={busy && (told || !reading)}>
+        {reading && told && <p>Reading and checking your history file…</p>}
         {checkMessage !== "" && <p>{checkMessage}</p>}
         {phase.name === "attaching" && (
           <p>Checking which bank statements are stored, and attaching the missing ones… Keep this page open.</p>

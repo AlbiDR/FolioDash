@@ -1,5 +1,6 @@
 import { isReturnedToFurtherDown } from "./page-return";
 import { useLayoutEffect, useState } from "preact/hooks";
+import { UNTOLD_MS } from "../../hooks/told-wait";
 
 /** The movement a press starts has ended by then: the longest one, a thumb with its hold, takes 520ms. */
 export const REST_MS = 600;
@@ -14,6 +15,12 @@ const USED = ["scroll", "wheel", "touchmove", "pointerdown", "keydown"] as const
 export function cameFromAnotherPage(): boolean {
   return document.getElementById("main-content")?.dataset["arrival"] === "entered" && !isReturnedToFurtherDown();
 }
+
+/**
+ * How long a page that is loading says nothing. A press inside the app has already waited with the old page in view, so what
+ * is still missing then is said at once. On the page the app opens with, a short load leaves the shell steady.
+ */
+export const untoldLoading = (): number => (cameFromAnotherPage() ? 0 : UNTOLD_MS);
 
 /**
  * Whether the page may draw what lies below the first screen. A page opened from another one of the app draws its upper

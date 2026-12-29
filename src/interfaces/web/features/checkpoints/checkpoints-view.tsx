@@ -8,6 +8,7 @@ import { MAX_NOTE_LENGTH, isSafeNote } from "../../../../core/portfolio/checkpoi
 import { type IsoDate, formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, parseTypedAmount } from "../../../../core/values/money";
 import { AmountField, isUnusableAmount } from "../../presentation/amount-field";
+import { useToldBusy } from "../../shared/hooks/told-wait";
 import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { ConfirmAction } from "../../shared/controls/confirm-action";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
@@ -154,7 +155,9 @@ export function CheckpointsView(props: {
   }
 
   const { state } = props;
-  const blocked = signedOut || busy || !state.ready || state.pending.length > 0 || state.unreadable;
+  const checkingTold = useToldBusy(!signedOut && !state.ready && state.message === "");
+  // What the check came to is held back until its message could be read.
+  const blocked = signedOut || checkingTold || busy || !state.ready || state.pending.length > 0 || state.unreadable;
   const amountWrong = problem !== "" && isUnusableAmount(amount);
   const entries = listed(state.active);
   const list = useRef<HTMLUListElement>(null);
@@ -167,12 +170,12 @@ export function CheckpointsView(props: {
           title="Record a checkpoint"
           subtitle="The total value of your funds on a day between two statements. It is value only: it includes any money you paid in or took out, and it never changes a statement or a gain."
         >
-          <ShowWhen value={!signedOut && !state.ready && state.message === ""}>
+          <ShowWhen value={checkingTold && !signedOut}>
             <Notice tone="busy">
               <p>Checking your checkpoints.</p>
             </Notice>
           </ShowWhen>
-          <ShowWhen value={state.message}>
+          <ShowWhen value={checkingTold && !signedOut ? "" : state.message}>
             <Notice tone="warning">
               <p>{state.message}</p>
             </Notice>

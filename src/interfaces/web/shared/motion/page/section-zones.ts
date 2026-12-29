@@ -1,3 +1,5 @@
+import { pastBorder } from "./past-border";
+
 /** A section of the page and where it lies in the document, in pixels. */
 export interface SectionPlace {
   readonly id: string;
@@ -35,9 +37,19 @@ export function sectionZones(places: readonly SectionPlace[]): SectionZone[] {
   });
 }
 
-/** The section the page is in at the height `line`: the last one that has begun, or the first before any has. */
-export function sectionAt(zones: readonly SectionZone[], line: number): string | undefined {
-  return (zones.findLast((zone) => zone.from <= line) ?? zones[0])?.id;
+/** How far past a border the page scrolls before the section changes: more than a resting finger moves it. */
+const SECTION_MARGIN = 16;
+
+/**
+ * The section the page is in at the height `line`: the last one that has begun, or the first before any has. The section
+ * that is `held` stays until the page is clearly in another one.
+ */
+export function sectionAt(zones: readonly SectionZone[], line: number, held?: string): string | undefined {
+  return pastBorder(
+    held,
+    SECTION_MARGIN,
+    (away) => (zones.findLast((zone) => zone.from <= line + away) ?? zones[0])?.id,
+  );
 }
 
 /**

@@ -33,8 +33,11 @@ function touching(event: PlotPointer): boolean {
 export function usePlotScrub<T>(options: {
   /** The plot's width in its own viewBox units. */
   readonly width: number;
-  /** What a reading at `x`, in viewBox units, lands on; null for nothing. `y` is where the pointer is, in the same units. */
-  readonly pick: (x: number, timeStamp: number, y: number) => T | null;
+  /**
+   * What a reading at `x`, in viewBox units, lands on; null for nothing. `y` is where the pointer is, in the same
+   * units, and `held` is what is being read until now, so that a tremble on a border changes nothing (motion/page/past-border.ts).
+   */
+  readonly pick: (x: number, timeStamp: number, y: number, held: T | null) => T | null;
   /** Called when the pointer leaves the plot, before the hover ends. */
   readonly onLeave?: () => void;
 }): {
@@ -84,7 +87,8 @@ export function usePlotScrub<T>(options: {
     if (box.width === 0) return;
     if (event.pointerType !== "mouse" && !touching(event)) return;
     const scale = options.width / box.width;
-    const found = options.pick((event.clientX - box.left) * scale, event.timeStamp, (event.clientY - box.top) * scale);
+    const { clientX, clientY, timeStamp } = event;
+    const found = options.pick((clientX - box.left) * scale, timeStamp, (clientY - box.top) * scale, hovered);
     if (touching(event)) {
       stopLinger();
       touchPlot.current = event.currentTarget;

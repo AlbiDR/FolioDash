@@ -1,3 +1,4 @@
+import { staysNearest } from "../../shared/motion/page/past-border";
 import { type FundColor, fundClass } from "../fund-color";
 
 // Value labels sit on the right, inside the card, as in Apple's Stocks.
@@ -63,8 +64,24 @@ export function statementRings(
   return times.size <= RING_MAX_STATEMENTS;
 }
 
-/** The time whose point sits nearest to `x`, or null when there are no points. */
-export function nearestTime(xByTime: ReadonlyMap<number, number>, x: number): number | null {
+/** How far past the middle between two points a pointer moves before the reading changes: more than a resting hand moves it. */
+export const READING_MARGIN = 2;
+
+/** The time whose point sits nearest to `x`, or null when there are no points. The time that is `held` stays on a border. */
+export function nearestTime(
+  xByTime: ReadonlyMap<number, number>,
+  x: number,
+  held: number | null = null,
+): number | null {
+  const next = nearestTo(xByTime, x);
+  if (held === null || next === null || held === next) return next;
+  const [from, to] = [xByTime.get(held), xByTime.get(next)];
+  if (from === undefined || to === undefined) return next;
+  const stays = staysNearest(Math.abs(from - x), Math.abs(to - x), Math.abs(from - to), READING_MARGIN);
+  return stays ? held : next;
+}
+
+function nearestTo(xByTime: ReadonlyMap<number, number>, x: number): number | null {
   let nearest: number | null = null;
   let distance = Number.POSITIVE_INFINITY;
   for (const [time, at] of xByTime) {

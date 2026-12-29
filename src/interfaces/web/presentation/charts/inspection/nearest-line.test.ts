@@ -55,4 +55,22 @@ describe("the line a pointer reads", () => {
     expect(nearestLine([line("near", [[0, 48]]), gapped], TIMES, 0, { x: 5, y: 60 })).toBe("gapped");
     expect(nearestLine([level, line("above", [[1, 10]])], TIMES, 1, { x: 10, y: 10 })).toBe("above");
   });
+
+  it("stays on the line it reads while the pointer trembles halfway to another", () => {
+    const read = (y: number, held: string) => nearestLine([level, sold], TIMES, 0, { x: 0, y }, held);
+    expect([24, 26, 25].map((y) => read(y, "level"))).toEqual(["level", "level", "level"]);
+    expect([24, 26, 25].map((y) => read(y, "sold"))).toEqual(["sold", "sold", "sold"]);
+    expect([read(28, "level"), read(22, "sold")]).toEqual(["sold", "level"]);
+  });
+
+  it("names each of three close lines on the way through, and the one the pointer is on", () => {
+    const close = [10, 12, 14].map((y) => line(`at ${String(y)}`, [[0, y]]));
+    let held: string | null = null;
+    const seen = Array.from({ length: 25 }, (_, step) => {
+      held = nearestLine(close, [0], 0, { x: 0, y: 9 + step / 4 }, held);
+      return held;
+    });
+    expect([...new Set(seen)]).toEqual(["at 10", "at 12", "at 14"]);
+    expect(nearestLine(close, [0], 0, { x: 0, y: 12 }, "at 10")).toBe("at 12");
+  });
 });

@@ -155,3 +155,37 @@ it("goes back to every section on the way up, sections side by side included, an
   window.scrollTo(0, row + 400);
   await expect.poll(current).toBe("verify");
 });
+
+it("keeps its section while the page trembles by a pixel on any place, and changes it once on the way through", async () => {
+  render(
+    <main>
+      <PageNav
+        items={[
+          { id: "first", label: "First" },
+          { id: "second", label: "Second" },
+        ]}
+      />
+      <section id="first" style={{ height: "1500px" }} />
+      <section id="second" style={{ height: "2500px" }} />
+    </main>,
+    host,
+  );
+  const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+  const at = async (top: number): Promise<string | undefined> => {
+    window.scrollTo(0, top);
+    await frame();
+    await frame();
+    return host.querySelector(".page-nav-item[aria-current]")?.textContent;
+  };
+  await vi.waitFor(async () => {
+    expect(await at(0)).toBe("First");
+  });
+  // The border is where the middle of the window meets the second section.
+  const top = document.getElementById("second")?.getBoundingClientRect().top ?? 0;
+  const border = Math.round(top + window.scrollY - window.innerHeight / 2);
+  const seen: (string | undefined)[] = [];
+  for (let step = -60; step <= 60; step += 6) {
+    for (const tremble of [0, 1, 0, 1]) seen.push(await at(border + step + tremble));
+  }
+  expect(seen.filter((name, index) => index > 0 && name !== seen[index - 1])).toEqual(["Second"]);
+});

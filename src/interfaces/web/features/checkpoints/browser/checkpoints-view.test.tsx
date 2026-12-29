@@ -37,7 +37,7 @@ const checkpoints: readonly Checkpoint[] = [
   { id: "synthetic-2", date: isoDate("2025-07-25"), cents: 4086854 as EuroCents, note: "" },
 ];
 
-const state: CheckpointScreenState = {
+const ready: CheckpointScreenState = {
   ready: true,
   active: checkpoints,
   pending: [],
@@ -48,7 +48,7 @@ const state: CheckpointScreenState = {
 
 const settled = (): Promise<CheckpointAction> => Promise.resolve({ status: "no-change", message: "" });
 
-function show(width: number): HTMLLIElement {
+function show(width: number, state: CheckpointScreenState = ready): HTMLLIElement {
   host.style.width = `${String(width)}px`;
   render(
     <CheckpointsView
@@ -163,7 +163,7 @@ it("offers Undo after a removal, which records the same checkpoint again once an
   render(
     <CheckpointsView
       signedOut={false}
-      state={state}
+      state={ready}
       today={isoDate("2026-12-06")}
       onAdd={(request) => {
         added.push({ date: request.date, cents: request.cents, note: request.note });
@@ -200,7 +200,7 @@ it("asks about one checkpoint at a time, and after a removal puts the focus on t
   render(
     <CheckpointsView
       signedOut={false}
-      state={state}
+      state={ready}
       today={isoDate("2026-12-06")}
       onAdd={settled}
       onVoid={onVoid}
@@ -257,7 +257,7 @@ async function showForm(onAdd: () => Promise<CheckpointAction>): Promise<void> {
     <PrivacyProvider hidden={false}>
       <CheckpointsView
         signedOut={false}
-        state={state}
+        state={ready}
         today={isoDate("2026-12-06")}
         onAdd={onAdd}
         onVoid={settled}
@@ -325,4 +325,34 @@ it("frees the form when a save throws, keeps what was typed and lets the error b
   expect(onAdd).toHaveBeenCalledOnce();
   expect(host.querySelector(".checkpoint-feedback")?.textContent).toBe("");
   expect((host.querySelector("#checkpoint-value") as HTMLInputElement).value).toBe("12˙345,67");
+});
+
+it("says that it is checking before what the check came to, never both, and opens the form with the answer", async () => {
+  const seen = () => ({
+    checking: host.textContent.includes("Checking your checkpoints."),
+    failed: host.textContent.includes("Synthetic failure"),
+  });
+  show(900, { ...ready, ready: false });
+  expect(seen().checking).toBe(false);
+  await vi.waitFor(() => {
+    expect(seen().checking).toBe(true);
+  });
+  show(900, { ...ready, ready: false, message: "Synthetic failure" });
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(seen()).toEqual({ checking: true, failed: false });
+  await vi.waitFor(() => {
+    expect(seen().failed).toBe(true);
+  });
+  render(null, host);
+
+  show(900, { ...ready, ready: false });
+  await vi.waitFor(() => {
+    expect(seen().checking).toBe(true);
+  });
+  show(900);
+  const amount = host.querySelector<HTMLInputElement>("#checkpoint-value");
+  expect(amount?.disabled).toBe(true);
+  await vi.waitFor(() => {
+    expect(amount?.disabled).toBe(false);
+  });
 });

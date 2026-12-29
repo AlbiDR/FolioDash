@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, expect, it, vi } from "vitest";
+import { TOLD_MS } from "../../hooks/told-wait";
 import { DeferredView } from "../deferred-view";
 import { onDemandView, ViewNotLoaded } from "../on-demand-view";
 
@@ -84,6 +85,35 @@ it("says at once that a page opened from another one is still loading", async ()
   await Promise.resolve();
   await Promise.resolve();
   expect(host.textContent).toContain("Loading view");
+});
+
+it("does not blink when a page is left and opened again while its code is on the way", async () => {
+  let arrive: (view: typeof Page) => void = () => undefined;
+  const View = onDemandView(
+    () =>
+      new Promise<typeof Page>((resolve) => {
+        arrive = resolve;
+      }),
+  );
+  host.dataset["arrival"] = "entered";
+  const open = (): void => {
+    render(
+      <DeferredView>
+        <View name="Months" />
+      </DeferredView>,
+      host,
+    );
+  };
+  const pause = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+  open();
+  await pause(TOLD_MS + 50);
+  render(null, host);
+  open();
+  await pause(50);
+  arrive(Page);
+  await pause(TOLD_MS / 2);
+  expect(host.textContent).toContain("Loading view");
+  await expect.poll(() => host.textContent).toBe("Months 0");
 });
 
 it("blames the connection only when the view's code did not arrive", async () => {

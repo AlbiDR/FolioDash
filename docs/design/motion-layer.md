@@ -152,6 +152,12 @@ rule is enforced (UXC-14): **what senses a pointer stays where it is.**
   keyboard had lit, the gap between two cards put the light out, and a finger scrolling past flashed the bar (reproduced
   2026-12-29 in three engines). `shared/hooks/use-pointing.ts` keeps the mouse and the
   keyboard apart, and each item reaches over the gaps before and above it (UXC-16).
+- A tremble of one pixel on a border flipped the section tabs, the date and the line a chart reads and the month under
+  the pointer, every time (reproduced 2026-12-29 in three engines). `shared/motion/page/past-border.ts` keeps what is chosen
+  until the place is clearly past the border: 16px for a section, 2px in a chart and less where points lie close (UXC-18).
+- A message about a short wait came and went at once: reading a file takes 10 to 50ms, and a page's code could arrive just
+  after "Loading view" had. `shared/hooks/told-wait.ts` says nothing for the first 300ms, and keeps what it has said for
+  600ms, holding back what follows (UXC-18). A page opened by a press has already waited 400ms, so it speaks at once.
 
 ## Layout changes (2026-12-08)
 

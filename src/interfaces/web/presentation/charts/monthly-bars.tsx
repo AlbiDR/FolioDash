@@ -27,6 +27,8 @@ import { AxisVeil } from "./axis/axis-veil";
 import { ValueLabel } from "./axis/value-label";
 import { useValueAxis } from "./use-value-axis";
 import { toneOf } from "../tone";
+import { pastBorder } from "../../shared/motion/page/past-border";
+import { READING_MARGIN } from "./line-chart-layout";
 
 export interface Bar {
   readonly key: string;
@@ -152,7 +154,16 @@ export function MonthlyBars(props: {
     const shifted = pendingIndex >= 0 && x >= bandLeft(pendingIndex) ? x - gap : x;
     return Math.min(props.bars.length - 1, Math.max(0, Math.floor((shifted - PAD.left) / band)));
   };
-  const scrub = usePlotScrub<string>({ width, pick: (x) => props.bars[indexAt(x)]?.key ?? null });
+  const barAt = (x: number, held: string | null): Bar | undefined =>
+    pastBorder(
+      props.bars.find((bar) => bar.key === held),
+      Math.min(READING_MARGIN, band / 4),
+      (away) => props.bars[indexAt(x + away)],
+    );
+  const scrub = usePlotScrub<string>({
+    width,
+    pick: (x, _time, _y, held) => barAt(x, held)?.key ?? null,
+  });
   const { hovered, selected: chosen, setHovered, setSelected } = scrub;
   useLabelsAside(plot, hovered !== null || chosen !== null || dateFocused);
   useEffect(() => {
@@ -295,7 +306,8 @@ export function MonthlyBars(props: {
             // A tap or click on a month chooses it; on the chosen month again, it lets go and the latest shows.
             const box = event.currentTarget.getBoundingClientRect();
             if (box.width === 0) return;
-            const bar = props.bars[indexAt(((event.clientX - box.left) * width) / box.width)];
+            // The month that is read is the one a press chooses.
+            const bar = barAt(((event.clientX - box.left) * width) / box.width, hovered);
             // A month with no bar (no statement before it) has nothing to show, so a click on its slot chooses nothing.
             const key = bar === undefined || bar.value === null ? null : bar.key;
             setSelected((current) => (key === null || key === current ? null : key));

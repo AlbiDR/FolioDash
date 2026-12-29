@@ -1,6 +1,8 @@
 import type { ComponentType, JSX } from "preact";
 import { lazy } from "preact/compat";
 import { useState } from "preact/hooks";
+import { toldWait } from "../hooks/told-wait";
+import { untoldLoading } from "../motion/page/page-settled";
 
 export interface OnDemandView<Props> {
   (props: Props): JSX.Element;
@@ -40,10 +42,15 @@ export function onDemandView<Props extends object>(
     );
     return loading;
   };
-  const Waiting = lazy<ComponentType<Props>>(async () => ({ default: await fetchOnce() }));
+  // DeferredView says that it is loading while this waits: at once, or after a moment on the page the app opens with.
+  // Each showing waits for itself, so a page left and opened again while its code is on the way does not blink either.
+  const waiting = (): ComponentType<Props> =>
+    lazy<ComponentType<Props>>(async () => ({
+      default: await toldWait(fetchOnce(), () => undefined, untoldLoading()),
+    }));
   function View(props: Props): JSX.Element {
     // Kept for as long as the view is shown: changing it when the code arrives would draw the view anew and lose its state.
-    const [Shown] = useState<{ readonly view: ComponentType<Props> }>(() => ({ view: view ?? Waiting }));
+    const [Shown] = useState<{ readonly view: ComponentType<Props> }>(() => ({ view: view ?? waiting() }));
     return <Shown.view {...props} />;
   }
   return Object.assign(View, {

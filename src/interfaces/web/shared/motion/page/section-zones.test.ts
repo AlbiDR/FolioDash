@@ -44,3 +44,9 @@ it("reads the middle of the window, and its foot at the end of the page, never g
   const lines = Array.from({ length: 221 }, (_, step) => readingLine(step * 10, 800, 3000));
   expect(lines.every((line, index) => index === 0 || line > (lines[index - 1] ?? 0))).toBe(true);
 });
+
+it("holds the section on a border until the page is clearly in the next one, both ways", () => {
+  const zones = sectionZones([place("one", 100, 300), place("two", 320, 700)]);
+  expect([319, 320, 330, 336].map((line) => sectionAt(zones, line, "one"))).toEqual(["one", "one", "one", "two"]);
+  expect([320, 319, 305, 303].map((line) => sectionAt(zones, line, "two"))).toEqual(["two", "two", "two", "one"]);
+});

@@ -217,9 +217,10 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [pointedLine, setPointedLine] = useState<string | null>(null);
   const scrub = usePlotScrub<number>({
     width: layout.width,
-    pick: (x, timeStamp, y) => {
-      const time = along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x);
-      if (namesOneLine) setPointedLine(time === null ? null : nearestLine(geometry.series, times, time, { x, y }));
+    pick: (x, timeStamp, y, held) => {
+      const time = along.timeAt(x, timeStamp) ?? nearestTime(xByTime, x, held);
+      const line = held === null ? null : pointedLine; // A new reading starts with none, whatever the last one named.
+      if (namesOneLine) setPointedLine(nearestLine(geometry.series, times, time, { x, y }, line));
       return time;
     },
     onLeave: () => {

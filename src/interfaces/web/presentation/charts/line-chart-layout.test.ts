@@ -67,5 +67,22 @@ describe("nearestTime", () => {
     expect(nearestTime(points, 240)).toBe(20);
     expect(nearestTime(points, 260)).toBe(30);
     expect(nearestTime(new Map(), 5)).toBeNull();
+    // Halfway, the time being read stays; a little further it changes, and a point itself is always read.
+    expect([249, 251].map((x) => nearestTime(points, x, 20))).toEqual([20, 20]);
+    expect([249, 251].map((x) => nearestTime(points, x, 30))).toEqual([30, 30]);
+    expect([nearestTime(points, 253, 20), nearestTime(points, 247, 30)]).toEqual([30, 20]);
+    const dense = new Map([
+      [1, 0],
+      [2, 2],
+      [3, 4],
+    ]);
+    expect([nearestTime(dense, 2, 1), nearestTime(dense, 2, 3)]).toEqual([2, 2]);
+    // Two statements a few days apart, beside others that are a month apart.
+    const uneven = new Map([
+      [1, 0],
+      [2, 300],
+      [3, 303],
+    ]);
+    expect([nearestTime(uneven, 303, 2), nearestTime(uneven, 300, 3)]).toEqual([3, 2]);
   });
 });

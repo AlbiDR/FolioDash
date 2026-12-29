@@ -214,3 +214,29 @@ it("drops the old amounts of the axis at once when amounts are hidden", async ()
   await settled(36);
   expect(moving()).toHaveLength(0);
 });
+
+it("keeps the month it reads while the pointer trembles on a border, and a click chooses that same month", async () => {
+  await settled(12);
+  const box = plot().getBoundingClientRect();
+  const point = async (type: string, x: number): Promise<string | undefined> => {
+    const Kind = type === "click" ? MouseEvent : PointerEvent;
+    plot().dispatchEvent(
+      new Kind(type, { bubbles: true, pointerType: "mouse", clientX: x, clientY: box.top + box.height / 2 }),
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+    return host.querySelector(".date-pill")?.textContent;
+  };
+  // The first place where the month changes, coming from the left.
+  let x = box.left + box.width * 0.3;
+  const from = await point("pointermove", x);
+  while ((await point("pointermove", x)) === from) x += 1;
+  const after = await point("pointermove", x);
+  const seen = new Set<string | undefined>();
+  for (const tremble of [-1, 0, -1, 0]) seen.add(await point("pointermove", x + tremble));
+  expect([...seen]).toEqual([after]);
+  // On the far side of the border the month being read is the one chosen.
+  await point("pointermove", x - 1);
+  await point("click", x - 1);
+  await point("pointerleave", x - 1);
+  expect(host.querySelector(".date-pill")?.textContent).toBe(after);
+});

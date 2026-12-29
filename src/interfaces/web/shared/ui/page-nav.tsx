@@ -87,7 +87,14 @@ export function PageNav(props: {
     });
     let zones: SectionZone[] = [];
     let height = 0;
-    place.current = () => sectionAt(zones, readingLine(window.scrollY, window.innerHeight, height));
+    let held: string | undefined;
+    place.current = () => {
+      // The two ends of the page are their own section's, however near its border lies.
+      const { scrollY, innerHeight } = window;
+      const atEnd = scrollY <= 0 || scrollY >= height - innerHeight - 1;
+      held = sectionAt(zones, readingLine(scrollY, innerHeight, height), atEnd ? undefined : held);
+      return held;
+    };
     const follow = (): void => {
       if (jumping.current !== null) return;
       const now = place.current();
