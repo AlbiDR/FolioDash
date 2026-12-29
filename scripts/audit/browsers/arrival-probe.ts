@@ -25,13 +25,22 @@ export async function sawArrival(page: Page): Promise<boolean> {
   );
 }
 
+/** Asked in the page itself, so the frames between the readings are its own. */
+const landed = (selector: string): string => `(async () => {
+  for (let reading = 0; reading < 2; reading += 1) {
+    for (let drawn = 0; drawn < 2; drawn += 1) await new Promise(requestAnimationFrame);
+    if (!document.querySelector(${JSON.stringify(selector)}) || !(${MOTION_SETTLED})) return false;
+  }
+  return true;
+})()`;
+
 /**
  * Whether what `selector` names has been drawn and nothing finite is still moving. A position read while a card is
- * still sliding in is wrong by as much as the card has left to travel.
+ * still sliding in is wrong by as much as the card has left to travel. A page that was just put together has drawn no
+ * frame yet, so nothing moves there either: it is asked after two frames, and twice, on a slow machine as on a fast one.
  */
 export async function atRest(page: Page, selector: string): Promise<boolean> {
-  const landed = `!!document.querySelector(${JSON.stringify(selector)}) && ${MOTION_SETTLED}`;
-  return untilTrue(page, landed, WAIT.slowStart).then(
+  return untilTrue(page, landed(selector), WAIT.slowStart).then(
     () => true,
     () => false,
   );
