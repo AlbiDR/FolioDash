@@ -10,7 +10,6 @@
       border-radius var(--time-layer) var(--ease-state),
       background-color var(--time-layer) var(--ease-state),
       box-shadow var(--time-layer) var(--ease-state),
-      translate var(--time-state) var(--ease-state),
       scale var(--time-release) var(--ease-state);
   }
   .statement-columns[data-laid-out] .history-list tbody tr:has(.fix-pick:active),
