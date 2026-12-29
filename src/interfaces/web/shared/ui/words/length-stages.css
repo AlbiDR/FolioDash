@@ -41,6 +41,18 @@
   content: attr(data-words);
 }
 
+/* The room the group's longest words need, so its members run out of room at one width. */
+.length-stages-room {
+  display: block;
+  block-size: 0;
+  overflow: clip;
+  visibility: hidden;
+  user-select: none;
+}
+.length-stages-room > span {
+  display: block;
+}
+
 /* A place that asks for the shortest words has a box exactly as wide as they are. The full words stay for a screen reader. */
 @container style(--length-stage: shortest) {
   .length-stages {
@@ -54,5 +66,19 @@
   .length-stages-shorter {
     flex: 0 1 auto;
     inline-size: auto;
+  }
+}
+
+/* A place too narrow even for the shortest words: the full words, on as many lines as they need. */
+@container style(--length-stage: whole) {
+  .length-stages,
+  .length-stages-words,
+  .length-stages-last {
+    display: inline;
+    white-space: normal;
+  }
+  .length-stages-shorter,
+  .length-stages-room {
+    display: none;
   }
 }

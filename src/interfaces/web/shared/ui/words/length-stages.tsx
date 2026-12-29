@@ -20,29 +20,64 @@ export function fullWords(words: StagedWords): string {
  * given less, so the place it stands in must let it shrink (`min-width: 0`). A place that wants the shortest words even
  * where longer ones would fit sets `--length-stage: shortest`.
  *
+ * Rows of a list and buttons side by side change length together: give each the longest words of the group as `beside`,
+ * and all of them run out of room at the same width, as long as each is given the same room. A place too narrow even for
+ * the shortest words, such as a small phone with large text, sets `--length-stage: whole`: the full words, on as many
+ * lines as they need.
+ *
  * @catalogue Words
  * @instead a long and a short form swapped by a breakpoint, or an ellipsis where shorter words would do
  */
-export function LengthStages(props: { readonly words: StagedWords }): JSX.Element {
-  const [full, ...shorter] = typeof props.words === "string" ? [props.words] : props.words;
+export function LengthStages(props: {
+  readonly words: StagedWords;
+  /** The longest words of the group these stand in, in the same stages. */
+  readonly beside?: readonly StagedWords[];
+}): JSX.Element {
+  const [full, ...shorter] = stagesOf(props.words);
   if (shorter.length === 0) return <span class="length-stages-last">{full}</span>;
+  const room = (props.beside ?? []).map(stagesOf);
   return (
     <span class="length-stages">
-      <ShorterWords words={shorter} />
-      <span class="length-stages-words">{full}</span>
+      <ShorterWords words={shorter} room={room.map((words) => words.slice(1))} />
+      <span class="length-stages-words">
+        {full}
+        <GroupRoom room={room} />
+      </span>
     </span>
   );
 }
 
+function stagesOf(words: StagedWords): readonly string[] {
+  return typeof words === "string" ? [words] : words;
+}
+
 /** The lengths after the first, each holding the room for the ones after it. They are drawn, and are not in the text. */
-function ShorterWords(props: { readonly words: readonly string[] }): JSX.Element {
+function ShorterWords(props: {
+  readonly words: readonly string[];
+  readonly room: readonly (readonly string[])[];
+}): JSX.Element {
   const [longest, ...shorter] = props.words;
   if (shorter.length === 0)
     return <span class="length-stages-last length-stages-shorter" aria-hidden="true" data-words={longest} />;
   return (
     <span class="length-stages length-stages-shorter" aria-hidden="true">
-      <ShorterWords words={shorter} />
-      <span class="length-stages-words" data-words={longest} />
+      <ShorterWords words={shorter} room={props.room.map((words) => words.slice(1))} />
+      <span class="length-stages-words" data-words={longest}>
+        <GroupRoom room={props.room} />
+      </span>
+    </span>
+  );
+}
+
+/** The width of the group's longest words in this stage, with no height and nothing to see. */
+function GroupRoom(props: { readonly room: readonly (readonly string[])[] }): JSX.Element | null {
+  const words = props.room.flatMap(([longest]) => (longest === undefined ? [] : [longest]));
+  if (words.length === 0) return null;
+  return (
+    <span class="length-stages-room" aria-hidden="true">
+      {words.map((word) => (
+        <span key={word} data-words={word} />
+      ))}
     </span>
   );
 }

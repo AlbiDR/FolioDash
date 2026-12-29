@@ -65,6 +65,17 @@
     display: inline-grid;
   }
 }
+/* So is a wide window's bar with large text. */
+@media not (max-width: 47.5rem) {
+  @container topbar (max-width: 37rem) {
+    .theme-split {
+      display: none;
+    }
+    .icon-button.theme-one {
+      display: inline-grid;
+    }
+  }
+}
 .theme-one > svg {
   grid-area: 1 / 1;
 }

@@ -6,14 +6,15 @@
 
 /* ---------- Page identity and global controls ---------- */
 
-/* One row: the title gives way to a status that appears, so the bar never grows and nothing below it moves. */
+/* One row: the title gives way to a status that appears, so the bar never grows and nothing below it moves. Only large text
+ * makes a second one (below). */
 .topbar {
   container: topbar / inline-size;
   position: sticky;
   top: var(--page-inset);
   z-index: 10;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
   padding: var(--space-3);
@@ -84,7 +85,7 @@
 }
 
 .topbar-title {
-  flex: 1 1 12rem;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -190,6 +191,12 @@ button.status-chip {
     display: none;
   }
 }
+/* Nor beside a status in a narrow bar, where the title would lose its room or the bar would grow a row. */
+@container topbar (max-width: 66rem) {
+  .status-chip ~ .topbar-controls > .update-room {
+    display: none;
+  }
+}
 /* A newer version is waiting: the whole button is the accent, as a main action is, until the version is loaded. */
 .update-now[data-ready="true"] {
   color: var(--color-on-primary);
@@ -232,6 +239,48 @@ button.status-chip {
   border: 0;
   border-radius: var(--shape-md);
   cursor: pointer;
+}
+
+/* Large text makes a wide window's bar as short, in letters, as a phone's: 200% on a tablet leaves it 22rem. At the
+ * usual size it is never under 42.5rem here, inside the bar's padding and beside a scrollbar. The privacy control is then its icon, and its hidden words stay its name. */
+@container topbar (max-width: 42rem) {
+  .update-room {
+    display: none;
+  }
+  .topbar-controls {
+    --privacy-words: none;
+  }
+}
+/* A status or the note of an update takes its room from the privacy control's words, never from the title. */
+@container topbar (max-width: 50rem) {
+  .topbar:has(.status-chip, .update-chip) > .topbar-controls {
+    --privacy-words: none;
+  }
+}
+@container style(--privacy-words: none) {
+  .privacy-toggle {
+    width: var(--control-crowded);
+    min-width: var(--control-crowded);
+    padding: 0;
+  }
+  .toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Shorter still, one theme button takes the place of two (app/toolbar/theme-switch.css), and a title left with less than its room sends the controls to a
+ * second row, at the far edge. */
+@media not (max-width: 47.5rem) {
+  @container topbar (max-width: 37rem) {
+    .topbar-title {
+      min-width: 10.5rem;
+    }
+  }
 }
 
 /* On a phone the bar scrolls away like a large title, and the privacy control shrinks to its icon. */
