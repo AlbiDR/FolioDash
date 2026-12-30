@@ -99,8 +99,11 @@ export function useCurveMotion(options: {
     if (copied !== null && last !== null) {
       end();
       if (sameView(last.view, view) && last.scene === scene) return;
-      // The clock moves nothing by itself: it is asked on every frame how far the change is.
-      const clock = motion.play(root, [{}, {}], timingFrom(getComputedStyle(root), "--time-arrival", "--ease-morph"));
+      // The clock moves nothing by itself: it is asked on every frame how far the change is. Another step in the same
+      // period leaves the line where it is and changes only the points on it, so it takes the time of a changed state.
+      const still = sameView(last.view, view);
+      const pace = still ? (["--time-state", "--ease-state"] as const) : (["--time-arrival", "--ease-morph"] as const);
+      const clock = motion.play(root, [{}, {}], timingFrom(getComputedStyle(root), ...pace));
       if (clock !== null) {
         options.frame.current?.setAttribute("clip-path", `url(#${options.clip})`);
         const live = { value: options.axes.value.current, time: options.axes.time.current };

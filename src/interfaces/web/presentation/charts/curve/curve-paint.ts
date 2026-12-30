@@ -165,9 +165,22 @@ function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, 
   });
 }
 
+/** What the lines of a drawing were last drawn from: while it is the same, only the rings can have changed. */
+const drawnFrom = new WeakMap<CurveParts, { readonly scene: CurveScene; readonly view: string }>();
+
 /** Draws a scene in a view: the same way at rest and on every frame of a change. */
 export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView, change: Change | null): void {
   const { plot } = view;
+  const place = JSON.stringify(view);
+  const before = drawnFrom.get(parts);
+  if (before?.scene === scene && before.view === place) {
+    for (const line of scene.lines) {
+      const own = parts.lines.get(line.id);
+      if (own !== undefined && line.shows === "value") paintRings(own, line, scene.radius, view, change);
+    }
+    return;
+  }
+  drawnFrom.set(parts, { scene, view: place });
   let first: CurveLine | null = null;
   for (const line of scene.lines) {
     const own = parts.lines.get(line.id);

@@ -23,6 +23,8 @@ The line is drawn from one side of the plot to the other and no further: where a
 
 A chart hands over one curve for each of its value lines (`curves`, by series id), and net invested is drawn from the curve of the line it belongs to. An estimate is read on the curve too, for a point of a week or month and under the pointer, so a date has one estimate on every range and step (`features/overview/model/chart/chart-curves.test.ts` holds every point to its curve).
 
+Another step in the same period is not a move: the line and its shading stay as they are and only the rings change, so it takes `--time-state` on `--ease-state` and draws nothing but the rings.
+
 Performance and Value of each fund are drawn this way. The other line charts still use the camera described below; each one moves here, and then the camera is deleted.
 
 ### The line chart's period change is a camera (2026-12-12)
