@@ -282,4 +282,22 @@ describe("the update notice's own button", () => {
     await new Promise((settled) => setTimeout(settled));
     expect(offered).toHaveLength(0);
   });
+
+  it.each([
+    ["never takes the first version for a newer one, though it is told only once that one is in control", null, 0],
+    ["offers a newer version found while this page was under an older one", {}, 1],
+  ] as const)("%s", async (_, controller, offers) => {
+    const { registration, container, reload, offered } = await openedPage(null);
+    const installing = worker("installing");
+    Object.assign(container, { controller });
+    Object.assign(registration, { installing });
+    registration.dispatchEvent(new Event("updatefound"));
+    // Safari: saved, still named as waiting, and already in control.
+    installing.state = "installed";
+    Object.assign(registration, { waiting: installing });
+    Object.assign(container, { controller: installing });
+    installing.dispatchEvent(new Event("statechange"));
+    expect(offered).toHaveLength(offers);
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

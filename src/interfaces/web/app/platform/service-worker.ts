@@ -122,8 +122,11 @@ export function watchForUpdate(onReady: (apply: () => void) => void, isLocked: (
         announce(registration);
         registration.addEventListener("updatefound", () => {
           const installing = registration.installing;
+          // Asked when the download starts: Safari can tell this page that its first version is saved only once that version
+          // is in control, and the page then took it for a newer one and reloaded.
+          const first = navigator.serviceWorker.controller === null;
           installing?.addEventListener("statechange", () => {
-            if (installing.state === "installed") announce(registration);
+            if (installing.state === "installed" && !first) announce(registration);
           });
         });
         const check = (): void => {
