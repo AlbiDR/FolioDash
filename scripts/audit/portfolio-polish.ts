@@ -333,9 +333,9 @@ await withLocalBrowser(async (browser) => {
     // drawing's own edge, the widest starts 12 to 13px after the plot, clear of the guides, and none comes closer.
     const axis = (await evaluate(`(() => {
       const svg=document.querySelector('.portfolio-trend .chart-svg');if(!svg)return null;
-      // The hatch reaches 8 units past the plot (HATCH_REACH, chart-fades.tsx).
+      // The hatch reaches 4 units past the plot (GUIDE_OVERHANG, line-chart-layout.ts).
       const hatch=svg.querySelector('.chart-backdrop .chart-hatch').getBBox();
-      const plotEnd=hatch.x+hatch.width-8;
+      const plotEnd=hatch.x+hatch.width-4;
       return {edge:svg.viewBox.baseVal.width,labels:[...svg.querySelectorAll('.chart-value-axis > g > text')].map(label=>{
         // Where the letters stand, not the box around them, which Linux reports up to a pixel wider.
         const start=label.getStartPositionOfChar(0).x,end=label.getEndPositionOfChar(label.getNumberOfChars()-1).x;
