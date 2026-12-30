@@ -45,7 +45,7 @@ The unit tests run in threads, each file in its own isolated environment; the sc
 
 ## Looking at your own change
 
-`npm run preview` serves the built `dist` on `http://localhost:1234`, the address the installed app always loads, so it builds first and can never show a stale bundle. The dev server (`npm run dev`) is a different address and does not update what 1234 shows. An installed app keeps its old bundle until it is reloaded, by "Get the latest version" on a wide screen or by a refresh on a phone; the banner names the commit it now runs.
+`npm run preview` serves [FolioDash Beta](local-apps.md), built into `dist/beta/web`, on `http://localhost:1234`, the address the installed app always loads, so it builds first and can never show a stale bundle. `npm run build:beta` builds it again for a server already running. Work in progress is looked at on FolioDash Dev, port 12345, which does not change what 1234 shows. An installed app keeps its old bundle until it is reloaded, by "Get the latest version" on a wide screen or by a refresh on a phone; the banner names the commit it now runs.
 
 ## Phone speed
 

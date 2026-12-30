@@ -177,10 +177,11 @@ One pure financial kernel owns the calculations. Use cases connect it to the int
 |---|---|
 | `npm run doctor` | Checks this machine. Start a session with it. |
 | `npm run dev` | Starts the app with the synthetic demo. |
+| `npm run dev:app` | Starts [FolioDash Dev](docs/operations/local-apps.md), a separate app to install for testing. |
 | `npm run verify` | Runs the full gate (see below). |
 | `npm run health` | Shows where the repository stands. |
 | `npm run audit:dependencies` | Audits dependencies; fails on moderate or greater severity. |
-| `npm run build`, then `npm run preview` | Builds and serves a production preview. |
+| `npm run preview` | Builds and serves [FolioDash Beta](docs/operations/local-apps.md), the production build under its own name. |
 | `npm run verify:workflows` | Lints the workflows. Required after workflow edits. |
 
 <details>

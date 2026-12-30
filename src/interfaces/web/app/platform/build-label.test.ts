@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { UNKNOWN_BUILD, buildLabelOf } from "./build-label";
+import { UNKNOWN_BUILD, appNameOf, buildLabelOf } from "./build-label";
 import { commitUrl, describeBuild } from "./update-notice";
 
 /** A page whose build tag holds `content`, or that has no such tag. */
@@ -17,4 +17,13 @@ it("reads the label as the build wrote it", () => {
 it("says that the build is unknown when the page has no label, and leads to no commit", () => {
   for (const without of [page(), page(""), page("  ")]) expect(buildLabelOf(without)).toBe(UNKNOWN_BUILD);
   expect(commitUrl(describeBuild(UNKNOWN_BUILD).revision)).toBeNull();
+});
+
+it("reads what this copy is called, and is FolioDash when the page does not say", () => {
+  const named = (content: string): Parameters<typeof appNameOf>[0] => ({
+    querySelector: (selector) =>
+      selector === 'meta[name="apple-mobile-web-app-title"]' ? { getAttribute: () => content } : null,
+  });
+  expect(appNameOf(named("FolioDash Beta"))).toBe("FolioDash Beta");
+  for (const without of [page(), named(" ")]) expect(appNameOf(without)).toBe("FolioDash");
 });

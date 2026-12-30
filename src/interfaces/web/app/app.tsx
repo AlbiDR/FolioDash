@@ -23,7 +23,7 @@ import { useDemoMode } from "./demo/use-demo-mode";
 import { demoVariantFrom } from "./demo/demo-portfolio";
 import { behind, hrefOf, navEntryOf, routeFrom, trailTo, type Route } from "./routes";
 import { watchForUpdate } from "./platform/service-worker";
-import { buildLabelOf } from "./platform/build-label";
+import { appNameOf, buildLabelOf } from "./platform/build-label";
 import { updateSeen } from "./platform/update-notice";
 import { useCheckpoints, useExpenses, useSession, useToday } from "./session/use-session";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
@@ -312,7 +312,7 @@ export function App(): JSX.Element {
     window.location.hash = "#import";
   });
   useEffect(() => {
-    document.title = `${titleWords} · FolioDash`;
+    document.title = `${titleWords} · ${appNameOf(document)}`;
   }, [titleWords]);
 
   return (
