@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Edges } from "./edge-paths";
 import { createFlow, type Flow } from "./flow";
+import { type StagedWords, fullWords, stagesOf } from "../../ui/words/length-stages";
 import "./choice-thumb.css";
 
 const hundredth = (value: number): number => Math.round(value * 100) / 100;
@@ -39,8 +40,8 @@ const same = (a: Edges | null, b: Edges): boolean =>
 export function ChoiceThumb(props: {
   /** Which option is chosen, counted from 0; below 0, none is. */
   readonly chosen: number;
-  /** The word of every option, in order; with a short form, that is drawn where the place asks for the shortest words. */
-  readonly words?: readonly (string | readonly [string, string])[];
+  /** The word of every option, in order; of several lengths the shortest is drawn where the place asks for the shortest words. */
+  readonly words?: readonly StagedWords[];
 }): JSX.Element {
   const thumb = useRef<HTMLSpanElement>(null);
   const words = useRef<HTMLSpanElement>(null);
@@ -154,8 +155,8 @@ export function ChoiceThumb(props: {
       {props.words !== undefined && (
         <span ref={words} class="choice-words" aria-hidden="true">
           {props.words.map((word) => {
-            const [full, short] = typeof word === "string" ? [word] : word;
-            return <span key={full} data-word={full} data-short={short} />;
+            const full = fullWords(word);
+            return <span key={full} data-word={full} data-short={stagesOf(word).slice(1).at(-1)} />;
           })}
         </span>
       )}

@@ -16,8 +16,7 @@ import "../../shared/ui/control-feedback.css";
 import type { SessionState } from "../../../../applications/session/session-model";
 import type { usePageMotion } from "../../shared/ui/use-page-motion";
 import { AppTopbar } from "../app-chrome";
-import type { SourceStatus } from "../app-model";
-import type { StagedWords } from "../../shared/ui/words/length-stages";
+import { type StagedWords, stagesOf } from "../../shared/ui/words/length-stages";
 import type { Session } from "../session/session";
 
 const host = document.createElement("div");
@@ -34,16 +33,13 @@ afterEach(() => {
 });
 
 /** The longest of the short words, in the header of a screen with a way back, where they have the least room. */
-const ATTENTION: SourceStatus = {
-  label: "Sheet needs attention",
-  short: "Needs attention",
-};
+const ATTENTION: StagedWords = ["Sheet needs attention", "Needs attention"];
 
 /** The one status that is a button: a button centers its words, a link does not. */
-const TAP: SourceStatus = { label: "Saved on this device · tap to sync", short: "Tap to sync" };
+const TAP: StagedWords = ["Saved on this device · tap to sync", "Tap to sync"];
 const reconnect = vi.fn();
 
-function draw(title: StagedWords, source: SourceStatus | null, leaveDemo: (() => void) | null = null): void {
+function draw(title: StagedWords, source: StagedWords | null, leaveDemo: (() => void) | null = null): void {
   render(
     <div class="content">
       <div class="content-inner">
@@ -155,7 +151,8 @@ it("keeps the words beside the dot, also where the status is a button, and a tap
     for (let width = 320; width <= 440; width += 6) {
       await page.viewport(width, 700);
       const gap = gapAfterDot();
-      if (gap > 12) wrong.push(`${source.short} at ${String(width)}px: ${gap.toFixed(0)}px after the dot`);
+      if (gap > 12)
+        wrong.push(`${stagesOf(source).at(-1) ?? ""} at ${String(width)}px: ${gap.toFixed(0)}px after the dot`);
     }
   }
   expect(wrong).toEqual([]);

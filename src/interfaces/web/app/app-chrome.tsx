@@ -12,7 +12,7 @@ import { FillingIcon } from "../shared/ui/drawings/filling-icon";
 import { Icon } from "../shared/ui/icons";
 import { ThemeControl } from "./toolbar/theme-control";
 import { SourceLabel } from "./toolbar/source-label";
-import { LengthStages, type StagedWords } from "../shared/ui/words/length-stages";
+import { LengthStages, type StagedWords, fullWords } from "../shared/ui/words/length-stages";
 import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
 import { UpdateChip } from "./toolbar/update-chip";
@@ -20,7 +20,7 @@ import { BrandMark } from "./brand-mark";
 import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import type { Route, navEntryOf } from "./routes";
-import { NAV, type SourceStatus, demoNoticeFor } from "./app-model";
+import { NAV, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { createNavMarker, type NavMarker } from "./nav-marker";
 import { Disclosure } from "../shared/controls/disclosure";
@@ -86,7 +86,7 @@ export function AppTopbar(props: {
   /** One step back: to the screen this one was opened from, or inside the page itself. */
   back: { readonly label: string; readonly to: string | (() => void) } | null;
   data: SessionState;
-  source: SourceStatus | null;
+  source: StagedWords | null;
   reviewLocked: boolean;
   session: Session;
   hidden: boolean;
@@ -157,7 +157,7 @@ export function AppTopbar(props: {
             level="bare"
             class="status-chip"
             title="Sync with Google now"
-            aria-label={source.label}
+            aria-label={fullWords(source)}
             onClick={() => {
               void session.reconnect();
             }}
@@ -165,7 +165,7 @@ export function AppTopbar(props: {
             <SourceLabel source={source} />
           </Button>
         ) : (
-          <a class="status-chip" href="#connection" title="Where your data lives" aria-label={source.label}>
+          <a class="status-chip" href="#connection" title="Where your data lives" aria-label={fullWords(source)}>
             <SourceLabel source={source} />
           </a>
         ))}

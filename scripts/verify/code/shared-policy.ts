@@ -31,7 +31,8 @@ import {
   wordsByWidth,
   writesCount,
   writesDash,
-} from "./shared-patterns.ts";
+} from "./patterns/shared-patterns.ts";
+import { moneyInStages, pairsLengths } from "./patterns/staged-words.ts";
 
 export interface SharedFile {
   readonly path: string;
@@ -146,6 +147,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     use: "Give LengthStages (shared/ui/words/length-stages.tsx) every length of the words, longest first: it shows the longest that fits.",
     allowed: ["shared/ui/words/length-stages.tsx"],
   },
+  "money-in-stages": {
+    use: "Draw the amount or percentage beside LengthStages, through Amount, Signed or Percent: words shorten, money never does.",
+    allowed: [],
+  },
   "today-by-hand": {
     use: "Use todayOnDevice (presentation/date-field.tsx) for today's date, or Date.now() for a moment in time.",
     allowed: ["presentation/date-field.tsx"],
@@ -180,7 +185,9 @@ export function findings(file: SharedFile): Finding[] {
   const add = (rule: string, node: Node): void => {
     found.push({ rule, line: source.lineAt(node.start) });
   };
+  for (const money of moneyInStages(source)) add("money-in-stages", money);
   walk(source.program, (node, ancestors) => {
+    if (pairsLengths(node, source)) add("length-stages-by-hand", node);
     if (is(node, "JSXElement") && isOpeningRow(node, source)) add("open-row-by-hand", node);
     if (is(node, "JSXElement") && holdsOnlyIcon(node, source)) add("button-by-hand", node);
     if (is(node, "JSXElement") && holdsTwoLengths(node, source)) add("length-stages-by-hand", node);

@@ -7,15 +7,15 @@ import {
   toIsoDate,
 } from "../../../../../../core/values/iso-date";
 import { reportingMonths } from "../../../../../../core/statements/statement-labels";
+import type { StagedWords } from "../../../../shared/ui/words/length-stages";
 import type { OverviewModel } from "../overview-model";
 
 export type ChartRange = "1W" | "2W" | "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "All";
 
-/** A period by its whole name, and the short one its button shows where nine whole ones have no room. */
+/** A period by its whole name, then the short one its button shows where nine whole ones have no room. */
 interface RangeOption {
   readonly id: ChartRange;
-  readonly label: string;
-  readonly short?: string;
+  readonly label: StagedWords;
   /** Drawn as a dot where the track is too narrow for every name. */
   readonly minor?: boolean;
   readonly days?: number;
@@ -23,15 +23,15 @@ interface RangeOption {
 }
 
 const ALL_RANGES: readonly RangeOption[] = [
-  { id: "1W", label: "1 week", short: "1W", days: 7 },
-  { id: "2W", label: "2 weeks", short: "2W", days: 14, minor: true },
-  { id: "1M", label: "1 month", short: "1M", months: 1 },
-  { id: "3M", label: "3 months", short: "3M", months: 3 },
-  { id: "6M", label: "6 months", short: "6M", months: 6, minor: true },
+  { id: "1W", label: ["1 week", "1W"], days: 7 },
+  { id: "2W", label: ["2 weeks", "2W"], days: 14, minor: true },
+  { id: "1M", label: ["1 month", "1M"], months: 1 },
+  { id: "3M", label: ["3 months", "3M"], months: 3 },
+  { id: "6M", label: ["6 months", "6M"], months: 6, minor: true },
   // Written as the short name of the Year to date gain; the id is what a device has saved as the last choice.
-  { id: "YTD", label: "Year to date", short: "YtD" },
-  { id: "1Y", label: "1 year", short: "1Y", months: 12 },
-  { id: "3Y", label: "3 years", short: "3Y", months: 36, minor: true },
+  { id: "YTD", label: ["Year to date", "YtD"] },
+  { id: "1Y", label: ["1 year", "1Y"], months: 12 },
+  { id: "3Y", label: ["3 years", "3Y"], months: 36, minor: true },
   { id: "All", label: "All" },
 ];
 
@@ -135,7 +135,7 @@ function fills(dates: readonly IsoDate[], option: RangeOption, priced: IsoDate |
 export function availableRanges(
   dates: readonly IsoDate[],
   priced?: IsoDate,
-): readonly Pick<RangeOption, "id" | "label" | "short" | "minor">[] {
+): readonly Pick<RangeOption, "id" | "label" | "minor">[] {
   return ALL_RANGES.filter((option) => fills(dates, option, priced));
 }
 

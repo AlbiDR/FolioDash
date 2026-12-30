@@ -6,7 +6,7 @@ import { Button } from "../controls/actions/button";
 import { choiceForKey } from "../controls/choices/choice-keys";
 import { useTrackSlide } from "../controls/choices/use-track-slide";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
-import { LengthStages } from "./words/length-stages";
+import { LengthStages, type StagedWords, fullWords, stagesOf } from "./words/length-stages";
 
 /**
  * One of several options: options side by side in a sunken track, and a raised thumb over the chosen
@@ -14,8 +14,8 @@ import { LengthStages } from "./words/length-stages";
  *
  * `size` says what the track holds: "tab" for words, "range" for a chart's period and "step" for the words beside a
  * chart's title. Nothing is chosen while `value` is "", for a question that never answers itself: the thumb comes with the
- * first choice. An option with a `short` form shows that where its place asks for the
- * shortest words (`--length-stage`), and is always named by its full label. Written out, a chart's periods are each as
+ * first choice. An option whose label has several Length Stages shows the shortest where
+ * its place asks for it (`--length-stage`), and is always named by the full one. Written out, a chart's periods are each as
  * wide as their own words.
  *
  * A range can also be slid along, like a scale (use-track-slide.ts). There a `minor` option is a dot on the
@@ -28,8 +28,7 @@ export function RangeSelector<Id extends string>(props: {
   readonly label: string;
   readonly options: readonly {
     readonly id: Id;
-    readonly label: string;
-    readonly short?: string;
+    readonly label: StagedWords;
     readonly minor?: boolean;
   }[];
   readonly value: Id | "";
@@ -70,14 +69,18 @@ export function RangeSelector<Id extends string>(props: {
             props.onChange(option.id);
           }}
         >
-          <span class="choice-word" data-word={option.label} data-short={option.short}>
-            {option.short === undefined ? option.label : <LengthStages words={[option.label, option.short]} />}
+          <span
+            class="choice-word"
+            data-word={fullWords(option.label)}
+            data-short={stagesOf(option.label).slice(1).at(-1)}
+          >
+            {typeof option.label === "string" ? option.label : <LengthStages words={option.label} />}
           </span>
         </Button>
       ))}
       <ChoiceThumb
         chosen={aimed ?? props.options.findIndex((option) => option.id === props.value)}
-        words={props.options.map(({ label, short }) => (short === undefined ? label : [label, short]))}
+        words={props.options.map((option) => option.label)}
       />
     </div>
   );

@@ -32,8 +32,8 @@ const lineOf = (values: readonly (number | null)[]): ChartSeries[] => [
 const FILLED = lineOf([90, 92, 94, 96]);
 const NOTHING = lineOf([null, null]);
 const RANGES = [
-  { id: "1Y", label: "1 year", short: "1Y" },
-  { id: "All", label: "All", short: "All" },
+  { id: "1Y", label: ["1 year", "1Y"] as const },
+  { id: "All", label: "All" },
 ];
 const euros = (value: number): string => `${String(value)} EUR`;
 const month = (time: number): string => new Date(time).toISOString().slice(0, 7);

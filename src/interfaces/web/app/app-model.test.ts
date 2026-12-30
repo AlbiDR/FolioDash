@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { SessionState } from "../../../applications/session/session-model";
 import type { OverviewModel } from "../features/overview/model/overview-model";
+import { fullWords, stagesOf } from "../shared/ui/words/length-stages";
 import { demoNoticeFor, sourceOf, titleOf } from "./app-model";
 import type { Route } from "./routes";
 
@@ -20,13 +21,16 @@ it("names each state that asks something of the person, and its short word is pa
     sourceOf(session({ connection: "reconnect" }), false),
     sourceOf(session({ connection: "offline" }), false),
   ];
-  expect(states.map((state) => state?.label)).toEqual([
+  expect(states.map((state) => fullWords(state ?? ""))).toEqual([
     "Sheet needs attention",
     "Saved on this device · tap to sync",
     "Reconnect with Google",
     "Google unavailable · device copy",
   ]);
-  for (const state of states) expect(state?.label.toLowerCase()).toContain(state?.short.toLowerCase());
+  for (const state of states) {
+    const [full = "", short] = stagesOf(state ?? "").map((words) => words.toLowerCase());
+    expect(full).toContain(short);
+  }
 });
 
 it("words the sample notice for every screen, offering to connect everywhere but the connection screen", () => {

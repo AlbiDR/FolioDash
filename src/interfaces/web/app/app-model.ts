@@ -55,25 +55,20 @@ export const NAV: readonly {
   },
 ];
 
-export interface SourceStatus {
-  readonly label: string;
-  readonly short: string;
-}
-
-// The full sentence is the accessible name everywhere. Where it has no room the short words are drawn,
-// always contained in it.
+// The status in its Length Stages. The full sentence is the accessible name everywhere. Where it has no room the short
+// words are drawn, always contained in it.
 // Only a state that asks something of the person is shown: healthy Google syncing, the demo (which has its own notice)
 // and a quick access renewal show nothing.
-export function sourceOf(data: SessionState, needsAttention: boolean): SourceStatus | null {
+export function sourceOf(data: SessionState, needsAttention: boolean): StagedWords | null {
   if (data.mode === "signed-out") return null;
-  if (needsAttention) return { label: "Sheet needs attention", short: "Needs attention" };
+  if (needsAttention) return ["Sheet needs attention", "Needs attention"];
   switch (data.connection) {
     case "waiting":
-      return { label: "Saved on this device · tap to sync", short: "Tap to sync" };
+      return ["Saved on this device · tap to sync", "Tap to sync"];
     case "reconnect":
-      return { label: "Reconnect with Google", short: "Reconnect" };
+      return ["Reconnect with Google", "Reconnect"];
     case "offline":
-      return { label: "Google unavailable · device copy", short: "Device copy" };
+      return ["Google unavailable · device copy", "Device copy"];
     default:
       return null;
   }

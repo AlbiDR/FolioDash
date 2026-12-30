@@ -60,8 +60,7 @@ export function usePointStep(
               value: points,
               options: GRANULARITIES.map((option) => ({
                 id: option.id,
-                label: option.label,
-                short: option.label.slice(0, 1),
+                label: [option.label, option.label.slice(0, 1)],
               })),
               onChange: (id: string) => {
                 setHeld(`${range} ${id as Granularity}`);

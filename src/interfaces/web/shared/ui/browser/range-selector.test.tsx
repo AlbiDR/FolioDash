@@ -36,8 +36,8 @@ it("moves with the arrow keys but leaves browser shortcuts such as Alt+Left alon
 
 it("shows a full word, or its letter where the place asks for the shortest, and is always named in full", () => {
   const steps = [
-    { id: "d", label: "Day", short: "D" },
-    { id: "w", label: "Week", short: "W" },
+    { id: "d", label: ["Day", "D"] as const },
+    { id: "w", label: ["Week", "W"] as const },
   ];
   render(<RangeSelector label="One point per" size="step" options={steps} value="w" onChange={vi.fn()} />, host);
   const buttons = [...host.querySelectorAll("button")];

@@ -1,8 +1,8 @@
-// How the shared-component contract (shared-policy.ts) recognizes each pattern written by hand: pure questions about one
+// How the shared-component contract (../shared-policy.ts) recognizes each pattern written by hand: pure questions about one
 // piece of the syntax tree. Which pattern is refused, where, and what to use instead is decided there.
 
-import { is, isFunction, stringValue, walk } from "../../lib/source-ast.ts";
-import type { Node, NodeOf, ParsedSource } from "../../lib/source-ast.ts";
+import { is, isFunction, stringValue, walk } from "../../../lib/source-ast.ts";
+import type { Node, NodeOf, ParsedSource } from "../../../lib/source-ast.ts";
 
 const FILE_READS = new Set(["text", "arrayBuffer", "bytes", "stream"]);
 

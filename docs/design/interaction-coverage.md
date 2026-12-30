@@ -141,8 +141,8 @@ One row is a source template; a fund-link template can render many controls. All
 | d3feed089c44-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 1203de6ccfc3-1 | [app-chrome.tsx:121](../../src/interfaces/web/app/app-chrome.tsx#L121) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 5eafdb4142de-1 | [app-chrome.tsx:148](../../src/interfaces/web/app/app-chrome.tsx#L148) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:156](../../src/interfaces/web/app/app-chrome.tsx#L156) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:168](../../src/interfaces/web/app/app-chrome.tsx#L168) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 67f543175e9b-1 | [app-chrome.tsx:156](../../src/interfaces/web/app/app-chrome.tsx#L156) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| 202b480429b1-1 | [app-chrome.tsx:168](../../src/interfaces/web/app/app-chrome.tsx#L168) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
 | d9dee6c8cf89-1 | [app-chrome.tsx:248](../../src/interfaces/web/app/app-chrome.tsx#L248) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | d9dee6c8cf89-2 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:277](../../src/interfaces/web/app/app-chrome.tsx#L277) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -373,7 +373,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:24](../../src/interfaces/web/shared/ui/deferred-view.tsx#L24) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
 | 744bbc60b891-1 | [page-nav.tsx:135](../../src/interfaces/web/shared/ui/page-nav.tsx#L135) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
-| 1c7f8f7ddb24-1 | [range-selector.tsx:63](../../src/interfaces/web/shared/ui/range-selector.tsx#L63) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 11bd99defe1e-1 | [range-selector.tsx:62](../../src/interfaces/web/shared/ui/range-selector.tsx#L62) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
 <!-- interaction-inventory:end -->
 

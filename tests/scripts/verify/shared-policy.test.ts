@@ -358,6 +358,61 @@ describe("shared component contract", () => {
     ).toEqual([]);
   });
 
+  it("refuses a short form stored beside the whole words, and accepts them as one list", () => {
+    expect(
+      rules(
+        check(
+          "features/x/a.ts",
+          [
+            'const range = { id: "1W", label: "1 week", short: "1W" };',
+            "interface Status {\n  readonly label: string;\n  readonly short: string;\n}",
+            "const step = { label: option.label, short: option.label.slice(0, 1) };",
+          ].join("\n"),
+        ),
+      ),
+    ).toEqual(["length-stages-by-hand", "length-stages-by-hand", "length-stages-by-hand"]);
+    expect(
+      check(
+        "features/x/a.ts",
+        [
+          'const range = { id: "1W", label: ["1 week", "1W"] };',
+          "interface Swatch {\n  readonly label: string;\n  readonly short?: boolean;\n}",
+          'const swatch = { label: "Invested", short: true };',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("refuses an amount or a percentage in a stage, wherever the file makes the stage", () => {
+    const refused = [
+      "<LengthStages words={[`${formatEuro(cents)} left`, formatEuro(cents)]} />;",
+      'const words: StagedWords = ["Rate 12%", "Rate"];',
+      "const words = [`Gain ${share}%`, `Gain`] as const satisfies StagedWords;",
+      "function costStages(day: Day) {\n  return [`${formatSignedEuro(day.total)} spent`];\n}",
+      'const total = formatEuro(cents);\n<LengthStages words={[total, "Total"]} />;',
+      "const [long, brief] = [formatPercent(ratio), rest];\n<LengthStages words={[long, brief]} />;",
+      '<Card title={["Total €", "Total"]} />;',
+      "const row = { label: [formatEuro(cents), name] };",
+      '<LengthStages words="Day" beside={rows.map(formatEuro)} />;',
+    ];
+    for (const code of refused)
+      expect([...new Set(rules(check("features/x/view.tsx", code)))]).toEqual(["money-in-stages"]);
+  });
+
+  it("accepts dates and counts in a stage, and money outside of one", () => {
+    expect(
+      check(
+        "features/x/view.tsx",
+        [
+          "<LengthStages words={[`${String(count)} daily costs missing`, `${String(count)} missing`]} />;",
+          "const amount = formatEuro(cents);\n<LengthStages words={[row.amount, name]} />;",
+          '<p title={amount}>{amount} <LengthStages words={["18 December 2026", "18 Dec 2026"]} /></p>;',
+          "const figures = [formatEuro(cents), formatPercent(ratio)];",
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+  });
+
   it("ignores comments and strings that only mention a pattern", () => {
     expect(
       check("features/x/a.ts", '// <input type="date"> and new Date() are mentioned here\nconst s = "<select>";'),

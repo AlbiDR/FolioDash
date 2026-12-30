@@ -1,10 +1,11 @@
 import type { JSX } from "preact";
 import { RangeSelector } from "../../../shared/ui/range-selector";
+import type { StagedWords } from "../../../shared/ui/words/length-stages";
 
 /** How many statements one point stands for, offered where a month holds several. Method syntax keeps a narrower id assignable. */
 export interface ChartIntervalChoice {
   readonly value: string;
-  readonly options: readonly { readonly id: string; readonly label: string; readonly short?: string }[];
+  readonly options: readonly { readonly id: string; readonly label: StagedWords }[];
   onChange(id: string): void;
 }
 
