@@ -41,8 +41,8 @@ describe("what is said about backups", () => {
   it("names each one so that two are never confused", () => {
     const first = backup({});
     const second = backup({ id: "b", made: made(21, 9), kind: "before", statements: 1 });
-    expect(describeBackup(first, [first])).toBe("21 Dec 2026, 248 statements");
-    expect(describeBackup(second, [first, second])).toBe("21 Dec 2026 at 09:00, 1 statement, before a change");
+    expect(describeBackup(first, [first])).toBe("21 Dec 2026");
+    expect(describeBackup(second, [first, second])).toBe("21 Dec 2026 at 09:00, before a change");
     expect(describeBackup(backup({ kind: "aside" }), [])).toContain("a restore replaced");
   });
   it("says what there is to go back to", () => {
@@ -59,9 +59,11 @@ describe("what is said about backups", () => {
     expect(describeBackupPlan(state({ folder, backups: kept() }))).toBeNull();
   });
   it("says what happens to the sheet in use before the person agrees", () => {
-    expect(describeReplacing(state({}))).toContain("you can go back to it");
-    expect(describeReplacing(state({ sheet: "damaged" }))).toContain("set aside");
-    expect(describeReplacing(state({ sheet: "missing" }))).not.toContain("current sheet");
+    expect(describeReplacing(248, state({}))).toContain("you can go back to it");
+    expect(describeReplacing(248, state({}))).toContain("This backup holds 248 statements.");
+    expect(describeReplacing(1, state({}))).toContain("holds 1 statement.");
+    expect(describeReplacing(248, state({ sheet: "damaged" }))).toContain("set aside");
+    expect(describeReplacing(248, state({ sheet: "missing" }))).not.toContain("current sheet");
   });
   it("tells a restore that changed nothing from one nobody can answer for", () => {
     expect(describeBackupRestore({ status: "restored", statements: 2 })).toMatchObject({ good: true });

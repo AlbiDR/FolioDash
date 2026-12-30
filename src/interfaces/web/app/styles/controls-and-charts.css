@@ -98,6 +98,17 @@ select {
     /* Not visibility: the word still names the button. */
     opacity: 0;
   }
+  /* Five answers side by side are each as wide as their own words, so the longest stays on one line. The words over the
+   * thumb keep the same room, so both have the same columns. */
+  .range-selector[data-size="tab"]:has(> button:nth-of-type(5)),
+  .range-selector[data-size="tab"]:has(> button:nth-of-type(5)) > .choice-words {
+    grid-auto-columns: auto;
+  }
+  .range-selector[data-size="tab"]:has(> button:nth-of-type(5)) > button,
+  .range-selector[data-size="tab"]:has(> button:nth-of-type(5)) > .choice-words > span {
+    min-width: var(--touch-target);
+    padding-inline: var(--space-1);
+  }
   .range-selector > button[data-minor]::before {
     content: "";
     position: absolute;

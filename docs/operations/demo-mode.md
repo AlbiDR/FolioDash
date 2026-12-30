@@ -13,7 +13,7 @@ Demo mode runs the whole app on a made-up Google account, so every screen can be
 | Everything in order                 | A connected account with five years of statements, expenses and checkpoints, its sheet, archive and backups in a folder |
 | An older sheet, no folder | A sheet from before the FolioDash folder existed, with a tab for every statement. Organize your data moves, archives and backs it up, and can remove the old tabs |
 | Two FolioDash folders               | The choice between two folders                                                                     |
-| A new account, nothing saved        | The first sign-in and an empty history                                                             |
+| A new, empty account                | The first sign-in and an empty history                                                             |
 | Google cannot be reached            | The saved copy, while every request fails                                                          |
 
 **Market prices** starts off, as it does for everybody, except in [FolioDash Dev](local-apps.md). Any key of eight or more letters or digits turns it on: the made-up prices (`app/demo/demo-prices.ts`) pass through the demo's own statements. The Portfolio offers them until the offer is answered; a no in demo mode is kept for that demo only.

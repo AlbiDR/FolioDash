@@ -21,11 +21,11 @@ const timeOf = (made: number): string =>
 
 const KIND = { regular: "", before: ", before a change", aside: ", the sheet a restore replaced" } as const;
 
-/** One backup in the list. The time is said only where two were made on one day. */
+/** One backup in the list. How many statements it holds is said once it is chosen, where there is room. The time is said only where two were made on one day. */
 export function describeBackup(backup: Backup, all: readonly Backup[]): string {
   const day = dayOf(backup.made);
   const alone = all.every((other) => other === backup || dayOf(other.made) !== day);
-  return `${shortDayOf(backup.made)}${alone ? "" : ` at ${timeOf(backup.made)}`}, ${countOf(backup.statements, "statement")}${KIND[backup.kind]}`;
+  return `${shortDayOf(backup.made)}${alone ? "" : ` at ${timeOf(backup.made)}`}${KIND[backup.kind]}`;
 }
 
 /** The first line of the row: what there is to go back to. */
@@ -77,8 +77,8 @@ export const SETTINGS_NOT_KEPT: Message = {
 };
 
 /** What happens to the sheet in use, said before the person agrees. */
-export function describeReplacing(state: SessionState): string {
-  const after = "Anything saved after this backup is not in it, work expenses included.";
+export function describeReplacing(statements: number, state: SessionState): string {
+  const after = `This backup holds ${countOf(statements, "statement")}. Anything saved after it was made is not in it, work expenses included.`;
   if (state.sheet === "missing") return after;
   return `${after} ${
     state.sheet === "ok"

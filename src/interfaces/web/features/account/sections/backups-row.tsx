@@ -78,9 +78,9 @@ export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
         </SelectField>
       )}
       <ShowWhen value={backup}>
-        {({ id, made }) => (
+        {({ id, made, statements }) => (
           <div class="backup-restore">
-            <p>{describeReplacing(state)}</p>
+            <p>{describeReplacing(statements, state)}</p>
             <ConsentAction
               subject={[id, state.workbook?.id, state.sheet, state.ledger.revision].join(" ")}
               level="primary"

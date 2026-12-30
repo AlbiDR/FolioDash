@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import "../../tokens.css";
 import "../../../app/styles/controls-and-charts.css";
 import { RangeSelector } from "../range-selector";
@@ -61,4 +62,34 @@ it("leaves a tap to the option's own button", () => {
   expect(onChange).not.toHaveBeenCalled();
   (track().querySelectorAll("button")[2] as HTMLElement).click();
   expect(onChange.mock.calls).toEqual([["1M"]]);
+});
+
+it("keeps five answers on one line each on the narrowest phone, under their thumb's own words", async () => {
+  vi.useRealTimers();
+  await page.viewport(320, 700);
+  // As the whole app has it.
+  const sizing = document.createElement("style");
+  sizing.textContent = "* { box-sizing: border-box }";
+  document.head.append(sizing);
+  // The room a panel leaves them at that width.
+  host.style.width = "288px";
+  const answers = ["No", "Bought", "Sold", "Both", "Sold all"].map((id) => ({ id, label: id }));
+  render(<RangeSelector label="Trade" options={answers} value="Bought" onChange={onChange} />, host);
+  const buttons = [...track().querySelectorAll<HTMLElement>(":scope > button")];
+  const over = [...track().querySelectorAll<HTMLElement>(".choice-words > span")];
+  expect(track().scrollWidth).toBeLessThanOrEqual(track().clientWidth);
+  expect(new Set(buttons.map((button) => button.querySelector(".choice-word")?.getClientRects().length))).toEqual(
+    new Set([1]),
+  );
+  buttons.forEach((button, place) => {
+    const words = button.querySelector(".choice-word")?.getBoundingClientRect() ?? new DOMRect();
+    expect(words.height, answers[place]?.label).toBeLessThan(24);
+    expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(48);
+    expect(over[place]?.getBoundingClientRect().left).toBeCloseTo(button.getBoundingClientRect().left, 0);
+  });
+  // Text twice as large has no room for one line each: the words wrap, and the track stays inside the page.
+  host.style.setProperty("--text-small", "1.75rem");
+  expect(track().getBoundingClientRect().right).toBeLessThanOrEqual(host.getBoundingClientRect().right + 0.5);
+  host.removeAttribute("style");
+  sizing.remove();
 });

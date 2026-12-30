@@ -24,7 +24,7 @@ export const DEMO_SITUATIONS: readonly {
     label: "Two FolioDash folders",
     hint: "Connected, with two folders to choose from.",
   },
-  { id: "new", label: "A new account, nothing saved", hint: "Signed out. Continue with Google starts from nothing." },
+  { id: "new", label: "A new, empty account", hint: "Signed out. Continue with Google starts from nothing." },
   {
     id: "offline",
     label: "Google cannot be reached",

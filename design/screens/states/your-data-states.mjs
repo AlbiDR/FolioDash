@@ -184,8 +184,8 @@ export const yourData = [
     message(c, p, "Unknown", { title: "Organized. The removal is not confirmed", body: REBUILT + " Google did not confirm that the old bank tabs were removed. Your records are not affected. Organize again to check and continue." });
   }]],
   [["Backups, opened", (p, c) => backups(c, p)],
-   ["A backup chosen", (p, c) => backups(c, p, "19 December 2026, 247 statements", (s) => {
-    words(s, "Anything saved after this backup is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
+   ["A backup chosen", (p, c) => backups(c, p, "19 Dec 2026", (s) => {
+    words(s, "This backup holds 247 statements. Anything saved after it was made is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
     message(c, s, "Warning", { title: "Restore this backup?", body: "Your sheet is replaced by the copy of 19 December 2026.", actions: asked({ yes: "Yes, restore it", keep: "Keep my sheet" }) });
   })]],
   [["What a restored backup answers", (p, c) => {
