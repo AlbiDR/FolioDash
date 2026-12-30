@@ -152,7 +152,8 @@ it("hides a typed amount at once, and Enter or Space shows it again without typi
     input().focus();
     await userEvent.keyboard(key);
     await vi.waitFor(() => {
-      expect(input().value).toBe("1˙234,56");
+      // Plain, because the person is in the box.
+      expect(input().value).toBe("1234,56");
     });
     render(null, host);
   }
@@ -212,4 +213,44 @@ it("reads what the box holds, even when it was left before that was drawn", asyn
   box.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   box.dispatchEvent(new FocusEvent("blur"));
   await expect.poll(() => input().value).toBe("52,00");
+});
+
+it("is plain again when the person comes back, so one key corrects a figure with a digit too many", async () => {
+  render(<Screen />, host);
+  await userEvent.type(input(), "3000");
+  await userEvent.tab();
+  await expect.poll(() => input().value).toBe("3˙000,00");
+  await userEvent.click(input(), { position: { x: input().clientWidth - 4, y: input().clientHeight / 2 } });
+  await expect.poll(() => input().value).toBe("3000");
+  await userEvent.keyboard("{Backspace}");
+  await expect.poll(() => input().value).toBe("300");
+  expect(host.querySelector("#synthetic-error")).toBeNull();
+  await userEvent.tab();
+  await expect.poll(() => input().value).toBe("300,00");
+});
+
+it("keeps cents, and a figure that was selected whole stays selected", async () => {
+  render(<Screen start="1˙234˙567,50" />, host);
+  // As Tab does. Safari does not lead Tab to a box in a test page.
+  input().select();
+  input().focus();
+  await expect.poll(() => input().value).toBe("1234567,50");
+  expect([input().selectionStart, input().selectionEnd]).toEqual([0, 10]);
+  await userEvent.keyboard("7");
+  await expect.poll(() => input().value).toBe("7");
+});
+
+it("changes no answer when the person only comes and goes", async () => {
+  const onInput = vi.fn();
+  render(
+    <PrivacyProvider hidden={false}>
+      <AmountField id="visited" label="Synthetic value" value="3˙000,00" onInput={onInput} />
+    </PrivacyProvider>,
+    host,
+  );
+  await userEvent.click(input());
+  await expect.poll(() => input().value).toBe("3000");
+  await userEvent.tab();
+  await expect.poll(() => input().value).toBe("3˙000,00");
+  expect(onInput).not.toHaveBeenCalled();
 });

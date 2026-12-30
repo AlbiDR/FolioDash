@@ -220,6 +220,10 @@ describe("values", () => {
     await expect.poll(() => box.value).toBe("1˙245,5");
     expect(help()).toContain("You had 245,318.");
     expect(help()).not.toContain("Without it");
+    await userEvent.click(box);
+    await expect.poll(() => box.value).toBe("1245,5");
+    await userEvent.tab();
+    await expect.poll(() => box.value).toBe("1˙245,5");
   });
 
   it("asks only the value of a fund nothing happened in, and never its shares", async () => {

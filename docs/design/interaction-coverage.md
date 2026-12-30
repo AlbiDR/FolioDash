@@ -257,7 +257,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 5f6465d31fc4-1 | [saved-notice.tsx:45](../../src/interfaces/web/features/import/saved/saved-notice.tsx#L45) | button / action | Edit this statement | SOURCE CLASSIFIED; STATES OPEN |
 | 84a8359e7c30-1 | [saved-statements.tsx:65](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L65) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d11e226561ce-1 | [average-paid.tsx:40](../../src/interfaces/web/features/import/shares/average-paid.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 3f260bb978a9-1 | [share-count.tsx:67](../../src/interfaces/web/features/import/shares/share-count.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| e2e313a08441-1 | [share-count.tsx:74](../../src/interfaces/web/features/import/shares/share-count.tsx#L74) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8a883605946e-1 | [import-ways.tsx:51](../../src/interfaces/web/features/import/steps/import-ways.tsx#L51) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
 | a4568c10636f-1 | [statement-check.tsx:136](../../src/interfaces/web/features/import/steps/statement-check.tsx#L136) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 13b04a79ab3c-1 | [statement-day.tsx:46](../../src/interfaces/web/features/import/steps/statement-day.tsx#L46) | button / action | Use this date | SOURCE CLASSIFIED; STATES OPEN |
@@ -274,7 +274,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 6d3488fd7e9e-1 | [overview-holdings.tsx:168](../../src/interfaces/web/features/overview/overview-holdings.tsx#L168) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 3a1966c1235b-1 | [overview-view.tsx:131](../../src/interfaces/web/features/overview/overview-view.tsx#L131) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 62e9b24aced7-1 | [statement-history.tsx:153](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L153) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| afe9cc389a46-1 | [amount-field.tsx:99](../../src/interfaces/web/presentation/amount-field.tsx#L99) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 1bd56d689e61-1 | [amount-field.tsx:107](../../src/interfaces/web/presentation/amount-field.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | fefb37079761-1 | [amount-field.test.tsx:46](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L46) | button / action | Hide | SOURCE CLASSIFIED; STATES OPEN |
 | cfe357128923-1 | [amount-field.test.tsx:54](../../src/interfaces/web/presentation/browser/amount-field.test.tsx#L54) | button / action | Break | SOURCE CLASSIFIED; STATES OPEN |
 | f2e64951b0af-1 | [masked-amount-input.test.tsx:15](../../src/interfaces/web/presentation/browser/masked-amount-input.test.tsx#L15) | input / field | Amount | SOURCE CLASSIFIED; STATES OPEN |

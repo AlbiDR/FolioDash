@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { MASK } from "../../../presentation/privacy/privacy-choice";
-import { useMaskedAmountInput, usePrivacy } from "../../../presentation/privacy/privacy";
+import { useFigureInput } from "../../../presentation/figures/use-figure-input";
+import { usePrivacy } from "../../../presentation/privacy/privacy";
 import { Field } from "../../../shared/controls/field";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { ShowWhen } from "../../../shared/ui/show-when";
@@ -36,7 +37,13 @@ export function ShareCount(props: {
   const { id, had, doubt } = props;
   const hidden = usePrivacy();
   // The value of one share is never hidden, so a count left on screen beside it would tell the hidden amount.
-  const masked = useMaskedAmountInput()(props.shares);
+  const figure = useFigureInput({
+    value: props.shares,
+    read: readable,
+    onInput: (shares) => {
+      props.onChange({ shares });
+    },
+  });
   const [typing, setTyping] = useState(false);
   const before = readable(had);
   const odd = typing ? null : doubt;
@@ -69,18 +76,14 @@ export function ShareCount(props: {
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            {...masked}
+            {...figure}
             onInput={(event) => {
               setTyping(true);
-              props.onChange({ shares: event.currentTarget.value });
+              figure.onInput(event);
             }}
             onBlur={(event) => {
               setTyping(false);
-              if (hidden) return;
-              // The count as it was read, so a slip is seen at once.
-              const typed = event.currentTarget.value;
-              const read = readable(typed);
-              if (read !== null && read !== typed) props.onChange({ shares: read });
+              figure.onBlur(event);
             }}
           />
         )}

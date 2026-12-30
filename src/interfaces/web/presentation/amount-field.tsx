@@ -4,8 +4,9 @@ import { Field } from "../shared/controls/field";
 import { ShowWhen } from "../shared/ui/show-when";
 import { LengthStages, type StagedWords } from "../shared/ui/words/length-stages";
 import { typedAmount } from "./figures/italian-decimal";
+import { useFigureInput } from "./figures/use-figure-input";
 import { maskNumbers } from "./privacy/privacy-choice";
-import { useMaskedAmountInput, usePrivacy } from "./privacy/privacy";
+import { usePrivacy } from "./privacy/privacy";
 
 /**
  * Whether a typed amount cannot be used: it cannot be read as one, or it is below zero. Blank counts as unusable.
@@ -18,11 +19,18 @@ export function isUnusableAmount(text: string): boolean {
   return cents === null || cents < 0;
 }
 
+/** A typed amount as its field shows it once it is left. */
+function readAmount(typed: string): string | null {
+  const cents = parseTypedAmount(typed);
+  return cents === null ? null : typedAmount(cents);
+}
+
 /**
  * The one field a person types a euro amount into: a Field that names the currency, hides the amount with the privacy
  * choice and says what empty means. While amounts are hidden it shows the mask, and a press, Enter or Space shows the
  * amounts again. A placeholder is masked too, because it may hold an earlier amount. Once the person leaves it, it shows the
- * amount as it was read (`1500` becomes `1˙500,00`), so a slip is seen at once; what cannot be read stays as it was typed.
+ * amount as it was read (`1500` becomes `1˙500,00`), so a slip is seen at once, and plain again when they come back to
+ * correct it; what cannot be read stays as it was typed.
  *
  * @catalogue Fields and choices
  * @instead a text input for euros
@@ -69,7 +77,7 @@ export function AmountField(props: {
     ...field
   } = props;
   const hidden = usePrivacy();
-  const masked = useMaskedAmountInput(onReveal)(value);
+  const figure = useFigureInput({ value, read: readAmount, onInput: props.onInput, onReveal });
   return (
     <Field
       {...field}
@@ -105,16 +113,7 @@ export function AmountField(props: {
             placeholder={hidden && placeholder !== undefined ? maskNumbers(placeholder) : placeholder}
             required={required}
             disabled={disabled}
-            {...masked}
-            onInput={(event) => {
-              props.onInput(event.currentTarget.value);
-            }}
-            onBlur={(event) => {
-              // From the box itself: what was typed last may not have been drawn yet.
-              const typed = event.currentTarget.value;
-              const read = hidden ? null : parseTypedAmount(typed);
-              if (read !== null && typedAmount(read) !== typed) props.onInput(typedAmount(read));
-            }}
+            {...figure}
           />
         );
         if (currency === "label") return input;

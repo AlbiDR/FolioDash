@@ -608,6 +608,7 @@ One style on screen, and nothing a person types can be read two ways.
 
 - **Shown:** `12˙345,67€`. The upper dot (U+02D9) marks thousands and the comma starts the decimals. Only `core/values/signs.ts` writes the mark (`tests/regression/thousands-mark.test.ts` holds that).
 - **Typed:** a period and a comma both start the decimals, so `123,45` and `123.45` are the same amount and nobody types a thousands mark. Pasted text with both marks reads the last as the decimal mark. `1.234` means 1,234 for a share count or a cost, and is refused as money, which has two decimals. Anything that fits two readings is refused, never guessed.
+- **Corrected:** a figure is tidied when its box is left (`3000` becomes `3˙000,00`) and plain again when the person comes back to it, so a digit too many is one key and never the marks the app added (owner, 2026-12-30). Coming back alone changes no answer. `useFigureInput` does this for amounts and share counts.
 - **Bank files** are read by their own strict rules and are not affected.
 - **Stored** figures keep their form: whole cents, and plain decimal text with a period.
 - **Copying** page text leaves the upper dot out, so another program reads a number (`presentation/copy-figures.ts`).
