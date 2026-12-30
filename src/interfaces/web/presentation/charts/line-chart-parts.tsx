@@ -22,7 +22,7 @@ import type { PickedLines } from "./inspection/use-picked-lines";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
-import { isValueLine, seriesClass, statementRings } from "./line-chart-layout";
+import { GUIDE_OVERHANG, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { ValueLabel } from "./axis/value-label";
 
@@ -101,14 +101,14 @@ export function ChartSeriesLayer(props: {
   readonly idleAt?: (time: number) => boolean;
 }): JSX.Element {
   // One ring decision for the whole chart (line-chart-layout.ts).
-  const ringHistory = props.scene?.eachDay === true || statementRings(props.series, props.rings);
+  const ringHistory = statementRings(props.series, props.rings);
   // Checkpoints another period brings back come in with its movement, not once more with the page (UXC-19).
   const marked = props.series.flatMap((entry) => (entry.markers ? entry.points.map(({ time }) => time) : []));
   const arriving = useFirstArrival(marked.join());
   return (
     <g class={props.many === true ? "chart-series-layer chart-many" : "chart-series-layer"}>
       {props.series.map((entry, index) => {
-        // A ring on each point, only where they stay apart.
+        // A ring on each point whose value is known: an estimate never has one (owner, 2026-12-30).
         const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         const scene = props.scene ?? null;
@@ -120,7 +120,7 @@ export function ChartSeriesLayer(props: {
         return (
           <g
             key={entry.id}
-            class={`chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${ringed ? " ringed" : ""}${props.picked.size === 0 ? "" : props.picked.has(entry.id) ? " focused" : " unfocused"}`}
+            class={`${groupClass(index, entry, props.picked)}${ringed ? " ringed" : ""}`}
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
@@ -130,7 +130,7 @@ export function ChartSeriesLayer(props: {
                   id={props.id}
                   series={entry.id}
                   // Many lines keep one strength each: a fund stands out by being picked.
-                  graded={props.many !== true && own.curve.factual !== null}
+                  graded={props.many !== true}
                   filled={props.fillFirst}
                 />
                 {ringed && <CurveRings />}
@@ -164,7 +164,8 @@ export function ChartSeriesLayer(props: {
               : entry.points.filter(
                   (point) =>
                     point.time === props.lastTime ||
-                    (props.idleAt?.(point.time) !== true && ((ringed && !curved) || point.time === props.activeTime)),
+                    (props.idleAt?.(point.time) !== true &&
+                      ((ringed && !curved && point.detail !== ESTIMATED) || point.time === props.activeTime)),
                 )
             ).map((point) => {
               const active = point.time === props.activeTime;
@@ -172,15 +173,12 @@ export function ChartSeriesLayer(props: {
               return (
                 <circle
                   key={point.time}
-                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}${point.detail === ESTIMATED ? " is-estimate" : ""}`}
+                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}`}
                   cx={point.x}
                   cy={point.y}
                   r={
                     ringed && !active && !last
-                      ? ringRadius(
-                          props.plot.width,
-                          point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement",
-                        )
+                      ? ringRadius(props.plot.width, point.role === "close" ? "close" : "statement")
                       : props.many === true
                         ? LATEST_RADIUS_MANY
                         : LATEST_RADIUS
@@ -194,12 +192,42 @@ export function ChartSeriesLayer(props: {
           </g>
         );
       })}
+      <FirstDots {...props} />
     </g>
   );
 }
 
-/** How far a guide runs past the last observation, toward its label. */
-const GUIDE_OVERHANG = 4;
+/** What every group of a series' marks is called: its color, and whether it stands back or out. */
+function groupClass(index: number, entry: PlottedSeries, picked: PickedLines): string {
+  const state = picked.size === 0 ? "" : picked.has(entry.id) ? " focused" : " unfocused";
+  return `chart-series ${seriesClass(index, entry)}${entry.muted ? " muted" : ""}${state}`;
+}
+
+/**
+ * The solid dot a line begins with, as it ends, on every period and step and on an estimate too (UI-58). They lie over
+ * every line, the first value on top: a history often begins with the value equal to what was invested.
+ */
+function FirstDots(props: Parameters<typeof ChartSeriesLayer>[0]): JSX.Element[] {
+  return props.series
+    .flatMap((entry, index) => {
+      const point = entry.points[0];
+      const bare = entry.muted || entry.markers || point === undefined || point.time === props.lastTime;
+      if (bare || props.idleAt?.(point.time) === true) return [];
+      return (
+        <g key={`first-${entry.id}`} class={groupClass(index, entry, props.picked)} style={fundStyle(entry.fundColor)}>
+          <circle
+            class="is-first"
+            cx={point.x}
+            cy={point.y}
+            r={props.many === true ? LATEST_RADIUS_MANY : LATEST_RADIUS}
+            data-first={entry.id}
+            {...(props.scene == null ? {} : { "data-mark": `${String(point.time)} ${String(point.value)}` })}
+          />
+        </g>
+      );
+    })
+    .reverse();
+}
 
 /**
  * The value axis (portfolio-mobile-redesign.md, Rules shared by every card): a faint hairline across the chart at each round

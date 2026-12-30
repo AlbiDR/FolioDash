@@ -73,6 +73,10 @@ describe.each([
           expect(apart(curve, line, entry.points), `${entry.label}, ${range}, ${step}`).toEqual([]);
           read += entry.points.length;
         }
+        // Another step is another line, for every fund (UI-55).
+        if (step !== "day" && range === "All" && priced)
+          for (const [id, { daily }] of whole)
+            if (bends(daily) > 20) expect(bends(curves.get(id) as DailyCurve), id).toBeLessThan(bends(daily));
       }
     expect(read).toBeGreaterThan(100);
   });
@@ -109,6 +113,10 @@ describe.each([
         // Another step has a shape of its own over the whole history, and is no other line by Day.
         if (step === "day") expect(curve).toBe(daily);
         else if (range === "All" && priced) expect(bends(curve)).toBeLessThan(bends(daily) / 2);
+        // The line is quieter where less is known, by Week and Month with one tone from point to point (UI-60).
+        if (priced) expect(curve.tones?.stepped, `${range}, ${step}`).toBe(step !== "day");
+        if (priced && range === "All")
+          expect(curve.tones?.pieces.some(({ start, gap }) => gap || start < 1)).toBe(true);
         for (const id of ["value", "invested"] as const)
           expect(
             apart(curve, id, series.find((entry) => entry.id === id)?.points ?? []),

@@ -80,28 +80,24 @@ const lastDate = (): number => {
   return labels.at(-1)?.getBoundingClientRect().left ?? NaN;
 };
 
-it("gives every day of a week a ring by Day, a quieter one where nothing is known, and only the points by Week", async () => {
-  const chart = history(7);
-  await draw(chart, "day");
+it("rings every known day by Day, only the points by Week, and never an estimate, however long the period", async () => {
+  for (const [days, updateKey] of [
+    [7, "1W"],
+    [91, "3M"],
+    [1200, "All"],
+  ] as const) {
+    const chart = history(days);
+    await draw(chart, "day", updateKey);
+    await settled();
+    // The priced day. Both ends of the line have solid dots of their own.
+    expect(rings("statement"), updateKey).toBe(1);
+    expect(host.querySelectorAll("circle.is-first"), updateKey).toHaveLength(1);
+    expect(host.querySelectorAll('[data-ring$="-estimate"]')).toHaveLength(0);
+  }
+  await draw(history(7), "week", "1W");
   await settled();
-  // The first statement and the priced day. The newest value has a solid dot of its own.
-  expect(rings("statement")).toBe(2);
-  expect(rings("estimate")).toBe(5);
-  await draw(chart, "week");
-  await settled();
-  expect([rings("statement"), rings("estimate")]).toEqual([1, 0]);
-});
-
-it("has a ring on every day while they have room, and none where they do not", async () => {
-  await draw(history(31), "day");
-  await settled();
-  expect(rings("statement") + rings("estimate")).toBe(31);
-  await draw(history(91), "day", "3M");
-  await settled();
-  expect(rings("statement") + rings("estimate")).toBe(91);
-  await draw(history(365), "day", "1Y");
-  await settled();
-  expect(rings("statement") + rings("estimate")).toBe(0);
+  expect(rings("statement")).toBe(0);
+  expect(host.querySelectorAll("circle.is-first")).toHaveLength(1);
 });
 
 it("draws another line for another step, and keeps every ring on it on the way there", async () => {
@@ -144,5 +140,39 @@ it("keeps the last date where it stands on every frame of another step", async (
   for (let frame = 0; frame < 20; frame += 1) {
     expect(Math.abs(lastDate() - before)).toBeLessThan(0.1);
     await new Promise(requestAnimationFrame);
+  }
+});
+
+it("begins the line with its solid dot on every frame of another period, on an estimate too", async () => {
+  const chart = history(91);
+  const daily = chart.curves.get("value") as DailyCurve;
+  // A month that begins between two statements, on an estimate.
+  const from = at(60);
+  const begins = { time: from, value: daily.value[60] as number, detail: "Estimated", offStep: true as const };
+  const month = {
+    ...chart,
+    series: chart.series.map((entry) => ({ ...entry, points: [begins, ...entry.points.slice(-1)] })),
+  };
+  const dot = (): Element => host.querySelector("circle.is-first") as Element;
+  const apart = (): number => {
+    const start = (host.querySelector("[data-curve]") as SVGPathElement).getPointAtLength(0);
+    return Math.hypot(start.x - Number(dot().getAttribute("cx")), start.y - Number(dot().getAttribute("cy")));
+  };
+  await draw(chart, "day", "All");
+  await settled();
+  for (const [next, key] of [
+    [month, "1M"],
+    [chart, "All"],
+  ] as const) {
+    const before = dot();
+    await draw(next, "day", key);
+    expect(dot()).toBe(before);
+    for (let frame = 0; frame < 20; frame += 1) {
+      expect(dot().getAttribute("visibility")).not.toBe("hidden");
+      expect(apart()).toBeLessThan(0.5);
+      await new Promise(requestAnimationFrame);
+    }
+    await settled();
+    expect(apart()).toBeLessThan(0.5);
   }
 });

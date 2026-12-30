@@ -22,7 +22,8 @@ const SIDE_STEPS = 12;
 /** The hatch as pieces of its lines, from the edge step at both sides to the middle, which is the last. */
 export function hatchPieces(plot: ChartGeometry["plot"]): string[] {
   const { top, height } = plot;
-  const [left, width] = [plot.left - HATCH_REACH, plot.width + 2 * HATCH_REACH];
+  // It begins where the lines across the chart do.
+  const [left, width] = [0, plot.left + plot.width + HATCH_REACH];
   const [right, bottom] = [left + width, top + height];
   const step = Math.min(SIDE, width * SIDE_PART) / SIDE_STEPS;
   const at = (value: number): string => value.toFixed(1);

@@ -26,7 +26,7 @@ const geometry = computeLineChart(series, {
   includeZero: false,
 });
 
-it("retains the selected and last exact points without mounting hidden dense-history circles", () => {
+it("retains the first, the selected and the last exact points without mounting hidden dense-history circles", () => {
   render(
     <svg>
       <ChartSeriesLayer
@@ -43,9 +43,12 @@ it("retains the selected and last exact points without mounting hidden dense-his
     host,
   );
   const circles = [...host.querySelectorAll("circle")];
-  expect(circles).toHaveLength(2);
+  expect(circles).toHaveLength(3);
+  expect(circles.filter((circle) => circle.dataset.first === "value")).toHaveLength(1);
   for (const circle of circles) {
-    const point = geometry.series[0]?.points.find((entry) => entry.time === Number(circle.dataset.time));
+    const [first] = geometry.series[0]?.points ?? [];
+    const own = geometry.series[0]?.points.find((entry) => entry.time === Number(circle.dataset.time));
+    const point = circle.dataset.first === undefined ? own : first;
     expect(Number(circle.getAttribute("cx"))).toBe(point?.x);
     expect(Number(circle.getAttribute("cy"))).toBe(point?.y);
   }

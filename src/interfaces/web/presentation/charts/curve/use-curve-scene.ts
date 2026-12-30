@@ -4,7 +4,7 @@ import { EXTENTS } from "../estimate/estimated-gap-layer";
 import { ESTIMATED } from "../estimate/market-day";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import { viewOf } from "../motion/geometry-morph";
-import { RING_ROOM, ringRadius } from "../plot/chart-marks";
+import { ringRadius } from "../plot/chart-marks";
 import type { PickedLines } from "../inspection/use-picked-lines";
 import type { CurveLine, CurveScene, Ring } from "./curve-paint";
 import { type ChartCurves, type DailyCurve, curveExtent, curveValue, dayAt } from "./daily-curve";
@@ -23,21 +23,21 @@ const linesOf = (curves: ChartCurves, series: readonly ChartSeries[]) =>
     return line === null ? [] : [{ ...line, points: entry.points }];
   });
 
-/** The days between the points of a line, each with a ring of its own: smaller and quieter where nothing is known. */
-function dayRings(curve: DailyCurve, points: ChartSeries["points"]): readonly Ring[] {
-  const known = new Set(points.map(({ time }) => time));
+/** The days between the recorded points of a line that have a published price. An estimated day is none (owner, 2026-12-30). */
+function pricedRings(curve: DailyCurve, points: ChartSeries["points"]): readonly Ring[] {
+  const recorded = new Set(points.map(({ time }) => time));
   const [first, last] = [points[0]?.time, points.at(-1)?.time];
-  if (first === undefined || last === undefined) return [];
+  if (curve.factual === null || first === undefined || last === undefined) return [];
   const rings: Ring[] = [];
   for (let time = first; time < last; time += DAY_MILLISECONDS) {
-    const value = known.has(time) ? null : curveValue(curve, time);
-    const factual = curve.factual?.[dayAt(curve, time)] ?? 0;
-    if (value !== null) rings.push({ time, value, kind: factual > 0 ? "statement" : "estimate" });
+    if (recorded.has(time) || (curve.factual[dayAt(curve, time)] ?? 0) === 0) continue;
+    const value = curveValue(curve, time);
+    if (value !== null) rings.push({ time, value, kind: "statement" });
   }
   return rings;
 }
 
-/** What a chart draws from its curves: every line, with a ring on each point of the chosen step. */
+/** What a chart draws from its curves: every line, with a ring on each point of the chosen step whose value is known. */
 export function useCurveScene(
   curves: ChartCurves | null,
   series: readonly ChartSeries[],
@@ -46,15 +46,11 @@ export function useCurveScene(
   atZero: boolean,
   /** Times at which nothing is held: their points carry no ring. */
   idleAt?: (time: number) => boolean,
-  /** One point stands for a day, so every day has a ring where there is room for one. */
+  /** One point stands for a day, so every day with a published price is a point too. */
   marksDays = false,
 ): CurveScene | null {
   const spans = viewOf(geometry) !== null;
   const plotWidth = geometry.plot.width;
-  const [begin, finish] = geometry.domain?.time ?? [0, Infinity];
-  const dayWidth = (plotWidth * DAY_MILLISECONDS) / (finish - begin);
-  const eachDay = marksDays && dayWidth >= RING_ROOM;
-  const room = eachDay ? dayWidth : undefined;
   return useMemo(() => {
     // A single day has no span to look at: it is drawn as the points it has.
     if (curves === null || !spans) return null;
@@ -65,28 +61,24 @@ export function useCurveScene(
     }, -Infinity);
     const ringsOn = (points: ChartSeries["points"]): readonly Ring[] =>
       points.flatMap((point): Ring[] => {
-        // The newest value has a solid dot of its own.
-        if (point.value === null || point.time === last || point.offStep === true) return [];
-        const kind = point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement";
-        return [{ time: point.time, value: point.value, kind }];
+        // The two ends of the line have solid dots of their own, and an estimate has no ring.
+        const end = point.time === points[0]?.time || point.time === last;
+        if (point.value === null || end || point.offStep === true || point.detail === ESTIMATED) return [];
+        return [{ time: point.time, value: point.value, kind: point.role === "close" ? "close" : "statement" }];
       });
     return {
       lines: lines.map(({ points, ...line }) => {
-        const between = eachDay && line.shows === "value" ? dayRings(line.curve, points) : [];
-        // Every day or none: some of them alone would not say what a point stands for.
-        const ringed = line.shows === "value" && (eachDay || !marksDays);
-        const rings = ringed ? [...ringsOn(points), ...between] : [];
+        const priced = marksDays && line.shows === "value" ? pricedRings(line.curve, points) : [];
+        const rings = line.shows === "value" ? [...ringsOn(points), ...priced] : [];
         return { ...line, rings: idleAt === undefined ? rings : rings.filter(({ time }) => !idleAt(time)) };
       }),
       radius: {
-        statement: ringRadius(plotWidth, "statement", room),
-        close: ringRadius(plotWidth, "close", room),
-        estimate: ringRadius(plotWidth, "estimate", room),
+        statement: ringRadius(plotWidth, "statement"),
+        close: ringRadius(plotWidth, "close"),
       },
-      eachDay,
       floor: atZero ? 0 : undefined,
     };
-  }, [curves, series, plotWidth, spans, atZero, idleAt, marksDays, eachDay, room]);
+  }, [curves, series, plotWidth, spans, atZero, idleAt, marksDays]);
 }
 
 /**

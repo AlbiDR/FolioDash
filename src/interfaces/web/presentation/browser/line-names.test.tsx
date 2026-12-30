@@ -140,7 +140,7 @@ async function pick(name: string): Promise<HTMLInputElement> {
   return box;
 }
 const standing = (): (string | undefined)[] =>
-  [...host.querySelectorAll<SVGGElement>(":not(.camera-ghost) > .plot-sweep .chart-series.focused")].map(
+  [...host.querySelectorAll<SVGGElement>(":not(.camera-ghost) > .plot-sweep .chart-series[data-series].focused")].map(
     (line) => line.dataset["series"],
   );
 

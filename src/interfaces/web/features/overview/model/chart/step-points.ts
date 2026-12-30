@@ -3,6 +3,8 @@ import {
   type DailyCurve,
   curveValue,
   dailyCurve,
+  roundedCurve,
+  steppedCurve,
 } from "../../../../presentation/charts/curve/daily-curve";
 import type { MarketLine } from "../../../../../../core/prices/market-days";
 import {
@@ -170,28 +172,37 @@ export function wholeLines(
     readonly line: LineSource;
     readonly prices: Prices;
   }[],
+  /** Rounded through its points, with no step where money moved: Value of each fund. */
+  rounded = false,
 ): WholeLines {
   return new Map(
     lines.flatMap(({ id, line, prices }): [string, WholeLine][] => {
       const chart = marketChart(model, line, prices.line, prices.invested);
       const { paths, observations } = stepPoints(chart, "day");
       const daily = dailyCurve(paths, observations);
-      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily) }]];
+      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily, rounded) }]];
     }),
   );
 }
 
 /** Each step's line, worked out when it is first asked for and then remembered. */
-function steppedCurves(chart: LineSource, daily: DailyCurve): WholeLine["drawn"] {
+function steppedCurves(chart: LineSource, daily: DailyCurve, rounded: boolean): WholeLine["drawn"] {
   const made = new Map<string, DailyCurve>();
   return (step, opening) => {
-    if (step === "day") return daily;
-    const key = `${step} ${String(opening)}`;
+    if (step === "day" && !rounded) return daily;
+    const key = step === "day" ? step : `${step} ${String(opening)}`;
     const known = made.get(key);
     if (known !== undefined) return known;
     const { paths, observations } = stepPoints(chart, step, daily, opening);
-    // How much of a day is known does not depend on the step.
-    const curve = { ...(dailyCurve(paths, observations) ?? daily), factual: daily.factual, daily };
+    const own = step === "day" ? daily : steppedCurve(paths, observations, daily);
+    const points = observations.find(({ id }) => id === "value")?.points ?? [];
+    const prices = step === "day" ? paths.flatMap(({ days }) => days ?? []) : [];
+    const curve = rounded
+      ? roundedCurve(
+          own,
+          [...points, ...prices].map(({ time }) => time),
+        )
+      : own;
     made.set(key, curve);
     return curve;
   };

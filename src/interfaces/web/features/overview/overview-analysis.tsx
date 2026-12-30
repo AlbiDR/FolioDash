@@ -36,7 +36,7 @@ export function AnalysisSection(props: {
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
   /** What one point of Value of each fund stands for, as on Performance. */
   readonly step: Granularity;
-  /** Every day carries a ring, as on Performance. */
+  /** Every day with a statement or a published price carries a ring, as on Performance. */
   readonly marksDays: boolean;
   readonly years: readonly ReturnsYear[];
 }): JSX.Element {
@@ -58,6 +58,7 @@ export function AnalysisSection(props: {
             series={series}
             curves={curves}
             marksDays={props.marksDays}
+            rings="always"
             zeroFloor
             inspectionTooltip="line"
             figures={({ picked }) => <FundLegend funds={props.model.funds} picked={picked} />}

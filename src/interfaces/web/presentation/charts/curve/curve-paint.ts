@@ -2,11 +2,12 @@ import { areaShade, sideStops, STRONGEST } from "../plot/area-shade";
 import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
 import type { ChartView } from "../motion/geometry-morph";
-import { curveStrength, drawCurve, drawInvested, placedIn, STRENGTH_STOPS } from "./curve-drawing";
+import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
+import { STOPS } from "../estimate/line-strength";
 import { curveValue, type DailyCurve, mixedCurve } from "./daily-curve";
 
-export type RingKind = "statement" | "close" | "estimate";
-export const RING_KINDS: readonly RingKind[] = ["statement", "close", "estimate"];
+export type RingKind = "statement" | "close";
+export const RING_KINDS: readonly RingKind[] = ["statement", "close"];
 
 /** A point of the chosen step, drawn as a hollow ring on the line. */
 export interface Ring {
@@ -28,8 +29,6 @@ export interface CurveLine {
 export interface CurveScene {
   readonly lines: readonly CurveLine[];
   readonly radius: Readonly<Record<RingKind, number>>;
-  /** Every day in view has a ring, because each has room for one. */
-  readonly eachDay: boolean;
   /** The lowest value drawn, where the axis starts at zero whatever the lines do. */
   readonly floor?: number | undefined;
 }
@@ -150,7 +149,7 @@ function paintRings(
   };
   const share = change?.share ?? 1;
   for (const group of RING_GROUPS) {
-    const paths: Record<RingKind, string> = { statement: "", close: "", estimate: "" };
+    const paths: Record<RingKind, string> = { statement: "", close: "" };
     for (const { time, value, kind } of groups[group]) {
       const size = sizeAt(x(time), view);
       if (size > 0) {
@@ -218,25 +217,38 @@ export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView
     first ??= line;
   }
   const strength = parts.strength === null || first === null ? null : curveStrength(first.curve, view);
-  if (strength !== null) {
+  if (parts.strength !== null && first !== null) {
     put(parts.strength, "x1", plot.left.toFixed(2));
     put(parts.strength, "x2", (plot.left + plot.width).toFixed(2));
     parts.strengthStops.forEach((stop, index) => {
-      put(stop, "stop-opacity", (strength[index] ?? 1).toFixed(3));
+      put(stop, "stop-opacity", (strength?.[index] ?? 1).toFixed(3));
     });
   }
 }
 
 /** The offsets of the strength's stops, which never change. */
-export const STRENGTH_OFFSETS: readonly number[] = Array.from(
-  { length: STRENGTH_STOPS + 1 },
-  (_, index) => index / STRENGTH_STOPS,
-);
+export const STRENGTH_OFFSETS: readonly number[] = Array.from({ length: STOPS + 1 }, (_, index) => index / STOPS);
 
-/** Puts the marks that are elements of their own, the last dot and the checkpoints, where a view shows them. */
-export function placeMarks(root: Element, view: ChartView): void {
+/** Where the line a dot begins is drawn from now; null while none of it is in view. */
+function beginningOf(root: Element, id: string): { readonly x: number; readonly y: number } | null {
+  const line = root.querySelector(`[data-curve="${CSS.escape(id)}"]`)?.getAttribute("d") ?? "";
+  const [, x, y] = /^M(-?[\d.]+),(-?[\d.]+)/u.exec(line) ?? [];
+  return x === undefined || y === undefined ? null : { x: Number(x), y: Number(y) };
+}
+
+/** Puts the marks that are elements of their own, the first and last dots and the checkpoints, where a view shows them. */
+export function placeMarks(root: Element, view: ChartView, moving: boolean): void {
   const { x, y } = placedIn(view);
   for (const mark of root.querySelectorAll<SVGElement>("[data-mark]")) {
+    // While the view moves, the first dot stays on the beginning of its line, wherever that is on this frame.
+    const line = mark.dataset["first"];
+    if (moving && line !== undefined) {
+      const begins = beginningOf(root, line);
+      mark.setAttribute("visibility", begins === null ? "hidden" : "visible");
+      mark.setAttribute("cx", String(begins?.x ?? 0));
+      mark.setAttribute("cy", String(begins?.y ?? 0));
+      continue;
+    }
     const [time = NaN, value = NaN] = (mark.dataset["mark"] ?? "").split(" ").map(Number);
     const size = sizeAt(x(time), view);
     // Rounded as the chart rounds its own positions, so a mark and the reading on it are in exactly one place.

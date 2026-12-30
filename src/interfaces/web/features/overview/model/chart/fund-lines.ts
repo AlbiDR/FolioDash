@@ -112,6 +112,7 @@ export function wholeFundLines(model: Pick<OverviewModel, "dates" | "months" | "
   return wholeLines(
     model,
     model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(fund) })),
+    true,
   );
 }
 

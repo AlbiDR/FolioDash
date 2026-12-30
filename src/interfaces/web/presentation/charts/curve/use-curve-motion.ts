@@ -78,7 +78,7 @@ export function useCurveMotion(options: {
     const view = still === null ? to.view : viewAt(still.from, to.view, share);
     const scene = still === null ? to.scene : mixedScene(still.before, to.scene, share);
     paintCurve(parts.current.found, scene, view, still === null ? null : { before: still.before, share });
-    placeMarks(root, view);
+    placeMarks(root, view, still !== null);
     still?.axes?.at(view, share);
     shown.current = { view, scene };
   };

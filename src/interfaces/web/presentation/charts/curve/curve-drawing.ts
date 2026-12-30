@@ -1,5 +1,5 @@
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
-import { QUIET_STRENGTH } from "../estimate/line-strength";
+import { STOPS, strengthIn } from "../estimate/line-strength";
 import { monotoneSegments } from "../estimate/monotone";
 import type { ChartView } from "../motion/geometry-morph";
 import type { LinePiece, LineShape } from "../motion/line-shape";
@@ -222,39 +222,11 @@ export function drawInvested(curve: DailyCurve, view: ChartView, floor = -Infini
   return Number.isNaN(held) ? path : `${path}H${place(to).toFixed(2)}`;
 }
 
-/** How many places a line's strength is given at, from one side of the plot to the other. */
-export const STRENGTH_STOPS = 80;
-/** The tones of a known and an estimated stretch run into each other over this many units to each side. */
-const EASE = 12;
-
-/** How strong the line is at each stop across the plot: full where it is known, quieter where it is estimated. */
+/** How strong the line is at each stop across the plot, on its way from one step to another too; null where it is full. */
 export function curveStrength(curve: DailyCurve, view: ChartView): readonly number[] | null {
-  const { factual, first } = curve;
-  if (factual === null) return null;
-  const last = factual.length - 1;
-  const span = (view.time[1] - view.time[0]) / DAY_MILLISECONDS;
-  const start = (view.time[0] - first) / DAY_MILLISECONDS;
-  // Where a day is wider than the ease, the change from one day to the next is ease enough, and a known day keeps its own.
-  const reach = Math.max(0, (EASE * span) / view.plot.width - 0.5);
-  // What lies under the days up to each of them, so the mean around a stop is one subtraction however many it covers.
-  const base = Math.max(0, Math.floor(start - reach));
-  const sums = [0];
-  for (let day = base; day < last; day += 1)
-    sums.push((sums.at(-1) as number) + ((factual[day] as number) + (factual[day + 1] as number)) / 2);
-  const between = (at: number): number => {
-    const day = Math.min(last - 1, Math.floor(at));
-    const from = factual[day] ?? 1;
-    return from + ((factual[day + 1] ?? from) - from) * (at - day);
-  };
-  const under = (at: number): number => {
-    const day = Math.min(last, Math.floor(at));
-    return (sums[day - base] as number) + (((factual[day] as number) + between(at)) / 2) * (at - day);
-  };
-  return Array.from({ length: STRENGTH_STOPS + 1 }, (_, stop) => {
-    const at = start + (span * stop) / STRENGTH_STOPS;
-    const low = Math.min(last, Math.max(base, at - reach));
-    const high = Math.min(last, Math.max(base, at + reach));
-    const mean = high - low < 0.01 ? between(low) : (under(high) - under(low)) / (high - low);
-    return QUIET_STRENGTH + (1 - QUIET_STRENGTH) * mean;
-  });
+  const { change, tones } = curve;
+  const now = tones === null ? null : strengthIn(tones, view.time, view.plot);
+  const before = change === undefined ? null : curveStrength(change.from, view);
+  if (change === undefined || (now === null && before === null)) return now;
+  return Array.from({ length: STOPS + 1 }, (_, stop) => mix(before?.[stop] ?? 1, now?.[stop] ?? 1, change.share));
 }

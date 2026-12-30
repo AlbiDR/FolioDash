@@ -1,7 +1,9 @@
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
 import { filledReader } from "../estimate/estimated-gap-layer";
+import { monotoneReader } from "../estimate/monotone";
 import type { EstimatedGapPath } from "../estimate/estimated-gap";
+import { type LineTones, lineTones } from "../estimate/line-strength";
 import type { ChartPoint, ChartSeries } from "../line-chart-geometry";
 
 /**
@@ -19,10 +21,14 @@ export interface DailyCurve {
   readonly starts: ReadonlySet<number>;
   /** How much of each day is factual, from 0 to 1. Absent where the line has no prices, so all of it is as strong. */
   readonly factual: Float64Array | null;
+  /** Where the line is strong and where quieter; null where all of it is as strong. */
+  readonly tones: LineTones | null;
   /** Net invested on each day; not a number where it is not known. It changes only on the day money moves. */
   readonly invested: Float64Array;
   /** The line of every day, for one drawn through fewer points: the axis holds both, so another step does not move it. */
   readonly daily?: DailyCurve;
+  /** While the line changes: the one it comes from and how far it is, so its tones change with it. */
+  readonly change?: { readonly from: DailyCurve; readonly share: number };
 }
 
 const pointsOf = (series: readonly ChartSeries[], id: string): readonly ChartPoint[] =>
@@ -59,7 +65,15 @@ export function dailyCurve(
   const before = value.slice();
   for (const path of paths)
     if (path.beforeCashCents !== path.endCents) before[at(path.end)] = centsToEuros(path.beforeCashCents);
-  return { first, value, before, starts, factual: factualDays(paths, recorded, days, at), invested: held() };
+  return {
+    first,
+    value,
+    before,
+    starts,
+    factual: factualDays(paths, recorded, days, at),
+    tones: lineTones(paths),
+    invested: held(),
+  };
 
   function held(): Float64Array {
     const known = new Map(pointsOf(observations, "invested").map((point) => [at(point.time), point.value]));
@@ -81,6 +95,46 @@ function factualDays(
   return factual;
 }
 
+/**
+ * The same line rounded through its points alone, for a chart of many lines (Value of each fund): money that moves is on
+ * the way from one point to the next and no step up or down, which the dotted line beneath shows.
+ */
+export function roundedCurve(curve: DailyCurve, times: readonly number[]): DailyCurve {
+  const value = curve.value.slice();
+  let run: { x: number; y: number }[] = [];
+  const flush = (): void => {
+    const [first, last] = [run[0], run.at(-1)];
+    if (first !== undefined && last !== undefined && run.length > 1) {
+      const read = monotoneReader(run);
+      for (let day = first.x + 1; day < last.x; day += 1) value[day] = read(day) ?? (value[day] as number);
+    }
+    run = [];
+  };
+  const joined = (from: number, to: number): boolean => {
+    for (let day = from + 1; day <= to; day += 1)
+      if (curve.starts.has(day) || Number.isNaN(curve.value[day])) return false;
+    return true;
+  };
+  for (const day of [...new Set(times.map((time) => dayAt(curve, time)))].sort((left, right) => left - right)) {
+    const y = curve.value[day];
+    if (y === undefined || Number.isNaN(y)) continue;
+    const before = run.at(-1);
+    if (before !== undefined && !joined(before.x, day)) flush();
+    run.push({ x: day, y });
+  }
+  flush();
+  return { ...curve, value, before: value };
+}
+
+/** The curve of a step that draws one point for a week or a month, beside the daily line it leaves days out of. */
+export function steppedCurve(
+  paths: readonly EstimatedGapPath[],
+  observations: readonly ChartSeries[],
+  daily: DailyCurve,
+): DailyCurve {
+  return { ...(dailyCurve(paths, observations) ?? daily), daily };
+}
+
 /** The line on its way from one step to another: on each day the same share of the way between the two. */
 export function mixedCurve(from: DailyCurve, to: DailyCurve, share: number): DailyCurve {
   if (from === to || share >= 1 || from.first !== to.first || from.value.length !== to.value.length) return to;
@@ -91,6 +145,7 @@ export function mixedCurve(from: DailyCurve, to: DailyCurve, share: number): Dai
     });
   return {
     ...to,
+    change: { from, share },
     value: mix(from.value, to.value),
     before: mix(from.before, to.before),
     invested: mix(from.invested, to.invested),

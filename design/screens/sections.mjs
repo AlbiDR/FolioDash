@@ -43,7 +43,7 @@ const guide = (chart, y, width, base) => line(chart, "Grid", `M0 ${y + 0.5} L${w
 function axes(chart, w, h, lo, hi, ticks, label, years = ["2023", "2024", "2025", "2026"], reading) {
   const right = w - AXIS, bottom = h - BASE;
   const y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - 8);
-  const x = (s) => (right * (day(s) - d0)) / (d1 - d0);
+  const x = (s) => EDGE + ((right - EDGE) * (day(s) - d0)) / (d1 - d0);
   for (const t of ticks) {
     const at = Math.round(y(t));
     guide(chart, at, right + 4, t === ticks[0]);
@@ -95,15 +95,17 @@ function shading(chart, pieces, bottom) {
   add("node.set", { ids: [ref(fill)], stroke: "none", fills: [{ type: "linearGradient", stops: stops.map(([place, color]) => [place, hex(color)]), from: [0, 0.5], to: [1, 0.5] }] });
   stops.forEach(([, color], k) => bind(fill, `fills/0/stops/${k}/color`, color));
 }
+/** The lines across a chart run this far past both ends of its line, as in the app. */
+const EDGE = 4;
 /** hidden masks the axis; reading is a date being read, in the live chart's own units (data/chart-readings.json). */
 export function performanceChart(parent, w, h, live, { reading, hidden = false } = {}) {
   const chart = frame(parent, { name: "Performance chart", w, h });
   const right = w - AXIS, bottom = h - BASE, baseline = live.ticks[0][0];
-  const X = (v) => (v * right) / live.right;
+  const X = (v) => EDGE + ((v - live.left) * (right - EDGE)) / (live.right - live.left);
   const Y = (v) => 8 + ((v - 12) * (bottom - 8)) / (baseline - 12);
   // Rescales every x,y pair of a path without touching its commands.
   const fit = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${X(+x).toFixed(1)} ${Y(+y).toFixed(1)}`);
-  hatch(chart, X(live.left), right, 8, bottom);
+  hatch(chart, 0, right, 8, bottom);
   const read = reading && { ...reading, x: +X(reading.x).toFixed(1), dots: reading.dots.map(([y, color]) => [+Y(y).toFixed(1), color]) };
   const isRead = ([x]) => reading && Math.abs(x - reading.x) < 0.5, marked = live.diamonds.find(isRead);
   if (marked) read.checkpoint = +Y(marked[1]).toFixed(1);
@@ -121,9 +123,12 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
   const small = w < 400 ? 0.7 : 0.85; // the marks stay in proportion to the plot
   live.rings.forEach(([x, y, r], i) => {
     if (i === live.rings.length - 1) dot("Latest statement", x, y, 4.5, "color/accent", "color/surface", 2);
-    else dot(r === 4 ? "Month close" : "Statement", x, y, r * small, "color/surface", "color/accent", r === 4 ? 1.75 : 1.25);
+    if (i === 0) return;
+    if (i < live.rings.length - 1) dot(r === 4 ? "Month close" : "Statement", x, y, r * small, "color/surface", "color/accent", r === 4 ? 1.75 : 1.25);
   });
+  if (live.invested) dot("First net invested", ...live.invested.match(/-?[\d.]+/g).slice(0, 2).map(Number), 4.5, "color/muted", "color/surface", 2);
   if (live.invested) dot("Latest net invested", ...live.investedEnd, 4.5, "color/muted", "color/surface", 2);
+  dot("First value", ...live.rings[0].slice(0, 2), 4.5, "color/accent", "color/surface", 2); // a line begins with the solid dot it ends with, over that of net invested
   for (const [x, y] of live.diamonds) if (!isRead([x])) checkpoint(chart, X(x), Y(y));
   if (read) drawReading(chart, { w, h, bottom, right }, read);
 }
@@ -142,7 +147,9 @@ function fundChart(parent, w, h, { picked = [], scale = WHOLE, read, hidden } = 
   const drawn = (f) => picked.length === 0 || picked.includes(f.name), funds = D.model.funds.filter(drawn);
   for (const f of funds) line(chart, f.name + " net invested", steps(points(f.plotted.shownNetInvested)), D.fundColor(f), 1, { dashes: [1, 3] });
   for (const f of funds) line(chart, f.name, curve(points(f.plotted.values)), D.fundColor(f), picked.length ? 2.5 : 1.25);
-  for (const f of D.held.filter(drawn)) rect(chart, { name: f.name + " latest", ellipse: true, fill: D.fundColor(f), x: x(D.model.dates.at(-1)) - 3.5, y: y(f.latest.value / 100) - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5 });
+  const end = (f, name, at, top) => rect(chart, { name: f.name + name, ellipse: true, fill: D.fundColor(f), x: at - 3.5, y: top - 3.5, w: 7, h: 7, stroke: "color/surface", strokeWidth: 1.5 });
+  for (const f of funds) end(f, " first", ...points(f.plotted.values).find((point) => point !== null));
+  for (const f of D.held.filter(drawn)) end(f, " latest", x(D.model.dates.at(-1)), y(f.latest.value / 100));
   if (!reading) return;
   const shown = picked.length ? funds : [];
   const rows = shown.map((f) => [f.name, hidden ? D.hide() : D.eur(f.values[i]), D.fundColor(f)]);

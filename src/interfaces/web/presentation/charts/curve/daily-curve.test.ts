@@ -4,7 +4,7 @@ import { filledValue } from "../estimate/estimated-gap-layer";
 import type { ChartSeries } from "../line-chart-geometry";
 import type { ChartView } from "../motion/geometry-morph";
 import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
-import { curveExtent, dailyCurve, type DailyCurve, mixedCurve } from "./daily-curve";
+import { curveExtent, dailyCurve, type DailyCurve, mixedCurve, roundedCurve, steppedCurve } from "./daily-curve";
 
 const DAY = 86_400_000;
 const at = (day: number): number => day * DAY;
@@ -81,10 +81,24 @@ describe("one curve for a whole history", () => {
   });
 });
 
+describe("a line rounded through its points", () => {
+  it("passes every point with no step where money moved, and stays apart where it starts anew", () => {
+    const curve = made();
+    const rounded = roundedCurve(curve, [at(0), at(10), at(20), at(30)]);
+    for (const day of [0, 10, 20, 30]) expect(rounded.value[day]).toBe(curve.value[day]);
+    expect(rounded.before).toBe(rounded.value);
+    // 1,000 to 1,500 all the way, where the line with its step reads 1,100 on the day before.
+    expect(rounded.value[5]).toBeCloseTo(1250, 0);
+    expect(rounded.value[9]).toBeGreaterThan(1300);
+    expect(Number.isNaN(rounded.value[15])).toBe(true);
+    expect(rounded.invested).toBe(curve.invested);
+  });
+});
+
 describe("a line on its way from one step to another", () => {
   const straight = (value: number, days = 5): DailyCurve => {
     const line = Float64Array.from({ length: days }, () => value);
-    return { first: 0, value: line, before: line, starts: new Set(), factual: null, invested: line };
+    return { first: 0, value: line, before: line, starts: new Set(), factual: null, tones: null, invested: line };
   };
 
   it("has gone the same share of the way on every day, and is the new line at the end", () => {
@@ -117,7 +131,15 @@ describe("a curve drawn in a view", () => {
 
   it("keeps the highest and the lowest day where many days share a place", () => {
     const days = Float64Array.from({ length: 2000 }, (_, day) => (day === 777 ? 1450 : day === 1234 ? 550 : 1000));
-    const curve: DailyCurve = { first: 0, value: days, before: days, starts: new Set(), factual: null, invested: days };
+    const curve: DailyCurve = {
+      first: 0,
+      value: days,
+      before: days,
+      starts: new Set(),
+      factual: null,
+      tones: null,
+      invested: days,
+    };
     const shown = view(0, 1999);
     const heights = ends(drawCurve(curve, shown).line).map(([, y]) => y);
     expect(Math.min(...heights)).toBeCloseTo(placedIn(shown).y(1450), 1);
@@ -160,11 +182,38 @@ describe("a curve drawn in a view", () => {
     );
   });
 
+  it("has one tone for each stretch between two points of a week or month, by how much of it is known", () => {
+    const daily = made(true);
+    // Two stretches of ten days, of which a half and all are known.
+    const known = (from: number, days: number) =>
+      Array.from({ length: days }, (_, day) => ({ time: at(from + 1 + day), cents: 0, priced: 1, held: 1 }));
+    const stretch = (from: number, days: number) => ({
+      ...(paths[0] as (typeof paths)[number]),
+      ...{
+        start: at(from),
+        middle: at(from + 5),
+        end: at(from + 10),
+        stepped: true as const,
+        known: known(from, days),
+      },
+    });
+    const points = [0, 10, 20].map((day) => ({ time: at(day), value: 1000 }));
+    const series: readonly ChartSeries[] = [{ id: "value", label: "Value", points }];
+    const curve = steppedCurve([stretch(0, 4), stretch(10, 9)], series, daily);
+    const strength = curveStrength(curve, view(0, 20)) ?? [];
+    for (const stop of [0, 20, 60]) expect(strength[stop], String(stop)).toBeCloseTo(0.7, 5);
+    for (const stop of [100, 140, 160]) expect(strength[stop], String(stop)).toBeCloseTo(1, 5);
+    // On its way from the daily line it has gone the same share of the way in tone.
+    const [from, to] = [curveStrength(daily, view(0, 10)) ?? [], curveStrength(curve, view(0, 10)) ?? []];
+    const half = curveStrength({ ...curve, change: { from: daily, share: 0.5 } }, view(0, 10)) ?? [];
+    expect(half[32]).toBeCloseTo(((from[32] ?? 0) + (to[32] ?? 0)) / 2, 5);
+  });
+
   it("is as strong everywhere without prices, and quieter between known days with them", () => {
     expect(curveStrength(made(), view(0, 10))).toBeNull();
     const strength = curveStrength(made(true), view(0, 10)) ?? [];
-    expect(strength[0]).toBe(1);
-    expect(strength[32]).toBeCloseTo(0.7, 5);
-    expect(strength[16]).toBeCloseTo(0.4, 5);
+    expect(strength[0]).toBeCloseTo(1, 3);
+    expect(strength[64]).toBeCloseTo(0.7, 2);
+    expect(strength[32]).toBeCloseTo(0.4, 5);
   });
 });

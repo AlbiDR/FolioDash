@@ -1,11 +1,13 @@
 import { staysNearest } from "../../shared/motion/page/past-border";
 import { type FundColor, fundClass } from "../fund-color";
 
+/** How far the lines across a chart run past each end of its line: the same on both sides (owner, 2026-12-30). */
+export const GUIDE_OVERHANG = 4;
 // Value labels sit on the right, inside the card, as in Apple's Stocks.
 export const LAYOUT = {
   width: 720,
   height: 300,
-  margin: { top: 12, right: 78, bottom: 28, left: 8 },
+  margin: { top: 12, right: 78, bottom: 28, left: GUIDE_OVERHANG },
 } as const;
 /** The tallest the plot grows to fill a card, so a very tall neighbour cannot stretch it past a readable shape. */
 export const FILL_MAX_HEIGHT = 600;

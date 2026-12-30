@@ -127,6 +127,16 @@ The list is [window-widths.ts](../../src/interfaces/web/shared/ui/window/window-
 - **UI-53. The value axis uses round steps.** Its lowest and highest labels are not data points. _Tested._
 - **UI-54. Net invested is told apart by its dash,** not only by its color. _By eye._
 
+What a line chart shows. These are core: no gain in speed or simplicity is worth losing one, and a change to any of them needs the owner's yes first, with the loss named in plain words.
+
+- **UI-55. The line follows its step.** Day, Week and Month each draw the line through their own points, so another step changes its shape. _Tested on every line chart and period._
+- **UI-56. A point stands on an exact date:** every day by Day, every Sunday by Week, the last day of every month by Month. No statement, price or import moves, replaces or adds one. _Tested._
+- **UI-57. A ring means a known value,** from a statement or a published price. An estimate never has one. _Tested._
+- **UI-58. A line begins and ends with a solid dot,** on an estimate too, both as close to the edge of the chart. _Tested, also while the period changes._
+- **UI-59. Every period follows the same rules.** Nothing is hidden or changed because a period is long. _Tested._
+- **UI-60. The shading stays:** the color under the line, and the line quieter where less is known, with one tone between two points of a week or month. _Tested._
+- **UI-61. Before a chart is rebuilt, it is compared with the released one** on every chart, period and step, and every difference is shown to the owner. _By eye._
+
 ## 13. When you change something
 
 1. Check at phone and desktop width, in light and dark, with amounts hidden and with large text.
