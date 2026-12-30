@@ -5,7 +5,7 @@
  * Kept: the letters both titles share at the start and the end stay where they are; only the part that differs
  * cross-blurs in one grid cell while its width eases to the new text; the plain text is put back once it settles; the
  * text being morphed to is the source of truth, so a quick second change starts from the right words.
- * Departures, recorded in docs/design/ui-system.md: a Preact component that owns its text node; FolioDash motion tokens
+ * Departures, recorded in docs/design/ui-history.md: a Preact component that owns its text node; FolioDash motion tokens
  * (shared/ui/motion/arrival.css) instead of the source's own variables; a change of mind midway turns the morph round; a
  * title that takes two lines crosses whole; reduced motion swaps the words at once.
  */

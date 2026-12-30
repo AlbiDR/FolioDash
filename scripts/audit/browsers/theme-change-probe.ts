@@ -1,7 +1,7 @@
 // What a theme change does to the sample notice and to the presses made while it runs, in any engine (cross-engine.ts). The new theme is
 // revealed as one circle (src/interfaces/web/app/toolbar/theme-morph.ts), so nothing on the notice may start to move or
 // fade, during the reveal or when it ends. WebKit once restarted the notice's colours from its anchored icon's style at
-// that end, a grey flash (docs/design/ui-system.md, 2026-12-08). The theme is flipped twice, so it ends where it began.
+// that end, a grey flash (docs/design/ui-history.md, 2026-12-08). The theme is flipped twice, so it ends where it began.
 import { setTimeout as delay } from "node:timers/promises";
 import type { Browser, Page } from "playwright";
 import { WAIT, untilTrue } from "../../lib/audit-timing.ts";

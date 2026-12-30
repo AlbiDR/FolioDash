@@ -6,7 +6,7 @@
  *
  * Kept: the sun and moon icon built from a bitten disc and its rays, each part animated from its old computed pose
  * with the Web Animations API, and the new theme spreading from the pressed half as a circle through a view transition.
- * Departures, recorded in docs/design/ui-system.md: Preact instead of React; FolioDash tokens for colour, shape and
+ * Departures, recorded in docs/design/ui-history.md: Preact instead of React; FolioDash tokens for colour, shape and
  * every duration and easing instead of Tailwind classes and literal milliseconds; two halves, as the owner chose: the
  * icon flips between light and dark, and Auto follows the device; the theme lives in the color-scheme meta tag (shared/tokens.css) instead of a
  * `dark` class; named view-transition elements are unnamed during the reveal so the toolbar and sidebar are revealed

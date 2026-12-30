@@ -3,7 +3,7 @@
  * Source: the owner's draft of components/kokonutui/switch-button.tsx (React, Tailwind, View Transitions).
  *
  * The motion of the theme control (theme-switch.tsx): the icon parts' morph from their drawn pose and the circle reveal
- * of the new theme. Departures from the draft are listed in theme-switch.tsx and docs/design/ui-system.md.
+ * of the new theme. Departures from the draft are listed in theme-switch.tsx and docs/design/ui-history.md.
  */
 import { flushSync } from "preact/compat";
 import { prefersReducedMotion } from "../../shared/motion/reduced-motion";

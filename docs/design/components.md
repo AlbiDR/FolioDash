@@ -4,7 +4,7 @@ Every shared building block of the interface, on one page: what it is, what it r
 
 The tables under [Catalogue](#catalogue) are generated from the code. Each building block describes itself where it is written, so the catalogue cannot drift from it: change a description in its source file, then run `npm run docs:components`. `npm run verify:docs` fails while this page is out of date, and while a file in `shared/controls/`, `shared/hooks/` or directly in `presentation/` has no entry.
 
-Why each one looks and behaves as it does is recorded in the [UI system](ui-system.md), and its search across the approved libraries in the [Astryx reference](astryx-reference.md). Motion has its own rules in the [motion layer](motion-layer.md).
+The rules they follow are in the [UI system](ui-system.md). Why each one looks and behaves as it does is recorded in the [UI history](ui-history.md), and its search across the approved libraries in the [Astryx reference](astryx-reference.md). Motion has its own rules in the [motion layer](motion-layer.md).
 
 ## One piece, one component
 
@@ -134,7 +134,7 @@ Make it only when its shape can be predicted. With one use and no risk above, wa
 | `field-control`          | an `<input>`, `<select>` or `<textarea>` that does not take Field's `control`                                                       | Field, or the field component for the kind of answer                         |
 | `date-input`             | `<input type="date">`                                                                                                               | DateField                                                                    |
 | `checkbox-input`         | `<input type="checkbox">`                                                                                                           | CheckField, or ConsentAction                                                 |
-| `radio-input`            | `<input type="radio">`                                                                                                              | RadioChoices                                                                 |
+| `radio-input`            | `<input type="radio">`                                                                                                              | YesOrNo or RangeSelector                                                     |
 | `file-input`             | `<input type="file">`                                                                                                               | FilePicker                                                                   |
 | `browser-confirm`        | the browser's `confirm()`                                                                                                           | ConfirmAction, or ConsentAction                                              |
 | `before-unload`          | a `beforeunload` listener                                                                                                           | useLeaveGuard                                                                |

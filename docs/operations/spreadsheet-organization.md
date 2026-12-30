@@ -131,7 +131,7 @@ A device keeps the spreadsheet it found first. When an account has two, for exam
 
 ## The market prices file
 
-Built on `beta` on 2026-12-29 and checked with synthetic providers only. A person turns it on under Market prices in Your data (`features/account/prices/`), or from the offer on the Portfolio (`app/portfolio/price-offer.tsx`). The value charts draw them (`docs/design/ui-system.md`, "Published prices on the value lines"); no figure reads them.
+Built on `beta` on 2026-12-29 and checked with synthetic providers only. A person turns it on under Market prices in Your data (`features/account/prices/`), or from the offer on the Portfolio (`app/portfolio/price-offer.tsx`). The value charts draw them (`docs/design/ui-history.md`, "Published prices on the value lines"); no figure reads them.
 
 1. Published fund prices between the bank statements are kept in a spreadsheet of their own, `FolioDash market prices`, found by its tag (`foliodash` = `prices-v1`). It is made in the FolioDash folder when the app knows it, and otherwise simply in Google Drive. The portfolio spreadsheet is never written for it, and every bank statement stays the only record of its own day. The app's figures of now use the newest price, so they can be newer than this spreadsheet's own table, which shows the last statement.
 2. It has three tabs, however many funds there are: `Prices` (a day in each row, a fund in each column), `Funds` (what was asked and found for each fund) and a hidden `Work` tab.

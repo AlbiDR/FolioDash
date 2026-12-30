@@ -23,7 +23,8 @@ How the interface looks, moves and is organised.
 | Document                                               | Covers                                                                                                                           |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | [Shared components](design/components.md)              | Every shared component, generated from the code, and the rule that each piece exists once: who owns what, when to make a new one |
-| [UI system](design/ui-system.md)                       | Screen structure, type roles, shape and button rules, shared parts, container and hover policy, per-screen rules                 |
+| [UI system](design/ui-system.md)                       | The rules of the interface that hold today, numbered (`UI-1` to `UI-54`), with what checks each one                              |
+| [UI history](design/ui-history.md)                     | The former UI system page: what was decided, why, what was measured and what was refused                                         |
 | [Interaction coverage](design/interaction-coverage.md) | The feedback contract for every control, the source inventory and the state-by-state coverage                                    |
 | [Motion layer](design/motion-layer.md)                 | Shared motion primitives, stylesheet owners and the proof a motion change needs                                                  |
 | [Polished by default](design/polished-by-default.md)   | Motion by role as the default authoring layer: the audit, the eight phases and their decisions                                   |
@@ -53,16 +54,16 @@ How the project is run, verified, configured and released.
 
 ### Product behaviour
 
-| Document                                                           | Covers                                                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| [Work expenses](operations/work-expenses.md)                       | The tracker's scope, day meanings, reporting definitions, checked Google records, backup and recovery, and evidence |
-| [Starting from Excel history](operations/importing-history.md)     | Multiple bank exports, one-statement-per-sheet workbooks, review, confirmation and interrupted-save recovery        |
-| [Demo mode](operations/demo-mode.md)                               | The made-up Google account: how it starts, what it can show, and what keeps it apart from a person's own data       |
-| [FolioDash Beta and Dev](operations/local-apps.md) | The two apps installed from this machine: the finished build and the source being edited, what each keeps apart and its limits |
-| [Checkpoints](operations/checkpoints.md)                           | Value-only checkpoints: what they are, where they are stored, saving and recovery                                   |
-| [Spreadsheet organization](operations/spreadsheet-organization.md) | Cell formatting, duplicate consolidation and versioned maintenance of the workbook views                            |
-| [Installable app](operations/pwa.md)                               | Manifest, icons, service worker, offline behaviour and what is verified                                             |
-| [Privacy policy evidence](operations/privacy-policy.md)            | The evidence behind each claim on the published privacy page                                                        |
+| Document                                                           | Covers                                                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Work expenses](operations/work-expenses.md)                       | The tracker's scope, day meanings, reporting definitions, checked Google records, backup and recovery, and evidence            |
+| [Starting from Excel history](operations/importing-history.md)     | Multiple bank exports, one-statement-per-sheet workbooks, review, confirmation and interrupted-save recovery                   |
+| [Demo mode](operations/demo-mode.md)                               | The made-up Google account: how it starts, what it can show, and what keeps it apart from a person's own data                  |
+| [FolioDash Beta and Dev](operations/local-apps.md)                 | The two apps installed from this machine: the finished build and the source being edited, what each keeps apart and its limits |
+| [Checkpoints](operations/checkpoints.md)                           | Value-only checkpoints: what they are, where they are stored, saving and recovery                                              |
+| [Spreadsheet organization](operations/spreadsheet-organization.md) | Cell formatting, duplicate consolidation and versioned maintenance of the workbook views                                       |
+| [Installable app](operations/pwa.md)                               | Manifest, icons, service worker, offline behaviour and what is verified                                                        |
+| [Privacy policy evidence](operations/privacy-policy.md)            | The evidence behind each claim on the published privacy page                                                                   |
 
 ### Google and onboarding
 

@@ -1,8 +1,8 @@
 # Elevation scale proposal
 
-Status: **Proposal, 2026-12-19. The hero and float tokens are built and pushed (`f80f498`); the card tier is amended to variant E after the owner's side-by-side pick, built and uncommitted. Decisions and the not-verified list are recorded in [UI system](ui-system.md#elevation-2026-12-19).**
+Status: **Proposal, 2026-12-19. The hero and float tokens are built and pushed (`f80f498`); the card tier is amended to variant E after the owner's side-by-side pick, built and uncommitted. Decisions and the not-verified list are recorded in [UI history](ui-history.md#elevation-2026-12-19).**
 
-This proposes a small, layered elevation scale for the surfaces that float, and leaves the surfaces that do not float alone. It builds on the depth tiers in [UI system](ui-system.md) (amendment 4: a surface takes exactly one tier) and does not replace them.
+This proposes a small, layered elevation scale for the surfaces that float, and leaves the surfaces that do not float alone. It builds on the depth tiers in [UI history](ui-history.md) (amendment 4: a surface takes exactly one tier) and does not replace them.
 
 ## Why
 
@@ -27,7 +27,7 @@ Astryx and the approved component libraries were not searched for an elevation p
 
 ## Proposal
 
-> Superseded on 2026-12-24 by the approved design: `shared/tokens.css` holds the depth of each tier, and [UI system](ui-system.md), "Colors and depth of the approved design", says how it is used. `--depth-flat` and `--shadow-tint` below no longer exist. The text is kept as the record of the proposal.
+> Superseded on 2026-12-24 by the approved design: `shared/tokens.css` holds the depth of each tier, and [UI history](ui-history.md), "Colors and depth of the approved design", says how it is used. `--depth-flat` and `--shadow-tint` below no longer exist. The text is kept as the record of the proposal.
 
 ### Tiers
 
@@ -80,7 +80,7 @@ No change to the look. Dark keeps its edge and one dark shadow, as now (`0 14px 
 - **Fallbacks:** forced colours keep `--glass-shadow: none` for the new float token; reduced transparency keeps its opaque surfaces.
 - **Motion:** card hover keeps its shadow and colour transitions, which UXC-12 allows as paint-only. If a measured frame cost appears on the dense Holdings or Month by month screens, move the shadow to the opacity of a pseudo-element as the layered-shadow guide suggests. Prove it with frame measurements in Chromium and WebKit, per [Motion layer](motion-layer.md).
 - **Interaction inventory:** regenerate it and run the rendered audit if any control's hover or focus shadow changes.
-- **Gates:** `npm run verify`, `npm run audit:*` on a fresh `npm run build`, and the record of this change in [UI system](ui-system.md) as an amendment, with the departure recorded.
+- **Gates:** `npm run verify`, `npm run audit:*` on a fresh `npm run build`, and the record of this change in [UI history](ui-history.md) as an amendment, with the departure recorded.
 
 ## Not decided
 

@@ -1,6 +1,6 @@
 // Theme journey: the new theme spreads from the control through a growing hole in the old theme's picture. A second press on
 // the control sends it back from where it is, and a press anywhere else ends it and is the page's own
-// (app/toolbar/theme-presses.ts, docs/design/ui-system.md, Theme reveal). The presses are real pointer input, because a
+// (app/toolbar/theme-presses.ts, docs/design/ui-history.md, Theme reveal). The presses are real pointer input, because a
 // scripted click() lands on the control itself and would not notice a picture that takes the pointer.
 import type { JourneyContext } from "./browser-steps.ts";
 

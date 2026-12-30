@@ -239,7 +239,7 @@
   --shape-sm: 8px;
   --shape-md: 12px;
   --shape-lg: 16px;
-  /* The shell (the sidebar frame and the page header) uses the card radius. Lowered from 20px on 2026-11-28 (UI system amendment 3). */
+  /* The shell (the sidebar frame and the page header) uses the card radius. Lowered from 20px on 2026-11-28 (UI history, amendment 3). */
   --shape-xl: var(--shape-lg);
   --shape-full: 999px;
 

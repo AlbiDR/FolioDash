@@ -1,6 +1,6 @@
 // Route change journey: what stays on screen across a page change stays still. The sample notice carries on with its new
 // words instead of arriving again over the page-change transition, and neither the toolbar nor the notice's top edge
-// moves while the page changes (its height follows its words) (docs/design/ui-system.md, rule 17).
+// moves while the page changes (its height follows its words) (docs/design/ui-history.md, rule 17).
 import type { JourneyContext } from "./browser-steps.ts";
 
 interface Watch {
