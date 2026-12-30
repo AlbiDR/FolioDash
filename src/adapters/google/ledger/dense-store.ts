@@ -15,10 +15,31 @@ import {
   readDenseHistory,
 } from "../../ledger/dense-ledger-rows";
 import { prepareDenseRevise } from "../../ledger/dense-ledger-revise";
-import { DENSE_ORDERED_SCHEMA } from "../../ledger/row-ledger-record";
+import { DENSE_ORDERED_SCHEMA, type LedgerRow } from "../../ledger/row-ledger-record";
 import { DamagedLedger, LedgerUpdateRequired } from "../../ledger/row-ledger-decode";
 import type { RowLedgerStore } from "../../ledger/row-ledger-store";
 import type { BufferedRowSheet } from "./buffered-row-sheet";
+
+/** The rows that last passed every check, and what they hold. */
+let passed: { readonly rows: readonly LedgerRow[]; readonly history: DenseHistory } | null = null;
+
+const sameRow = (row: LedgerRow, other: LedgerRow | undefined): boolean =>
+  row.payload === other?.payload &&
+  row.checksum === other.checksum &&
+  row.type === other.type &&
+  row.revision === other.revision;
+
+/**
+ * The checked history. One visit reads the sheet several times, for the page, a backup and the archive. Rows that are the
+ * same to the letter as the ones that last passed hold the same history; any other rows are checked in full.
+ */
+function checkedHistory(rows: readonly LedgerRow[]): DenseHistory {
+  if (passed?.rows.length === rows.length && passed.rows.every((row, index) => sameRow(row, rows[index])))
+    return passed.history;
+  const history = readDenseHistory(rows);
+  passed = { rows: [...rows], history };
+  return history;
+}
 
 /** Format-aware store for checked reads and explicitly enabled append or device recovery. */
 export class DenseStore implements LedgerStore {
@@ -35,7 +56,7 @@ export class DenseStore implements LedgerStore {
   }
 
   private history(): DenseHistory {
-    return (this.checked ??= readDenseHistory(this.sheet.readRows()));
+    return (this.checked ??= checkedHistory(this.sheet.readRows()));
   }
 
   load(): LoadResult {
@@ -66,7 +87,7 @@ export class DenseStore implements LedgerStore {
     if (this.kind === "restore") {
       const pending = prepareDenseRestore(this.history(), next, receipt, DENSE_ORDERED_SCHEMA);
       this.sheet.appendRows(pending);
-      this.checked = readDenseHistory(this.sheet.readRows());
+      this.checked = checkedHistory(this.sheet.readRows());
     } else {
       if (sources.length > 1) throw new Error("A dense append can retain only its own bank statement.");
       const previous = this.history();
@@ -84,7 +105,7 @@ export class DenseStore implements LedgerStore {
   /** Takes back every observation from `kept` on and appends `next`'s in their place, as one write. */
   revise(next: LedgerState, receipt: CommandReceipt, kept: number, supersedes: boolean, source?: SourceRecord): void {
     this.sheet.appendRows(prepareDenseRevise(this.history(), next, receipt, kept, supersedes, source));
-    this.checked = readDenseHistory(this.sheet.readRows());
+    this.checked = checkedHistory(this.sheet.readRows());
   }
 
   /** What the latest change took back, or `null` when the latest change took nothing back. */

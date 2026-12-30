@@ -20,6 +20,7 @@ import { parseIsin } from "../../../../core/values/isin";
 import { EMPTY_LEDGER, type LedgerState, type StatementCadence } from "../../../../core/portfolio/ledger";
 import { type EuroCents, ZERO_CENTS, toEuroCents } from "../../../../core/values/money";
 import type { OverviewModel } from "../../features/overview/model/overview-model";
+import { memoizeLast } from "../../shared/memo";
 import { overviewFromLedger } from "../session/overview-from-ledger";
 import type { StatementUnits } from "../../../../core/portfolio/share-price";
 
@@ -121,7 +122,7 @@ function ledgerFor(
   dates: readonly IsoDate[],
   monthsAt: (index: number) => number = (index) => index,
   cadence: StatementCadence = "monthly",
-  recorded: (statement: DemoStatement) => void = () => undefined,
+  recorded: (statement: DemoStatement) => void,
 ): LedgerState {
   let ledger = EMPTY_LEDGER;
   let previous = -Infinity;
@@ -241,19 +242,30 @@ function setupOf(variant: DemoVariant): DemoSetup | null {
   }
 }
 
+interface DemoHistory {
+  readonly ledger: LedgerState;
+  readonly statements: readonly DemoStatement[];
+}
+
+/** A variant's whole history, recorded once: demo mode asks for it for the sheet, the checkpoints and every fund's prices. */
+const historyOf = memoizeLast((variant: DemoVariant): DemoHistory => {
+  const setup = setupOf(variant);
+  if (setup === null) return { ledger: EMPTY_LEDGER, statements: [] };
+  const statements: DemoStatement[] = [];
+  const ledger = ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence, (statement) =>
+    statements.push(statement),
+  );
+  return { ledger, statements };
+});
+
 /** The synthetic ledger behind a demo variant, built by the real ledger rules. */
 export function demoLedger(variant: DemoVariant): LedgerState {
-  const setup = setupOf(variant);
-  return setup === null ? EMPTY_LEDGER : ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence);
+  return historyOf(variant).ledger;
 }
 
 /** The same history as the statements it was recorded from, oldest first, for an account that has to hold them. */
-export function demoStatements(variant: DemoVariant): DemoStatement[] {
-  const setup = setupOf(variant);
-  const statements: DemoStatement[] = [];
-  if (setup !== null)
-    ledgerFor(setup.specs, setup.dates, setup.monthsAt, setup.cadence, (statement) => statements.push(statement));
-  return statements;
+export function demoStatements(variant: DemoVariant): readonly DemoStatement[] {
+  return historyOf(variant).statements;
 }
 
 /** What one share cost when the fund was bought at `month`: a price drawn from its code, moved as the fund's own growth. */

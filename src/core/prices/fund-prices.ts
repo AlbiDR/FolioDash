@@ -120,6 +120,40 @@ function worth(units: Decimal, price: Decimal, value: EuroCents): boolean {
  * a price that was corrected later, so the fund matches when at least as many statements agree as do not.
  */
 export function priceVerdict(series: PriceSeries, stated: readonly StatedPrice[]): PriceVerdict {
+  const known = verdicts.get(series) ?? new WeakMap<readonly StatedPrice[], PriceVerdict>();
+  verdicts.set(series, known);
+  const verdict = known.get(stated) ?? verdictOf(series, stated);
+  known.set(stated, verdict);
+  return verdict;
+}
+
+/** The verdicts already given. Neither list ever changes, so the same two have the same verdict. */
+const verdicts = new WeakMap<PriceSeries, WeakMap<readonly StatedPrice[], PriceVerdict>>();
+
+/** Where the first price from a day on stands in the series, which is in the order of its days. */
+function indexFrom(series: PriceSeries, day: IsoDate): number {
+  let [low, high] = [0, series.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if ((series[middle] as PublishedPrice).date < day) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** The prices published from one day to another, both included. */
+function pricesWithin(series: PriceSeries, first: IsoDate, last: IsoDate): readonly Decimal[] {
+  const found: Decimal[] = [];
+  for (let index = indexFrom(series, first); index < series.length; index++) {
+    const { date, price } = series[index] as PublishedPrice;
+    if (date > last) break;
+    const read = parseDecimal(price);
+    if (read !== null) found.push(read);
+  }
+  return found;
+}
+
+function verdictOf(series: PriceSeries, stated: readonly StatedPrice[]): PriceVerdict {
   const scale = Math.max(
     LEAST_DECIMALS,
     Math.min(scaleOf(series.map(({ price }) => price)), scaleOf(stated.map(({ price }) => price))),
@@ -132,9 +166,7 @@ export function priceVerdict(series: PriceSeries, stated: readonly StatedPrice[]
   let different = 0;
   for (const statement of stated) {
     const first = addDays(statement.date, -PRICE_AGE_DAYS);
-    const near = series
-      .filter(({ date }) => first !== null && date >= first && date <= statement.date)
-      .flatMap(({ price }) => parseDecimal(price) ?? []);
+    const near = first === null ? [] : pricesWithin(series, first, statement.date);
     const price = parseDecimal(statement.price ?? "");
     const units = parseDecimal(statement.units ?? "");
     const agrees =
