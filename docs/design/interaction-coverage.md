@@ -147,8 +147,7 @@ One row is a source template; a fund-link template can render many controls. All
 | d9dee6c8cf89-2 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
 | 10f4a7df280f-1 | [app-chrome.tsx:277](../../src/interfaces/web/app/app-chrome.tsx#L277) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:333](../../src/interfaces/web/app/app.tsx#L333) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
-| 0b8ca27c6e60-1 | [app.tsx:389](../../src/interfaces/web/app/app.tsx#L389) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:160](../../src/interfaces/web/app/app.tsx#L160) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 00a3870d80ec-1 | [page-change.test.tsx:25](../../src/interfaces/web/app/browser/page-change.test.tsx#L25) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | 76d0b6823b85-1 | [page-change.test.tsx:78](../../src/interfaces/web/app/browser/page-change.test.tsx#L78) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
@@ -157,6 +156,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 20c78aa57dd9-1 | [page-change.test.tsx:209](../../src/interfaces/web/app/browser/page-change.test.tsx#L209) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | e2962888f853-1 | [page-change.test.tsx:259](../../src/interfaces/web/app/browser/page-change.test.tsx#L259) | button / action | Act | SOURCE CLASSIFIED; STATES OPEN |
 | 1860f2cd30dd-1 | [sidebar-place.test.tsx:46](../../src/interfaces/web/app/browser/sidebar-place.test.tsx#L46) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
+| f6996d6301b4-1 | [leave-notice.tsx:19](../../src/interfaces/web/app/navigation/leave-notice.tsx#L19) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
 | bf031ce4f080-1 | [price-offer.tsx:53](../../src/interfaces/web/app/portfolio/price-offer.tsx#L53) | button / action | Add real prices | SOURCE CLASSIFIED; STATES OPEN |
 | e2b68abf86dc-1 | [price-offer.tsx:62](../../src/interfaces/web/app/portfolio/price-offer.tsx#L62) | button / action | No thanks | SOURCE CLASSIFIED; STATES OPEN |
 | 914eb4fe89c1-1 | [price-offer.tsx:77](../../src/interfaces/web/app/portfolio/price-offer.tsx#L77) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |

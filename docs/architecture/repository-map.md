@@ -65,6 +65,8 @@ src/
         ├── app/
         │   ├── browser/
         │   ├── demo/
+        │   ├── navigation/
+        │   ├── pages/
         │   ├── platform/
         │   ├── portfolio/
         │   ├── session/
