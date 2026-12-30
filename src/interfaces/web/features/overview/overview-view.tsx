@@ -198,7 +198,14 @@ export function OverviewView(props: {
 
       {settled && (
         <>
-          <AnalysisSection model={props.model} range={props.range} bars={bars} step={step.step} years={years} />
+          <AnalysisSection
+            model={props.model}
+            range={props.range}
+            bars={bars}
+            step={step.step}
+            marksDays={step.chartProps.marksDays === true}
+            years={years}
+          />
 
           <AboutDataCard
             dates={props.model.dates}

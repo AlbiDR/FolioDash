@@ -107,7 +107,7 @@ export function useCurveMotion(options: {
       if (clock !== null) {
         options.frame.current?.setAttribute("clip-path", `url(#${options.clip})`);
         const live = { value: options.axes.value.current, time: options.axes.time.current };
-        const axes = rideAxes(live, copied.axes, !hidden && !copied.hidden);
+        const axes = rideAxes(live, copied.axes, { from: last.view, to: view }, !hidden && !copied.hidden);
         moving.current = { from: last.view, before: last.scene, axes, clock, frame: 0 };
         tick();
         return;

@@ -13,7 +13,7 @@ const HELD_STEPS: readonly HeldStep[] = [
   ...CHART_RANGE_IDS.flatMap((range) => GRANULARITIES.map((option): HeldStep => `${range} ${option.id}`)),
 ];
 
-type StepProps = Pick<ComponentProps<typeof LineChart>, "interval" | "pageTarget">;
+type StepProps = Pick<ComponentProps<typeof LineChart>, "interval" | "marksDays" | "pageTarget">;
 
 function pointNote(points: Granularity | undefined, market: boolean): string {
   const prices = market ? " Days named Market use published prices." : "";
@@ -66,6 +66,7 @@ export function usePointStep(
                 setHeld(`${range} ${id as Granularity}`);
               },
             },
+            marksDays: points === "day",
             pageTarget: (time: number, direction: 1 | -1) => pageTarget(time, direction, points),
           },
   };

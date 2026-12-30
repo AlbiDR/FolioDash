@@ -29,6 +29,8 @@ export function AnalysisSection(props: {
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
   /** What one point of Value of each fund stands for, as on Performance. */
   readonly step: Granularity;
+  /** Every day carries a ring, as on Performance. */
+  readonly marksDays: boolean;
   readonly years: readonly ReturnsYear[];
 }): JSX.Element {
   const { bars, years } = props;
@@ -48,6 +50,7 @@ export function AnalysisSection(props: {
             description="One solid line per fund showing its value over time, and a faint dotted line in the same color for the money invested in it. A fund that was not held leaves a gap."
             series={fundSeriesFor(props.model, props.range, props.step, curves)}
             curves={curves}
+            marksDays={props.marksDays}
             zeroFloor
             inspectionTooltip="line"
             figures={({ picked }) => <FundLegend funds={props.model.funds} picked={picked} />}

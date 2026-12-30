@@ -15,6 +15,11 @@ interface Rider {
   readonly names: number;
   /** Where it stands at rest, in units along its axis. */
   readonly rest: number;
+  /**
+   * How far it stands beside what it names when the change begins and when it ends: the first and the last date are
+   * moved inward so that they are not cut off. It goes from one to the other, so no label jumps at either end.
+   */
+  readonly aside: readonly [from: number, to: number];
   /** How strong it was when the change began. */
   readonly from: number;
   readonly to: number;
@@ -32,6 +37,12 @@ const ITEMS = { value: ":scope > [data-tick]", time: ":scope > [data-axis-key]" 
 
 const keyOf = (node: Element): string => node.getAttribute("data-tick") ?? node.getAttribute("data-axis-key") ?? "";
 const restOf = (node: Element): number => Number(node.getAttribute("data-y") ?? node.getAttribute("x"));
+/** Where a label stands on the screen, also halfway through a change. */
+function standsAt(node: Element, axis: "value" | "time"): number {
+  const part = axis === "value" ? node.firstElementChild : node;
+  const [x = 0, y = 0] = (part?.getAttribute("transform")?.match(/-?[\d.]+/g) ?? []).map(Number);
+  return restOf(node) + (axis === "value" ? y : x);
+}
 const strengthOf = (node: Element): number => Number(node.getAttribute("data-strength") ?? 1);
 const isShown = (node: Element): boolean => node.getAttribute("visibility") !== "hidden";
 const clean = (node: Element): void => {
@@ -51,7 +62,15 @@ export function copyAxes(axes: AxisPair): AxisPair {
  * period has leaves in the first half, and one that only the new period has comes in the second, so two never overlap at
  * full strength. The baseline is the foot of the plot and stays.
  */
-export function rideAxes(live: AxisPair, before: AxisPair, withValues: boolean): AxisRide {
+export function rideAxes(
+  live: AxisPair,
+  before: AxisPair,
+  views: { readonly from: ChartView; readonly to: ChartView },
+  withValues: boolean,
+): AxisRide {
+  const placed = { from: placedIn(views.from), to: placedIn(views.to) };
+  const placeIn = (when: "from" | "to", axis: "value" | "time", names: number): number =>
+    axis === "value" ? placed[when].y(names) : placed[when].x(names);
   const ghosts: Element[] = [];
   const riders = (["value", "time"] as const).flatMap((axis): Rider[] => {
     const group = live[axis];
@@ -59,29 +78,40 @@ export function rideAxes(live: AxisPair, before: AxisPair, withValues: boolean):
     if (group === null) return [];
     const items = [...group.querySelectorAll<SVGGraphicsElement>(ITEMS[axis])];
     const olds = old === null ? [] : [...old.querySelectorAll<SVGGraphicsElement>(ITEMS[axis])];
-    const shared = new Map(olds.filter(isShown).map((node) => [keyOf(node), strengthOf(node)]));
+    const asideOf = (node: Element, when: "from" | "to"): number =>
+      (when === "from" ? standsAt(node, axis) : restOf(node)) - placeIn(when, axis, Number(keyOf(node)));
+    const shared = new Map(
+      olds.filter(isShown).map((node) => [keyOf(node), { strength: strengthOf(node), aside: asideOf(node, "from") }]),
+    );
     const own = new Set(items.filter(isShown).map(keyOf));
     const leaving = (axis === "value" && !withValues ? [] : olds).filter(
       (node) => isShown(node) && !own.has(keyOf(node)) && strengthOf(node) > 0,
     );
-    const rider = (node: SVGGraphicsElement, from: number, to: number): Rider => ({
+    const rider = (node: SVGGraphicsElement, from: number, to: number, aside: Rider["aside"]): Rider => ({
       node,
       axis,
       names: Number(keyOf(node)),
       rest: restOf(node),
+      aside,
       from,
       to,
     });
     const going = leaving.map((node) => {
       const from = strengthOf(node);
+      const aside = asideOf(node, "from");
       clean(node);
       node.setAttribute("data-ghost", axis);
       node.setAttribute("aria-hidden", "true");
-      return rider(node, from, 0);
+      return rider(node, from, 0, [aside, aside]);
     });
     group.append(...leaving);
     ghosts.push(...leaving);
-    return [...items.filter(isShown).map((node) => rider(node, shared.get(keyOf(node)) ?? 0, 1)), ...going];
+    const staying = items.filter(isShown).map((node) => {
+      const known = shared.get(keyOf(node));
+      const aside = asideOf(node, "to");
+      return rider(node, known?.strength ?? 0, 1, [known?.aside ?? aside, aside]);
+    });
+    return [...staying, ...going];
   });
   const strengthAt = ({ from, to }: Rider, share: number): number =>
     to === 0 ? from * Math.max(0, 1 - share * 2) : from + (1 - from) * Math.max(0, share * 2 - 1);
@@ -93,13 +123,13 @@ export function rideAxes(live: AxisPair, before: AxisPair, withValues: boolean):
       const { x, y } = placedIn(view);
       const { plot } = view;
       for (const rider of riders) {
-        const { node, axis, names, rest } = rider;
+        const { node, axis, names, rest, aside } = rider;
         const place = axis === "value" ? y(names) : x(names);
         const [first, last] =
           axis === "value" ? [plot.top, plot.top + plot.height] : [plot.left, plot.left + plot.width];
         const strength = place < first - 1 || place > last + 1 ? 0 : strengthAt(rider, share);
-        const move =
-          axis === "value" ? `translate(0 ${(place - rest).toFixed(2)})` : `translate(${(place - rest).toFixed(2)} 0)`;
+        const by = (place + aside[0] + (aside[1] - aside[0]) * share - rest).toFixed(2);
+        const move = axis === "value" ? `translate(0 ${by})` : `translate(${by} 0)`;
         node.setAttribute("data-strength", strength.toFixed(3));
         for (const part of axis === "value" ? node.children : [node]) {
           const baseline = part.classList.contains("chart-baseline");

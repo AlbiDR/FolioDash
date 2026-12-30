@@ -1,4 +1,5 @@
 import { useMemo } from "preact/hooks";
+import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { EXTENTS } from "../estimate/estimated-gap-layer";
 import { ESTIMATED } from "../estimate/market-day";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
@@ -6,7 +7,7 @@ import { viewOf } from "../motion/geometry-morph";
 import { ringRadius } from "../plot/chart-marks";
 import type { PickedLines } from "../inspection/use-picked-lines";
 import type { CurveLine, CurveScene, Ring } from "./curve-paint";
-import { type ChartCurves, curveExtent } from "./daily-curve";
+import { type ChartCurves, type DailyCurve, curveExtent, curveValue, dayAt } from "./daily-curve";
 
 /** The curve a series is drawn from: its own, or for net invested that of the value line it belongs to. */
 function lineOf(curves: ChartCurves, entry: ChartSeries): Omit<CurveLine, "rings"> | null {
@@ -22,6 +23,23 @@ const linesOf = (curves: ChartCurves, series: readonly ChartSeries[]) =>
     return line === null ? [] : [{ ...line, points: entry.points }];
   });
 
+/** The longest period whose days have a ring each, on a phone too: one month. In a longer one they would run together. */
+const MOST_DAYS = 31;
+
+/** The days between the points of a line, each with a ring of its own: smaller and quieter where nothing is known. */
+function dayRings(curve: DailyCurve, points: ChartSeries["points"]): readonly Ring[] {
+  const known = new Set(points.map(({ time }) => time));
+  const [first, last] = [points[0]?.time, points.at(-1)?.time];
+  if (first === undefined || last === undefined) return [];
+  const rings: Ring[] = [];
+  for (let time = first; time < last; time += DAY_MILLISECONDS) {
+    const value = known.has(time) ? null : curveValue(curve, time);
+    const factual = curve.factual?.[dayAt(curve, time)] ?? 0;
+    if (value !== null) rings.push({ time, value, kind: factual > 0 ? "statement" : "estimate" });
+  }
+  return rings;
+}
+
 /** What a chart draws from its curves: every line, with a ring on each point of the chosen step. */
 export function useCurveScene(
   curves: ChartCurves | null,
@@ -31,9 +49,13 @@ export function useCurveScene(
   atZero: boolean,
   /** Times at which nothing is held: their points carry no ring. */
   idleAt?: (time: number) => boolean,
+  /** One point stands for a day, so every day has a ring where there is room for one. */
+  marksDays = false,
 ): CurveScene | null {
   const spans = viewOf(geometry) !== null;
   const plotWidth = geometry.plot.width;
+  const [begin, finish] = geometry.domain?.time ?? [0, Infinity];
+  const eachDay = marksDays && finish - begin <= MOST_DAYS * DAY_MILLISECONDS;
   return useMemo(() => {
     // A single day has no span to look at: it is drawn as the points it has.
     if (curves === null || !spans) return null;
@@ -45,12 +67,16 @@ export function useCurveScene(
     const ringsOn = (points: ChartSeries["points"]): readonly Ring[] =>
       points.flatMap((point): Ring[] => {
         // The newest value has a solid dot of its own.
-        if (point.value === null || point.time === last || idleAt?.(point.time) === true) return [];
+        if (point.value === null || point.time === last) return [];
         const kind = point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement";
         return [{ time: point.time, value: point.value, kind }];
       });
     return {
-      lines: lines.map(({ points, ...line }) => ({ ...line, rings: line.shows === "value" ? ringsOn(points) : [] })),
+      lines: lines.map(({ points, ...line }) => {
+        const between = eachDay && line.shows === "value" ? dayRings(line.curve, points) : [];
+        const rings = line.shows === "value" ? [...ringsOn(points), ...between] : [];
+        return { ...line, rings: idleAt === undefined ? rings : rings.filter(({ time }) => !idleAt(time)) };
+      }),
       radius: {
         statement: ringRadius(plotWidth, "statement"),
         close: ringRadius(plotWidth, "close"),
@@ -58,7 +84,7 @@ export function useCurveScene(
       },
       floor: atZero ? 0 : undefined,
     };
-  }, [curves, series, plotWidth, spans, atZero, idleAt]);
+  }, [curves, series, plotWidth, spans, atZero, idleAt, eachDay]);
 }
 
 /**
