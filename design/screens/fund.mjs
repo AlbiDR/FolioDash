@@ -43,7 +43,7 @@ export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   rows(stratum(c, 1, wide), [["Plain", fund.invested ?? "Net invested", fund.net]]);
   rows(stratum(c, 2, wide, fund.parts ? { pad: "space/1" } : {}), [["Total", ...fund.gain], ...(fund.parts ?? []).map((part) => ["Part", ...part])]);
   const more = stratum(c, 3, wide, { pad: "space/1" });
-  rows(more, [["Change", wide ? "Month on month" : "Month on month gain", ...fund.month]]);
+  rows(more, [["Change", "Month so far", ...fund.month]]);
   const share = frame(more, { name: "Share", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 44 : 40 });
   text(share, "Share of portfolio", "small/regular", "color/hero-muted");
   const worth = frame(share, { name: "Share value", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" });

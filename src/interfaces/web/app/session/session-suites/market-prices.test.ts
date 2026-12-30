@@ -90,9 +90,21 @@ const fundsOf = (session: Session): readonly FundCoverage[] => {
 };
 const states = (session: Session) => fundsOf(session).map(({ last, state }) => [last, state]);
 
-/** Everything a screen shows, as text, without the days the charts were given. */
-const withoutMarket = (model: OverviewModel): string =>
-  JSON.stringify(model, (key, value: unknown) => (key === "marketValue" || key === "marketShare" ? undefined : value));
+/** Every figure with a past date, which only statements give. */
+const past = ({ dates, labels, totals, months, headline, funds }: OverviewModel) => ({
+  dates,
+  labels,
+  totals,
+  months,
+  headline,
+  funds: funds.map(({ values, netInvested, actions, prices, plotted }) => ({
+    values,
+    netInvested,
+    actions,
+    prices,
+    plotted,
+  })),
+});
 
 /** A portfolio with two statements, on Wednesday 4 March 2026, and a price service beside it. */
 async function portfolio() {
@@ -156,7 +168,7 @@ describe("market prices in a session", () => {
     expect(session.state.ledger).toEqual(ledger);
   });
 
-  it("give the charts the days between the statements and after them, and change no figure", async () => {
+  it("give the charts the days between the statements and after them, and give now its newest value", async () => {
     const { store, session } = await turnedOn();
     const { ledger, units, market } = session.state;
     expect(market?.[ISIN_A]?.at(-1)).toEqual(["2026-03-03", 13.2]);
@@ -168,7 +180,9 @@ describe("market prices in a session", () => {
       { priced: 2, held: 2 },
     ];
     expect(figures.marketValue?.stretches.at(-1)).toMatchObject({ end: null, days });
-    expect(withoutMarket(figures)).toEqual(withoutMarket(plain));
+    expect(past(figures)).toEqual(past(plain));
+    expect(plain.now).toMatchObject({ market: null, value: plain.totals.at(-1)?.value });
+    expect(figures.now).toMatchObject({ market: { priced: 2, held: 2 }, value: 296_000 });
     // The device opens with them, before Google was asked anything.
     expect(createLedgerCache(() => store).load()?.market).toEqual(market);
   });

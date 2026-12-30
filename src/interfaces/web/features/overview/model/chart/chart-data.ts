@@ -10,6 +10,8 @@ import { formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { MINUS_SIGN, THOUSANDS_MARK, groupThousands } from "../../../../../../core/values/signs";
 import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
+import { marketKind } from "../../../../presentation/charts/estimate/market-day";
+import type { OverviewModel } from "../overview-model";
 
 export function monthLabel(time: number): string {
   const moment = new Date(time);
@@ -130,4 +132,16 @@ export function observationName(
     if (checkpoint !== undefined) return dayName(checkpoint, "Checkpoint");
     return { date: monthLabel(time), kind: null };
   };
+}
+
+/** `observationName` for a history whose figures of now stand on a published price: that day is named as the chart names it. */
+export function modelObservationName(
+  model: Pick<OverviewModel, "dates" | "labels" | "now">,
+): (time: number) => ObservationName {
+  const nameOf = observationName(model.dates, model.labels);
+  const { now } = model;
+  if (now === null || now.market === null) return nameOf;
+  const newest = dayName(now.date, marketKind(now.market));
+  const at = utcMidnight(now.date);
+  return (time) => (time === at ? newest : nameOf(time));
 }

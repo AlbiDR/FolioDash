@@ -17,7 +17,10 @@ describe("metricSeries", () => {
     const omitted = full.bars[1]?.key;
     if (omitted === undefined) throw new Error("Expected a reporting row");
     const reports = model.months.filter((month) => month.date !== omitted && month !== model.months[0]);
-    const actual = computeDashboard({ ...model, months: reports }, "3M");
+    const actual = computeDashboard(
+      { ...model, months: reports, now: model.now === null ? null : { ...model.now, months: reports } },
+      "3M",
+    );
     expect(actual.bars).toEqual(full.bars.filter((bar) => bar.key !== omitted));
     const values = (series: typeof full.totalSeries) =>
       series.map((entry) => entry.points.map(({ time, value }) => ({ time, value })));

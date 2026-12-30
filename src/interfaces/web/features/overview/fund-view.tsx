@@ -226,7 +226,7 @@ function FundPage(props: {
         )
       : new Map();
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
-  const lastDate = lastIndex < 0 ? undefined : dates[lastIndex];
+  const lastDate = fund.pricedOn ?? (lastIndex < 0 ? undefined : dates[lastIndex]);
   const color = fundColors(props.model.funds).get(fund.isin);
   const updateKey = `${props.range}${market ? " market" : ""}`;
   const value = marketChart(
@@ -245,7 +245,12 @@ function FundPage(props: {
   );
   return framed(
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
-      <FundValueCard fund={fund} lastDate={lastDate} color={color} />
+      <FundValueCard
+        fund={fund}
+        lastDate={lastDate}
+        inProgress={props.model.now?.headline.inProgress === true}
+        color={color}
+      />
       <div class="cell-8 portfolio-trend">
         <LineChart
           id="fund-chart"

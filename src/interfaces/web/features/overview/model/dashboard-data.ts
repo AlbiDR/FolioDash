@@ -1,6 +1,6 @@
 import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
-import { observationName } from "./chart/chart-data";
+import { modelObservationName } from "./chart/chart-data";
 import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
@@ -98,9 +98,11 @@ export function computeDashboard(
     return utcMidnight(date);
   };
   const from = rangeFromDate(dates, range);
-  const reportingMonths = from === null ? months : months.filter((month) => month.date >= from);
+  // The rows of now: the finished months are the statements' own, and the running one reaches the newest price.
+  const current = model.now?.months ?? [];
+  const reportingMonths = from === null ? current : current.filter((month) => month.date >= from);
   const labels = statementLabelsByDate(model);
-  const nameOf = observationName(model.dates, model.labels);
+  const nameOf = modelObservationName(model);
   const closes = new Map(months.map((month) => [month.date, month.period]));
   const valuePoint = (index: number) => {
     const date = dates[index];
@@ -115,6 +117,11 @@ export function computeDashboard(
     time: timeAt(index),
     value: centsToEuros(totals[index]?.invested ?? null),
   });
+  // The lines end where the figures beside them stand: at the newest published price.
+  const newestPoint = (fund: OverviewFund, figure: "value" | "netInvested") =>
+    model.now === null || model.now.market === null || fund.status === "closed" || fund.latest === null
+      ? []
+      : [{ time: utcMidnight(model.now.date), value: centsToEuros(fund.latest[figure]) }];
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
@@ -164,25 +171,31 @@ export function computeDashboard(
         fundColor: colors.get(fund.isin),
         muted: true,
         companionOf: fund.isin,
-        points: indexes.map((index) => ({
-          time: timeAt(index),
-          value: centsToEuros((fund.plotted?.shownNetInvested ?? fund.netInvested)[index] ?? null),
-        })),
+        points: [
+          ...indexes.map((index) => ({
+            time: timeAt(index),
+            value: centsToEuros((fund.plotted?.shownNetInvested ?? fund.netInvested)[index] ?? null),
+          })),
+          ...newestPoint(fund, "netInvested"),
+        ],
       })),
       ...funds.map((fund) => ({
         id: fund.isin,
         label: fund.name,
         fundColor: colors.get(fund.isin),
         // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
-        points: indexes.map((index) => ({
-          time: timeAt(index),
-          value: centsToEuros((fund.plotted?.values ?? fund.values)[index] ?? null),
-        })),
+        points: [
+          ...indexes.map((index) => ({
+            time: timeAt(index),
+            value: centsToEuros((fund.plotted?.values ?? fund.values)[index] ?? null),
+          })),
+          ...newestPoint(fund, "value"),
+        ],
       })),
     ],
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
-      const period = months.find((month) => month.date === entry.date)?.period;
+      const period = current.find((month) => month.date === entry.date)?.period;
       return {
         key: entry.date,
         label: name?.short ?? formatMonthShort(entry.date),

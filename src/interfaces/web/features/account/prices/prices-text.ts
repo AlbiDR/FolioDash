@@ -15,7 +15,8 @@ export const KEY_SERVICE = { name: "EODHD", href: "https://eodhd.com/register" }
 export const PRICE_FACTS = [
   {
     about: "What you get",
-    answer: "Your charts show every trading day. Days without a published price stay estimated.",
+    answer:
+      "Your portfolio at the newest prices, and every trading day on your charts. Days without a published price stay estimated.",
   },
   { about: "What it costs", answer: `Nothing. A free ${KEY_SERVICE.name} key is enough.` },
   { about: `What ${KEY_SERVICE.name} sees`, answer: "Your key and which funds you hold, never how much." },

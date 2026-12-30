@@ -219,8 +219,11 @@ export interface ReportFrame {
   readonly paid: readonly ReadonlyMap<string, EuroCents>[];
 }
 
-export function reportFrame(state: LedgerState): ReportFrame {
-  const months = reportingMonths(state.snapshots.map((snapshot) => snapshot.date));
+/** `months` names the month of every entry where they are not all statements (`upToNewest`). */
+export function reportFrame(
+  state: LedgerState,
+  months: readonly number[] = reportingMonths(state.snapshots.map((snapshot) => snapshot.date)),
+): ReportFrame {
   const closeOf = new Map<number, number>();
   const firstOf = new Map<number, number>();
   months.forEach((month, index) => {

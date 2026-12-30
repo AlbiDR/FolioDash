@@ -44,7 +44,12 @@ const fund: OverviewFund = {
 
 function show(shown: OverviewFund = fund): HTMLElement {
   render(
-    <FundValueCard fund={shown} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />,
+    <FundValueCard
+      inProgress={false}
+      fund={shown}
+      lastDate={"2026-12-04" as IsoDate}
+      color={{ kind: "held", of: 8, slot: 4 }}
+    />,
     host,
   );
   return host.querySelector(".value-card") as HTMLElement;
@@ -52,7 +57,10 @@ function show(shown: OverviewFund = fund): HTMLElement {
 
 it("names the card Fund value with the fund's latest statement date", () => {
   expect(show().querySelector("h2")?.textContent).toBe("Fund value · 4 December 2026");
-  render(<FundValueCard fund={fund} lastDate={undefined} color={{ kind: "held", of: 8, slot: 4 }} />, host);
+  render(
+    <FundValueCard inProgress={false} fund={fund} lastDate={undefined} color={{ kind: "held", of: 8, slot: 4 }} />,
+    host,
+  );
   expect(host.querySelector("h2")?.textContent).toBe("Fund value");
 });
 
@@ -81,7 +89,12 @@ it("splits Total gain into Open gain and Closed gain under it for a fund sold ou
   };
   render(
     <PrivacyProvider hidden={false}>
-      <FundValueCard fund={sold} lastDate={"2026-12-04" as IsoDate} color={{ kind: "held", of: 8, slot: 4 }} />
+      <FundValueCard
+        inProgress={false}
+        fund={sold}
+        lastDate={"2026-12-04" as IsoDate}
+        color={{ kind: "held", of: 8, slot: 4 }}
+      />
     </PrivacyProvider>,
     host,
   );
@@ -118,6 +131,7 @@ it("marks the gain of a closed fund as closed, and shows the total invested it i
   render(
     <PrivacyProvider hidden={false}>
       <FundValueCard
+        inProgress={false}
         fund={{ ...fund, status: "closed", latest }}
         lastDate={"2026-12-04" as IsoDate}
         color={{ kind: "held", of: 8, slot: 4 }}

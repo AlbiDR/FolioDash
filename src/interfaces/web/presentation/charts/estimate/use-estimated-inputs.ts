@@ -1,5 +1,5 @@
 import { useMemo } from "preact/hooks";
-import type { ChartSeries } from "../line-chart-geometry";
+import type { ChartPoint, ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
 import { leavesDaysOut, marketDayAt, marketKind, stepStops, tailOf } from "./market-day";
 import { estimateExtents } from "./estimated-gap-layer";
@@ -34,14 +34,26 @@ export function withRecordedSteps(
   );
 }
 
-/** Money put in stays as it was after the last statement, so its dashed line goes on beside the prices. */
-function withTail(series: readonly ChartSeries[], tail: EstimatedGapPath | undefined): readonly ChartSeries[] {
+/**
+ * The lines end at the newest published price, which is the latest point and the figures shown at rest. Money put in stays
+ * as it was after the last statement, so its dashed line goes on beside the prices.
+ */
+export function withTail(series: readonly ChartSeries[], tail: EstimatedGapPath | undefined): readonly ChartSeries[] {
   if (tail === undefined) return series;
   return series.map((entry) => {
     const last = entry.points.at(-1);
-    return entry.dashed !== true || last?.time !== tail.start
-      ? entry
-      : { ...entry, points: [...entry.points, { ...last, time: tail.end }] };
+    if (last?.time !== tail.start || (entry.dashed !== true && entry.id !== "value")) return entry;
+    const newest = tail.days?.at(-1);
+    const end: ChartPoint =
+      entry.dashed === true
+        ? { ...last, time: tail.end }
+        : {
+            time: tail.end,
+            value: centsToEuros(tail.endCents),
+            role: "estimate",
+            ...(newest === undefined ? {} : { detail: marketKind(newest) }),
+          };
+    return { ...entry, points: [...entry.points, end] };
   });
 }
 

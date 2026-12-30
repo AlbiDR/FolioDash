@@ -24,7 +24,7 @@ export function correctionsFor(
     overviewOf: (ledger) =>
       ledger === data.ledger
         ? overviewFor(ledger, "recorded", data.units, data.market)
-        : overviewFromLedger(ledger, "recorded", data.units),
+        : overviewFromLedger(ledger, "recorded", data.units, data.market),
     onLock,
     onNewFile,
   };

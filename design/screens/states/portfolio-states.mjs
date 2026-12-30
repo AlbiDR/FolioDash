@@ -24,6 +24,14 @@ function reminded(p, c) {
   row(D.current, [gain, gain / october.value]);
   row(D.previous, [october.month.monthlyGain, october.month.monthlyGainPercent]);
 }
+/** The value card on a published price newer than the last statement: the same money put in, at the newest value (made-up prices). */
+function priced(p, c) {
+  const last = D.at(D.model.dates.at(-1)), up = 5232, gain = last.gain.amount + up, so = D.current.gain + up;
+  const card = instance(p, C["Value card"], { Layout: c.phone ? "Phone" : "Desktop", Month: "So far", Figure: D.eur(last.value + up), Meta: `28 December 2026 · Market · ${last.funds} funds` }, full);
+  const row = (was, [amount, percent]) => [[D.eur(was.amount ?? was.gain, true), D.eur(amount, true)], [D.pct(was.percent), D.pct(percent)]].forEach(([has, characters]) => fix(card, { type: "TEXT", text: has }, { characters }));
+  row(last.gain, [gain, gain / last.invested]);
+  row(D.current, [so, so / (last.value - D.current.gain)]); // no money moved since November's close
+}
 const month = (period, o) => (p, c) => monthlyChange(p, { ...size(c), period, ...o });
 const june = D.model.months.find((m) => m.period === "2026-06-01");
 
@@ -40,6 +48,7 @@ function holdingsHead(c, s, count, sort) {
 
 export const portfolioStates = [
   [["The latest statement closes its month: one row, named after it", worth("Closed")], ["The month before has no close", worth("No close")]],
+  [["A published price is newer than the last statement: the date says Market", priced]],
   [["The first statement: nothing to compare yet", worth("First")], ["What needs attention stands after the intro, above the value card", (p, c) => {
     intro(p);
     portfolioAttention(c, p);

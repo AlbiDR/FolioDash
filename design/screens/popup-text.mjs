@@ -24,7 +24,7 @@ export const change = {
 export const chartLinesNote = "Dotted line: net invested. A gap in a line means the fund was not held that month. With funds picked, the scale fits those funds and may not start at zero.";
 export const returns = { title: "Returns: how they’re measured", body: "Each month is measured from the previous month’s close. Money paid in or taken out counts at the statement that records it, so when it moved during a month, its percentage is an estimate." };
 export const definitions = [
-  ["Portfolio value", "What your funds are worth on the latest bank statement. Cash in the account is not included."],
+  ["Portfolio value", "What your funds are worth on the date shown: at the newest published prices, or on your latest bank statement. Cash in the account is not included."],
   ["Net invested", "Money you paid in, minus money you took out."],
   ["Total gain", "Portfolio value minus net invested. It includes profit already made on funds you sold."],
   ["Month on month gain", "How much the gain changed since the previous month's close."],
@@ -33,7 +33,7 @@ export const definitions = [
   ["Percentages", "Gain is divided by net invested, or by everything you paid in for a fund you have sold. Period percentages are time-weighted: money you add or take out counts at the statement that records it, so they show how your funds did, whatever your timing. None is a yearly rate."],
 ];
 export const exact = [
-  ["Portfolio value", "The bank's funds-only total. Account cash is not included."],
+  ["Portfolio value", "The bank's funds-only total, or your shares at the newest published prices when those are newer. Account cash is not included."],
   ["Net invested", "Cash paid in minus full proceeds received, including funds you have sold."],
   ["Total gain", "Value minus net invested. Includes results already realised from sold funds. The percentage is on net invested; it is not annualised."],
   ["Year to date gain", "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it."],

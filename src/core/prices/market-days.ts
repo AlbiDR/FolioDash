@@ -151,10 +151,11 @@ function stretchOf(
       .toSorted((one, other) => one - other)
       .map((time) => {
         const now = readers.map((read) => read(time));
-        const total = now.reduce((sum, { cents }) => sum + cents, 0);
+        // Each fund in whole cents, so the funds on their own pages always add up to the portfolio.
+        const total = now.reduce((sum, { cents }) => sum + Math.round(cents), 0);
         return {
           time,
-          cents: Math.round(total),
+          cents: total,
           priced: now.filter(({ real }) => real).length,
           held: now.length,
         };
@@ -179,7 +180,7 @@ const knotsOf = (prices: EuroPrices): readonly Knot[] => prices.map(([day, euros
 /**
  * What the funds held were worth together on every day some fund has a published price: its shares at that price, in
  * euros. A fund without a price that day stands between its nearest known values, and the day says so in `priced`.
- * It is only for drawing: no statement, gain or return reads it. Null when no day has a price.
+ * No statement reads it; the newest day also gives the figures that say "now" (`newestDay`). Null when no day has a price.
  */
 export function marketValues(funds: readonly PricedHolding[], dates: readonly IsoDate[]): MarketLine | null {
   if (funds.every(({ prices }) => prices.length === 0)) return null;

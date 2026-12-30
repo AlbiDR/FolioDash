@@ -33,7 +33,7 @@ const two = (p, title, detail, style) => { const g = P.group(p, title); text(g, 
 
 /** What a person may want to know before deciding (PRICE_FACTS), a hairline above each. */
 const FACTS = [
-  ["What you get", "Your charts show every trading day. Days without a published price stay estimated."],
+  ["What you get", "Your portfolio at the newest prices, and every trading day on your charts. Days without a published price stay estimated."],
   ["What it costs", "Nothing. A free EODHD key is enough."],
   ["What EODHD sees", "Your key and which funds you hold, never how much."],
   ["Where your key is kept", "In your own Google Drive. Turning prices off removes it."],

@@ -6,6 +6,8 @@ import type { StagedWords } from "../../shared/ui/words/length-stages";
  */
 export const TOTAL_GAIN = ["Total gain", "Gain"] as const satisfies StagedWords;
 export const MONTH_GAIN = ["Month on month gain", "Month on month", "MoM"] as const satisfies StagedWords;
+/** The month on month gain while the month is still running. */
+export const MONTH_SO_FAR = "Month so far";
 export const YEAR_TO_DATE_GAIN = ["Year to date gain", "Year to date", "YtD"] as const satisfies StagedWords;
 export const YEAR_GAIN = ["Year on year gain", "Year on year", "YoY"] as const satisfies StagedWords;
 

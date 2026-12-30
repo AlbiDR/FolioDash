@@ -7,7 +7,7 @@ Status: **Implemented (FD-026, in the maintainer's private register). Checked wi
 ## What the person sees
 
 - **Record a checkpoint** on the Checkpoints screen (`#checkpoints`, reached from the Portfolio screen, from the empty-portfolio card and from Your data): a date no later than today, an amount in Italian notation and an optional note of at most 120 characters that cannot start with a formula character.
-- **The Performance chart** draws one diamond per day: the latest checkpoint of that day, with a note when several share it. Diamonds are never joined to each other or to the statement lines, and the chart still opens on the latest statement.
+- **The Performance chart** draws one diamond per day: the latest checkpoint of that day, with a note when several share it. Diamonds are never joined to each other or to the statement lines, and the chart still opens on the latest statement, or on the newest published price.
 - **The list** on the Checkpoints screen shows every active checkpoint, newest first. **Remove** takes one off the chart after a confirmation; a correction is a removal followed by a new checkpoint, which may use the same date. Both stay in the log.
 - After any unsuccessful read of the log (altered, missing, incomplete or unreachable) the chart draws no markers until a read succeeds, while the screen keeps listing the device copy with the explanation. When the app is simply not connected, the device copy is shown as it is.
 - A save whose outcome was never confirmed is described on the screen (its date, amount and note, or the checkpoint a removal targets). A command that exists in Google with different content is treated as an integrity failure, never as proof nothing was sent: the receipt stays and writes stay blocked.

@@ -2,13 +2,13 @@ import type { JSX } from "preact";
 import { dateStages } from "../../../presentation/figures/staged-date";
 import { LengthStages } from "../../../shared/ui/words/length-stages";
 import { MONTH_NAMES, monthSerial, type IsoDate } from "../../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../../core/values/money";
 import { countOf } from "../../../presentation/count-text";
 import { Icon } from "../../../shared/ui/icons";
-import type { HeadlineChange, OverviewHeadline, OverviewKpi } from "../model/overview-model";
+import type { HeadlineChange, OverviewHeadline, OverviewNow } from "../model/overview-model";
 import { ChangeFigures, LedgerRow } from "../../../presentation/cards/value-ledger";
 import { Stratum } from "../../../shared/controls/cards/stratum";
-import { TOTAL_GAIN } from "../../../presentation/figures/gain-names";
+import { marketKind } from "../../../presentation/charts/estimate/market-day";
+import { MONTH_SO_FAR, TOTAL_GAIN } from "../../../presentation/figures/gain-names";
 import { ValueCard } from "./value-card";
 import { ButtonLink } from "../../../shared/controls/actions/button-link";
 
@@ -33,7 +33,7 @@ function MonthRow(props: { readonly label: string; readonly change: HeadlineChan
  * statement has no month rows.
  */
 function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[] {
-  const latestLabel = headline.inProgress ? "Month so far" : monthName(lastDate);
+  const latestLabel = headline.inProgress ? MONTH_SO_FAR : monthName(lastDate);
   const rows: JSX.Element[] = [];
   if (headline.current !== null) {
     rows.push(<MonthRow key="current" label={latestLabel} change={headline.current} />);
@@ -56,29 +56,30 @@ function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[]
  * to it. Every figure comes from the overview model; nothing here
  * calculates. The value still excludes account cash, as before.
  */
-export function PortfolioValueCard(props: {
-  readonly lastDate: IsoDate;
-  readonly value: EuroCents;
-  readonly invested: EuroCents;
-  readonly gain: OverviewKpi | undefined;
-  readonly headline: OverviewHeadline;
-  readonly fundCount: number;
-}): JSX.Element {
-  const months = monthRows(props.headline, props.lastDate);
-  const [long, brief] = dateStages(props.lastDate);
+export function PortfolioValueCard(props: { readonly now: OverviewNow; readonly fundCount: number }): JSX.Element {
+  const { now } = props;
+  const months = monthRows(now.headline, now.date);
+  const [long, brief] = dateStages(now.date);
   const funds = countOf(props.fundCount, "fund");
+  // "Market" and the number of funds in the words of the chart, whose newest day this is.
+  const of =
+    now.market === null
+      ? funds
+      : now.market.priced === now.market.held
+        ? `${marketKind(now.market)} · ${funds}`
+        : marketKind(now.market);
   return (
     <ValueCard
       headingId="overview-heading"
       title="Portfolio value"
-      context={[<LengthStages key="of" words={[`${long} · ${funds}`, `${brief} · ${funds}`]} />]}
+      context={[<LengthStages key="of" words={[`${long} · ${of}`, `${brief} · ${of}`]} />]}
       class="cell-4"
-      value={props.value}
-      invested={{ label: "Net invested", cents: props.invested }}
+      value={now.value}
+      invested={{ label: "Net invested", cents: now.invested }}
       gain={{
         label: TOTAL_GAIN,
-        cents: props.gain?.amount ?? null,
-        ratio: props.gain?.percent ?? null,
+        cents: now.gain,
+        ratio: now.gainPercent,
       }}
       rows={months.length > 0 ? months : undefined}
     >

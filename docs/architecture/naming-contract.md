@@ -77,7 +77,7 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Change in Total gain since last December's close   | Year to date gain   | Year to date   | YtD   |
 | Change in Total gain since the same month's close last year | Year on year gain | Year on year | YoY |
 
-A latest month that no statement closes yet is "Month so far" on the Portfolio value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain.
+A latest month that no statement closes yet is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain.
 
 **Why "Closed gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Total gain · closed`. Closed gain and Open gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; small "gain" since 2026-12-30).
 

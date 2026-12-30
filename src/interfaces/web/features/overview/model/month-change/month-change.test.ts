@@ -54,7 +54,10 @@ describe("monthChange", () => {
     if (latest === undefined) throw new Error("Expected a month");
     const broken = {
       ...model,
-      months: model.months.map((month) => (month === latest ? { ...month, funds: month.funds.slice(1) } : month)),
+      now: model.now && {
+        ...model.now,
+        months: model.months.map((month) => (month === latest ? { ...month, funds: month.funds.slice(1) } : month)),
+      },
     };
     const change = monthChange(broken, null);
     expect(change?.gain).toBe(latest.monthlyGain);
@@ -63,7 +66,7 @@ describe("monthChange", () => {
 
   it("has nothing to say for an unknown month or a history without a change", () => {
     expect(monthChange(model, "1999-01-01" as never)).toBeNull();
-    expect(monthChange({ ...model, months: [] }, null)).toBeNull();
+    expect(monthChange({ ...model, now: model.now && { ...model.now, months: [] } }, null)).toBeNull();
   });
 });
 

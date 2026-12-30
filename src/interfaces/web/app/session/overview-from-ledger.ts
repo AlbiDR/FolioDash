@@ -17,15 +17,17 @@ import {
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
+import { newestDay, upToNewest } from "../../../../core/portfolio/newest-value";
 import { computePeriodCloseMetrics, computeYearTotals } from "../../../../core/portfolio/period-close";
 import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
-import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
+import { type IsoDate, dayNumber, monthSerial, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
   OverviewFund,
   OverviewHeadline,
   OverviewKpi,
   OverviewModel,
+  OverviewMonth,
 } from "../../features/overview/model/overview-model";
 
 /** Days a sale stays drawn at zero for a fund never bought again, so a weekly point after it still shows the drop. */
@@ -65,6 +67,27 @@ function plottedLines(
   return { values, netInvested, shownNetInvested, idle, closedGain };
 }
 
+/** A fund's figures at every statement: no value before it was held, nor after the statement that closed it. */
+function recorded(state: LedgerState, isin: string) {
+  const holdings = state.snapshots.map((snapshot) => snapshot.holdings[isin]);
+  return {
+    values: holdings.map((holding) => (holding === undefined || holding.action === "Closed" ? null : holding.value)),
+    netInvested: holdings.map((holding) => holding?.netInvested ?? null),
+    unmoved: holdings.map((holding) => holding !== undefined && cashUnmoved(holding)),
+  };
+}
+
+function pricedHolding(
+  state: LedgerState,
+  isin: string,
+  units: readonly StatementUnits[],
+  market: MarketPrices,
+): PricedHolding {
+  const { values, netInvested, unmoved } = recorded(state, isin);
+  const dates = state.snapshots.map((snapshot) => snapshot.date);
+  return { values, netInvested, units: unitsOnDates(dates, values, isin, units, unmoved), prices: market[isin] ?? [] };
+}
+
 /**
  * Turns a ledger into the overview's model using the metrics kernel. This is the
  * composition root's stand-in for an application-layer query. The labels carry
@@ -75,7 +98,7 @@ export function overviewFromLedger(
   state: LedgerState,
   source: OverviewModel["source"],
   units: readonly StatementUnits[] = [],
-  /** Published prices between the statements. They only add days to the charts: every figure below reads the ledger. */
+  /** Published prices: they add days to the charts, and the newest one gives every figure that says "now". */
   market: MarketPrices = NO_MARKET_PRICES,
 ): OverviewModel {
   const metrics = computeMetrics(state);
@@ -84,37 +107,34 @@ export function overviewFromLedger(
   const dates = state.snapshots.map((snapshot) => snapshot.date);
   const labels = statementLabels(dates);
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
-  const periodOf = (date: (typeof dates)[number]) => {
-    const month = monthOf.get(date);
+  const periodOf = (date: IsoDate): IsoDate => {
+    const month = monthOf.get(date) ?? (date === newest?.date ? current.months.at(-1) : undefined);
     const period = month === undefined ? null : monthStart(month);
     if (period === null) throw new Error("A month row has no reported month.");
     return period;
   };
-  const latest = months.at(-1);
+  const priced = state.funds.map((fund) => pricedHolding(state, fund.isin, units, market));
+  const lines = priced.map((holding) => ({
+    value: marketValues([holding], dates) ?? undefined,
+    share: marketShares(holding, dates) ?? undefined,
+  }));
+  const marketValue = marketValues(priced, dates) ?? undefined;
+  const newest = newestDay(
+    marketValue,
+    state.funds.map(({ isin }, index) => ({ isin, line: lines[index]?.value })),
+  );
+  const current = newest === null ? { state, months: reportingMonths(dates) } : upToNewest(state, newest);
+  const currentRows = newest === null ? months : computePeriodCloseMetrics(current.state, current.months);
+  const latest = currentRows.at(-1);
   // Each change carries how it built up, statement by statement, from the statement it is measured against.
-  const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(state, from));
+  const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(current.state, from));
 
-  const priced: PricedHolding[] = [];
-  const funds: OverviewFund[] = state.funds.map((fund) => {
+  const funds: OverviewFund[] = state.funds.map((fund, index) => {
     const current = latest?.funds[fund.isin];
     const names = fundNames(fund);
-    const values = state.snapshots.map((snapshot) => {
-      const holding = snapshot.holdings[fund.isin];
-      return holding === undefined || holding.action === "Closed" ? null : holding.value;
-    });
-    const unmoved = state.snapshots.map((snapshot) => {
-      const holding = snapshot.holdings[fund.isin];
-      return holding !== undefined && cashUnmoved(holding);
-    });
-    const holding: PricedHolding = {
-      values,
-      netInvested: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.netInvested ?? null),
-      units: unitsOnDates(dates, values, fund.isin, units, unmoved),
-      prices: market[fund.isin] ?? [],
-    };
-    priced.push(holding);
-    const marketValue = marketValues([holding], dates);
-    const marketShare = marketShares(holding, dates);
+    const { values, netInvested, unmoved } = recorded(state, fund.isin);
+    const line = lines[index];
+    const pricedOn = newest?.funds.get(fund.isin)?.date;
     return {
       isin: fund.isin,
       name: names.short,
@@ -122,17 +142,15 @@ export function overviewFromLedger(
       status: current?.status ?? "active",
       // A fund shows no value before it was held, nor after the statement that closed it.
       values,
-      netInvested: state.snapshots.map((snapshot) => {
-        const holding = snapshot.holdings[fund.isin];
-        return holding === undefined || holding.action === "Closed" ? null : holding.netInvested;
-      }),
+      netInvested: netInvested.map((cents, at) => (values[at] === null ? null : cents)),
       actions: state.snapshots.map((snapshot) => snapshot.holdings[fund.isin]?.action ?? null),
       cashUnmoved: unmoved,
       prices: sharePrices(dates, values, fund.isin, units, unmoved),
       countChanges: unpaidCountChanges(dates, values, fund.isin, units, unmoved),
       plotted: plottedLines(state, fund.isin, monthOf, metrics),
-      ...(marketValue === null ? {} : { marketValue }),
-      ...(marketShare === null ? {} : { marketShare }),
+      ...(line?.value === undefined ? {} : { marketValue: line.value }),
+      ...(line?.share === undefined ? {} : { marketShare: line.share }),
+      ...(pricedOn === undefined ? {} : { pricedOn }),
       latest:
         current === undefined
           ? null
@@ -161,7 +179,7 @@ export function overviewFromLedger(
             amount: latest.total,
             percent: null,
             signed: false,
-            note: "The bank's funds-only total. Account cash is not included.",
+            note: "The bank's funds-only total, or your shares at the newest published prices when those are newer. Account cash is not included.",
           },
           {
             label: "Net invested",
@@ -197,16 +215,16 @@ export function overviewFromLedger(
           },
         ];
 
-  const headline = headlineOf(
-    months.map((entry) => ({ ...entry, period: periodOf(entry.date) })),
-    labels,
-    dates,
-  );
-  const marketValue = marketValues(priced, dates);
+  const monthRows = monthsOf(state, months, periodOf);
+  const lastLabel = labels[dates.indexOf(monthRows.at(-1)?.date as IsoDate)];
+  // A statement that closes its month, by its own week or the first days of the next, completes it.
+  const closed = lastLabel?.kind === "closes-month" || lastLabel?.kind === "closes-previous-month";
+  const headline = headlineOf(monthRows, !closed);
+  const nowRows = newest === null ? monthRows : monthsOf(state, currentRows, periodOf);
   return {
     source,
     dates,
-    ...(marketValue === null ? {} : { marketValue }),
+    ...(marketValue === undefined ? {} : { marketValue }),
     // The same rule that names a statement decides the month row it is reported in.
     labels,
     funds,
@@ -216,66 +234,70 @@ export function overviewFromLedger(
       cashUnmoved: !entry.estimated,
     })),
     kpis,
-    yearTotals: computeYearTotals(state, months),
-    months: months.map((entry) => ({
-      date: entry.date,
-      period: periodOf(entry.date),
-      value: entry.total,
-      gain: entry.gain,
-      gainPercent: entry.gainPercent,
-      monthlyGain: entry.monthlyGain,
-      monthlyGainPercent: entry.monthlyGainPercent,
-      yearToDateGain: entry.yearToDateGain,
-      yearToDatePercent: entry.yearToDatePercent,
-      yearOverYearGain: entry.yearOverYearGain,
-      yearOverYearPercent: entry.yearOverYearPercent,
-      previousDate: entry.previousDate,
-      yearToDateFrom: entry.yearToDateFrom,
-      yearOverYearFrom: entry.yearOverYearFrom,
-      // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
-      funds: state.funds.flatMap((fund) => {
-        const row = entry.funds[fund.isin];
-        return row === undefined
-          ? []
-          : [
-              {
-                isin: fund.isin,
-                status: row.status,
-                monthlyGain: row.monthlyGain,
-                monthlyGainPercent: row.monthlyGainPercent,
-                point: metrics[dates.indexOf(entry.date)]?.funds[fund.isin] ?? null,
-              },
-            ];
-      }),
-    })),
+    now:
+      latest === undefined
+        ? null
+        : {
+            date: latest.date,
+            market: newest === null ? null : { priced: newest.priced, held: newest.held },
+            value: latest.total,
+            invested: latest.invested,
+            gain: latest.gain,
+            gainPercent: latest.gainPercent,
+            months: nowRows,
+            yearTotals: computeYearTotals(current.state, currentRows, current.months),
+            // No price closes a month: it runs until a statement does, or until the next one begins.
+            headline: newest === null ? headline : headlineOf(nowRows, true),
+          },
+    months: monthRows,
     headline,
     estimated: metrics.some((entry) => entry.estimated),
   };
 }
 
+/** The month rows as the screens read them. */
+function monthsOf(
+  state: LedgerState,
+  rows: readonly StatementMetrics[],
+  periodOf: (date: IsoDate) => IsoDate,
+): OverviewMonth[] {
+  return rows.map((entry) => ({
+    date: entry.date,
+    period: periodOf(entry.date),
+    value: entry.total,
+    gain: entry.gain,
+    gainPercent: entry.gainPercent,
+    monthlyGain: entry.monthlyGain,
+    monthlyGainPercent: entry.monthlyGainPercent,
+    yearToDateGain: entry.yearToDateGain,
+    yearToDatePercent: entry.yearToDatePercent,
+    yearOverYearGain: entry.yearOverYearGain,
+    yearOverYearPercent: entry.yearOverYearPercent,
+    previousDate: entry.previousDate,
+    yearToDateFrom: entry.yearToDateFrom,
+    yearOverYearFrom: entry.yearOverYearFrom,
+    // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
+    funds: state.funds.flatMap((fund) => {
+      const point = entry.funds[fund.isin];
+      return point === undefined
+        ? []
+        : [
+            {
+              isin: fund.isin,
+              status: point.status,
+              monthlyGain: point.monthlyGain,
+              monthlyGainPercent: point.monthlyGainPercent,
+              point,
+            },
+          ];
+    }),
+  }));
+}
+
 /** The headline for the latest month row: its change since the close before, and last month's once that is complete. */
-function headlineOf(
-  rows: readonly {
-    readonly date: IsoDate;
-    readonly period: IsoDate;
-    readonly monthlyGain: EuroCents | null;
-    readonly monthlyGainPercent: number | null;
-    readonly previousDate: IsoDate | null;
-  }[],
-  labels: ReturnType<typeof statementLabels>,
-  dates: readonly IsoDate[],
-): OverviewHeadline {
+function headlineOf(rows: readonly OverviewMonth[], inProgress: boolean): OverviewHeadline {
   const latest = rows.at(-1);
-  if (latest === undefined)
-    return {
-      current: null,
-      inProgress: false,
-      missingClose: null,
-      previous: null,
-    };
-  const label = labels[dates.indexOf(latest.date)];
-  // A statement that closes its month, by its own week or the first days of the next, completes it.
-  const inProgress = label?.kind !== "closes-month" && label?.kind !== "closes-previous-month";
+  if (latest === undefined) return { current: null, inProgress: false, missingClose: null, previous: null };
   const before = rows.at(-2);
   const current =
     latest.monthlyGain === null || latest.previousDate === null
@@ -287,15 +309,11 @@ function headlineOf(
           since: latest.previousDate,
         };
   // Some earlier close exists but not the month just before: say which month has none.
-  const monthBefore = Number(latest.period.slice(0, 4)) * 12 + Number(latest.period.slice(5, 7)) - 2;
-  const missingClose = current === null && before !== undefined ? monthStart(monthBefore) : null;
+  const missingClose = current === null && before !== undefined ? monthStart(monthSerial(latest.period) - 1) : null;
+  // An older month is not "last month", so it is not named so.
   const previous =
-    inProgress && before !== undefined && before.monthlyGain !== null
-      ? {
-          gain: before.monthlyGain,
-          percent: before.monthlyGainPercent,
-          date: before.date,
-        }
+    inProgress && missingClose === null && before !== undefined && before.monthlyGain !== null
+      ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }
       : null;
   return { current, inProgress, missingClose, previous };
 }

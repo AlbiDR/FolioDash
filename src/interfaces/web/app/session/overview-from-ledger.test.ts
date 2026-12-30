@@ -20,7 +20,7 @@ describe("overviewFromLedger", () => {
     for (const { id } of DEMO_VARIANTS) {
       const ledger = demoLedger(id);
       const model = overviewFromLedger(ledger, "recorded");
-      expect(model.yearTotals).toEqual(computeYearTotals(ledger));
+      expect(model.now?.yearTotals ?? []).toEqual(computeYearTotals(ledger));
       expect(model.labels).toEqual(statementLabels(ledger.snapshots.map((snapshot) => snapshot.date)));
     }
   });

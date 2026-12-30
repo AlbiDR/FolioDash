@@ -31,6 +31,19 @@ describe("portfolio attention", () => {
     expect(late[0]?.message).toContain("36 days old");
   });
 
+  it("asks for nothing while the figures stand on a recent price, and asks again once that is old too", () => {
+    const asked = (today: string) =>
+      portfolioAttention({
+        source: "recorded",
+        lastStatement: day("2026-01-15"),
+        lastPrice: day("2026-03-10"),
+        today: day(today),
+        pendingChange: false,
+      });
+    expect(asked("2026-03-12")).toEqual([]);
+    expect(asked("2026-04-15")[0]?.message).toContain("90 days old (15 January 2026)");
+  });
+
   it("puts an unconfirmed history change before the reminder", () => {
     const items = portfolioAttention({
       source: "recorded",

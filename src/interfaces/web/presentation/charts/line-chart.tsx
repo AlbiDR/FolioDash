@@ -256,7 +256,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     );
   }
   // The chart opens on the latest line observation, not on a checkpoint that happens to be newer.
-  const lastTime = latestLineTime(props.series, times);
+  const lastTime = latestLineTime(chartSeries, times);
   const available = (time: number | null): time is number =>
     time !== null &&
     (times.includes(time) || (estimateMode && time >= (times[0] ?? Infinity) && time <= (times.at(-1) ?? -Infinity)));

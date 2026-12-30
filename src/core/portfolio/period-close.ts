@@ -10,8 +10,8 @@ import { type StatementMetrics, portfolioReturn, reportFrame, reportPoints, repo
  * Each row's own statements are the ones after the previous close, up to its own.
  * Pure and deterministic.
  */
-export function computePeriodCloseMetrics(state: LedgerState): StatementMetrics[] {
-  const frame = reportFrame(state);
+export function computePeriodCloseMetrics(state: LedgerState, months?: readonly number[]): StatementMetrics[] {
+  const frame = reportFrame(state, months);
   const rows: StatementMetrics[] = [];
   let previousClose: number | undefined;
   for (const close of frame.closeOf.values()) {
@@ -43,9 +43,12 @@ export interface YearTotal {
  * with Year to date. Pure and deterministic. A caller that already has this
  * state's month rows passes them, so they are not computed twice.
  */
-export function computeYearTotals(state: LedgerState, rows = computePeriodCloseMetrics(state)): YearTotal[] {
+export function computeYearTotals(
+  state: LedgerState,
+  rows = computePeriodCloseMetrics(state),
+  months: readonly number[] = reportingMonths(state.snapshots.map((snapshot) => snapshot.date)),
+): YearTotal[] {
   const dates = state.snapshots.map((snapshot) => snapshot.date);
-  const months = reportingMonths(dates);
   const points = reportPoints(state);
   const byYear = new Map<number, { readonly month: number; readonly row: StatementMetrics }[]>();
   for (const row of rows) {

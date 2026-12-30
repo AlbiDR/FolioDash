@@ -12,7 +12,8 @@ import { Card } from "../../shared/controls/cards/card";
 const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] = [
   {
     term: "Portfolio value",
-    meaning: "What your funds are worth on the latest bank statement. Cash in the account is not included.",
+    meaning:
+      "What your funds are worth on the date shown: at the newest published prices, or on your latest bank statement. Cash in the account is not included.",
   },
   {
     term: "Net invested",

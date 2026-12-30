@@ -4,7 +4,7 @@ import type { OverviewModel } from "./overview-model";
 
 /**
  * A statement is due once the latest one is older than a month and a little more, since an export can fall on any
- * day of the month. This only decides when to remind: nothing is calculated from it.
+ * day of the month. A published price as recent as that will do as well (owner, 2026-12-29). This only decides when to remind: nothing is calculated from it.
  */
 export const STATEMENT_DUE_AFTER_DAYS = 35;
 
@@ -23,6 +23,8 @@ export interface AttentionItem {
 export function portfolioAttention(input: {
   readonly source: OverviewModel["source"];
   readonly lastStatement: IsoDate | undefined;
+  /** The newest published price the figures stand on, when it is newer than the statement. */
+  readonly lastPrice?: IsoDate | undefined;
   readonly today: IsoDate;
   readonly pendingChange: boolean;
 }): AttentionItem[] {
@@ -38,7 +40,7 @@ export function portfolioAttention(input: {
   }
   if (input.lastStatement !== undefined) {
     const age = daysBetween(input.lastStatement, input.today);
-    if (age > STATEMENT_DUE_AFTER_DAYS) {
+    if (daysBetween(input.lastPrice ?? input.lastStatement, input.today) > STATEMENT_DUE_AFTER_DAYS) {
       items.push({
         id: "statement-due",
         message: `Your latest statement is ${String(age)} days old (${formatDateLong(input.lastStatement)}). Add the next one to keep these figures current.`,

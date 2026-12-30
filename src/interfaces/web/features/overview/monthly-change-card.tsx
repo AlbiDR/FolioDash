@@ -43,8 +43,10 @@ export function MonthlyChangeCard(props: {
   useHeightGlide(funds, month, Infinity, ["--time-notice", "--ease-morph"]);
   useStepCamera(card, month, MONTH_PARTS, usePrivacy());
   // The month in progress is the last row, until a statement closes it; its bar sits after a divider.
-  const lastMonth = props.model.months.at(-1)?.date ?? null;
-  const pending = props.model.headline.inProgress && props.bars.some((bar) => bar.key === lastMonth) ? lastMonth : null;
+  const { now } = props.model;
+  const lastMonth = now?.months.at(-1)?.date ?? null;
+  const pending =
+    now?.headline.inProgress === true && props.bars.some((bar) => bar.key === lastMonth) ? lastMonth : null;
   return (
     <Card
       ref={card}

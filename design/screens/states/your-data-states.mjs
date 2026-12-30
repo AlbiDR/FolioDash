@@ -184,7 +184,7 @@ export const yourData = [
   [["One fund is left out", (p, c) => prices(c, p, (s) => working(s, c.phone, { out: "Gold", more: () => message({ ...c, width: c.width - (c.phone ? 24 : 48) }, s, "Info", { title: "Gold is left out", body: "Its published prices are not the ones on your statements. Its days stay estimated." }) }))],
    ["Turning them off asks first", (p, c) => {
     prices(c, p, (s) => {
-      words(s, "Turn off market prices? Your key is removed from your Google Drive. The prices you have are kept.");
+      words(s, "Turn off market prices? Your key is removed from your Google Drive. The prices you have are kept, and your figures go back to your last statement.");
       answers(c, s, asked({ yes: "Yes, turn them off", keep: "Keep them on" }));
     });
     message(c, p, "Error", { title: "Market prices are still on", body: "Google did not confirm that your key was removed. Try again shortly." });

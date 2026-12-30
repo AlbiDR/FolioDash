@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { PortfolioValueCard } from "../cards/portfolio-value-card";
-import type { OverviewHeadline, OverviewKpi } from "../model/overview-model";
+import type { OverviewHeadline, OverviewNow } from "../model/overview-model";
 import "../../../shared/tokens.css";
 import "../styles/summary.css";
 
@@ -18,8 +18,6 @@ afterEach(() => {
 const date = (text: string) => text as IsoDate;
 const cents = (value: number) => value as EuroCents;
 
-const gain: OverviewKpi = { label: "Total gain", amount: cents(375_265), percent: 0.0915, signed: true, note: "" };
-
 /** The latest month in progress, after a complete month that lost: the drawn state of the redesign. */
 const inProgress: OverviewHeadline = {
   current: { gain: cents(51_094), percent: 0.0115, date: date("2026-12-04"), since: date("2026-11-28") },
@@ -28,14 +26,20 @@ const inProgress: OverviewHeadline = {
   previous: { gain: cents(-81_544), percent: -0.0181, date: date("2026-11-28") },
 };
 
-function show(headline: OverviewHeadline, fundCount = 4): HTMLElement {
+function show(headline: OverviewHeadline, fundCount = 4, market: OverviewNow["market"] = null): HTMLElement {
   render(
     <PortfolioValueCard
-      lastDate={date("2026-12-04")}
-      value={cents(4_475_265)}
-      invested={cents(4_100_000)}
-      gain={gain}
-      headline={headline}
+      now={{
+        date: date("2026-12-04"),
+        market,
+        value: cents(4_475_265),
+        invested: cents(4_100_000),
+        gain: cents(375_265),
+        gainPercent: 0.0915,
+        months: [],
+        yearTotals: [],
+        headline,
+      }}
       fundCount={fundCount}
     />,
     host,
@@ -49,6 +53,12 @@ const labels = (card: HTMLElement): string[] =>
 it("names the card with the latest statement's date and the number of funds", () => {
   expect(show(inProgress).querySelector("h2")?.textContent).toBe("Portfolio value · 4 December 2026 · 4 funds");
   expect(show(inProgress, 1).querySelector("h2")?.textContent).toBe("Portfolio value · 4 December 2026 · 1 fund");
+});
+
+it("says Market when the day is a published price's, and how many funds have one when some do not", () => {
+  const title = (priced: number) => show(inProgress, 4, { priced, held: 4 }).querySelector("h2")?.textContent;
+  expect(title(4)).toBe("Portfolio value · 4 December 2026 · Market · 4 funds");
+  expect(title(3)).toBe("Portfolio value · 4 December 2026 · Market · 3 of 4 funds");
 });
 
 it("lists net invested, total gain, the month so far and last month, a loss marked as a loss", () => {

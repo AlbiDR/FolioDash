@@ -47,6 +47,7 @@ export const fundStates = [
     para(s, "Closed gain is the result your last full sale fixed. Open gain is what the fund has earned since you bought it again. Together they make Total gain.");
   }]],
   [["Sold: the gain is closed, over all the money paid in", deep("Tech Growth", "25 May 2022")], ["Known by its name alone: no ISIN line", deep("Gold", DEC, { isin: null })]],
+  [["A published price is newer than the last statement: the date says Market", deep("Global Equity", "28 December 2026 · Market")]],
   [["ISIN copied", deep("Clean Energy", DEC, {}, "copied")], ["ISIN being copied", deep("Clean Energy", DEC, {}, "copying")]],
   [["ISIN not copied", deep("Clean Energy", DEC, {}, "failed")]],
   [["Sold in May 2024, bought again in June 2025: both lines at zero", line("Performance", CLEAN, "clean")], ["Reading a date while it was sold", line("Performance", CLEAN, "clean", { reading: "cleanIdle" })]],

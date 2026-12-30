@@ -87,7 +87,13 @@ export interface OverviewFund {
   readonly marketValue?: MarketLine;
   /** The published price of one share on those days, in hundredths of a euro. */
   readonly marketShare?: MarketLine;
+  /**
+   * The fund's figures now: at its newest published price, or at the last statement when no price is newer. Its earlier
+   * figures are the statements' own (`values`, `OverviewMonth.funds`).
+   */
   readonly latest: OverviewFundLatest | null;
+  /** The day of the published price that `latest` stands on; absent when it stands on the last statement. */
+  readonly pricedOn?: IsoDate;
 }
 
 /** One fund's change in one month row, from the same core period-close row as the portfolio's figures. */
@@ -151,6 +157,25 @@ export interface OverviewHeadline {
   readonly previous: HeadlineChange | null;
 }
 
+/**
+ * The portfolio's figures now: at the newest published prices, or at the last statement when no price is newer. Every
+ * figure that says "now" reads this, so the screens cannot disagree; a figure with a past date reads its statement.
+ */
+export interface OverviewNow {
+  readonly date: IsoDate;
+  /** How many of the funds held have a price on `date`; null when `date` is the last statement's. */
+  readonly market: { readonly priced: number; readonly held: number } | null;
+  readonly value: EuroCents;
+  readonly invested: EuroCents;
+  readonly gain: EuroCents;
+  readonly gainPercent: number | null;
+  /** The month rows up to `date`. The finished months are the statements' own; the last one may still be running. */
+  readonly months: readonly OverviewMonth[];
+  /** Each calendar year's total return, newest last, from core (`computeYearTotals`). */
+  readonly yearTotals: readonly YearTotal[];
+  readonly headline: OverviewHeadline;
+}
+
 export interface OverviewModel {
   /** Whether the figures come from synthetic demo data or from statements the user recorded. */
   readonly source: "demo" | "recorded";
@@ -169,10 +194,11 @@ export interface OverviewModel {
     readonly cashUnmoved?: boolean;
   }[];
   readonly kpis: readonly OverviewKpi[];
+  /** Null only without any statement. */
+  readonly now: OverviewNow | null;
   /** Reporting rows, each carrying the date of the statement used for it. */
   readonly months: readonly OverviewMonth[];
-  /** Each calendar year's total return, newest last, from core (`computeYearTotals`). */
-  readonly yearTotals: readonly YearTotal[];
+  /** What the last statement says about its month; `now` has the running one. */
   readonly headline: OverviewHeadline;
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;

@@ -121,7 +121,8 @@ function PricesOn(p: {
         onConfirm={() => work.onRemove()}
         beside={<p class="hint">{describeNext(place)}</p>}
       >
-        Your key is removed from your Google Drive. The prices you have are kept.
+        Your key is removed from your Google Drive. The prices you have are kept, and your figures go back to your last
+        statement.
       </ConfirmAction>
     </div>
   );
