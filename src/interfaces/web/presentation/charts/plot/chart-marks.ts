@@ -16,13 +16,16 @@ export const CHECKPOINT_READ_REACH = 7;
 
 /** A plot narrower than this is a phone's, where the rings of a long history stand close together. */
 const NARROW_PLOT = 360;
-const CLOSE = { reach: 4, stroke: 1.75 } as const;
-const STATEMENT = { reach: 3.2, stroke: 1.25 } as const;
+const RINGS = {
+  close: { reach: 4, stroke: 1.75 },
+  statement: { reach: 3.2, stroke: 1.25 },
+  estimate: { reach: 2.7, stroke: 1.25 },
+} as const;
 
-/** A statement's hollow ring: a month's close a little larger, and both smaller on a phone. */
-export function ringRadius(plotWidth: number, close: boolean): number {
+/** A point's hollow ring: a month's close a little larger than a statement, an estimate a little smaller, and all smaller on a phone. */
+export function ringRadius(plotWidth: number, kind: keyof typeof RINGS): number {
   const size = plotWidth < NARROW_PLOT ? 0.7 : 0.85;
-  const { reach, stroke } = close ? CLOSE : STATEMENT;
+  const { reach, stroke } = RINGS[kind];
   return Number((reach * size - stroke / 2).toFixed(2));
 }
 

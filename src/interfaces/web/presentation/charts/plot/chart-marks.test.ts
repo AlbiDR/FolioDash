@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { CHECKPOINT_READ_REACH, CHECKPOINT_REACH, diamond, ringRadius } from "./chart-marks";
 
 describe("the marks of a line chart", () => {
-  it("draws a month's close larger than a statement inside the month, and both smaller on a phone", () => {
-    for (const [width, close, statement] of [
-      [290, 2.8, 2.24],
-      [700, 3.4, 2.72],
+  it("draws a month's close larger than a statement, an estimate smaller, and all smaller on a phone", () => {
+    for (const [width, close, statement, estimate] of [
+      [290, 2.8, 2.24, 1.89],
+      [700, 3.4, 2.72, 2.3],
     ] as const) {
       // The outer edge: the radius and the outer half of the ring's own stroke.
-      expect(ringRadius(width, true) + 1.75 / 2).toBeCloseTo(close, 1);
-      expect(ringRadius(width, false) + 1.25 / 2).toBeCloseTo(statement, 1);
+      expect(ringRadius(width, "close") + 1.75 / 2).toBeCloseTo(close, 1);
+      expect(ringRadius(width, "statement") + 1.25 / 2).toBeCloseTo(statement, 1);
+      expect(ringRadius(width, "estimate") + 1.25 / 2).toBeCloseTo(estimate, 1);
     }
   });
 

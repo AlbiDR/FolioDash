@@ -151,7 +151,10 @@ export function ChartSeriesLayer(props: {
                   cy={point.y}
                   r={
                     ringed && !active && !last
-                      ? ringRadius(props.plot.width, point.role === "close")
+                      ? ringRadius(
+                          props.plot.width,
+                          point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement",
+                        )
                       : props.many === true
                         ? LATEST_RADIUS_MANY
                         : LATEST_RADIUS
