@@ -154,7 +154,7 @@ export class SessionRecords {
 
       check: async (commandId: string, expectedWorkbookId: string): Promise<CheckResult> => {
         const { workbook } = this.core.current;
-        if (workbook === null) return { status: "cannot-tell", message: "There is no spreadsheet to check." };
+        if (workbook === null) return { status: "cannot-tell", message: "There is no sheet to check." };
         if (workbook.id !== expectedWorkbookId)
           return {
             status: "cannot-tell",
@@ -199,7 +199,7 @@ export class SessionRecords {
               if (read.status !== "recorded")
                 return {
                   status: "cannot-tell",
-                  message: "The spreadsheet could not be reloaded. Check the change again.",
+                  message: "Your sheet could not be reloaded. Check the change again.",
                 };
               if (!this.core.deps.revisionPending?.clear(workbook.id, commandId))
                 return { status: "cannot-tell", message: "The pending receipt could not be cleared on this device." };
@@ -217,7 +217,7 @@ export class SessionRecords {
           case "unreachable":
             return {
               status: "cannot-tell",
-              message: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+              message: "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
             };
           case "committed": {
             const back = await this.sync.readBack(workbook, signed.token);

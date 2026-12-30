@@ -36,17 +36,17 @@ export function HistoryReady(props: {
     >
       <p>
         {fileName} holds {phase.statements.length} statements, from {formatDateLong(phase.statements[0]?.date as never)}{" "}
-        to {formatDateLong(phase.statements[phase.statements.length - 1]?.date as never)}. Your spreadsheet already
-        holds {phase.alreadyRecorded}; {countOf(phase.toSave.length, "new month")} will be saved.
+        to {formatDateLong(phase.statements[phase.statements.length - 1]?.date as never)}. Your sheet already holds{" "}
+        {phase.alreadyRecorded}; {countOf(phase.toSave.length, "new month")} will be saved.
       </p>
       {withSource && (
         <p>
-          Each month in this file carries its exact bank statement. Any month your spreadsheet holds without its
-          statement gets it attached, in one step. The figures already saved do not change, and a statement that does
-          not reproduce its month is refused.
+          Each month in this file carries its exact bank statement. Any month your sheet holds without its statement
+          gets it attached, in one step. The figures already saved do not change, and a statement that does not
+          reproduce its month is refused.
         </p>
       )}
-      {nothingToDo && <p class="notice-next">Nothing to do: the spreadsheet already holds this whole history.</p>}
+      {nothingToDo && <p class="notice-next">Nothing to do: your sheet already holds this whole history.</p>}
     </Notice>
   );
 }

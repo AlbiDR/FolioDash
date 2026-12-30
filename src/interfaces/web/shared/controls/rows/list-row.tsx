@@ -1,5 +1,6 @@
 import type { ComponentChildren, ComponentProps, JSX } from "preact";
 import { Icon, type LargeIcon } from "../../ui/icons";
+import { LengthStages, type StagedWords, fullWords } from "../../ui/words/length-stages";
 import { Button } from "../actions/button";
 import "./list-row.css";
 
@@ -90,7 +91,8 @@ export function ListRow({
  * @instead a heading row and a list drawn by hand
  */
 export function ListGroup(props: {
-  readonly title: string;
+  /** With shorter stages, the longest that fits beside the note. */
+  readonly title: StagedWords;
   readonly note?: ComponentChildren;
   readonly rows?: number;
   readonly children: ComponentChildren;
@@ -99,10 +101,12 @@ export function ListGroup(props: {
     <section
       class={props.rows === undefined ? "list-group" : "list-group list-group-long"}
       style={props.rows === undefined ? undefined : { "--rows": String(props.rows) }}
-      aria-label={props.title}
+      aria-label={fullWords(props.title)}
     >
       <header class="list-group-head">
-        <b class="list-row-title">{props.title}</b>
+        <b class="list-row-title">
+          {typeof props.title === "string" ? props.title : <LengthStages words={props.title} />}
+        </b>
         {props.note !== undefined && <small class="list-row-detail">{props.note}</small>}
       </header>
       <ul class="list-rows">{props.children}</ul>

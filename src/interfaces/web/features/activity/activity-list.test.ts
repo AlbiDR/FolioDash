@@ -10,6 +10,7 @@ import {
   parseActivityShow,
   type ActivityQuery,
 } from "./activity-list";
+import { fullWords } from "../../shared/ui/words/length-stages";
 
 const day = (text: string, lunch: number | null): ExpenseDay => ({
   date: date(text),
@@ -39,7 +40,7 @@ const list = (options: Partial<ActivityQuery> = {}): ReturnType<typeof activityL
   activityList(DAYS, ENTRIES, { ...ALL, ...options });
 const outline = (options: Partial<ActivityQuery> = {}): unknown[] =>
   activityGroups(list(options).items).map((group) => [
-    group.title,
+    fullWords(group.title),
     group.items.map((item) =>
       item.kind === "entry" ? item.entry.name : item.kind === "month" ? `${String(item.days)} days` : item.row.day.date,
     ),
@@ -81,11 +82,11 @@ describe("one kind", () => {
       ["September 2026", ["Gold"]],
     ]);
     expect(outline({ show: "expenses" })).toEqual([
-      ["Week of Mon 16 Nov", ["2026-11-17"]],
-      ["Week of Mon 9 Nov", ["2026-11-09"]],
-      ["Week of Mon 12 Oct", ["2026-10-13", "2026-10-12"]],
+      ["Week of Monday 16 November", ["2026-11-17"]],
+      ["Week of Monday 9 November", ["2026-11-09"]],
+      ["Week of Monday 12 October", ["2026-10-13", "2026-10-12"]],
     ]);
-    expect(outline({ show: "expenses", status: "partial" })).toEqual([["Week of Mon 12 Oct", ["2026-10-13"]]]);
+    expect(outline({ show: "expenses", status: "partial" })).toEqual([["Week of Monday 12 October", ["2026-10-13"]]]);
   });
 
   it("orders the entries by size only while the sizes can be seen", () => {

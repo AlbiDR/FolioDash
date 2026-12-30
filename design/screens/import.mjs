@@ -9,7 +9,7 @@ const full = { sizingH: "fill" };
 const MESSAGE = "Sample import. Continue with Google to save the files you review here.";
 const INTRO = "For your first statement, have ready how much you have put into each fund.";
 const CONNECT = "Statements are saved in a Google Sheet of your own. Until you connect it, nothing you add here is saved.";
-const HISTORY = "Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is checked with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after what the spreadsheet already holds.";
+const HISTORY = "Saves a whole history file to your connected sheet, one statement at a time, in order. Each statement is checked with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after what your sheet already holds.";
 
 // an open section: the live screen shows both unfolded
 // the app's own disclosure, drawn open: the same row every other screen uses
@@ -29,7 +29,7 @@ export function guide(p, phone) {
   };
   const para = (f, s) => text(f, s, "small/regular", "color/muted", { fill: true });
   const steps = part("The steps");
-  ["Choose a file or enter the values, and say whether you bought or sold any funds.", "Check the result.", "Connect Google, if you have not yet, and save to your own spreadsheet."].forEach((s, i) => {
+  ["Choose a file or enter the values, and say whether you bought or sold any funds.", "Check the result.", "Connect Google, if you have not yet, and save to your own Google Sheet."].forEach((s, i) => {
     const line = frame(steps, { name: "Step", layout: "h", gap: "space/2", cross: "min" });
     text(line, `${i + 1}.`, "small/semibold", "color/muted");
     para(line, s);

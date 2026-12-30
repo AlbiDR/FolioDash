@@ -113,9 +113,9 @@ describe("saving a day", () => {
 });
 
 describe("a readable tab that turns out to be behind the saved records", () => {
-  const SAVED = "Saved to your spreadsheet.";
+  const SAVED = "Saved to your sheet.";
   const BEHIND =
-    "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.";
+    "Your entries are saved. The expenses page in your sheet still needs a refresh. You don’t need to save again.";
   const said = () => host.querySelector(".expense-save-feedback:not(.expense-saved-state)")?.textContent ?? "";
 
   function draw(viewBehind: boolean, more: { readonly pending?: boolean; readonly answer?: ExpenseSaveOutcome } = {}) {

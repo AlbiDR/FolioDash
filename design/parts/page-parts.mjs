@@ -172,12 +172,12 @@ export function activityParts(track) {
   single("Column head", head);
 
   const wk = frame(null, { name: "Week head", w: 296, layout: "h", main: "spaceBetween", cross: "baseline", pad: ["space/3", "space/0", "space/2", "space/0"] });
-  const wl = text(wk, "Week of Mon 16 Nov", "small/semibold", "color/text", { name: "Week" });
+  const wl = text(wk, "Week of Monday 16 November", "small/semibold", "color/text", { name: "Week" });
   const wc = text(wk, "2 days", "caption/regular", "color/muted", { name: "Count" });
   single("Week head", wk); prop("Week", [wl]); prop("Count", [wc]);
 
   const days = [], details = [], totals = [], amounts = CATEGORY_NAMES.map(() => []);
-  const DAY = { Complete: ["Tue 17 Nov", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Incomplete: ["Tue 10 Nov", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
+  const DAY = { Complete: ["Tuesday 17 November", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Incomplete: ["Tuesday 10 November", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
   set("Activity row", ["Wide", "Stacked"].flatMap((layout) => ["Complete", "Incomplete"].map((result) => {
     const wide = layout === "Wide", [date, detail, total, costs] = DAY[result];
     const f = frame(null, { name: `Layout=${layout}, Result=${result}`, w: wide ? 742 : 294, layout: wide ? "h" : "v", gap: wide ? "space/2" : "space/1", pad: ["space/2-5", "space/0"], cross: "min" });

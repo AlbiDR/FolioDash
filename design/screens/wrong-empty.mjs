@@ -65,8 +65,8 @@ export const empty = [
   [["A screen loading (after 300 ms)", (p, c) => message(c, p, "Busy", { body: "Loading view…" })],
    ["Checkpoints loading", (p, c) => message(c, p, "Info", { body: "Checking your checkpoints." })]],
   [["Your data: work in progress", (p, c) => {
-    for (const s of ["Checking your latest saved history…", "Reading and checking your saved statements…", "Checking and organizing your data…", "Restoring your spreadsheet and checking the result…", "Restoring or checking your previous portfolio history…"]) message(c, p, "Busy", { body: s });
+    for (const s of ["Checking your latest saved history…", "Reading and checking your saved statements…", "Checking and organizing your data…", "Restoring your sheet and checking the result…", "Restoring or checking your previous portfolio history…"]) message(c, p, "Busy", { body: s });
   }], ["Other waits", (p, c) => {
-    for (const s of ["Reading and checking your history file…", "Connecting to Google and checking your expense records…", "Checking the original operation…", "Checking your spreadsheet without writing…"]) message(c, p, "Busy", { body: s });
+    for (const s of ["Reading and checking your history file…", "Connecting to Google and checking your expense records…", "Checking the original operation…", "Checking your sheet without writing…"]) message(c, p, "Busy", { body: s });
   }]],
 ];

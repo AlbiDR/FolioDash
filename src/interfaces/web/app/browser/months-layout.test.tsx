@@ -119,6 +119,33 @@ it.each([343, 358, 768, 1153])("shows whole months beside the name and the measu
   }
 });
 
+it.each([358, 768, 1153])("names every month in full, on one line, at %i wide", async (width) => {
+  await show(width);
+  const region = host.querySelector('[aria-label="Portfolio totals by month"]') as HTMLElement;
+  for (const words of region.querySelectorAll("thead .length-stages > .length-stages-words")) {
+    const heading = (words.closest("th") as Element).getBoundingClientRect();
+    expect(words.textContent).toMatch(/^[A-Z][a-z]+ \d{4}$/u);
+    expect(words.getBoundingClientRect().top - heading.top).toBeLessThan(heading.height / 2);
+  }
+});
+
+it("shortens every month together, the marked one too, before a heading widens its column", async () => {
+  await show(1153);
+  const region = host.querySelector('[aria-label="Portfolio totals by month"]') as HTMLElement;
+  const stages = [...region.querySelectorAll<HTMLElement>("thead th > .length-stages")];
+  const lengths = new Set<string>();
+  for (let room = 130; room >= 80; room -= 1) {
+    for (const words of stages) words.style.inlineSize = `${String(room)}px`;
+    const long = stages.map((words) => {
+      const full = words.querySelector(":scope > .length-stages-words") as Element;
+      return full.getBoundingClientRect().top - words.getBoundingClientRect().top < 4;
+    });
+    expect(new Set(long).size, `${String(room)}px`).toBe(1);
+    lengths.add(String(long[0]));
+  }
+  expect([...lengths]).toEqual(["true", "false"]);
+});
+
 it("keeps the name and the measure in place while the months scroll", async () => {
   await show(358);
   const region = host.querySelector('[aria-label="Fund history by month"]') as HTMLElement;

@@ -10,13 +10,13 @@ const INTRO = "Money in and out of your funds, and your work expenses.";
 const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
 const d = (date, lunch, total, o = {}) => ({ date, total, detail: "3 amounts of 5 recorded", amounts: ["2,40€", lunch, "2,40€", "-", "-"], result: "Complete", ...o });
 export const WEEKS = [
-  ["Week of Mon 16 Nov", "2 days", [d("Tue 17 Nov", "7,00€", "11,80€"), d("Mon 16 Nov", "7,25€", "12,05€")]],
-  ["Week of Mon 9 Nov", "4 days", [d("Fri 13 Nov", "0,00€", "0,00€", { amounts: ["0,00€", "0,00€", "0,00€", "-", "-"] }),
-    d("Thu 12 Nov", "7,75€", "24,55€", { detail: "4 amounts of 5 recorded", amounts: ["2,40€", "7,75€", "2,40€", "12,00€", "-"] }),
-    d("Tue 10 Nov", "8,50€", "10,90€", { detail: "Missing inbound commute", amounts: ["2,40€", "8,50€", "-", "-", "-"], result: "Incomplete" }),
-    d("Mon 9 Nov", "8,50€", "13,30€")]],
-  ["Week of Mon 2 Nov", "4 days", [d("Fri 6 Nov", "8,75€", "13,55€"), d("Wed 4 Nov", "9,25€", "14,05€"), d("Tue 3 Nov", "9,50€", "14,30€"), d("Mon 2 Nov", "9,75€", "14,55€")]],
-  ["Week of Mon 26 Oct", "3 days", [d("Fri 30 Oct", "10,00€", "14,80€"), d("Thu 29 Oct", "10,25€", "15,05€"), d("Wed 28 Oct", "10,50€", "15,30€")]],
+  ["Week of Monday 16 November", "2 days", [d("Tuesday 17 November", "7,00€", "11,80€"), d("Monday 16 November", "7,25€", "12,05€")]],
+  ["Week of Monday 9 November", "4 days", [d("Friday 13 November", "0,00€", "0,00€", { amounts: ["0,00€", "0,00€", "0,00€", "-", "-"] }),
+    d("Thursday 12 November", "7,75€", "24,55€", { detail: "4 amounts of 5 recorded", amounts: ["2,40€", "7,75€", "2,40€", "12,00€", "-"] }),
+    d("Tuesday 10 November", "8,50€", "10,90€", { detail: "Missing inbound commute", amounts: ["2,40€", "8,50€", "-", "-", "-"], result: "Incomplete" }),
+    d("Monday 9 November", "8,50€", "13,30€")]],
+  ["Week of Monday 2 November", "4 days", [d("Friday 6 November", "8,75€", "13,55€"), d("Wednesday 4 November", "9,25€", "14,05€"), d("Tuesday 3 November", "9,50€", "14,30€"), d("Monday 2 November", "9,75€", "14,55€")]],
+  ["Week of Monday 26 October", "3 days", [d("Friday 30 October", "10,00€", "14,80€"), d("Thursday 29 October", "10,25€", "15,05€"), d("Wednesday 28 October", "10,50€", "15,30€")]],
 ];
 
 function filters(parent, width, phone) {

@@ -45,7 +45,7 @@ export const errors = [
   }], ["Spreadsheet checks", (p, c) => {
     message(c, p, "Error", { title: "Something does not match", body: "Replayed 10 of 12 months exactly from attached bank statements. Saved figures differ from the source on March 2026, April 2026." });
     message(c, p, "Error", { title: "Organization not confirmed", body: "Google could not be reached, so nothing was changed." });
-    message(c, p, "Error", { title: "Something went wrong", body: "The result could not be confirmed. Check your spreadsheet and connection before trying again." });
+    message(c, p, "Error", { title: "Something went wrong", body: "The result could not be confirmed. Check your sheet and connection before trying again." });
   }]],
   [["Leaving a locked review", (p, c) => message(c, p, "Warning", { body: NOTHING_LOCKED })],
    ["Leaving an expense draft", (p, c) => message(c, p, "Warning", { body: "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first." })]],
@@ -55,7 +55,7 @@ export const errors = [
    ["A screen that stopped working", (p, c) => message(c, p, "Error", { title: "This view stopped working", body: "This is a fault in FolioDash, not in your connection. Entries you had not saved here are lost. Reload to continue.", actions: [["Reload view", { kind: "Accent" }]] })],
    ["History file problems", (p, c) => {
     message(c, p, "Error", { title: "This cannot be imported", body: "This file is not a FolioDash history file." });
-    message(c, p, "Error", { title: "This cannot be imported", body: "The spreadsheet already holds different statements from this file, so nothing was changed." });
+    message(c, p, "Error", { title: "This cannot be imported", body: "Your sheet already holds different statements from this file, so nothing was changed." });
   }]],
   [["Expense backup refused", (p, c) => {
     message(c, p, "Info", { body: "Choose an expense backup smaller than 2 MB." });

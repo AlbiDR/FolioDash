@@ -10,8 +10,9 @@ import {
   type IsoDate,
 } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
+import type { StagedWords } from "../../shared/ui/words/length-stages";
 import {
-  activityDayLabel,
+  activityDayStages,
   activityRows,
   activityTotals,
   matchesAmount,
@@ -49,7 +50,7 @@ export type ActivityItem =
 
 export interface ActivityGroup {
   readonly start: IsoDate;
-  readonly title: string;
+  readonly title: StagedWords;
   readonly items: readonly ActivityItem[];
 }
 
@@ -138,11 +139,16 @@ export function activityList(
   return { items, rows, entries: found };
 }
 
+function weekStages(start: IsoDate): StagedWords {
+  const [long, short] = activityDayStages(start);
+  return [`Week of ${long}`, `Week of ${short}`];
+}
+
 /** The items under their week or month, in the order they already have, so the chosen sort carries into the groups. */
 export function activityGroups(items: readonly ActivityItem[]): readonly ActivityGroup[] {
   return [...groupBy(items, (item) => item.group)].map(([start, inGroup]) => ({
     start,
-    title: inGroup[0]?.kind === "day" ? `Week of ${activityDayLabel(start)}` : formatMonthYear(start),
+    title: inGroup[0]?.kind === "day" ? weekStages(start) : formatMonthYear(start),
     items: inGroup,
   }));
 }

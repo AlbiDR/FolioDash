@@ -187,7 +187,7 @@ export function HistoryView(props: {
   }
 
   function checkAttach(statements: readonly HistoryStatement[]): void {
-    setCheckMessage("Checking your spreadsheet without writing…");
+    setCheckMessage("Checking your sheet without writing…");
     void check(saveText.attachment.notChecked, (result) => {
       if (result.status === "recorded") {
         props.onLedger(result.ledger);
@@ -205,7 +205,7 @@ export function HistoryView(props: {
   }
 
   function checkStatement(statements: readonly HistoryStatement[]): void {
-    setCheckMessage("Checking your spreadsheet without writing…");
+    setCheckMessage("Checking your sheet without writing…");
     void check(saveText.historyFile.notChecked, (result) => {
       if (result.status === "recorded") {
         props.onLedger(result.ledger);
@@ -235,13 +235,13 @@ export function HistoryView(props: {
     <section aria-labelledby="history-heading" class="import">
       <CardHeader title="Import history" titleId="history-heading" titleClass="history-file-title" />
       <p class="hint">
-        Saves a whole history file to your connected spreadsheet, one statement at a time, in order. Each statement is
-        checked with the same rules as a single import, and each save is read back. It can be repeated safely: it
-        resumes after what the spreadsheet already holds.
+        Saves a whole history file to your connected sheet, one statement at a time, in order. Each statement is checked
+        with the same rules as a single import, and each save is read back. It can be repeated safely: it resumes after
+        what your sheet already holds.
       </p>
       <ShowWhen value={save === undefined}>
         <Notice tone="warning">
-          <p>Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.</p>
+          <p>Connect your Google Sheet in Your data first. Nothing can be saved until then.</p>
         </Notice>
       </ShowWhen>
       <FilePicker
@@ -301,7 +301,7 @@ export function HistoryView(props: {
                   <>
                     <p>{saveText.historyFile.stopped(formatDateLong(phase.statement.date), phase.failure)}</p>
                     {!uncertain && (
-                      <p class="notice-next">Choose the file again to resume from what your spreadsheet holds.</p>
+                      <p class="notice-next">Choose the file again to resume from what your sheet holds.</p>
                     )}
                   </>
                 ),

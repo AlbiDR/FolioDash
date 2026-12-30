@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { type IsoDate, MONTH_NAMES, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
-import type { StagedWords } from "../../../shared/ui/words/length-stages";
+import { LengthStages, type StagedWords } from "../../../shared/ui/words/length-stages";
 import type { OverviewModel } from "../model/overview-model";
 
 /**
@@ -23,7 +23,10 @@ function closesText(date: IsoDate, label: StatementLabel | undefined, letters?: 
   return ` · closes ${(MONTH_NAMES[(Number(date.slice(5, 7)) + 10) % 12] ?? "").slice(0, letters)}`;
 }
 
-/** A column heading: the short name, with the exact export date for anyone who cannot see it. */
+/** No month is wider, so the columns change length together. A statement named by its date may shorten before them. */
+const WIDEST_MONTH: readonly StagedWords[] = [["September 0000", "Sep 00"]];
+
+/** A column heading: the statement's name, with the exact export date for anyone who cannot see it. */
 export function StatementHeading(props: {
   readonly label: StatementLabel | undefined;
   readonly date: IsoDate;
@@ -33,7 +36,7 @@ export function StatementHeading(props: {
     <>{props.date}</>
   ) : (
     <>
-      {label.short}
+      <LengthStages words={[label.name, label.short]} beside={WIDEST_MONTH} />
       {label.detail !== null && <span class="visually-hidden">, {label.detail}</span>}
     </>
   );

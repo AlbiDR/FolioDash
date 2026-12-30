@@ -64,11 +64,11 @@ const HEAD = ["review-problem (alert)", "h4: Synthetic title", `p: ${WORDS}`];
 /** An outcome nobody can answer for yet is a quiet card, never an error. */
 const UNSURE = ["notice notice-unknown (alert)", ...HEAD.slice(1)];
 /** The notice of a save whose result is not known, up to its button. */
-const UNKNOWN = [...UNSURE, "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing."];
+const UNKNOWN = [...UNSURE, "p: Do not try again yet. Checking only reads your sheet and changes nothing."];
 /** Not to repeat the save: a save that arrived says so in its own words, until there is no check to press. */
 const repeats = (answer: Answer, connected: boolean): string[] =>
   !connected
-    ? ["p: Do not try again yet. Connect your spreadsheet first, then look in your history for this."]
+    ? ["p: Do not try again yet. Connect your sheet first, then look in your history for this."]
     : answer.status === "saved-not-reloaded"
       ? []
       : UNKNOWN.slice(-1);

@@ -78,11 +78,11 @@ const ERROR = "review-problem (alert)";
 const UNKNOWN = "notice notice-unknown (alert)";
 const CHECK = "button: Check what happened";
 const CHECKING = "button: Checking the save… (disabled)";
-const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
-const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your sheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your sheet first, then look in your history for this.";
 const DISCONNECTED = [
   "notice notice-warning (status)",
-  "p: Connect to your spreadsheet on the Your data screen first. Nothing can be saved until then.",
+  "p: Connect your Google Sheet in Your data first. Nothing can be saved until then.",
 ];
 
 const stopped = (look: string, words: string, ...rest: string[]): string[][] => [
@@ -93,7 +93,7 @@ const stopped = (look: string, words: string, ...rest: string[]): string[][] => 
     ...rest,
   ],
 ];
-const RESUME = "p: Choose the file again to resume from what your spreadsheet holds.";
+const RESUME = "p: Choose the file again to resume from what your sheet holds.";
 const attachment = (look: string, title: string, words: string, ...rest: string[]): string[][] => [
   [look, `h3: ${title}`, `p: ${words}`, ...rest],
 ];
@@ -105,10 +105,10 @@ const AGAIN = "p: Choose the file again to try again.";
 const WORDS = {
   unknown: "Synthetic lost answer.",
   "saved-not-reloaded":
-    "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+    "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
   "not-saved": "Synthetic refusal. Nothing from this statement was saved.",
   stale: "Your history changed after this review, so this was not saved. Review it again with the latest data.",
-  rejected: "Your spreadsheet did not accept this, so nothing from this statement was saved. Synthetic rule.",
+  rejected: "Your sheet did not accept this, so nothing from this statement was saved. Synthetic rule.",
   damaged:
     "Synthetic damage. Nothing from this statement was saved. Do not save anything else until your history is restored.",
 } as const;
@@ -116,7 +116,7 @@ const WORDS = {
 const ATTACH_WORDS = {
   ...WORDS,
   "not-saved": "Synthetic refusal. Nothing was saved.",
-  rejected: "Your spreadsheet did not accept this, so nothing was saved. Synthetic rule.",
+  rejected: "Your sheet did not accept this, so nothing was saved. Synthetic rule.",
   damaged: "Synthetic damage. Nothing was saved. Do not save anything else until your history is restored.",
 } as const;
 
@@ -124,7 +124,7 @@ const ATTACH_WORDS = {
 const done = (what: string): string[][] => [
   [
     "notice notice-success (static)",
-    `p: Done: ${what} saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.`,
+    `p: Done: ${what} saved to your sheet and checked. The Overview now shows the history your sheet holds.`,
   ],
 ];
 
@@ -173,8 +173,8 @@ const CUT_OFF = {
   ],
 };
 const NOT_RECORDED = {
-  save: "p: Your spreadsheet shows this was not saved. You can safely try again. Choose the file again to resume from there.",
-  attach: "p: Your spreadsheet shows this was not saved. You can safely try again. Choose the file again.",
+  save: "p: Your sheet shows this was not saved. You can safely try again. Choose the file again to resume from there.",
+  attach: "p: Your sheet shows this was not saved. You can safely try again. Choose the file again.",
 };
 
 describe.each(["save", "attach"] as const)("%s", (kind) => {

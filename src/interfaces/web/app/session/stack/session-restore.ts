@@ -187,8 +187,8 @@ export class SessionRestore {
         status: "failed",
         message:
           result.status === "not-empty"
-            ? "The spreadsheet already holds statements, so nothing was written."
-            : "The spreadsheet could not be restored. Nothing on this device was changed.",
+            ? "Your sheet already holds statements, so nothing was written."
+            : "Your sheet could not be restored. Nothing on this device was changed.",
       };
     }
     if (sheet === "missing" && hasExpenses && !this.features.expenses.prepareWorkbookRecovery(result.workbook.id))

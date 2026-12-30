@@ -46,8 +46,8 @@ const PANELS = [
 const SAVED = { label: "Day total", amount: "13,30€", count: "3 of 3 daily costs", none: null };
 const ANSWERS = [
   ["While it saves", { ...SAVED, save: ["Saving…", "Busy"], words: "Saving your entry…" }],
-  ["Signed in, saved", { ...SAVED, save: ["Save added expenses", "Disabled"], words: "Saved to your spreadsheet." }],
-  ["The sample tracker, saved", { ...SAVED, save: ["Save added expenses", "Disabled"], words: "Saved to this demo preview only. Your spreadsheet was not changed." }],
+  ["Signed in, saved", { ...SAVED, save: ["Save added expenses", "Disabled"], words: "Saved to your sheet." }],
+  ["The sample tracker, saved", { ...SAVED, save: ["Save added expenses", "Disabled"], words: "Saved to this demo preview only. Your sheet was not changed." }],
   ["The sample tracker, a saved day opened again: the line under the panel", { ...SAVED, amount: "11,80€", save: ["Save added expenses", "Disabled"], under: "Demo entry. Changes affect this preview only." }],
   ["After Discard draft", { ...NOT_YET, words: "Draft discarded. Saved entries have not changed." }],
 ];

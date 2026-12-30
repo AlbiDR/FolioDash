@@ -174,7 +174,7 @@ describe("an error outside a save, once the answers are in", () => {
   it("is done, and lets go, when every statement was saved", async () => {
     const { now } = await stopAt(FIRST_SAVED);
     await expect.poll(now).toEqual(DONE);
-    expect(host.textContent).toContain("Both statements are saved to your spreadsheet and checked.");
+    expect(host.textContent).toContain("Both statements are saved to your sheet and checked.");
   });
   it("can be resumed when the last answer says nothing was saved", async () => {
     const { now } = await stopAt(RECORD_RESULTS["not-saved"]);

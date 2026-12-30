@@ -85,17 +85,36 @@
 }
 /* The statement ring marks the open statement here and above its column in the tables. */
 .statement-ring,
-.matrix thead th.matrix-selected::before {
+.matrix-selected .length-stages > :is(.length-stages-words, .length-stages-last)::after {
   display: inline-block;
   inline-size: 0.5rem;
   block-size: 0.5rem;
   background: var(--color-accent);
   mask: var(--shape-mark-statement-ring) center / contain no-repeat;
 }
-.matrix thead th.matrix-selected::before {
+/* A heading never widens its column. The mark stands right before the name in both lengths, and the group's room holds the
+ * mark's room in every column, so all of them change length together. */
+.matrix thead .length-stages {
+  contain: inline-size;
+  inline-size: 100%;
+}
+.matrix thead .length-stages-room {
+  padding-inline-start: calc(0.5rem + var(--space-1));
+}
+.matrix-selected .length-stages > :is(.length-stages-words, .length-stages-last) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.matrix-selected .length-stages > :is(.length-stages-words, .length-stages-last)::after {
   content: "";
+  order: -1;
+  justify-self: end;
   margin-inline-end: var(--space-1);
-  vertical-align: 0.0625rem;
+}
+.matrix-selected .length-stages-room {
+  order: 1;
+  grid-column: 1 / -1;
 }
 .statement-ring {
   position: absolute;

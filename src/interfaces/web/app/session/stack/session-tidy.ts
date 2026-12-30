@@ -129,7 +129,7 @@ export class SessionTidy {
           ...this.core.current,
           organization: {
             status: "pending",
-            message: "Your spreadsheet views need rebuilding. Organization will run after activity settles.",
+            message: "Some pages of your sheet need a refresh. FolioDash does it by itself in a moment.",
           },
         });
         this.queueViews(workbook, state, [], true);
@@ -138,7 +138,7 @@ export class SessionTidy {
           ...this.core.current,
           organization: {
             status: "current",
-            message: "The spreadsheet uses the current layout. Saved views are maintained automatically.",
+            message: "Your sheet uses the current layout. Its pages are kept up to date by themselves.",
           },
         });
     })();
@@ -188,7 +188,7 @@ export class SessionTidy {
             message:
               "preservedTabs" in result && result.preservedTabs
                 ? "Saved views were refreshed. Unrecognized duplicate candidates were preserved for review."
-                : "Saved spreadsheet views were refreshed and organized.",
+                : "The pages of your sheet were refreshed and organized.",
           },
         });
     } else {
@@ -197,7 +197,7 @@ export class SessionTidy {
       const message =
         "message" in result && typeof result.message === "string"
           ? result.message
-          : "The readable spreadsheet views could not be refreshed. Saved records are preserved; maintenance will retry on a later connection or save.";
+          : "The readable pages of your sheet could not be refreshed. Saved records are preserved; maintenance will retry on a later connection or save.";
       this.core.set({ ...this.core.current, organization: { status: "needs-attention", message } });
     }
   }

@@ -7,8 +7,8 @@ function ready(s, phone) {
   P.message(s, "result", {
     title: "Ready",
     body: [
-      "mock-history.json holds 60 statements, from 15 January 2022 to 15 December 2026. Your spreadsheet already holds 48; 12 new months will be saved.",
-      "Each month in this file carries its exact bank statement. Any month your spreadsheet holds without its statement gets it attached, in one step. The figures already saved do not change, and a statement that does not reproduce its month is refused.",
+      "mock-history.json holds 60 statements, from 15 January 2022 to 15 December 2026. Your sheet already holds 48; 12 new months will be saved.",
+      "Each month in this file carries its exact bank statement. Any month your sheet holds without its statement gets it attached, in one step. The figures already saved do not change, and a statement that does not reproduce its month is refused.",
     ],
     actions: [["Save 12 new months and attach bank statements", "Accent"]],
   }, phone);
@@ -18,7 +18,7 @@ function saving(s, phone) {
   P.progress(s, phone ? 324 : 640, 5 / 12);
 }
 function done(s) {
-  P.para(s, "Done: 12 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.", "color/text");
+  P.para(s, "Done: 12 months saved to your sheet and checked. The Overview now shows the history your sheet holds.", "color/text");
 }
 
 export const states = [["ready", ready], ["saving", saving, true], ["done", done]]

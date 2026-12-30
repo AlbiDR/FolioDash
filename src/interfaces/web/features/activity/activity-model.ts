@@ -1,6 +1,8 @@
 import {
   compareIsoDates,
   formatDateLong,
+  formatDayMonthLong,
+  formatWeekdayLong,
   formatWeekdayDayMonth,
   monthKey,
   type IsoDate,
@@ -90,9 +92,14 @@ export function matchesAmount(total: EuroCents, query: string): boolean {
   return [typed, typed.replace(".", ",")].some((as) => plain.includes(as));
 }
 
-/** A date is found as it is shown (`Fri 4 Dec`), in full (`4 December 2026`) and as it is stored. */
+/** The day in its two lengths, `Friday 4 December` and `Fri 4 Dec`. */
+export function activityDayStages(date: IsoDate): readonly [string, string] {
+  return [`${formatWeekdayLong(date)} ${formatDayMonthLong(date)}`, activityDayLabel(date)];
+}
+
+/** A date is found as it is shown (`Friday 4 December`, `Fri 4 Dec`), in full (`4 December 2026`) and as it is stored. */
 export function matchesDate(date: IsoDate, query: string): boolean {
-  return [date, activityDayLabel(date), formatDateLong(date)].some((as) => as.toLowerCase().includes(query));
+  return [date, ...activityDayStages(date), formatDateLong(date)].some((as) => as.toLowerCase().includes(query));
 }
 
 function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): boolean {

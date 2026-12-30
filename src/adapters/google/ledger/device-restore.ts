@@ -63,7 +63,7 @@ export async function restoreDirect(
       if (current.status !== "ok") return unwritten({ status: "refused", message: current.message });
       const prior = store.findCommand(receipt.commandId);
       if (matches(prior, receipt)) return unwritten({ status: "already-committed", revision });
-      if (current.state.snapshots.length > 0) return rejected("The spreadsheet already holds statements.");
+      if (current.state.snapshots.length > 0) return rejected("Your sheet already holds statements.");
       if (prior !== null)
         return unwritten({ status: "refused", message: "The recovery identifier is already in use." });
       store.publish(expected, receipt);

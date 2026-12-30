@@ -15,7 +15,7 @@ export function ImportGuide(): JSX.Element {
             <ol>
               <li>Choose a file or enter the values, and say whether you bought or sold any funds.</li>
               <li>Check the result.</li>
-              <li>Connect Google, if you have not yet, and save to your own spreadsheet.</li>
+              <li>Connect Google, if you have not yet, and save to your own Google Sheet.</li>
             </ol>
             Nothing is saved before you confirm.
           </dd>

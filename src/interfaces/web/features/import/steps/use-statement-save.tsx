@@ -135,7 +135,7 @@ export function useStatementSave(props: {
       <>
         {/* The button that was pressed shows it, so on the page nothing comes and goes for it. */}
         <LiveStatus as="div" hidden>
-          {busy && <p>{checking ? "Checking your spreadsheet without writing…" : "Saving to your spreadsheet…"}</p>}
+          {busy && <p>{checking ? "Checking your sheet without writing…" : "Saving to your sheet…"}</p>}
         </LiveStatus>
         <SaveOutcome
           level={4}

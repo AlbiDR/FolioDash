@@ -23,7 +23,7 @@ const ask = (p, phone, title, body, yes, no, hintText) => P.message(p, "warning"
 function saved(body, phone, { first = "15 December 2026", count = 248, picking = false, after } = {}) {
   const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
-  P.hint(s, `${count} statements in your spreadsheet`);
+  P.hint(s, `${count} statements in your sheet`);
   P.button(s, phone, picking ? "Cancel" : "Edit");
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
@@ -78,7 +78,7 @@ const review = (mode) => (body, phone) => {
 };
 function savedNotice(body, phone) {
   P.trail(body, "Done", "Hand");
-  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your spreadsheet and checked."], facts: [["Portfolio value", "42˙229,17€"], ["Net invested", "32˙250,00€"], ["Gain", "9˙979,17€"]], hintText: "Spotted a mistake? Edit this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
+  P.message(body, "success", { title: "Your portfolio is up to date", body: ["Statement for 17 December 2026 saved to your sheet and checked."], facts: [["Portfolio value", "42˙229,17€"], ["Net invested", "32˙250,00€"], ["Gain", "9˙979,17€"]], hintText: "Spotted a mistake? Edit this statement", actions: [["See my portfolio", "Accent"], ["Add another date"]] }, phone);
   entry(body, phone, { first: "17 December 2026", count: 249 });
 }
 

@@ -70,7 +70,7 @@ export function describeSafety(state: SessionState, now: number, canRestore: boo
     return {
       tone: "know",
       answer: "Nothing is saved yet",
-      more: "Connect Google to keep your records in a private spreadsheet in your own Drive.",
+      more: "Connect Google to keep your records in a private Google Sheet in your own Drive.",
       action: "connect",
     };
   const trouble = troubleOf(state, canRestore);

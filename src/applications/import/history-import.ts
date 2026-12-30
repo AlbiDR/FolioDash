@@ -81,7 +81,7 @@ export type HistoryPlan =
  */
 export function planHistory(ledger: LedgerState, statements: readonly HistoryStatement[]): HistoryPlan {
   if (ledger.snapshots.length > statements.length) {
-    return { ok: false, message: "The spreadsheet already holds more statements than this file." };
+    return { ok: false, message: "Your sheet already holds more statements than this file." };
   }
   for (const [index, snapshot] of ledger.snapshots.entries()) {
     const fromFile = statements[index];
@@ -92,7 +92,7 @@ export function planHistory(ledger: LedgerState, statements: readonly HistorySta
     ) {
       return {
         ok: false,
-        message: "The spreadsheet already holds different statements from this file, so nothing was changed.",
+        message: "Your sheet already holds different statements from this file, so nothing was changed.",
       };
     }
   }

@@ -143,7 +143,7 @@ export class Session {
             organization: {
               status: "pending",
               message:
-                "Your expense entry is saved. Its readable spreadsheet view will be refreshed on the next connection or save.",
+                "Your expense entry is saved. Its readable page in your sheet will be refreshed on the next connection or save.",
             },
           });
         } else if (this.tidy.organizationPending && this.core.current.workbook !== null)

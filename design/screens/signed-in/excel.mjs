@@ -37,7 +37,7 @@ function saving(s, phone) {
   P.progress(s, phone ? 324 : 640, 0.5);
 }
 function done(s, phone) {
-  P.message(s, "success", { title: "Your portfolio is up to date", body: ["Both statements are saved to your spreadsheet and checked."] }, phone);
+  P.message(s, "success", { title: "Your portfolio is up to date", body: ["Both statements are saved to your sheet and checked."] }, phone);
   list(s, 2);
   P.actions(s, phone, [["See my portfolio", "Accent", 220], ["Add more statements", "Secondary", 240]]);
 }

@@ -110,7 +110,7 @@ it("moves nothing on the page while a statement is saved", async () => {
   await new Promise((done) => setTimeout(done, 500));
   expect(yes.getAttribute("aria-busy")).toBe("true");
   expect(yes.getBoundingClientRect().top).toBeCloseTo(top, 0);
-  expect(host.textContent).toContain("Saving to your spreadsheet");
+  expect(host.textContent).toContain("Saving to your sheet");
   answer(RECORD_RESULTS["not-saved"]);
   // The answer itself is never held back.
   await expect.poll(() => host.textContent).toContain("Synthetic refusal.");

@@ -63,7 +63,7 @@ const assertions = await runSyntheticJourney({
     const appendsBefore = await evaluate("window.syntheticExpenses.appends()");
     await click("Check save outcome");
     await waitFor(
-      async () => (await evaluate(text("Saved to your spreadsheet.") + "||" + text("Your entry is saved."))) === true,
+      async () => (await evaluate(text("Saved to your sheet.") + "||" + text("Your entry is saved."))) === true,
       "checked save result",
     );
     await check(
@@ -101,7 +101,7 @@ const assertions = await runSyntheticJourney({
     );
     await click("Save added expenses");
     await waitFor(
-      async () => (await evaluate(text("Saved to your spreadsheet.") + "||" + text("Your entry is saved."))) === true,
+      async () => (await evaluate(text("Saved to your sheet.") + "||" + text("Your entry is saved."))) === true,
       "added expense saved",
     );
     await check(
@@ -126,7 +126,7 @@ const assertions = await runSyntheticJourney({
     );
     await click("Save added expenses");
     await waitFor(
-      async () => (await evaluate(text("Its readable expense view needs a refresh"))) === true,
+      async () => (await evaluate(text("The expenses page in your sheet still needs a refresh"))) === true,
       "the readable view said to need a refresh",
     );
     await check(

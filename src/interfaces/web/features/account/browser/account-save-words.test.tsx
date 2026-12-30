@@ -89,13 +89,13 @@ const NOT_CONFIRMED = unknown(
 );
 const NOT_RELOADED = unknown(
   "Restored, but not reloaded",
-  "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
+  "This was restored in your sheet, but could not be read back. Do not restore it again. Check again before continuing.",
 );
 
 const AFTER_UNDO: Readonly<Record<RecordResult["status"], string[][]>> = {
   recorded: success(
     "Previous history restored",
-    "Your history and its attached bank statements were restored in your spreadsheet and checked.",
+    "Your history and its attached bank statements were restored in your sheet and checked.",
   ),
   "saved-not-reloaded": NOT_RELOADED,
   unknown: NOT_CONFIRMED,
@@ -104,20 +104,14 @@ const AFTER_UNDO: Readonly<Record<RecordResult["status"], string[][]>> = {
     "History not restored",
     "Your history changed after this review, so this was not restored. Review it again with the latest data.",
   ),
-  rejected: error(
-    "History not restored",
-    "Your spreadsheet did not accept this, so nothing was restored. Synthetic rule.",
-  ),
+  rejected: error("History not restored", "Your sheet did not accept this, so nothing was restored. Synthetic rule."),
   damaged: error("History not restored", "Synthetic damage. Nothing was restored."),
 };
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
-  recorded: success("History change confirmed", "Saved to your spreadsheet and checked."),
+  recorded: success("History change confirmed", "Saved to your sheet and checked."),
   "saved-not-reloaded": NOT_RELOADED,
   "cannot-tell": unknown("The result is not known yet", "Synthetic unreadable answer."),
-  "not-recorded": error(
-    "History not restored",
-    "Your spreadsheet shows this was not restored. You can safely try again.",
-  ),
+  "not-recorded": error("History not restored", "Your sheet shows this was not restored. You can safely try again."),
 };
 
 describe("restoring the previous history", () => {

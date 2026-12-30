@@ -31,12 +31,12 @@ const CHECK = "button: Check what happened";
 const ERROR = "review-problem (alert)";
 /** A result nobody can answer for yet is a quiet card, never an error. */
 const UNSURE = "notice notice-unknown (alert)";
-const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
-const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your sheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your sheet first, then look in your history for this.";
 const NOT_RELOADED = [
   UNSURE,
   "h4: Saved, but not reloaded",
-  "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+  "p: This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
 ];
 const LEDGER = oneMonth();
@@ -79,7 +79,7 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
     ],
   ],
   rejected: [
-    [ERROR, "h4: Not saved", "p: Your spreadsheet did not accept this, so nothing was saved.", "li: Synthetic rule."],
+    [ERROR, "h4: Not saved", "p: Your sheet did not accept this, so nothing was saved.", "li: Synthetic rule."],
   ],
   damaged: [
     [
@@ -120,7 +120,7 @@ const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: [],
   "saved-not-reloaded": [NOT_RELOADED],
   "cannot-tell": [[UNSURE, "h4: The result is not known yet", "p: Synthetic unreadable answer.", DO_NOT_REPEAT, CHECK]],
-  "not-recorded": [[ERROR, "h4: Not saved", "p: Your spreadsheet shows this was not saved. You can safely try again."]],
+  "not-recorded": [[ERROR, "h4: Not saved", "p: Your sheet shows this was not saved. You can safely try again."]],
 };
 
 describe("after checking an unknown save", () => {

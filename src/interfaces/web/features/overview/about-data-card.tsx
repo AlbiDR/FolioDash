@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
-import { formatDateBrief, type IsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, type IsoDate } from "../../../../core/values/iso-date";
 import type { OverviewKpi } from "./model/overview-model";
 import { MONTH_GAIN, TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../presentation/figures/gain-names";
 import { fullWords } from "../../shared/ui/words/length-stages";
@@ -66,7 +66,7 @@ export function AboutDataCard(props: {
       <p class="about-context">
         {countOf(props.dates.length, "statement")}
         {props.monthCount === 0 ? "" : ` over ${countOf(props.monthCount, "month")}`}
-        {first === undefined ? "" : ` since ${formatDateBrief(first)}`}
+        {first === undefined ? "" : ` since ${formatDateLong(first)}`}
         {" · "}
         {countOf(props.fundCount, "fund")} ever held
       </p>

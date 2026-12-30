@@ -4,22 +4,22 @@ import { message, card, words, heading, progress } from "./wrong-kit.mjs";
 
 const NOT_KNOWN = "The result is not known yet";
 const LOST = "This may or may not have been saved. Check what happened before trying again.";
-const DO_NOT = "Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
-const DO_NOT_OFFLINE = "Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
-const NOT_RELOADED = "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.";
+const DO_NOT = "Do not try again yet. Checking only reads your sheet and changes nothing.";
+const DO_NOT_OFFLINE = "Do not try again yet. Connect your sheet first, then look in your history for this.";
+const NOT_RELOADED = "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.";
 const CHECK = ["Check what happened", { kind: "Accent" }];
 const unknown = (c, p, o = {}) => message(c, p, "Unknown", { title: NOT_KNOWN, body: LOST, extra: DO_NOT, actions: [CHECK], ...o });
 
 export const statementSave = [
-  [["Known failure: nothing was saved", (p, c) => message(c, p, "Error", { title: "Not saved", body: "Your spreadsheet did not accept this, so nothing was saved." })],
+  [["Known failure: nothing was saved", (p, c) => message(c, p, "Error", { title: "Not saved", body: "Your sheet did not accept this, so nothing was saved." })],
    ["Unknown outcome: check, never send again", (p, c) => unknown(c, p)]],
   [["Checking, only reading", (p, c) => unknown(c, p, { actions: [["Checking the save…", { kind: "Accent", state: "Busy" }]] })],
    ["Unknown, and no spreadsheet to ask", (p, c) => unknown(c, p, { extra: DO_NOT_OFFLINE, actions: [] })]],
   [["Saved, but not reloaded", (p, c) => message(c, p, "Unknown", { title: "Saved, but not reloaded", body: NOT_RELOADED, actions: [CHECK] })],
-   ["The check itself could not run", (p, c) => unknown(c, p, { body: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
-  [["After the check: it was not saved", (p, c) => message(c, p, "Error", { title: "Not saved", body: "Your spreadsheet shows this was not saved. You can safely try again." })],
+   ["The check itself could not run", (p, c) => unknown(c, p, { body: "Your sheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
+  [["After the check: it was not saved", (p, c) => message(c, p, "Error", { title: "Not saved", body: "Your sheet shows this was not saved. You can safely try again." })],
    ["Review is out of date", (p, c) => message(c, p, "Error", { title: "Review is out of date", body: "Your history changed after this review, so this was not saved. Review it again with the latest data. Your answers are still here." })]],
-  [["Saved and checked", (p, c) => message(c, p, "Success", { title: "Your portfolio is up to date", body: "Statement for 15 December 2026 saved to your spreadsheet and checked.", hintText: "Spotted a mistake? Edit this statement", actions: [["See my portfolio", { kind: "Accent" }], ["Add another date"]] })],
+  [["Saved and checked", (p, c) => message(c, p, "Success", { title: "Your portfolio is up to date", body: "Statement for 15 December 2026 saved to your sheet and checked.", hintText: "Spotted a mistake? Edit this statement", actions: [["See my portfolio", { kind: "Accent" }], ["Add another date"]] })],
    ["Kept in this tab only", (p, c) => message(c, p, "Warning", { body: "Statement for 15 December 2026 saved in this browser tab only.", extra: "Not connected to Google yet: kept in this browser tab only, and lost when it reloads." })]],
 ];
 
@@ -40,9 +40,9 @@ const PAUSED = "Paused after 4 statements were saved";
 export const longSaves = [
   [["History file: attaching bank statements", (p, c) => message(c, p, "Busy", { body: "Checking which bank statements are stored, and attaching the missing ones… Keep this page open." })],
    ["History file: saving", (p, c) => run(c, p, 4, "Saving… 4 of 8 saved. Keep this page open.")]],
-  [["Paused, known failure", (p, c) => message(c, p, "Error", { title: PAUSED, body: "Statement dated 30 September 2026: Your spreadsheet did not accept this, so nothing from this statement was saved. Nothing after it was attempted.", extra: "Choose the file again to resume from what your spreadsheet holds." })],
+  [["Paused, known failure", (p, c) => message(c, p, "Error", { title: PAUSED, body: "Statement dated 30 September 2026: Your sheet did not accept this, so nothing from this statement was saved. Nothing after it was attempted.", extra: "Choose the file again to resume from what your sheet holds." })],
    ["Paused, unknown outcome", (p, c) => message(c, p, "Unknown", { title: PAUSED, body: "Statement dated 30 September 2026: " + LOST + " Nothing after it was attempted.", extra: DO_NOT, actions: [CHECK] })]],
-  [["History file: done", (p, c) => message(c, p, "Success", { body: "Done: 8 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds." })],
+  [["History file: done", (p, c) => message(c, p, "Success", { body: "Done: 8 months saved to your sheet and checked. The Overview now shows the history your sheet holds." })],
    ["History file: the run itself failed", (p, c) => message(c, p, "Error", { title: "This cannot be imported", body: "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume." })]],
   [["Excel files: saving one by one (3 of the 12 shown)", (p, c) => {
     const s = card(c, p, "Saving");
@@ -54,10 +54,10 @@ export const longSaves = [
   [["Excel files: interrupted, being checked", (p, c) => message(c, p, "Busy", { body: "Checking the interrupted save. Nothing more is being written." })],
    ["Excel files: not connected", (p, c) => message(c, p, "Warning", { body: "Connect to Google before saving. No history has been saved." })]],
   [["Excel files: all saved", (p, c) => {
-    message(c, p, "Success", { title: "Your portfolio is up to date", body: "All 12 statements are saved to your spreadsheet and checked.", actions: [["See my portfolio", { kind: "Accent" }]] });
-  }], ["Bank statements not attached", (p, c) => message(c, p, "Error", { title: "The bank statements were not attached", body: "Your spreadsheet did not accept this, so nothing was saved.", extra: "Choose the file again to try again." })]],
-  [["History file: ready to save", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your spreadsheet already holds 4; 8 new months will be saved.", actions: [["Save 8 new months and attach bank statements", { kind: "Accent" }]] })],
-   ["History file: nothing to do", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your spreadsheet already holds 12; 0 new months will be saved.", extra: "Nothing to do: the spreadsheet already holds this whole history." })]],
+    message(c, p, "Success", { title: "Your portfolio is up to date", body: "All 12 statements are saved to your sheet and checked.", actions: [["See my portfolio", { kind: "Accent" }]] });
+  }], ["Bank statements not attached", (p, c) => message(c, p, "Error", { title: "The bank statements were not attached", body: "Your sheet did not accept this, so nothing was saved.", extra: "Choose the file again to try again." })]],
+  [["History file: ready to save", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your sheet already holds 4; 8 new months will be saved.", actions: [["Save 8 new months and attach bank statements", { kind: "Accent" }]] })],
+   ["History file: nothing to do", (p, c) => message(c, p, "Result", { title: "Ready", body: "history.json holds 12 statements, from 31 January 2026 to 15 December 2026. Your sheet already holds 12; 0 new months will be saved.", extra: "Nothing to do: your sheet already holds this whole history." })]],
 ];
 
 export const otherSaves = [
@@ -68,17 +68,17 @@ export const otherSaves = [
     message(c, p, "Unknown", { body: "Google could not be checked, so the unresolved save was kept." });
   }]],
   [["Expenses: an earlier save is waiting", (p, c) => message(c, p, "Unknown", { body: "An earlier save is awaiting confirmation. Check that original save before editing another day.", actions: [["Check original save", { kind: "Accent" }], ["It never arrived"]] })],
-   ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed." })]],
+   ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your entries are saved. The expenses page in your sheet still needs a refresh. You don’t need to save again." })]],
   [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, 117˙000,00€", actions: [["Check outcome", { kind: "Accent" }]] })],
    ["Checkpoints: this device cannot read its own record", (p, c) => message(c, p, "Error", { body: "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it." })]],
   [["Portfolio history: a restore that is not known", (p, c) => message(c, p, "Unknown", { title: NOT_KNOWN, body: "This may or may not have been restored. Check what happened before trying again.", actions: [CHECK] })],
-   ["Portfolio history: a restore that failed", (p, c) => message(c, p, "Error", { title: "History not restored", body: "Your spreadsheet did not accept this, so nothing was restored." })]],
+   ["Portfolio history: a restore that failed", (p, c) => message(c, p, "Error", { title: "History not restored", body: "Your sheet did not accept this, so nothing was restored." })]],
   [["Confirmed saves, short answers", (p, c) => {
     message(c, p, "Success", { body: "Checkpoint saved." });
-    message(c, p, "Success", { body: "Saved to your spreadsheet." });
-    message(c, p, "Success", { title: "Previous history restored", body: "Your history and its attached bank statements were restored in your spreadsheet and checked." });
+    message(c, p, "Success", { body: "Saved to your sheet." });
+    message(c, p, "Success", { title: "Previous history restored", body: "Your history and its attached bank statements were restored in your sheet and checked." });
   }], ["Demo and the way back", (p, c) => {
-    message(c, p, "Info", { body: "Saved to this demo preview only. Your spreadsheet was not changed." });
-    message(c, p, "Success", { body: "Saved to your spreadsheet and checked." });
+    message(c, p, "Info", { body: "Saved to this demo preview only. Your sheet was not changed." });
+    message(c, p, "Success", { body: "Saved to your sheet and checked." });
   }]],
 ];

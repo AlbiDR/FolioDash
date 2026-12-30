@@ -34,7 +34,7 @@ it("lists the newest statements first with their fund counts, and leads on to Mo
   expect(rows[0]).toContain("31 March 2026");
   expect(rows[0]).toContain("3 funds");
   expect(rows[2]).toContain("31 January 2026");
-  expect(host.querySelector(".card-subtitle")?.textContent).toBe("3 statements in your spreadsheet");
+  expect(host.querySelector(".card-subtitle")?.textContent).toBe("3 statements in your sheet");
   expect(host.querySelector("a.row-link")?.getAttribute("href")).toBe("#months");
 });
 

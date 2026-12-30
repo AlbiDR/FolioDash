@@ -56,7 +56,7 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Observation   | One dated valuation of a fund, from a statement or entered by hand. Observations are kept apart from cash movements | [CleanStack](cleanstack.md) section 5.2                 |
 | Cash movement | Money paid in or taken out, recorded explicitly                                                                     | [CleanStack](cleanstack.md) section 5.2                 |
 | Ledger        | The private, committed record of confirmed financial facts, held in the person's own workbook                       | [CleanStack](cleanstack.md) section 3                   |
-| Workbook      | The person's own Google spreadsheet that holds the ledger                                                           | [Google-backed architecture](google-sheets-backend.md)  |
+| Workbook      | The person's own Google Sheet that holds the ledger. The app says "your sheet", never "spreadsheet"; "Google Sheet" where it is first named (owner, 2026-12-30) | [Google-backed architecture](google-sheets-backend.md)  |
 | Checkpoint    | A product term: the total value of the portfolio's funds on a day between two statements, value only                | [Checkpoints](../operations/checkpoints.md)             |
 | Receipt       | The unsent command a screen writes to the device and reads back before sending, so a lost save can be described     | [Checkpoints](../operations/checkpoints.md)             |
 | Synthetic     | Generated data with no relation to a real person; the only data allowed in the repository                           | [AGENTS.md](../../AGENTS.md)                            |

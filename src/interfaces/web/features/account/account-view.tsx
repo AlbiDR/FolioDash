@@ -17,7 +17,7 @@ import { useAccountController } from "./use-account-controller";
 const WORKING = {
   connect: "Waiting for Google…",
   sync: "Checking your latest saved history…",
-  restore: "Restoring your spreadsheet and checking the result…",
+  restore: "Restoring your sheet and checking the result…",
   "restore-history": "Restoring or checking your previous portfolio history…",
   verify: "Reading and checking your saved statements…",
   folder: "Moving your sheet into its folder…",

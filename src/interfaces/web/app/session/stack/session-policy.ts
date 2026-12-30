@@ -78,14 +78,14 @@ export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, st
   damaged:
     "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed.",
   "update-required": "Update FolioDash to open this history. Nothing was changed.",
-  "not-a-ledger": "This is not a FolioDash spreadsheet, so it was not changed.",
+  "not-a-ledger": "This is not a FolioDash sheet, so it was not changed.",
 };
 
 export const NOT_SENT_TEXT = {
   unauthorised: "Google rejected the sign-in, so nothing was saved. Try again.",
   forbidden:
-    "Google refused the request, so nothing was saved. Check that you allowed FolioDash to create and manage its own spreadsheet.",
-  "not-found": "The spreadsheet could not be opened, so nothing was saved. Open Your data to check it.",
+    "Google refused the request, so nothing was saved. Check that you allowed FolioDash to create and manage its own sheet.",
+  "not-found": "Your sheet could not be opened, so nothing was saved. Open Your data to check it.",
 } as const;
 
 /** A change that is hard to undo is held back once when no backup could be made first. */

@@ -357,7 +357,7 @@ export function monthlyReturns(parent, { width, pad, columns, years: only }) {
 export function about(parent, { pad }) {
   const s = sheet(parent, "About this data", { pad, gap: "space/2-5" });
   title(s, "About this data");
-  text(s, "248 statements over 60 months since 15 Jan 2022 · 10 funds ever held", "small/regular", "color/muted", { fill: true });
+  text(s, "248 statements over 60 months since 15 January 2022 · 10 funds ever held", "small/regular", "color/muted", { fill: true });
   for (const l of ["Activity", "Month by month", "Checkpoints", "Definitions"]) disclosure(s, l);
 }
 

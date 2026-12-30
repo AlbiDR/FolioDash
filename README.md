@@ -129,7 +129,7 @@ These views are captured automatically from the published demo, so they always m
         <img src="https://albidr.github.io/FolioDash/readme/connection-light.png" width="520" alt="The Your data screen explaining where records are kept, shown signed out">
       </picture>
       <br>
-      <sub><b>Your data, your spreadsheet</b><br>Where your records live and how to reconnect or leave.</sub>
+      <sub><b>Your data, your sheet</b><br>Where your records live and how to reconnect or leave.</sub>
     </td>
   </tr>
 </table>

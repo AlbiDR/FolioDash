@@ -15,7 +15,7 @@ const box = (selector: string): DOMRect => (host.querySelector(selector) as HTML
 
 it("names a group and its rows, in the order they are read", () => {
   render(
-    <ListGroup title="Week of Mon 7 Dec" note="1 day">
+    <ListGroup title={["Week of Monday 7 December", "Week of Mon 7 Dec"]} note="1 day">
       <ListRow
         class="own"
         data-kind="partial"
@@ -29,7 +29,7 @@ it("names a group and its rows, in the order they are read", () => {
   );
   const group = host.firstElementChild as HTMLElement;
   expect(group.localName).toBe("section");
-  expect(group.getAttribute("aria-label")).toBe("Week of Mon 7 Dec");
+  expect(group.getAttribute("aria-label")).toBe("Week of Monday 7 December");
   const row = group.querySelector("ul > li") as HTMLElement;
   expect(row.className).toBe("list-row own");
   expect(row.dataset["kind"]).toBe("partial");

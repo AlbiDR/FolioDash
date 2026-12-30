@@ -42,12 +42,12 @@ export const signIn = [
     message(c, p, "Warning", { title: "This check was superseded", body: "A newer check or connection change replaced this request. Your saved copy was not changed by this request. Check the current connection status." });
   }]],
   [["Connected", (p, c) => {
-    message(c, p, "Success", { title: "Your Google Sheet is ready", body: "A private spreadsheet was created in your Google Drive. Import your first bank statement to start your portfolio." });
+    message(c, p, "Success", { title: "Your Google Sheet is ready", body: "A private Google Sheet was created in your Google Drive. Import your first bank statement to start your portfolio." });
     message(c, p, "Success", { title: "Updated from your Google Sheet", body: "Loaded 12 statements." });
     message(c, p, "Success", { title: "Already up to date", body: "Your saved copy matches your Google Sheet (12 statements)." });
     message(c, p, "Success", { title: "This device was forgotten", body: "The saved copy on this device was removed. Your Google Sheet is unchanged." });
   }], ["Signed out, no client ID", (p, c) => {
-    safe(p, c.phone, { answer: "Nothing is saved yet", more: "Connect Google to keep your records in a private spreadsheet in your own Drive.", hint: "Add a Google client ID under Advanced to connect.",
+    safe(p, c.phone, { answer: "Nothing is saved yet", more: "Connect Google to keep your records in a private Google Sheet in your own Drive.", hint: "Add a Google client ID under Advanced to connect.",
       button: "Continue with Google", state: "Disabled", counts: null });
   }]],
   [["Saved copy, waiting for a tap", (p, c) => connection(c, p, "You are seeing the copy on this device. Your next tap renews Google access, then looks for anything newer.", "Sync now")],

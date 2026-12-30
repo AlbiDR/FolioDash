@@ -14,11 +14,11 @@ const region = (urgency: "polite" | "urgent"): HTMLElement | null =>
 const frame = (): Promise<number> => new Promise(requestAnimationFrame);
 
 it("speaks words that arrive with their line through a region already on the page, in the next frame", async () => {
-  render(<LiveStatus>Checking your spreadsheet…</LiveStatus>, host);
+  render(<LiveStatus>Checking your sheet…</LiveStatus>, host);
   expect(region("polite")?.isConnected).toBe(true);
   expect(region("polite")?.textContent).toBe("");
   await frame();
-  expect(region("polite")?.textContent).toBe("Checking your spreadsheet…");
+  expect(region("polite")?.textContent).toBe("Checking your sheet…");
   // The line itself is not a live region, so arriving with its words never loses them.
   expect(host.querySelector("p")?.hasAttribute("role")).toBe(false);
   expect(host.querySelector("p")?.hasAttribute("aria-live")).toBe(false);

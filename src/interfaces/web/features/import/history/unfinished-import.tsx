@@ -57,7 +57,7 @@ export function UnfinishedImport(props: {
           disabled={disabled}
           onConfirm={props.onDiscard}
         >
-          <p>What you typed and answered here is gone. What is saved in your spreadsheet stays.</p>
+          <p>What you typed and answered here is gone. What is saved in your sheet stays.</p>
         </ConfirmAction>
       }
     >

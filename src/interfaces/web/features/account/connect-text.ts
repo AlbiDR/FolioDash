@@ -18,8 +18,8 @@ export interface Message {
 const CALL_FAILED: Readonly<Record<string, string>> = {
   unauthorised:
     "Google no longer accepts this session. Choose Reconnect with Google. FolioDash asks for the account it remembers; if that is not the account that owns your FolioDash sheet, choose Use a different Google account.",
-  forbidden: "Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet.",
-  "not-found": "Google could not find the spreadsheet. Open Your data to check it.",
+  forbidden: "Google refused the request. Check that you allowed FolioDash to create and manage its own sheet.",
+  "not-found": "Google could not find your sheet. Open Your data to check it.",
   unavailable: "Google is busy or unavailable. Try again shortly.",
   network: "The browser could not reach Google. Check your connection and try again.",
   unexpected: "Google answered in a way this app does not understand. Nothing was changed.",
@@ -53,7 +53,7 @@ export function describeConnect(outcome: ConnectOutcome): Message {
         return {
           good: true,
           title: "Your Google Sheet is ready",
-          body: "A private spreadsheet was created in your Google Drive. Import your first bank statement to start your portfolio.",
+          body: "A private Google Sheet was created in your Google Drive. Import your first bank statement to start your portfolio.",
         };
       if (outcome.changed)
         return {

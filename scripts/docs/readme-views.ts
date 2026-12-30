@@ -99,7 +99,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     heading: "Your data",
     file: "connection",
     gallery: {
-      title: "Your data, your spreadsheet",
+      title: "Your data, your sheet",
       caption: "Where your records live and how to reconnect or leave.",
       alt: "The Your data screen explaining where records are kept, shown signed out",
     },

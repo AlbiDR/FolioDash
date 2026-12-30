@@ -41,6 +41,8 @@ export interface StatementLabel {
   readonly kind: StatementLabelKind;
   /** For a narrow heading or axis, for example `Oct 26`. */
   readonly short: string;
+  /** The same in full, for example `October 2026`, or the whole date where it is named by its date. */
+  readonly name: string;
   /** For headings, selectors, accessible names and tables. */
   readonly long: string;
   /** Where the exact date is not already in `short`, for example `exported 1 Nov 2026`. */
@@ -135,6 +137,7 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
     const dateOnly: StatementLabel = {
       kind: "date-only",
       short: `${String(day)} ${formatMonthShort(date).slice(0, 3)} ${formatMonthShort(date).slice(4)}`,
+      name: formatDateLong(date),
       long: `Statement of ${formatDateLong(date)}`,
       detail: null,
     };
@@ -142,13 +145,20 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
     const close = (kind: StatementLabelKind): StatementLabel => ({
       kind,
       short: formatMonthShort(target),
+      name: formatMonthYear(target),
       long: `${formatMonthYear(target)} close, exported ${formatDateLong(date)}`,
       detail: `exported ${formatDateLong(date)}`,
     });
     if (month === own - 1) return close("closes-previous-month");
     if (day > lastDayOfMonth(date) - CLOSE_WINDOW_DAYS) return close("closes-month");
     if (day <= CLOSE_WINDOW_DAYS) return dateOnly;
-    return { kind: "unchanged", short: formatMonthShort(date), long: formatDateLong(date), detail: null };
+    return {
+      kind: "unchanged",
+      short: formatMonthShort(date),
+      name: formatMonthYear(date),
+      long: formatDateLong(date),
+      detail: null,
+    };
   });
 }
 

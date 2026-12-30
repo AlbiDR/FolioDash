@@ -6,14 +6,14 @@ import {
   EXPENSE_SHORT_LABELS,
 } from "../../../../core/expenses/work-expenses";
 import type { FundEntry } from "../../../../core/portfolio/entries/fund-entries";
-import { type IsoDate, formatDayMonth, formatDayMonthLong, formatWeekdayLong } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDayMonth } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { Amount } from "../../presentation/privacy/privacy";
 import { ListRow } from "../../shared/controls/rows/list-row";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 import type { ActivityItem } from "./activity-list";
-import { activityDayLabel, type ActivityRow } from "./activity-model";
+import { activityDayStages, type ActivityRow } from "./activity-model";
 
 /** What a statement says happened to a fund, beside its money. A sale of part of it cannot be told from a payout. */
 const EVENTS: Readonly<Partial<Record<FundEntry["action"], string>>> = {
@@ -24,11 +24,7 @@ const EVENTS: Readonly<Partial<Record<FundEntry["action"], string>>> = {
 
 /** A day in the lengths an entry says it in: "Sunday 1 November", "Sun 1 Nov" and "1 Nov". */
 type EntryDay = readonly [string, string, string];
-const entryDay = (date: IsoDate): EntryDay => [
-  `${formatWeekdayLong(date)} ${formatDayMonthLong(date)}`,
-  activityDayLabel(date),
-  formatDayMonth(date),
-];
+const entryDay = (date: IsoDate): EntryDay => [...activityDayStages(date), formatDayMonth(date)];
 function entryStages(event: string | undefined, [whole, long, short]: EntryDay): StagedWords {
   if (event === undefined)
     return [`Statement of ${whole}`, `Statement of ${long}`, `Statement ${short}`, `Statement ${short}`];
@@ -151,7 +147,7 @@ export const ActivityItemRow = memo(
     return (
       <ListRow
         {...place}
-        title={activityDayLabel(row.day.date)}
+        title={<LengthStages words={activityDayStages(row.day.date)} />}
         detail={
           row.complete ? (
             `${countOf(row.filledCount, "amount")} of ${String(EXPENSE_LABELS.length)} recorded`

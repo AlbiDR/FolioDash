@@ -92,7 +92,7 @@ it("another month stands in its place in the frame of the press, and the old one
   const height = find(".activity-days").getBoundingClientRect().height;
   await choose(0, "2026-10");
   hold(0);
-  expect(names()).toEqual(["Tue 20 Oct", "Tue 13 Oct", "Mon 12 Oct"]);
+  expect(names()).toEqual(["Tuesday 20 October", "Tuesday 13 October", "Monday 12 October"]);
   expect(place(live()[0] ?? first)).toBeCloseTo(top, 0);
   // The picture is as the list was, line for line, and says nothing.
   const picture = find(".activity-days.step-copy");
@@ -111,9 +111,15 @@ it("a change of status keeps no day of the old list among the new ones", async (
   open(false, [...DAYS, day("2026-11-17", null)]);
   await showDays();
   await status("Incomplete");
-  expect(names()).toEqual(["Tue 17 Nov"]);
+  expect(names()).toEqual(["Tuesday 17 November"]);
   await status("Complete");
-  expect(names()).toEqual(["Tue 10 Nov", "Mon 9 Nov", "Tue 20 Oct", "Tue 13 Oct", "Mon 12 Oct"]);
+  expect(names()).toEqual([
+    "Tuesday 10 November",
+    "Monday 9 November",
+    "Tuesday 20 October",
+    "Tuesday 13 October",
+    "Monday 12 October",
+  ]);
   // No day travels by itself through the others.
   expect(live().flatMap((row) => row.getAnimations())).toEqual([]);
 });

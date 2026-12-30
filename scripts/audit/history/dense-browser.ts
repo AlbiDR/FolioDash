@@ -43,7 +43,7 @@ try {
       await click("Continue");
       await waitText("Is this right?");
       await click("Yes, save it");
-      await waitText("saved to your spreadsheet and checked");
+      await waitText("saved to your sheet and checked");
 
       console.log("Confirmed the first statement through the single-file import.");
       for (let offset = 1; offset < count; offset += 180) {
@@ -181,7 +181,7 @@ try {
       await click("Restore from this device");
       await waitText("Restore your Google Sheet from this device?");
       await click("Yes, restore it");
-      await waitText("Your spreadsheet was restored");
+      await waitText("Your sheet was restored");
       assert.equal(await evaluate("window.denseAudit.writes()"), count + 1, "recovery publishes exactly one revision");
       assert.equal(await evaluate("window.denseAudit.destinations()"), 1, "recovery reuses the checked destination");
       assert.equal(await evaluate("window.denseAudit.recoveredExactly()"), true);

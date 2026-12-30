@@ -49,7 +49,7 @@ export async function writeOnce(
   const before = await readLedgerRows(deps.rest, accessToken, workbookId);
   if (!before.ok) return notWritten(before.failure);
   if ("notALedger" in before.value)
-    return { status: "refused", message: "This is not a FolioDash spreadsheet, so nothing was saved." };
+    return { status: "refused", message: "This is not a FolioDash sheet, so nothing was saved." };
 
   const initial = storeOf(before.value.rows);
   const { sheet } = initial;

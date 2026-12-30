@@ -50,24 +50,24 @@ const joined = (result: { readonly messages: readonly string[] }): string => res
 const NOT_KNOWN = "The result is not known yet";
 const LOST = "This may or may not have been saved. Check what happened before trying again.";
 const LOST_RESTORE = "This may or may not have been restored. Check what happened before trying again.";
-const NOT_CHECKED = "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.";
+const NOT_CHECKED = "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.";
 const NOT_RELOADED =
-  "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.";
+  "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.";
 const NOT_RELOADED_RESTORE =
-  "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.";
-const NOT_SAVED_AFTER_ALL = "Your spreadsheet shows this was not saved. You can safely try again.";
-const NOT_RESTORED_AFTER_ALL = "Your spreadsheet shows this was not restored. You can safely try again.";
+  "This was restored in your sheet, but could not be read back. Do not restore it again. Check again before continuing.";
+const NOT_SAVED_AFTER_ALL = "Your sheet shows this was not saved. You can safely try again.";
+const NOT_RESTORED_AFTER_ALL = "Your sheet shows this was not restored. You can safely try again.";
 const STALE = "Your history changed after this review, so this was not saved. Review it again with the latest data.";
 const STALE_RESTORE =
   "Your history changed after this review, so this was not restored. Review it again with the latest data.";
-const SAVED = "Saved to your spreadsheet and checked.";
+const SAVED = "Saved to your sheet and checked.";
 const SAVE_NOTHING_ELSE = "Do not save anything else until your history is restored.";
 
 /** In a run of several statements earlier ones may be saved, so only this one is spoken for. */
 const NOTHING_OF_IT_SAVED = "Nothing from this statement was saved.";
-const REFUSED = "Your spreadsheet did not accept this, so nothing was saved.";
-const REFUSED_RESTORE = "Your spreadsheet did not accept this, so nothing was restored.";
-const REFUSED_IN_RUN = "Your spreadsheet did not accept this, so nothing from this statement was saved.";
+const REFUSED = "Your sheet did not accept this, so nothing was saved.";
+const REFUSED_RESTORE = "Your sheet did not accept this, so nothing was restored.";
+const REFUSED_IN_RUN = "Your sheet did not accept this, so nothing from this statement was saved.";
 
 /** How far a run of several statements came. Before the first one no count is given, since that one may be uncertain. */
 function pausedAfter(saved: number): string {
@@ -102,8 +102,8 @@ export const saveText = {
   /** Beside an uncertain save. Without a spreadsheet there is no check to press, so it says how to get to one. */
   doNotRepeat: (connected: boolean): string =>
     connected
-      ? "Do not try again yet. Checking only reads your spreadsheet and changes nothing."
-      : "Do not try again yet. Connect your spreadsheet first, then look in your history for this.",
+      ? "Do not try again yet. Checking only reads your sheet and changes nothing."
+      : "Do not try again yet. Connect your sheet first, then look in your history for this.",
 
   /** One statement, saved from its review. */
   statement: {
@@ -125,7 +125,7 @@ export const saveText = {
       unknown: passed,
     }),
     saved: (date: string, inSpreadsheet: boolean): string =>
-      `Statement for ${date} ${inSpreadsheet ? "saved to your spreadsheet and checked" : "saved in this browser tab only"}.`,
+      `Statement for ${date} ${inSpreadsheet ? "saved to your sheet and checked" : "saved in this browser tab only"}.`,
     lost: LOST,
     checkedTitle: {
       "saved-not-reloaded": "Saved, but not reloaded",
@@ -161,8 +161,8 @@ export const saveText = {
     stoppedAfter: pausedAfter,
     done: (total: number): string =>
       total === 1
-        ? "The statement is saved to your spreadsheet and checked."
-        : `${total === 2 ? "Both" : `All ${String(total)}`} statements are saved to your spreadsheet and checked.`,
+        ? "The statement is saved to your sheet and checked."
+        : `${total === 2 ? "Both" : `All ${String(total)}`} statements are saved to your sheet and checked.`,
     changedBeforeSave: `${STALE} Go back to the list.`,
     lost: LOST,
     checked: byStatus<CheckResult>({
@@ -181,7 +181,7 @@ export const saveText = {
       `Statement dated ${date}: ${historyFileText(failure)} Nothing after it was attempted.`,
     stoppedAfter: pausedAfter,
     done: (saved: number, attached: number): string =>
-      `Done: ${attached > 0 ? `${countOf(attached, "bank statement")} attached, ` : ""}${countOf(saved, "month")} saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.`,
+      `Done: ${attached > 0 ? `${countOf(attached, "bank statement")} attached, ` : ""}${countOf(saved, "month")} saved to your sheet and checked. The Overview now shows the history your sheet holds.`,
     /** The run itself failed, outside any one save. */
     interrupted:
       "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume.",
@@ -214,7 +214,7 @@ export const saveText = {
     }),
     /** The stored statements could not be read, so the attachment was never sent. */
     notStarted:
-      "Your spreadsheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
+      "Your sheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
     lost: LOST,
     checked: byStatus<CheckProblem>({
       "saved-not-reloaded": NOT_RELOADED,
@@ -236,7 +236,7 @@ export const saveText = {
       unknown: NOT_KNOWN,
     } satisfies Record<RecordResult["status"], string>,
     text: byStatus<RecordResult>({
-      recorded: "Your history and its attached bank statements were restored in your spreadsheet and checked.",
+      recorded: "Your history and its attached bank statements were restored in your sheet and checked.",
       "not-saved": passed,
       stale: STALE_RESTORE,
       rejected: (result) => `${REFUSED_RESTORE} ${joined(result)}`,
@@ -263,7 +263,7 @@ export const saveText = {
   /** The spreadsheet written again from this device's copy. A failed sign-in has the account screen's own words. */
   deviceRestore: {
     title: {
-      restored: "Your spreadsheet was restored",
+      restored: "Your sheet was restored",
       "nothing-to-restore": "Nothing to restore",
       "not-needed": "Nothing to restore",
       unknown: NOT_KNOWN,
@@ -272,28 +272,28 @@ export const saveText = {
     text: byStatus<Restored>({
       restored: "Everything saved on this device was written back, then read back and checked.",
       "nothing-to-restore": "This device holds no saved statements.",
-      "not-needed": "Your spreadsheet is fine.",
+      "not-needed": "Your sheet is fine.",
       unknown: passed,
       failed: passed,
     }),
     checkpointsStay:
       "Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen.",
     /** Also said by the account screen for any other action that threw. */
-    lost: "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
+    lost: "The result could not be confirmed. Check your sheet and connection before trying again.",
   },
 
   /** One day of work expenses. */
   expense: {
     text: byStatus<ExpenseSaveOutcome>({
-      saved: "Saved to your spreadsheet.",
+      saved: "Saved to your sheet.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
     /** Said once the readable tab turns out not to show the saved records. True on any day, whatever was saved last. */
     viewBehind:
-      "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.",
-    savedInDemo: "Saved to this demo preview only. Your spreadsheet was not changed.",
+      "Your entries are saved. The expenses page in your sheet still needs a refresh. You don’t need to save again.",
+    savedInDemo: "Saved to this demo preview only. Your sheet was not changed.",
     lost: `${LOST} Keep this entry here until then.`,
     checked: byStatus<ExpenseSaveOutcome>({
       saved: "The original entry is confirmed saved. You can continue.",

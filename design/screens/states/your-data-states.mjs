@@ -80,16 +80,16 @@ export const yourData = [
   [["A previous history change needs checking", (p, c) => waiting(c, p)],
    ["While it is checked", (p, c) => waiting(c, p, true)]],
   [["After the check: every answer", (p, c) => {
-    message(c, p, "Success", { title: "History change confirmed", body: "Saved to your spreadsheet and checked." });
-    message(c, p, "Error", { title: "History not restored", body: "Your spreadsheet shows this was not restored. You can safely try again." });
-    message(c, p, "Unknown", { title: "Restored, but not reloaded", body: "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing." });
-  }], ["The check could not run", (p, c) => message(c, p, "Unknown", { title: "The result is not known yet", body: "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
+    message(c, p, "Success", { title: "History change confirmed", body: "Saved to your sheet and checked." });
+    message(c, p, "Error", { title: "History not restored", body: "Your sheet shows this was not restored. You can safely try again." });
+    message(c, p, "Unknown", { title: "Restored, but not reloaded", body: "This was restored in your sheet, but could not be read back. Do not restore it again. Check again before continuing." });
+  }], ["The check could not run", (p, c) => message(c, p, "Unknown", { title: "The result is not known yet", body: "Your sheet could not be checked. Nothing more was sent. Try checking again shortly." })]],
   [["Restoring into a new Google Sheet, with an expense history", (p, c) => restore(c, p)],
    ["The same, asked, with no expense history on this device", (p, c) => restore(c, p, { expenses: false, state: "Asked" })]],
   [["Restoring, running", (p, c) => restore(c, p, { state: "Busy" })],
    ["What the restore answered", (p, c) => {
-    message(c, p, "Success", { title: "Your spreadsheet was restored", body: "Everything saved on this device was written back, then read back and checked. Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen." });
-    message(c, p, "Error", { title: "Could not restore", body: "The spreadsheet could not be restored. Nothing on this device was changed." });
+    message(c, p, "Success", { title: "Your sheet was restored", body: "Everything saved on this device was written back, then read back and checked. Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen." });
+    message(c, p, "Error", { title: "Could not restore", body: "Your sheet could not be restored. Nothing on this device was changed." });
   }]],
   [["Expense backup, opened", (p, c) => backup(c, p)],
    ["A backup chosen and checked", (p, c) => {
@@ -168,7 +168,7 @@ export const yourData = [
   [["The archive: still filling, not confirmed, not complete", (p, c) => {
     hint(p, "3 of 248 statements still to archive. FolioDash adds them by itself.");
     message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });
-    message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own spreadsheet. Your portfolio works as usual." });
+    message(c, p, "Error", { title: "Organized. The statement archive is not complete", body: REBUILT + " Google refused the request. Check that you allowed FolioDash to create and manage its own sheet. Your portfolio works as usual." });
   }]],
   [["The old bank tabs, chosen to go, and gone", (p, c) => {
     const s = card(c, p, "Organize your data");

@@ -34,11 +34,11 @@ const CHECK = "button: Check what happened";
 const RESUME = "button: Resume remaining statements";
 const PAUSED = [ERROR, "h4: Paused at the first statement"];
 const PAUSED_UNSURE = [UNSURE, "h4: Paused at the first statement"];
-const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your spreadsheet and changes nothing.";
-const CONNECT_FIRST = "p: Do not try again yet. Connect your spreadsheet first, then look in your history for this.";
+const DO_NOT_REPEAT = "p: Do not try again yet. Checking only reads your sheet and changes nothing.";
+const CONNECT_FIRST = "p: Do not try again yet. Connect your sheet first, then look in your history for this.";
 const NOT_RELOADED = [
   ...PAUSED_UNSURE,
-  "p: This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+  "p: This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
   CHECK,
 ];
 const UNKNOWN = [...PAUSED_UNSURE, "p: Synthetic lost answer.", DO_NOT_REPEAT, CHECK];
@@ -98,7 +98,7 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
     [
       "notice notice-success (static)",
       "h3: Your portfolio is up to date",
-      "p (status): Both statements are saved to your spreadsheet and checked.",
+      "p (status): Both statements are saved to your sheet and checked.",
     ],
   ],
   "saved-not-reloaded": [NOT_RELOADED],
@@ -111,11 +111,7 @@ const AFTER_SAVE: Readonly<Record<RecordResult["status"], string[][]>> = {
     ],
   ],
   rejected: [
-    [
-      ...PAUSED,
-      "p: Your spreadsheet did not accept this, so nothing from this statement was saved.",
-      "li: Synthetic rule.",
-    ],
+    [...PAUSED, "p: Your sheet did not accept this, so nothing from this statement was saved.", "li: Synthetic rule."],
   ],
   damaged: [
     [
@@ -156,12 +152,12 @@ describe("after a save", () => {
 
 const AFTER_CHECK: Readonly<Record<CheckResult["status"], string[][]>> = {
   recorded: [
-    told("Saved to your spreadsheet and checked. You can continue with the remaining statements."),
+    told("Saved to your sheet and checked. You can continue with the remaining statements."),
     [ERROR, "h4: Paused after 1 statement was saved", RESUME],
   ],
   "saved-not-reloaded": [NOT_RELOADED],
   "cannot-tell": [told("Synthetic unreadable answer."), UNKNOWN],
-  "not-recorded": [[...PAUSED, "p: Your spreadsheet shows this was not saved. You can safely try again.", RESUME]],
+  "not-recorded": [[...PAUSED, "p: Your sheet shows this was not saved. You can safely try again.", RESUME]],
 };
 
 describe("after checking an unknown save", () => {

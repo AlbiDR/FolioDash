@@ -117,7 +117,7 @@ export function page(body, phone, { safety, place: at = {}, tasks = {}, signedIn
 function signedOut(body, phone) {
   P.fix(instance(body, C.Notice, { Layout: "Message" }, P.full), { name: "Message", type: "TEXT" }, { characters: MESSAGE });
   page(body, phone, { signedIn: false, tasks: { open: { "Demo mode": demoMode } },
-    safety: { answer: "Nothing is saved yet", more: "Connect Google to keep your records in a private spreadsheet in your own Drive.", button: "Continue with Google", counts: null } });
+    safety: { answer: "Nothing is saved yet", more: "Connect Google to keep your records in a private Google Sheet in your own Drive.", button: "Continue with Google", counts: null } });
 }
 export const phone = (x) => P.screen("Phone", x, signedOut);
 export const desktop = (x) => P.screen("Desktop", x, signedOut);

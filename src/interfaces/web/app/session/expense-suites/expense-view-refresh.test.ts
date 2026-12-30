@@ -231,7 +231,7 @@ describe("a readable tab that could not be written", () => {
     expect(session.state.organization).toEqual({
       status: "pending",
       message:
-        "Your expense entry is saved. Its readable spreadsheet view will be refreshed on the next connection or save.",
+        "Your expense entry is saved. Its readable page in your sheet will be refreshed on the next connection or save.",
     });
     expect(shown()).toBe(1);
     expect((await save("2026-11-04")).status).toBe("saved");

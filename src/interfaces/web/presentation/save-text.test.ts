@@ -19,11 +19,9 @@ const notRecorded = { status: "not-recorded" } as const;
 const cannotTell = { status: "cannot-tell", message } as const;
 
 it("says not to repeat an uncertain save, and how to find out", () => {
-  expect(saveText.doNotRepeat(true)).toBe(
-    "Do not try again yet. Checking only reads your spreadsheet and changes nothing.",
-  );
+  expect(saveText.doNotRepeat(true)).toBe("Do not try again yet. Checking only reads your sheet and changes nothing.");
   expect(saveText.doNotRepeat(false)).toBe(
-    "Do not try again yet. Connect your spreadsheet first, then look in your history for this.",
+    "Do not try again yet. Connect your sheet first, then look in your history for this.",
   );
 });
 
@@ -46,21 +44,19 @@ describe("one statement", () => {
     expect(statement.text(stale)).toBe(
       "Your history changed after this review, so this was not saved. Review it again with the latest data. Your answers are still here.",
     );
-    expect(statement.text(rejected)).toBe("Your spreadsheet did not accept this, so nothing was saved.");
+    expect(statement.text(rejected)).toBe("Your sheet did not accept this, so nothing was saved.");
     expect(statement.text(damaged)).toBe(
       `${message} Nothing was saved. Do not save anything else until your history is restored.`,
     );
     expect(statement.text(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+      "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
     );
     expect(statement.text(unknown)).toBe(message);
     expect(statement.lost).toBe("This may or may not have been saved. Check what happened before trying again.");
   });
 
   it("says where a saved statement is", () => {
-    expect(statement.saved("31 March 2026", true)).toBe(
-      "Statement for 31 March 2026 saved to your spreadsheet and checked.",
-    );
+    expect(statement.saved("31 March 2026", true)).toBe("Statement for 31 March 2026 saved to your sheet and checked.");
     expect(statement.saved("31 March 2026", false)).toBe("Statement for 31 March 2026 saved in this browser tab only.");
   });
 
@@ -73,11 +69,11 @@ describe("one statement", () => {
   });
 
   it("says what a check found", () => {
-    expect(statement.checked(notRecorded)).toBe("Your spreadsheet shows this was not saved. You can safely try again.");
+    expect(statement.checked(notRecorded)).toBe("Your sheet shows this was not saved. You can safely try again.");
     expect(statement.checked(notReloaded)).toBe(statement.text(notReloaded));
     expect(statement.checked(cannotTell)).toBe(message);
     expect(statement.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+      "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
     );
   });
 });
@@ -91,13 +87,13 @@ describe("statements from Excel", () => {
       "Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list for the remaining statements. Reconnect in Your data if Google could not be checked.",
     );
     expect(excelImport.text(rejected)).toBe(
-      "Your spreadsheet did not accept this, so nothing from this statement was saved.",
+      "Your sheet did not accept this, so nothing from this statement was saved.",
     );
     expect(excelImport.text(damaged)).toBe(
       `${message} Nothing from this statement was saved. Do not save anything else until your history is restored.`,
     );
     expect(excelImport.text(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+      "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
     );
     expect(excelImport.text(unknown)).toBe(message);
     expect(excelImport.lost).toBe("This may or may not have been saved. Check what happened before trying again.");
@@ -115,9 +111,9 @@ describe("statements from Excel", () => {
     expect(excelImport.stoppedAfter(1)).toBe("Paused after 1 statement was saved");
     // That one may be uncertain, so it is not counted as unsaved either.
     expect(excelImport.stoppedAfter(0)).toBe("Paused at the first statement");
-    expect(excelImport.done(5)).toBe("All 5 statements are saved to your spreadsheet and checked.");
-    expect(excelImport.done(2)).toBe("Both statements are saved to your spreadsheet and checked.");
-    expect(excelImport.done(1)).toBe("The statement is saved to your spreadsheet and checked.");
+    expect(excelImport.done(5)).toBe("All 5 statements are saved to your sheet and checked.");
+    expect(excelImport.done(2)).toBe("Both statements are saved to your sheet and checked.");
+    expect(excelImport.done(1)).toBe("The statement is saved to your sheet and checked.");
     expect(excelImport.changedBeforeSave).toBe(
       "Your history changed after this review, so this was not saved. Review it again with the latest data. Go back to the list.",
     );
@@ -125,15 +121,13 @@ describe("statements from Excel", () => {
 
   it("says what a check found", () => {
     expect(excelImport.checked(recorded)).toBe(
-      "Saved to your spreadsheet and checked. You can continue with the remaining statements.",
+      "Saved to your sheet and checked. You can continue with the remaining statements.",
     );
-    expect(excelImport.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not saved. You can safely try again.",
-    );
+    expect(excelImport.checked(notRecorded)).toBe("Your sheet shows this was not saved. You can safely try again.");
     expect(excelImport.checked(notReloaded)).toBe(excelImport.text(notReloaded));
     expect(excelImport.checked(cannotTell)).toBe(message);
     expect(excelImport.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+      "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
     );
   });
 });
@@ -150,10 +144,10 @@ describe("a history file and its bank statements", () => {
       expect(text(stale)).toBe(
         "Your history changed after this review, so this was not saved. Review it again with the latest data.",
       );
-      expect(text(rejected)).toBe(`Your spreadsheet did not accept this, so n${nothing} First reason. Second reason.`);
+      expect(text(rejected)).toBe(`Your sheet did not accept this, so n${nothing} First reason. Second reason.`);
       expect(text(damaged)).toBe(`${message} N${nothing} Do not save anything else until your history is restored.`);
       expect(text(notReloaded)).toBe(
-        "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+        "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
       );
       expect(text(unknown)).toBe(message);
       expect(text(recorded)).toBe("");
@@ -167,10 +161,10 @@ describe("a history file and its bank statements", () => {
     );
     expect(historyFile.stoppedAfter(3)).toBe("Paused after 3 statements were saved");
     expect(historyFile.done(1, 0)).toBe(
-      "Done: 1 month saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.",
+      "Done: 1 month saved to your sheet and checked. The Overview now shows the history your sheet holds.",
     );
     expect(historyFile.done(4, 2)).toBe(
-      "Done: 2 bank statements attached, 4 months saved to your spreadsheet and checked. The Overview now shows the history your spreadsheet holds.",
+      "Done: 2 bank statements attached, 4 months saved to your sheet and checked. The Overview now shows the history your sheet holds.",
     );
     expect(historyFile.interrupted).toBe(
       "Something went wrong. Nothing more was sent. Reload, connect again, and choose the file again to resume.",
@@ -180,10 +174,10 @@ describe("a history file and its bank statements", () => {
 
   it("says what a check of a statement found", () => {
     expect(historyFile.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not saved. You can safely try again. Choose the file again to resume from there.",
+      "Your sheet shows this was not saved. You can safely try again. Choose the file again to resume from there.",
     );
     expect(historyFile.checked(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+      "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
     );
     expect(historyFile.checked(cannotTell)).toBe(message);
   });
@@ -195,14 +189,14 @@ describe("a history file and its bank statements", () => {
       unknown: "The result is not known yet",
     });
     expect(attachment.notStarted).toBe(
-      "Your spreadsheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
+      "Your sheet could not be read to check which bank statements are stored, so nothing was changed. Try again.",
     );
     expect(attachment.lost).toBe("This may or may not have been saved. Check what happened before trying again.");
     expect(attachment.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not saved. You can safely try again. Choose the file again.",
+      "Your sheet shows this was not saved. You can safely try again. Choose the file again.",
     );
     expect(attachment.checked(notReloaded)).toBe(
-      "This was saved to your spreadsheet, but could not be read back. Do not save it again. Check again before continuing.",
+      "This was saved to your sheet, but could not be read back. Do not save it again. Check again before continuing.",
     );
     expect(attachment.checked(cannotTell)).toBe(message);
   });
@@ -222,18 +216,18 @@ describe("the way back to the previous history", () => {
       unknown: "The result is not known yet",
     });
     expect(previousHistory.text(recorded)).toBe(
-      "Your history and its attached bank statements were restored in your spreadsheet and checked.",
+      "Your history and its attached bank statements were restored in your sheet and checked.",
     );
     expect(previousHistory.text(notSaved)).toBe(message);
     expect(previousHistory.text(stale)).toBe(
       "Your history changed after this review, so this was not restored. Review it again with the latest data.",
     );
     expect(previousHistory.text(rejected)).toBe(
-      "Your spreadsheet did not accept this, so nothing was restored. First reason. Second reason.",
+      "Your sheet did not accept this, so nothing was restored. First reason. Second reason.",
     );
     expect(previousHistory.text(damaged)).toBe(`${message} Nothing was restored.`);
     expect(previousHistory.text(notReloaded)).toBe(
-      "This was restored in your spreadsheet, but could not be read back. Do not restore it again. Check again before continuing.",
+      "This was restored in your sheet, but could not be read back. Do not restore it again. Check again before continuing.",
     );
     for (const text of [previousHistory.text(unknown), previousHistory.lost])
       expect(text).toBe("This may or may not have been restored. Check what happened before trying again.");
@@ -246,14 +240,14 @@ describe("the way back to the previous history", () => {
       "not-recorded": "History not restored",
       "cannot-tell": "The result is not known yet",
     });
-    expect(previousHistory.checked(recorded)).toBe("Saved to your spreadsheet and checked.");
+    expect(previousHistory.checked(recorded)).toBe("Saved to your sheet and checked.");
     expect(previousHistory.checked(notRecorded)).toBe(
-      "Your spreadsheet shows this was not restored. You can safely try again.",
+      "Your sheet shows this was not restored. You can safely try again.",
     );
     expect(previousHistory.checked(notReloaded)).toBe(previousHistory.text(notReloaded));
     expect(previousHistory.checked(cannotTell)).toBe(message);
     expect(previousHistory.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+      "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
     );
   });
 });
@@ -263,7 +257,7 @@ describe("the spreadsheet restored from this device", () => {
 
   it("says what each result means", () => {
     expect(deviceRestore.title).toEqual({
-      restored: "Your spreadsheet was restored",
+      restored: "Your sheet was restored",
       "nothing-to-restore": "Nothing to restore",
       "not-needed": "Nothing to restore",
       unknown: "The result is not known yet",
@@ -273,14 +267,14 @@ describe("the spreadsheet restored from this device", () => {
       "Everything saved on this device was written back, then read back and checked.",
     );
     expect(deviceRestore.text({ status: "nothing-to-restore" })).toBe("This device holds no saved statements.");
-    expect(deviceRestore.text({ status: "not-needed" })).toBe("Your spreadsheet is fine.");
+    expect(deviceRestore.text({ status: "not-needed" })).toBe("Your sheet is fine.");
     expect(deviceRestore.text(unknown)).toBe(message);
     expect(deviceRestore.text({ status: "failed", message })).toBe(message);
     expect(deviceRestore.checkpointsStay).toBe(
       "Your checkpoints were not restored. They stay on this device, read only, on the Checkpoints screen.",
     );
     expect(deviceRestore.lost).toBe(
-      "The result could not be confirmed. Check your spreadsheet and connection before trying again.",
+      "The result could not be confirmed. Check your sheet and connection before trying again.",
     );
   });
 });
@@ -291,11 +285,11 @@ describe("work expenses", () => {
   const conflict = { status: "conflict", days: [], message } as const;
 
   it("says what each result of saving a day means", () => {
-    expect(expense.text(saved)).toBe("Saved to your spreadsheet.");
+    expect(expense.text(saved)).toBe("Saved to your sheet.");
     expect(expense.viewBehind).toBe(
-      "Your saved entries are in your spreadsheet. Its readable expense view needs a refresh; saving again is not needed.",
+      "Your entries are saved. The expenses page in your sheet still needs a refresh. You don’t need to save again.",
     );
-    expect(expense.savedInDemo).toBe("Saved to this demo preview only. Your spreadsheet was not changed.");
+    expect(expense.savedInDemo).toBe("Saved to this demo preview only. Your sheet was not changed.");
     expect(expense.lost).toBe(
       "This may or may not have been saved. Check what happened before trying again. Keep this entry here until then.",
     );
@@ -304,7 +298,7 @@ describe("work expenses", () => {
   it("says what a check or a discard came to", () => {
     expect(expense.checked(saved)).toBe("The original entry is confirmed saved. You can continue.");
     expect(expense.notChecked).toBe(
-      "The spreadsheet could not be checked. Nothing more was sent. Try checking again shortly.",
+      "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
     );
     const date = parseIsoDate("2026-03-31");
     if (date === null) throw new Error("The test date is valid.");
