@@ -1,3 +1,4 @@
+import { type DailyCurve, dailyCurve } from "../../../../presentation/charts/curve/daily-curve";
 import type { MarketLine } from "../../../../../../core/prices/market-days";
 import {
   DAY_MILLISECONDS,
@@ -137,6 +138,21 @@ function pathTo(from: StepPoint, to: StepPoint, run: Run): EstimatedGapPath {
   };
 }
 
+/** The stretches with something to fill: two days running have nothing between them, so a link that joins only those is none. */
+function withoutNextDays(paths: readonly EstimatedGapPath[]): readonly EstimatedGapPath[] {
+  return paths.filter(({ start, end, tail }) => tail === true || !isNextDay(start, end));
+}
+
+/** A chart's value line day by day over its whole history, which every range and step is a view of. */
+export function chartCurve(
+  model: Pick<OverviewModel, "dates">,
+  chart: LineSource,
+  prices: { readonly line: MarketLine | undefined; readonly invested: EuroCents | null },
+): DailyCurve | null {
+  const { paths, observations } = stepPoints(marketChart(model, chart, prices.line, prices.invested), "day");
+  return dailyCurve(paths, observations);
+}
+
 /**
  * The points of a weekly or monthly step (owner, 2026-12-30): the value on the last weekday of each week or month, from
  * the first value of the range to the newest. A statement is a point where it falls on such a date. A date with neither
@@ -146,11 +162,11 @@ export function stepPoints(chart: LineSource, step: Granularity): LineSource {
   if (step === "day")
     return {
       ...chart,
-      // Two days running have nothing between them to fill, so a link that still joins only those is no stretch.
-      paths: chart.paths.filter(({ start, end, tail }) => tail === true || !isNextDay(start, end)),
+      paths: withoutNextDays(chart.paths),
     };
   const value = chart.observations.find(({ id }) => id === "value")?.points ?? [];
-  const read = filledReader(chart.paths, chart.observations);
+  // The daily line as Day draws it, so a date has one estimate whatever step is chosen.
+  const read = filledReader(withoutNextDays(chart.paths), chart.observations);
   const runs = runsOf(value, chart.paths).map((run) => ({ run, points: pointsOf(run, step, read) }));
   const shown = runs.flatMap(({ points }) => points);
   const drawn = shown.map(({ factual, ...point }): ChartPoint =>

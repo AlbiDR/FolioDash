@@ -4,7 +4,7 @@ import { estimateCoordinates } from "./estimated-gap-layer";
 import { estimatedStretches, leavesDaysOut, lineSegments } from "./market-day";
 
 /** How strong the line is where all of it is estimated. At 0.25 it could not be seen on the dark theme. */
-const QUIET_STRENGTH = 0.4;
+export const QUIET_STRENGTH = 0.4;
 /** The longest change from a known day into an estimated stretch, in pixels, so the stretch never looks like a gap. */
 const EASE = 30;
 const STOPS = 160;

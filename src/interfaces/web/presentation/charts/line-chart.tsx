@@ -46,6 +46,8 @@ import { PointStep } from "./choices/line-options";
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
+import { useCurveMotion } from "./curve/use-curve-motion";
+import { useCurveScene, withCurveExtent } from "./curve/use-curve-scene";
 
 /**
  * A multi-series line chart drawn as SVG. Drag or hover across it to read any
@@ -67,7 +69,13 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const [dateFocused, setDateFocused] = useState(false);
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, everyDay, listed, times, stops, seriesTimes } = line;
-  const { chartSeries, fit, drawnOnly } = useCloseUp(props, line.chartSeries, picked, pickedFit);
+  const near = useCloseUp(props, line.chartSeries, picked, pickedFit);
+  const { fit, drawnOnly } = near;
+  const curve = props.curve ?? null;
+  const chartSeries = useMemo(
+    () => withCurveExtent(near.chartSeries, curve, drawnOnly === undefined),
+    [near.chartSeries, curve, drawnOnly],
+  );
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
   const fillHeight = props.fillHeight === true;
@@ -127,16 +135,38 @@ export function LineChart(props: LineChartProps): JSX.Element {
   );
   // Another point step is another line, on axes of its own, so it morphs like a period change; so do other picked lines.
   const clipId = `${props.id}-plot-clip`;
+  const viewKey = `${props.updateKey ?? ""} ${props.interval?.value ?? ""} ${[...(fit ?? [])].join()}`;
+  const layoutReady = drawn.empty || valueAxis.ready;
+  const scene = useCurveScene(curve, chartSeries, drawn);
+  useCurveMotion({
+    layer: seriesLayer,
+    frame: seriesFrame,
+    clip: clipId,
+    scene,
+    geometry: drawn,
+    updateKey: viewKey,
+    ready: layoutReady,
+    axes: { value: valueAxis.group, time: axis.group },
+    hidden,
+  });
   useGeometryMorph(
     seriesLayer,
     drawn,
-    `${props.updateKey ?? ""} ${props.interval?.value ?? ""} ${[...(fit ?? [])].join()}`,
-    drawn.empty || valueAxis.ready,
+    // A chart with a curve moves by its view alone.
+    scene === null ? viewKey : "",
+    layoutReady,
     seriesFrame,
     clipId,
     { value: valueAxis.group, time: axis.group, id: props.id, hidden },
   );
-  const along = useFilledGeometry(geometry, props.estimatedIntervals, props.estimateObservations, estimateMode, times);
+  const along = useFilledGeometry(
+    geometry,
+    props.estimatedIntervals,
+    props.estimateObservations,
+    estimateMode,
+    times,
+    curve !== null,
+  );
   const filled = useRef(along.filled);
   if (!geometry.empty) filled.current = along.filled;
   const xByTime = positionsByTime(geometry.series);
@@ -340,6 +370,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   plot={geometry.plot}
                   series={drawn.series.filter((entry) => entry.id !== "estimated-extents")}
                   filled={filled.current}
+                  scene={scene}
                   activeTime={activeTime}
                   lastTime={lastTime}
                   fillFirst={props.fillFirst === true}

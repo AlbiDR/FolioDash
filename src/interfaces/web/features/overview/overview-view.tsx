@@ -2,14 +2,14 @@ import type { ComponentChildren, JSX } from "preact";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { availableRanges, type ChartRange, isWeeks, namesDays, pricedTo } from "./model/chart/chart-range";
-import { chartLine } from "./model/chart/step-points";
+import { chartCurve, chartLine } from "./model/chart/step-points";
 import { periodGain } from "./model/chart/period-gain";
 import { PeriodGainLine } from "./period-gain-line";
 import type { Granularity } from "./model/chart/chart-points";
 import { memoizeLast } from "../../shared/memo";
 import { usePointStep } from "./use-point-step";
 import { PageNav } from "../../shared/ui/page-nav";
-import { type Dashboard, NO_MARKERS, dashboardFor } from "./model/dashboard-data";
+import { type Dashboard, NO_MARKERS, dashboardFor, portfolioLine } from "./model/dashboard-data";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { ChartOffer } from "../../presentation/charts/inspection/chart-offer";
@@ -38,6 +38,14 @@ const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Gran
     { line: model.marketValue, invested: model.totals.at(-1)?.invested ?? null },
     { from: d.window.from, step },
   ),
+);
+
+/** The portfolio's one curve over its whole history, which every period and step is a view of. */
+const totalCurveFor = memoizeLast((model: OverviewModel) =>
+  chartCurve(model, portfolioLine(model, 0), {
+    line: model.marketValue,
+    invested: model.totals.at(-1)?.invested ?? null,
+  }),
 );
 
 /** What may need attention, most urgent first: each comes and goes in its own place. */
@@ -166,6 +174,7 @@ export function OverviewView(props: {
             {...step.chartProps}
             description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
             series={line.series}
+            curve={totalCurveFor(props.model)}
             estimatedIntervals={line.paths}
             estimateObservations={line.observations}
             fillFirst

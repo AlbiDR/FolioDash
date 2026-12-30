@@ -125,6 +125,7 @@ src/
         │   │   ├── axis/
         │   │   ├── browser/
         │   │   ├── choices/
+        │   │   ├── curve/
         │   │   ├── estimate/
         │   │   ├── inspection/
         │   │   ├── motion/

@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { estimatedGaps } from "../estimate/estimated-gap";
+import { filledValue } from "../estimate/estimated-gap-layer";
+import type { ChartSeries } from "../line-chart-geometry";
+import type { ChartView } from "../motion/geometry-morph";
+import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
+import { curveExtent, dailyCurve, type DailyCurve } from "./daily-curve";
+
+const DAY = 86_400_000;
+const at = (day: number): number => day * DAY;
+
+// 1,000 on day 0. 1,500 on day 10, with 400 added that day (FD-033). Bought again on day 20, and 1,200 on day 30.
+const recorded = [
+  { time: at(0), valueCents: 100_000, netInvestedCents: 100_000 },
+  { time: at(10), valueCents: 150_000, netInvestedCents: 140_000 },
+  { time: at(20), valueCents: 90_000, netInvestedCents: 90_000, breakBefore: true },
+  { time: at(30), valueCents: 120_000, netInvestedCents: 90_000 },
+];
+const observations: readonly ChartSeries[] = [
+  {
+    id: "value",
+    label: "Value",
+    points: recorded.map(({ time, valueCents, breakBefore }) => ({
+      time,
+      value: valueCents / 100,
+      breakBefore: breakBefore === true,
+    })),
+  },
+  {
+    id: "invested",
+    label: "Net invested",
+    dashed: true,
+    points: recorded.map(({ time, netInvestedCents }) => ({ time, value: netInvestedCents / 100 })),
+  },
+];
+const paths = estimatedGaps(recorded);
+
+function made(priced = false): DailyCurve {
+  const known = paths.map((path) =>
+    path.start === 0 ? { ...path, known: [{ time: at(4), cents: 104_000, priced: 1, held: 2 }] } : path,
+  );
+  const curve = dailyCurve(priced ? known : paths, observations);
+  if (curve === null) throw new Error("The sample has a curve.");
+  return curve;
+}
+
+const plot = { left: 10, top: 20, width: 300, height: 100 };
+const view = (from: number, to: number): ChartView => ({ time: [at(from), at(to)], value: [500, 1500], plot });
+/** Every place a path goes to, whatever the command. */
+const ends = (path: string): readonly (readonly [number, number])[] =>
+  [...path.matchAll(/([ML])([-\d.]+),([-\d.]+)|C[^ ]+ [^ ]+ ([-\d.]+),([-\d.]+)/gu)].map((found) => [
+    Number(found[2] ?? found[4]),
+    Number(found[3] ?? found[5]),
+  ]);
+
+describe("one curve for a whole history", () => {
+  it("has the recorded value on every statement and the filled line's reading between them", () => {
+    const curve = made();
+    for (const { time, valueCents } of recorded) expect(curve.value[time / DAY]).toBe(valueCents / 100);
+    for (const day of [3, 5, 9, 24]) expect(curve.value[day]).toBe(filledValue(paths, observations, at(day)));
+  });
+
+  it("knows the value before money moved, and changes net invested on that day alone", () => {
+    const curve = made();
+    expect(curve.before[10]).toBe(1100);
+    expect(curve.before[5]).toBe(curve.value[5]);
+    expect([curve.invested[9], curve.invested[10], curve.invested[19]]).toEqual([1000, 1400, 1400]);
+  });
+
+  it("has no value where nothing joins two statements", () => {
+    const { value } = made();
+    expect([value[11], value[15], value[19]].every(Number.isNaN)).toBe(true);
+  });
+
+  it("fits the axis to the days a period shows and to nothing outside it", () => {
+    const curve = made();
+    expect(curveExtent(curve, at(20), at(30), false)).toEqual([900, 1200]);
+    expect(curveExtent(curve, at(0), at(9), true)?.[0]).toBe(1000);
+    expect(curveExtent(curve, at(0), at(10), false)?.[1]).toBe(1500);
+    expect(curveExtent(curve, at(12), at(18), false)).toBeNull();
+  });
+});
+
+describe("a curve drawn in a view", () => {
+  it("goes through every statement in view, wide or narrow", () => {
+    for (const width of [300, 40]) {
+      const shown = { ...view(0, 30), plot: { ...plot, width } };
+      const { x, y } = placedIn(shown);
+      const places = ends(drawCurve(made(), shown).line);
+      for (const { time, valueCents } of recorded)
+        expect(
+          places.some(([px, py]) => Math.abs(px - x(time)) < 0.02 && Math.abs(py - y(valueCents / 100)) < 0.02),
+          `${String(width)} wide, day ${String(time / DAY)}`,
+        ).toBe(true);
+    }
+  });
+
+  it("keeps the highest and the lowest day where many days share a place", () => {
+    const days = Float64Array.from({ length: 2000 }, (_, day) => (day === 777 ? 1450 : day === 1234 ? 550 : 1000));
+    const curve: DailyCurve = { first: 0, value: days, before: days, starts: new Set(), factual: null, invested: days };
+    const shown = view(0, 1999);
+    const heights = ends(drawCurve(curve, shown).line).map(([, y]) => y);
+    expect(Math.min(...heights)).toBeCloseTo(placedIn(shown).y(1450), 1);
+    expect(Math.max(...heights)).toBeCloseTo(placedIn(shown).y(550), 1);
+    expect(heights.length).toBeLessThan(plot.width * 2);
+  });
+
+  it("breaks where the fund was bought again, with an area of its own under each part", () => {
+    for (const width of [300, 40]) {
+      const { line, areas } = drawCurve(made(), { ...view(0, 30), plot: { ...plot, width } });
+      expect(line.match(/M/gu)).toHaveLength(2);
+      expect(areas).toHaveLength(2);
+    }
+  });
+
+  it("steps net invested on the day money moved", () => {
+    const { x, y } = placedIn(view(0, 10));
+    expect(drawInvested(made(), view(0, 10))).toBe(
+      `M${x(0).toFixed(2)},${y(1000).toFixed(2)}H${x(at(10)).toFixed(2)}V${y(1400).toFixed(2)}H${x(at(10)).toFixed(2)}`,
+    );
+  });
+
+  it("is as strong everywhere without prices, and quieter between known days with them", () => {
+    expect(curveStrength(made(), view(0, 10))).toBeNull();
+    const strength = curveStrength(made(true), view(0, 10)) ?? [];
+    expect(strength[0]).toBe(1);
+    expect(strength[32]).toBeCloseTo(0.7, 5);
+    expect(strength[16]).toBeCloseTo(0.4, 5);
+  });
+});

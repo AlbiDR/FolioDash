@@ -11,6 +11,8 @@ import {
 } from "./plot/chart-marks";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
+import { CurveRings, CurveShapes } from "./curve/curve-shapes";
+import type { CurveScene } from "./curve/curve-paint";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { NOT_KNOWN } from "./inspection/observation-name";
 import { clipRect } from "./motion/camera-flight";
@@ -91,6 +93,8 @@ export function ChartSeriesLayer(props: {
   readonly many?: boolean;
   /** The value line drawn through every statement with the days between them filled; null when not offered. */
   readonly filled?: FilledLine | null;
+  /** The one curve the value line and net invested are drawn from (curve/curve-paint.ts); null where a chart has none. */
+  readonly scene?: CurveScene | null;
   /** `always` rings every plotted point; the default rings a short enough history (line-chart-layout.ts). */
   readonly rings?: "auto" | "always";
   /** Times at which nothing is held: their points carry no ring, even while read (`LineChartProps.idleAt`). */
@@ -107,6 +111,11 @@ export function ChartSeriesLayer(props: {
         // A ring on each statement, only for a short enough history that they stay apart.
         const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
+        const scene = props.scene ?? null;
+        const curved = scene !== null && index === 0;
+        // Where the curve is drawn, a mark is put in its place by it, at rest and while the view moves.
+        const mark = (point: { readonly time: number; readonly value: number }) =>
+          scene === null ? {} : { "data-mark": `${String(point.time)} ${String(point.value)}` };
         return (
           <g
             key={entry.id}
@@ -114,14 +123,23 @@ export function ChartSeriesLayer(props: {
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
-            <SeriesShapes
-              id={props.id}
-              entry={entry}
-              index={index}
-              fillFirst={props.fillFirst}
-              filled={filled}
-              foot={props.plot.top + props.plot.height}
-            />
+            {curved ? (
+              <>
+                <CurveShapes id={props.id} graded={scene.curve.factual !== null} filled={props.fillFirst} />
+                {ringed && <CurveRings />}
+              </>
+            ) : scene !== null && entry.dashed ? (
+              <path class="line" data-curve="invested" fill="none" />
+            ) : (
+              <SeriesShapes
+                id={props.id}
+                entry={entry}
+                index={index}
+                fillFirst={props.fillFirst}
+                filled={filled}
+                foot={props.plot.top + props.plot.height}
+              />
+            )}
             {entry.markers &&
               entry.points.map((point) => (
                 <path
@@ -129,6 +147,7 @@ export function ChartSeriesLayer(props: {
                   class={`checkpoint-marker ${arriving ? chartArrivalClass("marker") : ""}${point.time === props.activeTime ? " is-active" : ""}`}
                   d={diamond(point, CHECKPOINT_REACH)}
                   data-time={point.time}
+                  {...mark(point)}
                   style={chartArrivalOrder(entry.points.indexOf(point))}
                   {...(props.hidden ? {} : { "data-value": point.value })}
                 />
@@ -138,7 +157,7 @@ export function ChartSeriesLayer(props: {
               : entry.points.filter(
                   (point) =>
                     point.time === props.lastTime ||
-                    (props.idleAt?.(point.time) !== true && (ringed || point.time === props.activeTime)),
+                    (props.idleAt?.(point.time) !== true && ((ringed && !curved) || point.time === props.activeTime)),
                 )
             ).map((point) => {
               const active = point.time === props.activeTime;
@@ -160,6 +179,7 @@ export function ChartSeriesLayer(props: {
                         : LATEST_RADIUS
                   }
                   data-time={point.time}
+                  {...mark(point)}
                   {...(props.hidden ? {} : { "data-value": point.value })}
                 />
               );

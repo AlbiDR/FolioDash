@@ -1,3 +1,4 @@
+import type { LineSource } from "./chart/market-points";
 import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
 import { modelObservationName } from "./chart/chart-data";
@@ -70,6 +71,42 @@ export interface Dashboard {
   readonly closed: readonly OverviewFund[];
 }
 
+/** The portfolio's value and net invested from a statement on, as recorded, with every link between two statements. */
+export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals" | "months">, start: number): LineSource {
+  const closes = new Set(model.months.map((month) => month.date));
+  const shown = model.dates.slice(start).map((date, offset) => {
+    const { value = null, invested = null, cashUnmoved } = model.totals[start + offset] ?? {};
+    return { date, time: utcMidnight(date), value, invested, cashUnmoved: cashUnmoved === true };
+  });
+  const series: ChartSeries[] = [
+    {
+      id: "value",
+      label: "Portfolio value",
+      points: shown.map(({ date, time, value }) => ({
+        time,
+        value: centsToEuros(value),
+        role: closes.has(date) ? "close" : "statement",
+      })),
+    },
+    {
+      id: "invested",
+      label: "Net invested",
+      dashed: true,
+      points: shown.map(({ time, invested }) => ({ time, value: centsToEuros(invested) })),
+    },
+  ];
+  const paths = estimatedGaps(
+    shown.map(({ time, value, invested, cashUnmoved }) => ({
+      time,
+      valueCents: value,
+      netInvestedCents: invested,
+      cashUnmoved,
+    })),
+    true,
+  );
+  return { paths, series, observations: series };
+}
+
 /** The ranges with too few months to compare. */
 const MONTHS_NEED: ReadonlySet<ChartRange> = new Set(["1W", "2W", "1M", "3M"]);
 
@@ -83,7 +120,7 @@ export function computeDashboard(
   range: ChartRange,
   markers: readonly CheckpointMarker[] = NO_MARKERS,
 ): Dashboard {
-  const { dates, funds, totals, months } = model;
+  const { dates, funds, totals } = model;
   const priced = pricedTo(model);
   const window = rangeWindow(dates, range, priced);
   const { from, start } = window;
@@ -101,60 +138,17 @@ export function computeDashboard(
   const reportingMonths = barsFrom === null ? current : current.filter((month) => month.date > barsFrom);
   const labels = statementLabelsByDate(model);
   const nameOf = modelObservationName(model);
-  const closes = new Map(months.map((month) => [month.date, month.period]));
-  const valuePoint = (index: number) => {
-    const date = dates[index];
-    const period = date === undefined ? undefined : closes.get(date);
-    return {
-      time: timeAt(index),
-      value: centsToEuros(totals[index]?.value ?? null),
-      role: period === undefined ? ("statement" as const) : ("close" as const),
-    };
-  };
-  const investedPoint = (index: number) => ({
-    time: timeAt(index),
-    value: centsToEuros(totals[index]?.invested ?? null),
-  });
+  const line = portfolioLine(model, start);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
     window,
     shownTimes: indexes.map(timeAt),
     allTimes: dates.map(utcMidnight),
-    estimatedIntervals: estimatedGaps(
-      dates.slice(start).map((date, offset) => ({
-        time: utcMidnight(date),
-        valueCents: totals[start + offset]?.value ?? null,
-        netInvestedCents: totals[start + offset]?.invested ?? null,
-        cashUnmoved: totals[start + offset]?.cashUnmoved === true,
-      })),
-      true,
-    ),
-    estimateObservations: [
-      {
-        id: "value",
-        label: "Portfolio value",
-        points: indexes.map(valuePoint),
-      },
-      {
-        id: "invested",
-        label: "Net invested",
-        dashed: true,
-        points: indexes.map(investedPoint),
-      },
-    ],
+    estimatedIntervals: line.paths,
+    estimateObservations: line.observations,
     totalSeries: [
-      {
-        id: "value",
-        label: "Portfolio value",
-        points: indexes.map(valuePoint),
-      },
-      {
-        id: "invested",
-        label: "Net invested",
-        dashed: true,
-        points: indexes.map(investedPoint),
-      },
+      ...line.series,
       ...(() => {
         const extra = checkpointSeries(markers, indexes.length === 0 ? undefined : from);
         return extra === null ? [] : [extra];

@@ -113,16 +113,19 @@ export async function portfolioJourney({
     await evaluate("document.querySelector('.portfolio-trend .chart-readout')?.textContent ?? null"),
   );
   // Inspect both ends of the plot and then move the same selection with the keyboard.
-  for (const endpoint of ["first-of-type", "last-of-type"]) {
+  for (const endpoint of ["first", "last"]) {
     const point = (await evaluateWith((end) => {
       const svg = document.querySelector<SVGSVGElement>(".portfolio-trend .chart-plot svg");
       if (!svg) throw new Error("Performance plot missing");
       svg.scrollIntoView({ block: "center", behavior: "instant" });
       const bounds = svg.getBoundingClientRect();
-      const mark = svg.querySelector<SVGCircleElement>(`.chart-series:first-child circle:${end}`);
-      if (!mark) throw new Error("Performance observation missing");
+      // The line starts at the first observation and the solid dot is the newest one.
+      const line = svg.querySelector<SVGPathElement>("path[data-curve=value]");
+      const mark = svg.querySelector<SVGCircleElement>(".chart-series:first-child circle:last-of-type");
+      if (!line || !mark) throw new Error("Performance observation missing");
+      const at = end === "first" ? line.getPointAtLength(0).x : mark.cx.baseVal.value;
       return {
-        x: bounds.left + (mark.cx.baseVal.value * bounds.width) / svg.viewBox.baseVal.width,
+        x: bounds.left + (at * bounds.width) / svg.viewBox.baseVal.width,
         y: bounds.top + bounds.height / 2,
       };
     }, endpoint)) as { x: number; y: number };

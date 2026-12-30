@@ -193,7 +193,8 @@ function monthTicks(minTime: number, maxTime: number): number[] | null {
   return starts.length >= 2 ? starts : null;
 }
 
-function round(value: number): number {
+/** Every drawn position is rounded alike, so two parts at one place are at exactly the same one. */
+export function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 

@@ -31,6 +31,8 @@ export function useFilledGeometry(
   observations: readonly ChartSeries[] | undefined,
   enabled: boolean,
   times: readonly number[],
+  /** The chart draws its line from a curve (curve/curve-paint.ts), so no shapes of it are needed. */
+  curved = false,
 ) {
   const pointer = useRef<{
     readonly x: number;
@@ -41,10 +43,10 @@ export function useFilledGeometry(
   } | null>(null);
   const filled = useMemo(
     () =>
-      paths === undefined || observations === undefined || geometry.empty
+      curved || paths === undefined || observations === undefined || geometry.empty
         ? null
         : { ...filledShapes(geometry, paths, observations), strength: lineStrength(geometry, paths) },
-    [geometry, paths, observations],
+    [geometry, paths, observations, curved],
   );
   const targets = useMemo(
     () =>

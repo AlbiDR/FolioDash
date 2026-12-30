@@ -3,7 +3,7 @@ import { memo } from "preact/compat";
 import { readShape } from "../motion/line-shape";
 import { areaShade, LAYER_LIGHT, sideStops, STRONGEST } from "./area-shade";
 
-const gray = (light: number): string => {
+export const gray = (light: number): string => {
   const level = String(Math.round(light * 255));
   return `rgb(${level} ${level} ${level})`;
 };

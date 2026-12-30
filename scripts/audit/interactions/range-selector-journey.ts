@@ -72,14 +72,15 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "![...window.auditChart.querySelectorAll('.chart-lines > g')].some(g=>g.getAnimations({subtree:true}).some(a=>a.playState==='running')) && JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))===JSON.stringify(window.auditPaths)",
     "active-period reselect does not restart chart or change data",
   );
-  // A real period change morphs the plotted lines between axes and settles to no transform at all.
+  // A real period change moves the view along the one curve: on the way the line is drawn afresh at places that are
+  // neither the old period's nor the new one's, and no picture of it is stretched.
   await evaluate(
     "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='1 year').click()",
   );
   await delay(WAIT.frame);
   await check(
-    "window.auditLayer.getAnimations().some(a=>a.playState==='running'&&a.effect.getComputedTiming().progress<1)&&getComputedStyle(window.auditLayer).transform!=='none'",
-    "period change morphs the plotted lines between axes",
+    `(()=>{window.auditMidway=${linePaths};return window.auditLayer.getAnimations().some(a=>a.playState==='running'&&a.effect.getComputedTiming().progress<1)&&window.auditMidway!==JSON.stringify(window.auditPaths)&&getComputedStyle(window.auditLayer).transform==='none'})()`,
+    "period change moves the plotted lines between axes",
   );
   await check(
     "[...document.querySelectorAll('.bars-item')].some(g=>g.getAnimations().some(a=>a.playState==='running'))",
@@ -87,14 +88,12 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await waitFor(
     async () =>
-      (await evaluate(
-        "window.auditLayer.getAnimations().length===0&&getComputedStyle(window.auditLayer).transform==='none'",
-      )) === true,
-    "morph settles to the exact new geometry",
+      (await evaluate(`window.auditLayer.getAnimations().length===0&&${linePaths}!==window.auditMidway`)) === true,
+    "moving line settles to the exact new geometry",
   );
   await check(
     "JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))!==JSON.stringify(window.auditPaths)",
-    "morphed chart keeps the exact new path data",
+    "moved chart keeps the exact new path data",
   );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3 months').click()");
   await delay(WAIT.frame);

@@ -1,0 +1,118 @@
+import type { ChartView } from "../motion/geometry-morph";
+import { placedIn } from "./curve-drawing";
+
+/** The groups of a chart's two axes. */
+export interface AxisPair {
+  readonly value: SVGGElement | null;
+  readonly time: SVGGElement | null;
+}
+
+/** One label with its guide, of the axes now drawn or of those before. */
+interface Rider {
+  readonly node: SVGGraphicsElement;
+  readonly axis: "value" | "time";
+  /** The value or the time it names. */
+  readonly names: number;
+  /** Where it stands at rest, in units along its axis. */
+  readonly rest: number;
+  /** How strong it was when the change began. */
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface AxisRide {
+  /** Puts every label where `view` has what it names. `share` is how far the change is, from 0 to 1. */
+  at(view: ChartView, share: number): void;
+  /** Takes the labels of the period before away at once: they may show an amount that is now hidden. */
+  dropGhosts(): void;
+  end(): void;
+}
+
+const ITEMS = { value: ":scope > [data-tick]", time: ":scope > [data-axis-key]" } as const;
+
+const keyOf = (node: Element): string => node.getAttribute("data-tick") ?? node.getAttribute("data-axis-key") ?? "";
+const restOf = (node: Element): number => Number(node.getAttribute("data-y") ?? node.getAttribute("x"));
+const strengthOf = (node: Element): number => Number(node.getAttribute("data-strength") ?? 1);
+const isShown = (node: Element): boolean => node.getAttribute("visibility") !== "hidden";
+const clean = (node: Element): void => {
+  for (const part of [node, ...node.children])
+    for (const name of ["transform", "opacity", "data-strength"]) part.removeAttribute(name);
+};
+
+/** The labels as they are drawn now, copied before the next period takes their place. */
+export function copyAxes(axes: AxisPair): AxisPair {
+  const copy = (group: SVGGElement | null): SVGGElement | null =>
+    group === null ? null : (group.cloneNode(true) as SVGGElement);
+  return { value: copy(axes.value), time: copy(axes.time) };
+}
+
+/**
+ * Lets the labels of both axes move with the view. A label both periods have goes on as it is; one that only the old
+ * period has leaves in the first half, and one that only the new period has comes in the second, so two never overlap at
+ * full strength. The baseline is the foot of the plot and stays.
+ */
+export function rideAxes(live: AxisPair, before: AxisPair, withValues: boolean): AxisRide {
+  const ghosts: Element[] = [];
+  const riders = (["value", "time"] as const).flatMap((axis): Rider[] => {
+    const group = live[axis];
+    const old = before[axis];
+    if (group === null) return [];
+    const items = [...group.querySelectorAll<SVGGraphicsElement>(ITEMS[axis])];
+    const olds = old === null ? [] : [...old.querySelectorAll<SVGGraphicsElement>(ITEMS[axis])];
+    const shared = new Map(olds.filter(isShown).map((node) => [keyOf(node), strengthOf(node)]));
+    const own = new Set(items.filter(isShown).map(keyOf));
+    const leaving = (axis === "value" && !withValues ? [] : olds).filter(
+      (node) => isShown(node) && !own.has(keyOf(node)) && strengthOf(node) > 0,
+    );
+    const rider = (node: SVGGraphicsElement, from: number, to: number): Rider => ({
+      node,
+      axis,
+      names: Number(keyOf(node)),
+      rest: restOf(node),
+      from,
+      to,
+    });
+    const going = leaving.map((node) => {
+      const from = strengthOf(node);
+      clean(node);
+      node.setAttribute("data-ghost", axis);
+      node.setAttribute("aria-hidden", "true");
+      return rider(node, from, 0);
+    });
+    group.append(...leaving);
+    ghosts.push(...leaving);
+    return [...items.filter(isShown).map((node) => rider(node, shared.get(keyOf(node)) ?? 0, 1)), ...going];
+  });
+  const strengthAt = ({ from, to }: Rider, share: number): number =>
+    to === 0 ? from * Math.max(0, 1 - share * 2) : from + (1 - from) * Math.max(0, share * 2 - 1);
+  const dropGhosts = (): void => {
+    for (const ghost of ghosts) ghost.remove();
+  };
+  return {
+    at(view, share) {
+      const { x, y } = placedIn(view);
+      const { plot } = view;
+      for (const rider of riders) {
+        const { node, axis, names, rest } = rider;
+        const place = axis === "value" ? y(names) : x(names);
+        const [first, last] =
+          axis === "value" ? [plot.top, plot.top + plot.height] : [plot.left, plot.left + plot.width];
+        const strength = place < first - 1 || place > last + 1 ? 0 : strengthAt(rider, share);
+        const move =
+          axis === "value" ? `translate(0 ${(place - rest).toFixed(2)})` : `translate(${(place - rest).toFixed(2)} 0)`;
+        node.setAttribute("data-strength", strength.toFixed(3));
+        for (const part of axis === "value" ? node.children : [node]) {
+          const baseline = part.classList.contains("chart-baseline");
+          if (baseline && rider.to === 1) continue;
+          part.setAttribute("transform", move);
+          part.setAttribute("opacity", baseline ? "0" : strength.toFixed(3));
+        }
+      }
+    },
+    dropGhosts,
+    end() {
+      dropGhosts();
+      for (const { node } of riders) clean(node);
+    },
+  };
+}

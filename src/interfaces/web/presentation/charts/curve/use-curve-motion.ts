@@ -1,0 +1,132 @@
+import type { RefObject } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { createMotion, timingFrom } from "../../../shared/motion/animate";
+import type { ChartGeometry } from "../line-chart-geometry";
+import { type ChartView, viewAt, viewOf } from "../motion/geometry-morph";
+import { type AxisPair, type AxisRide, copyAxes, rideAxes } from "./axis-ride";
+import { type CurveParts, type CurveScene, curveParts, paintCurve, placeMarks } from "./curve-paint";
+
+/** A change of period under way. */
+interface Moving {
+  readonly from: ChartView;
+  readonly before: CurveScene;
+  readonly axes: AxisRide | null;
+  readonly clock: Animation;
+  frame: number;
+}
+
+/**
+ * Draws a chart's curve and moves it from one period to the next. A period is a view of the one curve, so a change of
+ * period only moves the view, and every frame is the same drawing a chart at rest has (curve-paint.ts): nothing is
+ * copied, read back or handed over at the end. A period chosen on the way goes on from the view on screen. The first
+ * drawing, reduced motion and a new size draw at once.
+ *
+ * `frame` is clipped to the plot (`clip`, a clip path's id) while the view moves.
+ */
+export function useCurveMotion(options: {
+  readonly layer: RefObject<SVGGElement | null>;
+  readonly frame: RefObject<SVGGElement | null>;
+  readonly clip: string;
+  /** Null for a chart that has no curve, which draws nothing here. */
+  readonly scene: CurveScene | null;
+  readonly geometry: ChartGeometry;
+  readonly updateKey: string;
+  /** Whether the room of the value labels is known, so the plot has its size. */
+  readonly ready: boolean;
+  readonly axes: { readonly value: RefObject<SVGGElement | null>; readonly time: RefObject<SVGGElement | null> };
+  readonly hidden: boolean;
+}): void {
+  const { layer, scene, geometry, updateKey, hidden } = options;
+  const [motion] = useState(() => createMotion());
+  const shown = useRef<{ view: ChartView; scene: CurveScene } | null>(null);
+  const goal = useRef<{ view: ChartView; scene: CurveScene } | null>(null);
+  const moving = useRef<Moving | null>(null);
+  const parts = useRef<{ readonly root: Element; readonly scene: CurveScene; readonly found: CurveParts } | null>(null);
+  const key = useRef(updateKey);
+  const wasHidden = useRef(hidden);
+  const old = useRef<{ readonly axes: AxisPair; readonly hidden: boolean } | null>(null);
+  // Copied while they are still on screen: the render that changes the period is about to replace them.
+  if (scene !== null && key.current !== updateKey) {
+    key.current = updateKey;
+    if (shown.current !== null) {
+      moving.current?.axes?.dropGhosts();
+      const axes = { value: options.axes.value.current, time: options.axes.time.current };
+      old.current = { axes: copyAxes(axes), hidden: wasHidden.current };
+    }
+  }
+
+  const end = (): void => {
+    const now = moving.current;
+    if (now === null) return;
+    moving.current = null;
+    cancelAnimationFrame(now.frame);
+    now.axes?.end();
+    if (layer.current !== null) motion.stop(layer.current);
+    options.frame.current?.removeAttribute("clip-path");
+  };
+  const paint = (): void => {
+    const root = layer.current;
+    const to = goal.current;
+    if (root === null || to === null) return;
+    if (parts.current?.root !== root || parts.current.scene !== to.scene)
+      parts.current = { root, scene: to.scene, found: curveParts(root) };
+    const now = moving.current;
+    const share = now === null ? 1 : (now.clock.effect?.getComputedTiming().progress ?? 1);
+    if (now !== null && now.clock.playState !== "running") end();
+    const still = moving.current;
+    const view = still === null ? to.view : viewAt(still.from, to.view, share);
+    paintCurve(parts.current.found, to.scene, view, still === null ? null : { before: still.before, share });
+    placeMarks(root, view);
+    still?.axes?.at(view, share);
+    shown.current = { view, scene: to.scene };
+  };
+  const tick = (): void => {
+    paint();
+    if (moving.current !== null) moving.current.frame = requestAnimationFrame(tick);
+  };
+
+  useLayoutEffect(() => {
+    const root = layer.current;
+    const view = viewOf(geometry);
+    if (scene === null || root === null || view === null) return;
+    if (!options.ready && shown.current !== null) return;
+    const last = shown.current;
+    const same = goal.current?.scene === scene && sameView(goal.current.view, view);
+    goal.current = { view, scene };
+    const copied = old.current;
+    if (options.ready) old.current = null;
+    if (copied !== null && last !== null && options.ready) {
+      end();
+      if (sameView(last.view, view) && last.scene === scene) return;
+      // The clock moves nothing by itself: it is asked on every frame how far the change is.
+      const clock = motion.play(root, [{}, {}], timingFrom(getComputedStyle(root), "--time-arrival", "--ease-morph"));
+      if (clock !== null) {
+        options.frame.current?.setAttribute("clip-path", `url(#${options.clip})`);
+        const live = { value: options.axes.value.current, time: options.axes.time.current };
+        const axes = rideAxes(live, copied.axes, !hidden && !copied.hidden);
+        moving.current = { from: last.view, before: last.scene, axes, clock, frame: 0 };
+        tick();
+        return;
+      }
+    }
+    if (!same || moving.current !== null) paint();
+  });
+  useLayoutEffect(() => {
+    wasHidden.current = hidden;
+    if (hidden) moving.current?.axes?.dropGhosts();
+  }, [hidden]);
+  useLayoutEffect(() => end, []);
+}
+
+function sameView(left: ChartView, right: ChartView): boolean {
+  const flat = ({ time, value, plot }: ChartView): number[] => [
+    ...time,
+    ...value,
+    plot.left,
+    plot.top,
+    plot.width,
+    plot.height,
+  ];
+  const other = flat(right);
+  return flat(left).every((entry, index) => entry === other[index]);
+}

@@ -209,6 +209,19 @@
   stroke-width: 1.5;
 }
 
+/* The same rings where a chart draws its line from one curve (curve/curve-shapes.tsx): all of one kind are one path. */
+.chart-series path.chart-ring {
+  fill: var(--color-surface);
+  stroke: var(--series-color);
+  stroke-width: 1.25;
+}
+.chart-series path.chart-ring.is-close {
+  stroke-width: 1.75;
+}
+.chart-series path.chart-ring.is-estimate {
+  stroke: color-mix(in srgb, var(--series-color) 50%, var(--color-surface));
+}
+
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */
 /* The one being read is a step larger and outlined in the text color, in front of the line's own dot. */
 .chart-series .checkpoint-marker,
