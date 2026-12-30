@@ -24,7 +24,7 @@ const LEAST_REACH = 0.33;
 /** The color changes its depth over this many units to each side, so a step in the line leaves no streak below it. */
 const SMOOTH = 60;
 /** At either end the color fades in over this many units inside the line's last dot, or this part of a narrow chart. */
-const SIDE = 80;
+const SIDE = 92;
 const SIDE_PART = 0.22;
 /** It begins this far outside the dot, where the lines across the chart do (GUIDE_OVERHANG), so the dot stands in color. */
 const PAST = 4;
@@ -40,7 +40,7 @@ function left(way: number): number {
   return rest * rest;
 }
 
-const POWER = 3;
+const POWER = 2.5;
 /** How far the color has come on its way in: quick from outside the dot, then slower and slower, to rest without a corner. */
 const comeIn = (part: number): number => 1 - (1 - part) ** POWER;
 const SIDE_STOPS = 8;

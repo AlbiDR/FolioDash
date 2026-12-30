@@ -89,8 +89,8 @@ function shading(chart, pieces, bottom) {
   add("node.set", { ids: [ref(picture)], isMask: true, maskType: "luminance" });
   // The fill is in one piece from end to end, so its sideways fade is one as well; a break in the line stays open in it.
   const fill = line(group, "Fill", shade.fills.join(""), "color/accent", 0);
-  // The app's fade in three colors a side: nothing, two thirds of it at three tenths of the way, all of it.
-  const near = [[0, "area/end"], [0.3 * shade.side, "area/side"], [shade.side, "area/line"]];
+  // The app's fade in three colors a side: nothing, two thirds of it a little over a third of the way, all of it.
+  const near = [[0, "area/end"], [0.36 * shade.side, "area/side"], [shade.side, "area/line"]];
   const stops = [...near, ...near.map(([place, color]) => [1 - place, color]).reverse()];
   add("node.set", { ids: [ref(fill)], stroke: "none", fills: [{ type: "linearGradient", stops: stops.map(([place, color]) => [place, hex(color)]), from: [0, 0.5], to: [1, 0.5] }] });
   stops.forEach(([, color], k) => bind(fill, `fills/0/stops/${k}/color`, color));
