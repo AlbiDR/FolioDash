@@ -101,39 +101,6 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
   expect(sort.value).toBe("largest");
 });
 
-it("keeps a filtered day while it fades, out of reach, then glides the others with their card around them", async () => {
-  render(<Expenses days={[day("2026-11-09"), day("2026-11-10"), day("2026-11-17"), day("2026-11-18")]} />, host);
-  await showDays();
-  const card = host.querySelector(".activity-list");
-  // A row out of sight takes its place without a glide.
-  card?.scrollIntoView();
-  const search = host.querySelector('input[type="search"]') as HTMLInputElement;
-  // A person has the cursor in the search before a letter arrives, which draws every month.
-  search.focus({ preventScroll: true });
-  search.value = "9 Nov";
-  search.dispatchEvent(new Event("input", { bubbles: true }));
-  await vi.waitFor(() => {
-    expect(host.querySelectorAll(".activity-row.row-leaving[inert]")).toHaveLength(3);
-  });
-  if (card === null) throw new Error("no list");
-  // Every frame of the glide is read as it is drawn. Between two frames Safari's engine can answer with the height of one
-  // moment and the row of another, which nobody sees and a slow machine met in half of the runs (2026-12-30).
-  let glided = 0;
-  let lowest = -Infinity;
-  await vi.waitFor(async () => {
-    await new Promise((drawn) => requestAnimationFrame(drawn));
-    const [row, ...others] = host.querySelectorAll(".activity-row");
-    const glides = card.getAnimations({ subtree: true }).filter((item) => !(item instanceof CSSAnimation));
-    const gliding = row !== undefined && others.length === 0 && glides.length > 1;
-    if (gliding) {
-      glided += 1;
-      lowest = Math.max(lowest, row.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom);
-    }
-    expect(glided > 0 && !gliding).toBe(true);
-  }, 3000);
-  expect(lowest).toBeLessThanOrEqual(1);
-});
-
 it("turns a day round at the strength it is drawn when the search is changed back while it fades", async () => {
   render(<Expenses days={[day("2026-11-09"), day("2026-11-10")]} />, host);
   await showDays();

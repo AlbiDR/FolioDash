@@ -2,6 +2,8 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import { date, euros } from "../../../../../tests/fixtures/ledger-builders";
+import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { ActivityView } from "../../features/activity/activity-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import "../../shared/tokens.css";
@@ -81,4 +83,67 @@ it("keeps the exact height of a month's rows before they are drawn, so nothing m
       expect(Math.abs(height - (kept[index] ?? 0))).toBeLessThan(0.25);
     });
   });
+});
+
+// Drawn with the app's own styles: without them a month is higher than the room kept for it, and a machine that draws the
+// month only as the typing starts sent the card and its rows off from two different heights.
+it("keeps a filtered day while it fades, out of reach, then glides the others with their card around them", async () => {
+  const days = ["2026-11-09", "2026-11-10", "2026-11-17", "2026-11-18"].map((text) => ({
+    date: date(text),
+    amounts: [euros(2.4), euros(7), euros(2.4), null, null] as const,
+    revision: text,
+  }));
+  render(
+    <PrivacyProvider hidden={false}>
+      <ActivityView days={days} conflicts={[]} ledger={EMPTY_LEDGER} />
+    </PrivacyProvider>,
+    host,
+  );
+  [...host.querySelectorAll<HTMLElement>(".activity-show button")]
+    .find((one) => one.textContent === "Expenses")
+    ?.click();
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".activity-day")).toHaveLength(4);
+  });
+  for (const animation of document.getAnimations()) animation.finish();
+  await vi.waitFor(() => {
+    expect(host.querySelector("[data-stepping]")).toBeNull();
+  });
+  const card = host.querySelector(".activity-list");
+  if (card === null) throw new Error("no list");
+  // A row out of sight takes its place without a glide.
+  card.scrollIntoView();
+  const search = host.querySelector('input[type="search"]') as HTMLInputElement;
+  // A person has the cursor in the search before a letter arrives, which draws every month.
+  search.focus({ preventScroll: true });
+  search.value = "9 Nov";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(host.querySelectorAll(".activity-row.row-leaving[inert]")).toHaveLength(3);
+  });
+  // Every frame of the glide is read as it is drawn. Between two frames Safari's engine can answer with the height of one
+  // moment and the row of another, which nobody sees.
+  const room = (row: Element): number => card.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom;
+  const rooms: number[] = [];
+  await vi.waitFor(async () => {
+    await new Promise((drawn) => requestAnimationFrame(drawn));
+    const [row, ...others] = host.querySelectorAll(".activity-row");
+    const glides = card.getAnimations({ subtree: true }).filter((item) => !(item instanceof CSSAnimation));
+    const gliding = row !== undefined && others.length === 0 && glides.length > 1;
+    if (gliding) {
+      const now = room(row);
+      // Safari's engine gives a glide that is past its end by the clock the place it began at (`arrived`, row-glide.ts).
+      const ends = glides.map(
+        (one) => Number(one.startTime ?? Infinity) + Number(one.effect?.getComputedTiming().endTime),
+      );
+      if (performance.now() < Math.min(...ends)) rooms.push(now);
+    }
+    expect(rooms.length > 0 && !gliding).toBe(true);
+  }, 3000);
+  const last = host.querySelector(".activity-row");
+  if (last === null) throw new Error("no row");
+  const rest = room(last);
+  expect(rest).toBeGreaterThan(0);
+  // Never nearer to the edge than where it comes to rest. Safari's engine draws it up to 2px further inside on the way.
+  expect(rest - Math.min(...rooms)).toBeLessThanOrEqual(1);
 });
