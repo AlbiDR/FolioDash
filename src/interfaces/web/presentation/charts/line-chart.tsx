@@ -139,7 +139,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const clipId = `${props.id}-plot-clip`;
   const viewKey = `${props.updateKey ?? ""} ${props.interval?.value ?? ""} ${[...(fit ?? [])].join()}`;
   const layoutReady = drawn.empty || valueAxis.ready;
-  const scene = useCurveScene(curves, chartSeries, drawn, zeroFloor && fit === undefined);
+  const scene = useCurveScene(curves, chartSeries, drawn, zeroFloor && fit === undefined, props.idleAt);
   useCurveMotion({
     layer: seriesLayer,
     frame: seriesFrame,

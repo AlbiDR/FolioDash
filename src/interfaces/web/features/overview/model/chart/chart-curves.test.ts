@@ -7,8 +7,8 @@ import { overviewFromLedger } from "../../../../app/session/overview-from-ledger
 import { dayAt } from "../../../../presentation/charts/curve/daily-curve";
 import { computeDashboard, computeFundSeries, portfolioLine } from "../dashboard-data";
 import type { OverviewModel } from "../overview-model";
-import { CHART_RANGE_IDS } from "./chart-range";
-import { fundCurves } from "./fund-lines";
+import { CHART_RANGE_IDS, pricedTo, rangeWindow } from "./chart-range";
+import { fundCurves, fundPageLines } from "./fund-lines";
 import { chartCurves, chartLine } from "./step-points";
 
 const STEPS = ["day", "week", "month"] as const;
@@ -63,6 +63,24 @@ describe.each([
           const line = entry.companionOf === undefined ? "value" : "invested";
           expect(apart(curve, line, entry.points), `${entry.label}, ${range}, ${step}`).toEqual([]);
           read += entry.points.length;
+        }
+    expect(read).toBeGreaterThan(100);
+  });
+
+  it("have every point of each fund's own page on them", () => {
+    let read = 0;
+    for (const fund of shown.funds)
+      for (const range of CHART_RANGE_IDS)
+        for (const step of STEPS) {
+          const { from, start } = rangeWindow(shown.dates, range, pricedTo(shown));
+          for (const [chart, line] of Object.entries(fundPageLines(shown, fund, from, start, step))) {
+            const curve = line.curves.get("value");
+            const points = (id: string) => line.series.find((entry) => entry.id === id)?.points ?? [];
+            if (curve === undefined) continue;
+            for (const id of ["value", "invested"] as const)
+              expect(apart(curve, id, points(id)), `${fund.name}, ${chart}, ${id}, ${range}, ${step}`).toEqual([]);
+            read += points("value").length;
+          }
         }
     expect(read).toBeGreaterThan(100);
   });

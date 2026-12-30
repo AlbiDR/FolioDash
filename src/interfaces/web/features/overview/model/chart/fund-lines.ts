@@ -1,13 +1,14 @@
 import { type IsoDate, utcMidnight } from "../../../../../../core/values/iso-date";
 import { type EuroCents, centsToEuros } from "../../../../../../core/values/money";
-import { estimatedGaps } from "../../../../presentation/charts/estimate/estimated-gap";
+import { estimatedGaps, estimatedPriceGaps } from "../../../../presentation/charts/estimate/estimated-gap";
 import type { ChartPoint, ChartSeries } from "../../../../presentation/charts/line-chart-geometry";
 import type { RangeWindow } from "./chart-range";
 import type { Granularity } from "./chart-points";
 import type { LineSource } from "./market-points";
-import { chartCurves, chartPoints } from "./step-points";
+import { chartCurves, chartLine, chartPoints } from "./step-points";
 import type { ChartCurves, DailyCurve } from "../../../../presentation/charts/curve/daily-curve";
 import type { OverviewFund, OverviewModel } from "../overview-model";
+import { memoizeLast } from "../../../../shared/memo";
 
 interface FundPoints {
   readonly value: readonly ChartPoint[];
@@ -69,11 +70,42 @@ export function fundLine(
   return { paths, series, observations: series };
 }
 
+/** What one share was worth on each statement from `start` on whose units are known (FD-034, core `knownUnits`). */
+export function priceLine(
+  model: Pick<OverviewModel, "dates" | "months">,
+  fund: OverviewFund,
+  start: number,
+): LineSource {
+  const closes = new Set(model.months.map((month) => month.date));
+  const shown = model.dates.slice(start).map((date, offset) => {
+    const index = start + offset;
+    return {
+      time: utcMidnight(date),
+      price: fund.prices?.[index] ?? null,
+      // The line starts again where the shares were counted anew with no money moved: the prices on both sides are of
+      // different shares.
+      breakBefore: startsLine(fund, index) || (fund.countChanges?.[index] ?? null) !== null,
+      role: closes.has(date) ? ("close" as const) : ("statement" as const),
+    };
+  });
+  const series: ChartSeries[] = [
+    {
+      // The one filled line of a chart is the series named "value", so the price takes that name here.
+      id: "value",
+      label: "Value per share",
+      points: shown.map(({ time, price, breakBefore, role }) => ({ time, value: price, breakBefore, role })),
+    },
+  ];
+  return { paths: estimatedPriceGaps(shown, true), series, observations: series };
+}
+
 /** What a fund's days after its newest statement are drawn from: its prices, and what is invested meanwhile. */
 const pricesOf = (fund: OverviewFund) => ({
   line: fund.marketValue,
   invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null,
 });
+
+const sharePricesOf = (fund: OverviewFund) => ({ line: fund.marketShare, invested: null });
 
 /** Every fund's one curve over its whole history, by ISIN: the line of the fund's own page. */
 export function fundCurves(model: Pick<OverviewModel, "dates" | "months" | "funds">): ChartCurves {
@@ -82,6 +114,30 @@ export function fundCurves(model: Pick<OverviewModel, "dates" | "months" | "fund
     model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(fund) })),
   );
 }
+
+/** What the two charts of a fund's own page show in a range and a step, and the curves they are drawn from. */
+export const fundPageLines = memoizeLast(
+  (model: OverviewModel, fund: OverviewFund, from: IsoDate | null, start: number, step: Granularity) => {
+    const curves = fundPageCurves(model, fund);
+    const shown = (
+      curve: ChartCurves,
+      line: LineSource,
+      prices: Parameters<typeof chartLine>[2],
+    ): ReturnType<typeof chartLine> & { readonly curves: ChartCurves } => ({
+      ...chartLine(model, line, prices, { from, step, curve: curve.get("value") }),
+      curves: curve,
+    });
+    return {
+      value: shown(curves.value, fundLine(model, fund, start), pricesOf(fund)),
+      price: shown(curves.price, priceLine(model, fund, start), sharePricesOf(fund)),
+    };
+  },
+);
+
+const fundPageCurves = memoizeLast((model: OverviewModel, fund: OverviewFund) => ({
+  value: chartCurves(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(fund) }]),
+  price: chartCurves(model, [{ id: "value", line: priceLine(model, fund, 0), prices: sharePricesOf(fund) }]),
+}));
 
 /**
  * One fund's two lines on Value of each fund: its statements inside the range, and its newest published price, where the

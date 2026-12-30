@@ -25,7 +25,7 @@ A chart hands over one curve for each of its value lines (`curves`, by series id
 
 Another step in the same period is not a move: the line and its shading stay as they are and only the rings change, so it takes `--time-state` on `--ease-state` and draws nothing but the rings.
 
-Performance and Value of each fund are drawn this way. The other line charts still use the camera described below; each one moves here, and then the camera is deleted.
+All four line charts are drawn this way: Performance, Value of each fund, and Performance and Value per share on a fund's page. The camera described below draws only a period with a single day in it, which has no span to look at, until it is deleted.
 
 ### The line chart's period change is a camera (2026-12-12)
 

@@ -3,25 +3,6 @@ import { formatDateLong, type IsoDate } from "../../../../../../core/values/iso-
 import type { ObservationName } from "../../../../presentation/charts/inspection/observation-name";
 import { italianDecimal } from "../../../../presentation/figures/italian-decimal";
 
-/**
- * The points before which the value per share stops and starts again, because the shares are counted anew and no money
- * says why (core `unpaidCountChanges`). A point of a week or a month takes every change since the point before it.
- */
-export function countBreaks(
-  changes: readonly (CountChange | null)[],
-  from: number,
-  indexes: readonly number[],
-): ReadonlySet<number> {
-  let begin = from;
-  return new Set(
-    indexes.filter((close) => {
-      const changed = changes.slice(begin, close + 1).some((change) => change !== null);
-      begin = close + 1;
-      return changed;
-    }),
-  );
-}
-
 /** Says on the point itself why the line starts again there. */
 export const countChangeName = (name: ObservationName): ObservationName => ({
   ...name,

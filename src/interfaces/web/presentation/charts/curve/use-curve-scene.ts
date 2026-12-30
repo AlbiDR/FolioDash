@@ -29,6 +29,8 @@ export function useCurveScene(
   geometry: ChartGeometry,
   /** The axis starts at zero, so nothing is drawn below it. */
   atZero: boolean,
+  /** Times at which nothing is held: their points carry no ring. */
+  idleAt?: (time: number) => boolean,
 ): CurveScene | null {
   const spans = viewOf(geometry) !== null;
   const plotWidth = geometry.plot.width;
@@ -43,7 +45,7 @@ export function useCurveScene(
     const ringsOn = (points: ChartSeries["points"]): readonly Ring[] =>
       points.flatMap((point): Ring[] => {
         // The newest value has a solid dot of its own.
-        if (point.value === null || point.time === last) return [];
+        if (point.value === null || point.time === last || idleAt?.(point.time) === true) return [];
         const kind = point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement";
         return [{ time: point.time, value: point.value, kind }];
       });
@@ -56,7 +58,7 @@ export function useCurveScene(
       },
       floor: atZero ? 0 : undefined,
     };
-  }, [curves, series, plotWidth, spans, atZero]);
+  }, [curves, series, plotWidth, spans, atZero, idleAt]);
 }
 
 /**
