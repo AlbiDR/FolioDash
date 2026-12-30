@@ -44,6 +44,10 @@
 .chart-tick[data-aside] {
   opacity: 0;
 }
+/* While a change of period sets a label's strength on every frame (charts/curve/axis-ride.ts), a fade of its own would lag behind. */
+.chart-tick:is([data-strength], [data-strength] *) {
+  transition: none;
+}
 /* What is read on a chart (inspection/reading-fade.tsx): the values card, the date pill, the crosshair and the dots come and
  * go together, on the clock of the labels they cover. */
 .chart-reading {

@@ -20,6 +20,8 @@ interface Rider {
    * moved inward so that they are not cut off. It goes from one to the other, so no label jumps at either end.
    */
   readonly aside: readonly [from: number, to: number];
+  /** Half the room its words take along the axis. */
+  readonly half: number;
   /** How strong it was when the change began. */
   readonly from: number;
   readonly to: number;
@@ -32,6 +34,9 @@ export interface AxisRide {
   dropGhosts(): void;
   end(): void;
 }
+
+/** How far past the edge of the plot a label's place is when the label, which waits at the edge, is gone. */
+const GONE = 24;
 
 const ITEMS = { value: ":scope > [data-tick]", time: ":scope > [data-axis-key]" } as const;
 
@@ -81,7 +86,10 @@ export function rideAxes(
     const asideOf = (node: Element, when: "from" | "to"): number =>
       (when === "from" ? standsAt(node, axis) : restOf(node)) - placeIn(when, axis, Number(keyOf(node)));
     const shared = new Map(
-      olds.filter(isShown).map((node) => [keyOf(node), { strength: strengthOf(node), aside: asideOf(node, "from") }]),
+      // One that was gone has no place on the screen to go on from.
+      olds
+        .filter((node) => isShown(node) && strengthOf(node) > 0)
+        .map((node) => [keyOf(node), { strength: strengthOf(node), aside: asideOf(node, "from") }]),
     );
     const own = new Set(items.filter(isShown).map(keyOf));
     const leaving = (axis === "value" && !withValues ? [] : olds).filter(
@@ -93,6 +101,7 @@ export function rideAxes(
       names: Number(keyOf(node)),
       rest: restOf(node),
       aside,
+      half: Number(node.getAttribute("data-width") ?? 0) / 2,
       from,
       to,
     });
@@ -123,12 +132,15 @@ export function rideAxes(
       const { x, y } = placedIn(view);
       const { plot } = view;
       for (const rider of riders) {
-        const { node, axis, names, rest, aside } = rider;
+        const { node, axis, names, rest, aside, half } = rider;
         const place = axis === "value" ? y(names) : x(names);
         const [first, last] =
           axis === "value" ? [plot.top, plot.top + plot.height] : [plot.left, plot.left + plot.width];
-        const strength = place < first - 1 || place > last + 1 ? 0 : strengthAt(rider, share);
-        const by = (place + aside[0] + (aside[1] - aside[0]) * share - rest).toFixed(2);
+        const own = place + aside[0] + (aside[1] - aside[0]) * share;
+        // Its words never leave the plot: the label waits at the edge and fades as what it names goes on.
+        const stands = Math.max(first + half, Math.min(last - half, own));
+        const strength = strengthAt(rider, share) * Math.max(0, 1 - Math.abs(own - stands) / GONE);
+        const by = (stands - rest).toFixed(2);
         const move = axis === "value" ? `translate(0 ${by})` : `translate(${by} 0)`;
         node.setAttribute("data-strength", strength.toFixed(3));
         for (const part of axis === "value" ? node.children : [node]) {

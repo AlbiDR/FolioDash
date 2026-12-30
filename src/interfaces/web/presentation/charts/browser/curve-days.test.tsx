@@ -176,3 +176,76 @@ it("begins the line with its solid dot on every frame of another period, on an e
     expect(apart()).toBeLessThan(0.5);
   }
 });
+
+/** The last week of a long history, seen on the same curve as all of it. */
+function lastWeek(whole: ReturnType<typeof history>, days: number) {
+  const curve = whole.curves.get("value") as DailyCurve;
+  const points = [days - 7, days].map((day) => ({ time: at(day), value: curve.value[day] ?? null }));
+  return { ...whole, paths: [], series: [{ id: "value", label: "Value", points }] };
+}
+
+it("keeps the words of every date inside the plot while the period changes by a lot, and at once", async () => {
+  const whole = history(1200);
+  const week = lastWeek(whole, 1200);
+  await draw(whole, "day", "All");
+  await settled();
+  let seen = 0;
+  for (const [chart, key] of [
+    [week, "1W"],
+    [whole, "All"],
+    [week, "1W"],
+  ] as const) {
+    await draw(chart, "day", key);
+    // The second change is chosen while the first is still under way.
+    for (let frame = 0; frame < (key === "All" ? 12 : 40); frame += 1) {
+      const plot = (host.querySelector(".chart-svg") as SVGSVGElement).getBoundingClientRect();
+      for (const label of host.querySelectorAll('.chart-time-axis text[visibility="visible"]')) {
+        if (Number(getComputedStyle(label).opacity) < 0.02) continue;
+        const { left, right } = label.getBoundingClientRect();
+        seen += 1;
+        expect(left, label.textContent).toBeGreaterThan(plot.left - 1);
+        expect(right, label.textContent).toBeLessThan(plot.right + 1);
+      }
+      await new Promise(requestAnimationFrame);
+    }
+  }
+  expect(seen).toBeGreaterThan(50);
+});
+
+it("draws a chart out of sight once for a change, and one that is scrolled to from where the change is", async () => {
+  const whole = history(1200);
+  const week = lastWeek(whole, 1200);
+  const spacer = document.createElement("div");
+  spacer.style.height = "4000px";
+  host.before(spacer);
+  try {
+    const drawings = async (frames: number): Promise<number> => {
+      const line = host.querySelector("[data-curve]") as SVGPathElement;
+      const drawn = new Set<string>();
+      for (let frame = 0; frame < frames; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        drawn.add(line.getAttribute("d") ?? "");
+      }
+      return drawn.size;
+    };
+    scrollTo(0, 0);
+    await draw(whole, "day", "All");
+    await settled();
+    await draw(week, "day", "1W");
+    // Where it was, and where it ends.
+    expect(await drawings(60)).toBeLessThanOrEqual(2);
+    await settled();
+    const unseen = host.querySelector("[data-curve]")?.getAttribute("d");
+    await draw(whole, "day", "All");
+    await drawings(6);
+    host.scrollIntoView();
+    expect(await drawings(30)).toBeGreaterThan(4);
+    await settled();
+    await draw(week, "day", "1W");
+    await settled();
+    expect(host.querySelector("[data-curve]")?.getAttribute("d")).toBe(unseen);
+  } finally {
+    spacer.remove();
+    scrollTo(0, 0);
+  }
+});

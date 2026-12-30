@@ -6,6 +6,26 @@ import { type ChartView, viewAt, viewOf } from "../motion/geometry-morph";
 import { type AxisPair, type AxisRide, copyAxes, rideAxes } from "./axis-ride";
 import { type CurveParts, type CurveScene, curveParts, mixedScene, paintCurve, placeMarks } from "./curve-paint";
 
+/** How far outside the screen a chart still counts as seen, so it is drawn before its first pixel shows. */
+const NEAR = "200px";
+
+/** Whether any part of the chart around `layer` is on the screen or close to it. True until the browser has said so. */
+function useNearScreen(layer: RefObject<SVGGElement | null>): RefObject<boolean> {
+  const near = useRef(true);
+  useLayoutEffect(() => {
+    const chart = layer.current?.ownerSVGElement;
+    if (chart == null) return;
+    const watch = new IntersectionObserver((entries) => (near.current = entries.at(-1)?.isIntersecting ?? true), {
+      rootMargin: NEAR,
+    });
+    watch.observe(chart);
+    return () => {
+      watch.disconnect();
+    };
+  }, []);
+  return near;
+}
+
 /** A change of period under way. */
 interface Moving {
   readonly from: ChartView;
@@ -43,6 +63,7 @@ export function useCurveMotion(options: {
   const goal = useRef<{ view: ChartView; scene: CurveScene } | null>(null);
   const moving = useRef<Moving | null>(null);
   const parts = useRef<{ readonly root: Element; readonly scene: CurveScene; readonly found: CurveParts } | null>(null);
+  const near = useNearScreen(layer);
   const key = useRef(updateKey);
   const wasHidden = useRef(hidden);
   const old = useRef<{ readonly axes: AxisPair; readonly hidden: boolean } | null>(null);
@@ -83,7 +104,8 @@ export function useCurveMotion(options: {
     shown.current = { view, scene };
   };
   const tick = (): void => {
-    paint();
+    // Out of sight only the drawing waits. The clock goes on, so a chart scrolled to joins the change where it is by then.
+    if (near.current || moving.current?.clock.playState !== "running") paint();
     if (moving.current !== null) moving.current.frame = requestAnimationFrame(tick);
   };
 

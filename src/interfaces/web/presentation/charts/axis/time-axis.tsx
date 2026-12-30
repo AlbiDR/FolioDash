@@ -16,6 +16,7 @@ export function TimeAxis(props: {
         <text
           key={label.key}
           data-axis-key={label.key}
+          data-width={label.width}
           class="chart-tick"
           x={label.x}
           y={props.y}

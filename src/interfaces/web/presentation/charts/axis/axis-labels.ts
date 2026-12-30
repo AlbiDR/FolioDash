@@ -5,6 +5,7 @@ export interface AxisLabel {
 }
 
 export interface PositionedAxisLabel extends AxisLabel {
+  readonly width: number;
   readonly visible: boolean;
 }
 
