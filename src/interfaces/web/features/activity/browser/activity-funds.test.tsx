@@ -67,8 +67,32 @@ it("leads from an entry to its fund, and says paid or received", async () => {
   expect(host.querySelector(".activity-days:not(.step-copy) .activity-row > button")).toBeNull();
   for (const row of host.querySelectorAll(".activity-days:not(.step-copy) .activity-row")) {
     expect(row.querySelector("a")?.getAttribute("href")).toMatch(/^#fund\/[A-Z0-9]+$/u);
-    expect(row.querySelector(".list-row-state")?.textContent).toMatch(/^You (paid|received)$/u);
+    expect(row.querySelector(".list-row-state")?.textContent).toMatch(/^(You paid|You received|Put in by then)$/u);
   }
+});
+
+it("starts with what each fund had been given by the first statement, and counts it once", async () => {
+  open();
+  press("Portfolio");
+  const held = Object.entries(LEDGER.snapshots[0]?.holdings ?? {}).filter(([, holding]) => holding.netInvested !== 0);
+  const rows = (): Element[] =>
+    [...host.querySelectorAll(".activity-row:not(.step-copy *)")].filter(
+      (row) => row.querySelector(".list-row-state")?.textContent === "Put in by then",
+    );
+  await vi.waitFor(() => {
+    expect(rows()).toHaveLength(held.length);
+  });
+  expect(rows()[0]?.querySelector(".list-row-detail")?.textContent).toMatch(/^First statement, /u);
+  // One fund alone adds up to its own net invested.
+  const [isin] = held[0] ?? [];
+  const invested = LEDGER.snapshots.at(-1)?.holdings[isin ?? ""]?.netInvested;
+  if (isin === undefined || invested === undefined) throw new Error("no fund held from the start");
+  const search = host.querySelector('input[type="search"]') as HTMLInputElement;
+  search.value = isin;
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  await vi.waitFor(() => {
+    expect(lead()).toBe(`Change in net invested${formatEuro(invested)}`);
+  });
 });
 
 it("opens a month of expenses as its days, and gives that list the focus", async () => {

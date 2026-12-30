@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import type { ExpenseConflict } from "../../../../core/expenses/expense-history";
 import { EXPENSE_SHORT_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
-import { fundEntries, openingInvested } from "../../../../core/portfolio/entries/fund-entries";
+import { fundEntries } from "../../../../core/portfolio/entries/fund-entries";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { type IsoDate, monthKey } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
@@ -124,7 +124,6 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   const order = listSort({ show, sort, amountsHidden: hidden });
 
   const entries = useMemo(() => fundEntries(ledger), [ledger]);
-  const opening = useMemo(() => openingInvested(ledger), [ledger]);
   const months = useMemo(() => activityMonths(days, entries, show), [days, entries, show]);
   // A month that holds nothing of what is shown is not in the select; the list and the select then both read "Any month"
   // instead of filtering by a month nobody can see.
@@ -244,7 +243,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           <p>Two devices saved different amounts, so nothing is counted here until you choose a version.</p>
         </Notice>
       )}
-      <ActivityTotals show={show} list={listing} opening={opening} narrowed={narrowed} place={place} />
+      <ActivityTotals show={show} list={listing} narrowed={narrowed} place={place} />
       <Card
         as="section"
         ref={list}

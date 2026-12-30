@@ -26,6 +26,15 @@ function entryStages(event: string | undefined, long: string, short: string): St
   if (event === undefined) return [`Statement of ${long}`, `Statement ${short}`, `Statement ${short}`];
   return [`${event}, statement of ${long}`, `${event}, statement ${short}`, `${event}, ${short}`];
 }
+/** What had been put in by the first statement, on the days before it that nobody recorded. */
+function openingStages(long: string, short: string): StagedWords {
+  return [`First statement, ${long}`, `First statement, ${short}`, `At the start, ${short}`];
+}
+const DIRECTIONS: Readonly<Record<FundEntry["direction"], string>> = {
+  opening: "Put in by then",
+  paid: "You paid",
+  received: "You received",
+};
 /** No entry says more, so every row of the list shortens at one width. The date is not a real one. */
 const LONGEST_ENTRY = entryStages("Bought again", "Wed 00 Nov", "00 Nov");
 
@@ -83,6 +92,7 @@ export const ActivityItemRow = memo(
     };
     if (item.kind === "entry") {
       const { entry } = item;
+      const [long, short] = [activityDayLabel(entry.date), formatDayMonth(entry.date)];
       return (
         <ListRow
           {...place}
@@ -92,11 +102,15 @@ export const ActivityItemRow = memo(
           title={entry.name}
           detail={
             <LengthStages
-              words={entryStages(EVENTS[entry.action], activityDayLabel(entry.date), formatDayMonth(entry.date))}
+              words={
+                entry.direction === "opening"
+                  ? openingStages(long, short)
+                  : entryStages(EVENTS[entry.action], long, short)
+              }
               beside={[LONGEST_ENTRY]}
             />
           }
-          state={<StatusTag>{entry.direction === "paid" ? "You paid" : "You received"}</StatusTag>}
+          state={<StatusTag>{DIRECTIONS[entry.direction]}</StatusTag>}
           figure={<Amount cents={entry.cents} />}
         />
       );

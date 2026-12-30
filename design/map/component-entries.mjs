@@ -349,7 +349,7 @@ export const components = {
     code: ["shared/controls/rows/list-row.tsx", "shared/controls/rows/list-row.css", "features/activity/activity-item.tsx", "features/activity/styles/activity.css"],
     variants: { Kind: ["Portfolio", "Expenses"] }, states: RFPD,
     status: "same",
-    notes: ["The whole row is the control: a fund's leads to the fund, a month of expenses opens as its days in the same list.", "It says You paid or You received, never bought or sold: a statement cannot tell a sale from a payout.", "The line under the name shortens in Length Stages (Statement of Sun 1 Nov, Statement 1 Nov), every row at one width; the amount never does.", "Under 18rem the square with the icon goes, so the words keep their room.", "Disabled is drawn for the set only: no row of the app is ever disabled."],
+    notes: ["The whole row is the control: a fund's leads to the fund, a month of expenses opens as its days in the same list.", "It says You paid or You received, never bought or sold: a statement cannot tell a sale from a payout. The first statement gives each fund it opens with a row that says Put in by then.", "The line under the name shortens in Length Stages (Statement of Sun 1 Nov, Statement 1 Nov; First statement, Sat 15 Jan, At the start, 15 Jan), every row at one width; the amount never does.", "Under 18rem the square with the icon goes, so the words keep their room.", "Disabled is drawn for the set only: no row of the app is ever disabled."],
   },
   "Import choice": {
     app: "ImportChoice",

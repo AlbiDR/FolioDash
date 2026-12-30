@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useMemo, useRef } from "preact/hooks";
 import { EXPENSE_LABELS } from "../../../../core/expenses/work-expenses";
 import { fundEntryTotals } from "../../../../core/portfolio/entries/fund-entries";
-import { addCents, type EuroCents } from "../../../../core/values/money";
+import type { EuroCents } from "../../../../core/values/money";
 import { FactList, FactRow } from "../../presentation/cards/value-ledger";
 import { AnimatedFigure } from "../../presentation/figures/animated-figure";
 import { Amount } from "../../presentation/privacy/privacy";
@@ -34,19 +34,16 @@ function Lead(props: { readonly label: string; readonly cents: EuroCents | null 
 export function ActivityTotals(props: {
   readonly show: ActivityShow;
   readonly list: ActivityList;
-  /** The net invested the first statement opens with. */
-  readonly opening: EuroCents | null;
   /** A month or a search leaves something out. */
   readonly narrowed: boolean;
   /** Changes with what is listed. */
   readonly place: string;
 }): JSX.Element {
-  const { show, list, opening, narrowed, place } = props;
+  const { show, list, narrowed, place } = props;
   const card = useRef<HTMLElement>(null);
   useHeightGlide(card, place, Infinity, ["--time-notice", "--ease-morph"]);
   const expenses = useMemo(() => activityTotals(list.rows), [list.rows]);
   const funds = useMemo(() => fundEntryTotals(list.entries), [list.entries]);
-  const invested = opening === null || funds.change === null ? null : addCents(opening, funds.change);
   return (
     <Card ref={card} as="aside" look="deep" class="cell-4 activity-totals" aria-label="In this view">
       {show === "expenses" ? (
@@ -76,15 +73,12 @@ export function ActivityTotals(props: {
         </>
       ) : (
         <>
-          <Lead
-            label={narrowed ? "Change in net invested" : "Net invested"}
-            cents={narrowed ? funds.change : invested}
-          />
+          <Lead label={narrowed ? "Change in net invested" : "Net invested"} cents={funds.change} />
           <Stratum step={1} holds="text">
             <FactList>
-              {!narrowed && (
+              {(!narrowed || funds.opening !== 0) && (
                 <FactRow label={["Put in by your first statement", "Put in at the start"]}>
-                  <Amount cents={opening} />
+                  <Amount cents={funds.opening} />
                 </FactRow>
               )}
               <FactRow label="You paid">

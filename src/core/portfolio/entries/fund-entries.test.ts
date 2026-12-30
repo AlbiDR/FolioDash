@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { date, euros, syntheticIsin } from "../../../../tests/fixtures/ledger-builders";
 import { ZERO_CENTS } from "../../values/money";
-import { fundEntries, fundEntryTotals, openingInvested } from "./fund-entries";
+import { fundEntries, fundEntryTotals } from "./fund-entries";
 import { EMPTY_LEDGER, type Holding, type LedgerState, validateLedger } from "../ledger";
 import { computeMetrics } from "../metrics";
 
@@ -42,9 +42,10 @@ const LEDGER: LedgerState = {
 };
 
 describe("fundEntries", () => {
-  it("lists what every statement records, each way of one fund apart, and nothing for the opening balances", () => {
+  it("lists what every statement records, each way of one fund apart, from what the first one opens with", () => {
     expect(validateLedger(LEDGER, "valuation-date")).toEqual([]);
     expect(fundEntries(LEDGER).map((one) => [one.date, one.name, one.direction, one.cents, one.action])).toEqual([
+      ["2026-01-31", "Fund A", "opening", 90000, "Start"],
       ["2026-03-01", "Fund A", "paid", 20000, "Keep"],
       ["2026-03-01", "Fund A", "received", 15000, "Keep"],
       ["2026-03-01", "Fund B", "paid", 48000, "Add"],
@@ -55,24 +56,24 @@ describe("fundEntries", () => {
   });
 
   it("puts a statement of the first of March in the month it closes", () => {
-    expect(fundEntries(LEDGER)[0]?.month).toBe("2026-02-01");
-    expect(fundEntries(LEDGER)[3]?.month).toBe("2026-03-01");
+    expect(fundEntries(LEDGER)[1]?.month).toBe("2026-02-01");
+    expect(fundEntries(LEDGER)[4]?.month).toBe("2026-03-01");
   });
 });
 
 describe("what the entries add up to", () => {
-  it("is the latest net invested, once the opening amount is counted", () => {
+  it("is the latest net invested", () => {
     const totals = fundEntryTotals(fundEntries(LEDGER));
-    expect(totals).toEqual({ paid: 98000, received: 128000, change: -30000 });
-    expect((openingInvested(LEDGER) ?? 0) + (totals.change ?? 0)).toBe(computeMetrics(LEDGER).at(-1)?.invested);
+    expect(totals).toEqual({ opening: 90000, paid: 98000, received: 128000, change: 60000 });
+    expect(totals.change).toBe(computeMetrics(LEDGER).at(-1)?.invested);
   });
 
   it("is nothing for a ledger without statements, and unknown past what can be exact", () => {
     expect(fundEntries(EMPTY_LEDGER)).toEqual([]);
-    expect(openingInvested(EMPTY_LEDGER)).toBe(0);
-    const [entry] = fundEntries(LEDGER);
+    expect(fundEntryTotals([])).toEqual({ opening: 0, paid: 0, received: 0, change: 0 });
+    const [, entry] = fundEntries(LEDGER);
     if (entry === undefined) throw new Error("no entry");
     const huge = { ...entry, cents: Number.MAX_SAFE_INTEGER as typeof entry.cents };
-    expect(fundEntryTotals([huge, huge])).toEqual({ paid: null, received: 0, change: null });
+    expect(fundEntryTotals([huge, huge])).toEqual({ opening: 0, paid: null, received: 0, change: null });
   });
 });

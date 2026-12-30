@@ -4,7 +4,8 @@ import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../../value
 import type { HoldingAction, LedgerState } from "../ledger";
 
 /**
- * Money that one statement records into or out of one fund. A statement knows the amounts and not what they were for: a
+ * Money that one statement records into or out of one fund, or on the first one what each fund had been given until then
+ * (`opening`), which can be below zero where more had been taken out than put in. A statement knows the amounts and not what they were for: a
  * switch counts in both funds, and a payout is saved as a sale is. So an entry says paid or received, never bought or sold.
  */
 export interface FundEntry {
@@ -14,13 +15,13 @@ export interface FundEntry {
   readonly date: IsoDate;
   /** The first day of the month the statement is reported in, the same month as everywhere else (reportingMonths). */
   readonly month: IsoDate;
-  readonly direction: "paid" | "received";
+  readonly direction: "opening" | "paid" | "received";
   readonly cents: EuroCents;
   /** What happened to the fund on that statement. */
   readonly action: HoldingAction;
 }
 
-/** Every amount the statements record, oldest first, the funds of one statement in the order of the ledger. */
+/** Every amount the statements record, oldest first and from what the first one opens with, the funds of one statement in the order of the ledger. */
 export function fundEntries(state: LedgerState): readonly FundEntry[] {
   const months = reportingMonths(state.snapshots.map((snapshot) => snapshot.date));
   return state.snapshots.flatMap(({ date, holdings }, index) => {
@@ -29,6 +30,9 @@ export function fundEntries(state: LedgerState): readonly FundEntry[] {
       const holding = holdings[isin];
       if (holding === undefined) return [];
       const entry = { isin, name, date, month, action: holding.action };
+      // Net invested on the first statement holds everything until then, so nothing beside it is counted again.
+      if (index === 0)
+        return holding.netInvested === 0 ? [] : [{ ...entry, direction: "opening", cents: holding.netInvested }];
       return [
         ...(holding.moneyIn > 0 ? [{ ...entry, direction: "paid", cents: holding.moneyIn } as const] : []),
         ...(holding.moneyOut > 0 ? [{ ...entry, direction: "received", cents: holding.moneyOut } as const] : []),
@@ -45,24 +49,21 @@ function sum(values: readonly EuroCents[]): EuroCents | null {
 }
 
 export interface FundEntryTotals {
+  readonly opening: EuroCents | null;
   readonly paid: EuroCents | null;
   readonly received: EuroCents | null;
-  /** Paid less received: how far these entries moved net invested. */
+  /** What was there at the start and was paid, less what was received: with every entry, the latest net invested. */
   readonly change: EuroCents | null;
 }
 
-/** What entries add up to. A sum that cannot be exact is null. */
+/**
+ * What entries add up to. A sum that cannot be exact is null. Every entry together is the latest net invested, because a
+ * statement is saved only when its money explains it (validateLedger).
+ */
 export function fundEntryTotals(entries: readonly FundEntry[]): FundEntryTotals {
   const of = (direction: FundEntry["direction"]): EuroCents | null =>
     sum(entries.filter((entry) => entry.direction === direction).map((entry) => entry.cents));
-  const [paid, received] = [of("paid"), of("received")];
-  return { paid, received, change: paid === null || received === null ? null : subtractCents(paid, received) };
-}
-
-/**
- * The net invested the first statement opens with. With every entry's change added it is the latest net invested, because
- * a statement is saved only when its money explains it (validateLedger).
- */
-export function openingInvested(state: LedgerState): EuroCents | null {
-  return sum(Object.values(state.snapshots[0]?.holdings ?? {}).map((holding) => holding.netInvested));
+  const [opening, paid, received] = [of("opening"), of("paid"), of("received")];
+  const put = opening === null || paid === null ? null : addCents(opening, paid);
+  return { opening, paid, received, change: put === null || received === null ? null : subtractCents(put, received) };
 }

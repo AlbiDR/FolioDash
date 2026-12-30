@@ -51,7 +51,7 @@ export function entries(parent, phone, box, { funds = false, hidden = false } = 
   const s = sheet(parent, funds ? "Portfolio activity" : "All activity", { pad: phone ? "space/3" : "space/4", gap: "space/0", box });
   const head = frame(s, { name: "Head", layout: "v", gap: "space/1" });
   text(head, funds ? "Portfolio activity" : "All activity", "lead/semibold", "color/text", { name: "Heading" });
-  text(head, funds ? "85 fund entries" : "85 fund entries, 13 expense days", "caption/regular", "color/muted");
+  text(head, funds ? "88 fund entries" : "88 fund entries, 13 expense days", "caption/regular", "color/muted");
   for (const [month, rows] of MONTHS) {
     const shown = rows.filter((r) => r.fund || !funds);
     if (!shown.length) continue;

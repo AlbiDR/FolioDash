@@ -619,14 +619,15 @@ One style on screen, and nothing a person types can be read two ways.
 Owner request: a second page that repeats Expenses has no reason of its own. Activity is now where a person looks back at everything recorded. It only reads: what is changed is changed on the page that owns it, and a row leads there.
 
 - **One switch, Show:** All, Portfolio or Expenses, in the words of the menu. All stands by month; each entry of a fund is a row, and a month of expenses is one row, so they do not bury the few entries. Pressing it opens the same list with that month's days.
+- **It starts at the start.** The first statement gives each fund it opens with a row, "First statement, Wed 1 Jul", with what was "Put in by then" (owner, 2026-12-30). Before that the list of a person who rarely moves money was nearly empty.
 - **You paid and You received,** never bought or sold (`fund-entries.ts` and the naming contract say why).
 - **Months** come from `reportingMonths`, as on Month by month: a statement of 1 November closes October.
-- **The total agrees with Portfolio.** What the first statement opened with, plus paid, minus received, is Net invested to the cent. A month or a search shows Change in net invested. Funds and expenses are never added together.
+- **The total agrees with Portfolio.** What the first statement opened with, plus paid, minus received, is Net invested to the cent. A month or a search shows Change in net invested, the same sum over the rows it lists. Funds and expenses are never added together.
 - **Conflicting days are named.** A day two devices saved differently has no amount that can be counted, so a notice says so and leads to Expenses.
 - **Largest first** is offered for Portfolio and for Expenses, not for All, and never while amounts are hidden.
-- **Length Stages:** the line under a fund's name, the costs a day misses, and "Put in by your first statement" ("Put in at the start").
+- **Length Stages:** the line under a fund's name ("First statement, Wed 1 Jul", "First statement, 1 Jul", "At the start, 1 Jul"), the costs a day misses, and "Put in by your first statement" ("Put in at the start").
 - **Ways in:** About this data on Portfolio has a row to it.
-- **A long list costs what is seen of it.** `ListGroup` takes the number of its `rows`; the browser then leaves a month that is out of sight undrawn (`content-visibility`), at the exact height its rows will take, so the scroll bar and the page under a finger do not move. The rows stay in the page for find in page, the keyboard and a screen reader. While the search has the focus every month is drawn, because rows glide between months. A window too narrow for a day's five amounts does not make them.
+- **A long list costs what is seen of it.** `ListGroup` takes the number of its `rows`; the browser then leaves a month that is out of sight undrawn (`content-visibility`), at the exact height its rows will take, so the scroll bar and the page under a finger do not move. The rows stay in the page for find in page, the keyboard and a screen reader. While the search has the focus or holds a word every month is drawn, because rows glide between months. A window too narrow for a day's five amounts does not make them.
 
 Built from shared parts only: `RangeSelector`, `Field`, `SelectField`, `Card`, `Stratum`, `FactList`, `ListGroup`, `Notice`, `EmptyNote` and `StatusTag`. `ListRow` was extended instead of copied: it can have an icon, and it can be one link or one button. A row that opens is flat, as a `ToolRow` is, because the card is the surface. `FactRow` takes staged words.
 
