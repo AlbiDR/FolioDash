@@ -26,7 +26,7 @@ const LEAD_DAYS = 7;
  * service brings the slowest prices in during the European morning, and never within this many hours of the last look.
  */
 const AGAIN_FROM = 8;
-const AGAIN_AFTER = 3;
+const AGAIN_AFTER = 4;
 
 export interface PriceRequest {
   readonly code: string;

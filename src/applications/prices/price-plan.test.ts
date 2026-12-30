@@ -123,8 +123,8 @@ describe("a price that was not there yet", () => {
   });
   it("is left alone in the night and shortly after the last look", () => {
     expect(codes([fund("A")], late, night, 7)).toEqual([]);
-    expect(codes([fund("A")], late, { ...night, hour: 9 }, 11)).toEqual([]);
-    expect(codes([fund("A")], late, { ...night, hour: 9 }, 12)).toEqual(["A"]);
+    expect(codes([fund("A")], late, { ...night, hour: 9 }, 12)).toEqual([]);
+    expect(codes([fund("A")], late, { ...night, hour: 9 }, 13)).toEqual(["A"]);
   });
   it("comes after every fund's first request, and only from what the day has left", () => {
     const both = [fund("A"), fund("NEW")];
