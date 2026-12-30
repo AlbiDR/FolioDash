@@ -37,7 +37,7 @@ It is no gate and replaces nothing. Collect every fix first, then run the full s
 
 ## One CPU budget for all sessions
 
-Several sessions can check their work at the same time on one Mac. Without a limit each one took every core, browsers missed their time limits, and checks failed with nothing wrong in the app (measured on 2026-12-30: 30 tasks waiting for 11 cores; `audit:app-update` timed out and the Firefox component tests hung, and both passed alone).
+Several sessions can check their work at the same time on one Mac. Without a limit each one took every core, browsers missed their time limits, and checks failed with nothing wrong in the app (measured on 2026-12-30: 30 tasks waiting for 11 cores; `audit:app-update` and others timed out, and passed alone).
 
 `scripts/lib/machine/cpu-budget.ts` shares the cores among every heavy run, whichever session or worktree starts it, and always leaves two free:
 
@@ -45,7 +45,7 @@ Several sessions can check their work at the same time on one Mac. Without a lim
 - A run beside others gets fewer cores and takes longer. It waits only while fewer than two are free, says what is working meanwhile, and starts before any time limit of a test does.
 - Other programs count too, such as another project's tests or a macOS scan: a run takes no more cores than are idle when it starts. It waits for them for three minutes at most.
 - A run that ends in any way, killed or crashed, gives its cores back.
-- A run that no longer answers is stopped after 15 minutes, so a browser that hangs cannot keep a session waiting.
+- A run that no longer answers is stopped after 15 minutes, and the component tests of an engine after five, so a browser that hangs cannot keep a session waiting. Firefox hung twice at the end of its component tests on 2026-12-30, once on a calm machine; the cause is not known.
 - A check that fails while the machine is overloaded says so. It is still a failure (STD-14): run that check once more by itself before looking for a cause, and never repeat the full set for it.
 
 Vitest's configuration and the shared browser start-up ask for the cores, so a run started by hand is counted too. A checkout from before 2026-12-30 is not. CI has no budget, because every job has its own machine.

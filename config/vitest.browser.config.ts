@@ -8,7 +8,8 @@ import { defineConfig } from "vitest/config";
 import { SUITE, takeCores } from "../scripts/lib/machine/cpu-budget.ts";
 
 // On a developer's machine the workers are this run's share of the cores; in CI Vitest chooses.
-const cores = await takeCores(SUITE);
+// One engine takes under two minutes, also on a busy machine, and Firefox sometimes stops answering at the end.
+const cores = await takeCores(SUITE, 5 * 60_000);
 
 const chrome =
   process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : { executablePath: process.env["CHROME_PATH"] };

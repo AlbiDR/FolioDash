@@ -137,18 +137,16 @@ export function overloadNote(load: number, cores: number): string | null {
 }
 
 /** Ends a run that hangs, with what it started, and says so if a run fails on a machine that is too busy. */
-function watch(name: string): void {
+function watch(name: string, longest: number): void {
   setTimeout(() => {
-    console.error(
-      `${name} was stopped after ${String(LONGEST_RUN / 60_000)} minutes: something in it no longer answers.`,
-    );
+    console.error(`${name} was stopped after ${String(longest / 60_000)} minutes: something in it no longer answers.`);
     try {
       execFileSync("pkill", ["-P", String(process.pid)]);
     } catch {
       // It had started nothing that still runs.
     }
     process.exit(1);
-  }, LONGEST_RUN).unref();
+  }, longest).unref();
   process.on("exit", (code) => {
     const note = code === 0 ? null : overloadNote(loadavg()[0] ?? 0, availableParallelism());
     if (note !== null) console.error(note);
@@ -159,7 +157,7 @@ function watch(name: string): void {
  * Takes this process's share of the machine until it ends, waiting while less than `least` is free, and says how many
  * cores it got. Undefined means no budget applies: in CI, and in Stryker's workers, which Stryker counts itself.
  */
-export async function takeCores(need: Need): Promise<number | undefined> {
+export async function takeCores(need: Need, longest = LONGEST_RUN): Promise<number | undefined> {
   if (process.env["CI"] !== undefined || process.env["STRYKER_MUTATOR_WORKER"] !== undefined) return undefined;
   const held = process.env[HELD];
   if (held !== undefined) return Number(held);
@@ -182,7 +180,7 @@ export async function takeCores(need: Need): Promise<number | undefined> {
       );
     }
     process.env[HELD] = String(cores);
-    watch(name);
+    watch(name, longest);
     return cores;
   } finally {
     budget.close();
