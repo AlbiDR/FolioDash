@@ -10,7 +10,7 @@ Two apps can be installed from this machine beside the live one. Each has its ow
 
 Each command runs until it is stopped, and the installed app needs it running to show anything new. On a Mac, open the address in Safari and choose File, Add to Dock. Safari takes the name and the icon at that moment.
 
-Every new window of both opens in [demo mode](demo-mode.md). Leaving it holds for that window, reloads included.
+Every new window of both opens in [demo mode](demo-mode.md). Leaving it holds for that window, reloads included. On Dev the demo opens with market prices on, with the made-up key `123456789` (`config/vite.dev-app.config.ts`); turned off there, they are on again after a reload. A new account and one Google cannot reach start without them.
 
 `config/local-apps.ts` holds the names and colors and draws the icons from the app's own mark. The live site is built from `config/vite.config.ts`, which knows nothing of them.
 

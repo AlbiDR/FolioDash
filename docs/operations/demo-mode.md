@@ -16,7 +16,7 @@ Demo mode runs the whole app on a made-up Google account, so every screen can be
 | A new account, nothing saved        | The first sign-in and an empty history                                                             |
 | Google cannot be reached            | The saved copy, while every request fails                                                          |
 
-**Market prices** starts off, as it does for everybody. Any key of eight or more letters or digits turns it on: the made-up prices (`app/demo/demo-prices.ts`) pass through the demo's own statements. The Portfolio offers them until the offer is answered; a no in demo mode is kept for that demo only.
+**Market prices** starts off, as it does for everybody, except in [FolioDash Dev](local-apps.md). Any key of eight or more letters or digits turns it on: the made-up prices (`app/demo/demo-prices.ts`) pass through the demo's own statements. The Portfolio offers them until the offer is answered; a no in demo mode is kept for that demo only.
 
 Importing, organizing, correcting, deleting and forgetting the device all work, on the made-up account only. Its history is lost when demo mode ends, starts again or the page is reloaded. A reload stays in demo mode; a new window opens on the person's own data.
 

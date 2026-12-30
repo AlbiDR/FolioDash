@@ -79,6 +79,19 @@ describe("the demo account", { timeout: 30_000 }, () => {
     expect(reached).not.toHaveBeenCalled();
   });
 
+  it.each(["settled", "older", "folders"] as const)(
+    "opens %s with market prices on when it is given a key",
+    async (id) => {
+      const reached = guardTheRealWorld();
+      const session = await openDemoAccount(id, AT_ONCE, "123456789");
+      const place = session.state.prices;
+      expect(place?.status === "on" && new Set(place.funds.map(({ state }) => state))).toEqual(new Set(["used"]));
+      expect(place).not.toHaveProperty("problem");
+      expect(place).not.toHaveProperty("filling");
+      expect(reached).not.toHaveBeenCalled();
+    },
+  );
+
   it("deletes its latest statement and records it again", async () => {
     const session = await openDemoAccount("settled", AT_ONCE);
     const latest = demoStatements("typical").at(-1);

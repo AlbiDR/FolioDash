@@ -25,7 +25,9 @@ const windowStorage = (): Storage => window.sessionStorage;
 async function openDemo(situation: DemoSituation): Promise<OpenDemo | null> {
   try {
     const { openDemoAccount } = await import("./demo-account");
-    return { id: crypto.randomUUID(), situation, session: await openDemoAccount(situation) };
+    // Only FolioDash Dev names a key (config/vite.dev-app.config.ts). Everybody else's demo starts with market prices off.
+    const session = await openDemoAccount(situation, undefined, import.meta.env.VITE_DEMO_PRICE_KEY);
+    return { id: crypto.randomUUID(), situation, session };
   } catch {
     return null;
   }

@@ -175,8 +175,13 @@ function arrangeFolders(google: FakeGoogle, workbookId: string, situation: DemoS
 /**
  * Opens demo mode: the app's own session, on a made-up Google account that lives in this window's memory. It is handed no
  * way to reach the network or this browser's storage, so nothing done here can touch a person's sheet or saved copy.
+ * With a `priceKey` it opens with market prices on; a new account and one Google cannot reach have no place to keep a key.
  */
-export async function openDemoAccount(situation: DemoSituation, delays = NATURAL_DELAYS): Promise<Session> {
+export async function openDemoAccount(
+  situation: DemoSituation,
+  delays = NATURAL_DELAYS,
+  priceKey?: string,
+): Promise<Session> {
   const google = new FakeGoogle();
   google.imports = (formula) => demoPrices(formula, Date.now());
   const line: Line = { delays, pace: "instant" };
@@ -211,6 +216,11 @@ export async function openDemoAccount(situation: DemoSituation, delays = NATURAL
   const session = sessionOn(google, device, line);
   if (situation === "offline") line.pace = "cut";
   await session.refresh();
+  if (priceKey !== undefined && situation !== "offline") {
+    await session.addPriceKey(priceKey);
+    // The first price answers the key. The page opens once the other funds have theirs too.
+    await session.idle();
+  }
   if (situation !== "offline") line.pace = "natural";
   return session;
 }
