@@ -35,12 +35,16 @@ export async function exportShot(
   view?: PageView,
   write = true,
 ): Promise<ShotResult> {
-  // The picture carries the app's own font, so it looks the same on a machine without it.
+  // The picture carries the app's own fonts, so it looks the same on a machine without them. The thousands mark has a
+  // font of its own (tokens.css).
   const fontCss = String(
     await browser.evaluate(`(async () => {
-      const bytes = new Uint8Array(await (await fetch("/fonts/inter-latin.woff2")).arrayBuffer());
-      let text = ""; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      return '@font-face{font-family:"Inter";src:url(data:font/woff2;base64,' + btoa(text) + ') format("woff2");font-weight:400 600;font-style:normal}';
+      const face = async (file, type, format, range) => {
+        const bytes = new Uint8Array(await (await fetch("/fonts/" + file)).arrayBuffer());
+        let text = ""; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        return '@font-face{font-family:"Inter";src:url(data:font/' + type + ';base64,' + btoa(text) + ') format("' + format + '");font-weight:400 600;font-style:normal' + range + '}';
+      };
+      return (await face("inter-latin.woff2", "woff2", "woff2", "")) + (await face("thousands-dot.ttf", "ttf", "truetype", ";unicode-range:U+02D9"));
     })()`),
   );
   const png = await screenshot(browser);

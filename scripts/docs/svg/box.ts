@@ -1,5 +1,5 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { num, type Context } from "./context.ts";
+import { num, onDots, type Context } from "./context.ts";
 import type { Corners } from "./shapes.ts";
 
 interface Shapes {
@@ -36,7 +36,8 @@ export function makeBox(
   const { note } = ctx;
   const { cornersOf, shrink, mapCorners, shapeAttributes, shadows } = shapes;
 
-  const paintBox = (style: CSSStyleDeclaration, x: number, y: number, w: number, h: number): string => {
+  const paintBox = (style: CSSStyleDeclaration, left: number, top: number, width: number, height: number): string => {
+    const { x, y, w, h } = onDots(left, top, width, height);
     if (w <= 0 || h <= 0) return "";
     const corners = cornersOf(style, w, h);
     const shadow = shadows(style, x, y, w, h);

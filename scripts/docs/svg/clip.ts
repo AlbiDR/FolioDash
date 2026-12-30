@@ -1,5 +1,8 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { num, type Context } from "./context.ts";
+import { lengthOf, num, type Context } from "./context.ts";
+
+/** The spaces between the sides of an inset, not the ones inside a `calc()`. */
+const OUTSIDE_BRACKETS = /\s+(?![^(]*\))/;
 
 export interface Clip {
   /** True when the clip leaves nothing to see, as the "visually hidden" text pattern does. */
@@ -13,9 +16,6 @@ export function makeClip(ctx: Context) {
   const { defs, note, next } = ctx;
   const none: Clip = { empty: false, attribute: "" };
 
-  const lengthOf = (value: string, basis: number): number =>
-    value.endsWith("%") ? (Number.parseFloat(value) * basis) / 100 : Number.parseFloat(value) || 0;
-
   const clipOf = (style: CSSStyleDeclaration, x: number, y: number, w: number, h: number): Clip => {
     if (style.clipPath === "none") return none;
     const match = /^inset\((.*)\)$/.exec(style.clipPath);
@@ -24,7 +24,7 @@ export function makeClip(ctx: Context) {
       return none;
     }
     const [sides = "", radius] = match[1].split(/\s+round\s+/);
-    const [top = "0", right = top, bottom = top, left = right] = sides.trim().split(/\s+/);
+    const [top = "0", right = top, bottom = top, left = right] = sides.trim().split(OUTSIDE_BRACKETS);
     const t = lengthOf(top, h);
     const r = lengthOf(right, w);
     const b = lengthOf(bottom, h);

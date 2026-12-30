@@ -12,7 +12,7 @@ export interface PageExport {
 import { makeBox } from "./box.ts";
 import { makeClip } from "./clip.ts";
 import { makeColour } from "./colour.ts";
-import { createContext, esc, num } from "./context.ts";
+import { createContext, esc, num, onDots } from "./context.ts";
 import { makeGradients } from "./gradients.ts";
 import { makeInline } from "./inline.ts";
 import { makeLayerNames } from "./layer-names.ts";
@@ -34,13 +34,16 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
   const ctx = createContext();
   const { defs, note, next, notes } = ctx;
   const width = view?.width ?? document.documentElement.clientWidth;
-  const height = view?.height ?? Math.ceil(document.documentElement.scrollHeight);
+  // The window is set as tall as the page, up to a limit (settleScreen). A longer page is cut where its screenshot is.
+  const whole = Math.ceil(document.documentElement.scrollHeight);
+  const height = view?.height ?? Math.min(whole, window.innerHeight);
+  if (view === undefined && whole > height) note(`page cut at ${String(height)}px of ${String(whole)}px`);
   const { colour, splitTop } = makeColour(note);
   const shapes = makeShapes(ctx, colour, splitTop);
   const { cornersOf, shapeAttributes } = shapes;
   const { gradient } = makeGradients(ctx, colour, splitTop);
   const { paintBox } = makeBox(ctx, colour, splitTop, shapes, gradient);
-  const { ascentOf, textStyle, textOf } = makeText(colour);
+  const { ascentOf, textStyle, textOf } = makeText(ctx, colour);
   const { pseudoOf } = makePseudo(ctx, colour, paintBox, { ascentOf, textStyle });
   const { clipOf } = makeClip(ctx);
   const { inlineSvg, imageOf } = makeInline(ctx, colour);
@@ -48,8 +51,9 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
 
   // ---- the walk
   const SKIPPED = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "HEAD", "LINK", "META", "TITLE"]);
-  const stackKey = (element: Element): number => {
-    const style = getComputedStyle(element);
+  /** Where a box, or what CSS adds before or after it, stands in the painting order of its parent. */
+  const stackKey = (element: Element, which?: "::before" | "::after"): number => {
+    const style = getComputedStyle(element, which);
     const positioned = style.position !== "static";
     const stacking = positioned || Number.parseFloat(style.opacity) < 1 || style.transform !== "none";
     if (style.zIndex !== "auto" && (positioned || style.display === "flex" || style.display === "grid"))
@@ -58,12 +62,18 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
   };
 
   const controlText = (
-    element: HTMLInputElement | HTMLTextAreaElement,
+    element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
     style: CSSStyleDeclaration,
     rect: DOMRect,
   ): string => {
-    const value = element.value;
-    const shown = value !== "" ? value : element.placeholder;
+    const select = element instanceof HTMLSelectElement;
+    const date = !select && element.type === "date" && element.value !== "";
+    const value = select
+      ? (element.selectedOptions[0]?.text ?? "")
+      : date
+        ? element.value.split("-").reverse().join("/")
+        : element.value;
+    const shown = value !== "" || select ? value : element.placeholder;
     if (shown === "") return "";
     const fill = colour(value !== "" ? style.color : getComputedStyle(element, "::placeholder").color);
     if (fill === null) return "";
@@ -72,15 +82,26 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
     const left =
       rect.left + window.scrollX + Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.paddingLeft);
     const baseline = rect.top + window.scrollY + (rect.height - (ascent + descent)) / 2 + ascent;
-    return `<text x="${num(left)}" y="${num(baseline)}" style="${esc(textStyle(style, fill))}">${esc(shown)}</text>`;
+    if (date) note("calendar icon of a date field not drawn");
+    // Chrome keeps one pixel free on both sides of the day, the month and the year.
+    const gaps = date ? ' dx="1 0 1 1 0 1 1"' : "";
+    return `<text x="${num(left)}" y="${num(baseline)}"${gaps} style="${esc(textStyle(style, fill))}">${esc(shown)}</text>`;
   };
 
   // A modal panel sits in the top layer, above everything whatever its place in the tree, so it is drawn last.
   let drawingTopLayer = false;
+  // A cell held in place while its table scrolls lies over every row, also the ones after its own, so the table draws it.
+  let heldCells: { key: number; markup: string }[] = [];
   const walk = (element: Element): string => {
-    if (SKIPPED.has(element.tagName) || !(element as HTMLElement).checkVisibility()) return "";
+    if (SKIPPED.has(element.tagName)) return "";
     if (!drawingTopLayer && element.matches("dialog:modal")) return "";
     const style = getComputedStyle(element);
+    // It has no box of its own, so the browser calls it not visible, but what is in it shows.
+    if (style.display === "contents")
+      return [...element.childNodes]
+        .map((child) => (child instanceof Text ? textOf(child, style) : child instanceof Element ? walk(child) : ""))
+        .join("");
+    if (!element.checkVisibility()) return "";
     const opacity = Number.parseFloat(style.opacity);
     if (opacity === 0) return "";
     const rect = element.getBoundingClientRect();
@@ -93,7 +114,15 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
     )
       return "";
     const clip = clipOf(style, x, y, rect.width, rect.height);
-    if (clip.empty) return "";
+    const clipX = style.overflowX !== "visible";
+    const clipY = style.overflowY !== "visible";
+    if (clip.empty || (clipX && rect.width === 0) || (clipY && rect.height === 0)) return "";
+    // A part the browser may leave undrawn while it is out of sight is painted from a whole screen dot, words and all.
+    const shiftAround = ctx.shift;
+    if (style.contentVisibility === "auto") {
+      const start = onDots(x, y, 0, 0);
+      ctx.shift = { x: start.x - x, y: start.y - y };
+    }
     let inner: string;
     if (element instanceof SVGSVGElement) inner = style.visibility === "hidden" ? "" : inlineSvg(element, rect);
     else if (element instanceof HTMLImageElement) inner = style.visibility === "hidden" ? "" : imageOf(element, rect);
@@ -101,20 +130,29 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
       const items: { key: number; markup: string }[] = [];
       for (const which of ["::before", "::after"] as const) {
         const markup = pseudoOf(element, which, rect);
-        const key = getComputedStyle(element, which).position === "static" ? 0 : 0.5;
-        if (markup !== "") items.push({ key, markup });
+        if (markup !== "") items.push({ key: stackKey(element, which), markup });
       }
       // ::before comes first among equals and ::after last, whatever their keys.
       const after = items.filter((item) => item.markup.startsWith('<g data-el="after"'));
       const before = items.filter((item) => !after.includes(item));
       const content: { key: number; markup: string }[] = [];
+      const heldAround = heldCells;
+      if (element instanceof HTMLTableElement) heldCells = [];
       for (const child of element.childNodes) {
         if (child instanceof Text) {
           if (child.data.trim() !== "") content.push({ key: 0, markup: textOf(child, style) });
-        } else if (child instanceof Element) content.push({ key: stackKey(child), markup: walk(child) });
+        } else if (child instanceof Element) {
+          const held = child instanceof HTMLTableCellElement && getComputedStyle(child).position === "sticky";
+          (held ? heldCells : content).push({ key: stackKey(child), markup: walk(child) });
+        }
+      }
+      if (element instanceof HTMLTableElement) {
+        content.push(...heldCells);
+        heldCells = heldAround;
       }
       const ordered = [...before, ...content, ...after];
       ordered.sort((a, b) => a.key - b.key);
+      if (element instanceof HTMLSelectElement) ordered.push({ key: 0, markup: controlText(element, style, rect) });
       if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
         if (["checkbox", "radio", "range", "file", "color"].includes((element as HTMLInputElement).type))
           note(`${(element as HTMLInputElement).type} control not drawn`);
@@ -122,12 +160,11 @@ export function exportPage(fontCss: string, view?: PageView): PageExport {
       }
       inner = ordered.map((item) => item.markup).join("");
     }
+    ctx.shift = shiftAround;
     const box = paintBox(style, x, y, rect.width, rect.height);
     if (style.backdropFilter !== "none") note("backdrop blur not drawn");
     if (style.maskImage !== "none") note("mask not drawn");
     if (box === "" && inner === "") return "";
-    const clipX = style.overflowX !== "visible";
-    const clipY = style.overflowY !== "visible";
     const clipped = clipX || clipY;
     let overflowClip = "";
     if (clipped && inner !== "" && rect.width > 0 && rect.height > 0) {

@@ -2,7 +2,7 @@
 // synthetic demo and settled so that whatever is read from the page (a screenshot, an SVG) is the finished picture.
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { WAIT } from "../lib/audit-timing.ts";
+import { WAIT, untilWhole } from "../lib/audit-timing.ts";
 import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
 import type { LocalBrowser } from "../lib/local-browser.ts";
 
@@ -88,18 +88,28 @@ export async function settleScreen(
   { call, evaluate, waitFor }: LocalBrowser,
   device: Device,
 ): Promise<{ readonly height: number; readonly content: number; readonly opened: number }> {
+  // What lies below the first screen is drawn a moment later, also after a press on a selector.
+  await untilWhole(evaluate);
   const opened = await openSections(evaluate);
   await evaluate("document.fonts.ready");
   await waitFor(async () => (await evaluate(MOTION_SETTLED)) === true, "an idle page");
-  const content = Number(await evaluate("Math.ceil(document.documentElement.scrollHeight)"));
-  const height = Math.min(Math.max(content, device.height), MAX_HEIGHT);
-  await call("Emulation.setDeviceMetricsOverride", {
-    width: device.width,
-    height,
-    deviceScaleFactor: device.scale,
-    mobile: device.mobile,
-  });
-  await new Promise((done) => setTimeout(done, WAIT.reflow));
+  const measure = async (): Promise<number> =>
+    Number(await evaluate("Math.ceil(document.documentElement.scrollHeight)"));
+  // A long list guesses its height until it is on screen (content-visibility), so the page is measured again at its new
+  // height until it no longer grows.
+  let content = await measure();
+  let height = 0;
+  while (height < Math.min(Math.max(content, device.height), MAX_HEIGHT)) {
+    height = Math.min(Math.max(content, device.height), MAX_HEIGHT);
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: device.width,
+      height,
+      deviceScaleFactor: device.scale,
+      mobile: device.mobile,
+    });
+    await new Promise((done) => setTimeout(done, WAIT.reflow));
+    content = await measure();
+  }
   await evaluate("window.scrollTo(0,0)");
   return { height, content, opened };
 }

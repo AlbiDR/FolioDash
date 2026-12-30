@@ -1,5 +1,5 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { family, num, type Context } from "./context.ts";
+import { family, matrixOf, num, onDots, type Context } from "./context.ts";
 
 /** Inline <svg> elements and images. */
 export function makeInline(ctx: Context, colour: (css: string) => string | null) {
@@ -81,8 +81,13 @@ export function makeInline(ctx: Context, colour: (css: string) => string | null)
       if (SVG_DEFAULTS[property] === value) continue;
       baked.push(`${property}:${property === "font-family" ? family(value) : value}`);
     }
-    if (style.transform !== "none")
-      baked.push(`transform:${style.transform}`, `transform-origin:${style.transformOrigin}`);
+    const { width = 0, height = 0 } = original instanceof SVGGraphicsElement ? original.getBBox() : {};
+    // The picture as a whole is turned by the group around it (inlineSvg), because an <svg> inside another cannot be.
+    const matrix = original instanceof SVGSVGElement ? null : matrixOf(style, width, height);
+    if (matrix !== null) {
+      baked.push(`transform:${matrix.toString()}`, `transform-origin:${style.transformOrigin}`);
+      if (style.transformBox !== "view-box") baked.push(`transform-box:${style.transformBox}`);
+    }
     // Colours are spelled out as rgb(): a custom property or currentColor would mean nothing once the file leaves the page.
     copy.setAttribute(
       "style",
@@ -112,10 +117,18 @@ export function makeInline(ctx: Context, colour: (css: string) => string | null)
       if (source !== null) use.replaceWith(source.cloneNode(true));
       else note("svg <use> without a target");
     }
-    copy.setAttribute("x", num(rect.left + window.scrollX));
-    copy.setAttribute("y", num(rect.top + window.scrollY));
-    copy.setAttribute("width", num(rect.width));
-    copy.setAttribute("height", num(rect.height));
+    // The rectangle on the page is the one around the turned picture; its middle is the same.
+    const own = getComputedStyle(svg);
+    const matrix = matrixOf(own, rect.width, rect.height);
+    const width = matrix === null ? rect.width : Number.parseFloat(own.width);
+    const height = matrix === null ? rect.height : Number.parseFloat(own.height);
+    const middleX = rect.left + window.scrollX + rect.width / 2;
+    const middleY = rect.top + window.scrollY + rect.height / 2;
+    const box = onDots(middleX - width / 2, middleY - height / 2, width, height);
+    copy.setAttribute("x", num(box.x));
+    copy.setAttribute("y", num(box.y));
+    copy.setAttribute("width", num(box.w));
+    copy.setAttribute("height", num(box.h));
     copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     copy.removeAttribute("class");
     // Ids inside the picture stay unique across the page.
@@ -124,7 +137,9 @@ export function makeInline(ctx: Context, colour: (css: string) => string | null)
     const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1] ?? "");
     for (const id of ids)
       markup = markup.split(`"${id}"`).join(`"${prefix}${id}"`).split(`#${id})`).join(`#${prefix}${id})`);
-    return markup;
+    if (matrix === null) return markup;
+    const turn = [matrix.a, matrix.b, matrix.c, matrix.d, 0, 0].map(num).join(" ");
+    return `<g transform="translate(${num(middleX)} ${num(middleY)}) matrix(${turn}) translate(${num(-middleX)} ${num(-middleY)})">${markup}</g>`;
   };
   const imageOf = (image: HTMLImageElement, rect: DOMRect): string => {
     try {

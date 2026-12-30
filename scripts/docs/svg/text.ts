@@ -1,8 +1,8 @@
 // Part of the page-to-SVG converter (see export-page.ts). Bundled into one script for the page by capture-svg.ts.
-import { drawnSize, esc, family, num } from "./context.ts";
+import { drawnSize, esc, family, num, type Context } from "./context.ts";
 
 /** Text: one <text> per rendered line, at the position Chrome gave its first character. */
-export function makeText(colour: (css: string) => string | null) {
+export function makeText(ctx: Context, colour: (css: string) => string | null) {
   // ---- text
   const fontContext = document.createElement("canvas").getContext("2d");
   const ascents = new Map<string, number>();
@@ -61,7 +61,7 @@ export function makeText(colour: (css: string) => string | null) {
     return lines
       .map(
         (line) =>
-          `<text xml:space="preserve" x="${num(line.left + window.scrollX)}" y="${num(line.top + window.scrollY + ascent)}" style="${esc(css)}">${esc(line.text)}</text>`,
+          `<text xml:space="preserve" x="${num(line.left + window.scrollX + ctx.shift.x)}" y="${num(line.top + window.scrollY + ascent + ctx.shift.y)}" style="${esc(css)}">${esc(line.text)}</text>`,
       )
       .join("");
   };
