@@ -26,8 +26,8 @@ const SMOOTH = 60;
 /** At either end the color fades in over this many units inside the line's last dot, or this part of a narrow chart. */
 const SIDE = 80;
 const SIDE_PART = 0.22;
-/** It begins this far outside the dot, so the dot stands in color and no edge stands at it. */
-const PAST = 8;
+/** It begins this far outside the dot, where the lines across the chart do (GUIDE_OVERHANG), so the dot stands in color. */
+const PAST = 4;
 /** How far apart the layers' edges are read, and how many places are read at most. */
 const STEP = 10;
 const MOST_PLACES = 120;

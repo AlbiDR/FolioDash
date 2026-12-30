@@ -52,9 +52,9 @@ describe("areaShade", () => {
 
   it("goes on past the first and the last dot, level with them", () => {
     const { fills, start, end } = shadeOf([GROWTH]);
-    expect([start, end]).toEqual([-8, 408]);
+    expect([start, end]).toEqual([-4, 404]);
     expect(fills).toEqual([
-      "M-8.00,200.00L-8.00,180.00L0,180L300,180L400,20L408.00,20.00L408.00,200.00L400,200L0,200Z",
+      "M-4.00,200.00L-4.00,180.00L0,180L300,180L400,20L404.00,20.00L404.00,200.00L400,200L0,200Z",
     ]);
   });
 
@@ -67,7 +67,7 @@ describe("areaShade", () => {
   });
 
   it("measures its ends on the screen, not in a drawing stretched on its way", () => {
-    expect(shadeOf([GROWTH], 0.5).start).toBe(-4);
+    expect(shadeOf([GROWTH], 0.5).start).toBe(-2);
   });
 });
 

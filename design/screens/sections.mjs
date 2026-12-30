@@ -105,7 +105,7 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
   const Y = (v) => 8 + ((v - 12) * (bottom - 8)) / (baseline - 12);
   // Rescales every x,y pair of a path without touching its commands.
   const fit = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${X(+x).toFixed(1)} ${Y(+y).toFixed(1)}`);
-  hatch(chart, 0, right, 8, bottom);
+  hatch(chart, 0, right + EDGE, 8, bottom);
   const read = reading && { ...reading, x: +X(reading.x).toFixed(1), dots: reading.dots.map(([y, color]) => [+Y(y).toFixed(1), color]) };
   const isRead = ([x]) => reading && Math.abs(x - reading.x) < 0.5, marked = live.diamonds.find(isRead);
   if (marked) read.checkpoint = +Y(marked[1]).toFixed(1);
@@ -138,7 +138,7 @@ function fundChart(parent, w, h, { picked = [], scale = WHOLE, read, hidden } = 
   const chart = frame(parent, { name: "Fund chart", w, h });
   const i = MONTHLY.at(-1 - (read ?? 0)), [year, month, date] = D.model.dates[i].split("-");
   const reading = read === undefined ? undefined : { day: D.model.dates[i], date: `${+date} ${MONTHS[month - 1]} ${year}`, kind: `${LONG[month - 1]} ${year} close` };
-  hatch(chart, 0, w - AXIS, 8, h - BASE);
+  hatch(chart, 0, w - AXIS + EDGE, 8, h - BASE);
   const [low, high, ticks] = scale; // with funds picked, the axis fits them, so the state that picks them gives the app's own
   const { x, y } = axes(chart, w, h, low, high, ticks, (v) => (hidden ? MASK : v ? v / 1000 + "k" : "0"), undefined, reading);
   // while a fund is sold both its lines run along zero, until it is bought again (the app's `plotted`); no line goes under it

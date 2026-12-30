@@ -1,6 +1,7 @@
 import { memo } from "preact/compat";
 import type { JSX } from "preact";
 import type { ChartGeometry } from "../line-chart-geometry";
+import { GUIDE_OVERHANG } from "../line-chart-layout";
 
 /** Distance between hatch lines, in chart units. */
 const HATCH_SPACING = 12;
@@ -11,8 +12,6 @@ const HATCH_FADE: readonly (readonly [number, number])[] = [
   [0.67, 0.34],
   [1, 0],
 ];
-/** How far the hatch reaches past the plot's sides, in chart units: as far as the guides, which it lies between. */
-const HATCH_REACH = 8;
 /** The width of the fade at each side: this many units, or this part of a narrow plot. */
 const SIDE = 120;
 const SIDE_PART = 0.2;
@@ -22,8 +21,8 @@ const SIDE_STEPS = 12;
 /** The hatch as pieces of its lines, from the edge step at both sides to the middle, which is the last. */
 export function hatchPieces(plot: ChartGeometry["plot"]): string[] {
   const { top, height } = plot;
-  // It begins where the lines across the chart do.
-  const [left, width] = [0, plot.left + plot.width + HATCH_REACH];
+  // It begins and ends where the lines across the chart do.
+  const [left, width] = [plot.left - GUIDE_OVERHANG, plot.width + 2 * GUIDE_OVERHANG];
   const [right, bottom] = [left + width, top + height];
   const step = Math.min(SIDE, width * SIDE_PART) / SIDE_STEPS;
   const at = (value: number): string => value.toFixed(1);
