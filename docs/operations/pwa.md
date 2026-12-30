@@ -44,6 +44,8 @@ A version that takes over deletes all but the five versions replaced last, and a
 
 `npm run audit:app-update` checks this in Chrome and Playwright WebKit, against a local server that lets answers be kept for ten minutes like GitHub Pages: opening offline after the first visit and after each update, only changed files downloaded, a half deployed version refused, an ordinary reload after a release opening the new version, a window left open keeping its own files, a stale answer of the browser not saved, the new version named once after the update and in Your data, and a broken saved version replaced by itself.
 
+The audit asks for the new version while its page is at rest, and reloads only once the new worker itself is in control. Until 2026-12-30 it did neither, and the reload sometimes hung for 30 seconds on GitHub. The app was not at fault. Chrome stops a replaced worker in the middle of an answer only while a debugger is attached, as Playwright always is and as DevTools are when open. The app loads its other screens 1.5 seconds after it opens, and on a slow machine those requests met that moment. Reproduced in Chrome 159 with the audit's old steps on slowed cores. With requests aimed at that moment, 3 of 9 reloads hung with Playwright attached and 0 of 170 without.
+
 ## Privacy and safety rules
 
 - The worker handles only the app's own files, fetched with GET, from inside its own folder. Google's APIs and sign-in are never intercepted or stored, so no statement, ledger or token reaches a cache (tested in `cache-policy.test.ts`).

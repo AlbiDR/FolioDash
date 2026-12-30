@@ -13,6 +13,7 @@ import { OFFLINE_FILES, isListed, siteFiles, writeServiceWorker } from "../../..
 import { untilTrue } from "../../lib/audit-timing.ts";
 import { DEMO_START, screenArrived } from "../../lib/demo-page.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
+import { PAGE_AT_REST, newVersionTookOver } from "./new-version-probe.ts";
 
 const ENGINES = [
   { name: "Chrome", open: (profile: string) => chromium.launchPersistentContext(profile, { channel: "chrome" }) },
@@ -59,25 +60,12 @@ function deploy(folder: string, site: string): void {
 }
 
 /**
- * Asks for the newest version and waits until the attempt has ended; says whether a new version is ready. The key makes
- * the page one that someone is using, which the app never replaces by itself.
+ * Asks for the newest version and waits until it is in control or has failed; says whether it is in control. The key
+ * makes the page one that someone is using, which the app never replaces by itself.
  */
 async function askForUpdate(page: Page): Promise<boolean> {
   await page.keyboard.press("Shift");
-  return page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    await registration?.update();
-    const installing = registration?.installing;
-    if (installing)
-      await new Promise<void>((ended) => {
-        const look = (): void => {
-          if (installing.state !== "installing") ended();
-        };
-        installing.addEventListener("statechange", look);
-        look();
-      });
-    return installing?.state !== undefined && installing.state !== "redundant";
-  });
+  return page.evaluate(newVersionTookOver, 30_000);
 }
 
 const savedText = (page: Page, file: string): Promise<string | null> =>
@@ -144,6 +132,7 @@ async function check(engine: (typeof ENGINES)[number], releases: readonly string
     // Any attempt those windows started has ended before the release is made whole.
     assert.equal(await askForUpdate(page), false, `${engine.name}: a half deployed version was saved`);
 
+    await untilTrue(page, PAGE_AT_REST);
     // The whole release. The browser's own cache still holds the old manifest, for ten minutes.
     cpSync(join(second, MANIFEST), join(site, MANIFEST));
     asked = [];
@@ -156,10 +145,6 @@ async function check(engine: (typeof ENGINES)[number], releases: readonly string
     for (const file of downloaded.filter((path) => path !== ""))
       assert.ok(changed.includes(file), `${engine.name}: the update downloaded ${file} again, which did not change`);
     // The window in use still runs the replaced version, whose files the host no longer has: they stay saved for it.
-    await untilTrue(
-      page,
-      "navigator.serviceWorker.getRegistration().then((found) => found?.active?.state === 'activated')",
-    );
     await shows(page, "first");
     assert.equal(
       await page.evaluate(async () => (await fetch("./assets/index-first.css", { cache: "reload" })).status),
