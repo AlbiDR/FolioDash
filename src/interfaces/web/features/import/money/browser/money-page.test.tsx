@@ -83,7 +83,7 @@ async function enter(at: number, text: string): Promise<void> {
 it("fills in the start and the purchase, and asks once about all the rest", async () => {
   const sent = show([entry("2026-01-31", 100, 50), entry("2026-02-28", 100, 50), entry("2026-03-31", 150, 50)]);
   await settle();
-  expect(words()).toContain("What you had put in by 31 January 2026");
+  expect(words()).toContain("Put in by 31 January 2026");
   expect(words()).toContain("100 shares at an average cost of 10,00€");
   expect(words()).toContain("One change found");
   expect(words()).toContain("Between 28 February and 31 March 2026.");

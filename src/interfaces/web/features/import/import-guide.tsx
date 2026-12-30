@@ -7,7 +7,7 @@ import { CardDisclosure } from "../../shared/controls/card-disclosure";
  */
 export function ImportGuide(): JSX.Element {
   return (
-    <CardDisclosure class="import-guide" summary="How it works and what you need">
+    <CardDisclosure class="import-guide" summary="How it works">
       <dl class="glossary">
         <div>
           <dt>The steps</dt>

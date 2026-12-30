@@ -52,7 +52,7 @@ export function where(p, phone, { signedIn = true, inFolder = true, box } = {}) 
 const DEMO = ["Demo mode", "Try everything on a made-up account"];
 const TASKS = [
   ["Check my history", "Compare it with your bank statements"],
-  ["Organize your data", "Put your folder and your sheet back in order"],
+  ["Organize your data", "Put your files back in order"],
   ["Backups", "Go back to an earlier copy of your sheet"],
   ["Market prices", "Fill the days between your statements"],
   ["View checkpoints", "Totals you saved between statements", "Right"],

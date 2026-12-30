@@ -72,7 +72,7 @@ const leave = async (): Promise<void> => {
 const step = (): HTMLElement | null => host.querySelector<HTMLElement>(".manual-step:not([hidden])");
 const heading = (): string => step()?.querySelector("h3")?.textContent ?? "";
 const typeValue = async (): Promise<void> => {
-  await answerTo(host, "Did you buy or sell any funds since 31 Oct?", "No");
+  await answerTo(host, "Did you buy or sell since 31 Oct?", "No");
   await press(host, "Continue");
   await type(host, `#held-${FUND}-value`, "10˙020,50");
 };
@@ -90,7 +90,7 @@ it("comes back at the step it was left on, and can be started over", async () =>
   expect(field(host, `#held-${FUND}-value`).value).toBe("10˙020,50");
   expect(host.textContent).toContain("This is what you typed before");
   await press(host, "Start over");
-  expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
+  expect(heading()).toBe("Did you buy or sell since 31 Oct?");
   await expect.poll(() => localStorage.getItem(KEY)).toBeNull();
 });
 
@@ -112,7 +112,7 @@ it("is gone once it is saved, and is not offered after another statement was sav
 
 it("keeps the box of a share count that came back open while it is emptied and typed again", async () => {
   await open();
-  await answerTo(host, "Did you buy or sell any funds since 31 Oct?", "No");
+  await answerTo(host, "Did you buy or sell since 31 Oct?", "No");
   await press(host, "Continue");
   await press(host, "Add shares");
   await type(host, `#held-${FUND}-shares`, "41");

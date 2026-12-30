@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { Button } from "../../../shared/controls/actions/button";
 import { Notice } from "../../../shared/controls/notice";
 import { RowLink } from "../../../shared/controls/row-link";
+import { LengthStages } from "../../../shared/ui/words/length-stages";
 import { ImportChoice } from "./import-choice";
 
 /** The two ways to add a statement: a bank file, and typing it. */
@@ -22,8 +23,8 @@ export function ImportWays(props: {
         <Notice
           tone="info"
           role="static"
-          title="Connect your Google Sheet first"
-          action={<RowLink href="#connection">Connect it in Your data</RowLink>}
+          title={<LengthStages words={["Connect your Google Sheet", "Connect your Sheet"]} />}
+          action={<RowLink href="#connection">Open Your data</RowLink>}
         >
           <p>
             Statements are saved in a Google Sheet of your own. Until you connect it, nothing you add here is saved.

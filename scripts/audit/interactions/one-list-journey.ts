@@ -79,7 +79,7 @@ export async function oneListJourney({
       "window.google={accounts:{oauth2:{initTokenClient:()=>({requestAccessToken:()=>{throw new Error('Synthetic audit must not sign in')}})}}}",
   });
   await call("Page.reload", { ignoreCache: true });
-  await press("Add several or older statements");
+  await press("Add your history");
   await survey("One list / empty / desktop");
   await press("Type a month");
   await fill(".type-month input[type=date]", "2025-11-30");

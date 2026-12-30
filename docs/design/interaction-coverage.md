@@ -187,7 +187,7 @@ One row is a source template; a fund-link template can render many controls. All
 | faa2e18d2593-1 | [checkpoints-view.tsx:226](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L226) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4d949a683bb7-1 | [checkpoints-view.tsx:240](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L240) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:300](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L300) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
-| 4936bb755018-1 | [expense-data-tools.tsx:162](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L162) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| e8bdc13b8947-1 | [expense-data-tools.tsx:162](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L162) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4bb57375429c-1 | [expense-data-tools.tsx:180](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L180) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
 | 2059f98f6ef4-1 | [expense-data-tools.tsx:236](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L236) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
 | 72916ead97a3-1 | [expense-entry-card.tsx:114](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L114) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
@@ -211,17 +211,17 @@ One row is a source template; a fund-link template can render many controls. All
 | 2a5014e587f6-1 | [history-ready.tsx:29](../../src/interfaces/web/features/history/history-ready.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:166](../../src/interfaces/web/features/import/cash-fund-question.tsx#L166) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | c41f2eeda4da-1 | [cash-fund-question.tsx:257](../../src/interfaces/web/features/import/cash-fund-question.tsx#L257) | button / action | I did not buy or sell this fund | SOURCE CLASSIFIED; STATES OPEN |
-| e0101ee3e015-1 | [cash-questions.tsx:276](../../src/interfaces/web/features/import/cash-questions.tsx#L276) | button / action | No | SOURCE CLASSIFIED; STATES OPEN |
-| 2ab1e0dcdb13-1 | [cash-questions.tsx:279](../../src/interfaces/web/features/import/cash-questions.tsx#L279) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
-| 8398cd5b6514-1 | [cash-questions.tsx:401](../../src/interfaces/web/features/import/cash-questions.tsx#L401) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| e0101ee3e015-1 | [cash-questions.tsx:279](../../src/interfaces/web/features/import/cash-questions.tsx#L279) | button / action | No | SOURCE CLASSIFIED; STATES OPEN |
+| 2ab1e0dcdb13-1 | [cash-questions.tsx:282](../../src/interfaces/web/features/import/cash-questions.tsx#L282) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
+| 8398cd5b6514-1 | [cash-questions.tsx:404](../../src/interfaces/web/features/import/cash-questions.tsx#L404) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:62](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L62) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 1d74a8bb051c-1 | [excel-confirm-stage.tsx:126](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L126) | button / action | Yes, save | SOURCE CLASSIFIED; STATES OPEN |
-| 0f84f8f84d97-1 | [excel-dates-step.tsx:172](../../src/interfaces/web/features/import/excel-dates-step.tsx#L172) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 7f69240d99e2-1 | [excel-dates-step.tsx:239](../../src/interfaces/web/features/import/excel-dates-step.tsx#L239) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
-| ac83778ad675-1 | [excel-dates-step.tsx:286](../../src/interfaces/web/features/import/excel-dates-step.tsx#L286) | button / action | Use it after all | SOURCE CLASSIFIED; STATES OPEN |
-| b5ecb4202a12-1 | [excel-dates-step.tsx:298](../../src/interfaces/web/features/import/excel-dates-step.tsx#L298) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| fee6743fb650-1 | [excel-dates-step.tsx:350](../../src/interfaces/web/features/import/excel-dates-step.tsx#L350) | button / action | Both days are right | SOURCE CLASSIFIED; STATES OPEN |
-| c1d3a50a7553-1 | [excel-dates-step.tsx:360](../../src/interfaces/web/features/import/excel-dates-step.tsx#L360) | button / action | Leave it out | SOURCE CLASSIFIED; STATES OPEN |
+| 0f84f8f84d97-1 | [excel-dates-step.tsx:176](../../src/interfaces/web/features/import/excel-dates-step.tsx#L176) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 7f69240d99e2-1 | [excel-dates-step.tsx:243](../../src/interfaces/web/features/import/excel-dates-step.tsx#L243) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| ac83778ad675-1 | [excel-dates-step.tsx:290](../../src/interfaces/web/features/import/excel-dates-step.tsx#L290) | button / action | Use it after all | SOURCE CLASSIFIED; STATES OPEN |
+| b5ecb4202a12-1 | [excel-dates-step.tsx:302](../../src/interfaces/web/features/import/excel-dates-step.tsx#L302) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| fee6743fb650-1 | [excel-dates-step.tsx:354](../../src/interfaces/web/features/import/excel-dates-step.tsx#L354) | button / action | Both days are right | SOURCE CLASSIFIED; STATES OPEN |
+| c1d3a50a7553-1 | [excel-dates-step.tsx:364](../../src/interfaces/web/features/import/excel-dates-step.tsx#L364) | button / action | Leave it out | SOURCE CLASSIFIED; STATES OPEN |
 | c0c89bfe15f7-1 | [excel-history-view.tsx:340](../../src/interfaces/web/features/import/excel-history-view.tsx#L340) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 7c3cda1b5247-1 | [excel-history-view.tsx:349](../../src/interfaces/web/features/import/excel-history-view.tsx#L349) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 59f260417b9f-1 | [add-more.tsx:33](../../src/interfaces/web/features/import/history/add-more.tsx#L33) | button / action | Type a month | SOURCE CLASSIFIED; STATES OPEN |
@@ -258,7 +258,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 84a8359e7c30-1 | [saved-statements.tsx:65](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L65) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d11e226561ce-1 | [average-paid.tsx:40](../../src/interfaces/web/features/import/shares/average-paid.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 3f260bb978a9-1 | [share-count.tsx:67](../../src/interfaces/web/features/import/shares/share-count.tsx#L67) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 8a883605946e-1 | [import-ways.tsx:50](../../src/interfaces/web/features/import/steps/import-ways.tsx#L50) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
+| 8a883605946e-1 | [import-ways.tsx:51](../../src/interfaces/web/features/import/steps/import-ways.tsx#L51) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
 | a4568c10636f-1 | [statement-check.tsx:136](../../src/interfaces/web/features/import/steps/statement-check.tsx#L136) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 13b04a79ab3c-1 | [statement-day.tsx:46](../../src/interfaces/web/features/import/steps/statement-day.tsx#L46) | button / action | Use this date | SOURCE CLASSIFIED; STATES OPEN |
 | dbf82249854a-1 | [fund-value-card.tsx:94](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L94) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |

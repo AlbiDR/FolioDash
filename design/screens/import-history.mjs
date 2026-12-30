@@ -20,7 +20,7 @@ function choose(parent, phone) {
   const s = sheet(parent, "History files", { pad: phone ? "space/3" : "space/4" });
   const bank = instance(s, C["Import choice"], { Way: "Bank file", Title: "I have my bank's Excel file", Body: BANK }, full);
   if (!phone) fix(bank, { type: "INSTANCE" }, { sizingH: "fixed", width: 200 });
-  openHead(s, "How it works and what you need");
+  openHead(s, "How it works");
   guide(s, phone);
 }
 

@@ -52,9 +52,9 @@ export function ways(parent, phone, choose = "Choose Excel files", { hand: typed
 }
 function workspace(parent, phone) {
   const s = sheet(parent, "Add a statement", { pad: phone ? "space/3" : "space/4" });
-  message({ phone }, s, "Info", { title: "Connect your Google Sheet first", body: CONNECT, link: "Connect it in Your data" });
+  message({ phone }, s, "Info", { title: "Connect your Google Sheet", body: CONNECT, link: "Open Your data" });
   ways(s, phone);
-  openHead(s, "How it works and what you need");
+  openHead(s, "How it works");
   guide(s, phone);
 }
 /** The app's file box. A chosen file is named in the text color; while a save runs, the button and the name are dimmed. */

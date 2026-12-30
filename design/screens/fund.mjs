@@ -105,7 +105,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   const head = frame(s, { name: "Head", layout: phone ? "v" : "h", gap: "space/2", ...(phone ? {} : { main: "spaceBetween", cross: "center" }) });
   const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "hug" });
   text(words, "Statement history", "lead/semibold", "color/text", { name: "Heading" });
-  text(words, `${HISTORY.length < IN_YEAR.length ? `${HISTORY.length} of ${IN_YEAR.length}` : IN_YEAR.length} statements in ${YEAR} · newest first`, "caption/regular", "color/muted");
+  text(words, `${HISTORY.length < IN_YEAR.length ? `${HISTORY.length} of ${IN_YEAR.length}` : IN_YEAR.length} statements in ${YEAR}`, "caption/regular", "color/muted");
   const tools = frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
   instance(tools, C["Select field"], { Interaction: "Rest", Value: YEAR }, { width: 112 });
   instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: phone ? 222 : 160, height: 48 });
@@ -119,7 +119,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   const halves = phone ? [HISTORY] : [HISTORY.slice(0, HALF), HISTORY.slice(HALF)];
   for (const half of halves) table(cols, half.map(dayMonth));
   if (HISTORY.length < IN_YEAR.length) instance(s, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: `Show all of ${YEAR}` }, { sizingH: "fill", height: 56 });
-  instance(s, C["Disclosure row"], { Label: "Compare all statements month by month" }, phone ? { ...full, height: 56 } : full); // two lines on a phone
+  instance(s, C["Disclosure row"], { Label: "Month by month" }, full);
   return s;
 }
 

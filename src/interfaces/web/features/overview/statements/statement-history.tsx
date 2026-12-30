@@ -57,7 +57,7 @@ export function StatementHistory(props: HistoryProps): JSX.Element {
           </FixResult>
         )}
         <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
-        <RowLink href="#months">Compare all statements month by month</RowLink>
+        <RowLink href="#months">Month by month</RowLink>
       </Card>
     );
   // Keyed by what can be changed, so a history opened in another spreadsheet starts with nothing picked.
@@ -98,7 +98,7 @@ function History(
           {shown.length < inYear.length
             ? `${String(shown.length)} of ${String(inYear.length)} statements`
             : countOf(inYear.length, "statement")}{" "}
-          in {year} · newest first
+          in {year}
         </>
       }
       controls={
@@ -160,7 +160,7 @@ function History(
             {whole ? "Show the newest only" : `Show all of ${year}`}
           </Button>
         )}
-        <RowLink href="#months">Compare all statements month by month</RowLink>
+        <RowLink href="#months">Month by month</RowLink>
       </div>
     </Card>
   );

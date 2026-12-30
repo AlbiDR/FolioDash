@@ -165,7 +165,7 @@ export function ExpenseDataTools(props: {
                 void sync();
               }}
             >
-              {props.connected ? "Check expense records" : "Connect and check expense records"}
+              {props.connected ? "Check expense records" : "Connect and check"}
             </Button>
           }
         >

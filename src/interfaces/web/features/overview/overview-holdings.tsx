@@ -217,7 +217,7 @@ export function HoldingsCard(props: {
                   />
                 </section>
               ))}
-            <RowLink href="#months">Compare all statements</RowLink>
+            <RowLink href="#months">Month by month</RowLink>
           </CardDialog>
         </div>
       )}

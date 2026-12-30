@@ -6,7 +6,7 @@ Status: **Implemented and checked with synthetic automated and headless Chrome t
 
 ## User journey
 
-A new user connects Google, then adds statements on Import. **Everything goes into one list (FD-041)**: bank files and typed months, in any order, as often as needed, older or newer than what is saved. Add several or older statements opens it, and so does choosing several files. One statement alone keeps its own shorter way, by file or by hand, and points to the list when its day is before a saved one.
+A new user connects Google, then adds statements on Import. **Everything goes into one list (FD-041)**: bank files and typed months, in any order, as often as needed, older or newer than what is saved. Add your history opens it, and so does choosing several files. One statement alone keeps its own shorter way, by file or by hand, and points to the list when its day is before a saved one.
 
 Both Bank statements and Whole history accept multiple `.xlsx` exports or a workbook containing a bank statement on each sheet. Whole history always uses the complete history review. A single file with several sheets also enters that review automatically. A single-sheet file retains the existing single-statement review, and manual entry remains available.
 

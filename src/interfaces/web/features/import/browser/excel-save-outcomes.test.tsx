@@ -82,7 +82,7 @@ async function saveWith(
   connect(WORKBOOK);
   await settle();
   await press(host, "Continue");
-  await answerTo(host, "Did you buy or sell any funds", "No");
+  await answerTo(host, "Did you buy or sell", "No");
   await press(host, "Continue");
   await confirm(host, `Yes, save ${countOf(review.entries.length, "statement")}`);
   return { asked, connect, now: () => ({ locked: locks.at(-1), offers: offers(host) }) };

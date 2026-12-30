@@ -248,7 +248,7 @@ export function MoneyPage(props: {
       <Presence show={!plan.sameWaits}>
         <div class="money-parts">
           {start.map(({ entry, funds }) => (
-            <Part key="start" title={`What you had put in by ${formatDateLong(entry.date)}`} lead={startLead(funds)}>
+            <Part key="start" title={`Put in by ${formatDateLong(entry.date)}`} lead={startLead(funds)}>
               {list(start, false)}
             </Part>
           ))}
@@ -278,11 +278,11 @@ export function MoneyPage(props: {
                       aria-describedby={unanswered(item) ? `${prefix}-${item.key}` : undefined}
                     >
                       <legend>
-                        Did you buy or sell any funds {betweenDates(item.from, item.to).replace("Between", "between")}?
+                        Did you buy or sell {betweenDates(item.from, item.to).replace("Between", "between")}?
                       </legend>
                       <p class="hint">Switches and payouts count too.</p>
                       <YesOrNo
-                        question={`Did you buy or sell any funds ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
+                        question={`Did you buy or sell ${betweenDates(item.from, item.to).replace("Between", "between")}?`}
                         value={item.answer}
                         onAnswer={(said) => {
                           const { from, to } = item;

@@ -37,7 +37,7 @@ describe("what is said about the folder", () => {
     });
   });
   it("names each folder by when it was made", () => {
-    expect(describeFolderChoice("2026-12-21T12:05:00.000Z")).toMatch(/^Use the one from 21 December 2026, \d\d:05$/u);
+    expect(describeFolderChoice("2026-12-21T12:05:00.000Z")).toMatch(/^Use 21 December 2026, \d\d:05$/u);
     expect(describeFolderChoice("nonsense")).toBe("Use this folder");
   });
 });

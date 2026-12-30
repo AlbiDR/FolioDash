@@ -193,7 +193,7 @@ export function historyRows(
     const ask = (message: string): HistoryRowState => ({
       state: "needs",
       why: "date",
-      title: "Which day is this statement from?",
+      title: "Which day is it from?",
       message,
     });
     if (date === null) return ask("The file does not say. Choose the day its values are from.");

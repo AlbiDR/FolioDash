@@ -18,7 +18,7 @@ export function describeFolderChoice(createdTime: string): string {
   if (Number.isNaN(made.getTime())) return "Use this folder";
   const day = made.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const time = made.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  return `Use the one from ${day}, ${time}`;
+  return `Use ${day}, ${time}`;
 }
 
 /** What came of the move. A sheet that was already there, and a choice that shows itself, need no message. */

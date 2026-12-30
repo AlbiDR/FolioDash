@@ -112,7 +112,7 @@ export const yourData = [
   [["An earlier save is waiting, with no backup chosen", (p, c) => backup(c, p, { field: "Disabled", after: (s) => original(c, s) })],
    ["Expense records not checked yet", (p, c) => {
     message(c, p, "Warning", { body: "Check your expense records against Google before restoring. " + stay, actions: [["Check expense records"]] });
-    message(c, p, "Warning", { body: "Connect to Google and check your expense records before restoring. " + stay, actions: [["Connect and check expense records"]] });
+    message(c, p, "Warning", { body: "Connect to Google and check your expense records before restoring. " + stay, actions: [["Connect and check"]] });
   }]],
   [["What the expense tools answer", (p, c) => {
     for (const s of ["Expense backup downloaded. It includes the complete saved correction history.", "Expense history restored and checked. Your portfolio records were preserved.", "The original operation is confirmed and your expense records are checked.",
@@ -142,9 +142,9 @@ export const yourData = [
     message(c, p, "Success", { title: "Your data is organized", body: REBUILT + " Your sheet is now in your FolioDash folder in Google Drive. 248 bank statements were added to your statement archive. A backup was made and checked." });
   }], ["The folder: not confirmed, and several found", (p, c) => {
     message(c, p, "Unknown", { title: "Organized. The move to your folder is not confirmed", body: REBUILT + " Google did not confirm that your sheet was moved into its folder. Your records are not affected. Organize again to check and continue." });
-    message(c, p, "Unknown", { title: "Two FolioDash folders were found", body: "FolioDash will not guess which one is yours. Choose where your sheet should go." });
-    button(c, p, "Use the one from 21 December 2026, 14:05");
-    button(c, p, "Use the one from 22 December 2026, 09:30");
+    message(c, p, "Unknown", { title: "Two FolioDash folders found", body: "FolioDash will not guess which one is yours. Choose where your sheet should go." });
+    button(c, p, "Use 21 December 2026, 14:05");
+    button(c, p, "Use 22 December 2026, 09:30");
   }]],
   [["Two sheets: what each one holds, and the one to use", (p, c) => {
     const s = card(c, p, "You have two FolioDash sheets");

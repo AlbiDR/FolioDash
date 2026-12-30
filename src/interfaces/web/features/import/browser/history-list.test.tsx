@@ -132,6 +132,12 @@ it("takes a doubtful day only when the person presses the button", async () => {
   expect(button("Continue")?.disabled).toBe(false);
 });
 
+it("says the year once for the missing months of one year", async () => {
+  show(review([entry("march", "2026-03-31"), entry("june", "2026-06-30")]));
+  await settle();
+  expect(lines().join("|")).toContain("April to May 2026Between two statements");
+});
+
 it("shuts the answered statement and makes room for the month it brings, without a hop", async () => {
   const doubt = { reason: "other-month" as const, suggested: date("2026-03-31") };
   show(review([entry("march again", "2026-04-27", { doubt })]));
@@ -247,7 +253,7 @@ it("asks whether a typed fund is the file's before anything about money, and sav
   expect(sent).toEqual([]);
   expect(host.textContent).toContain("Choose an answer to continue.");
   await answerTo(host, "Is this the same fund?", "Yes");
-  expect(host.textContent).toContain("Did you buy or sell any funds since");
+  expect(host.textContent).toContain("Did you buy or sell since");
   await saveNothingMoved(host);
   expect(sent[0]?.commands).toEqual([expect.objectContaining({ isin: NAMED, action: "Keep", listedAs: LISTED })]);
   // What the bank wrote is sent as the bank wrote it.

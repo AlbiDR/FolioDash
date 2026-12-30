@@ -56,8 +56,8 @@ it.each(["import", "history"] as const)("writes nothing back once the device is 
   await saved(session, january);
   await session.idle();
   await show(session, "import");
-  await expect.poll(() => host.textContent).toContain("Add several or older statements");
-  await press(host, "Add several or older statements");
+  await expect.poll(() => host.textContent).toContain("Add your history");
+  await press(host, "Add your history");
   await press(host, "Type a month");
   await type(host, ".type-month input[type=date]", "2026-02-28");
   await type(host, ".type-month input[type=text]", "950,00");
@@ -83,7 +83,7 @@ it("writes a statement that was being typed back neither, once the device is for
   await show(session, "import");
   await expect.poll(() => host.textContent).toContain("Enter values");
   await press(host, "Enter values");
-  await answerTo(host, "Did you buy or sell any funds", "No");
+  await answerTo(host, "Did you buy or sell", "No");
   await expect.poll(() => localStorage.getItem(KEY)).not.toBeNull();
   goBack();
   await settle();

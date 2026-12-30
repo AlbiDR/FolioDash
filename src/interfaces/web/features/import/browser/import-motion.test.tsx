@@ -200,7 +200,7 @@ it("a correction closes with what it said", async () => {
 
 it("the list takes the place of the ways in, and the form for a month that of the list", async () => {
   await glides(() => {
-    pressed("Add several or older statements");
+    pressed("Add your history");
   });
   await glides(() => {
     pressed("Type a month");
@@ -227,7 +227,7 @@ it("older statements come and go under the newest", async () => {
 /** Typing the values, with money moved in the funds that are named. */
 async function toValues(...moved: readonly string[]): Promise<void> {
   await go("Enter values");
-  await answerTo(host, "Did you buy or sell any funds", moved.length === 0 ? "No" : "Yes");
+  await answerTo(host, "Did you buy or sell", moved.length === 0 ? "No" : "Yes");
   for (const fund of moved) await ticked(host, fund);
   await go("Continue");
 }
@@ -283,7 +283,7 @@ it("a new fund that was taken away does not stop the form from going on while it
   // It was the only fund money had moved in, so the first question is open again.
   pressed("Check before saving");
   await rested();
-  expect(find(".manual-step:not([hidden]) h3").textContent).toContain("Did you buy or sell any funds");
+  expect(find(".manual-step:not([hidden]) h3").textContent).toContain("Did you buy or sell");
 });
 
 it("a fund that is taken away fades at its place, out of reach, while the next one goes there", async () => {
@@ -373,7 +373,7 @@ it("leaves nothing on the page around it when a part that stands aside goes midw
 });
 
 it("a fund that was removed last does not come back with the next one", async () => {
-  await go("Add several or older statements");
+  await go("Add your history");
   await go("Type a month");
   const held = host.querySelectorAll(".manual-fund").length;
   await go("Add another fund");

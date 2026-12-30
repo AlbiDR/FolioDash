@@ -94,7 +94,7 @@ export function Review(props: {
           <StatementDay
             id="statement-date"
             question={{
-              title: "Which day is this statement from?",
+              title: "Which day is it from?",
               message: dateDoubtText(doubt, review.dateCandidate.date),
             }}
             proposed={doubt.suggested}

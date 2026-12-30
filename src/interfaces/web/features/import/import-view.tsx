@@ -468,7 +468,7 @@ export function ImportView(props: {
               openList(listPhase(NOTHING_FOUND, list.read()));
             }}
           >
-            <span>Add several or older statements</span>
+            <span>Add your history</span>
           </OpenRow>
         )}
       </Card>

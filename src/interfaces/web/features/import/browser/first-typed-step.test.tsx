@@ -60,7 +60,7 @@ async function draw(count: number, hidden = false): Promise<void> {
   );
   await settle();
 }
-const QUESTION = "Did you buy or sell any funds since 31 Oct?";
+const QUESTION = "Did you buy or sell since 31 Oct?";
 const answer = (): string => host.querySelector(".yes-or-no [aria-pressed='true']")?.textContent.trim() ?? "";
 const picked = (): string[] =>
   [...host.querySelectorAll(".pick:has(input:checked) .pick-words")].map((words) => words.textContent);

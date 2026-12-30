@@ -74,7 +74,7 @@ export function SavedStatements(props: {
   );
   const card = {
     title: "Saved statements",
-    subtitle: <>{countOf(snapshots.length, "statement")} in your spreadsheet, newest first.</>,
+    subtitle: <>{countOf(snapshots.length, "statement")} in your spreadsheet</>,
     after: (
       <>
         {more}

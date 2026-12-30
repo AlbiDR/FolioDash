@@ -83,7 +83,7 @@ export function expenseParts(track) {
     const head = frame(words, { name: "Name line", layout: "h", gap: "space/2", cross: "center" });
     taskNames.push(text(head, "Organize your data", "small/semibold", "color/text", { name: "Name" }));
     taskMarks.push(instance(head, C.Status, { Kind: "Needs review", Label: "To do" })); // only while the task waits on the person
-    taskWords.push(text(words, "Put your folder and your sheet back in order", "small/regular", "color/muted", { name: "Description", fill: true }));
+    taskWords.push(text(words, "Put your files back in order", "small/regular", "color/muted", { name: "Description", fill: true }));
     icon(f, glyph, "size/icon-small", "color/muted");
     return f;
   }));

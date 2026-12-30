@@ -185,7 +185,7 @@ it("asks once for several statements, names each one, and keeps the answer when 
   );
   await press(host, "Continue");
   expect(host.textContent).toContain("Synthetic plans, 28 February 2026");
-  await answerTo(host, "Did you buy or sell any funds", "No");
+  await answerTo(host, "Did you buy or sell", "No");
   expect(host.textContent).toContain("1 answer is still missing.");
   await press(host, "Continue");
   expect(host.textContent).toContain(ERROR);

@@ -109,7 +109,7 @@ async function typedMonth(day: string, value: string): Promise<void> {
   await month(day, value);
 }
 async function toList(): Promise<void> {
-  await press(host, "Add several or older statements");
+  await press(host, "Add your history");
   await expect.poll(() => offers(host)).toContain("Type a month");
 }
 
@@ -132,7 +132,7 @@ it("takes a month typed by hand and a file, older and newer than what is saved, 
   expect(host.querySelector(".money-page h4")).not.toBeNull();
   await expect.poll(() => document.activeElement).toBe(host.querySelector(".money-page input[type=text]"));
   await type(host, ".money-page input[type=text]", "880,00");
-  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did you buy or sell any funds", "No");
+  if (host.querySelector(".money-stretch") !== null) await answerTo(host, "Did you buy or sell", "No");
   // What was put in by January stays what it was, so what is left of it moved in January.
   expect(
     [...host.querySelectorAll<HTMLInputElement>(".money-page input[type=text]")].map((input) => input.value),
@@ -157,7 +157,7 @@ it("goes on where it was left, with the answers given, and is gone once discarde
   await open(port);
   expect(host.textContent).toContain("You have an unfinished import");
   expect(host.textContent).toContain("1 statement, not saved yet.");
-  expect(host.textContent).not.toContain("Add several or older statements");
+  expect(host.textContent).not.toContain("Add your history");
   await press(host, "Go on");
   await expect.poll(() => host.textContent).toContain("Bought and sold");
   expect(field(host, ".money-page input[type=text]").value).toBe("880,00");
@@ -175,7 +175,7 @@ it("goes on where it was left, with the answers given, and is gone once discarde
   await press(host, "Yes, discard it");
   await expect.poll(() => host.querySelector("[role=region] .notice-title, .notice-info:not([inert] *)")).toBeNull();
   expect(kept()).toBe(false);
-  await expect.poll(() => host.textContent).toContain("Add several or older statements");
+  await expect.poll(() => host.textContent).toContain("Add your history");
 });
 
 it("offers what an import still holds only where it belongs, and not what was saved meanwhile", async () => {
@@ -281,7 +281,7 @@ it("stops at a save nobody can answer for, and never offers it again as new", as
   await toList();
   await typedMonth("2026-02-28", "1˙100,00");
   await press(host, "Continue");
-  await answerTo(host, "Did you buy or sell any funds", "No");
+  await answerTo(host, "Did you buy or sell", "No");
   await press(host, "Continue");
   await press(host, "Yes, save 1 statement");
   await expect.poll(() => offers(host)).toContain("Check what happened");

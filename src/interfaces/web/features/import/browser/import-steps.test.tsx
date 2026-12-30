@@ -106,7 +106,7 @@ describe("the step trail", () => {
     );
     await settle();
     expect(seen(".journey-steps")).toBe(false);
-    await press(host, "Add several or older statements");
+    await press(host, "Add your history");
     await expect.poll(() => seen(".journey-steps")).toBe(true);
     expect(trail()).toEqual(["now", "later", "later", "later"]);
   });

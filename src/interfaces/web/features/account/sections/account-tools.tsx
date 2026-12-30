@@ -69,7 +69,7 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
     <ToolRow
       class="account-maintenance"
       name="Organize your data"
-      description="Put your folder and your sheet back in order"
+      description="Put your files back in order"
       status={toDo && <StatusTag tone="review">To do</StatusTag>}
     >
       <ShowWhen value={plan}>{(sentence) => <p>{sentence}</p>}</ShowWhen>
@@ -91,7 +91,7 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
           <Notice
             tone="unknown"
             role="status"
-            title={`${folders.length === 2 ? "Two" : "Several"} FolioDash folders were found`}
+            title={`${folders.length === 2 ? "Two" : "Multiple"} FolioDash folders found`}
             action={folders.map((folder) => (
               <Button key={folder.id} disabled={busy} onClick={() => void placeInFolder(folder.id)}>
                 {describeFolderChoice(folder.createdTime)}

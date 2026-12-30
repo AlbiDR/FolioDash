@@ -89,7 +89,10 @@ export function CashQuestions(props: {
   const rows = planImport(props.ledger, underKnownFunds(props.statement, joined));
   const listedAs = (isin: string): string | undefined => joined.find((fund) => fund.isin === isin)?.listedAs;
   const latest = props.ledger.snapshots[props.ledger.snapshots.length - 1];
-  const moneyQuestion = `Did you buy or sell any funds${latest === undefined ? "" : ` since ${formatDateLong(latest.date)}`}?`;
+  const moneyQuestion =
+    latest === undefined
+      ? "Did you buy or sell any funds?"
+      : `Did you buy or sell since ${formatDateLong(latest.date)}?`;
   const before = props.units?.find((statement) => statement.date === latest?.date);
   const now = sharesUnder(props.statement.shares, joined);
   const found = new Map(rows.map((row) => [row.isin, foundMoney(row, before, now)]));

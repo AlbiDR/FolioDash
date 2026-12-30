@@ -109,11 +109,11 @@ const assertions = await runSyntheticJourney({
     // Two folders and a sheet in neither: the person chooses, and nothing is guessed.
     await evaluate("window.syntheticAccount.scatterFolders()");
     await click("Organize your data");
-    await seen("Two FolioDash folders were found", "the choice between folders");
+    await seen("Two FolioDash folders found", "the choice between folders");
     await check("!window.syntheticAccount.inFolder()", "no folder is guessed");
     await idle();
     await evaluate(
-      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use the one from')).click()",
+      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use ')).click()",
     );
     await waitFor(
       async () => (await evaluate("window.syntheticAccount.inFolder()")) === true,
@@ -192,10 +192,10 @@ const assertions = await runSyntheticJourney({
     await check("window.syntheticAccount.archives()===0", "no archive is made before it is asked for");
     await click("Organize your data");
     // The restored sheet is in neither of the two folders, so the archive waits for the choice and then follows by itself.
-    await seen("Two FolioDash folders were found", "the folder is chosen first");
+    await seen("Two FolioDash folders found", "the folder is chosen first");
     await idle();
     await evaluate(
-      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use the one from')).click()",
+      "[...document.querySelectorAll('.account-maintenance button')].find(button=>button.textContent.startsWith('Use ')).click()",
     );
     await seen("Your statement archive is complete: 1 statement", "the archive has its place");
     await check("window.syntheticAccount.archives()===1", "one archive is made");

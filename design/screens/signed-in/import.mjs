@@ -23,7 +23,7 @@ const ask = (p, phone, title, body, yes, no, hintText) => P.message(p, "warning"
 function saved(body, phone, { first = "15 December 2026", count = 248, picking = false, after } = {}) {
   const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
-  P.hint(s, `${count} statements in your spreadsheet, newest first.`);
+  P.hint(s, `${count} statements in your spreadsheet`);
   P.button(s, phone, picking ? "Cancel" : "Edit");
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
@@ -49,8 +49,8 @@ export function entry(body, phone, list, above) {
   const w = P.sheet(body, "Add a statement", phone);
   above?.(w);
   ways(w, phone);
-  P.disclosure(w, "How it works and what you need");
-  instance(w, C["Disclosure row"], { Label: "Add several or older statements", Chevron: "Right" }, P.full);
+  P.disclosure(w, "How it works");
+  instance(w, C["Disclosure row"], { Label: "Add your history", Chevron: "Right" }, P.full);
   saved(body, phone, list);
   json(body, phone);
 }
@@ -142,7 +142,7 @@ function manualFunds(body, phone, kept) {
   if (!phone) lastStatement(both, true, SHEET - 380 - 24 - 50, { sizingH: "fill", h: LEVEL });
   const q = frame(both, { name: "Question", layout: "v", gap: "space/3", ...(phone ? {} : { sizingH: "fixed", w: 380, h: LEVEL, main: "spaceBetween", pad: ["space/4", "space/0", "space/0", "space/0"] }) });
   const title = P.group(q, "Title");
-  P.h(title, "Did you buy or sell any funds since 15 Dec?");
+  P.h(title, "Did you buy or sell since 15 Dec?");
   P.para(title, "Switches and payouts count too.");
   P.track(q, ["Yes", "No"], 0);
   const which = P.group(q, "Which funds", "space/1");
@@ -297,7 +297,7 @@ function replaceStart(body, phone) {
   replacing(body, phone);
   const w = P.sheet(body, "Add a statement", phone);
   ways(w, phone, "Choose an Excel file", { hand: false });
-  P.disclosure(w, "How it works and what you need");
+  P.disclosure(w, "How it works");
   json(body, phone);
 }
 function replaceReview(body, phone) {

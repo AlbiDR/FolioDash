@@ -82,7 +82,7 @@ function history(body, phone) {
   compareAll(body);
 }
 /** The last row of Recent fund history: it leads to Month by month. */
-export const compareAll = (body) => instance(body, C["Disclosure row"], { Label: "Compare all statements" }, { sizingH: "fill" });
+export const compareAll = (body) => instance(body, C["Disclosure row"], { Label: "Month by month" }, { sizingH: "fill" });
 
 const lineOrder = ["Global Equity", "Tech Growth", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Listed Property", "Short-Term Bonds", "Gold", "AI and Robotics"];
 function chartLines(body, inner) {

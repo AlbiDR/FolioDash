@@ -83,6 +83,8 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 
 The chart's range button says YtD too, not the more common YTD: in MoM, YtD and YoY the main words have a capital and the small word between them does not (owner, 2026-12-30).
 
+A link says the name of the page it opens, whatever screen it stands on: Month by month, Add your history (owner, 2026-12-30). A text that is too long for a phone is first made simpler at every width, and gets a shorter stage only where that is not enough.
+
 A latest month that no statement closes yet is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain.
 
 **Why "Closed gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Total gain · closed`. Closed gain and Open gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; small "gain" since 2026-12-30).

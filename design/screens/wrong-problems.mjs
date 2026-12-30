@@ -19,7 +19,7 @@ export const errors = [
    ["Read in a different form", (p, c) => message(c, p, "Result", { title: "Read in a different form", body: "The file was not in the bank's exact form. Below is what was different and what was left out. Nothing was guessed.", issues: [["L8, L9", "the risk figure cannot be read and is ignored"], ["", "the file has no grand total line"]] })]],
   [["Typed by hand: no answer yet", (p, c) => {
     const s = card(c, p, "Typed by hand");
-    heading(s, "Did you buy or sell any funds since 15 Dec?");
+    heading(s, "Did you buy or sell since 15 Dec?");
     P.yesNo(s, c.phone);
     words(s, "Choose yes or no.", "small/regular", "color/loss");
   }], ["Typed by hand: a value is missing", (p, c) => {
@@ -91,7 +91,7 @@ export const confirms = [
    ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
   [["Yes or no: the money question", (p, c) => {
     const s = card(c, p, "Bought and sold");
-    words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
+    words(s, "Did you buy or sell since 15 December 2026?", "small/semibold");
     P.yesNo(s, c.phone, "Yes");
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as buying or selling" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");

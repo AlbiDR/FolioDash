@@ -108,12 +108,12 @@ export function questions(parent, phone, o) {
       : `For each fund, enter everything you paid in up to ${date}, minus anything you took out. What it is worth is already filled in.`
     : "Switches and payouts count too. Price changes do not.");
   if (mode === "quick") {
-    text(main, `Did you buy or sell any funds since ${since}?`, "small/semibold", "color/text", { fill: true });
+    text(main, `Did you buy or sell since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.actions(main, phone, [["No", "Accent", 120], ["Yes, I bought or sold", "Secondary", 240]]);
     P.hint(main, "Same funds as your last statement, so there is nothing else to answer.");
   }
   if (mode === "answered" || mode === "asking") {
-    text(main, `Did you buy or sell any funds since ${since}?`, "small/semibold", "color/text", { fill: true });
+    text(main, `Did you buy or sell since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.yesNo(main, phone, mode === "asking" ? undefined : "Yes");
     if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
     (mode === "asking" ? P.disclosure : openHead)(main, "What counts as buying or selling");

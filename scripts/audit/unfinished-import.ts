@@ -31,7 +31,7 @@ const assertions = await runSyntheticJourney({
         `the list with ${day}`,
       );
     };
-    await click("Add several or older statements");
+    await click("Add your history");
     await shows("Start with what you have");
     await type("2025-11-30", "950,00");
     await shows("30 November 2025");
@@ -72,7 +72,7 @@ const assertions = await runSyntheticJourney({
       "the kept import forgotten",
     );
     await evaluate("window.syntheticHistory.reopen()");
-    await shows("Add several or older statements");
+    await shows("Add your history");
     await check("!document.body.innerText.includes('unfinished import')", "a finished import is not offered again");
   },
 });

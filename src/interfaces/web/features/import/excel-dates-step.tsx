@@ -7,7 +7,7 @@ import type {
   planExcelHistory,
 } from "../../../../applications/import/excel-history";
 import type { MissingMonths } from "../../../../applications/import/missing-months";
-import { formatDateLong, formatMonthYear, parseIsoDate } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDateLong, formatMonthYear, parseIsoDate } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { Button } from "../../shared/controls/actions/button";
 import { InlineDisclosure } from "../../shared/controls/disclosure";
@@ -52,17 +52,21 @@ function sourceOf({ fileName, sheet }: ExcelHistoryEntry): string {
 const placeOf = ({ entry }: HistoryRow): string => entry.doubt?.suggested ?? (entry.date === "" ? "9999" : entry.date);
 
 function monthsOf({ from, to }: MissingMonths): string {
-  return from === to ? formatMonthYear(from) : `${formatMonthYear(from)} to ${formatMonthYear(to)}`;
+  return monthsBetween(from, to);
+}
+
+/** "January to March 2026": the year is said once where it is the same. */
+function monthsBetween(first: IsoDate, last: IsoDate): string {
+  const [from, to] = [formatMonthYear(first), formatMonthYear(last)];
+  if (from === to) return from;
+  return first.slice(0, 4) === last.slice(0, 4) ? `${from.split(" ")[0] ?? from} to ${to}` : `${from} to ${to}`;
 }
 
 /** The months the ready statements are from, for the line above the list. */
 function spanOf(rows: readonly HistoryRow[]): string {
   const days = rows.flatMap((row) => (row.state === "ready" ? [row.date] : [])).toSorted();
   const [first, last] = [days[0], days.at(-1)];
-  if (first === undefined || last === undefined) return "";
-  const [from, to] = [formatMonthYear(first), formatMonthYear(last)];
-  if (from === to) return `, ${from}`;
-  return first.slice(0, 4) === last.slice(0, 4) ? `, ${from.split(" ")[0] ?? from} to ${to}` : `, ${from} to ${to}`;
+  return first === undefined || last === undefined ? "" : `, ${monthsBetween(first, last)}`;
 }
 
 /**

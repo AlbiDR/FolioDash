@@ -39,7 +39,7 @@ export function MoneyStep(props: {
   const { draft, path, refused, last } = props;
   const id = useId();
   const question =
-    last === undefined ? "Your first statement" : `Did you buy or sell any funds since ${formatDayMonth(last.date)}?`;
+    last === undefined ? "Your first statement" : `Did you buy or sell since ${formatDayMonth(last.date)}?`;
   const waiting = refused ? path.waiting : {};
   const held = bySize(path.entries.flatMap((entry) => (entry.kind === "held" ? [entry] : [])));
   const yes = draft.moneyMoved === "yes";

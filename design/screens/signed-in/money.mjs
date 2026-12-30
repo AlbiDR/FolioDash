@@ -29,7 +29,7 @@ const side = (p, phone, draws) => {
 /** answered: every amount is there and the last question says No. refused: Continue was pressed before that, so what is missing says so. */
 export function money(s, phone, { answered = false, refused = false } = {}) {
   P.para(s, "12 statements, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
-  const start = part(s, "What you had put in by 10 January 2025", answered
+  const start = part(s, "Put in by 10 January 2025", answered
     ? "Worked out from the shares and the average cost in your file. Correct it if you paid fees."
     : "The average cost is not known for one fund, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
   side(start, phone, [
@@ -44,7 +44,7 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
   P.para(changes, "Between 10 August and 10 September 2025.");
   side(changes, phone, [(p) => amount(p, "Euro Bonds", "20 fewer shares, worth about 2˙092,00€ at the statement's price", "You received", answered ? "2˙085,00" : undefined, RECEIVED, undefined, refused && "Enter the money you received. Enter 0 if it was nothing."), () => {}]);
   const none = part(s, "Two statements without share counts", "FolioDash cannot tell whether you bought or sold here, so it asks.");
-  P.h(none, "Did you buy or sell any funds between 10 October and 10 December 2025?", "small/semibold");
+  P.h(none, "Did you buy or sell between 10 October and 10 December 2025?", "small/semibold");
   P.para(none, "Switches and payouts count too.");
   P.yesNo(none, phone, answered ? "No" : undefined, refused);
   if (refused) P.wrong(none, "Choose an answer to continue.");
@@ -75,7 +75,7 @@ export function money(s, phone, { answered = false, refused = false } = {}) {
 /** The saved statement that follows an older one: what is left of its money, now that the older one holds the rest. */
 export function savedNext(s, phone) {
   P.para(s, "1 statement, nothing saved yet. FolioDash compares the share counts in your files and asks only what they do not say.", "color/text");
-  const start = part(s, "What you had put in by 31 October 2021", "The average cost is not known for these funds, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
+  const start = part(s, "Put in by 31 October 2021", "The average cost is not known for these funds, so FolioDash cannot work this out. Enter everything you paid in, minus anything you took out.");
   side(start, phone, [["Global Equity", "18˙000,00", "+420,00€"], ["Euro Bonds", "9˙000,00", "−90,00€"]].map(([name, value, gain]) =>
     (p) => amount(p, name, "No share count for this day", "Money you have put in so far", value, undefined, gain)));
   const next = part(s, "15 December 2021, already saved", "Its values stay as they are. What you paid and received now counts from 31 October 2021, so check what is left of it.");

@@ -88,7 +88,7 @@ export const cashQuestions = [
   [["Not held again: the update cannot be saved", fund(BACK, "Closed before, held again", { ask: (p, phone) => { held("No")(p, phone); hint(p, "Then this update cannot be saved. Check the file, or choose another one."); } })],
    ["Where other money moved, after Yes", (p, c) => {
      const s = card(c, p, "Nothing seems to have moved");
-     words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
+     words(s, "Did you buy or sell since 15 December 2026?", "small/semibold");
      hint(s, "Payouts count too.");
      P.yesNo(s, c.phone, "Yes");
      hint(s, "Say when and in which fund. Then enter the amounts.");
@@ -109,7 +109,7 @@ export const cashQuestions = [
   [["A first statement, with no starting amount entered", fund(HELD, undefined, { before: false, ask: (p) => money(p, "Invalid", "Money you have put in so far (EUR)", "0,00"), wrong: WRONG.opening })]],
   [["The money question left open", (p, c) => {
     const s = card(c, p, "Bought and sold");
-    words(s, "Did you buy or sell any funds since 15 December 2026?", "small/semibold");
+    words(s, "Did you buy or sell since 15 December 2026?", "small/semibold");
     P.yesNo(s, c.phone);
     instance(s, C["Disclosure row"], { Chevron: "Down", Label: "What counts as money in or out" }, full);
     hint(s, "Extra investments, partial sales, distributions, switches.");
@@ -156,7 +156,7 @@ export const cashQuestions = [
     ["notes.xlsx", "This is not an Excel file, or it is damaged.", "out"],
   ])], ["A day only you can say", (p, c) => historyList(c, step(c, p), "1 of 2 statements ready. 1 needs you.", [
     ["15 December 2026", "december.xlsx · 3 funds", "ready"],
-    ["Date to confirm", "19 december.xlsx · 3 funds", "needs", askDay(c, "Which day is this statement from?", "Its name points to 19 December 2026, but the file was made on 21 December 2026.", "19/12/2026")],
+    ["Date to confirm", "19 december.xlsx · 3 funds", "needs", askDay(c, "Which day is it from?", "Its name points to 19 December 2026, but the file was made on 21 December 2026.", "19/12/2026")],
   ])]],
   [["Two days with the same figures", (p, c) => historyList(c, step(c, p), "1 of 2 statements ready. 1 needs you.", [
     ["15 December 2026", "december.xlsx · 3 funds", "ready"],

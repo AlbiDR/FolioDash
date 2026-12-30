@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 const [A, B] = ["US0378331005", "IE0004445015"];
-const QUESTION = "Did you buy or sell any funds since 31 Oct?";
+const QUESTION = "Did you buy or sell since 31 Oct?";
 
 function ledger(): LedgerState {
   const first = applyImport(
@@ -163,7 +163,7 @@ describe("money", () => {
     );
     expect(host.querySelectorAll("input:checked, fieldset [aria-pressed='true']")).toHaveLength(0);
     await press(host, "Continue");
-    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
+    expect(heading()).toBe("Did you buy or sell since 31 Oct?");
     expect(shown().querySelector(".field-error")?.textContent).toBe("Choose yes or no.");
     await vi.waitFor(() => {
       expect(document.activeElement?.textContent).toBe("Yes");
@@ -195,7 +195,7 @@ describe("money", () => {
       expect(heard.unsaved.at(-1)).toBe(true);
     });
     await press(host, "Continue");
-    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
+    expect(heading()).toBe("Did you buy or sell since 31 Oct?");
     expect(field(host, "#manual-date").getAttribute("aria-invalid")).toBe("true");
   });
 
@@ -483,7 +483,7 @@ describe("check and save", () => {
     await check();
     await press(host, "Yes, save it");
     expect(heard.recorded).toBe(1);
-    expect(heading()).toBe("Did you buy or sell any funds since 31 Oct?");
+    expect(heading()).toBe("Did you buy or sell since 31 Oct?");
     expect(host.querySelectorAll("input:checked, fieldset [aria-pressed='true']")).toHaveLength(0);
   });
 });
