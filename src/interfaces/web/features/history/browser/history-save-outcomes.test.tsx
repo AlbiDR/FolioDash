@@ -4,17 +4,19 @@ import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RecordResult } from "../../../../../applications/import/import-model";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { command, euros } from "../../../../../../tests/fixtures/ledger-builders";
 import {
   CHECK_RESULTS,
+  ISIN,
   OTHER_WORKBOOK,
   RECORD_RESULTS,
   WORKBOOK,
   answeringSave,
   foundNowhere,
   oneMonth,
+  statementOf,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { HISTORY_FILE } from "../../../../../../tests/fixtures/saves/history-file";
 import { chooseFile, field, offers, press, pressTwice, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { HistoryView } from "../history-view";
@@ -29,6 +31,21 @@ afterEach(() => {
 });
 
 const CHECK = "Check what happened";
+/** One January statement carrying its bank sheet: a save into an empty ledger, an attachment into one that holds it. */
+const FILE = JSON.stringify({
+  kind: "foliodash-history",
+  version: 1,
+  statements: [
+    {
+      commandId: "synthetic-history-1",
+      date: "2026-01-31",
+      statement: statementOf(1000),
+      commands: [command(ISIN, "Start", { openingNetInvested: euros(900) })],
+      source: { sheetName: "Synthetic sheet", sheet: { rows: [], date1904: false } },
+    },
+  ],
+});
+
 async function runWith(
   kind: "save" | "attach",
   result: () => RecordResult | Promise<RecordResult>,
@@ -55,7 +72,7 @@ async function runWith(
   };
   connect(WORKBOOK);
   await settle();
-  await chooseFile(host, "#history-file", HISTORY_FILE);
+  await chooseFile(host, "#history-file", FILE);
   await expect.poll(() => offers(host)).toHaveLength(1);
   await start(
     host,

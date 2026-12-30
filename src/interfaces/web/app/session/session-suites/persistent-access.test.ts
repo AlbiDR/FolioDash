@@ -1,5 +1,3 @@
-import type { RestClient } from "../../../../../adapters/google/rest";
-import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { createGoogleSessionStore } from "../../../../../adapters/browser/connection/google-session";
 import { describe, expect, it } from "vitest";
 import { january, february, memory, world, saved } from "../../../../../../tests/fixtures/session/session-test-support";
@@ -100,70 +98,74 @@ describe("persistent Google access and two-device freshness", () => {
   });
 });
 
-/** Google with one read held back: the answer to the next read of values waits until it is let go. */
-function heldRead(google: FakeGoogle) {
-  let held = false;
-  let entered: () => void = () => undefined;
-  let release: () => void = () => undefined;
-  const reading = new Promise<void>((resolve) => {
-    entered = resolve;
-  });
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const rest: RestClient = async (request) => {
-    const response = await google.client(request);
-    if (held && request.method === "GET" && request.url.includes("/values/")) {
-      held = false;
-      entered();
-      await gate;
-    }
-    return response;
-  };
-  return {
-    rest,
-    reading,
-    holdNext: () => {
-      held = true;
-    },
-    release: () => {
-      release();
-    },
-  };
-}
-
 describe("out-of-order Google reads", () => {
   it("does not misreport a successful manual read as rejected sign-in when a newer background check wins", async () => {
     const { google, make } = world();
-    const slow = heldRead(google);
-    const session = make({ rest: slow.rest });
+    let delayNext = false;
+    let entered: (() => void) | undefined;
+    let release: (() => void) | undefined;
+    const reading = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const session = make({
+      rest: async (request) => {
+        const response = await google.client(request);
+        if (delayNext && request.method === "GET" && request.url.includes("/values/")) {
+          delayNext = false;
+          entered?.();
+          await gate;
+        }
+        return response;
+      },
+    });
     await session.connect();
     await session.idle();
-    slow.holdNext();
+    delayNext = true;
     const manual = session.refresh();
-    await slow.reading;
+    await reading;
     await session.refreshIfNeeded();
-    slow.release();
+    release?.();
     expect(await manual).toEqual({ status: "superseded" });
     expect(session.state.connection).toBe("connected");
   });
 
   it("does not let an older background response replace a newer manual refresh", async () => {
     const { google, make } = world();
-    const slow = heldRead(google);
-    const session = make({ rest: slow.rest });
+    let delayNext = false;
+    let entered: (() => void) | undefined;
+    let release: (() => void) | undefined;
+    const reading = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const session = make({
+      rest: async (request) => {
+        const response = await google.client(request);
+        if (delayNext && request.method === "GET" && request.url.includes("/values/")) {
+          delayNext = false;
+          entered?.();
+          await gate;
+        }
+        return response;
+      },
+    });
     await session.connect();
     await saved(session, january);
     await session.idle();
-    slow.holdNext();
+    delayNext = true;
     const background = session.refreshIfNeeded();
-    await slow.reading;
+    await reading;
     const other = world({ google, store: memory() });
     const laptop = other.make({ newId: () => `laptop-${String(++other.log.ids).padStart(6, "0")}` });
     await laptop.connect();
     expect((await saved(laptop, february)).status).toBe("recorded");
     expect((await session.refresh()).status).toBe("connected");
-    slow.release();
+    release?.();
     await background;
     expect(session.state.ledger.snapshots).toHaveLength(2);
     expect(session.state.connection).toBe("connected");

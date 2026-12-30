@@ -15,7 +15,6 @@ import {
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
-import { accountActions } from "../../../../../../tests/fixtures/account-actions";
 import { offers, openRows, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
@@ -45,10 +44,12 @@ const YES = "Yes, replace it";
 const CHECK = "Check what happened";
 const RESTORE = "Restore from this device";
 
+const unused = () => Promise.reject(new Error("The test did not expect this action."));
+
 async function open(
   state: SessionState,
   revisionSave: ReturnType<typeof answeringSave>["save"],
-  restore?: () => Promise<RestoreOutcome>,
+  restore: () => Promise<RestoreOutcome> = unused,
 ): Promise<void> {
   render(
     <AccountView
@@ -56,7 +57,26 @@ async function open(
       now={1_700_000_000_000}
       clientConfigured
       revisionSave={revisionSave}
-      actions={accountActions(restore === undefined ? {} : { restore })}
+      actions={{
+        connect: unused,
+        refresh: unused,
+        reconnect: unused,
+        restore,
+        verify: unused,
+        tidy: unused,
+        forget: () => undefined,
+        checkPrices: () => Promise.resolve(),
+        addPriceKey: unused,
+        removePriceKey: unused,
+        checkBackups: () => Promise.resolve(),
+        chooseBackups: () => Promise.resolve(true),
+        backUp: () => Promise.resolve({ status: "superseded" }),
+        restoreBackup: () => Promise.resolve({ status: "superseded" }),
+        useSheet: () => Promise.resolve({ status: "superseded" }),
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
+        setClientId: () => false,
+      }}
     />,
     host,
   );

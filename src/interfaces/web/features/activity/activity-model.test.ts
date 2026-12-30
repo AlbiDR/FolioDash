@@ -7,7 +7,14 @@ import {
   type ExpenseDay,
 } from "../../../../core/expenses/work-expenses";
 import { parseIsoDate, type IsoDate } from "../../../../core/values/iso-date";
-import { activityRows, activityTotals, parseActivitySort, shownSort, type ActivityOptions } from "./activity-model";
+import {
+  activityRows,
+  activityTotals,
+  parseActivitySort,
+  parseActivityStatus,
+  shownSort,
+  type ActivityOptions,
+} from "./activity-model";
 
 // Synthetic days in cents. 2026-11-09 is a Monday.
 function isoDate(text: string): IsoDate {
@@ -117,6 +124,8 @@ describe("activityTotals", () => {
 
 describe("option parsing", () => {
   it("falls back to the default for unknown values", () => {
+    expect(parseActivityStatus("complete")).toBe("complete");
+    expect(parseActivityStatus("refunds")).toBe("all");
     expect(parseActivitySort("largest")).toBe("largest");
     expect(parseActivitySort("random")).toBe("newest");
   });

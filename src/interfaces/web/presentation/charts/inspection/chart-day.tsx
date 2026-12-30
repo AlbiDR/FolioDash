@@ -2,6 +2,9 @@ import type { JSX } from "preact";
 import { dateDigitParts, type IsoDate } from "../../../../../core/values/iso-date";
 import "../chart-inspection.css";
 
+/** The parts of a chart's day, each in a slot of its own; a part that changes is the only one that moves. */
+export type ChartDayPart = "day" | "month" | "year";
+
 /**
  * A chart's day in fixed slots: two digits for the day, a month as wide as the widest month, and the year, each in
  * tabular figures. Every day therefore takes exactly the same width, so the popups never resize or re-centre while a

@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { OPENING, februarySheet } from "../../../../../../tests/fixtures/saved-months";
-import {
-  bankFebruary as february,
-  bankJanuary as january,
-  monthFrom,
-} from "../../../../../../tests/fixtures/session/bank-months";
-import { saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
+import { OPENING, februarySheet, januarySheet } from "../../../../../../tests/fixtures/saved-months";
+import { date, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
+import type { RecordRequest } from "../../../../../applications/import/import-model";
+import type { RawSheet } from "../../../../../core/statements/raw-sheet";
+import { ZERO_CENTS } from "../../../../../core/values/money";
+import { interpretStatement } from "../interpret-statement";
 import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
+
+/** A month as an import saves it, with the bank statement it came from. */
+function month(day: string, sheet: RawSheet, commands: RecordRequest["commands"]): RecordRequest {
+  const read = interpretStatement(sheet);
+  if (!read.ok) throw new Error("setup failed");
+  return { date: date(day), statement: read.statement, commands, source: { sheetName: "S", sheet } };
+}
+const january = month("2026-01-31", januarySheet(), OPENING);
+const february = month(
+  "2026-02-28",
+  februarySheet(),
+  OPENING.map(({ isin }) => ({ isin, action: "Keep", moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "" })),
+);
 
 const ARCHIVE = /^POST \/v4\/spreadsheets\/sheet-[^/]+:batchUpdate$/u;
 const archiveOf = (google: FakeGoogle) =>
@@ -107,7 +119,7 @@ describe("the statement archive in a session", () => {
     await session.idle();
     const before = JSON.stringify(google.tab(archiveOf(google)?.id ?? "", "Bank 2026-01-31")?.rows);
     const revised = await session.save.revise?.(
-      { kind: "replace", of: january.date, ...monthFrom("2026-01-31", februarySheet(), OPENING) },
+      { kind: "replace", of: january.date, ...month("2026-01-31", februarySheet(), OPENING) },
       "replace-1",
       session.state.ledger.revision,
     );

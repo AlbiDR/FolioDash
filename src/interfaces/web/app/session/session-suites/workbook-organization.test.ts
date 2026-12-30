@@ -16,7 +16,7 @@ import { addBankTabs } from "../../../../../adapters/google/synthetic/older-shee
 import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
 import { presentStatement } from "../../../../../adapters/fideuram/fideuram-presentation";
 import { type FakeTab, copyTab } from "../../../../../adapters/google/synthetic/fake-google-model";
-import { monthFrom } from "../../../../../../tests/fixtures/session/bank-months";
+import { interpretStatement } from "../interpret-statement";
 import {
   date,
   ISIN,
@@ -97,7 +97,14 @@ describe("automatic spreadsheet organization", () => {
     const session = make();
     await session.connect();
     const sheet = syntheticSheet();
-    await saved(session, monthFrom("2026-01-31", sheet, OPENING));
+    const interpreted = interpretStatement(sheet);
+    if (!interpreted.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: interpreted.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet },
+    });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
     await addBankTabs(google, id, presentStatement);
@@ -132,7 +139,15 @@ describe("automatic spreadsheet organization", () => {
     await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
-    await saved(session, monthFrom("2026-01-31", syntheticSheet(), OPENING));
+    const sheet = syntheticSheet();
+    const interpreted = interpretStatement(sheet);
+    if (!interpreted.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: interpreted.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet },
+    });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
     await addBankTabs(google, id, presentStatement);

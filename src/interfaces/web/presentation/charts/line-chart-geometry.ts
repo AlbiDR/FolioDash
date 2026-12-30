@@ -135,6 +135,13 @@ export function unplotted(entry: ChartSeries): PlottedSeries {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TICK_TARGET = 5;
+/** Use the zero value when it is on the displayed axis, otherwise the nearest plot edge. */
+export function arrivalBaseline(geometry: ChartGeometry): number {
+  const [low, high] = geometry.domain?.value ?? [0, 1];
+  const zero = Math.min(1, Math.max(0, high / (high - low)));
+  return geometry.plot.top + geometry.plot.height * zero;
+}
+
 /** Headroom above the highest and below the lowest value, as a share of the range: just enough that a stroke on the edge is not clipped. */
 const VALUE_BUFFER = 0.01;
 

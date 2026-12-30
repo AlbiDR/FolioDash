@@ -4,7 +4,6 @@ import { render } from "preact";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { ConnectOutcome, SessionState } from "../../../../../applications/session/session-model";
 import { oneMonth } from "../../../../../../tests/fixtures/saves/outcomes";
-import { accountActions } from "../../../../../../tests/fixtures/account-actions";
 import { press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../app/styles/forms-and-buttons.css";
@@ -39,6 +38,7 @@ const STATE: SessionState = {
   sheet: "ok",
   trailingRows: 0,
 };
+const unused = () => Promise.reject(new Error("The test did not expect this action."));
 
 function open(state: SessionState = STATE, more: Partial<AccountViewProps> = {}): void {
   render(
@@ -46,7 +46,26 @@ function open(state: SessionState = STATE, more: Partial<AccountViewProps> = {})
       state={state}
       now={1_700_000_000_000}
       clientConfigured
-      actions={accountActions({ refresh: () => new Promise<ConnectOutcome>(() => undefined) })}
+      actions={{
+        connect: unused,
+        refresh: () => new Promise<ConnectOutcome>(() => undefined),
+        reconnect: unused,
+        restore: unused,
+        verify: unused,
+        tidy: unused,
+        forget: () => undefined,
+        checkPrices: () => Promise.resolve(),
+        addPriceKey: unused,
+        removePriceKey: unused,
+        checkBackups: () => Promise.resolve(),
+        chooseBackups: () => Promise.resolve(true),
+        backUp: () => Promise.resolve({ status: "superseded" }),
+        restoreBackup: () => Promise.resolve({ status: "superseded" }),
+        useSheet: () => Promise.resolve({ status: "superseded" }),
+        checkFolder: () => Promise.resolve(),
+        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
+        setClientId: () => false,
+      }}
       {...more}
     />,
     host,

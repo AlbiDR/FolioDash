@@ -168,3 +168,18 @@ export function isIdentity(map: MorphTransform): boolean {
     Math.abs(map.translateY) < 1e-6
   );
 }
+
+/**
+ * The transform that places the next geometry's drawing where the previous one
+ * was. Animating it back to the identity morphs the lines between two sets of
+ * axes. Both axes are linear, so the map is exact at its ends and between them;
+ * the settled chart is the next geometry itself, unchanged. Returns null when
+ * either chart is empty, the axes cannot be compared, or nothing would move.
+ */
+export function morphTransform(previous: ChartGeometry, next: ChartGeometry): MorphTransform | null {
+  const from = viewOf(previous);
+  const to = viewOf(next);
+  if (from === null || to === null) return null;
+  const map = mapTo(to, from);
+  return isIdentity(map) ? null : map;
+}

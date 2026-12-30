@@ -59,6 +59,10 @@ export function expenseLabel(index: number): string {
   return EXPENSE_LABELS[index] ?? "";
 }
 
+export function parseActivityStatus(value: string): ActivityStatus {
+  return optionOf(ACTIVITY_STATUSES, value) ?? "all";
+}
+
 export function parseActivitySort(value: string): ActivitySort {
   return optionOf(ACTIVITY_SORTS, value) ?? "newest";
 }

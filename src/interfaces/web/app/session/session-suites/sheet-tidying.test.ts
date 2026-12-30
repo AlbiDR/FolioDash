@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { OPENING } from "../../../../../../tests/fixtures/saved-months";
+import { OPENING, februarySheet, januarySheet } from "../../../../../../tests/fixtures/saved-months";
 import { syntheticSheet } from "../../../../../../tests/fixtures/synthetic-fideuram-sheet";
+import { planImport } from "../../../../../core/statements/import-plan";
 import { LEDGER_TAB, VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
+import type { FundCommand } from "../../../../../core/statements/import-plan";
 import { saveAndShow } from "../../../../../../tests/fixtures/google-adapters/direct-expenses-support";
 import { parseExpenseAmounts } from "../../../../../core/expenses/work-expenses";
 import { saveExpense, EXPENSE_LOG_TITLE, EXPENSE_VIEW_TITLE } from "../../../../../adapters/google/direct-expenses";
+import { ZERO_CENTS } from "../../../../../core/values/money";
 import { addBankTabs } from "../../../../../adapters/google/synthetic/older-sheet";
 import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
 import { presentStatement } from "../../../../../adapters/fideuram/fideuram-presentation";
-import { bankFebruary, bankJanuary, monthFrom } from "../../../../../../tests/fixtures/session/bank-months";
+import { interpretStatement } from "../interpret-statement";
 import { date, january, world, saved } from "../../../../../../tests/fixtures/session/session-test-support";
 
 describe("tidying the sheet", () => {
@@ -17,7 +20,15 @@ describe("tidying the sheet", () => {
     await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
-    await saved(session, monthFrom("2026-01-31", syntheticSheet(), OPENING));
+    const sheet = syntheticSheet();
+    const read = interpretStatement(sheet);
+    if (!read.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: read.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet },
+    });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
     await addBankTabs(google, id, presentStatement);
@@ -113,7 +124,15 @@ describe("tidying the sheet", () => {
     const { google, make } = world();
     const session = make();
     await session.connect();
-    await saved(session, monthFrom("2026-01-31", syntheticSheet(), OPENING));
+    const sheet = syntheticSheet();
+    const read = interpretStatement(sheet);
+    if (!read.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: read.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet },
+    });
     await session.idle();
     google.faults.push({ match: /:batchUpdate$/u, status: 503 });
     expect((await session.tidySheet()).status).toBe("failed");
@@ -125,8 +144,28 @@ describe("the readable tabs and summary are written once after a run of saves", 
     const { google, make } = world();
     const session = make();
     await session.connect();
-    await saved(session, bankJanuary);
-    await saved(session, bankFebruary);
+    const first = interpretStatement(januarySheet());
+    const second = interpretStatement(februarySheet());
+    if (!first.ok || !second.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: first.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet: januarySheet() },
+    });
+    const keeps = planImport(session.state.ledger, second.statement).map((row): FundCommand => ({
+      isin: row.isin,
+      action: "Keep",
+      moneyIn: ZERO_CENTS,
+      moneyOut: ZERO_CENTS,
+      comment: "",
+    }));
+    await saved(session, {
+      date: date("2026-02-28"),
+      statement: second.statement,
+      commands: keeps,
+      source: { sheetName: "S", sheet: februarySheet() },
+    });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
     // The summary is one batch after the run of saves; the archive's two pages share another.
@@ -143,13 +182,32 @@ describe("the readable tabs and summary are written once after a run of saves", 
     await ensureWorkbook(google.client, google.token);
     const session = make();
     await session.connect();
-    await saved(session, bankJanuary);
+    const first = interpretStatement(januarySheet());
+    const second = interpretStatement(februarySheet());
+    if (!first.ok || !second.ok) throw new Error("setup failed");
+    await saved(session, {
+      date: date("2026-01-31"),
+      statement: first.statement,
+      commands: OPENING,
+      source: { sheetName: "S", sheet: januarySheet() },
+    });
     await session.idle();
     const id = session.state.workbook?.id ?? "";
     await addBankTabs(google, id, presentStatement);
     // Google refuses the single atomic view batch.
     google.faults.push({ match: /:batchUpdate$/u, status: 429, append: false });
-    await saved(session, bankFebruary);
+    await saved(session, {
+      date: date("2026-02-28"),
+      statement: second.statement,
+      commands: planImport(session.state.ledger, second.statement).map((row): FundCommand => ({
+        isin: row.isin,
+        action: "Keep",
+        moneyIn: ZERO_CENTS,
+        moneyOut: ZERO_CENTS,
+        comment: "",
+      })),
+      source: { sheetName: "S", sheet: februarySheet() },
+    });
     await session.idle();
     expect(google.tab(id, "Bank 2026-02-28")).toBeUndefined();
     await session.idle();
