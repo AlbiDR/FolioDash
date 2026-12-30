@@ -20,7 +20,7 @@ Hide amounts retains the editor's five fields, optional group, date controls, fo
 
 ## Words for a day
 
-One meaning has one word (owner, 2026-12-30). A **complete** day has every daily cost, or an optional one. An **incomplete** day misses a daily cost. A **recorded** day is any day with an amount, complete or not, so "Recorded days" counts both. **Needs attention** gathers incomplete days and days saved in two versions. The readable tab in the Google spreadsheet still has its earlier labels (Average daily, Total yearly, partial).
+One meaning has one word (owner, 2026-12-30). A **complete** day has every daily cost, or an optional one. An **incomplete** day misses a daily cost. A **recorded** day is any day with an amount, complete or not, so "Recorded days" counts both. **Needs attention** gathers incomplete days and days saved in two versions. The readable tab in the Google spreadsheet uses the same words; it is written whole each time, so an older tab gets them at its next rebuild.
 
 ## Versioned reporting choices
 
@@ -80,7 +80,7 @@ Consented workbook restoration includes cached expense correction history when a
 
 ## Day meaning and save state
 
-Day meaning and save state are independent. A saved partial day still needs review, and a complete unsaved draft is not part of any report. The account source chip describes the connection and stands for neither.
+Day meaning and save state are independent. A saved incomplete day still needs its missing costs, and a complete unsaved draft is not part of any report. The account source chip describes the connection and stands for neither.
 
 | Day meaning                                        | Shown as                                   | Amount treatment                                        |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------- |

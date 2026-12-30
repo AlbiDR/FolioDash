@@ -48,15 +48,15 @@ describe("direct work expense records", () => {
     expect(view[3]?.[5]).toBe("Dinner (optional)");
     expect(view[3]?.[6]).toBe("Other expenses (optional)");
     expect(view[4]?.slice(2, 7)).toEqual([1, 7, 1, "", ""]);
-    expect(view[4]?.[8]).toBe("Recorded workday");
-    expect(view.find((row) => row[1] === "Average daily")?.[2]).toBe(10.5);
-    expect(view.find((row) => row[1] === "Total yearly")?.[2]).toBe(21);
+    expect(view[4]?.[8]).toBe("Complete");
+    expect(view.find((row) => row[1] === "Daily average")?.[2]).toBe(10.5);
+    expect(view.find((row) => row[1] === "Year total")?.[2]).toBe(21);
     expect(canonicalJson(required(google.tab(id, EXPENSE_LOG_TITLE)).rows)).toBe(rowsBefore);
     const after = await readExpenses(google.client, google.token, id, true);
     expect(after.status === "ok" && encodeExpenseBackup(after.commands)).toBe(backupBefore);
     expect(after.status === "ok" && after.days[0]?.amounts).toEqual([100, 700, 100, null, null]);
   });
-  it("shows optional-only days as recorded while retaining blanks and backup bytes", async () => {
+  it("shows optional-only days as complete while retaining blanks and backup bytes", async () => {
     const { google, id } = await setup();
     await saveExpense(
       google.client,
@@ -80,10 +80,10 @@ describe("direct work expense records", () => {
     ).toBe(true);
     const view = required(google.tab(id, EXPENSE_VIEW_TITLE)).rows;
     expect(view[4]?.slice(2, 7)).toEqual(["", "", "", 15, ""]);
-    expect(view[4]?.[8]).toBe("Recorded workday");
+    expect(view[4]?.[8]).toBe("Complete");
     expect(view[5]?.slice(2, 7)).toEqual(["", "", "", "", 0]);
-    expect(view[5]?.[8]).toBe("Recorded workday");
-    expect(view.find((row) => row[1] === "Average daily")?.[2]).toBe(7.5);
+    expect(view[5]?.[8]).toBe("Complete");
+    expect(view.find((row) => row[1] === "Daily average")?.[2]).toBe(7.5);
     expect(canonicalJson(required(google.tab(id, EXPENSE_LOG_TITLE)).rows)).toBe(rowsBefore);
     const after = await readExpenses(google.client, google.token, id, true);
     expect(after.status === "ok" && encodeExpenseBackup(after.commands)).toBe(backupBefore);
@@ -264,13 +264,13 @@ describe("direct work expense records", () => {
     expect(rows[4]?.[8]).toBe("No onsite work");
     expect(rows[5]?.[7]).toBe(0);
     for (const label of [
-      "Average daily",
-      "Average weekly",
-      "Average monthly",
-      "Total yearly",
+      "Daily average",
+      "Weekly average",
+      "Monthly average",
+      "Year total",
       "Yearly projection (estimate)",
     ])
       expect(rows.some((row) => row[1] === label)).toBe(true);
-    expect(rows.find((row) => row[1] === "Average daily")?.[2]).toBe(0);
+    expect(rows.find((row) => row[1] === "Daily average")?.[2]).toBe(0);
   });
 });

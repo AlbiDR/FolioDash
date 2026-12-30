@@ -31,8 +31,8 @@ export function buildExpenseView(
   const money = (amount: EuroCents | null): GridCell => (amount === null ? plainCell("") : euroCell(amount));
   const startDate = days.toSorted((left, right) => left.date.localeCompare(right.date))[0]?.date ?? null;
   const descriptions = {
-    complete: "Recorded workday",
-    partial: "Needs review; amount recorded so far",
+    complete: "Complete",
+    partial: "Incomplete; amount recorded so far",
     "no-work": "No onsite work",
     "not-entered": "Not entered yet",
     future: "Future date",
@@ -78,7 +78,7 @@ export function buildExpenseView(
       plainCell(
         unresolved
           ? "Resolve conflicting versions first"
-          : `${String(total.partialDays)} partial day(s); sum of entered amounts`,
+          : `${String(total.partialDays)} incomplete day(s); sum of entered amounts`,
       ),
     ]);
   }
@@ -98,10 +98,10 @@ export function buildExpenseView(
       const unresolved = conflicts.some((conflict) => Number(conflict.date.slice(0, 4)) === year);
       rows.push([plainCell(String(year), "strong")]);
       const metrics = [
-        ["Average daily", report.averageDaily],
-        ["Average weekly", report.averageWeekly],
-        ["Average monthly", report.averageMonthly],
-        ["Total yearly", report.totalYearly],
+        ["Daily average", report.averageDaily],
+        ["Weekly average", report.averageWeekly],
+        ["Monthly average", report.averageMonthly],
+        ["Year total", report.totalYearly],
         ["Yearly projection (estimate)", report.yearlyProjection],
       ] as const;
       for (const [label, amount] of metrics)
