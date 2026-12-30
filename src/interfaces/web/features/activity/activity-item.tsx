@@ -71,6 +71,8 @@ export const ActivityItemRow = memo(
   function ActivityItemRow(props: {
     readonly item: ActivityItem;
     readonly motion: Motion;
+    /** The five amounts of a day are drawn: without room for them they are not made at all. */
+    readonly columns: boolean;
     readonly onMonth: (month: IsoDate) => void;
   }): JSX.Element {
     const { item, motion, onMonth } = props;
@@ -129,7 +131,7 @@ export const ActivityItemRow = memo(
             <LengthStages words={missingWords(row.missing)} beside={[MOST_MISSING]} />
           )
         }
-        columns={<CategoryCells row={row} />}
+        columns={props.columns && <CategoryCells row={row} />}
         state={
           <StatusTag tone={row.complete ? "done" : "review"}>{row.complete ? "Complete" : "Incomplete"}</StatusTag>
         }
@@ -137,5 +139,6 @@ export const ActivityItemRow = memo(
       />
     );
   },
-  (before, after) => before.motion === after.motion && sameItem(before.item, after.item),
+  (before, after) =>
+    before.motion === after.motion && before.columns === after.columns && sameItem(before.item, after.item),
 );

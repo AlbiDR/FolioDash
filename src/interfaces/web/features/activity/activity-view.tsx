@@ -23,6 +23,7 @@ import { useStepCamera } from "../../shared/motion/step/step-camera";
 import { ChangeCue } from "../../shared/ui/change-cue";
 import { EmptyNote } from "../../shared/ui/empty-note";
 import { RangeSelector } from "../../shared/ui/range-selector";
+import { useMediaQuery } from "../../shared/ui/use-media-query";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { ActivityItemRow } from "./activity-item";
 import {
@@ -117,6 +118,8 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   const [query, setQuery] = useKept("activity-search", "");
   const [sort, setSort] = useKept<ActivitySort>("activity-sort", "newest");
   const hidden = usePrivacy();
+  // The list has room for a day's five amounts from 44rem (activity.css), which no narrower window can give it.
+  const wide = useMediaQuery("(min-width: 44rem)");
   // Where rows cannot be ordered by size the chosen sort is kept, and comes back once they can.
   const order = listSort({ show, sort, amountsHidden: hidden });
 
@@ -194,6 +197,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
     <ListGroup
       key={`${show} ${group.start}`}
       title={group.title}
+      rows={group.items.length}
       note={
         show === "expenses" ? countOf(group.items.filter((item) => !leaving.has(item.key)).length, "day") : undefined
       }
@@ -205,6 +209,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             key={item.key}
             item={item}
             motion={leaving.has(item.key) ? "leaving" : fresh.has(item.key) ? "new" : ""}
+            columns={wide}
             onMonth={openMonth}
           />
         ))}

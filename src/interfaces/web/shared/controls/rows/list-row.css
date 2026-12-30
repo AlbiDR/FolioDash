@@ -95,7 +95,9 @@
   font-weight: var(--weight-regular);
 }
 .shell .list-row.list-row-opens.list-row-with-icon {
-  grid-template-columns: [icon] auto [words] minmax(0, 1fr) [figure] auto [end] auto;
+  grid-template-columns:
+    [icon] auto [words] minmax(0, 1fr)
+    [figure] auto [end] auto;
 }
 .list-row-opens > svg {
   grid-area: 1 / end / span 2;
@@ -108,4 +110,30 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding-block: var(--space-3) var(--space-2);
+}
+
+/* One group of a long list. Its height is known from its rows before they are drawn, so the page keeps its length and nothing
+ * jumps under a scroll: its head and its rows are given the heights the room is counted with, a hair over what their words
+ * take, because each browser rounds those differently. Both are whole pixels at the usual text size: a part of a
+ * pixel is rounded for each row and would add up. A list whose rows have another height sets --row-height. An undrawn
+ * group clips at its edge, so the edge stands outside the tint and the focus ring of a row. */
+.list-group-long {
+  --head-height: 2.75rem;
+  --row-height: 4.1875rem;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--head-height) + var(--rows) * var(--row-height));
+  margin-inline: calc(-1 * var(--space-3));
+  margin-block-end: calc(-1 * var(--space-1));
+  padding-inline: var(--space-3);
+  padding-block-end: var(--space-1);
+}
+.list-group-long > .list-group-head {
+  min-height: var(--head-height);
+}
+.list-group-long .list-row {
+  min-height: var(--row-height);
+}
+/* The line above it belongs to its place. */
+.list-group-long .list-row-place > .list-row {
+  min-height: calc(var(--row-height) - 1px);
 }

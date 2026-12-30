@@ -76,6 +76,8 @@ const ABOVE_PAGE = ".content-inner > :not(#main-content, .shell-footer)";
 const NAVIGATION = ".main-nav";
 /** Parts never searched for arranged children: their rows and marks have motion of their own. */
 const UNARRANGED = new Set(["TABLE", "svg", "CANVAS", "SELECT"]);
+/** How long the page keeps its size before a change of its content is over, in milliseconds. */
+const STILL_MS = 120;
 const DEPTH = 4;
 const MOST = 400;
 
@@ -128,7 +130,9 @@ export function arrangedParts(): HTMLElement[] {
       if (found.length >= MOST || !(child instanceof HTMLElement)) continue;
       if (arranges) found.push(child);
       if (depth >= DEPTH || UNARRANGED.has(child.tagName) || child.children.length === 0) continue;
-      const display = getComputedStyle(child).display;
+      const { display, contentVisibility } = getComputedStyle(child);
+      // A group of a long list is one column, and looking into one that is out of sight makes the browser lay it out.
+      if (contentVisibility === "auto") continue;
       visit(child, depth + 1, display.includes("grid") || display.includes("flex"));
     }
   };
@@ -266,8 +270,9 @@ export function finishCarries(): void {
  * Carries the page's parts across a breakpoint when the window or device changes width, such as a window dragged past
  * a column count or a tablet turned, instead of letting them jump to their new rows and columns. Charts redraw at the
  * new width in the same frame (presentation/charts/sizing/use-chart-size.ts), so no layout hold is announced. Where every
- * part is laid out is recorded whenever the window, the page or one of its sections changes size, a page change
- * included, and a breakpoint crossed during a sidebar slide while the page stands at its top. Reduced motion and a
+ * part is laid out is recorded on every frame that changes the width. A change of content, a page change included, is
+ * recorded once, when the page has kept its size for a moment: a card that eases to its height changes it on every
+ * frame, and measuring the whole page each time cost more than drawing it. A breakpoint crossed during a sidebar slide while the page stands at its top. Reduced motion and a
  * hidden page leave the change at once, and turning reduced motion on ends any carry under way. Returns the way to stop
  * watching.
  */
@@ -277,9 +282,14 @@ export function watchArrangement(): () => void {
   // The page and its sections are watched as well as the window: the page may scroll inside the shell, so a section
   // growing, such as a chart taking its height, need not change the size of the document.
   const sections = new Set<Element>();
+  /** The page has kept its size since its content changed, so the next answer of the observer records it. */
+  let still = false;
+  let waiting = 0;
   // Only ever called from the observer, after layout: reading where everything is forces no extra style or layout
   // work, which would otherwise start transitions earlier than the page's own next frame.
   const record = (): void => {
+    clearTimeout(waiting);
+    still = false;
     const parts = arrangedParts();
     places = placesOf(parts);
     for (const section of sections) {
@@ -310,11 +320,24 @@ export function watchArrangement(): () => void {
     if (now !== width) {
       width = now;
       if (!document.hidden) carryJumps(places);
-    } else {
-      // A change of content: keep running carries on course as the layout settles under them.
-      followCarries();
+      record();
+      return;
     }
-    record();
+    // A change of content: keep running carries on course as the layout settles under them.
+    followCarries();
+    // A page that has just opened has no places yet, and the sidebar can be pressed at once.
+    const known = [...sections].some((section) => section.isConnected);
+    if (still || !known) {
+      record();
+      return;
+    }
+    clearTimeout(waiting);
+    waiting = window.setTimeout(() => {
+      still = true;
+      // Watched anew, the observer answers once more, after the layout of the next frame.
+      observer.unobserve(document.body);
+      observer.observe(document.body);
+    }, STILL_MS);
   };
   const observer = new ResizeObserver(resized);
   observer.observe(document.documentElement);
@@ -324,6 +347,7 @@ export function watchArrangement(): () => void {
     if (reduced) finishCarries();
   });
   return () => {
+    clearTimeout(waiting);
     stopListening();
     observer.disconnect();
     stopFollowing();

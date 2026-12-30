@@ -111,6 +111,9 @@
 .activity-list > .card-head + .activity-days > .list-group:first-child > .list-group-head {
   padding-top: var(--space-1);
 }
+.activity-list > .card-head + .activity-days > .list-group:first-child {
+  --head-height: 2rem;
+}
 /* Every row keeps the same room for its state and a usual amount, so the words before them shorten together. */
 @container activity-list (min-width: 20rem) {
   .activity-row .list-row-state {
@@ -127,6 +130,11 @@
     grid-template-columns: [icon words] minmax(0, 1fr) [figure] auto [end] auto;
   }
 }
+/* While a person types in the search, and as long as it holds a word, rows glide from one month to another, so no group may
+ * clip them. */
+.activity-dashboard:has(.activity-search input:is(:focus, :not(:placeholder-shown))) .list-group {
+  content-visibility: visible;
+}
 .activity-columns,
 .activity-categories {
   display: none;
@@ -140,6 +148,9 @@
   }
   .activity-list .activity-day {
     align-items: center;
+  }
+  .activity-list .list-group:has(> .list-rows > .activity-day) {
+    --row-height: 2.75rem;
   }
   .activity-day > :is(.list-row-words, .list-row-state, .list-row-figure) {
     grid-area: auto;

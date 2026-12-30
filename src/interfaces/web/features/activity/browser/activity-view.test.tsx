@@ -108,6 +108,8 @@ it("keeps a filtered day while it fades, out of reach, then glides the others wi
   // A row out of sight takes its place without a glide.
   card?.scrollIntoView();
   const search = host.querySelector('input[type="search"]') as HTMLInputElement;
+  // A person has the cursor in the search before a letter arrives, which draws every month.
+  search.focus({ preventScroll: true });
   search.value = "9 Nov";
   search.dispatchEvent(new Event("input", { bubbles: true }));
   await vi.waitFor(() => {

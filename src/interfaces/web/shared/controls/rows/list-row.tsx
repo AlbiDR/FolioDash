@@ -83,7 +83,8 @@ export function ListRow({
 
 /**
  * The rows that belong together in a list, under the name they share and a short note beside it, such as how many they
- * are.
+ * are. In a long list say how many `rows` each group has: the browser then leaves one that is out of sight undrawn, at the
+ * height those rows will take, until it is about to come into sight. It stays in the page for a search and a screen reader.
  *
  * @catalogue Layout and navigation
  * @instead a heading row and a list drawn by hand
@@ -91,10 +92,15 @@ export function ListRow({
 export function ListGroup(props: {
   readonly title: string;
   readonly note?: ComponentChildren;
+  readonly rows?: number;
   readonly children: ComponentChildren;
 }): JSX.Element {
   return (
-    <section class="list-group" aria-label={props.title}>
+    <section
+      class={props.rows === undefined ? "list-group" : "list-group list-group-long"}
+      style={props.rows === undefined ? undefined : { "--rows": String(props.rows) }}
+      aria-label={props.title}
+    >
       <header class="list-group-head">
         <b class="list-row-title">{props.title}</b>
         {props.note !== undefined && <small class="list-row-detail">{props.note}</small>}

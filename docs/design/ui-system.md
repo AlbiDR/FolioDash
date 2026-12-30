@@ -626,6 +626,7 @@ Owner request: a second page that repeats Expenses has no reason of its own. Act
 - **Largest first** is offered for Portfolio and for Expenses, not for All, and never while amounts are hidden.
 - **Length Stages:** the line under a fund's name, the costs a day misses, and "Put in by your first statement" ("Put in at the start").
 - **Ways in:** About this data on Portfolio has a row to it.
+- **A long list costs what is seen of it.** `ListGroup` takes the number of its `rows`; the browser then leaves a month that is out of sight undrawn (`content-visibility`), at the exact height its rows will take, so the scroll bar and the page under a finger do not move. The rows stay in the page for find in page, the keyboard and a screen reader. While the search has the focus every month is drawn, because rows glide between months. A window too narrow for a day's five amounts does not make them.
 
 Built from shared parts only: `RangeSelector`, `Field`, `SelectField`, `Card`, `Stratum`, `FactList`, `ListGroup`, `Notice`, `EmptyNote` and `StatusTag`. `ListRow` was extended instead of copied: it can have an icon, and it can be one link or one button. A row that opens is flat, as a `ToolRow` is, because the card is the surface. `FactRow` takes staged words.
 
