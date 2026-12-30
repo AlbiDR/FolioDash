@@ -23,7 +23,7 @@ import { useStepCamera } from "../../shared/motion/step/step-camera";
 import { ChangeCue } from "../../shared/ui/change-cue";
 import { EmptyNote } from "../../shared/ui/empty-note";
 import { RangeSelector } from "../../shared/ui/range-selector";
-import { useMediaQuery } from "../../shared/ui/use-media-query";
+import { useWindowWidth } from "../../shared/ui/window/use-window-width";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { ActivityItemRow } from "./activity-item";
 import {
@@ -118,8 +118,8 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   const [query, setQuery] = useKept("activity-search", "");
   const [sort, setSort] = useKept<ActivitySort>("activity-sort", "newest");
   const hidden = usePrivacy();
-  // The list has room for a day's five amounts from 44rem (activity.css), which no narrower window can give it.
-  const wide = useMediaQuery("(min-width: 44rem)");
+  // The list shows a day's five amounts once it is 44rem wide itself (activity.css). A phone's window never gives it that.
+  const wide = useWindowWidth("widePhone", "from");
   // Where rows cannot be ordered by size the chosen sort is kept, and comes back once they can.
   const order = listSort({ show, sort, amountsHidden: hidden });
 

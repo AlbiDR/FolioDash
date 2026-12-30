@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
 import { scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
+import { windowWidthProblems, WINDOW_WIDTHS_FILE } from "./window-widths-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const tracked = trackedFiles().filter((file) => file.startsWith("src/"));
@@ -50,7 +51,13 @@ if (unowned.length > 0) {
     `Motion owner check failed: ${String(unowned.length)} problems. Every stylesheet that carries motion has exactly one row, with an owner, in the table of ${MOTION_OWNER_RECORD}, and the table lists nothing that no longer moves.\n${unowned.join("\n")}`,
   );
 }
-if (breaches.length > 0 || unowned.length > 0) process.exit(1);
+const widths = windowWidthProblems([...stylesheets, ...pageStyles, ...scripts]);
+if (widths.length > 0) {
+  console.error(
+    `Window width check failed: ${String(widths.length)} media queries use a width that is not on the list. Use a query of ${WINDOW_WIDTHS_FILE}, by its name in a script, or @container for the width of the part itself (docs/design/ui-system.md, UI-40).\n${widths.join("\n")}`,
+  );
+}
+if (breaches.length > 0 || unowned.length > 0 || widths.length > 0) process.exit(1);
 console.log(
-  `Style check passed: ${String(stylesheets.length)} stylesheets and ${String(scripts.length)} scripts, no breach of UXC-12; every motion stylesheet and page style has one owner.`,
+  `Style check passed: ${String(stylesheets.length)} stylesheets and ${String(scripts.length)} scripts, no breach of UXC-12; every motion stylesheet and page style has one owner, and every window width is on the list.`,
 );

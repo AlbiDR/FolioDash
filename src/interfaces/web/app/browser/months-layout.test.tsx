@@ -18,6 +18,7 @@ import "../../features/overview/styles/first-run-and-months.css";
 import "../../shared/ui/control-feedback.css";
 import { demoLedger } from "../demo/demo-portfolio";
 import { overviewFromLedger } from "../session/overview-from-ledger";
+import { WINDOW_WIDTHS } from "../../shared/ui/window/window-widths";
 
 // Where the parts of Month by month stand, with the app's own styles on the sample portfolio.
 const host = document.createElement("div");
@@ -186,7 +187,7 @@ it.each([358, 1153])(
     // A line of text is 19.6px high and the two stand 4px apart.
     expect((second[1] as number) - (first[1] as number)).toBeCloseTo(23.6, 0);
     // The pair is as tall as drawn: 72px on a phone, 56px on a wide screen.
-    const phone = matchMedia("(max-width: 47.5rem)").matches;
+    const phone = matchMedia(WINDOW_WIDTHS.phone.upTo).matches;
     expect(percent.getBoundingClientRect().bottom - amount.getBoundingClientRect().top).toBeCloseTo(phone ? 72 : 56, 0);
   },
 );

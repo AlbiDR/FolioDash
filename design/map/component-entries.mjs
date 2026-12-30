@@ -268,7 +268,7 @@ export const components = {
     code: ["features/expenses/day-row.tsx", "features/expenses/styles/day-rows.css", "features/expenses/expense-week-card.tsx"],
     variants: { Open: ["No", "Yes"], Status: ["Recorded", "Not entered", "Needs review", "Not checked"] }, states: RFPD,
     status: "same",
-    notes: ["The same buttons as Day row, laid out by CSS below 48rem.", "Open is the day in the editor: aria-pressed, an accent tint and edge.", "Not checked is every day before the records are read.", "The status word is hidden from sight only; a screen reader still hears it.", "At 360px the five tiles share the width equally."],
+    notes: ["The same buttons as Day row, laid out by CSS up to 47.5rem, the phone layout.", "Open is the day in the editor: aria-pressed, an accent tint and edge.", "Not checked is every day before the records are read.", "The status word is hidden from sight only; a screen reader still hears it.", "At 360px the five tiles share the width equally."],
   },
 
   // Data

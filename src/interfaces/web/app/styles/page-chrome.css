@@ -215,7 +215,7 @@ button.status-chip {
 
 /* A narrow bar of one row draws the short words, in a chip as wide as they are, so the title keeps its room. On a phone
  * the status is a line under the title (phone.css), in the longest words that fit. */
-@media not (max-width: 47.5rem) {
+@media (min-width: 47.501rem) {
   @container topbar (max-width: 60rem) {
     .status-chip {
       --length-stage: shortest;
@@ -277,7 +277,7 @@ button.status-chip {
 }
 /* Shorter still, one theme button takes the place of two (app/toolbar/theme-switch.css), and a title left with less than its room sends the controls to a
  * second row, at the far edge. */
-@media not (max-width: 47.5rem) {
+@media (min-width: 47.501rem) {
   @container topbar (max-width: 37rem) {
     .topbar-title {
       min-width: 10.5rem;

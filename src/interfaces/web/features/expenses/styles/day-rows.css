@@ -1,5 +1,5 @@
 /* A day that opens in the editor (day-row.tsx), in the week and in the record: the shared raised row holding a date with its
- * state under it, and the amount before the chevron. Below 48rem the week is five tiles. */
+ * state under it, and the amount before the chevron. On a phone the week is five tiles. */
 .expense-week-list,
 .expense-record-list {
   display: grid;
@@ -112,7 +112,7 @@
 
 /* Phone: the week takes one short band, so it and the way to switch days are in one sight. Each tile has its weekday, its
  * number large, its state as the mark alone (the word stays for assistive technology) and its amount. */
-@media (max-width: 47.999rem) {
+@media (max-width: 47.5rem) {
   .expense-week-list {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-1);

@@ -1,6 +1,6 @@
 import { expenseEntryStatus, weekDates, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import type { FundEntry } from "../../../../core/portfolio/entries/fund-entries";
-import { groupBy, optionOf } from "../../../../core/values/collections";
+import { groupBy } from "../../../../core/values/collections";
 import {
   compareIsoDates,
   formatMonthYear,
@@ -27,10 +27,6 @@ import {
 
 export const ACTIVITY_SHOWS = ["all", "portfolio", "expenses"] as const;
 export type ActivityShow = (typeof ACTIVITY_SHOWS)[number];
-
-export function parseActivityShow(value: string): ActivityShow {
-  return optionOf(ACTIVITY_SHOWS, value) ?? "all";
-}
 
 interface Listed {
   readonly key: string;

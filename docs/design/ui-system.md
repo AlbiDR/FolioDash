@@ -89,7 +89,20 @@ Four pages stay the home of their own subject, and this one only points to them:
 ## 9. Page and width
 
 - **UI-39. One title per page, in the top bar.** Sections use smaller headings that say something new. _By eye._
-- **UI-40. A part answers to its own width,** not the window's. The window decides only the frame: the phone layout up to 47.5rem (760px), and the sidebar from 64rem (1024px). _By eye._
+- **UI-40. A part answers to its own width,** not the window's. The window decides only the frame, at one of the seven widths below. _The widths are checked (`verify:style`); that a part does not ask the window is by eye._
+
+| Name in the code | Width             | What changes there                                        |
+| ---------------- | ----------------- | --------------------------------------------------------- |
+| `smallPhone`     | 23rem (368px)     | The narrowest phones: letters for words, dots for periods |
+| `uprightPhone`   | 30rem (480px)     | A phone held upright: a tool takes the whole row          |
+| `widePhone`      | 40rem (640px)     | The chart's periods fill the card's width                 |
+| `phone`          | 47.5rem (760px)   | **The phone layout:** one card a row                      |
+| `sidebar`        | 64rem (1024px)    | **The sidebar** takes the place of the bottom bar         |
+| `twoColumns`     | 70rem (1120px)    | Two columns inside Expenses and Import                    |
+| `thirds`         | 73.75rem (1180px) | Cards share a row in thirds                               |
+
+The list is [window-widths.ts](../../src/interfaces/web/shared/ui/window/window-widths.ts). A new width needs the owner's yes first.
+
 - **UI-41. What you see, what you tab through and what is read aloud have the same order.** _By eye._
 - **UI-42. The page never scrolls sideways.** A wide table scrolls inside its own place. _Checked by the page overflow audit._
 

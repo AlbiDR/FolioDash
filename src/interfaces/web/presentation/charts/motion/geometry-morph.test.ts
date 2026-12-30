@@ -6,7 +6,6 @@ import {
   isIdentity,
   mapAlong,
   mapTo,
-  morphTransform,
   viewAlong,
   viewAt,
   viewFrom,
@@ -48,13 +47,18 @@ function apply(transform: MorphTransform, point: { x: number; y: number }): { x:
   };
 }
 
-describe("morphTransform", () => {
+function extentOf(geometry: ChartGeometry): ChartView {
+  const view = viewOf(geometry);
+  if (view === null) throw new Error("expected a chart with extent");
+  return view;
+}
+
+describe("the map between two charts", () => {
   const previous = chart([0, 10, 20, 30, 40], [100, 250, 180, 320, 300]);
   const next = chart([10, 20, 30, 40, 50, 60], [240, 170, 330, 310, 400, 420]);
 
   it("places every position of the next chart where the previous axes would draw it", () => {
-    const transform = morphTransform(previous, next);
-    if (transform === null) throw new Error("expected a morph between different periods");
+    const transform = mapTo(extentOf(next), extentOf(previous));
     const domain = next.domain;
     if (domain === null) throw new Error("expected a non-empty chart");
     for (let step = 0; step <= 8; step += 1) {
@@ -70,19 +74,17 @@ describe("morphTransform", () => {
   });
 
   it("keeps both directions of each axis, so lines do not flip while they move", () => {
-    const transform = morphTransform(previous, next);
-    expect(transform?.scaleX).toBeGreaterThan(0);
-    expect(transform?.scaleY).toBeGreaterThan(0);
+    const transform = mapTo(extentOf(next), extentOf(previous));
+    expect(transform.scaleX).toBeGreaterThan(0);
+    expect(transform.scaleY).toBeGreaterThan(0);
   });
 
   it("does nothing when the axes already match", () => {
-    expect(morphTransform(next, next)).toBeNull();
+    expect(isIdentity(mapTo(extentOf(next), extentOf(next)))).toBe(true);
   });
 
-  it("does nothing when either chart is empty", () => {
-    const empty = chart([], []);
-    expect(morphTransform(empty, next)).toBeNull();
-    expect(morphTransform(previous, empty)).toBeNull();
+  it("has no view of an empty chart, so nothing is mapped", () => {
+    expect(viewOf(chart([], []))).toBeNull();
   });
 });
 

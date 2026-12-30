@@ -6,7 +6,7 @@ import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
 import { AppUpdateNotices } from "./app-update-notices";
-import { useMediaQuery } from "../shared/ui/use-media-query";
+import { useWindowWidth } from "../shared/ui/window/use-window-width";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { FillingIcon } from "../shared/ui/drawings/filling-icon";
 import { Icon } from "../shared/ui/icons";
@@ -98,7 +98,7 @@ export function AppTopbar(props: {
   leaveDemo: (() => void) | null;
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
-  const phone = useMediaQuery("(max-width: 47.5rem)");
+  const phone = useWindowWidth("phone", "upTo");
   const { header, wide, route, pageTitle, back, data, source, session, hidden, setHidden, pageMotion, reviewLocked } =
     props;
   const { updateReady, updatedTo, leaveDemo } = props;

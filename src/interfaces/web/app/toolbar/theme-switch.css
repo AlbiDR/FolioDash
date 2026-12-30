@@ -66,7 +66,7 @@
   }
 }
 /* So is a wide window's bar with large text. */
-@media not (max-width: 47.5rem) {
+@media (min-width: 47.501rem) {
   @container topbar (max-width: 37rem) {
     .theme-split {
       display: none;

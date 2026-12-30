@@ -8,7 +8,7 @@
 .dash.expenses-dashboard > * {
   grid-column: 1 / -1;
 }
-@media (min-width: 70.001rem) {
+@media (min-width: 70rem) {
   .dash.expenses-dashboard {
     grid-template-columns: minmax(0, 1fr) clamp(20rem, 34.7%, 30rem);
   }
@@ -112,7 +112,7 @@
 }
 /* On a phone the dock is reachable from the first screen, not only once something is typed: Save and the one-tap
  * "No costs today" stay above the bottom bar while the form scrolls under them. */
-@media (max-width: 47.999rem) {
+@media (max-width: 47.5rem) {
   .expense-entry .expense-save-dock {
     position: sticky;
     bottom: var(--expense-dock-rest);

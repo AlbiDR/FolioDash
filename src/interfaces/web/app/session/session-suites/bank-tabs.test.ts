@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { OPENING, februarySheet, januarySheet } from "../../../../../../tests/fixtures/saved-months";
-import { date, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
+import { januarySheet } from "../../../../../../tests/fixtures/saved-months";
+import {
+  bankFebruary as february,
+  bankJanuary as january,
+  monthFrom,
+} from "../../../../../../tests/fixtures/session/bank-months";
+import { saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
 import { presentStatement } from "../../../../../adapters/fideuram/fideuram-presentation";
 import { ensureWorkbook } from "../../../../../adapters/google/direct-ledger";
 import type { RestClient } from "../../../../../adapters/google/rest";
@@ -8,22 +13,7 @@ import { LEDGER_TAB, VIEW_TAB } from "../../../../../adapters/google/sheets-layo
 import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import type { FakeTab } from "../../../../../adapters/google/synthetic/fake-google-model";
 import { addBankTabs } from "../../../../../adapters/google/synthetic/older-sheet";
-import type { RecordRequest } from "../../../../../applications/import/import-model";
-import type { RawSheet } from "../../../../../core/statements/raw-sheet";
-import { ZERO_CENTS } from "../../../../../core/values/money";
-import { interpretStatement } from "../interpret-statement";
 
-function month(day: string, sheet: RawSheet, commands: RecordRequest["commands"]): RecordRequest {
-  const read = interpretStatement(sheet);
-  if (!read.ok) throw new Error("setup failed");
-  return { date: date(day), statement: read.statement, commands, source: { sheetName: "S", sheet } };
-}
-const january = month("2026-01-31", januarySheet(), OPENING);
-const february = month(
-  "2026-02-28",
-  februarySheet(),
-  OPENING.map(({ isin }) => ({ isin, action: "Keep", moneyIn: ZERO_CENTS, moneyOut: ZERO_CENTS, comment: "" })),
-);
 const JANUARY = "Bank 2026-01-31";
 const FEBRUARY = "Bank 2026-02-28";
 
@@ -214,7 +204,12 @@ describe("the old bank tabs", () => {
     google.workbooks.get(id)?.delete(JANUARY);
     const before = JSON.stringify(google.tab(id, FEBRUARY)?.rows);
     const revised = await session.save.revise?.(
-      { kind: "replace", of: february.date, ...february, ...month("2026-02-28", januarySheet(), february.commands) },
+      {
+        kind: "replace",
+        of: february.date,
+        ...february,
+        ...monthFrom("2026-02-28", januarySheet(), february.commands),
+      },
       "replace-1",
       session.state.ledger.revision,
     );

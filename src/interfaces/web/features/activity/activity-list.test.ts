@@ -2,14 +2,7 @@ import { describe, expect, it } from "vitest";
 import { date, euros, syntheticIsin } from "../../../../../tests/fixtures/ledger-builders";
 import type { ExpenseDay } from "../../../../core/expenses/work-expenses";
 import type { FundEntry } from "../../../../core/portfolio/entries/fund-entries";
-import {
-  activityGroups,
-  activityList,
-  activityMonths,
-  listSort,
-  parseActivityShow,
-  type ActivityQuery,
-} from "./activity-list";
+import { activityGroups, activityList, activityMonths, listSort, type ActivityQuery } from "./activity-list";
 import { fullWords } from "../../shared/ui/words/length-stages";
 
 const day = (text: string, lunch: number | null): ExpenseDay => ({
@@ -126,10 +119,5 @@ describe("search and month", () => {
     expect(activityMonths([{ ...day("2026-08-03", 1), amounts: [null, null, null, null, null] }], [], "all")).toEqual(
       [],
     );
-  });
-
-  it("falls back to everything for a view it does not know", () => {
-    expect(parseActivityShow("portfolio")).toBe("portfolio");
-    expect(parseActivityShow("cash")).toBe("all");
   });
 });

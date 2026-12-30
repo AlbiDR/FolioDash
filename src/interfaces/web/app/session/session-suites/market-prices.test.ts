@@ -1,46 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { FakeGoogle } from "../../../../../adapters/google/synthetic/fake-google";
 import type { FakeImport } from "../../../../../adapters/google/synthetic/fake-google-model";
-import type { RecordRequest } from "../../../../../applications/import/import-model";
 import type { FundCoverage } from "../../../../../applications/prices/price-model";
 import { DAY } from "../../../../../applications/session/backup-model";
-import type { RawSheet } from "../../../../../core/statements/raw-sheet";
-import { ZERO_CENTS } from "../../../../../core/values/money";
-import { OPENING, februarySheet, januarySheet } from "../../../../../../tests/fixtures/saved-months";
-import { date, saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
+import { bankFebruary as february, bankJanuary as january } from "../../../../../../tests/fixtures/session/bank-months";
+import { saved, world } from "../../../../../../tests/fixtures/session/session-test-support";
 import { ISIN_A, ISIN_B } from "../../../../../../tests/fixtures/synthetic-fideuram-sheet";
 import { createLedgerCache } from "../../../../../adapters/browser/storage/ledger-cache";
 import type { OverviewModel } from "../../../features/overview/model/overview-model";
-import { interpretStatement } from "../interpret-statement";
 import { overviewFromLedger } from "../overview-from-ledger";
 import type { Session } from "../session";
 
 const KEY = "synthetic-key-1234";
 const HEAD = ["Date", "Open", "High", "Low", "Close", "Adjusted_close", "Volume"];
 type Prices = Readonly<Record<string, number>>;
-
-function month(day: string, sheet: RawSheet, commands: RecordRequest["commands"]): RecordRequest {
-  const read = interpretStatement(sheet);
-  if (!read.ok) throw new Error("setup failed");
-  return {
-    date: date(day),
-    statement: read.statement,
-    commands,
-    source: { sheetName: "S", sheet },
-  };
-}
-const january = month("2026-01-31", januarySheet(), OPENING);
-const february = month(
-  "2026-02-28",
-  februarySheet(),
-  OPENING.map(({ isin }) => ({
-    isin,
-    action: "Keep",
-    moneyIn: ZERO_CENTS,
-    moneyOut: ZERO_CENTS,
-    comment: "",
-  })),
-);
 
 /** The price service, holding made-up prices: it knows one key and answers from the day it is asked for. */
 class Service {

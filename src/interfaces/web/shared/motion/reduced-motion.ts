@@ -1,4 +1,4 @@
-import { useMediaQuery } from "../ui/use-media-query";
+import { useMediaQuery } from "../ui/window/use-media-query";
 
 /** The media query for reduced motion. Only this file reads it; everything else asks the functions below. */
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";

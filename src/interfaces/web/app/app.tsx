@@ -8,7 +8,7 @@ import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
 import { useFundTitleContinuity } from "./fund-continuity";
 import { DeferredView } from "../shared/ui/deferred-view";
-import { useMediaQuery } from "../shared/ui/use-media-query";
+import { useWindowWidth } from "../shared/ui/window/use-window-width";
 import { useFocusVisibility } from "../shared/ui/use-focus-visibility";
 import { useUnfold } from "../shared/ui/use-unfold";
 import { watchGoogleFreshness } from "../../../adapters/browser/connection/google-freshness";
@@ -277,7 +277,7 @@ export function App(): JSX.Element {
   const [hidden, setHidden] = usePrivacyChoice(browserPrivacyStorage);
   // The chart period lasts for the browser session, across pages and reloads, until the person changes it.
   const [range, setRange] = useChartChoice("range", CHART_RANGE_IDS, "All");
-  const wide = useMediaQuery("(min-width: 64rem)");
+  const wide = useWindowWidth("sidebar", "from");
   const variant = demoVariantFrom(window.location.search);
   const model =
     data.mode === "signed-out" ? demoFor(variant) : overviewFor(data.ledger, "recorded", data.units, data.market);

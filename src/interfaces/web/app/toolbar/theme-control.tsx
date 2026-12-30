@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { useMediaQuery } from "../../shared/ui/use-media-query";
+import { useMediaQuery } from "../../shared/ui/window/use-media-query";
 import { browserPrivacyStorage } from "../app-model";
 import {
   THEME_KEY,

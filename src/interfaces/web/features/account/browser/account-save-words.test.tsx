@@ -12,6 +12,7 @@ import {
   oneMonth,
   statusesOf,
 } from "../../../../../../tests/fixtures/saves/outcomes";
+import { accountActions } from "../../../../../../tests/fixtures/account-actions";
 import { notices, press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
@@ -35,7 +36,6 @@ const STATE: SessionState = {
   trailingRows: 0,
   recoveryTarget: "synthetic-0",
 };
-const unused = () => Promise.reject(new Error("The test did not expect this action."));
 
 async function undoWith(result: () => RecordResult | Promise<RecordResult>, check?: () => CheckResult): Promise<void> {
   render(
@@ -44,26 +44,7 @@ async function undoWith(result: () => RecordResult | Promise<RecordResult>, chec
       now={1_700_000_000_000}
       clientConfigured
       revisionSave={answeringSave(result, check).save}
-      actions={{
-        connect: unused,
-        refresh: unused,
-        reconnect: unused,
-        restore: unused,
-        verify: unused,
-        tidy: unused,
-        forget: () => undefined,
-        checkPrices: () => Promise.resolve(),
-        addPriceKey: unused,
-        removePriceKey: unused,
-        checkBackups: () => Promise.resolve(),
-        chooseBackups: () => Promise.resolve(true),
-        backUp: () => Promise.resolve({ status: "superseded" }),
-        restoreBackup: () => Promise.resolve({ status: "superseded" }),
-        useSheet: () => Promise.resolve({ status: "superseded" }),
-        checkFolder: () => Promise.resolve(),
-        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
-        setClientId: () => false,
-      }}
+      actions={accountActions()}
     />,
     host,
   );
