@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import process from "node:process";
+import { SUITE, takeCores } from "../../lib/machine/cpu-budget.ts";
 import { atMost, type CommandOutcome, runCommand } from "../../lib/run-command.ts";
 
 const SELF = "node scripts/verify/project/side-by-side.ts ";
@@ -30,7 +31,7 @@ if (queue.length === 0) throw new Error("Name at least one package script to run
 
 // One core is left for the rest of the machine. Above six at once nothing was gained on an 11-core Mac, because the
 // compiler and the linter use several cores themselves.
-const limit = Math.max(1, Math.min(6, availableParallelism() - 1));
+const limit = (await takeCores(SUITE)) ?? Math.max(1, Math.min(6, availableParallelism() - 1));
 const outcomes: Outcome[] = [];
 
 function report({ script, output, failure }: Outcome): void {

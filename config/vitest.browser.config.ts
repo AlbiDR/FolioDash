@@ -5,6 +5,10 @@
 import { playwright } from "@vitest/browser-playwright";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { SUITE, takeCores } from "../scripts/lib/machine/cpu-budget.ts";
+
+// On a developer's machine the workers are this run's share of the cores; in CI Vitest chooses.
+const cores = await takeCores(SUITE);
 
 const chrome =
   process.env["CHROME_PATH"] === undefined ? { channel: "chrome" } : { executablePath: process.env["CHROME_PATH"] };
@@ -25,6 +29,7 @@ export default defineConfig({
   optimizeDeps: { include: ["preact/jsx-dev-runtime"] },
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   test: {
+    ...(cores === undefined ? {} : { maxWorkers: cores }),
     include: ["src/**/*.test.tsx"],
     // Screenshots of a failing test go under the ignored build output, never the repository root.
     attachmentsDir: "dist/browser-tests/attachments",

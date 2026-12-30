@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { PermanentStartupError, startWithRetries } from "./startup-retry.ts";
+import { ONE_BROWSER, takeCores } from "./machine/cpu-budget.ts";
 import { freePort } from "./static-site.ts";
 import { WAIT } from "./audit-timing.ts";
 
@@ -57,6 +58,7 @@ export async function withLocalBrowser(
   previewDirectory?: string,
   hideScrollbars = true,
 ): Promise<void> {
+  await takeCores(ONE_BROWSER);
   const APP_PORT = await freePort();
   const ORIGIN = `http://127.0.0.1:${String(APP_PORT)}`;
   const chromePath =

@@ -1,4 +1,8 @@
 import { configDefaults, defineConfig } from "vitest/config";
+import { SUITE, takeCores } from "../scripts/lib/machine/cpu-budget.ts";
+
+// On a developer's machine the workers are this run's share of the cores; in CI Vitest chooses.
+const cores = await takeCores(SUITE);
 
 export default defineConfig({
   resolve: {
@@ -8,6 +12,7 @@ export default defineConfig({
     },
   },
   test: {
+    ...(cores === undefined ? {} : { maxWorkers: cores }),
     setupFiles: ["tests/setup/fast-check.ts"],
     // Two projects, so `npm test` measures coverage only where it is reported. The tooling tests in tests/scripts test
     // scripts/, which coverage does not measure, and V8 coverage slowed their per-pixel PNG checks tenfold (78 s against

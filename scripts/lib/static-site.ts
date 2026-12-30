@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as createSocketServer } from "node:net";
 import { extname, join, normalize } from "node:path";
+import { ONE_BROWSER, takeCores } from "./machine/cpu-budget.ts";
 
 const TYPES: Readonly<Record<string, string>> = {
   ".html": "text/html",
@@ -33,6 +34,8 @@ export interface HostedSite {
 
 /** With `hosted`, every answer may be kept for ten minutes and an unknown path is refused, as GitHub Pages does. */
 export async function serveStaticSite(root: string, hosted?: HostedSite): Promise<StaticSite> {
+  // Every audit that opens a browser itself comes through here first.
+  await takeCores(ONE_BROWSER);
   const server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)).replace(
       /^(\.\.[/\\])+/u,

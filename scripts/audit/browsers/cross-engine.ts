@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import { chromeLaunch } from "../../lib/chrome.ts";
+import { takeCores } from "../../lib/machine/cpu-budget.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 import {
   type Browser,
@@ -81,6 +82,8 @@ const PROFILES: readonly Profile[] = [
   },
 ];
 
+/** One core for each of the browsers below, and fewer browsers while another session works. */
+const cores = await takeCores({ most: 4, least: 2 });
 const site = await serveStaticSite(ROOT);
 const { origin } = site;
 
@@ -434,7 +437,7 @@ const only = process.argv[2];
 // The eight runs share nothing (each has its own browser and context) and spend most of their time in fixed waits, so
 // they run side by side. Run alone they took about four minutes on the CI runner, which set the release time.
 // CROSS_ENGINE_CONCURRENCY=1 restores the one-at-a-time order for debugging a flaky run.
-const CONCURRENCY = Math.max(1, Number(process.env["CROSS_ENGINE_CONCURRENCY"] ?? "4") || 1);
+const CONCURRENCY = Math.max(1, Number(process.env["CROSS_ENGINE_CONCURRENCY"] ?? cores ?? 4) || 1);
 const selected = PROFILES.filter(
   (profile) => only === undefined || profile.name.toLowerCase().includes(only.toLowerCase()),
 );

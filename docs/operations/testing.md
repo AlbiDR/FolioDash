@@ -35,6 +35,20 @@ It is no gate and replaces nothing. Collect every fix first, then run the full s
 
 `npm run verify:audit-words` is one of the source checks. The rendered audits press buttons by name, and it fails when a script names a button that no source of the app shows any more, so a changed word is found in a second and not after minutes in a browser.
 
+## One CPU budget for all sessions
+
+Several sessions can check their work at the same time on one Mac. Without a limit each one took every core, browsers missed their time limits, and checks failed with nothing wrong in the app (measured on 2026-12-30: 30 tasks waiting for 11 cores; `audit:app-update` timed out and the Firefox component tests hung, and both passed alone).
+
+`scripts/lib/machine/cpu-budget.ts` shares the cores among every heavy run, whichever session or worktree starts it, and always leaves two free:
+
+- A test suite and the source checks take up to six cores and work with as few as two. An audit takes two for its browser, and the cross-engine audit up to four.
+- A run beside others gets fewer cores and takes longer. It waits only while fewer than two are free, says what is working meanwhile, and starts before any time limit of a test does.
+- A run that ends in any way, killed or crashed, gives its cores back.
+- A run that no longer answers is stopped after 15 minutes, so a browser that hangs cannot keep a session waiting.
+- A check that fails while the machine is overloaded says so. It is still a failure (STD-14): run that check once more by itself before looking for a cause, and never repeat the full set for it.
+
+Vitest's configuration and the shared browser start-up ask for the cores, so a run started by hand is counted too. A checkout from before 2026-12-30 is not. CI has no budget, because every job has its own machine.
+
 ## The order of `npm run verify`
 
 `npm run verify` first runs `npm run verify:source`: the checks that only read the source, started together by `scripts/verify/project/side-by-side.ts`, at most six at once and one fewer than the machine's processor cores. A line says when each check starts and its whole output follows when it ends, so a check that hangs is the one that started and never reported; stopping the run stops the checks still running. All of them run to their end, and the run fails when any check fails, is killed or cannot start, so one run shows every failure. The checks whose result depends on an earlier step then run one after another: the tests, the coverage ratchet that reads their report, the build, and the size report, PWA check and content scan that read the build. `npm run verify:types` starts its four TypeScript projects the same way.

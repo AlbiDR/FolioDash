@@ -183,6 +183,7 @@ tests/
 │   ├── audit/
 │   ├── docs/
 │   ├── lib/
+│   │   └── machine/
 │   ├── setup/
 │   └── verify/
 │       └── project/
@@ -203,6 +204,7 @@ scripts/
 ├── docs/
 │   └── svg/
 ├── lib/
+│   └── machine/
 ├── setup/
 └── verify/
     ├── code/
