@@ -4,7 +4,7 @@
  * longer than five seconds needs a way to stop it (WCAG 2.2.2); the message beside the indicator keeps saying what is
  * happening for as long as it takes (FD-029, phase 7). */
 .notice[data-busy="true"]::before {
-  animation: busy-turn var(--duration-busy) linear 5;
+  animation: busy-turn var(--time-loop) linear 5;
 }
 /* Keep the same usable hit area with mouse, keyboard and touch. */
 button,
@@ -40,7 +40,7 @@ summary::-webkit-details-marker {
   background: var(--color-accent);
   mask: var(--shape-busy-16) center / contain no-repeat;
   vertical-align: -0.05rem;
-  animation: busy-turn var(--duration-busy) linear 5;
+  animation: busy-turn var(--time-loop) linear 5;
 }
 @keyframes busy-turn {
   to {
@@ -53,7 +53,7 @@ summary::-webkit-details-marker {
 .field-error,
 .review-problem,
 .review-adjustments {
-  animation: disclosure-enter var(--duration-short) var(--ease-smooth);
+  animation: disclosure-enter var(--time-state) var(--ease-settle);
 }
 .notice.notice-continued {
   animation: none;
@@ -61,7 +61,7 @@ summary::-webkit-details-marker {
 /* 33: Inspection crosshair entrance. It is always laid out on the exact observation; moving between observations
  * glides only the drawing (use-glide), and the date and values change at once. */
 .chart-guide {
-  animation: guide-appear var(--duration-short) var(--ease-smooth);
+  animation: guide-appear var(--time-state) var(--ease-settle);
 }
 @keyframes guide-appear {
   from {
@@ -102,8 +102,8 @@ summary::-webkit-details-marker {
 }
 .notice {
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle);
 }
 /* The sample notice never changes tone, so it has no tone to ease. Its icon is anchored to its first line, and WebKit
  * restarts this transition from that icon's own style (a solid tone and no edge) when it places the icon again, as at
@@ -113,9 +113,9 @@ summary::-webkit-details-marker {
 }
 .review-problem {
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    translate var(--duration-short) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle),
+    translate var(--time-state) var(--ease-settle);
 }
 /* Unfold for whatever comes and goes (motion-layer.md): the room grows by real layout and what is below moves with it.
  * Retained content collapses both its box and the parent row gap. CSS turns an interrupted arrival or dismissal round
@@ -128,7 +128,7 @@ summary::-webkit-details-marker {
   /* style-allow layout-motion: a dismissed notice collapses by animating its grid row from 1fr to 0fr, which animates to and from auto height without measuring it */
   transition:
     grid-template-rows var(--time-notice) var(--ease-morph),
-    opacity var(--duration-short) var(--ease-standard),
+    opacity var(--time-state) var(--ease-state),
     margin-block-end var(--time-notice) var(--ease-morph);
 }
 .presence-content {
@@ -179,12 +179,12 @@ summary::-webkit-details-marker {
   /* style-allow layout-motion: the title beside the button moves with the room it takes */
   transition:
     width var(--time-notice) var(--ease-morph),
-    opacity var(--duration-short) var(--ease-morph) calc(var(--time-notice) - var(--duration-short));
+    opacity var(--time-state) var(--ease-morph) calc(var(--time-notice) - var(--time-state));
 }
 .presence.back-room[data-present="false"] {
   width: 0;
   transition-delay: 0ms;
-  transition-timing-function: var(--ease-morph), var(--ease-standard);
+  transition-timing-function: var(--ease-morph), var(--ease-state);
 }
 @starting-style {
   .presence.back-room[data-present="true"][data-initial="false"] {
@@ -293,19 +293,19 @@ summary::-webkit-details-marker {
 }
 /* A button that asks gives its place to the question, which Presence brings in, and takes it back (FD-029, phase 6). */
 .confirm-rest {
-  transition: opacity var(--duration-short) var(--ease-standard);
+  transition: opacity var(--time-state) var(--ease-state);
 }
 /* Only its leaving waits for the fade: coming back it is there at once, because it takes the focus. */
 .confirm-rest[inert] {
   transition:
-    opacity var(--duration-short) var(--ease-standard),
-    visibility var(--duration-short) var(--ease-standard);
+    opacity var(--time-state) var(--ease-state),
+    visibility var(--time-state) var(--ease-state);
 }
 
 /* A confirmed action gets a single settling entrance, without delaying its message. */
 @media (prefers-reduced-motion: no-preference) {
   .copy-result {
-    animation: confirmation-reveal var(--duration-feedback) var(--ease-smooth);
+    animation: confirmation-reveal var(--time-emphasis) var(--ease-settle);
   }
 }
 @keyframes confirmation-reveal {

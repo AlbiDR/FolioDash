@@ -62,7 +62,7 @@ export function ResetView(props: {
         const button = event.currentTarget;
         const style = getComputedStyle(button);
         const icon = button.querySelector("svg");
-        const timing = timingFrom(style, "--duration-arrival", "--ease-smooth");
+        const timing = timingFrom(style, "--time-arrival", "--ease-settle");
         if (icon !== null) motion.play(icon, SPIN, { ...timing, composite: "add" });
         // Each leg of the squircle's answer eases on its own, so the squash, the swell and the leaving each settle.
         const legs = DEPART.map((frame) => ({ ...frame, easing: timing.easing }));

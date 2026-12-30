@@ -31,10 +31,10 @@ function fixture() {
     transform: "none",
     getPropertyValue: (name: string) =>
       ({
-        "--duration-short": ".18s",
-        "--duration-medium": ".38s",
+        "--time-state": ".18s",
+        "--time-layer": ".38s",
         "--motion-nudge": "2px",
-        "--ease-standard": "ease-out",
+        "--ease-state": "ease-out",
       })[name],
   }));
   const motion = createPageMotion({ current: node as unknown as HTMLElement });

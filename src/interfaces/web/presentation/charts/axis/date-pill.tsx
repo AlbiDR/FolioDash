@@ -93,7 +93,7 @@ export function DatePill(props: {
     previous.current = { text: props.text, order: props.order, parts };
     if (node === null || before === props.text) return;
     const forward = props.order >= order;
-    const timing = timingFrom(getComputedStyle(node), "--duration-short", "--ease-smooth");
+    const timing = timingFrom(getComputedStyle(node), "--time-state", "--ease-settle");
     const now = performance.now();
     slots.forEach((slot, index) => {
       if (partsBefore[index] === parts[index]) return;

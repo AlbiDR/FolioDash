@@ -100,7 +100,7 @@ function setup(
     transform: element.transform ?? "none",
     translate: element.translate ?? "none",
     getPropertyValue: (name: string) =>
-      ({ "--duration-medium": "380ms", "--ease-standard": " cubic-bezier(0.2, 0, 0, 1) " })[name] ?? "",
+      ({ "--time-layer": "380ms", "--ease-state": " cubic-bezier(0.2, 0, 0, 1) " })[name] ?? "",
   }));
   return createRowGlide(() => node as unknown as HTMLElement, "tr", undefined, upTo);
 }

@@ -4,8 +4,8 @@
 /* 30: The chart's other lines step back while some are picked (every plotted observation stays unchanged). */
 .chart-series {
   transition:
-    opacity var(--duration-short) var(--ease-smooth),
-    --series-color var(--duration-medium) var(--ease-smooth);
+    opacity var(--time-state) var(--ease-settle),
+    --series-color var(--time-layer) var(--ease-settle);
 }
 .chart-series.unfocused {
   opacity: 0.25;
@@ -16,18 +16,18 @@
 }
 /* 31: Active chart observations gain emphasis without tweening financial coordinates. */
 .chart-series circle {
-  transition: opacity var(--duration-press) var(--ease-standard);
+  transition: opacity var(--time-press) var(--ease-state);
 }
 .chart-series path.line {
   /* style-allow layout-motion: the width of an SVG stroke is paint, not layout: the line's path and every point stay */
-  transition: stroke-width var(--duration-short) var(--ease-smooth);
+  transition: stroke-width var(--time-state) var(--ease-settle);
 }
 /* 70: The readout label follows the picked series; amounts do not animate. */
 .chart-readout-label {
   border-radius: var(--shape-sm);
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    color var(--time-state) var(--ease-settle);
 }
 .chart-readout-item[data-highlighted="true"] .chart-readout-label {
   background-color: var(--color-accent-soft);
@@ -92,8 +92,8 @@
 }
 .chart {
   transition:
-    background-color var(--duration-medium) var(--ease-smooth),
-    border-color var(--duration-feedback) var(--ease-smooth);
+    background-color var(--time-layer) var(--ease-settle),
+    border-color var(--time-emphasis) var(--ease-settle);
 }
 @media (prefers-reduced-motion: no-preference) {
   .chart-readout-item[data-highlighted="true"] {
@@ -163,19 +163,19 @@
 /* The piece of the row pointed at stands out and the others step back (presentation/charts/bars.css). */
 .share-bar > span {
   transition:
-    opacity var(--duration-feedback) var(--ease-smooth),
-    scale var(--duration-feedback) var(--ease-smooth),
-    --series-color var(--duration-medium) var(--ease-smooth);
+    opacity var(--time-emphasis) var(--ease-settle),
+    scale var(--time-emphasis) var(--ease-settle),
+    --series-color var(--time-layer) var(--ease-settle);
 }
 /* A fund bought or sold can give every other fund a new color (fund-colors.ts). The one value everything of a fund is
  * drawn from glides, here and on the lines and the share bar, so line, area, dot, bar and key stay the same color. */
 .holding-key,
 .fund-legend-key {
-  transition: --series-color var(--duration-medium) var(--ease-smooth);
+  transition: --series-color var(--time-layer) var(--ease-settle);
 }
 /* The key to Value of each fund steps the other funds back while some are picked. */
 .fund-legend > li {
-  transition: opacity var(--duration-feedback) var(--ease-smooth);
+  transition: opacity var(--time-emphasis) var(--ease-settle);
 }
 .fund-legend > li[data-dim] {
   opacity: 0.4;
@@ -184,7 +184,7 @@
 .chart-readout .chart-swatch {
   /* style-allow layout-motion: one small drawing gives its room to the name beside it, which has to move with it */
   transition:
-    width var(--time-layer) var(--ease-standard),
-    margin-inline-end var(--time-layer) var(--ease-standard),
-    opacity var(--time-state) var(--ease-standard);
+    width var(--time-layer) var(--ease-state),
+    margin-inline-end var(--time-layer) var(--ease-state),
+    opacity var(--time-state) var(--ease-state);
 }

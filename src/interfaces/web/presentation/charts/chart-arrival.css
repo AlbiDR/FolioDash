@@ -1,7 +1,7 @@
 /* Chart motion. Moved here from charts.css and bars.css in phase 3, ahead of the arrival recipes, in their original order. */
 /* The series are revealed as one layer, not one animation per series: a chart of ten funds is one element in the arrival. */
 .chart-series-layer {
-  animation: chart-reveal var(--duration-medium) var(--ease-smooth);
+  animation: chart-reveal var(--time-layer) var(--ease-settle);
 }
 
 @keyframes chart-reveal {
@@ -15,12 +15,12 @@
 }
 
 .bars-item .bar {
-  transition: opacity var(--duration-short) var(--ease-smooth);
+  transition: opacity var(--time-state) var(--ease-settle);
 }
 
 .plot-sweep {
-  animation-duration: var(--duration-arrival);
-  animation-timing-function: var(--ease-arrival);
+  animation-duration: var(--time-arrival);
+  animation-timing-function: var(--ease-arrive);
   animation-delay: var(--section-arrival-delay, 0ms);
   animation-fill-mode: backwards;
 }
@@ -36,23 +36,21 @@
 .motion-marker-arrive {
   /* Marks follow their region's arrival in semantic order, half a stagger step apart and at most twelve steps, so a
      long history arrives in the same time as a short one. */
-  animation-delay: calc(
-    var(--section-arrival-delay, 0ms) + min(var(--motion-index, 0), 12) * var(--motion-stagger) / 2
-  );
+  animation-delay: calc(var(--section-arrival-delay, 0ms) + min(var(--motion-index, 0), 12) * var(--time-stagger) / 2);
 }
 
 .motion-bar-rise {
   /* Monthly bars grow from their exact zero line, including losses. */
   animation-name: plot-rise;
-  animation-duration: var(--duration-arrival);
-  animation-timing-function: var(--ease-arrival);
+  animation-duration: var(--time-arrival);
+  animation-timing-function: var(--ease-arrive);
   animation-fill-mode: backwards;
   transform-origin: 0 var(--plot-arrival-origin);
 }
 .motion-marker-arrive {
   animation-name: marker-arrive;
-  animation-duration: var(--duration-feedback);
-  animation-timing-function: var(--ease-arrival);
+  animation-duration: var(--time-emphasis);
+  animation-timing-function: var(--ease-arrive);
   animation-fill-mode: backwards;
   transform-box: fill-box;
   transform-origin: center;
@@ -95,12 +93,10 @@
    A fund row or legend entry rises into place the same way, in the same semantic order. */
 .motion-share-segment,
 .motion-fund-rise {
-  animation-duration: var(--duration-arrival);
-  animation-timing-function: var(--ease-arrival);
+  animation-duration: var(--time-arrival);
+  animation-timing-function: var(--ease-arrive);
   animation-fill-mode: backwards;
-  animation-delay: calc(
-    var(--section-arrival-delay, 0ms) + min(var(--motion-index, 0), 12) * var(--motion-stagger) / 2
-  );
+  animation-delay: calc(var(--section-arrival-delay, 0ms) + min(var(--motion-index, 0), 12) * var(--time-stagger) / 2);
 }
 .motion-share-segment {
   animation-name: bar-grow;
@@ -109,7 +105,7 @@
 /* The wipe is one short reveal, not a chart growth: it takes the feedback duration so the screen that uses it stays
    inside its arrival ceiling. */
 .share-bar-wipe {
-  animation: share-bar-wipe var(--duration-feedback) var(--ease-smooth) backwards;
+  animation: share-bar-wipe var(--time-emphasis) var(--ease-settle) backwards;
 }
 @keyframes share-bar-wipe {
   from {
@@ -138,7 +134,7 @@
 
 /* Chart growth on a page entered from inside the app takes the quicker arrival too (FD-029, decision 2). */
 #main-content[data-arrival="entered"] :is(.plot-sweep, .motion-bar-rise, .motion-share-segment, .motion-fund-rise) {
-  animation-duration: var(--duration-medium);
+  animation-duration: var(--time-layer);
 }
 
 /* The camera between two periods (motion/camera-flight.ts): the marks cancel the layer's own scale, so a dot stays round

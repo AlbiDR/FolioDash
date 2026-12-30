@@ -26,11 +26,11 @@
 /* Set A: navigation, controls and workflow feedback (43-67). */
 /* 44: Sidebar toggle reflects the direction it will open. */
 .sidebar-toggle > svg {
-  transition: transform var(--duration-feedback) var(--ease-smooth);
+  transition: transform var(--time-emphasis) var(--ease-settle);
 }
 /* The surface of the pinned section bar comes and goes under tabs that stay still. */
 .page-nav::before {
-  transition: opacity var(--duration-short) var(--ease-smooth);
+  transition: opacity var(--time-state) var(--ease-settle);
 }
 /* On a phone the surface grows out of the track as the bar lands on its line and goes back into it as the bar leaves, so
  * resting and pinned are one movement. At rest it is as large as the track, 40px of its 56px, and grows from the track's
@@ -49,8 +49,8 @@
 /* M1-M15: small reversible details, with the same curve on entry and release. */
 .sidebar-toggle > svg {
   transition:
-    transform var(--duration-feedback) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth);
+    transform var(--time-emphasis) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle);
 }
 .sidebar-toggle[aria-expanded="false"] > svg {
   opacity: 0.75;
@@ -64,17 +64,17 @@
   /* The elements the states move, with the transitions they already had kept in each list. */
   .privacy-toggle .privacy-icon {
     transition:
-      scale var(--duration-short) var(--ease-smooth),
-      rotate var(--duration-feedback) var(--ease-smooth);
+      scale var(--time-state) var(--ease-settle),
+      rotate var(--time-emphasis) var(--ease-settle);
   }
   .nav-link svg {
-    transition: transform var(--duration-feedback) var(--ease-smooth);
+    transition: transform var(--time-emphasis) var(--ease-settle);
   }
   .sidebar-toggle > svg {
     transition:
-      transform var(--duration-feedback) var(--ease-smooth),
-      opacity var(--duration-short) var(--ease-smooth),
-      scale var(--duration-press) var(--ease-smooth);
+      transform var(--time-emphasis) var(--ease-settle),
+      opacity var(--time-state) var(--ease-settle),
+      scale var(--time-press) var(--ease-settle);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -121,8 +121,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .update-now svg {
     transition:
-      rotate var(--duration-feedback) var(--ease-smooth),
-      scale var(--duration-feedback) var(--ease-smooth);
+      rotate var(--time-emphasis) var(--ease-settle),
+      scale var(--time-emphasis) var(--ease-settle);
   }
   .update-now[data-state="idle"]:focus-visible svg {
     rotate: 90deg;
@@ -134,7 +134,7 @@
   }
   .update-now[data-ready="true"] {
     animation:
-      update-fill var(--time-arrival) var(--ease-smooth),
+      update-fill var(--time-arrival) var(--ease-settle),
       update-swell var(--time-arrival) var(--ease-settle);
   }
   .update-now[data-ready="true"]::before {
@@ -143,7 +143,7 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    animation: update-ring var(--time-arrival) var(--ease-smooth) var(--time-arrival) 2;
+    animation: update-ring var(--time-arrival) var(--ease-settle) var(--time-arrival) 2;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -199,8 +199,8 @@
   .theme-half > svg,
   .theme-auto > svg > [data-part] {
     transition:
-      rotate var(--duration-feedback) var(--ease-smooth),
-      scale var(--duration-feedback) var(--ease-smooth);
+      rotate var(--time-emphasis) var(--ease-settle),
+      scale var(--time-emphasis) var(--ease-settle);
   }
   .theme-half:focus-visible > svg {
     scale: 1.1;
@@ -234,9 +234,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .theme-one > svg {
     transition:
-      opacity var(--duration-feedback) var(--ease-smooth),
-      rotate var(--duration-medium) var(--ease-smooth),
-      scale var(--duration-feedback) var(--ease-smooth);
+      opacity var(--time-emphasis) var(--ease-settle),
+      rotate var(--time-layer) var(--ease-settle),
+      scale var(--time-emphasis) var(--ease-settle);
   }
   .theme-one[data-auto="true"] > .theme-sky {
     rotate: 90deg;

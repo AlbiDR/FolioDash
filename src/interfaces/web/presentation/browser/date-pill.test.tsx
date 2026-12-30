@@ -16,7 +16,7 @@ document.body.append(host);
 afterEach(() => {
   render(null, host);
   host.replaceChildren();
-  host.style.removeProperty("--duration-medium");
+  host.style.removeProperty("--time-layer");
   vi.restoreAllMocks();
 });
 
@@ -272,7 +272,7 @@ it("keeps the day readable while a pointer passes over the days", async () => {
 it("carries the value card on from where it is drawn when it changes side in the middle of a move", async () => {
   host.style.width = "600px";
   // Slow enough that the move still runs on a busy machine.
-  host.style.setProperty("--duration-medium", "4s");
+  host.style.setProperty("--time-layer", "4s");
   const at = (anchor: number): void => {
     render(<InspectionTooltip anchor={anchor} rows={[{ key: "v", label: "Value", value: "100 EUR" }]} />, host);
   };

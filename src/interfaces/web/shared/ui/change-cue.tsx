@@ -15,7 +15,7 @@ export function playChangeCue(element: Element, motion: Motion): void {
   motion.play(
     element,
     [{ opacity: Number.isFinite(from) ? from : 0.65 }, { opacity: 1 }],
-    timingFrom(style, "--duration-short", "--ease-smooth"),
+    timingFrom(style, "--time-state", "--ease-settle"),
   );
 }
 

@@ -71,7 +71,7 @@ export function mergeLeaving<T>(
 export function useLeavingRows<T>(
   items: readonly T[],
   keyOf: (item: T) => string,
-  hold = "--duration-cue",
+  hold = "--time-cue",
 ): { readonly rows: readonly LeavingRow<T>[]; readonly version: number } {
   const drawn = useRef<readonly T[]>([]);
   const ghosts = useRef<ReadonlyMap<string, Ghost<T>>>(new Map());

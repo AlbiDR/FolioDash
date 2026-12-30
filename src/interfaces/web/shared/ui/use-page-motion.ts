@@ -118,7 +118,7 @@ export function createPageMotion(page: RefObject<HTMLElement | null>, motion: Mo
     const current = getComputedStyle(element);
     const opacity = current.opacity;
     const transform = current.transform;
-    const timing = timingFrom(current, "--duration-short");
+    const timing = timingFrom(current, "--time-state");
     const nudge = current.getPropertyValue("--motion-nudge").trim();
     stop();
     pending = commit;

@@ -3,7 +3,7 @@
  * from inside the app has none of this (arrival.css). */
 @media (prefers-reduced-motion: no-preference) {
   #main-content:not([data-arrival="entered"]) > .portfolio-dashboard:not(.fund-page) {
-    --strata-delay: calc(4 * var(--motion-stagger));
+    --strata-delay: calc(4 * var(--time-stagger));
 
     & > .hero {
       /* The height of the card's head (deep-card.css): its inset, the name and the line under it, the figure, its room. */
@@ -28,7 +28,7 @@
     & > .hero > .hero-gain > .stratum,
     & > .hero > .hero-gain ~ .stratum {
       animation: stratum-slide var(--time-arrival) var(--ease-body)
-        calc(var(--strata-delay) + var(--stratum) * var(--motion-stagger) / 2) backwards;
+        calc(var(--strata-delay) + var(--stratum) * var(--time-stagger) / 2) backwards;
     }
     & > .hero > .hero-gain > :nth-child(1) {
       --stratum: 0;
@@ -50,7 +50,7 @@
     .holdings-list > .motion-fund-rise {
       --motion-rise: 12px;
       animation: rise var(--time-arrival) var(--ease-body)
-        calc((6 + min(var(--motion-index, 0), 4)) * var(--motion-stagger)) backwards;
+        calc((6 + min(var(--motion-index, 0), 4)) * var(--time-stagger)) backwards;
     }
   }
 }

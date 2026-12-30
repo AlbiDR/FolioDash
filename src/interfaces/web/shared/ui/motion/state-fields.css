@@ -3,13 +3,13 @@
 /* 54: File-picker feedback. The browser's control lies unseen over the box, so the box answers for it. */
 .file-box {
   transition:
-    border-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth);
+    border-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle);
 }
 .file-button {
   transition:
-    box-shadow var(--duration-short) var(--ease-smooth),
-    scale var(--time-release) var(--ease-smooth);
+    box-shadow var(--time-state) var(--ease-settle),
+    scale var(--time-release) var(--ease-settle);
 }
 .file-box:has(> input:focus-visible) {
   box-shadow:
@@ -28,20 +28,20 @@
 }
 .expenses-dashboard input {
   transition:
-    background-color var(--duration-short) var(--ease-standard),
-    border-color var(--duration-short) var(--ease-standard),
-    box-shadow var(--duration-short) var(--ease-standard);
+    background-color var(--time-state) var(--ease-state),
+    border-color var(--time-state) var(--ease-state),
+    box-shadow var(--time-state) var(--ease-state);
 }
 .expense-field {
   transition:
-    background-color var(--duration-short) var(--ease-standard),
-    box-shadow var(--duration-short) var(--ease-standard);
+    background-color var(--time-state) var(--ease-state),
+    box-shadow var(--time-state) var(--ease-state);
 }
 .expense-field > label {
-  transition: color var(--duration-short) var(--ease-standard);
+  transition: color var(--time-state) var(--ease-state);
 }
 .amount-box {
-  transition: color var(--duration-short) var(--ease-standard);
+  transition: color var(--time-state) var(--ease-state);
 }
 /* I1-I5: meaningful user-triggered feedback; static cards never imitate controls. */
 .expense-field:focus-within > label {
@@ -70,7 +70,7 @@
   transition-duration: var(--time-press);
 }
 .choice-word {
-  transition: scale var(--time-release) var(--ease-smooth);
+  transition: scale var(--time-release) var(--ease-settle);
 }
 button:active > .choice-word {
   scale: var(--motion-control-press);
@@ -78,7 +78,7 @@ button:active > .choice-word {
 }
 /* 51: Active field label. */
 .field > label {
-  transition: color var(--duration-short) var(--ease-standard);
+  transition: color var(--time-state) var(--ease-state);
 }
 .field:focus-within > label {
   color: var(--color-accent);
@@ -86,7 +86,7 @@ button:active > .choice-word {
 /* 52: Active field instructions become more prominent. */
 .field > .hint,
 .amount-empty-note {
-  transition: color var(--duration-short) var(--ease-standard);
+  transition: color var(--time-state) var(--ease-state);
 }
 .field:focus-within > .hint,
 .field:focus-within .amount-empty-note {
@@ -95,7 +95,7 @@ button:active > .choice-word {
 /* 53: Placeholder recedes when typing begins; the visible label remains. */
 .field input::placeholder {
   opacity: 1;
-  transition: opacity var(--duration-short) var(--ease-standard);
+  transition: opacity var(--time-state) var(--ease-state);
 }
 .field input:focus::placeholder {
   opacity: 0.85;
@@ -118,7 +118,7 @@ label.check > input::before {
 }
 @media (prefers-reduced-motion: no-preference) {
   .quiet-action > svg {
-    transition: scale var(--duration-press) var(--ease-smooth);
+    transition: scale var(--time-press) var(--ease-settle);
   }
   .select-box > select:focus ~ svg {
     translate: 0 -1px;
@@ -132,9 +132,9 @@ label.check > input::before {
   outline: 0 solid var(--color-accent);
   outline-offset: 2px;
   transition:
-    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
-    scale var(--sink-time, var(--time-release)) var(--ease-smooth);
+    box-shadow var(--sink-time, var(--time-state)) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
+    scale var(--sink-time, var(--time-release)) var(--ease-settle);
 }
 .holdings-sort:has(> select:active) > .holdings-sort-face {
   --sink-time: var(--time-press);
@@ -143,7 +143,7 @@ label.check > input::before {
 /* A select's chevron comes to full strength with its box, is dimmed with it, and turns over while the system's list is
  * open: not while the select is merely focused, which it still is after a choice. */
 .select-box {
-  transition: color var(--duration-short) var(--ease-smooth);
+  transition: color var(--time-state) var(--ease-settle);
 }
 .select-box:has(> select:focus) {
   color: var(--color-text);
@@ -158,9 +158,9 @@ label.check > input::before {
 }
 :is(.select-box, .holdings-sort-face) > svg {
   transition:
-    rotate var(--duration-feedback) var(--ease-smooth),
-    translate var(--duration-short) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth);
+    rotate var(--time-emphasis) var(--ease-settle),
+    translate var(--time-state) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle);
 }
 .select-box > select:open ~ svg,
 .holdings-sort:has(> select:open) > .holdings-sort-face > svg {

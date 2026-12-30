@@ -82,7 +82,7 @@ it("answers a press on the header, the navigation and the new page while the old
         <header class="topbar" style="position: sticky">
           <a href="#here">Header</a>
         </header>
-        <main id="main-content" style="--duration-medium: 60s">
+        <main id="main-content" style="--time-layer: 60s">
           <button type="button" style="height: 200px">
             {name}
           </button>

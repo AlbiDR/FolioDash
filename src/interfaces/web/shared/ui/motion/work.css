@@ -56,12 +56,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-ring {
-    animation: busy-turn var(--duration-busy) linear 5;
+    animation: busy-turn var(--time-loop) linear 5;
   }
   /* The turning goes on in the same list, so the ring closes from where it is. */
   .work-mark[data-done="true"] > .work-ring {
     animation:
-      busy-turn var(--duration-busy) linear 5,
+      busy-turn var(--time-loop) linear 5,
       work-ring var(--time-done) linear;
   }
   .work-mark[data-done="true"] .work-track {

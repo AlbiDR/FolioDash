@@ -11,8 +11,8 @@ svg[data-icon] > [data-part] {
   .brand-mark,
   .brand-arc {
     transition:
-      rotate var(--duration-feedback) var(--ease-smooth),
-      translate var(--duration-feedback) var(--ease-smooth);
+      rotate var(--time-emphasis) var(--ease-settle),
+      translate var(--time-emphasis) var(--ease-settle);
   }
 }
 /* The two numbers of an icon that fills (below): how far it leans, and how far it is filled. */
@@ -230,27 +230,27 @@ svg[data-icon] > [data-part] {
   .shell button.icon-button.reset-view[data-active="false"] {
     rotate: 90deg;
     transition:
-      opacity var(--duration-medium) var(--ease-state),
-      scale var(--duration-medium) var(--ease-smooth),
-      rotate var(--duration-medium) var(--ease-smooth);
+      opacity var(--time-layer) var(--ease-state),
+      scale var(--time-layer) var(--ease-settle),
+      rotate var(--time-layer) var(--ease-settle);
   }
   button.icon-button.reset-view[data-active="true"] {
-    animation: reset-pop var(--duration-arrival) var(--ease-smooth);
+    animation: reset-pop var(--time-arrival) var(--ease-settle);
   }
   button.icon-button.reset-view > svg {
     transition:
-      rotate var(--duration-feedback) var(--ease-smooth),
-      scale var(--duration-feedback) var(--ease-smooth);
+      rotate var(--time-emphasis) var(--ease-settle),
+      scale var(--time-emphasis) var(--ease-settle);
   }
   button.icon-button.reset-view[data-active="true"] > svg {
-    animation: reset-wind var(--duration-arrival) var(--ease-smooth);
+    animation: reset-wind var(--time-arrival) var(--ease-settle);
   }
   button.icon-button.reset-view[data-active="true"] [data-part-line="arc"] {
     stroke-dasharray: 1 3;
-    animation: reset-arc-draw var(--duration-arrival) var(--ease-smooth);
+    animation: reset-arc-draw var(--time-arrival) var(--ease-settle);
   }
   button.icon-button.reset-view[data-active="true"] [data-part="head"] {
-    animation: reset-head-land var(--duration-arrival) var(--ease-smooth);
+    animation: reset-head-land var(--time-arrival) var(--ease-settle);
   }
   button.icon-button.reset-view[data-active="true"]:focus-visible > svg {
     rotate: -60deg;
@@ -270,7 +270,7 @@ svg[data-icon] > [data-part] {
     pointer-events: none;
   }
   button.icon-button.reset-view[data-resetting]::before {
-    animation: reset-ripple var(--duration-arrival) var(--ease-smooth);
+    animation: reset-ripple var(--time-arrival) var(--ease-settle);
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

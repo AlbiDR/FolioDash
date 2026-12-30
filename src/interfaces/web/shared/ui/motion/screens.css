@@ -15,16 +15,16 @@
 /* From features/expenses/styles/responsive-and-hover.css. */
 .expense-entry .expense-state {
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    color var(--duration-short) var(--ease-smooth),
-    translate var(--duration-short) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    color var(--time-state) var(--ease-settle),
+    translate var(--time-state) var(--ease-settle);
 }
 /* The card takes or gives up the height of the week while its form comes or goes by Presence, on the same time and curve. */
 .card.expense-entry {
   /* style-allow layout-motion: the height is what changes, and what stands below the card moves with it */
   transition:
-    background-color var(--duration-medium) var(--ease-smooth),
-    border-color var(--duration-feedback) var(--ease-smooth),
+    background-color var(--time-layer) var(--ease-settle),
+    border-color var(--time-emphasis) var(--ease-settle),
     min-height var(--time-notice) var(--ease-morph);
 }
 /* The button for a day without costs comes and goes whole, over Save or beside it, while Save takes the room it gets. It
@@ -32,7 +32,7 @@
 .presence.expense-no-costs-room {
   /* style-allow layout-motion: Save takes the room the button leaves, above it or beside it */
   transition:
-    opacity var(--time-cue) var(--ease-standard),
+    opacity var(--time-cue) var(--ease-state),
     translate var(--time-notice) var(--ease-morph),
     scale var(--time-notice) var(--ease-morph),
     grid-template-rows var(--time-notice) var(--ease-morph),
@@ -83,8 +83,8 @@
   .share-bar.expense-share > span {
     /* style-allow layout-motion: each piece takes the width its neighbors give up, inside one bar of a set height */
     transition:
-      opacity var(--duration-feedback) var(--ease-smooth),
-      scale var(--duration-feedback) var(--ease-smooth),
+      opacity var(--time-emphasis) var(--ease-settle),
+      scale var(--time-emphasis) var(--ease-settle),
       flex-grow var(--time-notice) var(--ease-morph),
       min-inline-size var(--time-notice) var(--ease-morph),
       margin-inline-start var(--time-notice) var(--ease-morph);
@@ -95,7 +95,7 @@
   transition: none;
 }
 .expense-save-feedback > p:not(:empty) {
-  animation: expense-feedback-cue var(--duration-feedback) var(--ease-smooth);
+  animation: expense-feedback-cue var(--time-emphasis) var(--ease-settle);
 }
 @media (prefers-reduced-motion: reduce) {
   .expense-field,
@@ -117,11 +117,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .day-row-state::before {
     transition:
-      background-color var(--duration-short) var(--ease-smooth),
-      scale var(--duration-short) var(--ease-smooth);
+      background-color var(--time-state) var(--ease-settle),
+      scale var(--time-state) var(--ease-settle);
   }
   button.open-row > svg:last-child {
-    transition: translate var(--duration-short) var(--ease-smooth);
+    transition: translate var(--time-state) var(--ease-settle);
   }
   /* The opening row's chevron leans toward what opens, on keyboard focus as under a pointer. */
   button.open-row:focus-visible > svg:last-child {

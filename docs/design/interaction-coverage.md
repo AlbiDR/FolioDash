@@ -309,7 +309,7 @@ One row is a source template; a fund-link template can render many controls. All
 | d268342b9aa1-1 | [button-link.tsx:21](../../src/interfaces/web/shared/controls/actions/button-link.tsx#L21) | a / action | {props.class === undefined ? level : '${level} ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | e3291cd496e6-1 | [button.tsx:41](../../src/interfaces/web/shared/controls/actions/button.tsx#L41) | button / action | {names === "" ? undefined : names} | SOURCE CLASSIFIED; STATES OPEN |
 | 6e40f9ee5794-1 | [icon-button.tsx:20](../../src/interfaces/web/shared/controls/actions/icon-button.tsx#L20) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 04218ab885f9-1 | [reset-view.tsx:54](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L54) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5b9fcabb6386-1 | [reset-view.tsx:54](../../src/interfaces/web/shared/controls/actions/reset-view.tsx#L54) | button / action | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6f08222d9e07-1 | [button.test.tsx:25](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L25) | button / action | Add a fund | SOURCE CLASSIFIED; STATES OPEN |
 | 032432687f4f-1 | [button.test.tsx:26](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L26) | button / action | Save | SOURCE CLASSIFIED; STATES OPEN |
 | e787d4e87878-1 | [button.test.tsx:37](../../src/interfaces/web/shared/controls/browser/button.test.tsx#L37) | button / action | Review | SOURCE CLASSIFIED; STATES OPEN |

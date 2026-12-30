@@ -24,6 +24,8 @@ const KEYFRAMES = /^@(?:-(?:webkit|moz|ms|o)-)?keyframes\b/;
 // The earlier name `--ease-spring` is retired.
 const REBOUND_EASING = /var\(\s*--ease-(?:rebound|spring)\b/;
 const RETIRED_EASING = /var\(\s*--ease-spring\b/;
+/** Names a motion token had before it was named by role. A value under one of them would silently be none at all. */
+const RETIRED_MOTION = /(?<![\w-])--(?:duration-[\w-]+|motion-stagger|ease-(?:standard|smooth|arrival))(?![\w-])/gu;
 const SELECTION_REBOUND = /(?<![\w-])[\w-]*selection-rebound(?![\w-])/;
 // Properties that force layout of other elements when animated, in physical and logical spelling. Transform, opacity
 // and paint-only properties are not listed.
@@ -209,6 +211,13 @@ export function styleViolations(files: readonly StyleFile[]): string[] {
     unused();
   }
   return violations.sort();
+}
+
+/** Rule `retired-motion-name`: a motion token under a name it no longer has, in a stylesheet, a page or a script. */
+export function retiredMotionNames(files: readonly StyleFile[]): string[] {
+  return files.flatMap(({ path, text }) =>
+    [...new Set(text.match(RETIRED_MOTION))].map((name) => `retired-motion-name ${path} ${name}`),
+  );
 }
 
 /** A script that starts motion: it builds keyframes, plays them on an element, or asks the shared engine to. */

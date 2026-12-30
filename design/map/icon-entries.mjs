@@ -51,7 +51,7 @@ export const appOnly = {
     "--card-depth": "What a card or a chart takes unless a surface names another tier.",
     "--color-notice": "Read by no stylesheet.",
     "--control-crowded, --mobile-nav-height, --mobile-nav-rest, --page-inset, --gap, --card-padding, --shape-xl, the --space tiers": "Layout sizes; the design draws the results as fixed pixels.",
-    "--time-*, --ease-*, --motion-*, --duration-*, --text-swap-blur": "Motion, which a mockup cannot show. Unchanged by the design.",
+    "--time-*, --ease-*, --motion-*, --text-swap-blur": "Motion, which a mockup cannot show. Unchanged by the design.",
     "--leading-*, --font-body": "Line heights and the font.",
   },
 };

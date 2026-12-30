@@ -3,7 +3,7 @@
 /* 12: Action chevrons acknowledge hover and keyboard focus. */
 .row-link > svg {
   flex-shrink: 0;
-  transition: transform var(--duration-short) var(--ease-smooth);
+  transition: transform var(--time-state) var(--ease-settle);
 }
 .row-link:focus-visible > svg {
   transform: translateX(3px);
@@ -33,7 +33,7 @@
  * starts it again: a row turns round at the strength that is drawn (UXC-19). */
 .activity-row,
 .list-group-head {
-  transition: opacity var(--duration-cue) var(--ease-standard);
+  transition: opacity var(--time-cue) var(--ease-state);
 }
 .activity-row.row-leaving,
 .list-group:has(> .list-rows > .row-leaving):not(:has(> .list-rows > :not(.row-leaving))) > .list-group-head {
@@ -76,11 +76,11 @@
 }
 /* 67: Browser-recorded summary settles after the actual local record completes. */
 .recorded {
-  animation: motion-label var(--duration-feedback) var(--ease-standard);
+  animation: motion-label var(--time-emphasis) var(--ease-state);
 }
 /* 83: Wide-table scroll region focus boundary. */
 .table-scroll {
-  transition: box-shadow var(--duration-short) var(--ease-standard);
+  transition: box-shadow var(--time-state) var(--ease-state);
 }
 /* 85: Previous/next month arrows indicate their direction. */
 .month-step {
@@ -94,7 +94,7 @@
 }
 .month-step > svg {
   flex-shrink: 0;
-  transition: transform var(--duration-short) var(--ease-smooth);
+  transition: transform var(--time-state) var(--ease-settle);
 }
 .month-step:not(:disabled):focus-visible > svg {
   transform: translateX(calc(var(--step-direction) * var(--motion-nudge)));
@@ -119,22 +119,22 @@
 /* A day's own status arrives; the week and the list of entries keep theirs still, inside rows that already arrive
  * (the choreography ceiling counts every moving part of a screen). */
 .expense-state {
-  animation: state-arrive var(--duration-feedback) var(--ease-smooth);
+  animation: state-arrive var(--time-emphasis) var(--ease-settle);
 }
 :is(.card, figure.chart) {
   transition:
-    background-color var(--duration-medium) var(--ease-smooth),
-    border-color var(--duration-feedback) var(--ease-smooth);
+    background-color var(--time-layer) var(--ease-settle),
+    border-color var(--time-emphasis) var(--ease-settle);
 }
 .hero {
-  transition: background-color var(--duration-medium) var(--ease-smooth);
+  transition: background-color var(--time-layer) var(--ease-settle);
 }
 @media (prefers-reduced-motion: no-preference) {
   .row-link > svg,
   .month-step > svg {
     transition:
-      transform var(--duration-short) var(--ease-smooth),
-      scale var(--duration-press) var(--ease-smooth);
+      transform var(--time-state) var(--ease-settle),
+      scale var(--time-press) var(--ease-settle);
   }
   .row-link:active > svg {
     scale: var(--motion-icon-press);
@@ -152,16 +152,16 @@
   outline: 0 solid var(--color-accent);
   outline-offset: 2px;
   transition:
-    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
+    box-shadow var(--sink-time, var(--time-state)) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
     border-color var(--time-layer) var(--ease-state),
-    scale var(--sink-time, var(--time-release)) var(--ease-smooth),
+    scale var(--sink-time, var(--time-release)) var(--ease-settle),
     opacity var(--fade-time, var(--time-notice)) var(--ease-morph),
     z-index var(--time-notice) step-end;
 }
 .fund-card .holding-detail > svg {
   transition:
-    translate var(--duration-short) var(--ease-smooth),
+    translate var(--time-state) var(--ease-settle),
     opacity var(--time-layer) var(--ease-state);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -200,10 +200,10 @@
 }
 /* Status tags: a new tone eases in, so a day turning settled or needing review is seen to change. */
 .status-tag {
-  transition: color var(--duration-feedback) var(--ease-state);
+  transition: color var(--time-emphasis) var(--ease-state);
 }
 .status-tag::before {
-  transition: background-color var(--duration-feedback) var(--ease-state);
+  transition: background-color var(--time-emphasis) var(--ease-state);
 }
 /* In a step a state comes in with its own mark. Eased as well, the mark still had the old state's color on its way. */
 [data-stepping] .status-tag,

@@ -19,17 +19,17 @@ const record = (...paths: string[]): string =>
 
 describe("carriesMotion", () => {
   it("finds transitions, animations and keyframes", () => {
-    expect(carriesMotion(".a { transition: opacity var(--duration-short); }")).toBe(true);
-    expect(carriesMotion(".a {\n  transition-timing-function: var(--ease-smooth);\n}")).toBe(true);
+    expect(carriesMotion(".a { transition: opacity var(--time-state); }")).toBe(true);
+    expect(carriesMotion(".a {\n  transition-timing-function: var(--ease-settle);\n}")).toBe(true);
     expect(carriesMotion(".a { animation: none; }")).toBe(true);
     expect(carriesMotion("@keyframes rise { to { opacity: 1; } }")).toBe(true);
   });
   it("finds vendor-prefixed motion, entry styles and a redefined motion token", () => {
-    expect(carriesMotion(".a { -webkit-transition: opacity var(--duration-short); }")).toBe(true);
-    expect(carriesMotion(".a { -webkit-animation: busy-turn var(--duration-busy) linear infinite; }")).toBe(true);
+    expect(carriesMotion(".a { -webkit-transition: opacity var(--time-state); }")).toBe(true);
+    expect(carriesMotion(".a { -webkit-animation: busy-turn var(--time-loop) linear infinite; }")).toBe(true);
     expect(carriesMotion("@-webkit-keyframes pulse { to { opacity: 0.5; } }")).toBe(true);
     expect(carriesMotion("@starting-style { .card { translate: 0 var(--motion-rise); } }")).toBe(true);
-    expect(carriesMotion(".card { --duration-feedback: var(--time-layer); }")).toBe(true);
+    expect(carriesMotion(".card { --time-emphasis: var(--time-layer); }")).toBe(true);
   });
   it("lets the token file define motion tokens, but still counts its other motion", () => {
     expect(carriesMotion(":root { --time-state: 180ms; --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); }", true)).toBe(
@@ -40,9 +40,7 @@ describe("carriesMotion", () => {
     );
   });
   it("is not hidden or faked by strings", () => {
-    expect(carriesMotion('.a::before { content: "/*"; }\n.a { transition: opacity var(--duration-short); }')).toBe(
-      true,
-    );
+    expect(carriesMotion('.a::before { content: "/*"; }\n.a { transition: opacity var(--time-state); }')).toBe(true);
     expect(carriesMotion('.a::after { content: " transition: none"; }')).toBe(false);
     expect(carriesMotion('.a::after { content: "@keyframes"; }')).toBe(false);
   });
@@ -78,16 +76,16 @@ describe("motionOwnerProblems", () => {
   const tokens = ["src/interfaces/web/shared/tokens.css"];
   it("passes when every moving stylesheet has exactly one row", () => {
     const files = [
-      web("shared/ui/motion/a.css", ".a { transition: opacity var(--duration-short); }"),
+      web("shared/ui/motion/a.css", ".a { transition: opacity var(--time-state); }"),
       web("app/still.css", ".a { color: var(--text); }"),
-      web("shared/tokens.css", ":root { --duration-short: 180ms; }"),
+      web("shared/tokens.css", ":root { --time-state: 180ms; }"),
     ];
     expect(motionOwnerProblems(files, record("shared/ui/motion/a.css"), tokens)).toEqual([]);
   });
   it("reports a moving stylesheet with no owner, such as a new polish layer", () => {
     const files = [
-      web("shared/ui/motion/a.css", ".a { transition: opacity var(--duration-short); }"),
-      web("shared/ui/motion/polish.css", ".a { transition-timing-function: var(--ease-smooth); }"),
+      web("shared/ui/motion/a.css", ".a { transition: opacity var(--time-state); }"),
+      web("shared/ui/motion/polish.css", ".a { transition-timing-function: var(--ease-settle); }"),
     ];
     expect(motionOwnerProblems(files, record("shared/ui/motion/a.css"), tokens)).toEqual([
       "motion-owner-missing src/interfaces/web/shared/ui/motion/polish.css",
@@ -102,8 +100,8 @@ describe("motionOwnerProblems", () => {
   });
   it("reports a stylesheet with two rows, and a row with no owner", () => {
     const files = [
-      web("shared/ui/motion/a.css", ".a { transition: opacity var(--duration-short); }"),
-      web("shared/ui/motion/b.css", ".b { transition: opacity var(--duration-short); }"),
+      web("shared/ui/motion/a.css", ".a { transition: opacity var(--time-state); }"),
+      web("shared/ui/motion/b.css", ".b { transition: opacity var(--time-state); }"),
     ];
     const text = record("shared/ui/motion/a.css", "shared/ui/motion/a.css", "shared/ui/motion/b.css").replace(
       "| `shared/ui/motion/b.css` | something | [A record](a.md) |",
@@ -127,7 +125,7 @@ describe("motionOwnerProblems", () => {
     ]);
   });
   it("reports motion written in a feature stylesheet, even with a row", () => {
-    const files = [web("features/expenses/styles/base.css", ".a { transition: opacity var(--duration-short); }")];
+    const files = [web("features/expenses/styles/base.css", ".a { transition: opacity var(--time-state); }")];
     expect(motionOwnerProblems(files, record("features/expenses/styles/base.css"), tokens)).toEqual([
       "motion-outside-owner src/interfaces/web/features/expenses/styles/base.css",
     ]);

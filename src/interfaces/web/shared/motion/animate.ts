@@ -18,8 +18,8 @@ export interface MotionTiming {
  */
 export function timingFrom(
   style: { getPropertyValue(name: string): string },
-  durationToken = "--duration-medium",
-  easingToken = "--ease-standard",
+  durationToken = "--time-layer",
+  easingToken = "--ease-state",
 ): MotionTiming {
   return {
     duration: motionMilliseconds(style.getPropertyValue(durationToken)),

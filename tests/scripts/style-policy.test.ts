@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { TOKEN_FILES, scriptViolations, styleViolations, tokenDrift } from "../../scripts/verify/code/style-policy";
+import {
+  TOKEN_FILES,
+  retiredMotionNames,
+  scriptViolations,
+  styleViolations,
+  tokenDrift,
+} from "../../scripts/verify/code/style-policy";
 
 const sheet = (text: string, path = "src/interfaces/web/app/styles/example.css") => [{ path, text }];
 const rules = (text: string, path?: string): string[] =>
@@ -7,8 +13,8 @@ const rules = (text: string, path?: string): string[] =>
 
 describe("motion values", () => {
   it("accepts durations and easings that come from tokens", () => {
-    expect(rules(".a { transition: opacity var(--duration-short) var(--ease-standard); }")).toEqual([]);
-    expect(rules(".a { animation: busy-turn var(--duration-busy) linear infinite; }")).toEqual([]);
+    expect(rules(".a { transition: opacity var(--time-state) var(--ease-state); }")).toEqual([]);
+    expect(rules(".a { animation: busy-turn var(--time-loop) linear infinite; }")).toEqual([]);
   });
   it("accepts zero, which is how reduced motion switches an animation off", () => {
     expect(rules(".a { transition-duration: 0s; animation-duration: 0ms; }")).toEqual([]);
@@ -18,13 +24,13 @@ describe("motion values", () => {
     ".a { transition-duration: 0.2s; }",
     ".a { animation: fade 1s; }",
     ".a { transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }",
-    ".a { transition: opacity var(--duration-short) ease-in-out; }",
-    ".a { transition: opacity var(--duration-short) linear(0, 0.4 30%, 1); }",
+    ".a { transition: opacity var(--time-state) ease-in-out; }",
+    ".a { transition: opacity var(--time-state) linear(0, 0.4 30%, 1); }",
   ])("reports a literal in %s", (css) => {
     expect(rules(css)).toEqual(["motion-literal"]);
   });
   it("is allowed in the token file, and only there", () => {
-    const css = ":root { --duration-short: 180ms; --ease-standard: cubic-bezier(0.2, 0, 0, 1); }";
+    const css = ":root { --time-state: 180ms; --ease-state: cubic-bezier(0.2, 0, 0, 1); }";
     expect(rules(css, TOKEN_FILES[0])).toEqual([]);
   });
   it("is allowed in the token file only in the token definitions themselves", () => {
@@ -35,18 +41,29 @@ describe("motion values", () => {
   });
 });
 
+describe("retired motion names", () => {
+  it.each(["--duration-" + "short", "--motion-" + "stagger", "--ease-" + "smooth"])(
+    "refuses %s in a style and in a script",
+    (name) => {
+      expect(retiredMotionNames(sheet(`.a { transition: opacity var(${name}); }`))).toHaveLength(1);
+      expect(retiredMotionNames(sheet(`timingFrom(style, "${name}");`, "src/interfaces/web/a.ts"))).toHaveLength(1);
+    },
+  );
+  it("accepts the names by role", () => {
+    expect(retiredMotionNames(sheet(".a { transition: opacity var(--time-state) var(--ease-settle); }"))).toEqual([]);
+  });
+});
+
 describe("rebound easing", () => {
   it("is allowed for a selected chart mark's rebound, named in the same animation", () => {
-    expect(rules(".bar { animation: chart-selection-rebound var(--duration-feedback) var(--ease-rebound); }")).toEqual(
-      [],
-    );
+    expect(rules(".bar { animation: chart-selection-rebound var(--time-emphasis) var(--ease-rebound); }")).toEqual([]);
   });
   it.each([
-    ".a { transition: transform var(--duration-short) var(--ease-rebound); }",
-    ".a { animation: icon-settle var(--duration-feedback) var(--ease-rebound); }",
+    ".a { transition: transform var(--time-state) var(--ease-rebound); }",
+    ".a { animation: icon-settle var(--time-emphasis) var(--ease-rebound); }",
     ".a { animation-timing-function: var(--ease-rebound); }",
-    ".a { transition: transform var(--duration-short) var(--ease-spring); }",
-    ".a { animation: chart-selection-rebound var(--duration-feedback) var(--ease-spring); }",
+    ".a { transition: transform var(--time-state) var(--ease-spring); }",
+    ".a { animation: chart-selection-rebound var(--time-emphasis) var(--ease-spring); }",
   ])("reports it anywhere else, and under its retired name, in %s", (css) => {
     expect(rules(css)).toEqual(["rebound-easing"]);
   });
@@ -74,36 +91,36 @@ describe("colours", () => {
 
 describe("animated properties", () => {
   it("accepts transform and opacity", () => {
-    expect(rules(".a { transition: transform var(--duration-press), opacity var(--duration-short); }")).toEqual([]);
+    expect(rules(".a { transition: transform var(--time-press), opacity var(--time-state); }")).toEqual([]);
     expect(rules("@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; } }")).toEqual([]);
   });
   it.each([
-    ".a { transition: width var(--duration-short); }",
-    ".a { transition: all var(--duration-short); }",
-    ".a { transition: grid-template-rows var(--duration-medium); }",
+    ".a { transition: width var(--time-state); }",
+    ".a { transition: all var(--time-state); }",
+    ".a { transition: grid-template-rows var(--time-layer); }",
     ".a { transition-property: height; }",
     ".a { will-change: top; }",
-    ".a { transition: block-size var(--duration-short); }",
-    ".a { transition: max-inline-size var(--duration-short); }",
-    ".a { transition: margin-block-end var(--duration-short); }",
-    ".a { transition: padding-inline-start var(--duration-short); }",
-    ".a { transition: inset-inline-start var(--duration-short); }",
-    ".a { transition: column-gap var(--duration-short); }",
-    ".a { transition: flex-basis var(--duration-short); }",
-    ".a { transition: border-top-width var(--duration-short); }",
-    ".a { transition: border-inline-end-width var(--duration-short); }",
+    ".a { transition: block-size var(--time-state); }",
+    ".a { transition: max-inline-size var(--time-state); }",
+    ".a { transition: margin-block-end var(--time-state); }",
+    ".a { transition: padding-inline-start var(--time-state); }",
+    ".a { transition: inset-inline-start var(--time-state); }",
+    ".a { transition: column-gap var(--time-state); }",
+    ".a { transition: flex-basis var(--time-state); }",
+    ".a { transition: border-top-width var(--time-state); }",
+    ".a { transition: border-inline-end-width var(--time-state); }",
   ])("reports a layout property in %s", (css) => {
     expect(rules(css)).toEqual(["layout-motion"]);
   });
   it("accepts paint-only properties whose names resemble layout ones", () => {
     expect(
       rules(
-        ".a { transition: border-color var(--duration-short), outline-offset var(--duration-short), translate var(--duration-short); }",
+        ".a { transition: border-color var(--time-state), outline-offset var(--time-state), translate var(--time-state); }",
       ),
     ).toEqual([]);
   });
   it("reads a vendor-prefixed property by its standard name", () => {
-    expect(rules(".a { -webkit-transition: width var(--duration-short); }")).toEqual(["layout-motion"]);
+    expect(rules(".a { -webkit-transition: width var(--time-state); }")).toEqual(["layout-motion"]);
     expect(rules(".a { -webkit-transition: opacity 180ms ease; }")).toEqual(["motion-literal"]);
     expect(rules("@-webkit-keyframes grow { to { height: 10px; } }")).toEqual(["layout-motion"]);
   });
@@ -117,7 +134,7 @@ describe("animated properties", () => {
     expect(rules(".a { width: 10px; margin: 0 auto; }")).toEqual([]);
   });
   it("reads a transition split over several lines", () => {
-    const css = ".a {\n  transition:\n    transform var(--duration-press),\n    width var(--duration-short);\n}";
+    const css = ".a {\n  transition:\n    transform var(--time-press),\n    width var(--time-state);\n}";
     expect(rules(css)).toEqual(["layout-motion"]);
   });
 });
@@ -138,20 +155,18 @@ describe("waivers", () => {
     `.a {\n  /* style-allow ${rule}: ${reason} */\n  ${declaration}\n}`;
 
   it("lets a reasoned waiver cover the declaration directly below it", () => {
-    expect(rules(waived("transition: width var(--duration-short);"))).toEqual([]);
-    expect(
-      rules(waived("transition:\n    transform var(--duration-press),\n    width var(--duration-short);")),
-    ).toEqual([]);
+    expect(rules(waived("transition: width var(--time-state);"))).toEqual([]);
+    expect(rules(waived("transition:\n    transform var(--time-press),\n    width var(--time-state);"))).toEqual([]);
   });
 
   it("covers that one declaration and no other", () => {
     const css =
-      ".a {\n  /* style-allow layout-motion: the bar grows to its completion */\n  transition: width var(--duration-short);\n  transition: height var(--duration-short);\n}";
+      ".a {\n  /* style-allow layout-motion: the bar grows to its completion */\n  transition: width var(--time-state);\n  transition: height var(--time-state);\n}";
     expect(rules(css)).toEqual(["layout-motion"]);
   });
 
   it("does not accept a waiver with no real reason, and still reports the declaration", () => {
-    expect(rules(waived("transition: width var(--duration-short);", "layout-motion", "ok")).sort()).toEqual([
+    expect(rules(waived("transition: width var(--time-state);", "layout-motion", "ok")).sort()).toEqual([
       "layout-motion",
       "waiver-without-reason",
     ]);
@@ -165,7 +180,7 @@ describe("waivers", () => {
   });
 
   it("reports a waiver that nothing used, so it cannot outlive the code it excused", () => {
-    expect(rules(waived("transition: opacity var(--duration-short);"))).toEqual(["unused-waiver"]);
+    expect(rules(waived("transition: opacity var(--time-state);"))).toEqual(["unused-waiver"]);
     expect(
       rules(".a {\n  color: var(--text);\n  /* style-allow layout-motion: the bar grows to its completion */\n}"),
     ).toEqual(["unused-waiver"]);

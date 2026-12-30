@@ -38,16 +38,16 @@
   --interaction-family: action;
   --ring: transparent; /* the focus ring's color: every state below draws it first, so a pointer or a press keeps it */
   transition:
-    color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth),
-    border-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth),
-    scale var(--sink-time, var(--time-release)) var(--ease-smooth),
-    translate var(--duration-feedback) var(--ease-smooth),
-    transform var(--duration-short) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
-    outline-offset var(--duration-short) var(--ease-smooth);
+    color var(--time-state) var(--ease-settle),
+    background-color var(--time-state) var(--ease-settle),
+    border-color var(--time-state) var(--ease-settle),
+    box-shadow var(--sink-time, var(--time-state)) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle),
+    scale var(--sink-time, var(--time-release)) var(--ease-settle),
+    translate var(--time-emphasis) var(--ease-settle),
+    transform var(--time-state) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
+    outline-offset var(--time-state) var(--ease-settle);
   -webkit-tap-highlight-color: transparent;
 }
 /* Raised controls: the two buttons, a button with an icon alone, the privacy control, the chips of the top bar and the link
@@ -177,10 +177,10 @@
   outline-offset: 0;
   box-shadow: var(--surface-rest);
   transition:
-    box-shadow var(--sink-time, var(--duration-short)) var(--ease-smooth),
-    scale var(--sink-time, var(--time-release)) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
-    outline-offset var(--duration-short) var(--ease-smooth);
+    box-shadow var(--sink-time, var(--time-state)) var(--ease-settle),
+    scale var(--sink-time, var(--time-release)) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
+    outline-offset var(--time-state) var(--ease-settle);
 }
 .shell .unfold-row > summary {
   --control-lift: inset 0 0 0 999px var(--surface-tint-lift);
@@ -212,12 +212,12 @@
 .shell :is(input, select, textarea) {
   --interaction-family: field;
   transition:
-    border-color var(--duration-short) var(--ease-smooth),
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth),
-    scale var(--duration-press) var(--ease-standard),
-    translate var(--duration-short) var(--ease-smooth);
+    border-color var(--time-state) var(--ease-settle),
+    background-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle),
+    scale var(--time-press) var(--ease-state),
+    translate var(--time-state) var(--ease-settle);
 }
 /* A date field in Safari's engine keeps the focus on its day, month or year and is not :focus-visible itself. */
 .shell :is(input, select, textarea):not(:disabled):is(:focus-visible, [type="date"]:focus) {
@@ -235,10 +235,10 @@
   --interaction-family: choice;
   outline: none;
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    border-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    border-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle);
 }
 .shell input[type="checkbox"]:not(:disabled):focus-visible {
   box-shadow: var(--depth-field);
@@ -251,11 +251,11 @@
 .shell label.check {
   outline: 0 solid var(--focus-ink, var(--color-accent));
   transition:
-    background-color var(--duration-short) var(--ease-smooth),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    opacity var(--duration-short) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
-    scale var(--time-release) var(--ease-smooth);
+    background-color var(--time-state) var(--ease-settle),
+    box-shadow var(--time-state) var(--ease-settle),
+    opacity var(--time-state) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
+    scale var(--time-release) var(--ease-settle);
 }
 .shell label.check:has(> input:focus-visible) {
   outline-width: 2px;
@@ -349,8 +349,8 @@
 .shell svg :is(a[href], [role="button"]) {
   --interaction-family: chart-mark;
   transition:
-    opacity var(--duration-short) var(--ease-smooth),
-    filter var(--duration-short) var(--ease-smooth);
+    opacity var(--time-state) var(--ease-settle),
+    filter var(--time-state) var(--ease-settle);
 }
 .shell svg :is(a[href], [role="button"]):focus-visible {
   filter: brightness(var(--motion-mark-brightness));
@@ -375,7 +375,7 @@
 }
 .shell :is(.chart-values-scroll, .table-scroll) {
   --interaction-family: scroll-region;
-  transition: box-shadow var(--duration-short) var(--ease-smooth);
+  transition: box-shadow var(--time-state) var(--ease-settle);
 }
 /* The outline is the same ring in the same place: without it the browser adds one in the color the person chose for the Mac. */
 .shell :is(.chart-values-scroll, .table-scroll):focus-visible {
@@ -418,9 +418,9 @@
   translate: 0 0;
   transition:
     color var(--time-state) var(--ease-state),
-    box-shadow var(--duration-short) var(--ease-smooth),
-    outline-width var(--duration-short) var(--ease-smooth),
-    outline-offset var(--duration-short) var(--ease-smooth);
+    box-shadow var(--time-state) var(--ease-settle),
+    outline-width var(--time-state) var(--ease-settle),
+    outline-offset var(--time-state) var(--ease-settle);
 }
 .shell .choice-track button:not([aria-pressed="true"], [aria-current], [data-chosen]) {
   --control-press: inset 0 0 0 999px var(--tint-press), var(--depth-well);

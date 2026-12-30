@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
-import { scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
+import { retiredMotionNames, scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
 import { windowWidthProblems, WINDOW_WIDTHS_FILE } from "./window-widths-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
@@ -32,6 +32,7 @@ const scripts = tracked
   .filter((file) => /\.tsx?$/.test(file))
   .map((path) => ({ path, text: readFileSync(path, "utf8") }));
 const breaches = [
+  ...retiredMotionNames([...stylesheets, ...pageStyles, ...scripts]),
   ...scriptViolations(scripts),
   ...styleViolations([...stylesheets, ...pageStyles]),
   ...(tokenFile === undefined ? [] : tokenDrift(pageStyles, tokenFile)),

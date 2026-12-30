@@ -91,7 +91,7 @@ export function useGlide(
   ref: RefObject<Element | null>,
   measure: (node: Element) => GlidePosition | null,
   constrain?: (node: Element, next: GlidePosition, offset: GlidePosition, carried: GlidePosition) => GlidePosition,
-  clock: readonly [duration: string, easing: string] = ["--duration-medium", "--ease-smooth"],
+  clock: readonly [duration: string, easing: string] = ["--time-layer", "--ease-settle"],
 ): void {
   const [motion] = useState(() => createMotion());
   const last = useRef<GlidePosition | null>(null);
