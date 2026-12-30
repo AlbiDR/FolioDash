@@ -47,13 +47,8 @@ describe("a pointer between published prices", () => {
     expect([2, 4, 5, 6, 12, 13].map((offset) => read(offset))).toEqual([2, 4, 5, 6, 12, 13]);
   });
 
-  it("rests on the estimate of a month or week that has no point", () => {
-    const thinned = [{ ...path, days: [day(11)], known: days, estimates: [monday + 4 * DAY] }];
-    expect([1, 3, 6, 9].map((offset) => read(offset, thinned))).toEqual([0, 4, 4, 11]);
-  });
-
   it("rests on the points alone, also where no price is known, once the step leaves days out", () => {
-    const thinned = [{ ...path, days: [day(11)], known: days }];
+    const thinned = [{ ...path, days: [day(11)], known: days, stepped: true as const }];
     expect([2, 4, 9, 13].map((offset) => read(offset, thinned))).toEqual([0, 0, 11, 14]);
     const older = { ...gap, start: monday - 30 * DAY, middle: monday - 15 * DAY, end: monday, days: [], known: [] };
     const stops = [monday - 30 * DAY, monday, monday + 14 * DAY];

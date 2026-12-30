@@ -6,3 +6,9 @@
 .chart-legend-item {
   display: flex;
 }
+/* A line the plot leaves out (`LineChart.closeUp`) has no key above the chart: it folds away and the name takes its place. */
+.chart-readout .chart-swatch[data-away] {
+  width: 0;
+  margin-inline-end: calc(-1 * var(--space-2));
+  opacity: 0;
+}

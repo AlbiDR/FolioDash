@@ -1,8 +1,10 @@
 import type { ComponentChildren, JSX } from "preact";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
-import { availableRanges, type ChartRange } from "./model/chart/chart-range";
-import { marketChart } from "./model/chart/market-points";
+import { availableRanges, type ChartRange, isWeeks, namesDays, pricedTo } from "./model/chart/chart-range";
+import { chartLine } from "./model/chart/step-points";
+import { periodGain } from "./model/chart/period-gain";
+import { PeriodGainLine } from "./period-gain-line";
 import type { Granularity } from "./model/chart/chart-points";
 import { memoizeLast } from "../../shared/memo";
 import { usePointStep } from "./use-point-step";
@@ -12,7 +14,7 @@ import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { ChartOffer } from "../../presentation/charts/inspection/chart-offer";
 import { Icon } from "../../shared/ui/icons";
-import { euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
+import { dayLabel, euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
 import type { OverviewModel } from "./model/overview-model";
 import { portfolioAttention, type AttentionItem } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
@@ -30,16 +32,11 @@ import { ButtonLink } from "../../shared/controls/actions/button-link";
 
 /** The portfolio's line with its published prices, remembered so an unchanged chart is not drawn again. */
 const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Granularity) =>
-  marketChart(
+  chartLine(
     model,
-    {
-      paths: d.estimatedIntervals,
-      series: d.totalSeries,
-      observations: d.estimateObservations,
-    },
-    model.marketValue,
-    step,
-    model.totals.at(-1)?.invested ?? null,
+    { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
+    { line: model.marketValue, invested: model.totals.at(-1)?.invested ?? null },
+    { from: d.window.from, step },
   ),
 );
 
@@ -89,9 +86,19 @@ export function OverviewView(props: {
   }
 
   const markers = props.checkpoints ?? NO_MARKERS;
-  const d = dashboardFor(props.model, props.range, markers, step.points);
+  const d = dashboardFor(props.model, props.range, markers, step.step);
   const { held, bars } = d;
   const line = totalLineFor(props.model, d, step.step);
+  const { totals } = props.model;
+  const gain = periodGain(
+    { ...d.window, lead: line.lead },
+    {
+      dates,
+      values: totals.map(({ value }) => value),
+      invested: totals.map(({ invested }) => invested),
+    },
+    now,
+  );
   const attention =
     props.today === undefined
       ? []
@@ -151,16 +158,18 @@ export function OverviewView(props: {
             note={`Portfolio value against net invested.${step.note}`}
             range={{
               value: props.range,
-              options: availableRanges(props.model.dates),
+              options: availableRanges(props.model.dates, pricedTo(props.model)),
               onChange: props.onRangeChange,
             }}
-            {...step.chartProps(d.buckets)}
+            periodFigures={<PeriodGainLine gain={gain} end={now.date} />}
+            closeUp={isWeeks(props.range)}
+            {...step.chartProps}
             description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
             series={line.series}
             estimatedIntervals={line.paths}
             estimateObservations={line.observations}
             fillFirst
-            formatTime={monthLabel}
+            formatTime={namesDays(props.range) ? dayLabel : monthLabel}
             nameObservation={observationName(
               props.model.dates,
               props.model.labels,

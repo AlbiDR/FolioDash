@@ -75,10 +75,10 @@ export function components() {
   const SECTIONS = ["Performance", "Holdings", "Trends"];
   set("Section tabs", SECTIONS.map((section, i) => trackOf("Chosen=" + section, SECTIONS, i, "Tab", 384)), 1); // wide enough that the longest name has the room the others have
   // the period in its two lengths: each whole name is as wide as its words, the letters share the width
-  const short = trackOf("Words=Short", ["1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 6, "Small", 264);
+  const short = trackOf("Words=Short", ["1W", "2W", "1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 8, "Small", 332);
   const long = frame(null, { name: "Words=Long", sizingH: "hug", h: 44, layout: "h", pad: "space/1", radius: "shape/md", ...well });
-  [["1 month", 61], ["3 months", 68], ["6 months", 68], ["Year to date", 86], ["1 year", 52], ["3 years", 57], ["All", 48]].forEach(([l, w], i) =>
-    instance(long, C.Segment, { State: i === 6 ? "Selected" : "Idle", Size: "Small", Label: l }, { width: w, sizingV: "fill" }));
+  [["1 week", 56], ["2 weeks", 62], ["1 month", 61], ["3 months", 68], ["6 months", 68], ["Year to date", 86], ["1 year", 52], ["3 years", 57], ["All", 48]].forEach(([l, w], i) =>
+    instance(long, C.Segment, { State: i === 8 ? "Selected" : "Idle", Size: "Small", Label: l }, { width: w, sizingV: "fill" }));
   add("node.set", { ids: [ref(short)], height: 44 });
   set("Range", [short, long], 1);
   // the point step is a setting, not a second range: a small button that opens its three choices

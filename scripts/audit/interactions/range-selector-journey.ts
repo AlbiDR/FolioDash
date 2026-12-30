@@ -17,7 +17,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "document.querySelector('.range-selector[data-size=range] button[aria-pressed=true]').textContent",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await evaluate(pressPeriod("1 month"));
+  await evaluate(pressPeriod("1 week"));
   await delay(WAIT.transition);
   const still = await evaluate(linePaths);
   await evaluate(pressPeriod(String(opened)));
@@ -33,7 +33,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await check(
     // One roving tab stop per segmented group; the chart's line choice beside it is a group of its own.
-    "window.auditSelector.querySelector('button[aria-pressed=true]').textContent==='1 month' && window.auditSelector.querySelectorAll('button[tabindex=\"0\"]').length===1",
+    "window.auditSelector.querySelector('button[aria-pressed=true]').textContent==='1 week' && window.auditSelector.querySelectorAll('button[tabindex=\"0\"]').length===1",
     "range selection and roving tab stop",
   );
   await check(
@@ -74,7 +74,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   // A real period change morphs the plotted lines between axes and settles to no transform at all.
   await evaluate(
-    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()",
+    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='1 year').click()",
   );
   await delay(WAIT.frame);
   await check(
@@ -115,7 +115,39 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
   await delay(WAIT.frame);
-  await check("document.activeElement.textContent==='1 month'", "Home selects 1M");
+  await check("document.activeElement.textContent==='1 week'", "Home selects 1W");
+  // Slid along with the mouse from All: nothing is chosen on the way, and the choice is where it lets go.
+  const placeOf = async (name: string): Promise<{ x: number; y: number }> =>
+    JSON.parse(
+      String(
+        await evaluate(
+          `(()=>{const b=[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='${name}').getBoundingClientRect();return JSON.stringify({x:b.x+b.width/2,y:b.y+b.height/2})})()`,
+        ),
+      ),
+    ) as { x: number; y: number };
+  const mouse = (type: string, at: { x: number; y: number }): Promise<unknown> =>
+    call("Input.dispatchMouseEvent", {
+      type,
+      ...at,
+      button: "left",
+      buttons: type === "mouseReleased" ? 0 : 1,
+      clickCount: 1,
+    });
+  await evaluate("window.auditSelector.scrollIntoView({block:'center'})");
+  await delay(WAIT.frame);
+  await mouse("mousePressed", await placeOf("1 week"));
+  await mouse("mouseMoved", await placeOf("1 month"));
+  await mouse("mouseMoved", await placeOf("6 months"));
+  await check(
+    "window.auditSelector.hasAttribute('data-sliding')&&window.auditSelector.querySelector('[aria-pressed=true]').textContent==='1 week'",
+    "a slide along the periods chooses none of those it passes",
+  );
+  await mouse("mouseReleased", await placeOf("6 months"));
+  await delay(WAIT.rangeRedraw);
+  await check(
+    "!window.auditSelector.hasAttribute('data-sliding')&&window.auditSelector.querySelector('[aria-pressed=true]').textContent==='6 months'",
+    "a slide chooses the period it ends on",
+  );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').click()");
   await delay(WAIT.key);
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()");

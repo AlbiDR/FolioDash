@@ -14,8 +14,8 @@ let pick: (id: string) => void = () => undefined;
 
 function Chart(props: { readonly range: ChartRange }): null {
   const step = usePointStep(dates, props.range);
-  drawn.push(step.points);
-  pick = (id) => step.chartProps(new Map()).interval?.onChange(id);
+  drawn.push(step.step);
+  pick = (id) => step.chartProps.interval?.onChange(id);
   return null;
 }
 /** Draws a page of the app with a chart in `range`; another `page` is another chart, mounted afresh. */

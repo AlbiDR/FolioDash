@@ -84,17 +84,17 @@ export const components = {
   },
   "Range": {
     app: "RangeSelector, through chartControls",
-    code: ["shared/ui/range-selector.tsx", "presentation/charts/chart-controls.tsx"],
+    code: ["shared/ui/range-selector.tsx", "shared/controls/choices/use-track-slide.ts", "shared/controls/choices/track-slide.ts", "presentation/charts/chart-controls.tsx", "app/styles/controls-and-charts.css"],
     variants: { Words: ["Short", "Long"] }, states: [],
     status: "same",
-    notes: ["One tab stop; arrows, Home and End move the choice.", "On a phone the seven options share the card's width, 45px each at 390px and 35px at 320px, with a 48px hit height. From 640px an option is 48px wide where the drawing has 44px.", "Changing the range morphs the drawn line; it changes at once under reduced motion.", "A range longer than the history is left out.", "The words are written out, each as wide as itself, where the row has 36rem, and are letters below that, all seven at once."],
+    notes: ["One tab stop; arrows, Home and End move the choice.", "Tapped, or slid along with a finger or the mouse: the thumb follows from option to option, and the chart moves where the finger rests or lets go.", "On a phone the nine options share the card's width, 34px each at 390px and 26px at 320px, with a 48px hit height. Up to 368px wide 2W, 6M and 3Y are dots, and the thumb over one draws its name. From 640px a letter is 48px wide where the drawing has 40px.", "Changing the range morphs the drawn line; it changes at once under reduced motion.", "A range longer than the history, or with nothing to draw a line between, is left out.", "On 1W and 2W the value axis fits the value alone, and the dashed net invested and its key go. The step picker stays.", "The words are written out, each as wide as itself, where the row has 36rem, and are letters below that, all nine at once."],
   },
   "Step picker": {
     app: "PointStep (RangeSelector with size=\"step\")",
     code: ["presentation/charts/choices/line-options.tsx", "shared/ui/range-selector.tsx", "features/overview/use-point-step.ts"],
     variants: { Open: ["No", "Yes"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
     status: "change", change: "Built as Day, Week, Month in a small track on the chart's title line (owner, 2026-12-29), and as D, W, M on a phone up to 368px (LengthStages). This drawing shows the other answer, one button that opens a list.",
-    notes: ["Shown only when a month holds several statements; the title line must also work without it.", "A native popover anchored under the button, right edges aligned; it opens above if there is no room below.", "Enter, Space or Down opens it with focus on the chosen step; Escape or a press outside closes it and returns focus to the button.", "Give it a 44px hit area around the 36px drawing."],
+    notes: ["A point stands on the last weekday of its week or month. Where that day has no statement or published price, its ring is broken and it is named Estimated.", "Shown only when a month holds several statements or published prices; the title line must also work without it.", "A native popover anchored under the button, right edges aligned; it opens above if there is no room below.", "Enter, Space or Down opens it with focus on the chosen step; Escape or a press outside closes it and returns focus to the button.", "Give it a 44px hit area around the 36px drawing."],
   },
   "Step menu": {
     app: "PointStep (RangeSelector with size=\"step\")",

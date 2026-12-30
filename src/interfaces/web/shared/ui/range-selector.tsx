@@ -4,6 +4,7 @@
 import type { JSX } from "preact";
 import { Button } from "../controls/actions/button";
 import { choiceForKey } from "../controls/choices/choice-keys";
+import { useTrackSlide } from "../controls/choices/use-track-slide";
 import { ChoiceThumb } from "../motion/flow/choice-thumb";
 import { LengthStages } from "./words/length-stages";
 
@@ -17,22 +18,36 @@ import { LengthStages } from "./words/length-stages";
  * shortest words (`--length-stage`), and is always named by its full label. Written out, a chart's periods are each as
  * wide as their own words.
  *
+ * A range can also be slid along, like a scale (use-track-slide.ts). There a `minor` option is a dot on the
+ * narrowest phones until it is chosen.
+ *
  * @catalogue Fields and choices
  * @instead period tabs or buttons made by hand
  */
 export function RangeSelector<Id extends string>(props: {
   readonly label: string;
-  readonly options: readonly { readonly id: Id; readonly label: string; readonly short?: string }[];
+  readonly options: readonly {
+    readonly id: Id;
+    readonly label: string;
+    readonly short?: string;
+    readonly minor?: boolean;
+  }[];
   readonly value: Id | "";
   readonly onChange: (id: Id) => void;
   readonly size?: "tab" | "range" | "step";
 }): JSX.Element {
+  const { aimed, handlers } = useTrackSlide((place) => {
+    const option = props.options[place];
+    if (option !== undefined && option.id !== props.value) props.onChange(option.id);
+  });
   return (
     <div
       class="range-selector choice-track choice-options"
       data-size={props.size ?? "tab"}
       role="group"
       aria-label={props.label}
+      data-sliding={aimed === null ? undefined : ""}
+      {...(props.size === "range" ? handlers : {})}
       onKeyDown={(event) => {
         const chosen = props.options.findIndex((option) => option.id === props.value);
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
@@ -48,6 +63,7 @@ export function RangeSelector<Id extends string>(props: {
         <Button
           level="bare"
           key={option.id}
+          data-minor={option.minor === true ? "" : undefined}
           aria-pressed={option.id === props.value}
           tabIndex={option.id === props.value || (props.value === "" && place === 0) ? 0 : -1}
           onClick={() => {
@@ -60,7 +76,7 @@ export function RangeSelector<Id extends string>(props: {
         </Button>
       ))}
       <ChoiceThumb
-        chosen={props.options.findIndex((option) => option.id === props.value)}
+        chosen={aimed ?? props.options.findIndex((option) => option.id === props.value)}
         words={props.options.map(({ label, short }) => (short === undefined ? label : [label, short]))}
       />
     </div>

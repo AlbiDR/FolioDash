@@ -1,9 +1,10 @@
 import type { JSX } from "preact";
-import { availableRanges, type ChartRange, rangeStart } from "./model/chart/chart-range";
+import { availableRanges, type ChartRange, isWeeks, namesDays, pricedTo, rangeWindow } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
 import type { ChartSeries } from "../../presentation/charts/line-chart-geometry";
-import { estimatedGaps, estimatedPriceGaps } from "../../presentation/charts/estimate/estimated-gap";
+import { estimatedPriceGaps } from "../../presentation/charts/estimate/estimated-gap";
 import {
+  dayLabel,
   euroLabel,
   euroAxisLabel,
   monthLabel,
@@ -18,8 +19,10 @@ import { type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
 import { type EuroCents, centsToEuros } from "../../../../core/values/money";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColors } from "./model/fund-colors";
-import { type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./model/chart/chart-points";
-import { marketChart } from "./model/chart/market-points";
+import { chartLine } from "./model/chart/step-points";
+import { fundLine, startsLine } from "./model/chart/fund-lines";
+import { periodGain } from "./model/chart/period-gain";
+import { PeriodGainLine } from "./period-gain-line";
 import { usePointStep } from "./use-point-step";
 import { RowLink } from "../../shared/controls/row-link";
 import { Card } from "../../shared/controls/cards/card";
@@ -108,22 +111,16 @@ function FundPage(props: {
   }
 
   const { dates } = props.model;
-  const start = rangeStart(dates, props.range);
-  const shown = dates.slice(start);
-  // The statements that stand for a point: each one, or the last of every week or month inside the range.
-  const indexes =
-    step.points === undefined || step.points === "day"
-      ? shown.map((_, offset) => start + offset)
-      : pointIndexes(dates, start, step.points);
+  const priced = pricedTo(props.model);
+  const window = rangeWindow(dates, props.range, priced);
+  const { from, start } = window;
+  const indexes = dates.slice(start).map((_, offset) => start + offset);
   const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const closes = new Map(props.model.months.map((month) => [month.date, month.period]));
   // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted), so the line breaks only where it is
   // first opened or after a stretch with nothing drawn.
   const lineValues = fund.plotted?.values ?? fund.values;
   const lineInvested = fund.plotted?.netInvested ?? fund.netInvested;
-  // While nothing is held the dashed line runs along zero (OverviewFund.plotted.shownNetInvested); the estimated days
-  // between statements keep the real figures above.
-  const shownInvested = fund.plotted?.shownNetInvested ?? lineInvested;
   // Nothing is held from the first statement that records a sold-out fund to the last one before it is bought again.
   const idleSpans = idleRuns(dates, fund.plotted?.idle ?? [], fund.plotted?.closedGain ?? []);
   const idleAt = (time: number): boolean => idleSpans.some(({ from, to }) => time >= from && time <= to);
@@ -133,42 +130,7 @@ function FundPage(props: {
     const euros = centsToEuros(cents);
     return euros === null ? null : { label: "Closed gain", value: euros };
   };
-  const estimateEndpoints = shown.map((date, offset) => {
-    const index = start + offset;
-    const action = fund.actions?.[index];
-    return {
-      time: utcMidnight(date),
-      valueCents: lineValues[index] ?? null,
-      netInvestedCents: lineInvested[index] ?? null,
-      cashUnmoved: fund.cashUnmoved?.[index] === true,
-      breakBefore:
-        action === undefined || action === null || action === "Start" || (lineValues[index - 1] ?? null) === null,
-    };
-  });
-  const estimateIntervals = estimatedGaps(steppedEndpoints(estimateEndpoints, start, indexes), true);
-  const valuePoint = (index: number) => {
-    const period = closes.get(dates[index] as IsoDate);
-    return {
-      time: timeAt(index),
-      value: centsToEuros(lineValues[index] ?? null),
-      breakBefore: estimateEndpoints[index - start]?.breakBefore ?? true,
-      role: period === undefined ? ("statement" as const) : ("close" as const),
-    };
-  };
-  const investedPoint = (index: number) => ({
-    time: timeAt(index),
-    value: centsToEuros(shownInvested[index] ?? null),
-  });
-  const seriesOf = (at: readonly number[]): ChartSeries[] => [
-    { id: "value", label: "Fund value", points: at.map(valuePoint) },
-    {
-      id: "invested",
-      label: "Net invested",
-      dashed: true,
-      points: at.map(investedPoint),
-    },
-  ];
-  const series = seriesOf(indexes);
+  const source = fundLine(props.model, fund, start);
   // What one share was worth on each statement whose units are known (FD-034, core `knownUnits`); elsewhere a gap.
   const priceAt = (index: number): number | null => fund.prices?.[index] ?? null;
   // The line stops and starts again where the shares were counted anew with no money moved: the prices on both sides are
@@ -178,15 +140,7 @@ function FundPage(props: {
   const restartTimes = new Set([...restarts].map(timeAt));
   const restartNote = countChangeNote(dates, countChanges, start, hidden);
   const nameOf = observationName(dates, props.model.labels);
-  const priceEndpoints = steppedEndpoints(
-    shown.map((date, offset) => ({
-      time: utcMidnight(date),
-      price: priceAt(start + offset),
-      breakBefore: estimateEndpoints[offset]?.breakBefore ?? true,
-    })),
-    start,
-    indexes,
-  ).map((endpoint, at) => (restarts.has(indexes[at] ?? -1) ? { ...endpoint, breakBefore: true } : endpoint));
+  const breaksAt = (index: number): boolean => restarts.has(index) || startsLine(fund, index);
   const priceSeries: ChartSeries[] = [
     {
       // The one filled line of a chart is the series named "value", so the price takes that name here.
@@ -195,54 +149,42 @@ function FundPage(props: {
       points: indexes.map((index) => ({
         time: timeAt(index),
         value: priceAt(index),
-        breakBefore: restarts.has(index) || (estimateEndpoints[index - start]?.breakBefore ?? true),
+        breakBefore: breaksAt(index),
         role: closes.has(dates[index] as IsoDate) ? ("close" as const) : ("statement" as const),
       })),
     },
   ];
-  const priceIntervals = estimatedPriceGaps(priceEndpoints, true);
+  const priceIntervals = estimatedPriceGaps(
+    indexes.map((index) => ({ time: timeAt(index), price: priceAt(index), breakBefore: breaksAt(index) })),
+    true,
+  );
   // Without a price in any period there is no other period to choose, so that chart is only its note.
-  const priced = fund.prices?.some((price) => price !== null) === true;
-  const priceBuckets: ReadonlyMap<number, PointBucket> =
-    step.points === "week" || step.points === "month"
-      ? new Map(
-          pointBuckets(
-            dates,
-            dates.map((_, index) => priceAt(index)),
-            start,
-            step.points,
-          ).map((bucket) => [timeAt(bucket.index), bucket] as const),
-        )
-      : new Map();
-  const buckets: ReadonlyMap<number, PointBucket> =
-    step.points === "week" || step.points === "month"
-      ? new Map(
-          pointBuckets(
-            dates,
-            lineValues.map((value) => centsToEuros(value)),
-            start,
-            step.points,
-          ).map((bucket) => [timeAt(bucket.index), bucket] as const),
-        )
-      : new Map();
+  const hasPrices = fund.prices?.some((price) => price !== null) === true;
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
   const lastDate = fund.pricedOn ?? (lastIndex < 0 ? undefined : dates[lastIndex]);
   const color = fundColors(props.model.funds).get(fund.isin);
   const updateKey = `${props.range}${market ? " market" : ""}`;
-  const value = marketChart(
+  const shownAs = { from, step: step.step };
+  const value = chartLine(
     props.model,
-    { paths: estimateIntervals, series, observations: series },
-    fund.marketValue,
-    step.step,
-    lineInvested.at(-1) ?? null,
+    source,
+    { line: fund.marketValue, invested: lineInvested.at(-1) ?? null },
+    shownAs,
   );
-  const price = marketChart(
+  const price = chartLine(
     props.model,
     { paths: priceIntervals, series: priceSeries, observations: priceSeries },
-    fund.marketShare,
-    step.step,
-    null,
+    { line: fund.marketShare, invested: null },
+    shownAs,
   );
+  const gain =
+    fund.latest === null || lastDate === undefined
+      ? null
+      : periodGain(
+          { ...window, lead: value.lead },
+          { dates, values: lineValues, invested: lineInvested },
+          { date: lastDate, gain: fund.latest.gain },
+        );
   return framed(
     <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard
@@ -262,10 +204,12 @@ function FundPage(props: {
           note={`Fund value against net invested.${step.note}`}
           range={{
             value: props.range,
-            options: availableRanges(props.model.dates),
+            options: availableRanges(props.model.dates, priced),
             onChange: props.onRangeChange,
           }}
-          {...step.chartProps(buckets)}
+          periodFigures={gain !== null && lastDate !== undefined && <PeriodGainLine gain={gain} end={lastDate} />}
+          closeUp={isWeeks(props.range)}
+          {...step.chartProps}
           description="Two lines over time for this fund: its value, and the cash invested in it, dashed."
           series={value.series}
           estimatedIntervals={value.paths}
@@ -273,7 +217,7 @@ function FundPage(props: {
           idleAt={idleAt}
           idleReading={idleReading}
           fillFirst
-          formatTime={monthLabel}
+          formatTime={namesDays(props.range) ? dayLabel : monthLabel}
           nameObservation={observationName(props.model.dates, props.model.labels)}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
@@ -289,23 +233,23 @@ function FundPage(props: {
           {...(restartNote === undefined ? {} : { subtitle: restartNote })}
           rings="always"
           revealsNoAmount
-          {...(priced
+          {...(hasPrices
             ? {
                 range: {
                   value: props.range,
-                  options: availableRanges(props.model.dates),
+                  options: availableRanges(props.model.dates, priced),
                   onChange: props.onRangeChange,
                 },
               }
             : {})}
           note={`What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap.${step.note}`}
-          {...step.chartProps(priceBuckets)}
+          {...step.chartProps}
           description="One line over time for this fund: what one share was worth in euros, with gaps where the number of shares is not known."
           series={price.series}
           estimatedIntervals={price.paths}
           estimateObservations={price.observations}
           fillFirst
-          formatTime={monthLabel}
+          formatTime={namesDays(props.range) ? dayLabel : monthLabel}
           nameObservation={(time) => (restartTimes.has(time) ? countChangeName(nameOf(time)) : nameOf(time))}
           formatValue={priceLabel}
           formatAxisValue={priceAxisLabel}

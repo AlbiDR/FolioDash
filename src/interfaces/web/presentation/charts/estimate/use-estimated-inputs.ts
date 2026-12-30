@@ -1,7 +1,7 @@
 import { useMemo } from "preact/hooks";
 import type { ChartPoint, ChartSeries } from "../line-chart-geometry";
 import type { EstimatedGapPath } from "./estimated-gap";
-import { leavesDaysOut, marketDayAt, marketKind, stepStops, tailOf } from "./market-day";
+import { ESTIMATED, leavesDaysOut, marketDayAt, marketKind, stepStops, tailOf } from "./market-day";
 import { estimateExtents } from "./estimated-gap-layer";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
@@ -11,8 +11,15 @@ import { dayName, type ObservationName } from "../inspection/observation-name";
 export function estimatedName(time: number, paths?: readonly EstimatedGapPath[]): ObservationName {
   const date = parseIsoDate(new Date(time).toISOString().slice(0, 10));
   const market = marketDayAt(paths, time);
-  const kind = market === null ? "Estimated" : marketKind(market);
+  const kind = market === null ? ESTIMATED : marketKind(market);
   return date === null ? { date: "", kind } : dayName(date, kind);
+}
+
+/** Names a point of the value line that is no statement: a published price, or an estimate on the date a step stands for. */
+export function pointName(observations: readonly ChartSeries[] | undefined, time: number): ObservationName | null {
+  const point = observations?.find(({ id }) => id === "value")?.points.find((entry) => entry.time === time);
+  const date = parseIsoDate(new Date(time).toISOString().slice(0, 10));
+  return date === null || point?.role !== "estimate" ? null : dayName(date, point.detail ?? ESTIMATED);
 }
 
 /** The times at which some line has a value: a statement where nothing is held has nothing to inspect. */

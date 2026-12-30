@@ -1,0 +1,141 @@
+import { type IsoDate, utcMidnight } from "../../../../../../core/values/iso-date";
+import { type EuroCents, centsToEuros } from "../../../../../../core/values/money";
+import { estimatedGaps } from "../../../../presentation/charts/estimate/estimated-gap";
+import type { ChartPoint, ChartSeries } from "../../../../presentation/charts/line-chart-geometry";
+import type { RangeWindow } from "./chart-range";
+import type { Granularity } from "./chart-points";
+import type { LineSource } from "./market-points";
+import { chartLine } from "./step-points";
+import type { OverviewFund, OverviewModel } from "../overview-model";
+
+interface FundPoints {
+  readonly value: readonly ChartPoint[];
+  readonly invested: readonly ChartPoint[];
+}
+
+/** Whether the fund's line starts at a statement: it is opened or bought again there, or had no value before it. */
+export function startsLine(fund: OverviewFund, index: number): boolean {
+  const action = fund.actions?.[index];
+  const values = fund.plotted?.values ?? fund.values;
+  return action === undefined || action === null || action === "Start" || (values[index - 1] ?? null) === null;
+}
+
+/**
+ * One fund's value and net invested from a statement on, as recorded. A sold fund is drawn at zero until it is bought
+ * again (OverviewFund.plotted). While nothing is held the dashed line runs along zero; the estimated days between
+ * statements keep the real figures.
+ */
+export function fundLine(
+  model: Pick<OverviewModel, "dates" | "months">,
+  fund: OverviewFund,
+  start: number,
+): LineSource {
+  const values = fund.plotted?.values ?? fund.values;
+  const invested = fund.plotted?.netInvested ?? fund.netInvested;
+  const shownInvested = fund.plotted?.shownNetInvested ?? invested;
+  const closes = new Set(model.months.map((month) => month.date));
+  const shown = model.dates
+    .slice(start)
+    .map((date, offset) => ({ date, time: utcMidnight(date), index: start + offset }));
+  const paths = estimatedGaps(
+    shown.map(({ time, index }) => ({
+      time,
+      valueCents: values[index] ?? null,
+      netInvestedCents: invested[index] ?? null,
+      cashUnmoved: fund.cashUnmoved?.[index] === true,
+      breakBefore: startsLine(fund, index),
+    })),
+    true,
+  );
+  const series: ChartSeries[] = [
+    {
+      id: "value",
+      label: "Fund value",
+      points: shown.map(({ date, time, index }) => ({
+        time,
+        value: centsToEuros(values[index] ?? null),
+        breakBefore: startsLine(fund, index),
+        role: closes.has(date) ? "close" : "statement",
+      })),
+    },
+    {
+      id: "invested",
+      label: "Net invested",
+      dashed: true,
+      points: shown.map(({ time, index }) => ({ time, value: centsToEuros(shownInvested[index] ?? null) })),
+    },
+  ];
+  return { paths, series, observations: series };
+}
+
+/**
+ * One fund's two lines on Value of each fund: its statements inside the range, and its newest published price, where the
+ * figures beside the chart stand. A range that begins between two statements begins on the fund's first price inside it;
+ * a range of weeks (`everyDay`) has every price, because it may hold no statement at all. A weekly or monthly step has the
+ * points of the fund's own page.
+ */
+export function fundPoints(
+  model: Pick<OverviewModel, "dates" | "now" | "months">,
+  fund: OverviewFund,
+  window: RangeWindow,
+  step: Granularity,
+  everyDay: boolean,
+): FundPoints {
+  const { dates, now } = model;
+  if (step !== "day") {
+    const { series } = chartLine(
+      model,
+      fundLine(model, fund, window.start),
+      { line: fund.marketValue, invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null },
+      { from: window.from, step },
+    );
+    return { value: series[0]?.points ?? [], invested: series[1]?.points ?? [] };
+  }
+  const values = fund.plotted?.values ?? fund.values;
+  const invested = fund.plotted?.shownNetInvested ?? fund.netInvested;
+  const first = window.from === null ? -Infinity : utcMidnight(window.from);
+  const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
+  const inside = dates.flatMap((_, index) => (index >= window.start && timeAt(index) >= first ? [index] : []));
+  const points = new Map<number, { readonly value: EuroCents | null; readonly invested: EuroCents | null }>();
+  for (const index of inside)
+    points.set(timeAt(index), {
+      value: values[index] ?? null,
+      invested: invested[index] ?? null,
+    });
+  const lead = window.from !== null && inside[0] !== window.start;
+  if (everyDay || lead) {
+    const opening = inside.length === 0 ? Infinity : timeAt(inside[0] as number);
+    const days = (fund.marketValue?.stretches ?? []).flatMap((stretch) => {
+      const index = dates.findIndex((date) => utcMidnight(date) === stretch.start);
+      const before = invested[index] ?? null;
+      // Money that moved before the next statement leaves the days between without a known amount invested.
+      const held = stretch.end === null || invested[index + 1] === before ? before : null;
+      return stretch.days
+        .filter(({ time }) => time >= first)
+        .map(({ time, cents }) => ({
+          time,
+          value: cents as EuroCents,
+          invested: held,
+        }));
+    });
+    for (const day of everyDay ? days : days.slice(0, 1))
+      if (!points.has(day.time) && (everyDay || day.time < opening)) points.set(day.time, day);
+  }
+  if (now !== null && now.market !== null && fund.status !== "closed" && fund.latest !== null)
+    points.set(utcMidnight(now.date), {
+      value: fund.latest.value,
+      invested: fund.latest.netInvested,
+    });
+  const ordered = [...points].sort(([one], [other]) => one - other);
+  return {
+    value: ordered.map(([time, point]) => ({
+      time,
+      value: centsToEuros(point.value),
+    })),
+    invested: ordered.flatMap(([time, point]) =>
+      point.invested === null && !inside.some((index) => timeAt(index) === time)
+        ? []
+        : [{ time, value: centsToEuros(point.invested) }],
+    ),
+  };
+}

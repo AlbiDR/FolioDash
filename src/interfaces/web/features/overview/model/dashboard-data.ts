@@ -5,8 +5,9 @@ import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLab
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
-import { type ChartRange, rangeFromDate, rangeStart } from "./chart/chart-range";
-import { type Granularity, type PointBucket, pointBuckets, pointIndexes, steppedEndpoints } from "./chart/chart-points";
+import { type ChartRange, isWeeks, pricedTo, type RangeWindow, rangeWindow } from "./chart/chart-range";
+import { fundPoints } from "./chart/fund-lines";
+import type { Granularity } from "./chart/chart-points";
 import { fundColors } from "./fund-colors";
 import { memoizeLast } from "../../../shared/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
@@ -49,7 +50,7 @@ export function metricSeries(
 }
 
 export interface Dashboard {
-  readonly start: number;
+  readonly window: RangeWindow;
   /** Times of the statements inside the range, for trends drawn over the range. */
   readonly shownTimes: readonly number[];
   /** Times of every statement, for trends drawn over the whole history. */
@@ -63,14 +64,15 @@ export interface Dashboard {
   readonly fundSeries: readonly ChartSeries[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
-  /** What each weekly or monthly point stands for, by its time. Empty when every statement is a point. */
-  readonly buckets: ReadonlyMap<number, PointBucket>;
   readonly metricTrends: Readonly<Record<MonthMetric, readonly (number | null)[]>>;
   /** Times of the month rows inside the range, one per value of each metric trend. */
   readonly metricTimes: readonly number[];
   readonly held: readonly OverviewFund[];
   readonly closed: readonly OverviewFund[];
 }
+
+/** The ranges with too few months to compare. */
+const MONTHS_NEED: ReadonlySet<ChartRange> = new Set(["1W", "2W", "1M", "3M"]);
 
 /**
  * Everything the dashboard draws, derived once from the model and the chosen
@@ -81,26 +83,26 @@ export function computeDashboard(
   model: OverviewModel,
   range: ChartRange,
   markers: readonly CheckpointMarker[] = NO_MARKERS,
-  /** Absent means every statement is a point, exactly as for a history with one statement a month. */
-  granularity?: Granularity,
+  /** What one point of Value of each fund stands for; Performance steps its own line (`chartLine`). */
+  step: Granularity = "day",
 ): Dashboard {
   const { dates, funds, totals, months } = model;
   const colors = fundColors(funds);
-  const start = rangeStart(dates, range);
-  // The statements that stand for a point: each one, or the last of every week or month inside the range.
-  const indexes =
-    granularity === undefined || granularity === "day"
-      ? dates.slice(start).map((_, offset) => start + offset)
-      : pointIndexes(dates, start, granularity);
+  const priced = pricedTo(model);
+  const window = rangeWindow(dates, range, priced);
+  const { from, start } = window;
+  const indexes = dates.slice(start).map((_, offset) => start + offset);
   const timeAt = (index: number): number => {
     const date = dates[index];
     if (date === undefined) throw new Error("A chart point has no statement.");
     return utcMidnight(date);
   };
-  const from = rangeFromDate(dates, range);
   // The rows of now: the finished months are the statements' own, and the running one reaches the newest price.
   const current = model.now?.months ?? [];
-  const reportingMonths = from === null ? current : current.filter((month) => month.date >= from);
+  // A few bars say nothing about the months, so a shorter range keeps the last six. A month's gain is made after the
+  // closing the range starts on.
+  const barsFrom = MONTHS_NEED.has(range) ? rangeWindow(dates, "6M", priced).from : from;
+  const reportingMonths = barsFrom === null ? current : current.filter((month) => month.date > barsFrom);
   const labels = statementLabelsByDate(model);
   const nameOf = modelObservationName(model);
   const closes = new Map(months.map((month) => [month.date, month.period]));
@@ -117,33 +119,34 @@ export function computeDashboard(
     time: timeAt(index),
     value: centsToEuros(totals[index]?.invested ?? null),
   });
-  // The lines end where the figures beside them stand: at the newest published price.
-  const newestPoint = (fund: OverviewFund, figure: "value" | "netInvested") =>
-    model.now === null || model.now.market === null || fund.status === "closed" || fund.latest === null
-      ? []
-      : [{ time: utcMidnight(model.now.date), value: centsToEuros(fund.latest[figure]) }];
+  const lines = new Map(funds.map((fund) => [fund.isin, fundPoints(model, fund, window, step, isWeeks(range))]));
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
-    start,
+    window,
     shownTimes: indexes.map(timeAt),
     allTimes: dates.map(utcMidnight),
     estimatedIntervals: estimatedGaps(
-      steppedEndpoints(
-        dates.slice(start).map((date, offset) => ({
-          time: utcMidnight(date),
-          valueCents: totals[start + offset]?.value ?? null,
-          netInvestedCents: totals[start + offset]?.invested ?? null,
-          cashUnmoved: totals[start + offset]?.cashUnmoved === true,
-        })),
-        start,
-        indexes,
-      ),
+      dates.slice(start).map((date, offset) => ({
+        time: utcMidnight(date),
+        valueCents: totals[start + offset]?.value ?? null,
+        netInvestedCents: totals[start + offset]?.invested ?? null,
+        cashUnmoved: totals[start + offset]?.cashUnmoved === true,
+      })),
       true,
     ),
     estimateObservations: [
-      { id: "value", label: "Portfolio value", points: indexes.map(valuePoint) },
-      { id: "invested", label: "Net invested", dashed: true, points: indexes.map(investedPoint) },
+      {
+        id: "value",
+        label: "Portfolio value",
+        points: indexes.map(valuePoint),
+      },
+      {
+        id: "invested",
+        label: "Net invested",
+        dashed: true,
+        points: indexes.map(investedPoint),
+      },
     ],
     totalSeries: [
       {
@@ -171,26 +174,14 @@ export function computeDashboard(
         fundColor: colors.get(fund.isin),
         muted: true,
         companionOf: fund.isin,
-        points: [
-          ...indexes.map((index) => ({
-            time: timeAt(index),
-            value: centsToEuros((fund.plotted?.shownNetInvested ?? fund.netInvested)[index] ?? null),
-          })),
-          ...newestPoint(fund, "netInvested"),
-        ],
+        points: lines.get(fund.isin)?.invested ?? [],
       })),
       ...funds.map((fund) => ({
         id: fund.isin,
         label: fund.name,
         fundColor: colors.get(fund.isin),
         // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
-        points: [
-          ...indexes.map((index) => ({
-            time: timeAt(index),
-            value: centsToEuros((fund.plotted?.values ?? fund.values)[index] ?? null),
-          })),
-          ...newestPoint(fund, "value"),
-        ],
+        points: lines.get(fund.isin)?.value ?? [],
       })),
     ],
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
@@ -206,17 +197,6 @@ export function computeDashboard(
       };
     }),
     heroTrend: indexes.map((index) => centsToEuros(totals[index]?.value ?? null)),
-    buckets:
-      granularity === "week" || granularity === "month"
-        ? new Map(
-            pointBuckets(
-              dates,
-              totals.map((entry) => centsToEuros(entry.value)),
-              start,
-              granularity,
-            ).map((bucket) => [timeAt(bucket.index), bucket] as const),
-          )
-        : new Map(),
     metricTimes: reportingMonths.map((month) => utcMidnight(month.date)),
     metricTrends: {
       gain: metricTrend("gain"),

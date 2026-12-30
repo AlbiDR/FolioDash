@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { add, ref, V, frame, text, rect, icon, instance } from "../file/lib.mjs";
 import { C, well, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
-import { sheet, fixes, quiet, performanceChart, range, KEY_DASHES } from "./sections.mjs";
+import { sheet, fixes, quiet, performanceChart, periodGain, range, KEY_DASHES } from "./sections.mjs";
 import { reset } from "./states/chart-reading.mjs";
 import { popup, chartDetails } from "./popups.mjs";
 import * as W from "./popup-text.mjs";
@@ -59,17 +59,17 @@ export function value(parent, wide, box, fund = SHOWN, copy = "rest") {
   return c;
 }
 
-// The Range track with only the ranges the history can fill. Each keeps the width it has among all seven.
+// The Range track with only the ranges the history can fill. Each keeps the width it has among all nine.
 export function shortRange(parent, ranges) {
   const track = frame(parent, { name: "Range", layout: "h", h: 44, sizingH: "hug", gap: "space/0", pad: "space/1", radius: "shape/md", ...well });
-  ranges.forEach((label, i) => instance(track, C.Segment, { State: i === ranges.length - 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 44, sizingV: "fill" }));
+  ranges.forEach((label, i) => instance(track, C.Segment, { State: i === ranges.length - 1 ? "Selected" : "Idle", Size: "Small", Label: label }, { width: 40, sizingV: "fill" }));
 }
 /**
  * A card with one line chart. figures: [series, amount, dashed]. reading: a date being read; pinned shows the reset
- * button. hidden masks the axis (the figures are the caller's). ranges: the ones a short history can fill, when not all seven. says: the sentence under
- * the title.
+ * button. hidden masks the axis (the figures are the caller's). ranges: the ones a short history can fill, when not all nine. says: the sentence under
+ * the title. gained: what the period gained, on the Performance chart.
  */
-export function chart(parent, name, figures, live, { width, pad, height, box, reading, pinned, hidden, step = true, ranges, says }) {
+export function chart(parent, name, figures, live, { width, pad, height, box, reading, pinned, hidden, step = true, ranges, says, gained }) {
   const s = sheet(parent, name, { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34);
   const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "center" });
@@ -86,10 +86,11 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
   }
   if (ranges) shortRange(s, ranges);
   else range(s, inner);
+  if (gained) periodGain(s, gained);
   performanceChart(s, inner, height, live, { reading, hidden });
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
-const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "25˙185,81€"], ["Net invested", NET, true]], LIVE[layout][0], o);
+const performance = (p, layout, o) => chart(p, "Performance", [["Fund value", "25˙185,81€"], ["Net invested", NET, true]], LIVE[layout][0], { gained: SHOWN.gain[1], ...o });
 const price = (p, layout, o) => chart(p, "Value per share", [["Value per share", "16,7037€"]], LIVE[layout][1], o);
 
 function table(parent, rows) {
@@ -251,8 +252,8 @@ const details = (intro, columns, legend, values) => (b, phone, inner) => chartDe
 export function popups() {
   const list = [
     ["Fund value: how it's measured", (b) => para(b, "Net invested is cash in minus cash out. Gain % is measured against it."), { tall: false }],
-    ["Performance: chart details", details("Fund value against net invested. Each point is the last statement of a month.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
-    ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last statement of a month.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
+    ["Performance: chart details", details("Fund value against net invested. Each point is the last weekday of a month. Where that day has no statement, it is an estimate.", ["Fund value", "Net invested"], [["Fund value", "color/accent"], ["Net invested", "color/muted", [5, 3]]], VALUES)],
+    ["Value per share: chart details", details("What one share was worth in euros on each saved statement: the fund's value over its shares. It moves only with the market, whatever you paid in or took out. A statement without a number of shares uses the nearest one that has it, as long as no money moved between them; otherwise it leaves a gap. Each point is the last weekday of a month. Where that day has no statement, it is an estimate.", ["Value per share"], [["Value per share", "color/accent"]], PRICES.map((v) => [v]))],
     [`Edit ${HISTORY[0][0]}`, fixPanel, { tall: false }],
     [`Edit ${HISTORY[0][0]}, deleting it`, (b, phone) => fixPanel(b, phone, { step: "ask" }), { tall: false, heading: `Edit ${HISTORY[0][0]}` }],
     [`Edit ${HISTORY[1][0]}, an older statement`, (b, phone) => fixPanel(b, phone, { older: true }), { tall: false, heading: `Edit ${HISTORY[1][0]}` }],

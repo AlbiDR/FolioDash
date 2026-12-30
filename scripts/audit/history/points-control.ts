@@ -42,39 +42,30 @@ const assertions = await runSyntheticJourney({
       "(()=>{const group=document.querySelector('.line-interval .range-selector[role=group]');const steps=[...group.querySelectorAll('button')];return !!group.querySelector('.choice-thumb')&&group.getAttribute('aria-label')==='One point per'&&steps.map(b=>b.querySelector('.choice-word').textContent).join(' ')==='Day Week Month'})()",
       "the step is Day, Week, Month in a track",
     );
-    await settle(`${rows}===5`, "five monthly points from July to November");
+    await settle(`${rows}===6`, "the first statement, four ends of a month and the latest statement");
     await check(
-      "document.querySelector('.chart-note').textContent.includes('last statement of a month')",
+      "document.querySelector('.chart-note').textContent.includes('last weekday of a month')",
       "the chart note says what a point is",
     );
     await choose("week");
-    await settle(`${rows}===19`, "nineteen weekly points");
-    // At the weekly step the date control's spoken value names the week and the range of its statements, and PageDown
-    // goes back a month. The card face no longer shows that sentence (portfolio-mobile-redesign.md, Performance).
+    await settle(`${rows}===20`, "the first statement, eighteen Sundays and the latest statement");
+    // Every point is an exact date, which the date control speaks; PageDown goes back a month at the weekly step.
     const slider = "document.querySelector('input[type=range]')";
     const press = async (key: string): Promise<void> => {
       await evaluate(
         `(()=>{const s=${slider};s.focus();s.dispatchEvent(new KeyboardEvent('keydown',{key:'${key}',bubbles:true,cancelable:true}))})()`,
       );
     };
-    const bucket = `(${slider}?.getAttribute('aria-valuetext')??'')`;
-    await settle(
-      `${bucket}.includes('Week of 2 Nov: 4 statements, lowest') && ${bucket}.includes('highest') && ${bucket}.includes('close')`,
-      "the spoken value names the week, its statements and their range",
-    );
-    await check("document.querySelector('.chart-bucket')===null", "the card face shows no summary sentence");
+    const spoken = `(${slider}?.getAttribute('aria-valuetext')??'')`;
+    await settle(`${spoken}.includes('05 November 2026')`, "the spoken value names the latest statement's own date");
     await press("PageDown");
-    await settle(
-      `${bucket}.includes('Week of 28 Sep: 7 statements')`,
-      "PageDown goes back about a month at the weekly step",
-    );
+    await settle(`${spoken}.includes('04 October 2026')`, "PageDown goes back about a month at the weekly step");
     await press("PageUp");
-    await settle(`${bucket}.includes('Week of 2 Nov')`, "PageUp comes forward again");
+    await settle(`${spoken}.includes('05 November 2026')`, "PageUp comes forward again");
     await choose("month");
-    await settle(`${bucket}.includes('November 2026: 5 statements')`, "the monthly spoken value names the month");
+    await settle(`${rows}===6`, "the monthly points are back");
     await choose("day");
     await settle(`${rows}===128`, "every statement at the daily step");
-    await check(`!/: \\d+ statements/.test(${bucket})`, "no summary of statements when every statement is a point");
     const before = "Number(document.querySelector('input[type=range]').value)";
     await settle(`${before}===127`, "the daily slider opens on the latest statement");
     await press("PageDown");
@@ -83,7 +74,7 @@ const assertions = await runSyntheticJourney({
     await choose("day");
     await settle(`${rows}===128`, "every statement at the daily step");
     await check(
-      "!document.querySelector('.chart-note').textContent.includes('last statement of a')",
+      "!document.querySelector('.chart-note').textContent.includes('last weekday of a')",
       "the daily step needs no note",
     );
 
@@ -101,7 +92,7 @@ const assertions = await runSyntheticJourney({
     await range("1 month");
     await settle(`${current}==='day'`, "the period the step was picked in has its own again too");
     await range("All");
-    await settle(`${current}==='month' && ${rows}===5`, "and so has all");
+    await settle(`${current}==='month' && ${rows}===6`, "and so has all");
 
     // The value line is always the filled one, drawn through the points of the chosen step. There is no second,
     // recorded line and no choice between them (maintainer decision 2026-12-17).

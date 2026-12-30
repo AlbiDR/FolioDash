@@ -182,15 +182,25 @@ function filledRuns(paths: readonly EstimatedGapPath[], observations: readonly C
   return runs;
 }
 
-/** The filled line's value at a time, read on the same curve that is drawn; at a cash movement, the side after it. */
+/** Reads the filled line at any time, on the same curve that is drawn; at a cash movement, the side after it. */
+export function filledReader(
+  paths: readonly EstimatedGapPath[],
+  observations: readonly ChartSeries[],
+): (time: number) => number | null {
+  const segments = filledRuns(paths, observations).flat();
+  return (time) => {
+    let value: number | null = null;
+    for (const segment of segments)
+      value = (segment.length === 1 && segment[0]?.x === time ? segment[0].y : monotoneValue(segment, time)) ?? value;
+    return value;
+  };
+}
+
+/** One reading of `filledReader`. */
 export function filledValue(
   paths: readonly EstimatedGapPath[],
   observations: readonly ChartSeries[],
   time: number,
 ): number | null {
-  let value: number | null = null;
-  for (const run of filledRuns(paths, observations))
-    for (const segment of run)
-      value = (segment.length === 1 && segment[0]?.x === time ? segment[0].y : monotoneValue(segment, time)) ?? value;
-  return value;
+  return filledReader(paths, observations)(time);
 }

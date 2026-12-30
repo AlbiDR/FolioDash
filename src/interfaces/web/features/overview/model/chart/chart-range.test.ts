@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseIsoDate } from "../../../../../../core/values/iso-date";
+import { type IsoDate, parseIsoDate } from "../../../../../../core/values/iso-date";
 import { YEAR_TO_DATE_GAIN } from "../../../../presentation/figures/gain-names";
-import { availableRanges, rangeFromDate, rangeStart, resolveRange } from "./chart-range";
+import { type ChartRange, availableRanges, rangeWindow, resolveRange } from "./chart-range";
 
 const dates = [
   "2025-07-01",
@@ -14,25 +14,89 @@ const dates = [
   "2026-11-01",
 ].map((text) => parseIsoDate(text) as NonNullable<ReturnType<typeof parseIsoDate>>);
 
-describe("rangeStart", () => {
+const history = (...list: string[]) => list as IsoDate[];
+const startOf = (list: readonly IsoDate[], range: ChartRange, priced?: IsoDate) =>
+  list[rangeWindow(list, range, priced).start];
+
+describe("rangeWindow, one statement a month", () => {
   it("starts at the first statement for All and for an empty history", () => {
-    expect(rangeStart(dates, "All")).toBe(0);
-    expect(rangeStart([], "1Y")).toBe(0);
+    expect(rangeWindow(dates, "All")).toEqual({ from: null, start: 0 });
+    expect(rangeWindow([], "1Y")).toEqual({ from: null, start: 0 });
   });
 
-  it("counts calendar months back from the latest statement, not statements", () => {
-    expect(dates[rangeStart(dates, "1M")]).toBe("2026-10-03");
-    expect(rangeFromDate(dates, "1M")).toBe("2026-10-01");
-    // Latest is November 2026: 3M starts at August 2026, which has no statement, so the first one on or after is October 2026.
-    expect(dates[rangeStart(dates, "3M")]).toBe("2026-10-03");
-    // 6M starts at May 2026, so June 2026 is the first inside it.
-    expect(dates[rangeStart(dates, "6M")]).toBe("2026-06-08");
-    // 1Y starts at November 2025.
-    expect(dates[rangeStart(dates, "1Y")]).toBe("2025-11-02");
+  it("counts months from closing to closing, whatever day they were made", () => {
+    expect(rangeWindow(dates, "1M")).toEqual({ from: "2026-10-01", start: 6 });
+    // No statement closes July, so the first one after it opens the three months.
+    expect(startOf(dates, "3M")).toBe("2026-10-03");
+    expect(startOf(dates, "6M")).toBe("2026-06-08");
+    expect(startOf(dates, "1Y")).toBe("2025-11-02");
+    expect(rangeWindow(history("2026-09-01", "2026-10-02"), "1M")).toEqual({ from: "2026-09-01", start: 0 });
   });
 
   it("shows everything when the history is shorter than the range", () => {
-    expect(rangeStart(dates.slice(0, 3), "1Y")).toBe(0);
+    expect(startOf(dates.slice(0, 3), "1Y")).toBe("2025-07-01");
+  });
+});
+
+describe("rangeWindow, multiple statements a month", () => {
+  const often = history(
+    "2026-10-31",
+    "2026-11-13",
+    "2026-11-15",
+    "2026-11-30",
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-15",
+  );
+
+  it("starts on the same day so many days or months earlier", () => {
+    expect(rangeWindow(often, "1W")).toEqual({ from: "2026-12-08", start: 4 });
+    expect(rangeWindow(often, "2W")).toEqual({ from: "2026-12-01", start: 4 });
+    expect(rangeWindow(often, "1M")).toEqual({ from: "2026-11-15", start: 2 });
+  });
+
+  it("takes the last day of a shorter month", () => {
+    const list = history("2026-02-10", "2026-02-28", "2026-03-10", "2026-03-31");
+    expect(rangeWindow(list, "1M").from).toBe("2026-02-28");
+  });
+});
+
+describe("rangeWindow, with published prices", () => {
+  const list = history("2026-10-31", "2026-11-30", "2026-12-15");
+  const newest = "2026-12-29" as IsoDate;
+
+  it("ends every range at the newest price and never at the last statement", () => {
+    // Regression: one week once ran from 9 to 29 December, seven days before the statement.
+    expect(rangeWindow(list, "1W", newest).from).toBe("2026-12-22");
+    expect(rangeWindow(list, "1M", newest).from).toBe("2026-11-29");
+  });
+
+  it("reads the statement before the range, which the prices go on from", () => {
+    expect(startOf(list, "1M", newest)).toBe("2026-10-31");
+    // After the last statement, the stretch that leads to it is read too: without it there is nothing to go on from.
+    expect(startOf(list, "1W", newest)).toBe("2026-11-30");
+    expect(startOf(list, "2W", newest)).toBe("2026-11-30");
+    expect(rangeWindow(list, "2W", newest).from).toBe("2026-12-15");
+  });
+
+  it("offers weeks that hold no statement at all", () => {
+    expect(availableRanges(list, newest).map(({ id }) => id)).toEqual(["1W", "2W", "1M", "All"]);
+  });
+});
+
+describe("Year to date", () => {
+  it("starts on the statement that ended the year before, as the Year to date gain does", () => {
+    const list = history("2025-06-01", "2025-12-20", "2026-02-01", "2026-11-01");
+    expect(startOf(list, "YTD")).toBe("2025-12-20");
+    expect(startOf(history("2025-11-30", "2026-01-02", "2026-01-31"), "YTD")).toBe("2026-01-02");
+  });
+
+  it("starts on the year's first statement when none ended the year before", () => {
+    expect(startOf(history("2025-06-01", "2026-03-15", "2026-11-15"), "YTD")).toBe("2026-03-15");
+  });
+
+  it("follows a price of the new year", () => {
+    expect(startOf(history("2025-11-30", "2026-12-15"), "YTD", "2027-01-05" as IsoDate)).toBe("2026-12-15");
   });
 });
 
@@ -48,9 +112,10 @@ describe("availableRanges", () => {
 
   it("hides ranges the history cannot fill", () => {
     expect(ids(["2026-10-01", "2026-11-01"])).toEqual(["1M", "All"]);
-    expect(ids(["2026-05-01", "2026-08-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "All"]);
-    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "1Y", "All"]);
-    expect(ids(["2023-11-01", "2026-06-01", "2026-11-01"])).toEqual(["1M", "3M", "6M", "YTD", "1Y", "3Y", "All"]);
+    // A range with one statement in it has no line to draw.
+    expect(ids(["2026-05-01", "2026-08-01", "2026-11-01"])).toEqual(["3M", "6M", "All"]);
+    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["1Y", "All"]);
+    expect(ids(["2023-11-01", "2026-06-01", "2026-11-01"])).toEqual(["6M", "YTD", "1Y", "3Y", "All"]);
   });
 
   it("offers YTD only when it shows two statements and differs from All", () => {
@@ -63,13 +128,6 @@ describe("availableRanges", () => {
     const options = availableRanges(dates);
     const toDate = options.find((option) => option.id === "YTD");
     expect([toDate?.label, toDate?.short]).toEqual([YEAR_TO_DATE_GAIN[1], YEAR_TO_DATE_GAIN[2]]);
-  });
-
-  it("starts YTD at January of the latest statement's year", () => {
-    const list = ["2025-06-01", "2025-12-20", "2026-02-01", "2026-11-01"].map(
-      (text) => parseIsoDate(text) as NonNullable<ReturnType<typeof parseIsoDate>>,
-    );
-    expect(list[rangeStart(list, "YTD")]).toBe("2026-02-01");
   });
 
   it("falls back to All when the chosen range is not available", () => {

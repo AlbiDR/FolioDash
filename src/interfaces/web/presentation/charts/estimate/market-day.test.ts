@@ -89,7 +89,10 @@ describe("the strength of the line", () => {
   });
 
   it("is one tone for each piece between two points on Weekly and Monthly, by the days known in it", () => {
-    const stepped = [{ ...between, days: [day(4, 104_00)], estimates: [at(11)] }, tail];
+    const stepped = [
+      { ...between, days: [day(4, 104_00), { ...day(11, 104_00), priced: 0 }], stepped: true as const },
+      tail,
+    ];
     expect(lineSegments(stepped)).toEqual([
       { from: at(0), to: at(4), factual: 0.75 },
       { from: at(4), to: at(11), factual: 1.5 / 7 },

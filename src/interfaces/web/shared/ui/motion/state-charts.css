@@ -180,3 +180,11 @@
 .fund-legend > li[data-dim] {
   opacity: 0.4;
 }
+/* The key of a line that a chart leaves out folds away, and its name slides into the room. */
+.chart-readout .chart-swatch {
+  /* style-allow layout-motion: one small drawing gives its room to the name beside it, which has to move with it */
+  transition:
+    width var(--time-layer) var(--ease-standard),
+    margin-inline-end var(--time-layer) var(--ease-standard),
+    opacity var(--time-state) var(--ease-standard);
+}

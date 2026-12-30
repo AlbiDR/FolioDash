@@ -2,6 +2,9 @@ import type { MarketDay } from "../../../../../core/prices/market-days";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { type EstimatedGapPath, estimatedGapAt, isNextDay } from "./estimated-gap";
 
+/** What a day with nothing known is named. */
+export const ESTIMATED = "Estimated";
+
 /** The day a published price gives a value, or null for a statement, an estimated day or a day the step leaves out. */
 export function marketDayAt(paths: readonly EstimatedGapPath[] | undefined, time: number): MarketDay | null {
   return estimatedGapAt(paths ?? [], time)?.days?.find((day) => day.time === time) ?? null;
@@ -18,17 +21,14 @@ export function tailOf(paths: readonly EstimatedGapPath[] | undefined): Estimate
   return last?.tail === true ? last : undefined;
 }
 
-/** Whether the step draws one point for a month or a week and leaves other priced days out. */
+/** Whether the step draws one point for a month or a week and leaves the days between them out. */
 export function leavesDaysOut(paths: readonly EstimatedGapPath[]): boolean {
-  return paths.some(({ days, known }) => (known ?? []).length > (days ?? []).length);
+  return paths.some(({ stepped }) => stepped === true);
 }
 
-/** Where a reading stops when the step draws one point for a month or a week: at its points, and at its estimates. */
+/** Where a reading stops when the step draws one point for a month or a week: at its points. */
 export function stepStops(times: readonly number[], paths: readonly EstimatedGapPath[]): readonly number[] {
-  const between = paths.flatMap(({ days, estimates }) => [
-    ...(days ?? []).map(({ time }) => time),
-    ...(estimates ?? []),
-  ]);
+  const between = paths.flatMap(({ days }) => (days ?? []).map(({ time }) => time));
   return [...new Set([...times, ...between])].sort((left, right) => left - right);
 }
 
@@ -76,7 +76,7 @@ export function lineSegments(paths: readonly EstimatedGapPath[]): readonly LineS
   return paths.flatMap((path) => {
     const known = [
       ...(path.known ?? []).map(({ time, priced, held }) => ({ time, factual: priced / held })),
-      ...(path.tail === true ? [] : [{ time: path.end, factual: 1 }]),
+      ...(path.tail === true ? [] : [{ time: path.end, factual: path.endFactual ?? 1 }]),
     ];
     let from = path.start;
     let next = 0;

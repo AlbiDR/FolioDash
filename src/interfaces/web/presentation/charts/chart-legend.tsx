@@ -12,7 +12,12 @@ import "./chart-legend.css";
  * The key to a series: a length of its line, or a diamond for a checkpoint series. Longer over a chart than on a button.
  * Drawn at its own size, so the line is as thick and its dashes as long as they say.
  */
-export function SeriesSwatch(props: { readonly markers?: boolean; readonly short?: boolean }): JSX.Element {
+export function SeriesSwatch(props: {
+  readonly markers?: boolean;
+  readonly short?: boolean;
+  /** The line is not drawn now, so its key folds away and the name takes its place. */
+  readonly away?: boolean;
+}): JSX.Element {
   if (props.markers === true) {
     return (
       <svg class="chart-swatch chart-swatch-mark" viewBox="0 0 8 8" aria-hidden="true">
@@ -26,6 +31,7 @@ export function SeriesSwatch(props: { readonly markers?: boolean; readonly short
       class={props.short === true ? "chart-swatch chart-swatch-short" : "chart-swatch"}
       viewBox={`0 0 ${String(length)} 8`}
       aria-hidden="true"
+      data-away={props.away === true ? "" : undefined}
     >
       <line x1="0" x2={length} y1="4" y2="4" />
     </svg>

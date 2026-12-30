@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import type { SessionState } from "../../../../applications/session/session-model";
 import type { CheckpointMarker } from "../../../../core/portfolio/checkpoints";
 import type { IsoDate } from "../../../../core/values/iso-date";
-import { type ChartRange, resolveRange } from "../../features/overview/model/chart/chart-range";
+import { type ChartRange, pricedTo, resolveRange } from "../../features/overview/model/chart/chart-range";
 import { fundColors } from "../../features/overview/model/fund-colors";
 import type { OverviewModel } from "../../features/overview/model/overview-model";
 import { OverviewView } from "../../features/overview/overview-view";
@@ -24,7 +24,7 @@ export function OverviewRoute(props: {
   return (
     <OverviewView
       model={model}
-      range={resolveRange(props.range, model.dates)}
+      range={resolveRange(props.range, model.dates, pricedTo(model))}
       onRangeChange={setRange}
       checkpoints={props.checkpoints}
       today={props.today}

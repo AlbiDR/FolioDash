@@ -46,7 +46,12 @@ export interface ChartSeries {
 export interface ChartLayout {
   readonly width: number;
   readonly height: number;
-  readonly margin: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
+  readonly margin: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
   /** Extend the value axis to include zero. Off for series where the baseline carries no meaning. */
   readonly includeZero: boolean;
   /**
@@ -96,12 +101,20 @@ export interface PlottedSeries {
 
 export interface ChartGeometry {
   readonly empty: boolean;
-  readonly plot: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+  readonly plot: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
   readonly xTicks: readonly { readonly time: number; readonly x: number }[];
   readonly yTicks: readonly { readonly value: number; readonly y: number }[];
   readonly series: readonly PlottedSeries[];
   /** The axis bounds this geometry was drawn to, so a period change can morph from one set of axes to another. Null when empty. */
-  readonly domain: { readonly time: readonly [number, number]; readonly value: readonly [number, number] } | null;
+  readonly domain: {
+    readonly time: readonly [number, number];
+    readonly value: readonly [number, number];
+  } | null;
 }
 
 /** A series as it is named and drawn, before any of its points has a place. */
@@ -221,7 +234,15 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
       maxValue = Math.max(maxValue, point.value);
     }
   }
-  if (!observed) return { empty: true, plot, xTicks: [], yTicks: [], series: [], domain: null };
+  if (!observed)
+    return {
+      empty: true,
+      plot,
+      xTicks: [],
+      yTicks: [],
+      series: [],
+      domain: null,
+    };
 
   if (minTime === maxTime) {
     minTime -= DAY_MS;
@@ -322,7 +343,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     empty: false,
     plot,
     xTicks: (
-      monthTicks(minTime, maxTime) ?? shortPeriodTicks(minTime, maxTime, Math.max(2, Math.floor(plot.width / 110)))
+      monthTicks(minTime, maxTime) ?? shortPeriodTicks(minTime, maxTime, Math.max(3, Math.floor(plot.width / 80)))
     ).map((time) => ({ time, x: round(xScale(time)) })),
     yTicks: yTickValues.map((value) => ({ value, y: round(yScale(value)) })),
     series: plotted,

@@ -16,7 +16,7 @@ import { armGestureRenewal } from "../../../adapters/browser/connection/gesture-
 import { prepareGoogleIdentity } from "../../../adapters/browser/connection/google-identity";
 import { createBrowserSession, watchOtherWindows } from "./session/browser-session";
 import { DRIVE_FILE_SCOPE } from "./session/stack/session-policy";
-import { CHART_RANGE_IDS, resolveRange } from "../features/overview/model/chart/chart-range";
+import { CHART_RANGE_IDS, pricedTo, resolveRange } from "../features/overview/model/chart/chart-range";
 import { useChartChoice } from "../presentation/charts/choices/chart-choices";
 import { resolveClientId } from "../../../adapters/browser/connection/client-id";
 import { useDemoMode } from "./demo/use-demo-mode";
@@ -77,7 +77,9 @@ export function App(): JSX.Element {
   const [importUnsaved, setImportUnsaved] = useState(false);
   const [handed, setHanded] = useState<HandedFile | null>(null);
   // Where the title bar's arrow goes back to inside the import, while there is somewhere.
-  const [importBack, setImportBack] = useState<{ readonly go: () => void } | null>(null);
+  const [importBack, setImportBack] = useState<{
+    readonly go: () => void;
+  } | null>(null);
   const lendBack = useCallback((go: (() => void) | null) => {
     setImportBack(go && { go });
   }, []);
@@ -450,7 +452,7 @@ export function App(): JSX.Element {
                   <FundView
                     model={model}
                     isin={route.isin}
-                    range={resolveRange(range, model.dates)}
+                    range={resolveRange(range, model.dates, pricedTo(model))}
                     onRangeChange={setRange}
                     corrections={corrections}
                   />

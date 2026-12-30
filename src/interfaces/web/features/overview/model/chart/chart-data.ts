@@ -1,4 +1,5 @@
 import {
+  formatDayMonth,
   formatMonthShort,
   formatMonthYear,
   type IsoDate,
@@ -13,10 +14,20 @@ import { type ObservationName, dayName } from "../../../../presentation/charts/i
 import { marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { OverviewModel } from "../overview-model";
 
-export function monthLabel(time: number): string {
+const dateOf = (time: number): IsoDate | null => {
   const moment = new Date(time);
-  const date = toIsoDate(moment.getUTCFullYear(), moment.getUTCMonth() + 1, moment.getUTCDate());
+  return toIsoDate(moment.getUTCFullYear(), moment.getUTCMonth() + 1, moment.getUTCDate());
+};
+
+export function monthLabel(time: number): string {
+  const date = dateOf(time);
   return date === null ? "" : formatMonthShort(date);
+}
+
+/** A day on the time axis of a range so short that its months say nothing. */
+export function dayLabel(time: number): string {
+  const date = dateOf(time);
+  return date === null ? "" : formatDayMonth(date);
 }
 
 export function euroLabel(value: number): string {
@@ -120,7 +131,13 @@ export function observationName(
       const month = months[index];
       const period = month === undefined ? null : monthStart(month);
       const closes = label !== undefined && label.kind.startsWith("closes-") && period !== null;
-      return [utcMidnight(date), { date, kind: closes ? `${formatMonthYear(period)} close` : "Statement" }] as const;
+      return [
+        utcMidnight(date),
+        {
+          date,
+          kind: closes ? `${formatMonthYear(period)} close` : "Statement",
+        },
+      ] as const;
     }),
   );
   const checkpoints = new Map(checkpointDates.map((date) => [utcMidnight(date), date] as const));
@@ -134,14 +151,19 @@ export function observationName(
   };
 }
 
-/** `observationName` for a history whose figures of now stand on a published price: that day is named as the chart names it. */
+/** `observationName` for a chart that also draws days with a published price: such a day is named as Performance names it. */
 export function modelObservationName(
-  model: Pick<OverviewModel, "dates" | "labels" | "now">,
+  model: Pick<OverviewModel, "dates" | "labels" | "now" | "marketValue">,
 ): (time: number) => ObservationName {
   const nameOf = observationName(model.dates, model.labels);
+  const days = new Map(
+    (model.marketValue?.stretches ?? []).flatMap((stretch) => stretch.days.map((day) => [day.time, day])),
+  );
   const { now } = model;
-  if (now === null || now.market === null) return nameOf;
-  const newest = dayName(now.date, marketKind(now.market));
-  const at = utcMidnight(now.date);
-  return (time) => (time === at ? newest : nameOf(time));
+  const newest = now === null || now.market === null ? null : { at: utcMidnight(now.date), day: now.market };
+  return (time) => {
+    const day = newest?.at === time ? newest.day : days.get(time);
+    const date = dateOf(time);
+    return day === undefined || date === null ? nameOf(time) : dayName(date, marketKind(day));
+  };
 }

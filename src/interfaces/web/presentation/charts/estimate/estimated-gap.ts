@@ -26,12 +26,12 @@ export interface EstimatedGapPath {
   readonly heldNetInvestedCents?: number | null;
   /** The days inside it that a published price draws, oldest first. */
   readonly days?: readonly MarketDay[];
-  /** Every such day, also where the chosen step draws only some of them. */
+  /** Every day inside it with a known value, also where the chosen step draws none of them. */
   readonly known?: readonly MarketDay[];
-  /** The days a reading stops at for a week or month inside it with no price and no statement, where the step has those. */
-  readonly estimates?: readonly number[];
-  /** The statements inside it that are no point of the chosen step. */
-  readonly replaced?: readonly number[];
+  /** It joins two points of a weekly or monthly step, and the days inside it are not read. */
+  readonly stepped?: true;
+  /** How much of the value it ends on is factual, from 0 to 1. Left out where all of it is. */
+  readonly endFactual?: number;
   /** It follows the last statement: nothing recorded ends it, so its end is a market day. */
   readonly tail?: boolean;
 }
@@ -47,7 +47,7 @@ export interface GapEndpoint {
 }
 
 /**
- * Join adjacent endpoints only. Where the chart is stepped, the caller passes the stepped points (`steppedEndpoints`).
+ * Join adjacent endpoints only.
  * Statements on two days running have nothing between them to illustrate; `nextDay` gives that link too, for a caller that
  * joins stretches over the statements it leaves out.
  */

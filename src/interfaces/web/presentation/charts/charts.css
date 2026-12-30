@@ -200,6 +200,11 @@
   stroke-width: 1.75;
 }
 
+/* A point whose value is an estimate is a quieter, broken ring: the date is exact and the value is not. */
+.chart-series.ringed circle.is-estimate:not(.is-last, .is-active) {
+  stroke-dasharray: 1.6 1.6;
+}
+
 .chart-many .chart-series circle:is(.is-last, .is-active) {
   stroke-width: 1.5;
 }

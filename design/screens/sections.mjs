@@ -11,7 +11,7 @@ import { MASK, drawReading, underPill, besideReading, checkpoint, reset } from "
 
 /** The period of a chart: written out where all seven whole names fit, in letters where not. */
 export function range(parent, inner) {
-  return instance(parent, C.Range, { Words: inner >= 576 ? "Long" : "Short" }, inner >= 576 ? {} : inner < 400 ? { sizingH: "fill" } : { width: 320 });
+  return instance(parent, C.Range, { Words: inner >= 576 ? "Long" : "Short" }, inner >= 576 ? {} : inner < 400 ? { sizingH: "fill" } : { width: 368 });
 }
 export const fixes = []; // per-instance colors and widths, applied after the instances exist
 const fix = (of, find, set) => fixes.push({ of, find, set });
@@ -192,6 +192,12 @@ function changeChart(parent, w, h, { chosen, reading, hidden } = {}) {
 
 // ---------- sections ----------
 export const KEY_DASHES = [3, 5]; // the key's round ends lengthen every dash, so with the chart line's own 5 and 3 it looked solid
+/** What the period gained, under the range. The drawings show All, whose gain is the total gain. */
+export function periodGain(parent, amount) {
+  const row = frame(parent, { name: "Period gain", layout: "h", main: "spaceBetween", cross: "center", sizingH: "fill" });
+  text(row, "Total gain", "small/regular", "color/muted");
+  text(row, amount, "small/semibold", amount.startsWith("+") ? "color/gain" : "color/loss", { name: "Amount" });
+}
 export function performance(parent, { width, pad, chartHeight, box, menu = false }) {
   const s = sheet(parent, "Performance", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
@@ -204,6 +210,7 @@ export function performance(parent, { width, pad, chartHeight, box, menu = false
   fix(net, { name: "Key line" }, { stroke: V("color/muted"), dashes: KEY_DASHES });
   fix(net, { name: "Amount" }, { fill: V("color/muted") });
   range(s, inner);
+  periodGain(s, D.eur(D.latest.value - D.latest.invested, true));
   performanceChart(s, inner, chartHeight, LIVE[pad === "space/3" ? "phone" : "desktop"][0]);
   disclosure(s, "Chart details");
   if (menu) { // open: 6px under its 36px button, right edges aligned, over the card

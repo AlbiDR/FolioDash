@@ -1,3 +1,4 @@
+import { ESTIMATED } from "./estimate/market-day";
 import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import {
@@ -25,7 +26,8 @@ import { ValueLabel } from "./axis/value-label";
 
 /**
  * The values at one time, spoken: each plain line's label and figure, or "Not known" where it has no point there. While
- * the axis fits some lines (`fit`), the others are not drawn, so they are not spoken either.
+ * the axis fits some lines (`fit`), the others are not drawn, so they are not spoken either. What a statement or an
+ * estimate is belongs to its date, which is spoken before.
  */
 export function describeValues(
   series: readonly PlottedSeries[],
@@ -37,7 +39,7 @@ export function describeValues(
     .filter((entry) => !entry.muted && fit?.has(entry.id) !== false)
     .map((entry) => {
       const point = entry.points.find((candidate) => candidate.time === time);
-      return `${entry.label}: ${point === undefined ? NOT_KNOWN : show(point.value)}${point?.detail == null ? "" : ` (${point.detail})`}`;
+      return `${entry.label}: ${point === undefined ? NOT_KNOWN : show(point.value)}${point?.detail == null || point.role !== null ? "" : ` (${point.detail})`}`;
     })
     .join("; ");
 }
@@ -46,6 +48,8 @@ export function ChartReadout(props: {
   readonly series: readonly PlottedSeries[];
   readonly activeTime: number | undefined;
   readonly picked: PickedLines;
+  /** The only lines the plot draws, if not all of them: another keeps its figure and has no key to a line. */
+  readonly drawnOnly?: PickedLines | undefined;
   readonly show: (value: number) => string;
   readonly hidden: boolean;
   readonly formatValue: (value: number) => string;
@@ -60,7 +64,7 @@ export function ChartReadout(props: {
       {
         key: entry.id,
         label: entry.label,
-        mark: <SeriesSwatch />,
+        mark: <SeriesSwatch away={props.drawnOnly?.has(entry.id) === false} />,
         className: seriesClass(index, entry),
         style: fundStyle(entry.fundColor),
         highlighted: picked.has(entry.id),
@@ -142,7 +146,7 @@ export function ChartSeriesLayer(props: {
               return (
                 <circle
                   key={point.time}
-                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}`}
+                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}${point.detail === ESTIMATED ? " is-estimate" : ""}`}
                   cx={point.x}
                   cy={point.y}
                   r={
@@ -217,12 +221,16 @@ export function ChartInspectionDots(props: {
   readonly picked: PickedLines;
   /** Mark these lines alone, on a chart whose card names only some of them. */
   readonly only?: readonly string[] | undefined;
+  readonly drawnOnly?: PickedLines | undefined;
 }): JSX.Element {
   const read = (entry: PlottedSeries) => entry.points.find(({ time }) => time === props.time);
   return (
     <g class="chart-inspection-dots" aria-hidden="true">
       {props.series.map((entry, index) =>
-        entry.muted || entry.markers || props.only?.includes(entry.id) === false ? null : (
+        entry.muted ||
+        entry.markers ||
+        props.only?.includes(entry.id) === false ||
+        props.drawnOnly?.has(entry.id) === false ? null : (
           <InspectionDot
             key={entry.id}
             className={seriesClass(index, entry)}

@@ -37,7 +37,7 @@ select {
   --option-height: 2.25rem;
   --option-text: var(--text-caption);
 }
-/* A period is written out where the row has room for all seven, each as wide as its own words, and all of them turn short
+/* A period is written out where the row has room for all nine, each as wide as its own words, and all of them turn short
  * together where it has not. The words over the thumb keep the same room as the options, so both have the same columns. */
 @container chart-controls (min-width: 36rem) {
   .range-selector[data-size="range"],
@@ -70,7 +70,16 @@ select {
     min-width: 2.5rem;
   }
 }
-/* On a phone a period is as wide as its card. Seven options share 326px at 390px, 45px each, and 256px at 320px, 35px each,
+/* A period is slid along as well as tapped: a finger moving sideways belongs to the track, and one moving up or down still
+ * scrolls the page. */
+.range-selector[data-size="range"] {
+  touch-action: pan-y;
+}
+.range-selector[data-sliding],
+.range-selector[data-sliding] > button {
+  cursor: grabbing;
+}
+/* On a phone a period is as wide as its card. Nine options share 303px at 390px, 34px each, and 233px at 320px, 26px each,
  * at their full 48px height: the one place an option may be narrower than 48px (docs/operations/web-quality.md; WCAG
  * 2.5.8 asks for 24px). */
 @media (max-width: 40rem) {
@@ -80,6 +89,22 @@ select {
   .range-selector[data-size="range"] > button {
     min-width: 0;
     padding-inline: 0;
+  }
+}
+/* The narrowest phones have no room for nine names side by side, so three are dots, as on a scale. The thumb over one
+ * still draws its name. */
+@media (max-width: 23rem) {
+  .range-selector > button[data-minor] > .choice-word {
+    /* Not visibility: the word still names the button. */
+    opacity: 0;
+  }
+  .range-selector > button[data-minor]::before {
+    content: "";
+    position: absolute;
+    width: 0.25rem;
+    aspect-ratio: 1;
+    border-radius: var(--shape-full);
+    background: currentColor;
   }
 }
 
