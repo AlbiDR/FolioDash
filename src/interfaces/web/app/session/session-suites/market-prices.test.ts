@@ -47,6 +47,9 @@ class Service {
   readonly asked: string[] = [];
   down = false;
   key = KEY;
+  /** What the key allows in a day, or null when the service does not say. */
+  allowance: number | null = 20;
+  looked = 0;
   readonly prices: Record<string, Prices> = {
     [ISIN_A]: {
       "2026-01-29": 12.48,
@@ -69,6 +72,10 @@ class Service {
         ["TIME_PERIOD", "OBS_VALUE"],
         ["2026-03-03", 1.25],
       ];
+    if (formula.includes("/api/user")) {
+      this.looked++;
+      return this.allowance === null ? { error: "Could not fetch url" } : [[String(this.allowance)]];
+    }
     const [, code = "", from = ""] = /eod\/([^.]+)\.EUFUND\?from=([\d-]+)/u.exec(formula) ?? [];
     this.asked.push(code);
     const prices = this.prices[code];
@@ -227,6 +234,36 @@ describe("market prices in a session", () => {
     expect(JSON.stringify(pricesOf(google))).toBe(rows);
   });
 
+  it("are looked for again the same day while the newest one is missing", async () => {
+    const { log, google, make, service, nextDay } = await turnedOn();
+    const visit = async (hour: number): Promise<Session> => {
+      log.clock = Date.UTC(2026, 2, 5, hour);
+      const next = make();
+      await next.connect();
+      await next.idle();
+      return next;
+    };
+    log.clock = Date.UTC(2026, 2, 4, 1);
+    service.asked.length = 0;
+    // In the night yesterday's price is not there yet, for either fund.
+    await nextDay();
+    expect(service.asked).toEqual([ISIN_A, ISIN_B]);
+    service.prices[ISIN_A] = { ...service.prices[ISIN_A], "2026-03-04": 13.4 };
+    await visit(3);
+    expect(service.asked).toHaveLength(2);
+    const day = await visit(14);
+    expect(service.asked).toEqual([ISIN_A, ISIN_B, ISIN_A, ISIN_B]);
+    expect(fundsOf(day).map(({ last }) => last)).toEqual(["2026-03-04", "2026-03-03"]);
+    // The fund that has its price is done for the day.
+    await visit(18);
+    expect(service.asked.slice(4)).toEqual([ISIN_B]);
+    expect(
+      workOf(google)
+        ?.slice(2, 5)
+        .map((row) => row[1]),
+    ).toEqual([expect.any(Number), 5, 18]);
+  });
+
   it("refuse what is no key without asking anyone", async () => {
     const { google, session } = await portfolio();
     expect(await session.addPriceKey("my eodhd password")).toEqual({
@@ -285,10 +322,37 @@ describe("market prices in a session", () => {
       status: "on",
       problem: "limit",
     });
+    // The free look at the key's allowance is made only because the day was too short.
+    expect(service.looked).toBe(1);
     const next = await nextDay();
     expect(service.asked).toContain(ISIN_B);
     expect(next.state.prices).not.toHaveProperty("problem");
   });
+
+  it.each([
+    [100_000, [ISIN_A, ISIN_B]],
+    [null, [ISIN_A]],
+  ])(
+    "fit the key: with an allowance of %s a day that has one free request left asks for %s",
+    async (allowance, asked) => {
+      const { google, service, session } = await turnedOn();
+      expect(service.looked).toBe(0);
+      const work = workOf(google);
+      if (work?.[3] === undefined) throw new Error("setup failed");
+      work[3][1] = 17;
+      const funds = google.tab(fileOf(google)?.id ?? "", "Funds")?.rows ?? [];
+      for (const row of funds.slice(1)) row[8] = "";
+      for (const prices of Object.values(service.prices)) delete (prices as Record<string, number>)["2026-03-03"];
+      service.asked.length = 0;
+      service.allowance = allowance;
+      const rows = pricesOf(google) ?? [];
+      rows.pop();
+      await session.checkPrices();
+      await session.idle();
+      expect(service.asked).toEqual(asked);
+      expect(service.looked).toBe(1);
+    },
+  );
 
   it("leave out only the fund whose prices are not the ones on its statements, or that has none", async () => {
     const { service, session } = await portfolio();

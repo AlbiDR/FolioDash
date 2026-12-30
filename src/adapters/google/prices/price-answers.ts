@@ -78,9 +78,18 @@ function seriesOf(grid: readonly (readonly Seen[])[], code: string): PriceSeries
 }
 
 /**
- * Has Google fetch one answer: the formula is written on the hidden tab, read once it has its answer, and always removed,
- * so Google cannot repeat the request later. It works while the file is closed.
+ * How many requests a day the key allows. The service gives it beside the account's name and address, so the formula
+ * takes out the one number and nothing else ever stands in a cell. Asking for it is not one of the counted requests.
  */
+export const ALLOWANCE_FORMULA = `=REGEXEXTRACT(TEXTJOIN(",", TRUE, IMPORTDATA("https://eodhd.com/api/user?fmt=json&api_token="&${KEY_CELL}, ",", "en_US")), "dailyRateLimit\\W+(\\d+)")`;
+
+type Grid = readonly (readonly Seen[])[];
+type Fetched =
+  | { readonly status: "seen"; readonly grid: Grid }
+  | { readonly status: "silent" }
+  | { readonly status: "failed"; readonly failure: RestFailure };
+
+/** The prices of one fund, or the dollar rate. */
 export async function askForPrices(
   rest: RestClient,
   token: string,
@@ -88,15 +97,43 @@ export async function askForPrices(
   request: PriceRequest,
   pace: AnswerPace,
 ): Promise<PriceAnswer> {
+  const fetched = await letGoogleFetch(rest, token, file, priceFormula(request), pace);
+  if (fetched.status !== "seen") return fetched;
+  const series = seriesOf(fetched.grid, request.code);
+  return series === null ? { status: "silent" } : { status: "prices", series };
+}
+
+/** The key's requests a day, or null when that could not be learned. */
+export async function askForAllowance(
+  rest: RestClient,
+  token: string,
+  file: PriceFile,
+  pace: AnswerPace,
+): Promise<number | null> {
+  const fetched = await letGoogleFetch(rest, token, file, ALLOWANCE_FORMULA, pace);
+  const allowance = fetched.status === "seen" ? Number(fetched.grid[0]?.[0]?.value ?? 0) : 0;
+  return Number.isInteger(allowance) && allowance > 0 ? allowance : null;
+}
+
+/**
+ * Has Google fetch one answer: the formula is written on the hidden tab, read once it has its answer, and always removed,
+ * so Google cannot repeat the request later. It works while the file is closed.
+ */
+async function letGoogleFetch(
+  rest: RestClient,
+  token: string,
+  file: PriceFile,
+  formula: string,
+  pace: AnswerPace,
+): Promise<Fetched> {
   const values = `${SHEETS}/${encodeURIComponent(file.id)}/values/`;
   const cell = encodeURIComponent(quotedRange(file.work, FORMULA_CELL));
-  const formula = priceFormula(request);
   const written = await callRest(rest, token, {
     method: "PUT",
     url: `${values}${cell}?valueInputOption=USER_ENTERED`,
     body: { values: [[formula]] },
   });
-  let answer: PriceAnswer = written.ok ? { status: "silent" } : { status: "failed", failure: written.failure };
+  let answer: Fetched = written.ok ? { status: "silent" } : { status: "failed", failure: written.failure };
   for (const delay of written.ok ? pace.delays : []) {
     await pace.wait(delay);
     const read = await callRest(rest, token, {
@@ -113,8 +150,7 @@ export async function askForPrices(
     if (first !== undefined && first.formula !== formula) break;
     if (first === undefined || (first.value === null && (first.error === null || /loading/iu.test(first.error))))
       continue;
-    const series = seriesOf(grid, request.code);
-    if (series !== null) answer = { status: "prices", series };
+    answer = { status: "seen", grid };
     break;
   }
   const cleared = await callRest(rest, token, {

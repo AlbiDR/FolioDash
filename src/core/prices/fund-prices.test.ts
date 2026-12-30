@@ -123,6 +123,9 @@ describe("how long a price took to arrive", () => {
   it("is known when the fund was also asked for the day before", () => {
     expect(daysToArrive(saved, fresh, day("2026-03-05"), day("2026-03-06"))).toBe(2);
   });
+  it("is known when an earlier look on the same day did not find it", () => {
+    expect(daysToArrive(saved, fresh, day("2026-03-05"), day("2026-03-05"))).toBe(1);
+  });
   it("is not known after a longer pause, for the first answer or without a new day", () => {
     expect(daysToArrive(saved, fresh, day("2026-03-01"), day("2026-03-06"))).toBeNull();
     expect(daysToArrive([], fresh, null, day("2026-03-06"))).toBeNull();

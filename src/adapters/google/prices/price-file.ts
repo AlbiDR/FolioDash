@@ -14,7 +14,7 @@ const TAB = { prices: 1, funds: 2, work: 3 } as const;
 /** Where the key stands on the hidden tab. A formula names this cell, so the key itself is never read back. */
 export const KEY_CELL = "$B$1";
 /** Whether there is a key, then the day the requests were counted on, and their number. */
-const STATE_CELLS = "B2:B4";
+const STATE_CELLS = "B2:B5";
 
 /** The prices file as last read. */
 export interface PriceFile {
@@ -96,12 +96,12 @@ const bookRequests = (book: PriceBook): unknown[] => [
   ...foldRequests(book),
 ];
 
-/** The hidden tab: three labels, and below them the place where one formula at a time stands for a moment. */
+/** The hidden tab: the labels, and below them the place where one formula at a time stands for a moment. */
 const workRequests = (use: PriceUse): unknown[] => [
   {
     updateCells: {
       start: { sheetId: TAB.work, rowIndex: 0, columnIndex: 0 },
-      rows: ["Key", "Key added", "Requests counted on", "Requests"].map((label) => ({
+      rows: ["Key", "Key added"].map((label) => ({
         values: [cellData(label, true)],
       })),
       fields: "userEnteredValue,userEnteredFormat",
@@ -110,10 +110,17 @@ const workRequests = (use: PriceUse): unknown[] => [
   useRequest(use),
 ];
 
-const useRequest = ({ day, count }: PriceUse): unknown => ({
+/** With their labels, because a file made before the hour was kept has none for it. */
+const useRequest = ({ day, count, hour }: PriceUse): unknown => ({
   updateCells: {
-    start: { sheetId: TAB.work, rowIndex: 2, columnIndex: 1 },
-    rows: [{ values: [cellData({ day }, false)] }, { values: [cellData(count, false)] }],
+    start: { sheetId: TAB.work, rowIndex: 2, columnIndex: 0 },
+    rows: (
+      [
+        ["Requests counted on", { day }],
+        ["Requests", count],
+        ["Hour of the last request", hour ?? ""],
+      ] as const
+    ).map(([label, cell]) => ({ values: [cellData(label, true), cellData(cell, false)] })),
     fields: "userEnteredValue,userEnteredFormat",
   },
 });
@@ -168,7 +175,7 @@ async function readTabs(
   const [prices, funds, state = []] = found.map(rowsOf);
   const book = bookOf(prices ?? [], funds ?? []);
   if (book === null) return { ok: false, failure: "changed" };
-  const [hasKey, day, count] = [state[0]?.[0], state[1]?.[0], state[2]?.[0]];
+  const [hasKey, day, count, hour] = [0, 1, 2, 3].map((row) => state[row]?.[0]);
   const counted = typeof day === "number" ? fromSpreadsheetSerial(day, false) : null;
   return {
     ok: true,
@@ -180,6 +187,7 @@ async function readTabs(
       use: {
         day: counted ?? today,
         count: counted !== null && typeof count === "number" ? count : 0,
+        hour: counted !== null && typeof hour === "number" ? hour : null,
       },
       book,
     },
@@ -198,7 +206,7 @@ async function openFile(
   const [only, ...others] = tabs;
   if (only !== undefined && others.length === 0 && only.id !== TAB.prices) {
     // A file just made, or one whose making was cut short.
-    const ready = await batch(rest, token, id, setUp([only], { day: today, count: 0 }));
+    const ready = await batch(rest, token, id, setUp([only], { day: today, count: 0, hour: null }));
     if (!ready.ok) return ready;
     const made = await listTabs(rest, token, id);
     if (!made.ok) return made;

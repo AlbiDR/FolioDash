@@ -127,7 +127,7 @@ export class SessionPrices {
 
   private run(workbook: Workbook, token: string): PriceRun {
     const sources = this.saved?.workbookId === workbook.id ? this.saved.sources : [];
-    return { workbook, generation: this.core.generation, token, today: this.today(), sources };
+    return { workbook, generation: this.core.generation, token, today: this.today(), hour: this.hour(), sources };
   }
 
   /** The price service counts its days in universal time, so its requests are counted the same way. */
@@ -135,6 +135,10 @@ export class SessionPrices {
     const today = fromDayNumber(Math.floor(this.core.deps.now() / DAY_MILLISECONDS));
     if (today === null) throw new Error("The device date is outside the supported range.");
     return today;
+  }
+
+  private hour(): number {
+    return new Date(this.core.deps.now()).getUTCHours();
   }
 
   /** The automatic part: it uses access it already has and never opens Google's window. */

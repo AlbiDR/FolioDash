@@ -59,7 +59,12 @@ describe("the Content Security Policy", () => {
     // Google's servers fetch these for a formula in the market prices file. The page itself must not be able to.
     const formula = /IMPORTDATA\("(https:\/\/[^"]+)"/gu;
     const fetched = code.flatMap((text) => [...text.matchAll(formula)]).map((match) => match[1] ?? "");
-    expect(fetched.map((address) => new URL(address).host).sort()).toEqual(["data-api.ecb.europa.eu", "eodhd.com"]);
+    expect(fetched.map((address) => new URL(address).host).sort()).toEqual([
+      "data-api.ecb.europa.eu",
+      // The prices of a fund, and what the key allows in a day.
+      "eodhd.com",
+      "eodhd.com",
+    ]);
     for (const address of fetched) expect(policy).not.toContain(new URL(address).host);
     const asked = code
       .flatMap((text) => [...text.replaceAll(formula, "").matchAll(/"(https:\/\/[^"]+)"/gu)])

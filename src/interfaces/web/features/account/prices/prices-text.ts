@@ -118,7 +118,7 @@ export function describeNext(place: On): string {
     return "You can keep using FolioDash. If you close it, the rest arrives the next time you open it.";
   return place.problem === "limit"
     ? "Today's free requests are used up. The rest arrives tomorrow, or the next day you open FolioDash."
-    : "FolioDash looks for new prices each day you open it.";
+    : "FolioDash looks for new prices each day you open it, and again later while one is missing.";
 }
 
 export interface PriceTrouble {

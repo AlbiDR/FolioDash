@@ -53,6 +53,8 @@ export const EMPTY_PRICE_BOOK: PriceBook = { entries: [], prices: {} };
 export interface PriceUse {
   readonly day: IsoDate;
   readonly count: number;
+  /** The hour of that day, in universal time, at which prices were last asked for. Null when it is not known. */
+  readonly hour: number | null;
 }
 
 /** Why no new prices came. */

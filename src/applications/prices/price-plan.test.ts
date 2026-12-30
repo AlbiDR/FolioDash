@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "../../core/values/iso-date";
 import type { EuroCents } from "../../core/values/money";
-import { DOLLAR_RATE, EMPTY_PRICE_BOOK, type PriceBook, type PriceEntry, looksLikeKey } from "./price-model";
-import { REQUESTS_A_DAY, describedBook, fundCoverage, lastPriceDay, priceRequests, rateRequest } from "./price-plan";
+import {
+  DOLLAR_RATE,
+  EMPTY_PRICE_BOOK,
+  type PriceBook,
+  type PriceEntry,
+  type PriceUse,
+  looksLikeKey,
+} from "./price-model";
+import { describedBook, fundCoverage, lastPriceDay, priceRequests, rateRequest } from "./price-plan";
 import type { PricedFund } from "./stated-prices";
 
 const day = (text: string): IsoDate => text as IsoDate;
 /** A Wednesday. */
 const TODAY = day("2026-12-16");
-const NONE = { day: TODAY, count: 0 };
+/** What a free key has for one device. */
+const REQUESTS_A_DAY = 18;
+const NONE = { day: TODAY, count: 0, hour: null };
 const fund = (code: string, rest: Partial<PricedFund> = {}): PricedFund => ({
   id: `id-${code}`,
   code,
@@ -36,7 +45,8 @@ const book = (...list: readonly (readonly [PriceEntry, string])[]): PriceBook =>
     list.map(([one, last]) => [one.code, last === "" ? [] : [{ date: day(last), price: "10" }]]),
   ),
 });
-const asked = (funds: readonly PricedFund[], saved: PriceBook, use = NONE) => priceRequests(funds, saved, use, TODAY);
+const asked = (funds: readonly PricedFund[], saved: PriceBook, use: PriceUse = NONE, hour = 6) =>
+  priceRequests(funds, saved, use, TODAY, hour);
 
 describe("what is asked for", () => {
   it("is the whole free year for a fund that was never asked for, or since it was bought", () => {
@@ -81,10 +91,11 @@ describe("what is asked for", () => {
     const both = asked([fund("A"), fund("B"), fund("C")], saved, {
       day: TODAY,
       count: REQUESTS_A_DAY - 2,
+      hour: null,
     });
     expect(both.requests.map(({ code }) => code)).toEqual(["C", "B"]);
     expect(both.waiting).toBe(1);
-    expect(asked([fund("A")], saved, { day: day("2026-12-15"), count: 18 }).requests).toHaveLength(1);
+    expect(asked([fund("A")], saved, { day: day("2026-12-15"), count: 18, hour: 23 }).requests).toHaveLength(1);
   });
   it.each([
     ["2026-12-16", "2026-12-15"],
@@ -93,6 +104,37 @@ describe("what is asked for", () => {
     ["2026-12-12", "2026-12-11"],
   ])("on %s expects prices up to %s", (today, last) => {
     expect(lastPriceDay(day(today))).toBe(last);
+  });
+});
+
+it("takes the whole allowance of a paid key, less what is spared, and says when a day was too short", () => {
+  const many = Array.from({ length: 25 }, (_, index) => fund(`F${String(index)}`));
+  expect(priceRequests(many, EMPTY_PRICE_BOOK, NONE, TODAY, 6)).toMatchObject({ waiting: 7, short: true });
+  const paid = priceRequests(many, EMPTY_PRICE_BOOK, NONE, TODAY, 6, 100_000);
+  expect([paid.requests.length, paid.waiting, paid.short]).toEqual([25, 0, false]);
+});
+
+describe("a price that was not there yet", () => {
+  const night = { day: TODAY, count: 4, hour: 1 };
+  const late = book([entry("A", TODAY), "2026-12-14"], [entry("B", TODAY), "2026-12-15"]);
+  const codes = (...rest: Parameters<typeof asked>): string[] => asked(...rest).requests.map(({ code }) => code);
+  it("is asked for again later the same day, and only for the funds that miss it", () => {
+    expect(codes([fund("A"), fund("B")], late, night, 9)).toEqual(["A"]);
+  });
+  it("is left alone in the night and shortly after the last look", () => {
+    expect(codes([fund("A")], late, night, 7)).toEqual([]);
+    expect(codes([fund("A")], late, { ...night, hour: 9 }, 11)).toEqual([]);
+    expect(codes([fund("A")], late, { ...night, hour: 9 }, 12)).toEqual(["A"]);
+  });
+  it("comes after every fund's first request, and only from what the day has left", () => {
+    const both = [fund("A"), fund("NEW")];
+    expect(codes(both, late, night, 14)).toEqual(["NEW", "A"]);
+    const one = asked(both, late, { ...night, count: REQUESTS_A_DAY - 1 }, 14);
+    expect([one.requests.map(({ code }) => code), one.waiting]).toEqual([["NEW"], 0]);
+  });
+  it("is not asked for twice where the service never had a price, or the fund was closed", () => {
+    const saved = book([entry("A", TODAY), ""], [entry("B", TODAY), "2026-12-01"]);
+    expect(codes([fund("A"), fund("B", { until: day("2026-12-10") })], saved, night, 14)).toEqual([]);
   });
 });
 

@@ -87,9 +87,9 @@ export function working(p, phone, { out, filling, next, more, w = phone ? 324 : 
   if (filling === undefined) text(top, `${out ? all - 1 : all} of ${all} funds`, "small/semibold", "color/text");
   reach(p, phone, w, (fund, i) => (fund.name === out ? 0 : filling === undefined ? 0.99 : i < filling ? 0.99 : 0));
   more?.(p);
-  foot(p, next ?? (filling === undefined ? "FolioDash looks for new prices each day you open it." : "You can keep using FolioDash. If you close it, the rest arrives the next time you open it."), filling !== undefined);
+  foot(p, next ?? (filling === undefined ? "FolioDash looks for new prices each day you open it, and again later while one is missing." : "You can keep using FolioDash. If you close it, the rest arrives the next time you open it."), filling !== undefined);
 }
-export function foot(p, next = "FolioDash looks for new prices each day you open it.", waiting = false) {
+export function foot(p, next = "FolioDash looks for new prices each day you open it, and again later while one is missing.", waiting = false) {
   const r = frame(p, { name: "Foot", layout: "h", gap: "space/3", cross: "center" });
   P.para(r, next);
   P.link(frame(r, { name: "Turn off", layout: "h", w: 64, ...(waiting ? { opacity: 0.5 } : {}) }), "Turn off", "Action", 44);

@@ -4,7 +4,7 @@ import type { PriceRequest } from "../../../applications/prices/price-plan";
 import type { IsoDate } from "../../../core/values/iso-date";
 import { FakeGoogle } from "../synthetic/fake-google";
 import type { FakeImport } from "../synthetic/fake-google-model";
-import { askForPrices, priceFormula } from "./price-answers";
+import { askForAllowance, askForPrices, priceFormula } from "./price-answers";
 import { type PriceFile, ensurePriceFile, findPriceFile, removeKey, writeBook, writeKey, writeUse } from "./price-file";
 
 const IDENTITY = { title: "FolioDash", propertyKey: "foliodash" };
@@ -120,11 +120,11 @@ describe("the prices file", () => {
     const { google, file } = await opened();
     await writeBook(google.client, google.token, file, BOOK, TODAY);
     await writeKey(google.client, google.token, file, KEY);
-    await writeUse(google.client, google.token, file, { day: TODAY, count: 3 });
+    await writeUse(google.client, google.token, file, { day: TODAY, count: 3, hour: 9 });
     const open = await found(google);
     expect(open).toMatchObject({
       ok: true,
-      value: { hasKey: true, use: { day: TODAY, count: 3 }, book: BOOK },
+      value: { hasKey: true, use: { day: TODAY, count: 3, hour: 9 }, book: BOOK },
     });
     expect(JSON.stringify(open)).not.toContain(KEY);
     await removeKey(google.client, google.token, file);
@@ -220,6 +220,26 @@ describe("asking for prices", () => {
     expect(rate).toContain("ecb.europa.eu");
     expect(rate).not.toContain("$B$1");
   });
+  it.each([
+    [[["20"]], 20],
+    [[[100_000]], 100_000],
+    [[["none"]], null],
+    [null, null],
+  ])("learns what the key allows from %j, or nothing, and leaves no formula behind", async (answer, allowance) => {
+    const { google, file } = await opened();
+    await writeKey(google.client, google.token, file, KEY);
+    const formulas: string[] = [];
+    google.imports = (formula) => {
+      formulas.push(formula);
+      return answer ?? { error: "Could not fetch url" };
+    };
+    expect(await askForAllowance(google.client, google.token, file, PACE)).toBe(allowance);
+    // Only the number is taken out of an answer that also has the account's name and address.
+    expect(formulas[0]).toMatch(/^=REGEXEXTRACT\(.*"dailyRateLimit\\W\+\(\\d\+\)"\)$/u);
+    expect(formulas[0]).not.toContain(KEY);
+    expect(google.tab(file.id, "Work")?.rows[5]?.[0] ?? "").toBe("");
+  });
+
   it("reads the central bank's own columns", async () => {
     const { google, file } = await opened();
     google.imports = () => [

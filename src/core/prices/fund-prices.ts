@@ -160,7 +160,7 @@ export function statedCurrency(stated: readonly StatedPrice[]): string | null {
 
 /**
  * How many days after its own day the newest price was first seen. Known only when the fund was also asked for the day
- * before, because otherwise it may have been there for longer.
+ * before or earlier the same day, because otherwise it may have been there for longer.
  */
 export function daysToArrive(
   saved: PriceSeries,
@@ -169,7 +169,7 @@ export function daysToArrive(
   today: IsoDate,
 ): number | null {
   const newest = fresh.at(-1)?.date;
-  if (newest === undefined || asked === null || daysBetween(asked, today) !== 1) return null;
+  if (newest === undefined || asked === null || daysBetween(asked, today) > 1) return null;
   const before = saved.at(-1)?.date;
   return before !== undefined && newest > before ? daysBetween(newest, today) : null;
 }

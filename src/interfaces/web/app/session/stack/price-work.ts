@@ -15,7 +15,12 @@ import {
 import { type PricedFund, pricedFunds } from "../../../../../applications/prices/stated-prices";
 import type { SourceRecord } from "../../../../../applications/import/statement-source";
 import type { AddKeyOutcome, Workbook } from "../../../../../applications/session/session-model";
-import { ANSWER_DELAYS, askForPrices } from "../../../../../adapters/google/prices/price-answers";
+import {
+  ANSWER_DELAYS,
+  type AnswerPace,
+  askForAllowance,
+  askForPrices,
+} from "../../../../../adapters/google/prices/price-answers";
 import {
   type PriceFile,
   type PriceFileResult,
@@ -45,6 +50,8 @@ export interface PriceRun {
   readonly generation: number;
   readonly token: string;
   readonly today: IsoDate;
+  /** The hour of that day, in universal time. */
+  readonly hour: number;
   /** The statements of the last good read of this workbook. */
   readonly sources: readonly SourceRecord[];
 }
@@ -158,15 +165,26 @@ export class PriceWork {
    */
   private async collect(run: PriceRun, opened: PriceFile, heard?: () => void): Promise<PriceProblem | null> {
     const { rest, interpret, wait, priceDelays = ANSWER_DELAYS } = this.core.deps;
-    const { token, today } = run;
+    const { token, today, hour } = run;
     const funds = pricedFunds(this.core.current.ledger, run.sources, interpret);
-    const { requests, waiting } = priceRequests(funds, opened.book, opened.use, today);
+    const pace: AnswerPace = {
+      delays: priceDelays,
+      wait: wait ?? ((milliseconds) => new Promise((later) => setTimeout(later, milliseconds))),
+    };
+    let plan = priceRequests(funds, opened.book, opened.use, today, hour);
+    if (plan.short) {
+      // Only now does it matter whether the key is a free one. Without an answer it counts as free.
+      const allowance = (await askForAllowance(rest, token, opened, pace)) ?? undefined;
+      plan = priceRequests(funds, opened.book, opened.use, today, hour, allowance);
+    }
+    const { requests, waiting } = plan;
     const rate = rateRequest(funds, opened.book, today);
     const first = requests.some(({ code }) => (opened.book.prices[code] ?? []).length === 0);
     let file = opened;
     let use: PriceUse = {
       day: today,
       count: opened.use.day === today ? opened.use.count : 0,
+      hour,
     };
     let done = 0;
     const quiet: PriceRequest[] = [];
@@ -195,10 +213,7 @@ export class PriceWork {
         use = { ...use, count: use.count + 1 };
         if (!(await writeUse(rest, token, file, use)).ok) return stop("unreachable");
       }
-      const answer = await askForPrices(rest, token, file, request, {
-        delays: priceDelays,
-        wait: wait ?? ((milliseconds) => new Promise((later) => setTimeout(later, milliseconds))),
-      });
+      const answer = await askForPrices(rest, token, file, request, pace);
       if (answer.status === "failed") return stop("unreachable");
       if (answer.status === "silent") {
         if (counted) quiet.push(request);
@@ -214,7 +229,7 @@ export class PriceWork {
       say(null, true);
     }
     if (quiet.length > 0 && done === 0) return stop("silent");
-    // The others had an answer, so these funds have no prices there today. They are not asked for again until tomorrow.
+    // The others had an answer, so these funds have no prices there now. One that never had any waits until tomorrow.
     const failure = await save(quiet.reduce((book, request) => withAnswer(book, request, [], today), file.book));
     return stop(failure === null ? (waiting > 0 ? "limit" : null) : problemOf(failure));
   }
