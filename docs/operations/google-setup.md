@@ -17,7 +17,7 @@ The browser signs the person in with the narrow `drive.file` permission, creates
 1. **Two enabled APIs:** the Google Sheets API and the Google Drive API. Without them every call is refused.
 2. **The `drive.file` scope** under Data Access on the consent screen. Google lists it as non-sensitive. The earlier `spreadsheets` scope is no longer used.
 3. **One OAuth web client** with every address the app is served from as an authorised JavaScript origin: `http://localhost:1234` for the local preview (`npm run preview`) and the GitHub Pages address.
-4. **The client ID in the site.** A hosted build reads the repository variable `VITE_GOOGLE_CLIENT_ID`. A build without one asks the person on the Your data screen (Advanced) and remembers it on that device.
+4. **The client ID in the site.** A hosted build reads the repository variable `VITE_GOOGLE_CLIENT_ID`. A build without one asks the person on the Your data screen (Advanced) and remembers it on that device. On a developer's machine, FolioDash Beta and the acceptance build also read it from a git-ignored `.env.production.local` beside the page (`src/interfaces/web/index.html`); `npm run build`, which the audits open, never does.
 
 To try it: open the app, choose Continue with Google, allow the permission, then import a synthetic statement from Import. After a reload the figures open instantly from the copy on the device; Sync now checks them against the sheet.
 

@@ -25,9 +25,16 @@ function buildStamp(): string {
 
 const root = fileURLToPath(new URL("../src/interfaces/web", import.meta.url));
 
+/** Where an app that is only for this machine reads its private .env files. */
+export const OWN_ENV_FILES = root;
+
 export default defineConfig({
   root,
   base: "./",
+  // A private .env file on this machine would put a real Google client into the build that the audits open with a made-up
+  // one, so this folder is named, which holds none. `false` would drop the environment's variables too, and the release
+  // gets its client from there. An app shown on this machine names OWN_ENV_FILES.
+  envDir: import.meta.dirname,
   build: {
     outDir: fileURLToPath(new URL("../dist/web", import.meta.url)),
     emptyOutDir: true,

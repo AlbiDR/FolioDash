@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
-import { expect, it } from "vitest";
+import { loadEnv } from "vite";
+import { expect, it, vi } from "vitest";
 import {
   BETA,
   DEV,
@@ -13,6 +14,8 @@ import {
   recolored,
 } from "../../../config/local-apps";
 import betaApp from "../../../config/vite.beta-app.config";
+import acceptance from "../../../config/vite.acceptance.config";
+import app from "../../../config/vite.config";
 import devApp from "../../../config/vite.dev-app.config";
 import { readDemoSituation, writeDemoSituation } from "../../../src/interfaces/web/app/demo/demo-situations";
 
@@ -31,6 +34,16 @@ it("builds the beta app away from the live site, with the ordinary Google record
     build: { outDir: resolve("dist/beta/web") },
     preview: { host: "localhost", port: 1234, strictPort: true },
   });
+});
+
+it("keeps this machine's private .env files out of the build that is checked and released", () => {
+  expect(app).toMatchObject({ envDir: resolve("config") });
+  expect(readdirSync("config").filter((file) => file.startsWith(".env"))).toEqual([]);
+  // The release passes its client as a variable, which has to arrive.
+  vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "from-the-environment");
+  expect(loadEnv("production", resolve("config"))).toMatchObject({ VITE_GOOGLE_CLIENT_ID: "from-the-environment" });
+  vi.unstubAllEnvs();
+  for (const own of [betaApp, acceptance]) expect(own).toMatchObject({ envDir: resolve(WEB) });
 });
 
 it.each([BETA, DEV])("changes only the name in the manifest and in the page: $name", (app) => {
