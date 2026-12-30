@@ -9,7 +9,7 @@ const { months, labels, dates } = D.model;
 const labelOf = (m) => labels[dates.indexOf(m.date)];
 const brief = (date) => `${+date.slice(8)} ${new Date(date + "T00:00:00Z").toLocaleString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3)} ${date.slice(0, 4)}`;
 /** As the app names a statement in its list, its picker and its card. */
-const nameOf = (m) => brief(m.date) + (labelOf(m).kind === "closes-previous-month" ? ` · closes ${labelOf(m).short}` : "");
+const nameOf = (m) => brief(m.date) + (labelOf(m).kind === "closes-previous-month" ? ` · closes ${labelOf(m).short.slice(0, 3)}` : "");
 const M = "••••€";
 const money = (v, hidden) => (v === null ? "-" : hidden ? (v > 0 ? "+" : v < 0 ? "\u2212" : "") + M : D.eur(v, true));
 const part = (v) => (v === null ? "-" : D.pct(v));

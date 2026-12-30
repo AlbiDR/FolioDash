@@ -21,10 +21,11 @@ import { LengthStages, type StagedWords } from "../../shared/ui/words/length-sta
 import { useStepCamera } from "../../shared/motion/step/step-camera";
 import { usePassingMarker } from "../../shared/motion/flow/passing-marker";
 
-/** What another week changes. A day's place in the week and its weekday are the same in every week, so they stand still. */
+/** What another week changes. In a phone's tile the weekday is the same in every week, so it stands still. */
 const WEEK_PARTS = [
   ".card-subtitle",
   ".day-row-number",
+  ".day-row-whole",
   ".day-row-state",
   ".day-row-amount",
   ".expense-week-footer .expense-total",
@@ -108,7 +109,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
             // Keyed by its place: another week is the same five rows with other days in them.
             <li key={place}>
               <DayRow
-                date={<ShortDate date={date} />}
+                date={<ShortDate date={date} week={dates} />}
                 tone={props.ready ? dayTone(kind, conflict) : "quiet"}
                 state={!props.ready ? "Not checked" : conflict ? "Conflicting versions" : weekLabelFor(kind)}
                 amount={

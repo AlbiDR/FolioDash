@@ -66,7 +66,7 @@ export function funds(parent, { pad, inner, columns, box, picking = false, saved
     text(guide, "Pick a fund", "small/semibold", "color/text", { fill: true });
     text(guide, "You can fix it, use a new file for the statement, or delete the statement.", "caption/regular", "color/muted", { fill: true });
   }
-  if (saved) message({ phone: columns === 1 }, s, "Success", { title: "Saved", body: "The statement of 15 December 2026 is corrected.", actions: [["Put it back"]] });
+  if (saved) message({ phone: columns === 1 }, s, "Success", { title: "Saved", body: "15 December 2026 is updated.", actions: [["Put it back"]] });
   const width = (inner - (columns - 1) * 12) / columns;
   const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
   for (let r = 0; r < count; r += columns) {

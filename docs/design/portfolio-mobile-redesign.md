@@ -452,7 +452,7 @@ A fund's page and Month by month show their own figure in this same card: same s
 - **Cells:** each month is a cell with its name on top and its return below. Two rows of six cells (January to June, July to December) keep fixed calendar positions.
   - A half-year with no data is left out. Inside a shown half-year, a month with no return (before the first statement, or with no close before it) is a dimmed cell with its name and a dash.
   - A year with no return is left out. The card shows as soon as one month has a return.
-  - The unfinished month reads "<Mon> so far" and is drained of most of its colour. It had a dashed outline until 2026-12-25.
+  - The unfinished month has the plain name and full colour of every other, with a thin solid line around it (owner, 2026-12-30). Before, it read "<Mon> so far", with a dashed outline until 2026-12-25 and a drained colour after.
 - **Colour:** green and red in four steps each, with thresholds at 0,5%, 1,5% and 3%.
 - **Colour key:** under the grid. Its nine equal steps run losses on the left and gains on the right with zero in the middle (eight swatches with a wider gap at zero until 2026-12-25), labelled -3%, -1,5%, -0,5%, 0, +0,5%, +1,5%, +3%. It uses the same layout as the by-fund bars.
 - **Collapsible text:** "How it's measured", holding: "Each month is measured from the previous month's close. When money was paid in or taken out during a month, its percentage is an estimate."

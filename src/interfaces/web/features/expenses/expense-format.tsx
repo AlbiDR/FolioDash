@@ -9,7 +9,8 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { countOf } from "../../presentation/count-text";
 import { Amount } from "../../presentation/privacy/privacy";
-import type { StagedWords } from "../../shared/ui/words/length-stages";
+import { weekDayStages } from "../../presentation/figures/staged-date";
+import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 
 export function weekdayLabel(date: IsoDate): string {
   return formatWeekday(date);
@@ -19,12 +20,24 @@ export function workdayLabel(date: IsoDate): string {
   return formatWeekdayDayMonth(date);
 }
 
-/** A day of the week by its weekday and number, in two parts: a phone's tile sets the number large under the weekday. */
-export function ShortDate(props: { readonly date: IsoDate }): JSX.Element {
+/**
+ * A day of the week. A row says it in stages, the whole day where it fits; a phone's tile sets the number large under the
+ * weekday. Only one of the two is ever drawn (day-rows.css).
+ */
+export function ShortDate(props: {
+  readonly date: IsoDate;
+  /** The days it stands with, which change length together. */
+  readonly week: readonly IsoDate[];
+}): JSX.Element {
   return (
     <>
-      <span class="day-row-weekday">{weekdayLabel(props.date)}</span>{" "}
-      <span class="day-row-number">{String(Number(props.date.slice(8)))}</span>
+      <span class="day-row-whole">
+        <LengthStages words={weekDayStages(props.date)} beside={props.week.map(weekDayStages)} />
+      </span>
+      <span class="day-row-tile">
+        <span class="day-row-weekday">{weekdayLabel(props.date)}</span>{" "}
+        <span class="day-row-number">{String(Number(props.date.slice(8)))}</span>
+      </span>
     </>
   );
 }

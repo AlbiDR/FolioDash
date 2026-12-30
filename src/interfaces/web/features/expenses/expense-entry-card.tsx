@@ -2,10 +2,11 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { DateField } from "../../presentation/date-field";
 import { StatusTag } from "../../shared/controls/status-tag";
-import { formatDateLong, formatWeekdayDateLong, parseIsoDate } from "../../../../core/values/iso-date";
+import { formatDateLong, parseIsoDate } from "../../../../core/values/iso-date";
 import { EXPENSE_LABELS, isWorkday } from "../../../../core/expenses/work-expenses";
 import { Icon } from "../../shared/ui/icons";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { dayStages } from "../../presentation/figures/staged-date";
 import { ExpenseAmount, dayTone, labelFor, workdayLabel } from "./expense-format";
 import { ExpenseEntryForm } from "./expense-entry-form";
 import { ExpenseSaveStatus } from "./expense-save-status";
@@ -82,7 +83,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
       data-dirty={dirty}
       data-noted={!isWorkday(editor.date) || editor.date > props.today}
       eyebrow="Record a day"
-      title={formatWeekdayDateLong(editor.date)}
+      title={dayStages(editor.date)}
       titleId="expense-entry-heading"
       titleClass="expense-date"
       focusable

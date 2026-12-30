@@ -98,14 +98,14 @@ describe("the Backups row", () => {
   it("restores the backup that was chosen, once the person agreed to that one", async () => {
     const actions = await open(KEPT);
     expect(row().textContent).not.toContain("Restore this backup");
-    await pick("Go back to", "new");
+    await pick("Backup", "new");
     await press(host, "Restore this backup");
-    expect(offers(row())).toContain("Yes, replace it");
-    await pick("Go back to", "old");
-    expect(offers(row())).not.toContain("Yes, replace it");
+    expect(offers(row())).toContain("Yes, restore it");
+    await pick("Backup", "old");
+    expect(offers(row())).not.toContain("Yes, restore it");
     expect(actions.restoreBackup).not.toHaveBeenCalled();
     await press(host, "Restore this backup");
-    await press(host, "Yes, replace it");
+    await press(host, "Yes, restore it");
     expect(actions.restoreBackup.mock.calls).toEqual([["old"]]);
     await expect.poll(() => host.textContent).toContain("Your backup was restored");
   });
@@ -131,7 +131,7 @@ describe("the Backups row", () => {
   it("is there for a sheet that cannot be used, and says how backups begin when there are none", async () => {
     const actions = await open(KEPT, { sheet: "damaged" });
     expect(actions.checkBackups).toHaveBeenCalled();
-    expect(host.textContent).toContain("You can go back to a backup");
+    expect(host.textContent).toContain("You can restore a backup");
     render(null, host);
     await open({ status: "none" });
     expect(row().querySelector("select")).toBeNull();

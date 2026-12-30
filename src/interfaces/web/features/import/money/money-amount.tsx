@@ -53,7 +53,7 @@ export function MoneyAmount(props: {
         {(result) => (
           <dl class="facts stacked">
             <div>
-              <dt>Your gain so far</dt>
+              <dt>Total gain</dt>
               <dd>
                 <Signed cents={result.gain} />
               </dd>

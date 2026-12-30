@@ -38,18 +38,25 @@ describe("returns years", () => {
   it("keeps fixed calendar positions and leaves a half-year with no return out", () => {
     const [latest, earlier] = returnsYears(input);
     expect(latest?.halves).toHaveLength(1);
-    expect(latest?.halves[0]?.map((cell) => cell.name)).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]);
+    expect(latest?.halves[0]?.map((cell) => cell.name)).toEqual([
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+    ]);
     expect(latest?.halves[0]?.map((cell) => cell.percent)).toEqual([-0.02, 0.005, null, null, null, null]);
     expect(earlier?.halves).toHaveLength(1);
-    expect(earlier?.halves[0]?.[0]?.name).toBe("Jul");
+    expect(earlier?.halves[0]?.[0]?.name).toBe("July");
     expect(earlier?.halves[0]?.[5]?.percent).toBe(0.01);
   });
 
-  it("marks the month in progress and names it so far", () => {
+  it("marks the month in progress", () => {
     const [latest] = returnsYears({ ...input, pending: 2026 * 12 + 1 });
     const cell = latest?.halves[0]?.[1];
     expect(cell?.pending).toBe(true);
-    expect(cell?.name).toBe("Feb so far");
+    expect(cell?.name).toBe("February");
     expect(latest?.halves[0]?.[0]?.pending).toBe(false);
   });
 

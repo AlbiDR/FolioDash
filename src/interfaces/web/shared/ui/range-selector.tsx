@@ -14,7 +14,8 @@ import { LengthStages } from "./words/length-stages";
  * `size` says what the track holds: "tab" for words, "range" for a chart's period and "step" for the words beside a
  * chart's title. Nothing is chosen while `value` is "", for a question that never answers itself: the thumb comes with the
  * first choice. An option with a `short` form shows that where its place asks for the
- * shortest words (`--length-stage`), and is always named by its full label.
+ * shortest words (`--length-stage`), and is always named by its full label. Written out, a chart's periods are each as
+ * wide as their own words.
  *
  * @catalogue Fields and choices
  * @instead period tabs or buttons made by hand

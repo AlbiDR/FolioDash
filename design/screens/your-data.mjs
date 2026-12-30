@@ -53,7 +53,7 @@ const DEMO = ["Demo mode", "Try everything on a made-up account"];
 const TASKS = [
   ["Check my history", "Compare it with your bank statements"],
   ["Organize your data", "Put your files back in order"],
-  ["Backups", "Go back to an earlier copy of your sheet"],
+  ["Backups", "Restore an earlier copy"],
   ["Market prices", "Fill the days between your statements"],
   ["View checkpoints", "Totals you saved between statements", "Right"],
   ["Work expenses backup", "Download a copy, or restore one"],

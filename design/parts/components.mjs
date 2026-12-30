@@ -74,8 +74,13 @@ export function components() {
   const track = (name, ...how) => single(name, trackOf(name, ...how));
   const SECTIONS = ["Performance", "Holdings", "Trends"];
   set("Section tabs", SECTIONS.map((section, i) => trackOf("Chosen=" + section, SECTIONS, i, "Tab", 384)), 1); // wide enough that the longest name has the room the others have
-  const range = track("Range", ["1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 6, "Small", 264);
-  add("node.set", { ids: [ref(range)], height: 44 });
+  // the period in its two lengths: each whole name is as wide as its words, the letters share the width
+  const short = trackOf("Words=Short", ["1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 6, "Small", 264);
+  const long = frame(null, { name: "Words=Long", sizingH: "hug", h: 44, layout: "h", pad: "space/1", radius: "shape/md", ...well });
+  [["1 month", 61], ["3 months", 68], ["6 months", 68], ["Year to date", 86], ["1 year", 52], ["3 years", 57], ["All", 48]].forEach(([l, w], i) =>
+    instance(long, C.Segment, { State: i === 6 ? "Selected" : "Idle", Size: "Small", Label: l }, { width: w, sizingV: "fill" }));
+  add("node.set", { ids: [ref(short)], height: 44 });
+  set("Range", [short, long], 1);
   // the point step is a setting, not a second range: a small button that opens its three choices
   const LIVE = ["Rest", "Hover", "Pressed", "Focus"];
   const stepLabels = [];
@@ -236,7 +241,7 @@ export function components() {
   fields.forEach((n) => prop(n, slot[n]));
   prop("Full name", fullNames); optional("Has full name", fullNames);
 
-  // Month cell: eight strengths of the same two hues, the same eight drained of color for the month in progress, plus empty
+  // Month cell: eight strengths of the same two hues, the same eight with a thin line around the month in progress, plus empty
   const months = { m: [], v: [] };
   // each strength with a change that has it: under 0,5%, 1,5%, 3%, and from 3%
   const shown = { empty: "-", "loss-1": "−0,3%", "loss-2": "−1,1%", "loss-3": "−2,2%", "loss-4": "−4,0%", "gain-1": "+0,3%", "gain-2": "+1,1%", "gain-3": "+2,2%", "gain-4": "+4,0%" };
@@ -244,7 +249,7 @@ export function components() {
   const tones = Object.keys(shown);
   set("Month cell", tones.map((tone) => {
     const f = frame(null, { name: "Tone=" + tone, w: 45, h: 44, layout: "v", cross: "center", main: "spaceBetween", pad: ["space/1", "space/0"], radius: "shape/sm",
-      ...(tone === "empty" ? { fill: "color/surface", stroke: "edge/card" } : { fill: "heat/" + tone }) });
+      ...(tone === "empty" ? { fill: "color/surface", stroke: "edge/card" } : { fill: "heat/" + tone.replace("-open", ""), ...(tone.endsWith("-open") ? { stroke: "color/muted" } : {}) }) });
     months.m.push(text(f, "Jan", "caption/regular", "color/text", { name: "Month", align: "center", fill: true }));
     months.v.push(text(f, shown[tone], "caption/semibold", "color/text", { name: "Change" }));
     add("node.set", { ids: [ref(f)], strokesIncluded: false }); // an edge never moves the words

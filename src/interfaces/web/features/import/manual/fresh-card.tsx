@@ -86,7 +86,7 @@ export function FreshCard(
           reading.result === null
             ? "Enter both amounts to see your gain"
             : first
-              ? "Your gain so far"
+              ? "Total gain"
               : "Gain since you bought it"
         }
         result={reading.result}

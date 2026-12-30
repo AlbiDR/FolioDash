@@ -179,7 +179,7 @@ export function FundQuestion(props: {
           {(result) => (
             <dl class="facts stacked">
               <div>
-                <dt>{row.detected === "Opening" ? "Your gain so far" : "Gain since you bought it"}</dt>
+                <dt>{row.detected === "Opening" ? "Total gain" : "Gain since you bought it"}</dt>
                 <dd>
                   <Signed cents={result.gain} />
                 </dd>

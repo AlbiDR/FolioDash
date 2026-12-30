@@ -386,14 +386,14 @@ export function CashQuestions(props: {
                 </div>
               )}
               <div>
-                <dt>{latest === undefined ? "You have put in" : "Net invested after"}</dt>
+                <dt>{latest === undefined ? "Net invested" : "Net invested after"}</dt>
                 <dd>
                   {after === undefined ? <span class="rail-waiting">Pending</span> : <Amount cents={after.invested} />}
                 </dd>
               </div>
               {latest === undefined && (
                 <div>
-                  <dt>Your gain so far</dt>
+                  <dt>Total gain</dt>
                   <dd>
                     {after === undefined ? <span class="rail-waiting">Pending</span> : <Signed cents={after.gain} />}
                   </dd>

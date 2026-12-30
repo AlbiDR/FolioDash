@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { LengthStages } from "../../shared/ui/words/length-stages";
+import { LengthStages, type StagedWords } from "../../shared/ui/words/length-stages";
 import { CardDialog } from "../../shared/controls/dialog/card-dialog";
 import { useRef } from "preact/hooks";
 import { useColumnCount } from "../../shared/motion/column-count";
@@ -25,12 +25,22 @@ const KEY_LABELS = [
   ...RETURN_THRESHOLDS.map((value) => `+${keyPercent(value)}`),
 ] as const;
 
+/** No month is wider, so every cell of the grid changes length together. */
+const WIDEST_MONTH: readonly StagedWords[] = [["September", "Sep"]];
+
+/**
+ * One month. The month in progress is named like every other and has a thin line around it
+ * (owner, 2026-12-30): "so far" after one name breaks the grid. A screen reader is told in words.
+ */
 function Cell(props: { readonly cell: ReturnsCell }): JSX.Element {
   const { cell } = props;
   const tone = toneOf(cell.percent) ?? "none";
   return (
     <li class="returns-cell" data-tone={tone} data-band={cell.band ?? 0} data-pending={cell.pending ? "" : undefined}>
-      <span class="returns-cell-name">{cell.name}</span>
+      <span class="returns-cell-name">
+        <LengthStages words={[cell.name, cell.name.slice(0, 3)]} beside={WIDEST_MONTH} />
+        {cell.pending && <span class="visually-hidden">, month in progress</span>}
+      </span>
       <span class="returns-cell-value">
         {cell.percent === null ? <MissingValue spoken="no return" /> : signed(cell.percent)}
       </span>

@@ -43,3 +43,8 @@ export const moves = (month) => {
   return rows.map((r) => ({ ...r, size: Math.max(0.06, Math.abs(r.gain) / most) }));
 };
 export const demos = ["Typical, funds added and closed", "One fund", "Twelve funds", "A completely different set", "Three years of history", "A statement every week", "No statements yet"];
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "Tue 1 Sep" in full: "Tuesday 1 September". The app writes a day so wherever it fits (Length Stages). */
+export const wholeDay = (day) => day.split(" ").map((word) => [...WEEKDAYS, ...MONTH_NAMES].find((name) => word.length === 3 && name.startsWith(word)) ?? word).join(" ");

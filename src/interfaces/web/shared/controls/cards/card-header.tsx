@@ -1,8 +1,10 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
+import { LengthStages, type StagedWords, fullWords } from "../../ui/words/length-stages";
 import { LiveStatus } from "../live-status";
 
 export interface CardHeaderProps {
-  readonly title: string;
+  /** With shorter stages, the longest that fits beside the state. */
+  readonly title: StagedWords;
   readonly titleId?: string | undefined;
   readonly level?: 2 | 3 | undefined;
   /** Code moves focus to the title: the section bar, or a step that ended. */
@@ -54,21 +56,22 @@ export function CardHeader({
     class: titleClass === undefined ? "card-title" : `card-title ${titleClass}`,
     tabIndex: focusable || titleRef !== undefined ? -1 : undefined,
   };
+  const drawn = typeof title === "string" ? title : <LengthStages words={title} />;
   const name =
     spoken === "title" ? (
       // Keyed by its words, so a new title is a new element and its arrival cue plays.
       <LiveStatus
         {...heading}
         as={Heading}
-        key={title}
+        key={fullWords(title)}
         quietAtFirst={quietAtFirst}
         {...(titleRef !== undefined && { elementRef: titleRef })}
       >
-        {title}
+        {drawn}
       </LiveStatus>
     ) : (
       <Heading {...heading} ref={titleRef ?? null}>
-        {title}
+        {drawn}
       </Heading>
     );
   const words =

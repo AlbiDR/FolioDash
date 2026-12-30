@@ -17,7 +17,7 @@ const UNCHANGED = "The copy on this device is unchanged.";
 /** Said beside a sheet that cannot be used, when there is a backup to go back to. */
 const backupHint = (state: SessionState): string =>
   state.backups?.status === "kept" && state.backups.backups.length > 0
-    ? " You can go back to a backup, under Backups below."
+    ? " You can restore a backup, under Backups below."
     : "";
 
 /** A sheet that cannot be used, or null for one that passed or was not looked at in this visit. */

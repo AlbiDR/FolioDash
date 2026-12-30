@@ -1,4 +1,4 @@
-import { SHORT_MONTH_NAMES } from "../../../../../core/values/iso-date";
+import { MONTH_NAMES } from "../../../../../core/values/iso-date";
 import type { YearTotal } from "../../../../../core/portfolio/period-close";
 
 /** Where the colour steps begin: a move under the first is the palest step, over the last the strongest. */
@@ -10,7 +10,7 @@ export type ReturnBand = 1 | 2 | 3 | 4;
 export interface ReturnsCell {
   /** January is 1. */
   readonly month: number;
-  /** The month's short name, or "<Mon> so far" for the month still in progress. */
+  /** The month's whole name. */
   readonly name: string;
   /** The month-on-month change; null before the first statement, or with no close before it. */
   readonly percent: number | null;
@@ -62,10 +62,10 @@ export function returnsYears(input: {
   for (const [year, values] of placed) {
     const cells: ReturnsCell[] = values.map((percent, index) => {
       const pending = input.pending === year * 12 + index;
-      const name = SHORT_MONTH_NAMES[index] ?? "";
+      const name = MONTH_NAMES[index] ?? "";
       return {
         month: index + 1,
-        name: pending ? `${name} so far` : name,
+        name,
         percent,
         band: percent === null || percent === 0 ? null : returnBand(percent),
         pending,

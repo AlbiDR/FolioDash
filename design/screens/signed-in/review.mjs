@@ -53,7 +53,7 @@ export function fundCard(p, f, { state = "Still held", before = true, amounts, o
   }
   ask?.(foot, phone);
   if (opening) P.field(foot, "Money you have put in so far (EUR)", opening, { help: undefined });
-  if (opening && f.gain) P.gainFact(foot, "Your gain so far", f.gain);
+  if (opening && f.gain) P.gainFact(foot, "Total gain", f.gain);
   if (amounts) {
     const pair = frame(foot, { name: "Money movements", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
     ["You paid (EUR)", "You received (EUR)"].forEach((l, i) =>
@@ -86,8 +86,8 @@ export function rail(p, phone, o) {
   text(r, o.status, "small/semibold", "color/text", { fill: true });
   const facts = P.group(r, "Facts", "space/0");
   if (!o.gain) P.fact(facts, "Net invested before", o.before);
-  const after = P.fact(facts, o.gain ? "You have put in" : "Net invested after", o.after ?? "Pending");
-  if (o.gain) P.gainFact(facts, "Your gain so far", o.gain);
+  const after = P.fact(facts, o.gain ? "Net invested" : "Net invested after", o.after ?? "Pending");
+  if (o.gain) P.gainFact(facts, "Total gain", o.gain);
   if (!o.after) P.fix(after, { name: "Value" }, { fill: { $var: "color/muted" } });
   if (o.button) instance(r, C.Button, { Kind: "Accent", Label: o.button }, { ...P.full, height: 48 });
   P.hint(r, o.foot);

@@ -78,15 +78,19 @@
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
+.returns-cell-name {
+  max-inline-size: 100%;
+}
 /* A month with no return is an empty cell: the sheet's own color inside an edge, its name and a dash. */
 .returns-cell[data-tone="none"] {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--edge-card);
 }
-/* The month still in progress keeps its step and loses 60% of its color, not its lightness, so it is not read as a smaller
- * move. Its name says it in words. */
-.returns-cell[data-pending]:not([data-tone="none"]) {
-  filter: saturate(0.4);
+/* The month still in progress keeps its color and its plain name, and only a thin line around it says it is not finished. An
+ * outline takes no room, so its row is as tall as any other. */
+.returns-cell[data-pending] {
+  outline: 1.5px solid var(--color-muted);
+  outline-offset: -1.5px;
 }
 /* Four steps each: a stronger color is a larger move. */
 :is(.returns-cell, .returns-key-swatches > li):is([data-tone="gain"], [data-tone="loss"]) {

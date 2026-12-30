@@ -129,8 +129,8 @@ it("does not record a first statement until its starting amount is given, and po
     "Enter how much you have put in so far",
   );
   await type(host, ".fund-question input[type=text]", "1˙000,00");
-  expect(host.querySelector(".fund-question .facts")?.textContent).toMatch(/Your gain so far.*100,00/);
-  expect(host.querySelector(".questions-rail")?.textContent).toContain("You have put in");
+  expect(host.querySelector(".fund-question .facts")?.textContent).toMatch(/Total gain.*100,00/);
+  expect(host.querySelector(".questions-rail")?.textContent).toContain("Net invested");
   await type(host, ".fund-question input[type=text]", "0");
   await press(host, "Continue");
   await press(host, "Yes, save it");

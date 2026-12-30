@@ -18,7 +18,7 @@ function amount(p, name, shares, label, value, help, gain, error) {
   P.h(words, name, "small/semibold");
   P.para(words, shares);
   P.field(s, `${label} (EUR)`, value ?? "0,00", { muted: value === undefined, help, error });
-  if (gain) P.gainFact(s, "Your gain so far", gain);
+  if (gain) P.gainFact(s, "Total gain", gain);
 }
 /** Two columns where two funds fit, one on a phone. */
 const side = (p, phone, draws) => {

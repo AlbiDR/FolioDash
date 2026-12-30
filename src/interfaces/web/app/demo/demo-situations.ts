@@ -16,7 +16,7 @@ export const DEMO_SITUATIONS: readonly {
   },
   {
     id: "older",
-    label: "An older sheet, not in a folder yet",
+    label: "An older sheet, no folder",
     hint: "Connected, with a sheet from before the FolioDash folder existed. Organize your data moves it, adds the archive, starts the backups and can remove the old bank tabs.",
   },
   {

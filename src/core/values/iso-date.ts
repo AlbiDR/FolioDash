@@ -212,13 +212,24 @@ export function formatDateShort(date: IsoDate): string {
   return `${String(day).padStart(2, "0")} ${monthName(month).slice(0, 3)} ${String(year)}`;
 }
 
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
-/** Display only, the three-letter weekday, for example `Fri`. */
-export function formatWeekday(date: IsoDate): string {
+/** Display only, the whole weekday, for example `Friday`. */
+export function formatWeekdayLong(date: IsoDate): string {
   const { year, month, day } = parts(date);
   // getUTCDay always returns 0 to 6.
   return WEEKDAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] as string;
+}
+
+/** Display only, the three-letter weekday, for example `Fri`. */
+export function formatWeekday(date: IsoDate): string {
+  return formatWeekdayLong(date).slice(0, 3);
+}
+
+/** Display only, a day and its whole month where the year is clear nearby, for example `28 September`. */
+export function formatDayMonthLong(date: IsoDate): string {
+  const { month, day } = parts(date);
+  return `${String(day)} ${monthName(month)}`;
 }
 
 /** Display only, a day inside a week or month already named nearby, for example `Fri 4 Dec`. Day first, no comma. */

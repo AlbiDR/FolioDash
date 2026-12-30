@@ -1,6 +1,7 @@
 // Work expenses. Wording and figures are the live screen's sample tracker, word for word.
 import { add, ref, run, V, frame, text, rect, instance } from "../file/lib.mjs";
 import { C, shareBar } from "../parts/components.mjs";
+import { wholeDay } from "../system/data.mjs";
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 import { dateField, track } from "./signed-in/parts.mjs";
@@ -75,7 +76,7 @@ export function entry(parent, width, phone, box, o = {}) {
   const head = phone ? frame(s, { name: "Head", layout: "v", gap: "space/1" }) : row(s, "Head", { main: "spaceBetween" });
   const day = phone ? row(head, "Day", { main: "spaceBetween" }) : frame(head, { name: "Day", layout: "v", sizingH: "hug", gap: "space/1" });
   text(day, "Record a day", "caption/regular", "color/muted");
-  title(phone ? head : day, date); // on a phone the longest state is too wide to stand beside the date
+  title(phone ? head : day, wholeDay(date)); // on a phone the longest state is too wide to stand beside the date
   status(phone ? day : head, ...tag);
   const nav = row(s, "Day picker"), locked = busy ? { Interaction: "Disabled" } : {};
   const step = ["Previous", "Today", "Next"], bw = phone ? (inner - 16) / 3 : 96;
@@ -129,7 +130,7 @@ export function week(parent, width, phone, box, o = {}) {
   } else {
     const list = frame(s, { name: "Days", layout: "v", gap: "space/2" });
     for (const [d, amount, st] of shown) {
-      const r = instance(list, C["Day row"], { Open: d === open ? "Yes" : "No", Date: d, Amount: amount }, full);
+      const r = instance(list, C["Day row"], { Open: d === open ? "Yes" : "No", Date: `${wholeDay(d)} November`, Amount: amount }, full);
       if (st !== "Recorded") kind(r, st === "Not checked" ? "Note" : TONE[st] ?? "Not entered", st);
     }
   }

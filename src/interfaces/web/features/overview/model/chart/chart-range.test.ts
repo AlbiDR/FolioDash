@@ -61,7 +61,8 @@ describe("availableRanges", () => {
 
   it("writes Year to date as the gains do, and keeps the id a device may have saved", () => {
     const options = availableRanges(dates);
-    expect(options.find((option) => option.id === "YTD")?.label).toBe(YEAR_TO_DATE_GAIN[2]);
+    const toDate = options.find((option) => option.id === "YTD");
+    expect([toDate?.label, toDate?.short]).toEqual([YEAR_TO_DATE_GAIN[1], YEAR_TO_DATE_GAIN[2]]);
   });
 
   it("starts YTD at January of the latest statement's year", () => {

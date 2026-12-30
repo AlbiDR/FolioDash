@@ -37,6 +37,23 @@ select {
   --option-height: 2.25rem;
   --option-text: var(--text-caption);
 }
+/* A period is written out where the row has room for all seven, each as wide as its own words, and all of them turn short
+ * together where it has not. The words over the thumb keep the same room as the options, so both have the same columns. */
+@container chart-controls (min-width: 36rem) {
+  .range-selector[data-size="range"],
+  .range-selector[data-size="range"] > .choice-words {
+    grid-auto-columns: auto;
+  }
+  .range-selector[data-size="range"] > .choice-words > span {
+    min-width: var(--touch-target);
+    padding-inline: var(--space-2);
+  }
+}
+@container chart-controls not (min-width: 36rem) {
+  .range-selector[data-size="range"] {
+    --length-stage: shortest;
+  }
+}
 .range-selector[data-size="step"] {
   --option-height: 1.75rem;
   --option-text: var(--text-caption);

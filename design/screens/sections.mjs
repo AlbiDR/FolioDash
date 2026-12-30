@@ -9,6 +9,10 @@ import { areaShade, LAYER_LIGHT } from "../../src/interfaces/web/presentation/ch
 import { readShape } from "../../src/interfaces/web/presentation/charts/motion/line-shape.ts"; // read only
 import { MASK, drawReading, underPill, besideReading, checkpoint, reset } from "./states/chart-reading.mjs";
 
+/** The period of a chart: written out where all seven whole names fit, in letters where not. */
+export function range(parent, inner) {
+  return instance(parent, C.Range, { Words: inner >= 576 ? "Long" : "Short" }, inner >= 576 ? {} : inner < 400 ? { sizingH: "fill" } : { width: 320 });
+}
 export const fixes = []; // per-instance colors and widths, applied after the instances exist
 const fix = (of, find, set) => fixes.push({ of, find, set });
 
@@ -199,7 +203,7 @@ export function performance(parent, { width, pad, chartHeight, box, menu = false
   const net = instance(figures, C["Series figure"], { Series: "Net invested", Amount: D.eur(D.latest.invested) });
   fix(net, { name: "Key line" }, { stroke: V("color/muted"), dashes: KEY_DASHES });
   fix(net, { name: "Amount" }, { fill: V("color/muted") });
-  instance(s, C.Range, {}, inner < 400 ? { sizingH: "fill" } : { width: 320 });
+  range(s, inner);
   performanceChart(s, inner, chartHeight, LIVE[pad === "space/3" ? "phone" : "desktop"][0]);
   disclosure(s, "Chart details");
   if (menu) { // open: 6px under its 36px button, right edges aligned, over the card
@@ -329,8 +333,8 @@ export function monthlyReturns(parent, { width, pad, columns, years: only }) {
       if (!cells.length) continue;
       const row = frame(block, { name: "Months", layout: "h", gap: "space/1", cross: "min" });
       cells.forEach((month) => {
-        const p = returnOf(month), now = index === 0 && month === 11; // the month in progress is named like the others: only its color is drained
-        instance(row, C["Month cell"], { Tone: tone(p) + (now ? "-open" : ""), Month: MONTHS[month], Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: 44 });
+        const p = returnOf(month), now = index === 0 && month === 11; // the month in progress is named like the others: only a thin line marks it
+        instance(row, C["Month cell"], { Tone: tone(p) + (now ? "-open" : ""), Month: inner < 640 ? MONTHS[month] : LONG[month], Change: p == null ? "-" : D.pct(p) }, { width: cell, sizingV: "fixed", height: 44 });
       });
     }
   });

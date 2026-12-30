@@ -22,6 +22,25 @@
   gap: var(--space-1);
   min-width: 0;
 }
+/* A day of the week is whole words in a row, and a weekday over a number in a phone's tile (below). */
+.day-row-whole {
+  display: flex;
+  min-width: 0;
+}
+.day-row-tile {
+  display: none;
+}
+/* Every day keeps the room of an amount up to 999,99€, one without an amount too, so all five leave their words the same
+ * room. The wider room other lists keep would cost the month's name beside the entry form. */
+.expense-week-list .day-row-amount {
+  min-inline-size: 4.5em;
+}
+.expense-week-list .expense-money {
+  inline-size: auto;
+}
+.expense-week-list .expense-money-space {
+  display: none;
+}
 /* The state shortens before it takes a second line, or runs under the amount. */
 .day-row-state {
   max-inline-size: 100%;
@@ -105,10 +124,10 @@
     padding: var(--space-2) 0;
     text-align: center;
   }
-  .expense-week-list :is(.day-row-label, .day-row-date) {
+  .expense-week-list :is(.day-row-label, .day-row-date, .day-row-tile) {
     display: contents;
   }
-  .expense-week-list .day-row > svg {
+  .expense-week-list :is(.day-row > svg, .day-row-whole) {
     display: none;
   }
   .day-row-weekday,
@@ -128,7 +147,7 @@
   .expense-week-list .day-row-state::before {
     margin: 0;
   }
-  .expense-week-list .expense-money {
-    inline-size: auto;
+  .expense-week-list .day-row-amount {
+    min-inline-size: 0;
   }
 }

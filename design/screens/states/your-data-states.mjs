@@ -38,7 +38,7 @@ function backups(c, p, chosen = "Choose a backup", after = () => {}) {
     instance(f, C["Select field"], { Value }, full);
     if (hinted) hint(f, hinted);
   };
-  pick("Go back to", chosen);
+  pick("Backup", chosen);
   after(s);
   pick("Make one", "Every week", "One is always made before you replace or delete a statement.");
   pick("Keep", "The last 8", "Older ones go to your Google Drive trash.");
@@ -186,7 +186,7 @@ export const yourData = [
   [["Backups, opened", (p, c) => backups(c, p)],
    ["A backup chosen", (p, c) => backups(c, p, "19 December 2026, 247 statements", (s) => {
     words(s, "Anything saved after this backup is not in it, work expenses included. Your current sheet is kept in the Backups folder, so you can go back to it.");
-    message(c, s, "Warning", { title: "Replace your sheet with this backup?", body: "The backup of 19 December 2026 takes its place.", actions: asked({ yes: "Yes, replace it", keep: "Keep my sheet" }) });
+    message(c, s, "Warning", { title: "Restore this backup?", body: "Your sheet is replaced by the copy of 19 December 2026.", actions: asked({ yes: "Yes, restore it", keep: "Keep my sheet" }) });
   })]],
   [["What a restored backup answers", (p, c) => {
     message(c, p, "Success", { title: "Your backup was restored", body: "Your sheet holds 247 statements, and every record was checked. Your other devices follow by themselves." });

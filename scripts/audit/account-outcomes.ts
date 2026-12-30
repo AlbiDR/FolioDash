@@ -216,16 +216,16 @@ const assertions = await runSyntheticJourney({
     );
     await evaluate("window.syntheticAccount.damageRecords()");
     await click("Sync now");
-    await seen("You can go back to a backup, under Backups below.", "a broken sheet points to the backups");
+    await seen("You can restore a backup, under Backups below.", "a broken sheet points to the backups");
     await idle();
     await evaluate(
       "(()=>{const list=document.querySelector('.account-backups select');list.value=list.options[1].value;list.dispatchEvent(new Event('change',{bubbles:true}))})()",
     );
     await seen("Your current sheet is set aside in the Backups folder.", "what restoring does is said beforehand");
     await click("Restore this backup");
-    await seen("Replace your sheet with this backup?", "a backup is restored only with consent");
+    await seen("Restore this backup?", "a backup is restored only with consent");
     await check("window.syntheticAccount.sheet()!=='ok'", "asking restores nothing");
-    await click("Yes, replace it");
+    await click("Yes, restore it");
     await seen("Your backup was restored", "restored backup");
     await check(
       "window.syntheticAccount.sheet()==='ok' && window.syntheticAccount.statements()===2",

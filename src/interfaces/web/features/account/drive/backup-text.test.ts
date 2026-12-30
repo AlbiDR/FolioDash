@@ -41,8 +41,8 @@ describe("what is said about backups", () => {
   it("names each one so that two are never confused", () => {
     const first = backup({});
     const second = backup({ id: "b", made: made(21, 9), kind: "before", statements: 1 });
-    expect(describeBackup(first, [first])).toBe("21 December 2026, 248 statements");
-    expect(describeBackup(second, [first, second])).toBe("21 December 2026 at 09:00, 1 statement, before a change");
+    expect(describeBackup(first, [first])).toBe("21 Dec 2026, 248 statements");
+    expect(describeBackup(second, [first, second])).toBe("21 Dec 2026 at 09:00, 1 statement, before a change");
     expect(describeBackup(backup({ kind: "aside" }), [])).toContain("a restore replaced");
   });
   it("says what there is to go back to", () => {

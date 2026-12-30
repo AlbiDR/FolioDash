@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { type IsoDate, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
+import { type IsoDate, MONTH_NAMES, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
 import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { StagedWords } from "../../../shared/ui/words/length-stages";
 import type { OverviewModel } from "../model/overview-model";
@@ -9,16 +9,18 @@ import type { OverviewModel } from "../model/overview-model";
  * closes September, so September's column is the one marked for it.
  */
 export function statementName(date: IsoDate, label: StatementLabel | undefined): string {
-  return `${formatDateBrief(date)}${closesText(label)}`;
+  return `${formatDateBrief(date)}${closesText(date, label, 3)}`;
 }
 
 /** The same name in its two lengths, for a place with room for the full date. */
 export function statementStages(date: IsoDate, label: StatementLabel | undefined): StagedWords {
-  return [`${formatDateLong(date)}${closesText(label)}`, statementName(date, label)];
+  return [`${formatDateLong(date)}${closesText(date, label)}`, statementName(date, label)];
 }
 
-function closesText(label: StatementLabel | undefined): string {
-  return label?.kind === "closes-previous-month" ? ` · closes ${label.short}` : "";
+/** The month before the date, which needs no year of its own beside it. */
+function closesText(date: IsoDate, label: StatementLabel | undefined, letters?: number): string {
+  if (label?.kind !== "closes-previous-month") return "";
+  return ` · closes ${(MONTH_NAMES[(Number(date.slice(5, 7)) + 10) % 12] ?? "").slice(0, letters)}`;
 }
 
 /** A column heading: the short name, with the exact export date for anyone who cannot see it. */

@@ -77,10 +77,10 @@ export function FirstResult(props: { readonly state: LedgerState }): JSX.Element
     <div class="manual-result">
       <div>
         <dl class="facts stacked">
-          <Fact label="You have put in">
+          <Fact label="Net invested">
             <Amount cents={invested} />
           </Fact>
-          <Fact label="Your gain so far">
+          <Fact label="Total gain">
             <Signed cents={gain} />
           </Fact>
         </dl>

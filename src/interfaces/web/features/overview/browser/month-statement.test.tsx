@@ -98,11 +98,11 @@ it("says which month an early statement closes, since that month's column is the
   render(<StatementPicker dates={dates} labels={labels} index={1} onSelect={vi.fn()} />, host);
   expect([...host.querySelectorAll("option")].map((option) => option.textContent)).toEqual([
     "15 Oct 2026",
-    "1 Oct 2026 · closes Sep 26",
-    "1 Sep 2026 · closes Aug 26",
+    "1 Oct 2026 · closes Sep",
+    "1 Sep 2026 · closes Aug",
   ]);
   render(<StatementCard month={{ ...month, date: date("2026-10-01") }} label={labels[1]} invested={null} />, host);
-  expect(host.querySelector("h2")?.textContent).toBe("Statement · 1 October 2026 · closes Sep 26");
+  expect(host.querySelector("h2")?.textContent).toBe("Statement · 1 October 2026 · closes September");
 });
 
 it("steps through the statements, newest at the top of the picker, with the position in words", () => {

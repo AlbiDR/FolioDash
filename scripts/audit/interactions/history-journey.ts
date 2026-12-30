@@ -112,7 +112,7 @@ export async function historyJourney({
     "summary before saving",
   );
   await check(
-    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Put in until then: 2˙500,00€')&&lines[1].includes('You paid: 200,00€')&&lines[1].includes('You received: 50,00€')&&!/You (paid|received)/.test(lines[2])})()",
+    "(()=>{const lines=[...document.querySelectorAll('.excel-order li')].map(n=>n.textContent);return lines[0].includes('Net invested: 2˙500,00€')&&lines[1].includes('You paid: 200,00€')&&lines[1].includes('You received: 50,00€')&&!/You (paid|received)/.test(lines[2])})()",
     "Money page: the summary names the money of each statement, and none where none moved",
   );
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='No, go back').click()");

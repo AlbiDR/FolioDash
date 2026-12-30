@@ -36,7 +36,7 @@ export function goneSentence(fix: ReturnType<typeof useFixing>): string {
   if (takenOff !== null) return `${takenOff} `;
   if (fix.deleted === null) return "";
   const all = fix.deletedFunds > 1 ? " for all funds" : "";
-  return `The statement of ${formatDateLong(fix.deleted)} is deleted${all}. `;
+  return `${formatDateLong(fix.deleted)} is deleted${all}. `;
 }
 
 /**

@@ -83,7 +83,7 @@ function Months(props: { readonly model: OverviewModel; readonly corrections?: C
         <>
           {corrections !== undefined && (
             <FixResult fix={fix} putBack>
-              {fix.deleted === null ? "" : `The statement of ${formatDateLong(fix.deleted)} is deleted.`}
+              {fix.deleted === null ? "" : `${formatDateLong(fix.deleted)} is deleted.`}
             </FixResult>
           )}
           <Card class="empty-portfolio">

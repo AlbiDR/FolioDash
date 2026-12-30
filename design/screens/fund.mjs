@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { add, ref, V, frame, text, rect, icon, instance } from "../file/lib.mjs";
 import { C, well, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
-import { sheet, fixes, quiet, performanceChart, KEY_DASHES } from "./sections.mjs";
+import { sheet, fixes, quiet, performanceChart, range, KEY_DASHES } from "./sections.mjs";
 import { reset } from "./states/chart-reading.mjs";
 import { popup, chartDetails } from "./popups.mjs";
 import * as W from "./popup-text.mjs";
@@ -85,7 +85,7 @@ export function chart(parent, name, figures, live, { width, pad, height, box, re
     else if (amount.includes("•")) quiet(f, "Amount");
   }
   if (ranges) shortRange(s, ranges);
-  else instance(s, C.Range, {}, inner < 400 ? { sizingH: "fill" } : { width: 320 });
+  else range(s, inner);
   performanceChart(s, inner, height, live, { reading, hidden });
   instance(s, C["Disclosure row"], { Label: "Chart details" }, full);
 }
@@ -193,7 +193,7 @@ export function fixPanel(b, phone, { choose = false, step, first, older = false 
   const figures = phone ? frame(out, { name: "Figures", layout: "h", gap: "space/0", sizingH: "fill", cross: "min" }) : out;
   const gain = frame(stratum(figures, 0, !phone), { name: "Gain", layout: "v", gap: "space/1" });
   const same = first === "off" || older; // nothing to compare with: the fund goes on as it was
-  text(gain, older ? "Gain today" : "Gain after saving", "small/regular", "color/hero-muted");
+  text(gain, older ? "Total gain now" : "Total gain after saving", "small/regular", "color/hero-muted");
   const [gains, invests] = same ? ["+7˙575,81€", NET] : opening ? ["+9˙575,81€", "15˙610,00€"] : ["+6˙325,81€", "18˙860,00€"];
   text(gain, gains, "lead/semibold", "color/on-hero");
   if (!same) text(gain, "was +7˙575,81€", "caption/regular", "color/hero-muted");

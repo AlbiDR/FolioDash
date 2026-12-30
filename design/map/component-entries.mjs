@@ -85,9 +85,9 @@ export const components = {
   "Range": {
     app: "RangeSelector, through chartControls",
     code: ["shared/ui/range-selector.tsx", "presentation/charts/chart-controls.tsx"],
-    variants: {}, states: [],
+    variants: { Words: ["Short", "Long"] }, states: [],
     status: "same",
-    notes: ["One tab stop; arrows, Home and End move the choice.", "On a phone the seven options share the card's width, 45px each at 390px and 35px at 320px, with a 48px hit height. From 640px an option is 48px wide where the drawing has 44px.", "Changing the range morphs the drawn line; it changes at once under reduced motion.", "A range longer than the history is left out."],
+    notes: ["One tab stop; arrows, Home and End move the choice.", "On a phone the seven options share the card's width, 45px each at 390px and 35px at 320px, with a 48px hit height. From 640px an option is 48px wide where the drawing has 44px.", "Changing the range morphs the drawn line; it changes at once under reduced motion.", "A range longer than the history is left out.", "The words are written out, each as wide as itself, where the row has 36rem, and are letters below that, all seven at once."],
   },
   "Step picker": {
     app: "PointStep (RangeSelector with size=\"step\")",
@@ -312,8 +312,8 @@ export const components = {
     app: "Cell in ReturnsCard",
     code: ["features/overview/returns-card.tsx", "features/overview/model/returns-grid.ts", "features/overview/styles/returns.css"],
     variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: [],
-    status: "change", change: "Built, except that the month in progress still says so far after its name, where the drawing has the plain name.",
-    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card, and three where six would be slimmer than their figures (a phone of 320, or larger text).", "The sign and the number carry the meaning; color repeats it.", "In progress keeps its step and its lightness, so it is not read as a smaller move.", "The month in progress is drained by a filter, so no color of its own is stored. Color alone does not say it is in progress; its words do."],
+    status: "same",
+    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card, and three where six would be slimmer than their figures (a phone of 320, or larger text).", "The sign and the number carry the meaning; color repeats it.", "The month in progress keeps its full color and has a thin solid line around it, which takes no room. Its name stays plain, never \"so far\" (owner, 2026-12-30); a screen reader is told it is in progress."],
     undrawn: [],
   },
   "Status": {

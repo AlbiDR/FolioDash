@@ -93,12 +93,12 @@ const assertions = await runSyntheticJourney({
     await check(`${kept}==='All day'`, "the picked step is remembered with its period");
     await range("All");
     await settle(`${current}==='day' && ${rows}===128`, "picking the period already chosen keeps the picked step");
-    await range("1M");
+    await range("1 month");
     await choose("month");
     await settle(`${current}==='month'`, "a step can be picked in any period");
-    await range("3M");
+    await range("3 months");
     await settle(`${current}==='day' && ${kept}==='auto'`, "another period has its own step again");
-    await range("1M");
+    await range("1 month");
     await settle(`${current}==='day'`, "the period the step was picked in has its own again too");
     await range("All");
     await settle(`${current}==='month' && ${rows}===5`, "and so has all");

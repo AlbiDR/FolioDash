@@ -126,7 +126,7 @@ it("gives focus back to the picked fund, and to Edit once a change is saved, wit
   await typeIn("fix-value", "531");
   await save();
   const word = find(".month-funds-card .fix-saved");
-  expect(word.textContent).toContain("The statement of 31 March 2026 is corrected.");
+  expect(word.textContent).toContain("31 March 2026 is updated.");
   expect(picks()).toHaveLength(0);
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(find(".month-funds-card .fix-start"));

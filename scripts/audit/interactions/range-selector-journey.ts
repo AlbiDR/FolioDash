@@ -17,7 +17,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "document.querySelector('.range-selector[data-size=range] button[aria-pressed=true]').textContent",
   );
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await evaluate(pressPeriod("1M"));
+  await evaluate(pressPeriod("1 month"));
   await delay(WAIT.transition);
   const still = await evaluate(linePaths);
   await evaluate(pressPeriod(String(opened)));
@@ -33,7 +33,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   await check(
     // One roving tab stop per segmented group; the chart's line choice beside it is a group of its own.
-    "window.auditSelector.querySelector('button[aria-pressed=true]').textContent==='1M' && window.auditSelector.querySelectorAll('button[tabindex=\"0\"]').length===1",
+    "window.auditSelector.querySelector('button[aria-pressed=true]').textContent==='1 month' && window.auditSelector.querySelectorAll('button[tabindex=\"0\"]').length===1",
     "range selection and roving tab stop",
   );
   await check(
@@ -74,7 +74,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   // A real period change morphs the plotted lines between axes and settles to no transform at all.
   await evaluate(
-    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
+    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()",
   );
   await delay(WAIT.frame);
   await check(
@@ -96,13 +96,13 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))!==JSON.stringify(window.auditPaths)",
     "morphed chart keeps the exact new path data",
   );
-  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3M').click()");
+  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3 months').click()");
   await delay(WAIT.frame);
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
   await delay(WAIT.frame);
   await check(
-    "document.activeElement.textContent==='6M' && document.activeElement.getAttribute('aria-pressed')==='true'",
+    "document.activeElement.textContent==='6 months' && document.activeElement.getAttribute('aria-pressed')==='true'",
     "arrow key synchronizes focus and selection",
   );
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End" });
@@ -115,15 +115,15 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
   await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Home", code: "Home" });
   await delay(WAIT.frame);
-  await check("document.activeElement.textContent==='1M'", "Home selects 1M");
+  await check("document.activeElement.textContent==='1 month'", "Home selects 1M");
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').click()");
   await delay(WAIT.key);
-  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()");
+  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()");
   await delay(WAIT.frame);
-  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3M').click()");
+  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='3 months').click()");
   await delay(WAIT.rangeRedraw);
   await check(
-    "window.auditSelector===document.querySelector('.range-selector[data-size=range]') && window.auditSelector.querySelector('[aria-pressed=true]').textContent==='3M'",
+    "window.auditSelector===document.querySelector('.range-selector[data-size=range]') && window.auditSelector.querySelector('[aria-pressed=true]').textContent==='3 months'",
     "rapid range changes settle on the latest period",
   );
   await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='All').focus()");
@@ -182,7 +182,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "window.auditChart.getAnimations({subtree:true}).every(a=>a.playState!=='running') && document.activeElement===window.auditOption",
     "reduced-motion range update retains focus with no running motion",
   );
-  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()");
+  await evaluate("[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()");
   await delay(WAIT.frame);
   await check(
     "window.auditLayer.getAnimations().length===0&&getComputedStyle(window.auditLayer).transform==='none'",
@@ -214,7 +214,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
   });
   await evaluate(
-    "document.querySelector('.privacy-toggle').click();[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6M').click()",
+    "document.querySelector('.privacy-toggle').click();[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='6 months').click()",
   );
   await delay(WAIT.pointer);
   await check(

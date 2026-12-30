@@ -2,14 +2,21 @@ import { type IsoDate, monthSerial, monthStart } from "../../../../../../core/va
 
 export type ChartRange = "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "All";
 
-const ALL_RANGES: readonly { readonly id: ChartRange; readonly label: string }[] = [
-  { id: "1M", label: "1M" },
-  { id: "3M", label: "3M" },
-  { id: "6M", label: "6M" },
+/** A period by its whole name, and the short one its button shows where seven whole ones have no room. */
+interface RangeOption {
+  readonly id: ChartRange;
+  readonly label: string;
+  readonly short?: string;
+}
+
+const ALL_RANGES: readonly RangeOption[] = [
+  { id: "1M", label: "1 month", short: "1M" },
+  { id: "3M", label: "3 months", short: "3M" },
+  { id: "6M", label: "6 months", short: "6M" },
   // Written as the short name of the Year to date gain; the id is what a device has saved as the last choice.
-  { id: "YTD", label: "YtD" },
-  { id: "1Y", label: "1Y" },
-  { id: "3Y", label: "3Y" },
+  { id: "YTD", label: "Year to date", short: "YtD" },
+  { id: "1Y", label: "1 year", short: "1Y" },
+  { id: "3Y", label: "3 years", short: "3Y" },
   { id: "All", label: "All" },
 ];
 
@@ -39,9 +46,7 @@ function ytdStart(dates: readonly IsoDate[]): number {
  * history spans at least that many calendar months; YTD only when it would show at
  * least two statements and differ from All. All is always offered.
  */
-export function availableRanges(
-  dates: readonly IsoDate[],
-): readonly { readonly id: ChartRange; readonly label: string }[] {
+export function availableRanges(dates: readonly IsoDate[]): readonly RangeOption[] {
   const first = dates[0];
   const latest = dates[dates.length - 1];
   const span = first === undefined || latest === undefined ? 0 : monthSerial(latest) - monthSerial(first);

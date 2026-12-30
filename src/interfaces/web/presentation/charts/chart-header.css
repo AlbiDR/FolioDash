@@ -5,6 +5,7 @@
   margin: 0 0 var(--space-3);
 }
 .chart-controls {
+  container: chart-controls / inline-size;
   margin-bottom: var(--space-3);
 }
 /* The step stands over the end of the title's line, which keeps its room, so the figure keeps its caption as its first

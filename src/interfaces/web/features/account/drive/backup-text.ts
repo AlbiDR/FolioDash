@@ -11,6 +11,11 @@ import { type Message, notSignedIn } from "../connect-text";
 
 const dayOf = (made: number): string =>
   new Date(made).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+/** The day in a list, where a phone has no room for the whole month. */
+const shortDayOf = (made: number): string =>
+  new Date(made)
+    .toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    .replace("Sept", "Sep");
 const timeOf = (made: number): string =>
   new Date(made).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
@@ -20,7 +25,7 @@ const KIND = { regular: "", before: ", before a change", aside: ", the sheet a r
 export function describeBackup(backup: Backup, all: readonly Backup[]): string {
   const day = dayOf(backup.made);
   const alone = all.every((other) => other === backup || dayOf(other.made) !== day);
-  return `${day}${alone ? "" : ` at ${timeOf(backup.made)}`}, ${countOf(backup.statements, "statement")}${KIND[backup.kind]}`;
+  return `${shortDayOf(backup.made)}${alone ? "" : ` at ${timeOf(backup.made)}`}, ${countOf(backup.statements, "statement")}${KIND[backup.kind]}`;
 }
 
 /** The first line of the row: what there is to go back to. */
@@ -85,8 +90,8 @@ export function describeReplacing(state: SessionState): string {
 /** The question's own line: which backup it is. */
 export function describeTaking(made: number, state: SessionState): string {
   return state.sheet === "missing"
-    ? `The backup of ${dayOf(made)} becomes your sheet.`
-    : `The backup of ${dayOf(made)} takes its place.`;
+    ? `The copy of ${dayOf(made)} becomes your sheet.`
+    : `Your sheet is replaced by the copy of ${dayOf(made)}.`;
 }
 
 export function describeBackupRestore(outcome: RestoreBackupOutcome): Message {

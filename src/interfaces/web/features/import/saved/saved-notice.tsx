@@ -75,7 +75,7 @@ export function SavedNotice(props: {
             </dd>
           </div>
           <div>
-            <dt>Gain</dt>
+            <dt>Total gain</dt>
             <dd>
               <Signed cents={figures.gain} />
             </dd>

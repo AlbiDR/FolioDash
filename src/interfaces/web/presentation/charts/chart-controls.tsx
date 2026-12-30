@@ -4,7 +4,7 @@ import { RangeSelector } from "../../shared/ui/range-selector";
 /** The time ranges a chart offers and the one shown. Method syntax keeps a caller's narrower range type assignable. */
 export interface ChartRangeChoice {
   readonly value: string;
-  readonly options: readonly { readonly id: string; readonly label: string }[];
+  readonly options: readonly { readonly id: string; readonly label: string; readonly short?: string }[];
   onChange(id: string): void;
 }
 

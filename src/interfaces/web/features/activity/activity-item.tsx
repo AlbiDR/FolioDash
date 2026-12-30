@@ -6,7 +6,7 @@ import {
   EXPENSE_SHORT_LABELS,
 } from "../../../../core/expenses/work-expenses";
 import type { FundEntry } from "../../../../core/portfolio/entries/fund-entries";
-import { type IsoDate, formatDayMonth } from "../../../../core/values/iso-date";
+import { type IsoDate, formatDayMonth, formatDayMonthLong, formatWeekdayLong } from "../../../../core/values/iso-date";
 import { countOf } from "../../presentation/count-text";
 import { Amount } from "../../presentation/privacy/privacy";
 import { ListRow } from "../../shared/controls/rows/list-row";
@@ -22,13 +22,31 @@ const EVENTS: Readonly<Partial<Record<FundEntry["action"], string>>> = {
   Reopen: "Bought again",
 };
 
-function entryStages(event: string | undefined, long: string, short: string): StagedWords {
-  if (event === undefined) return [`Statement of ${long}`, `Statement ${short}`, `Statement ${short}`];
-  return [`${event}, statement of ${long}`, `${event}, statement ${short}`, `${event}, ${short}`];
+/** A day in the lengths an entry says it in: "Sunday 1 November", "Sun 1 Nov" and "1 Nov". */
+type EntryDay = readonly [string, string, string];
+const entryDay = (date: IsoDate): EntryDay => [
+  `${formatWeekdayLong(date)} ${formatDayMonthLong(date)}`,
+  activityDayLabel(date),
+  formatDayMonth(date),
+];
+function entryStages(event: string | undefined, [whole, long, short]: EntryDay): StagedWords {
+  if (event === undefined)
+    return [`Statement of ${whole}`, `Statement of ${long}`, `Statement ${short}`, `Statement ${short}`];
+  return [
+    `${event}, statement of ${whole}`,
+    `${event}, statement of ${long}`,
+    `${event}, statement ${short}`,
+    `${event}, ${short}`,
+  ];
 }
 /** What had been put in by the first statement, on the days before it that nobody recorded. */
-function openingStages(long: string, short: string): StagedWords {
-  return [`First statement, ${long}`, `First statement, ${short}`, `At the start, ${short}`];
+function openingStages([whole, long, short]: EntryDay): StagedWords {
+  return [
+    `First statement, ${whole}`,
+    `First statement, ${long}`,
+    `First statement, ${short}`,
+    `At the start, ${short}`,
+  ];
 }
 const DIRECTIONS: Readonly<Record<FundEntry["direction"], string>> = {
   opening: "Put in by then",
@@ -36,7 +54,7 @@ const DIRECTIONS: Readonly<Record<FundEntry["direction"], string>> = {
   received: "You received",
 };
 /** No entry says more, so every row of the list shortens at one width. The date is not a real one. */
-const LONGEST_ENTRY = entryStages("Bought again", "Wed 00 Nov", "00 Nov");
+const LONGEST_ENTRY = entryStages("Bought again", ["Wednesday 00 September", "Wed 00 Nov", "00 Nov"]);
 
 const named = (labels: readonly string[], places: readonly number[]): string =>
   `Missing ${places.map((place) => (labels[place] ?? "").toLowerCase()).join(", ")}`;
@@ -92,7 +110,7 @@ export const ActivityItemRow = memo(
     };
     if (item.kind === "entry") {
       const { entry } = item;
-      const [long, short] = [activityDayLabel(entry.date), formatDayMonth(entry.date)];
+      const day = entryDay(entry.date);
       return (
         <ListRow
           {...place}
@@ -102,11 +120,7 @@ export const ActivityItemRow = memo(
           title={entry.name}
           detail={
             <LengthStages
-              words={
-                entry.direction === "opening"
-                  ? openingStages(long, short)
-                  : entryStages(EVENTS[entry.action], long, short)
-              }
+              words={entry.direction === "opening" ? openingStages(day) : entryStages(EVENTS[entry.action], day)}
               beside={[LONGEST_ENTRY]}
             />
           }

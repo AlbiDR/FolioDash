@@ -1,6 +1,7 @@
 // Activity: money in and out of the funds and work expenses, read only. Wording and figures are the live screen's sample, word for word.
 import { frame, text, instance, V } from "../file/lib.mjs";
 import { C } from "../parts/components.mjs";
+import { wholeDay } from "../system/data.mjs";
 import { sheet, fixes } from "./sections.mjs";
 
 const fix = (of, find, set) => fixes.push({ of, find, set });
@@ -58,7 +59,7 @@ export function entries(parent, phone, box, { funds = false, hidden = false } = 
     const w = instance(s, C["Week head"], { Week: month }, full);
     fix(w, { name: "Count" }, { visible: false });
     for (const r of shown) {
-      const i = instance(s, C["Entry row"], { Kind: r.fund ? "Portfolio" : "Expenses", Name: r.fund ?? "Work expenses", Detail: r.fund ? (phone ? `Statement ${r.day.slice(4)}` : `Statement of ${r.day}`) : r.days, Amount: hidden ? MASK : r.amount }, full);
+      const i = instance(s, C["Entry row"], { Kind: r.fund ? "Portfolio" : "Expenses", Name: r.fund ?? "Work expenses", Detail: r.fund ? (phone ? `Statement ${r.day.slice(4)}` : `Statement of ${wholeDay(r.day)}`) : r.days, Amount: hidden ? MASK : r.amount }, full);
       fixes.push({ of: i, find: { name: "Status" }, props: { Kind: r.fund ? "Note" : r.state === "Complete" ? "Recorded" : "Needs review", Label: r.state } });
     }
   }

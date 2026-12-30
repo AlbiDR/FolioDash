@@ -198,8 +198,8 @@ function ChangeableStatements(props: {
       {corrections !== undefined && (
         <FixResult fix={fix} putBack>
           {takenOffText(fix) ??
-            `The statement of ${fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is ${
-              fix.deleted === null ? "corrected" : "deleted"
+            `${fix.fixedDate === null ? "" : formatDateLong(fix.fixedDate)} is ${
+              fix.deleted === null ? "updated" : "deleted"
             }.`}
         </FixResult>
       )}

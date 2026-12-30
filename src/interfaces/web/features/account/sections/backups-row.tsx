@@ -18,7 +18,7 @@ import {
 import type { AccountShared } from "../use-account-controller";
 import { Result } from "./account-result";
 
-const EVERY = { week: "Every week", month: "Every month", off: "Only before a big change" } as const;
+const EVERY = { week: "Every week", month: "Every month", off: "Before a big change" } as const;
 
 /** Which backups there are, how they are made, and the way back to one. */
 export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
@@ -44,7 +44,7 @@ export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
     <ToolRow
       class="account-backups"
       name="Backups"
-      description="Go back to an earlier copy of your sheet"
+      description="Restore an earlier copy"
       status={place?.problem !== undefined && <StatusTag tone="review">To do</StatusTag>}
     >
       <p>{describeBackups(state.backups)}</p>
@@ -68,7 +68,7 @@ export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
         )}
       </ShowWhen>
       {place !== null && place.backups.length > 0 && (
-        <SelectField label="Go back to" value={backup?.id ?? ""} disabled={busy} onChange={setChosen}>
+        <SelectField label="Backup" value={backup?.id ?? ""} disabled={busy} onChange={setChosen}>
           <option value="">Choose a backup</option>
           {place.backups.map((entry) => (
             <option key={entry.id} value={entry.id}>
@@ -85,10 +85,8 @@ export function BackupsRow(p: { readonly shared: AccountShared }): JSX.Element {
               subject={[id, state.workbook?.id, state.sheet, state.ledger.revision].join(" ")}
               level="primary"
               label="Restore this backup"
-              question={
-                state.sheet === "missing" ? "Make this backup your sheet?" : "Replace your sheet with this backup?"
-              }
-              confirmLabel={state.sheet === "missing" ? "Yes, restore it" : "Yes, replace it"}
+              question="Restore this backup?"
+              confirmLabel="Yes, restore it"
               keepLabel={state.sheet === "missing" ? "Not now" : "Keep my sheet"}
               busyLabel="Restoring and checking…"
               disabled={busy}

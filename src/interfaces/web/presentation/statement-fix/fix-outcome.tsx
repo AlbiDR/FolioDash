@@ -31,7 +31,7 @@ export function FixOutcome(props: {
     <Card look="deep" class="statement-fix-outcome">
       <Stratum step={0} holds="text">
         <span class="statement-fix-label">
-          {after === null && !removed && saved !== undefined ? "Gain today" : "Gain after saving"}
+          {after === null && !removed && saved !== undefined ? "Total gain now" : "Total gain after saving"}
         </span>
         <strong class="statement-fix-figure">
           {removed ? "Not listed" : <Signed cents={shown?.latest?.gain ?? null} />}

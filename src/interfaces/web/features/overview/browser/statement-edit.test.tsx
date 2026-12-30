@@ -155,7 +155,7 @@ it("says on a fund's page that the statement goes for all funds, deletes it and 
   await moment();
   await press("Yes, for all funds");
   await vi.waitFor(() => {
-    expect(host.textContent).toContain(`The statement of ${formatDateLong(NEWEST as never)} is deleted for all funds.`);
+    expect(host.textContent).toContain(`${formatDateLong(NEWEST as never)} is deleted for all funds.`);
   });
   expect(host.textContent).toContain("Saved");
   await press("Put it back");
@@ -218,7 +218,7 @@ async function remove(words = "Yes, delete it"): Promise<void> {
   await moment();
   await press(words);
 }
-const sentence = (on: string): string => `The statement of ${formatDateLong(on as never)} is deleted`;
+const sentence = (on: string): string => `${formatDateLong(on as never)} is deleted`;
 /** One statement holding one fund. */
 const ONE: LedgerState = {
   ...START,
@@ -241,7 +241,7 @@ it.each(["not-saved", "unknown"] as const)(
       expect(host.textContent).toContain(answer === "unknown" ? "Check what happened" : "Synthetic.");
     });
     expect(host.textContent).toContain(sentence(NEWEST));
-    expect(host.textContent).not.toContain("is corrected.");
+    expect(host.textContent).not.toContain("is updated.");
   },
 );
 

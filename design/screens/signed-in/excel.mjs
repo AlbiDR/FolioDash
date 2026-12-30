@@ -18,7 +18,7 @@ function dates(s, phone) {
 }
 const review = (o) => (s, phone) => money(s, phone, o);
 function list(s, saved) {
-  const moved = ["Put in until then: 31˙750,00€", "You paid: 200,00€"], rows = P.group(s, "Statements", "space/0");
+  const moved = ["Net invested: 31˙750,00€", "You paid: 200,00€"], rows = P.group(s, "Statements", "space/0");
   SHEETS.forEach(([, date, total], i) => {
     P.divider(rows);
     P.listRow(rows, date, `3 funds. ${moved[i]}`, total, saved === undefined ? undefined : i < saved ? ["Recorded", "Saved and checked"] : ["Not entered", "Not confirmed yet"]);
