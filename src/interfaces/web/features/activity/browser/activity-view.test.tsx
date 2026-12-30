@@ -115,17 +115,23 @@ it("keeps a filtered day while it fades, out of reach, then glides the others wi
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".activity-row.row-leaving[inert]")).toHaveLength(3);
   });
-  await vi.waitFor(
-    () => {
-      expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
-      const glides = card?.getAnimations({ subtree: true }).filter((item) => !(item instanceof CSSAnimation));
-      expect(glides?.length).toBeGreaterThan(1);
-    },
-    { interval: 8 },
-  );
-  const row = host.querySelector(".activity-row");
-  if (card === null || row === null) throw new Error("no list");
-  expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(card.getBoundingClientRect().bottom + 1);
+  if (card === null) throw new Error("no list");
+  // Every frame of the glide is read as it is drawn. Between two frames Safari's engine can answer with the height of one
+  // moment and the row of another, which nobody sees and a slow machine met in half of the runs (2026-12-30).
+  let glided = 0;
+  let lowest = -Infinity;
+  await vi.waitFor(async () => {
+    await new Promise((drawn) => requestAnimationFrame(drawn));
+    const [row, ...others] = host.querySelectorAll(".activity-row");
+    const glides = card.getAnimations({ subtree: true }).filter((item) => !(item instanceof CSSAnimation));
+    const gliding = row !== undefined && others.length === 0 && glides.length > 1;
+    if (gliding) {
+      glided += 1;
+      lowest = Math.max(lowest, row.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom);
+    }
+    expect(glided > 0 && !gliding).toBe(true);
+  }, 3000);
+  expect(lowest).toBeLessThanOrEqual(1);
 });
 
 it("turns a day round at the strength it is drawn when the search is changed back while it fades", async () => {
