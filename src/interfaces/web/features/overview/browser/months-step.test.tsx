@@ -97,3 +97,30 @@ it("hiding the amounts midway leaves no picture of one", async () => {
   expect(copies()).toBe(0);
   expect(find(".month-summary .hero-value").textContent).not.toMatch(/[0-9]/);
 });
+
+it("turns every row of the portfolio table short at the same width", () => {
+  open();
+  const labels = [...host.querySelectorAll<HTMLElement>(".totals tbody .matrix-label")];
+  // The words that are drawn: those of the first stage that stands on the label's own line.
+  const drawnIn = (label: HTMLElement): string => {
+    const box = label.querySelector(".length-stages");
+    if (box === null) throw new Error("A row without Length Stages");
+    const top = box.getBoundingClientRect().top;
+    const stage = [...box.querySelectorAll<HTMLElement>(".length-stages-words, .length-stages-last")].find((words) => {
+      const place = words.getBoundingClientRect();
+      return place.width > 2 && place.height > 0 && place.top < top + 4;
+    });
+    return stage?.dataset["words"] ?? stage?.firstChild?.textContent ?? "";
+  };
+  const seen = new Set<string>();
+  for (let width = 220; width >= 60; width -= 4) {
+    // The width of the pinned column, as the table sets it for the window (tables.css).
+    find(".totals").style.setProperty("--matrix-label", `${String(width)}px`);
+    seen.add(labels.map(drawnIn).join(", "));
+  }
+  expect([...seen]).toEqual([
+    "Portfolio value, Total gain, Month on month gain, Year to date gain, Year on year gain",
+    "Portfolio value, Total gain, Month on month, Year to date, Year on year",
+    "Value, Gain, MoM, YtD, YoY",
+  ]);
+});

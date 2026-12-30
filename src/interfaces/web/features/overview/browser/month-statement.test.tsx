@@ -69,6 +69,9 @@ it("names the statements the changes were compared with in a panel its one row o
     expect(panel.open).toBe(true);
   });
   expect(panel.textContent).toContain("15 October 2026 (month on month)");
+  // The panel is called by its whole title, and a small phone draws the shorter one.
+  expect(panel.querySelector("h2")?.textContent).toBe("Compared with which statements");
+  expect(panel.querySelector("h2 .length-stages-last")?.getAttribute("data-words")).toBe("Compared with");
 });
 
 it("names a statement once, and says why two figures are equal or point opposite ways", () => {

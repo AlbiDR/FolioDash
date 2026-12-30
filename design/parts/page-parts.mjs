@@ -153,6 +153,7 @@ export function expenseParts(track) {
 }
 // Activity: a read-only list, so its rows are flat and ruled, never raised.
 const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
+const COLUMN_NAMES = ["Outbound", "Lunch", "Inbound", "Dinner", "Other"]; // a column holds an amount, so its head has only the short name
 export function activityParts(track) {
   track("Status tabs", ["All", "Portfolio", "Expenses"], 0, "Tab", 296);
   track("Day tabs", ["All days", "Complete", "Incomplete"], 0, "Tab", 276);
@@ -165,7 +166,7 @@ export function activityParts(track) {
 
   const head = frame(null, { name: "Column head", w: 742, layout: "h", gap: "space/2", pad: ["space/0", "space/0", "space/2", "space/0"], cross: "max" });
   text(head, " ", "caption/regular", "color/muted", { fill: true });
-  CATEGORY_NAMES.forEach((n) => cell(head, n, 68, "caption/regular", "color/muted", n));
+  CATEGORY_NAMES.forEach((n, i) => cell(head, COLUMN_NAMES[i], 68, "caption/regular", "color/muted", n));
   text(head, "Status", "caption/regular", "color/muted", { w: 88, align: "right" });
   cell(head, "Total", 72, "caption/regular", "color/muted", "Total");
   single("Column head", head);

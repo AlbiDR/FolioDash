@@ -5,6 +5,7 @@ import { usePrivacy } from "../privacy/privacy";
 import { ChartDateControl } from "./chart-date-control";
 import { DatePill } from "./axis/date-pill";
 import { EmptyNote } from "../../shared/ui/empty-note";
+import { fullWords, type StagedWords } from "../../shared/ui/words/length-stages";
 import { ResetView } from "../../shared/controls/actions/reset-view";
 import { ChartInspectionDetails } from "./inspection/inspection-details";
 import { InspectionReadout } from "./inspection/inspection-readout";
@@ -77,7 +78,7 @@ const PENDING_GAP = 10;
  */
 export function MonthlyBars(props: {
   readonly id: string;
-  readonly title: string;
+  readonly title: StagedWords;
   /** The value's name in the inspection card, short enough for its narrow width. Defaults to the title. */
   readonly valueLabel?: string;
   readonly description: string;
@@ -102,6 +103,7 @@ export function MonthlyBars(props: {
   /** The signed short label of a value on the axis, for example `+2k`. */
   readonly formatAxisValue?: (value: number) => string;
 }): JSX.Element {
+  const title = fullWords(props.title);
   const hidden = usePrivacy();
   const [dateFocused, setDateFocused] = useState(false);
   const dateControl = useRef<HTMLInputElement>(null);
@@ -193,14 +195,14 @@ export function MonthlyBars(props: {
     () => [
       {
         id: "value",
-        label: props.title,
+        label: title,
         points: props.bars.map((bar, index) => ({
           time: index,
           value: bar.value,
         })),
       },
     ],
-    [props.bars, props.title],
+    [props.bars, title],
   );
   // The same month scale as the line charts: January, April, July and October over a long history, every January past
   // three years. A history too short to name two of them labels every month. The month in progress has no label.
@@ -284,7 +286,7 @@ export function MonthlyBars(props: {
             items={[
               {
                 key: "value",
-                label: props.title,
+                label: title,
                 value: latest?.value ?? null,
                 text: latest?.value == null ? "-" : signed(latest.value),
                 format: formatCount,
@@ -395,7 +397,7 @@ export function MonthlyBars(props: {
               rows={[
                 {
                   key: "value",
-                  label: props.valueLabel ?? props.title,
+                  label: props.valueLabel ?? title,
                   value: shown.value === null ? NOT_KNOWN : signed(shown.value),
                 },
               ]}
@@ -404,7 +406,7 @@ export function MonthlyBars(props: {
         </ReadingFade>
         <ChartDateControl
           id={props.id}
-          title={props.title}
+          title={title}
           step="month"
           input={dateControl}
           times={props.bars.map((_, index) => index)}

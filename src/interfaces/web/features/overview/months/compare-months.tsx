@@ -8,8 +8,9 @@ import { Percent, Signed } from "../../../presentation/figures/signed-figures";
 import { columnClass } from "../model/month-columns";
 import {
   MONTH_GAIN,
-  PERIOD_GAINS,
-  TOTAL_GAIN,
+  ROW_NAMES,
+  ROW_TOTAL_GAIN,
+  ROW_VALUE,
   YEAR_GAIN,
   YEAR_TO_DATE_GAIN,
 } from "../../../presentation/figures/gain-names";
@@ -125,7 +126,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
             <tbody>
               <tr class="matrix-first matrix-headline">
                 <th scope="row" class="matrix-label">
-                  Portfolio value
+                  <LengthStages words={ROW_VALUE} beside={ROW_NAMES} />
                 </th>
                 <th scope="row" class="matrix-measure">
                   Currency
@@ -138,7 +139,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
               </tr>
               {(
                 [
-                  [TOTAL_GAIN, "gain", "gainPercent"],
+                  [ROW_TOTAL_GAIN, "gain", "gainPercent"],
                   [MONTH_GAIN, "monthlyGain", "monthlyGainPercent"],
                   [YEAR_TO_DATE_GAIN, "yearToDateGain", "yearToDatePercent"],
                   [YEAR_GAIN, "yearOverYearGain", "yearOverYearPercent"],
@@ -151,7 +152,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
                 return [
                   <tr key={`${amountKey}-currency`} class="matrix-first">
                     <th scope="row" rowSpan={2} class="matrix-label">
-                      <LengthStages words={label} beside={label === TOTAL_GAIN ? [] : PERIOD_GAINS} />
+                      <LengthStages words={label} beside={ROW_NAMES} />
                     </th>
                     <th scope="row" class="matrix-measure">
                       Currency

@@ -73,11 +73,13 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 
 | Figure                                             | Long                | Normal         | Short |
 | -------------------------------------------------- | ------------------- | -------------- | ----- |
-| What all the funds are worth                       | Portfolio value     |                |       |
-| Portfolio value, or a fund's value, minus what is invested | Total gain  | Gain           |       |
+| What all the funds are worth                       | Portfolio value     |                | Value |
+| Portfolio value, or a fund's value, minus what is invested | Total gain  |                | Gain  |
 | Change in Total gain since the previous month's close | Month on month gain | Month on month | MoM |
 | Change in Total gain since last December's close   | Year to date gain   | Year to date   | YtD   |
 | Change in Total gain since the same month's close last year | Year on year gain | Year on year | YoY |
+
+"Value" stands only in the table of Compare all months, under the heading "Portfolio", which says whose value it is. There all five rows turn short at the same width (owner, 2026-12-30).
 
 A latest month that no statement closes yet is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain.
 

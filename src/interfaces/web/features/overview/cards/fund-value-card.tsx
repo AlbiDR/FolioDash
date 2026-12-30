@@ -165,7 +165,11 @@ export function FundValueCard(props: {
       }
     >
       <Stratum step={4} holds="row">
-        <CardDialog class="value-card-method" summary="How it's measured" title="Fund value: how it's measured">
+        <CardDialog
+          class="value-card-method"
+          summary="How it's measured"
+          title={<LengthStages words={["Fund value: how it's measured", "How it's measured"]} />}
+        >
           <p>
             {fund.status === "closed"
               ? "Total invested is all the money you paid into this fund. Gain % is measured against it."

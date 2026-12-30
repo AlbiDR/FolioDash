@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import type { ExpenseConflict } from "../../../../core/expenses/expense-history";
-import { EXPENSE_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
+import { EXPENSE_SHORT_LABELS, type ExpenseDay } from "../../../../core/expenses/work-expenses";
 import { fundEntries, openingInvested } from "../../../../core/portfolio/entries/fund-entries";
 import type { LedgerState } from "../../../../core/portfolio/ledger";
 import { type IsoDate, monthKey } from "../../../../core/values/iso-date";
@@ -265,7 +265,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           <div class="activity-columns" aria-hidden="true">
             <span />
             <span class="activity-categories">
-              {EXPENSE_LABELS.map((label) => (
+              {EXPENSE_SHORT_LABELS.map((label) => (
                 <span key={label}>{label}</span>
               ))}
             </span>

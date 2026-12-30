@@ -264,8 +264,8 @@ One row is a source template; a fund-link template can render many controls. All
 | dbf82249854a-1 | [fund-value-card.tsx:94](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L94) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6f71ff84ee97-1 | [history-table.tsx:11](../../src/interfaces/web/features/overview/history-table.tsx#L11) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | dd7f85d17998-1 | [month-change-rows.tsx:91](../../src/interfaces/web/features/overview/month-change-rows.tsx#L91) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| e085d5f3ca4d-1 | [compare-months.tsx:101](../../src/interfaces/web/features/overview/months/compare-months.tsx#L101) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07eecba447b7-1 | [compare-months.tsx:195](../../src/interfaces/web/features/overview/months/compare-months.tsx#L195) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| 3f2a14482770-1 | [compare-months.tsx:102](../../src/interfaces/web/features/overview/months/compare-months.tsx#L102) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 07eecba447b7-1 | [compare-months.tsx:196](../../src/interfaces/web/features/overview/months/compare-months.tsx#L196) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
@@ -281,8 +281,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 5e0f8b73bc19-1 | [reveal-gate.test.tsx:27](../../src/interfaces/web/presentation/browser/reveal-gate.test.tsx#L27) | button / action | Use these amounts | SOURCE CLASSIFIED; STATES OPEN |
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
-| ecafafbbc15c-1 | [inspection-details.tsx:41](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L41) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 9d06f69439e6-1 | [monthly-bars.tsx:300](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L300) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| ecafafbbc15c-1 | [inspection-details.tsx:42](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L42) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
+| 9d06f69439e6-1 | [monthly-bars.tsx:302](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L302) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d343091fd947-1 | [fund-draft-fields.tsx:37](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L37) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 0336e73d002c-1 | [fund-draft-fields.tsx:54](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L54) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

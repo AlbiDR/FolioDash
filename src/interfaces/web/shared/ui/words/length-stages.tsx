@@ -47,7 +47,8 @@ export function LengthStages(props: {
   );
 }
 
-function stagesOf(words: StagedWords): readonly string[] {
+/** Every stage, longest first, also of words that have only one. */
+export function stagesOf(words: StagedWords): readonly string[] {
   return typeof words === "string" ? [words] : words;
 }
 

@@ -58,7 +58,7 @@ export function MonthlyChangeCard(props: {
     >
       <MonthlyBars
         id="monthly-bars"
-        title={fullWords(MONTH_GAIN)}
+        title={MONTH_GAIN}
         valueLabel="Gain"
         description="Bars for the month on month gain: above the line is a gain, below is a loss."
         bars={props.bars}

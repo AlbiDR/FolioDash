@@ -2,6 +2,7 @@ import { memo } from "preact/compat";
 import { useContext, useState } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
+import { LengthStages, fullWords, stagesOf, type StagedWords } from "../../../shared/ui/words/length-stages";
 import type { ChartSeries } from "../line-chart-geometry";
 import { ChartDay } from "./chart-day";
 import { ChartOffer } from "./chart-offer";
@@ -119,6 +120,12 @@ export function ChartDate(props: { readonly label: string }): JSX.Element {
   );
 }
 
+/** The panel's heading: the chart's name in each of its lengths, and at last the words of the row that opened it. */
+function detailsTitle(title: StagedWords): StagedWords {
+  const [longest, ...shorter] = stagesOf(title).map((name) => `${name}: chart details`);
+  return [longest ?? "Chart details", ...shorter, "Chart details"];
+}
+
 /**
  * The chart tools and the complete, accessible data view, behind one disclosure. Every chart read by pointing uses it,
  * so the help and the values table read and behave the same in every card. Its reset is not here: a ResetView beside the
@@ -126,7 +133,7 @@ export function ChartDate(props: { readonly label: string }): JSX.Element {
  */
 export function ChartInspectionDetails(props: {
   readonly id: string;
-  readonly title: string;
+  readonly title: StagedWords;
   readonly step?: InspectionStep;
   readonly note?: string;
   readonly legend?: ComponentChildren;
@@ -149,7 +156,7 @@ export function ChartInspectionDetails(props: {
       <CardDialog
         class="chart-table"
         summary="Chart details"
-        title={`${props.title}: chart details`}
+        title={<LengthStages words={detailsTitle(props.title)} />}
         onOpening={() => {
           setOpened(true);
         }}
@@ -169,7 +176,7 @@ export function ChartInspectionDetails(props: {
         {opened && (
           <ChartValuesTable
             id={props.id}
-            title={props.title}
+            title={fullWords(props.title)}
             {...(props.step === undefined ? {} : { step: props.step })}
             series={props.series}
             times={props.times}

@@ -92,7 +92,7 @@ function marksFor(name) {
   return { amount: of(key, "amount"), percent: of(percent, "percent") };
 }
 // the app's Length Stages in the pinned column of a phone (gain-names.ts)
-const SHORT = { "Month on month": "MoM", "Year to date": "YtD", "Year on year": "YoY" };
+const SHORT = { "Portfolio value": "Value", "Total gain": "Gain", "Month on month": "MoM", "Year to date": "YtD", "Year on year": "YoY" };
 const tone = (s) => (s.startsWith("+") ? "color/gain" : s.startsWith("\u2212") ? "color/loss" : "color/text");
 /** `heads` and `first` say which seven months stand in the columns; the last of them is the chosen one. */
 export function table(parent, layout, label, rows, { colored = false, quietSecond = false, heads = T.heads, first = D.model.months.length - 7, hidden = false } = {}) {

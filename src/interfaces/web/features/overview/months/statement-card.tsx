@@ -58,7 +58,10 @@ export function StatementCard(props: {
       }
     >
       <Stratum step={4} holds="row">
-        <CardDialog summary="Compared with which statements">
+        <CardDialog
+          summary="Compared with which statements"
+          title={<LengthStages words={["Compared with which statements", "Compared with"]} />}
+        >
           <p>{comparisonNote(month)}</p>
           {comparisonHints(month).map((hint) => (
             <p key={hint}>{hint}</p>
