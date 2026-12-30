@@ -86,7 +86,7 @@ export function OverviewView(props: {
   }
 
   const markers = props.checkpoints ?? NO_MARKERS;
-  const d = dashboardFor(props.model, props.range, markers, step.step);
+  const d = dashboardFor(props.model, props.range, markers);
   const { held, bars } = d;
   const line = totalLineFor(props.model, d, step.step);
   const { totals } = props.model;
@@ -186,13 +186,7 @@ export function OverviewView(props: {
 
       {settled && (
         <>
-          <AnalysisSection
-            model={props.model}
-            range={props.range}
-            bars={bars}
-            fundSeries={d.fundSeries}
-            years={years}
-          />
+          <AnalysisSection model={props.model} range={props.range} bars={bars} step={step.step} years={years} />
 
           <AboutDataCard
             dates={props.model.dates}

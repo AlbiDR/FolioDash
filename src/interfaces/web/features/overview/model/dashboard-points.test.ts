@@ -12,7 +12,7 @@ import { parseIsin } from "../../../../../core/values/isin";
 import { ZERO_CENTS, toEuroCents } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { chartLine } from "./chart/step-points";
-import { computeDashboard } from "./dashboard-data";
+import { computeDashboard, computeFundSeries } from "./dashboard-data";
 
 // Synthetic figures only: fund A is worth 1,000 euros plus one euro for each day since 1 January 2026.
 
@@ -85,17 +85,9 @@ describe("chart points on a dense history", () => {
   it("keeps the fund lines on the points of Performance", () => {
     for (const step of ["week", "month"] as const) {
       const times = points(step).map(({ time }) => time);
-      for (const line of computeDashboard(model, "All", [], step).fundSeries)
+      for (const line of computeFundSeries(model, "All", step))
         expect(line.points.map(({ time }) => time)).toEqual(times);
     }
-  });
-
-  it("changes only the points, never the month rows or their figures", () => {
-    const week = computeDashboard(model, "All", [], "week");
-    const month = computeDashboard(model, "All", [], "month");
-    expect(week.bars).toEqual(month.bars);
-    expect(week.metricTrends).toEqual(month.metricTrends);
-    expect(week.metricTimes).toEqual(month.metricTimes);
   });
 
   it("applies the range before the step", () => {

@@ -5,7 +5,7 @@ import type { MarketPrices } from "../../../../core/prices/market-days";
 import { applyImport } from "../../../../core/statements/import-plan";
 import { utcMidnight, type IsoDate } from "../../../../core/values/iso-date";
 import { type EuroCents, ZERO_CENTS } from "../../../../core/values/money";
-import { computeDashboard } from "../../features/overview/model/dashboard-data";
+import { computeDashboard, computeFundSeries } from "../../features/overview/model/dashboard-data";
 import { monthChange } from "../../features/overview/model/month-change/month-change";
 import { shareSegments } from "../../features/overview/model/share-segments";
 import { overviewFromLedger } from "./overview-from-ledger";
@@ -136,7 +136,9 @@ describe("the figures of now", () => {
     const dashboard = computeDashboard(model, "All");
     expect(dashboard.bars.at(-1)?.value).toBe((now.headline.current?.gain ?? 0) / 100);
     expect(dashboard.bars.at(-1)?.name).toMatchObject({ day: "2026-12-03", kind: "Market" });
-    const ends = dashboard.fundSeries.filter(({ muted }) => muted !== true).map(({ points }) => points.at(-1));
+    const ends = computeFundSeries(model, "All", "day")
+      .filter(({ muted }) => muted !== true)
+      .map(({ points }) => points.at(-1));
     expect(ends).toEqual(
       model.funds.map((fund) => ({ time: utcMidnight(now.date), value: (fund.latest?.value ?? 0) / 100 })),
     );

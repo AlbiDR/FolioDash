@@ -61,7 +61,6 @@ export interface Dashboard {
   readonly estimatedIntervals: readonly EstimatedGapPath[];
   /** All recorded portfolio observations, independent of the visible sampling step. */
   readonly estimateObservations: readonly ChartSeries[];
-  readonly fundSeries: readonly ChartSeries[];
   readonly bars: readonly Bar[];
   readonly heroTrend: readonly (number | null)[];
   readonly metricTrends: Readonly<Record<MonthMetric, readonly (number | null)[]>>;
@@ -83,11 +82,8 @@ export function computeDashboard(
   model: OverviewModel,
   range: ChartRange,
   markers: readonly CheckpointMarker[] = NO_MARKERS,
-  /** What one point of Value of each fund stands for; Performance steps its own line (`chartLine`). */
-  step: Granularity = "day",
 ): Dashboard {
   const { dates, funds, totals, months } = model;
-  const colors = fundColors(funds);
   const priced = pricedTo(model);
   const window = rangeWindow(dates, range, priced);
   const { from, start } = window;
@@ -119,7 +115,6 @@ export function computeDashboard(
     time: timeAt(index),
     value: centsToEuros(totals[index]?.invested ?? null),
   });
-  const lines = new Map(funds.map((fund) => [fund.isin, fundPoints(model, fund, window, step, isWeeks(range))]));
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
   return {
@@ -165,25 +160,6 @@ export function computeDashboard(
         return extra === null ? [] : [extra];
       })(),
     ],
-    // Each fund's money invested is drawn beneath its value, in the same color, dotted and faded, and along zero while the
-    // fund is sold, as on the fund's own page.
-    fundSeries: [
-      ...funds.map((fund) => ({
-        id: `${fund.isin}-invested`,
-        label: `${fund.name}: net invested`,
-        fundColor: colors.get(fund.isin),
-        muted: true,
-        companionOf: fund.isin,
-        points: lines.get(fund.isin)?.invested ?? [],
-      })),
-      ...funds.map((fund) => ({
-        id: fund.isin,
-        label: fund.name,
-        fundColor: colors.get(fund.isin),
-        // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
-        points: lines.get(fund.isin)?.value ?? [],
-      })),
-    ],
     bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
       const name = labels.get(entry.date);
       const period = current.find((month) => month.date === entry.date)?.period;
@@ -211,3 +187,40 @@ export function computeDashboard(
 
 /** The remembered form the screens use. */
 export const dashboardFor = memoizeLast(computeDashboard);
+
+/**
+ * The lines of Value of each fund. They are worked out when that chart is drawn, so a page change that leaves the chart
+ * for later does not wait for them. Each fund's money invested is drawn beneath its value, in the same color, dotted and
+ * faded, and along zero while the fund is sold, as on the fund's own page.
+ */
+export function computeFundSeries(
+  model: OverviewModel,
+  range: ChartRange,
+  /** What one point stands for; Performance steps its own line (`chartLine`). */
+  step: Granularity,
+): readonly ChartSeries[] {
+  const { dates, funds } = model;
+  const colors = fundColors(funds);
+  const window = rangeWindow(dates, range, pricedTo(model));
+  const lines = funds.map((fund) => ({ fund, points: fundPoints(model, fund, window, step, isWeeks(range)) }));
+  return [
+    ...lines.map(({ fund, points }) => ({
+      id: `${fund.isin}-invested`,
+      label: `${fund.name}: net invested`,
+      fundColor: colors.get(fund.isin),
+      muted: true,
+      companionOf: fund.isin,
+      points: points.invested,
+    })),
+    ...lines.map(({ fund, points }) => ({
+      id: fund.isin,
+      label: fund.name,
+      fundColor: colors.get(fund.isin),
+      // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
+      points: points.value,
+    })),
+  ];
+}
+
+/** The remembered form the screens use. */
+export const fundSeriesFor = memoizeLast(computeFundSeries);

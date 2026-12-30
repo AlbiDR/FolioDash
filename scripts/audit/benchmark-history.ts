@@ -4,7 +4,7 @@ import { syntheticHistory } from "../../tests/fixtures/synthetic-history";
 import { validateLedger } from "../../src/core/portfolio/ledger";
 import { computeMetrics } from "../../src/core/portfolio/metrics";
 import { overviewFromLedger } from "../../src/interfaces/web/app/session/overview-from-ledger";
-import { computeDashboard } from "../../src/interfaces/web/features/overview/model/dashboard-data";
+import { computeDashboard, computeFundSeries } from "../../src/interfaces/web/features/overview/model/dashboard-data";
 import { computeLineChart } from "../../src/interfaces/web/presentation/charts/line-chart-geometry";
 import { type LedgerRow, RowLedgerStore } from "../../src/adapters/ledger/row-ledger-store";
 import { createLedgerCache } from "../../src/adapters/browser/storage/ledger-cache";
@@ -56,7 +56,7 @@ for (const [months, funds] of [
   const ledger = syntheticHistory(months, funds);
   if (validateLedger(ledger).length > 0) throw new Error("Benchmark fixture is not a valid ledger.");
   const model = overviewFromLedger(ledger, "recorded");
-  const dashboard = computeDashboard(model, "All");
+  const fundSeries = computeFundSeries(model, "All", "day");
   const rows: LedgerRow[] = [];
   const store = new RowLedgerStore({
     readRows: () => rows,
@@ -99,9 +99,12 @@ for (const [months, funds] of [
       }),
       metrics: measure(() => computeMetrics(ledger)),
       overview: measure(() => overviewFromLedger(ledger, "recorded")),
-      dashboard: measure(() => computeDashboard(model, "All")),
+      dashboard: measure(() => {
+        computeDashboard(model, "All");
+        computeFundSeries(model, "All", "day");
+      }),
       chartGeometry: measure(() =>
-        computeLineChart(dashboard.fundSeries, {
+        computeLineChart(fundSeries, {
           width: 900,
           height: 300,
           margin: { top: 20, right: 20, bottom: 30, left: 70 },

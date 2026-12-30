@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monotoneSegments, monotoneValue } from "./monotone";
+import { monotoneReader, monotoneSegments, monotoneValue } from "./monotone";
 
 // A sudden drop is where an unrestrained spline overshoots the neighbouring values.
 const spiky = [10, 12, 30, 5, 6, 40, 38, 8].map((y, index) => ({
@@ -23,6 +23,23 @@ describe("monotone curve", () => {
         expect(value).toBeLessThanOrEqual(Math.max(from.y, to.y) + 1e-9);
       }
     }
+  });
+
+  it("is worked out once, however many days are read on it", () => {
+    let looks = 0;
+    const long = Array.from({ length: 200 }, (_, x) => ({
+      x,
+      get y() {
+        looks++;
+        return x % 7;
+      },
+    }));
+    const read = monotoneReader(long);
+    read(0.5);
+    const once = looks;
+    for (let x = 1.5; x < 199; x++) read(x);
+    // A reading looks at the two points around it, never at the whole line again.
+    expect(looks - once).toBeLessThan(200 * 4);
   });
 
   it("keeps its control points inside the range too, so the drawing agrees with the values read", () => {

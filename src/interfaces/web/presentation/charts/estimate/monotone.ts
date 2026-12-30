@@ -53,10 +53,19 @@ export function monotoneSegments(
   });
 }
 
-/** The curve's value at x, or null outside the points. The control points sit at thirds, so x is linear in t. */
-export function monotoneValue(points: readonly CurvePoint[], x: number): number | null {
-  for (const segment of monotoneSegments(points)) {
-    if (x < segment.from.x || x > segment.to.x) continue;
+/**
+ * Reads the curve's value at any x, or null outside the points. The curve is worked out once, at the first reading inside
+ * it, so reading many days costs little. The control points sit at thirds, so x is linear in t.
+ */
+export function monotoneReader(points: readonly CurvePoint[]): (x: number) => number | null {
+  const first = points[0]?.x ?? Infinity;
+  const last = points.at(-1)?.x ?? -Infinity;
+  let segments: ReturnType<typeof monotoneSegments> | null = null;
+  return (x) => {
+    if (x < first || x > last) return null;
+    segments ??= monotoneSegments(points);
+    const segment = segments.find(({ from, to }) => x >= from.x && x <= to.x);
+    if (segment === undefined) return null;
     const t = (x - segment.from.x) / (segment.to.x - segment.from.x);
     const u = 1 - t;
     return (
@@ -65,6 +74,10 @@ export function monotoneValue(points: readonly CurvePoint[], x: number): number 
       3 * u * t * t * segment.c2.y +
       t * t * t * segment.to.y
     );
-  }
-  return null;
+  };
+}
+
+/** One reading of `monotoneReader`. */
+export function monotoneValue(points: readonly CurvePoint[], x: number): number | null {
+  return monotoneReader(points)(x);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoPortfolio } from "../../../app/demo/demo-portfolio";
-import { computeDashboard, metricSeries } from "./dashboard-data";
+import { computeDashboard, computeFundSeries, metricSeries } from "./dashboard-data";
 
 describe("metricSeries", () => {
   it("keeps a missing figure as a gap and converts cents to euros", () => {
@@ -46,14 +46,15 @@ describe("dashboardFor", () => {
     const model = demoPortfolio("typical");
     const dashboard = computeDashboard(model, "All");
     expect(dashboard.totalSeries.map((entry) => entry.id)).toEqual(["value", "invested"]);
-    expect(dashboard.fundSeries).toHaveLength(model.funds.length * 2);
-    expect(dashboard.fundSeries.filter((entry) => entry.muted === true)).toHaveLength(model.funds.length);
+    const fundSeries = computeFundSeries(model, "All", "day");
+    expect(fundSeries).toHaveLength(model.funds.length * 2);
+    expect(fundSeries.filter((entry) => entry.muted === true)).toHaveLength(model.funds.length);
     // A fund has one color: its value line and its dotted net invested line share the one fund-colors.ts gives it.
     const colors = new Map(
-      dashboard.fundSeries.filter((entry) => entry.muted !== true).map((entry) => [entry.id, entry.fundColor]),
+      fundSeries.filter((entry) => entry.muted !== true).map((entry) => [entry.id, entry.fundColor]),
     );
     expect(new Set([...colors.values()].map((color) => JSON.stringify(color))).size).toBe(model.funds.length);
-    for (const entry of dashboard.fundSeries.filter((item) => item.muted === true)) {
+    for (const entry of fundSeries.filter((item) => item.muted === true)) {
       expect(entry.fundColor).toEqual(colors.get(entry.id.replace("-invested", "")));
     }
     // Bars are monthly, one per month closed; the hero trend has a point for every statement.
@@ -63,7 +64,7 @@ describe("dashboardFor", () => {
 
   it("runs a sold fund's money line along zero, as its own page does, never at what the sale left", () => {
     const model = demoPortfolio("typical");
-    const series = computeDashboard(model, "All").fundSeries;
+    const series = computeFundSeries(model, "All", "day");
     let sold = 0;
     for (const fund of model.funds) {
       const money = series.find((entry) => entry.companionOf === fund.isin);
@@ -87,20 +88,17 @@ describe("dashboardFor", () => {
     expect(short.allTimes).toHaveLength(model.dates.length);
   });
 
-  it("draws the filled line through the points of the chosen step, never through the statements it leaves out", () => {
+  it("joins every statement of the range with the filled line, and nothing outside it", () => {
     const model = demoPortfolio("typical");
-    for (const step of ["day", "week", "month"] as const) {
-      const dashboard = computeDashboard(model, "All", [], step);
-      const shown = new Set(dashboard.shownTimes);
-      for (const interval of dashboard.estimatedIntervals) {
-        expect(shown.has(interval.start)).toBe(true);
-        expect(shown.has(interval.end)).toBe(true);
-      }
-      for (const observed of dashboard.estimateObservations) {
-        expect(observed.points.map((point) => point.time)).toEqual(dashboard.shownTimes);
-      }
+    const everyStatement = computeDashboard(model, "All");
+    const shown = new Set(everyStatement.shownTimes);
+    for (const interval of everyStatement.estimatedIntervals) {
+      expect(shown.has(interval.start)).toBe(true);
+      expect(shown.has(interval.end)).toBe(true);
     }
-    const everyStatement = computeDashboard(model, "All", [], "day");
+    for (const observed of everyStatement.estimateObservations) {
+      expect(observed.points.map((point) => point.time)).toEqual(everyStatement.shownTimes);
+    }
     expect(everyStatement.estimatedIntervals.length).toBeGreaterThan(0);
     const first = everyStatement.estimatedIntervals[0];
     expect(first?.startCents).toBe(model.totals[0]?.value);

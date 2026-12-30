@@ -2,7 +2,8 @@ import type { JSX } from "preact";
 import { type ChartRange, namesDays } from "./model/chart/chart-range";
 import { LineChart } from "../../presentation/charts/line-chart";
 import { dayLabel, euroLabel, euroAxisLabel, monthLabel, modelObservationName } from "./model/chart/chart-data";
-import type { dashboardFor } from "./model/dashboard-data";
+import type { Granularity } from "./model/chart/chart-points";
+import { type dashboardFor, fundSeriesFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
 import type { ReturnsYear } from "./model/returns-grid";
 import { FundLegend } from "./fund-legend";
@@ -21,7 +22,8 @@ export function AnalysisSection(props: {
   readonly model: OverviewModel;
   readonly range: ChartRange;
   readonly bars: ReturnType<typeof dashboardFor>["bars"];
-  readonly fundSeries: ReturnType<typeof dashboardFor>["fundSeries"];
+  /** What one point of Value of each fund stands for, as on Performance. */
+  readonly step: Granularity;
   readonly years: readonly ReturnsYear[];
 }): JSX.Element {
   const { bars, years } = props;
@@ -38,7 +40,7 @@ export function AnalysisSection(props: {
             updateKey={props.range}
             title="Value of each fund"
             description="One solid line per fund showing its value over time, and a faint dotted line in the same color for the money invested in it. A fund that was not held leaves a gap."
-            series={props.fundSeries}
+            series={fundSeriesFor(props.model, props.range, props.step)}
             zeroFloor
             inspectionTooltip="line"
             figures={({ picked }) => <FundLegend funds={props.model.funds} picked={picked} />}

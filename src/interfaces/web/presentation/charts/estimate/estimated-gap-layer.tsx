@@ -1,6 +1,6 @@
 import type { ChartGeometry, ChartSeries, PlottedPoint, PlottedSeries } from "../line-chart-geometry";
 import { estimatedGapAt, type EstimatedGapPath } from "./estimated-gap";
-import { type CurvePoint, monotoneSegments, monotoneValue } from "./monotone";
+import { type CurvePoint, monotoneSegments, monotoneReader } from "./monotone";
 import { marketDayAt, marketKind, tailOf } from "./market-day";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
@@ -187,11 +187,13 @@ export function filledReader(
   paths: readonly EstimatedGapPath[],
   observations: readonly ChartSeries[],
 ): (time: number) => number | null {
-  const segments = filledRuns(paths, observations).flat();
+  const segments = filledRuns(paths, observations)
+    .flat()
+    .map((points) => ({ points, read: monotoneReader(points) }));
   return (time) => {
     let value: number | null = null;
-    for (const segment of segments)
-      value = (segment.length === 1 && segment[0]?.x === time ? segment[0].y : monotoneValue(segment, time)) ?? value;
+    for (const { points, read } of segments)
+      value = (points.length === 1 && points[0]?.x === time ? points[0].y : read(time)) ?? value;
     return value;
   };
 }
