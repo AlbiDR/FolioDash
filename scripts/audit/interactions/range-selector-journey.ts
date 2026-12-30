@@ -3,6 +3,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
 
+/** A pressed period must move the line within this many frames. */
+const PROMPT_FRAMES = 6;
+
 export async function rangeSelectorJourney({ call, evaluate, waitFor, check, visit }: JourneyContext): Promise<void> {
   await visit("overview");
   await check(
@@ -13,6 +16,9 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   const linePaths = `JSON.stringify([...document.querySelector('#total-chart-title').closest('figure').querySelectorAll('path.line')].map(p=>p.getAttribute('d')))`;
   const pressPeriod = (name: string): string =>
     `[...document.querySelectorAll('.range-selector[data-size=range] button')].find(b=>b.textContent==='${name}').click()`;
+  // How many frames pass until the line is drawn somewhere else, and what is true on that frame. Frames and not
+  // milliseconds: the line moves on the fourth frame, which a slow machine shows long after any fixed wait.
+  const watchLine = `window.auditMoved=(async()=>{const was=${linePaths};for(let frame=1;frame<=60;frame++){await new Promise(requestAnimationFrame);const now=${linePaths};if(now!==was){const layer=window.auditChart.querySelector('.chart-lines > g');return {frame,now,running:layer.getAnimations().some(a=>a.playState==='running'&&a.effect.getComputedTiming().progress<1),transform:getComputedStyle(layer).transform}}}return {frame:Infinity}})();`;
   const opened = await evaluate(
     "document.querySelector('.range-selector[data-size=range] button[aria-pressed=true]').textContent",
   );
@@ -24,7 +30,9 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   await delay(WAIT.transition);
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   await evaluate(
-    "window.auditSelector=document.querySelector('.range-selector[data-size=range]');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();window.auditOption.click()",
+    "window.auditSelector=document.querySelector('.range-selector[data-size=range]');window.auditOption=window.auditSelector.querySelector('button');window.auditChart=document.querySelector('#total-chart-title').closest('figure');window.auditPaths=[...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d'));window.auditOption.focus();" +
+      watchLine +
+      "window.auditOption.click()",
   );
   await delay(WAIT.selectorReady);
   await check(
@@ -45,7 +53,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "resulting chart has an update cue",
   );
   await check(
-    "JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))!==JSON.stringify(window.auditPaths)",
+    `window.auditMoved.then(moved=>moved.frame<=${String(PROMPT_FRAMES)})`,
     "range applies actual chart geometry immediately",
   );
   // Slow CI renderers can still be settling the preceding real range change.
@@ -75,11 +83,12 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   // A real period change moves the view along the one curve: on the way the line is drawn afresh at places that are
   // neither the old period's nor the new one's, and no picture of it is stretched.
   await evaluate(
-    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='1 year').click()",
+    "window.auditLayer=window.auditChart.querySelector('.chart-lines > g');" +
+      watchLine +
+      "[...window.auditSelector.querySelectorAll('button')].find(b=>b.textContent==='1 year').click()",
   );
-  await delay(WAIT.frame);
   await check(
-    `(()=>{window.auditMidway=${linePaths};return window.auditLayer.getAnimations().some(a=>a.playState==='running'&&a.effect.getComputedTiming().progress<1)&&window.auditMidway!==JSON.stringify(window.auditPaths)&&getComputedStyle(window.auditLayer).transform==='none'})()`,
+    `window.auditMoved.then(moved=>{window.auditMidway=moved.now;return moved.frame<=${String(PROMPT_FRAMES)}&&moved.running&&moved.transform==='none'})`,
     "period change moves the plotted lines between axes",
   );
   await check(
