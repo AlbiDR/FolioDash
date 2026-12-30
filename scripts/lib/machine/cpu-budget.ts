@@ -4,7 +4,7 @@
 // so there is no budget there.
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { availableParallelism, loadavg, userInfo } from "node:os";
+import { availableParallelism, cpus, loadavg, userInfo } from "node:os";
 import { basename, join } from "node:path";
 import process from "node:process";
 import { DatabaseSync } from "node:sqlite";
@@ -15,6 +15,8 @@ const LEFT_FREE = 2;
 /** Set for everything a run starts, so a part of a run never asks again and waits for its own parent. */
 const HELD = "FOLIODASH_CORES";
 const ASK_AGAIN = 500;
+/** How long a run waits for a machine kept busy by other programs, before it starts anyway with as little as it can. */
+const LONGEST_WAIT = 3 * 60_000;
 /** Far longer than any check takes. A browser that stopped answering would otherwise keep its session waiting for ever. */
 const LONGEST_RUN = 15 * 60_000;
 /** Work waiting per core from which a time limit says more about the machine than about the app. */
@@ -44,6 +46,26 @@ export const budgetOf = (cores: number): number => Math.max(1, cores - LEFT_FREE
 export function share(budget: number, held: number, { most, least }: Need): number {
   const free = budget - held;
   return free >= Math.min(least, budget) ? Math.min(most, free) : 0;
+}
+
+/** The same share, but no more than other programs leave idle: they ask for nothing, and may keep every core busy. */
+export function shareBeside(idle: number, need: Need): Need | null {
+  const usable = Math.floor(idle);
+  return usable < need.least ? null : { most: Math.min(need.most, usable), least: need.least };
+}
+
+/** How many cores did nothing over the last moment. */
+async function idleCores(): Promise<number> {
+  const read = (): { idle: number; all: number } => {
+    const times = cpus().map((core) => core.times);
+    const idle = times.reduce((sum, time) => sum + time.idle, 0);
+    return { idle, all: times.reduce((sum, time) => sum + time.user + time.nice + time.sys + time.irq, idle) };
+  };
+  const before = read();
+  await delay(ASK_AGAIN);
+  const after = read();
+  const passed = after.all - before.all;
+  return passed <= 0 ? 0 : ((after.idle - before.idle) / passed) * cpus().length;
 }
 
 function isRunning(pid: number): boolean {
@@ -145,14 +167,19 @@ export async function takeCores(need: Need): Promise<number | undefined> {
   // Not the system's temporary folder, which differs between sessions.
   const budget = new SharedBudget(`/tmp/foliodash-cpu-${String(userInfo().uid)}`, budgetOf(availableParallelism()));
   try {
-    let cores = budget.take(process.pid, name, need);
-    if (cores === 0) {
-      const others = budget.holders().map((holder) => `${holder.name} (${String(holder.cores)})`);
-      console.log(`${name} starts when ${String(need.least)} cores are free. Working now: ${others.join(", ")}.`);
-    }
+    const asked = Date.now();
+    let cores = 0;
+    let told = false;
     while (cores === 0) {
-      await delay(ASK_AGAIN);
-      cores = budget.take(process.pid, name, need);
+      const patient = Date.now() - asked < LONGEST_WAIT;
+      const beside = shareBeside(await idleCores(), need) ?? (patient ? null : { most: need.least, least: need.least });
+      if (beside !== null) cores = budget.take(process.pid, name, beside);
+      if (cores > 0 || told) continue;
+      told = true;
+      const others = budget.holders().map((holder) => `${holder.name} (${String(holder.cores)})`);
+      console.log(
+        `${name} starts when ${String(need.least)} cores are free. Working now: ${others.length === 0 ? "other programs" : others.join(", ")}.`,
+      );
     }
     process.env[HELD] = String(cores);
     watch(name);

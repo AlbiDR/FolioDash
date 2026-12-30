@@ -83,7 +83,7 @@ const PROFILES: readonly Profile[] = [
 ];
 
 /** One core for each of the browsers below, and fewer browsers while another session works. */
-const cores = await takeCores({ most: 4, least: 2 });
+const cores = await takeCores({ most: 4, least: 3 });
 const site = await serveStaticSite(ROOT);
 const { origin } = site;
 

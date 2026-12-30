@@ -41,8 +41,9 @@ Several sessions can check their work at the same time on one Mac. Without a lim
 
 `scripts/lib/machine/cpu-budget.ts` shares the cores among every heavy run, whichever session or worktree starts it, and always leaves two free:
 
-- A test suite and the source checks take up to six cores and work with as few as two. An audit takes two for its browser, and the cross-engine audit up to four.
+- A test suite and the source checks take up to six cores and work with as few as two. An audit takes two for its browser. The ones that work on several pages at once (`audit:cross-engine`, `audit:page-overflow`, `audit:page-loading`) take three or four, and the first two open as many pages at once as they have cores.
 - A run beside others gets fewer cores and takes longer. It waits only while fewer than two are free, says what is working meanwhile, and starts before any time limit of a test does.
+- Other programs count too, such as another project's tests or a macOS scan: a run takes no more cores than are idle when it starts. It waits for them for three minutes at most.
 - A run that ends in any way, killed or crashed, gives its cores back.
 - A run that no longer answers is stopped after 15 minutes, so a browser that hangs cannot keep a session waiting.
 - A check that fails while the machine is overloaded says so. It is still a failure (STD-14): run that check once more by itself before looking for a cause, and never repeat the full set for it.

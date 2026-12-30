@@ -11,6 +11,7 @@ import {
   budgetOf,
   overloadNote,
   share,
+  shareBeside,
   takeCores,
 } from "../../../../scripts/lib/machine/cpu-budget.ts";
 
@@ -33,6 +34,12 @@ describe("the share of the machine a run gets", () => {
   it("is never nothing on a small machine that is idle", () => {
     expect(share(budgetOf(2), 0, SUITE)).toBe(1);
   });
+});
+
+it("a run takes no more than other programs leave idle", () => {
+  expect(shareBeside(10.6, SUITE)).toEqual(SUITE);
+  expect(shareBeside(3.4, SUITE)).toEqual({ most: 3, least: 2 });
+  expect(shareBeside(1.9, SUITE)).toBeNull();
 });
 
 describe("the budget all sessions share", () => {

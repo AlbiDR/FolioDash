@@ -6,6 +6,7 @@ import process from "node:process";
 import { type Browser, type Page, chromium, webkit } from "playwright";
 import { DEMO_START, screenArrived } from "../../lib/demo-page.ts";
 import { untilTrue, WAIT } from "../../lib/audit-timing.ts";
+import { takeCores } from "../../lib/machine/cpu-budget.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 
 const ENGINES = [
@@ -30,6 +31,8 @@ const ALL_LOADED = `${JSON.stringify(FILES)}.every((file) => performance.getEntr
 const only = process.argv[2];
 const engines = ENGINES.filter((engine) => only === undefined || engine.name === only);
 assert.ok(engines.length > 0, `No engine is named ${String(only)}.`);
+// Three pages work at once below.
+await takeCores({ most: 3, least: 3 });
 const site = await serveStaticSite("dist/web");
 
 /** Opens a page of the demo. `hold` keeps the Expenses code back until the returned function is called. */

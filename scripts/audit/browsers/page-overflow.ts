@@ -16,6 +16,8 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import process from "node:process";
 import { chromeLaunch } from "../../lib/chrome.ts";
+import { takeCores } from "../../lib/machine/cpu-budget.ts";
+import { atMost } from "../../lib/run-command.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 import { type BrowserType, type Page, chromium, firefox, webkit } from "playwright";
 import {
@@ -83,6 +85,8 @@ const ENGINES: readonly {
 
 const focusScript = await pageScript(new URL("./focus-ring.ts", import.meta.url), "__focusRing");
 
+/** Undefined in CI, where the engine has a machine to itself and every task runs at once. */
+const cores = await takeCores({ most: 4, least: 3 });
 const site = await serveStaticSite(ROOT);
 const { origin } = site;
 
@@ -377,8 +381,8 @@ if (selected.length === 0)
   throw new Error(`Unknown engine: ${String(only)}. Use one of ${ENGINES.map((engine) => engine.name).join(", ")}.`);
 
 try {
-  // The engines and the tasks inside each are independent, so they all run side by side: one after another the audit
-  // outlasts its CI step.
+  // The engines and the tasks inside each are independent, so they run side by side: one after another the audit outlasts
+  // its CI step.
   await Promise.all(
     selected.map(async (engine) => {
       const browser = await engine.type.launch({
@@ -386,16 +390,14 @@ try {
         ...engine.launch,
       });
       try {
-        await Promise.all(
-          TASKS.map(async (task) => {
-            const started = performance.now();
-            await runTask(browser, engine.name, task.scheme, task.kind, task.part);
-            // Printed so a CI log shows which task sets the audit's length.
-            console.log(
-              `${engine.name}, ${task.scheme} ${task.kind}${task.part === undefined ? "" : ` ${String(task.part + 1)}/${String(SELECTOR_PARTS)}`}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
-            );
-          }),
-        );
+        await atMost(cores ?? TASKS.length, TASKS, async (task) => {
+          const started = performance.now();
+          await runTask(browser, engine.name, task.scheme, task.kind, task.part);
+          // Printed so a CI log shows which task sets the audit's length.
+          console.log(
+            `${engine.name}, ${task.scheme} ${task.kind}${task.part === undefined ? "" : ` ${String(task.part + 1)}/${String(SELECTOR_PARTS)}`}: ${((performance.now() - started) / 1000).toFixed(0)} s`,
+          );
+        });
       } finally {
         await browser.close();
       }
