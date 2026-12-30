@@ -7,8 +7,12 @@
 const MAX_QUALIFIER = 32;
 /** How far inside an element its heading may sit for the element to take its name from it. */
 const MAX_DEPTH = 2;
-/** Headings and name elements, in the order that says what a card or a tile is about. */
-const SUBJECT = "h1, h2, h3, h4, [class*='name'], [class*='title'], [class*='label']";
+/**
+ * Headings and name elements, in the order that says what a card or a tile is about. The classes of the expense labels
+ * (Lunch, Dinner) hold amounts and whole rows, not the text beside a control, so "label" in their name says nothing here.
+ */
+const SUBJECT =
+  "h1, h2, h3, h4, [class*='name'], [class*='title'], [class*='label']:not([class*='expense-label'], [class*='activity-label'])";
 
 const clean = (text: string): string =>
   text
