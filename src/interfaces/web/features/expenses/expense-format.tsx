@@ -42,7 +42,7 @@ export function ShortDate(props: {
   );
 }
 
-/** The commutes, the only categories with a shorter name that says the same. The longest is the one a group reserves. */
+/** The commutes, the only labels with a shorter name that says the same. The longest is the one a group reserves. */
 export const COMMUTE_WORDS: readonly StagedWords[] = [0, 2].map((index) => [
   EXPENSE_LABELS[index] ?? "",
   EXPENSE_SHORT_LABELS[index] ?? "",
@@ -121,11 +121,11 @@ export function ExpenseAmount(props: Parameters<typeof Amount>[0] & { readonly c
 }
 
 /**
- * A cost category's colour class, by its role and not by its size, so a category keeps its colour in every year and
+ * A cost label's colour class, by its role and not by its size, so a label keeps its colour in every year and
  * view: the daily essentials (core's required costs) take steps of the accent, and the optional work costs take
  * neutral steps, as the form groups them.
  */
-export function categoryToneClass(index: number): string {
+export function labelToneClass(index: number): string {
   const essential = EXPENSE_REQUIRED_INDICES.findIndex((field) => field === index);
   if (essential >= 0) return `expense-tone expense-essential-${String(essential)}`;
   const optional = EXPENSE_OPTIONAL_INDICES.findIndex((field) => field === index);

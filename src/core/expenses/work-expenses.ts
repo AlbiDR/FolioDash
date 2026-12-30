@@ -2,7 +2,7 @@ import { type IsoDate, dayNumber, daysInMonth, fromDayNumber, parseIsoDate, toIs
 import { type EuroCents, toEuroCents } from "../values/money";
 
 export const EXPENSE_LABELS = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"] as const;
-/** The same categories in one word, for a legend too narrow for the full names; the full name stays for assistive technology. */
+/** The same labels in one word, for a legend too narrow for the full names; the full name stays for assistive technology. */
 export const EXPENSE_SHORT_LABELS = ["Outbound", "Lunch", "Inbound", "Dinner", "Other"] as const;
 /** Routine fields require amounts or zeroes unless an optional work cost is entered. */
 export const EXPENSE_REQUIRED_INDICES = [0, 1, 2] as const;
@@ -154,7 +154,7 @@ export function expenseDayKind(
 
 export interface ExpenseTotals {
   readonly total: EuroCents | null;
-  readonly categoryTotals: ExpenseAmounts;
+  readonly labelTotals: ExpenseAmounts;
   readonly completeDays: number;
   readonly partialDays: number;
   readonly overflow: boolean;
@@ -162,29 +162,29 @@ export interface ExpenseTotals {
 
 /** Sums known amounts only; callers retain the partial-day count instead of treating these as complete spending. */
 export function expenseTotals(days: readonly ExpenseDay[]): ExpenseTotals {
-  const categories = EXPENSE_LABELS.map((_, index) =>
+  const labels = EXPENSE_LABELS.map((_, index) =>
     days.reduce<bigint>((sum, day) => sum + BigInt(day.amounts[index] ?? 0), BigInt(0)),
   );
-  const categoryTotals = categories.map(exactCents) as unknown as ExpenseAmounts;
-  const total = exactCents(categories.reduce((sum, amount) => sum + amount, BigInt(0)));
+  const labelTotals = labels.map(exactCents) as unknown as ExpenseAmounts;
+  const total = exactCents(labels.reduce((sum, amount) => sum + amount, BigInt(0)));
   return {
     total,
-    categoryTotals,
+    labelTotals,
     completeDays: days.filter((day) => expenseEntryStatus(day.amounts).complete).length,
     partialDays: days.filter((day) => expenseEntryStatus(day.amounts).partial).length,
-    overflow: total === null || categoryTotals.some((amount) => amount === null),
+    overflow: total === null || labelTotals.some((amount) => amount === null),
   };
 }
 
 /**
- * Each category's share of the known total, as a ratio for display (0.28 is 28%). A share is null when there is no
- * positive total or the category's own amount is unknown; it is never guessed as zero.
+ * Each label's share of the known total, as a ratio for display (0.28 is 28%). A share is null when there is no
+ * positive total or the label's own amount is unknown; it is never guessed as zero.
  */
-export function expenseCategoryShares(
+export function expenseLabelShares(
   total: EuroCents | null,
-  categoryTotals: readonly (EuroCents | null)[],
+  labelTotals: readonly (EuroCents | null)[],
 ): readonly (number | null)[] {
-  return categoryTotals.map((amount) => (total === null || total <= 0 || amount === null ? null : amount / total));
+  return labelTotals.map((amount) => (total === null || total <= 0 || amount === null ? null : amount / total));
 }
 
 export function sumExpenseDays(days: readonly ExpenseDay[]): EuroCents | null {
@@ -243,7 +243,7 @@ export interface ExpenseReport extends ExpenseTotals {
  * Versioned reporting policy: an entered optional cost completes a workday; otherwise
  * all routine commute/lunch amounts require explicit values, including zeroes.
  * Every entered amount remains part of the total. Optional blanks are preserved. Partial days
- * contribute only their known amounts to annual/category totals. Completed periods
+ * contribute only their known amounts to annual/label totals. Completed periods
  * must be wholly inside the selected year and tracked coverage, ended before today,
  * contain a complete workday and contain no partial day. Blank weekdays mean no work.
  * Typical periods and projection use the unrounded daily ratio, then round half up once.

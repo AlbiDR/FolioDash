@@ -46,7 +46,7 @@ describe("canonical expense reporting", () => {
     expect(report.completeDays).toBe(3);
     expect(report.averageDaily).toBe(1417);
     expect(report.totalYearly).toBe(4250);
-    expect(report.categoryTotals).toEqual([400, 1600, 400, 1500, 350]);
+    expect(report.labelTotals).toEqual([400, 1600, 400, 1500, 350]);
     expect(report.yearlyProjection).toBe(369750);
   });
 
@@ -88,7 +88,7 @@ describe("canonical expense reporting", () => {
     expect(report.partialDays).toBe(1);
     expect(report.averageDaily).toBe(500);
     expect(report.totalYearly).toBe(1400);
-    expect(report.categoryTotals).toEqual([1000, 400, 0, 0, 0]);
+    expect(report.labelTotals).toEqual([1000, 400, 0, 0, 0]);
     expect(report.yearlyProjection).toBe(130500);
     expect(report.excludedFutureDays).toBe(1);
     expect(report.averageWeekly).toBeNull();
@@ -191,7 +191,7 @@ describe("canonical expense reporting", () => {
     expect(report.startDate).toBe("2025-12-31");
   });
 
-  it("retains fifth-category spending as a complete day in a weekly readout", () => {
+  it("retains fifth-label spending as a complete day in a weekly readout", () => {
     const days = [
       day("2026-11-02", 100),
       day("2026-11-03", null, { amounts: [null, null, null, null, cents(500)] }),
@@ -201,7 +201,7 @@ describe("canonical expense reporting", () => {
     expect(week.total).toBe(600);
     expect(week.partialDays).toBe(0);
     expect(week.completeDays).toBe(2);
-    expect(week.categoryTotals).toEqual([100, 0, 0, 0, 500]);
+    expect(week.labelTotals).toEqual([100, 0, 0, 0, 500]);
     expect(sumExpenseDays(days.slice(0, 2))).toBe(600);
   });
 
@@ -233,13 +233,13 @@ describe("canonical expense reporting", () => {
     expect(report.yearlyProjection).toBeNull();
     expect(report.averageDaily).toBe(max);
     expect(report.overflow).toBe(true);
-    expect(expenseTotals(days).categoryTotals[0]).toBeNull();
+    expect(expenseTotals(days).labelTotals[0]).toBeNull();
     expect(sumExpenseAmounts([cents(max), cents(1), null, null, null] as ExpenseAmounts)).toBeNull();
   });
 });
 
 describe("optional work costs can close a day", () => {
-  it.each([3, 4])("accepts category %i alone, including zero, and preserves every blank", (index) => {
+  it.each([3, 4])("accepts label %i alone, including zero, and preserves every blank", (index) => {
     for (const amount of [cents(0), cents(500)]) {
       const amounts = [null, null, null, null, null].map((_, field) =>
         field === index ? amount : null,

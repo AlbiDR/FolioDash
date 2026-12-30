@@ -34,7 +34,7 @@ export interface ActivityOptions {
   readonly query: string;
   readonly sort: ActivitySort;
   /**
-   * Amounts are hidden on screen. The search then matches dates and categories only, and Largest first lists the newest
+   * Amounts are hidden on screen. The search then matches dates and labels only, and Largest first lists the newest
    * first, so neither a typed number nor the order can tell what a hidden total is.
    */
   readonly amountsHidden: boolean;
@@ -55,7 +55,7 @@ export function activityDayLabel(date: IsoDate): string {
   return formatWeekdayDayMonth(date);
 }
 
-export function categoryLabel(index: number): string {
+export function expenseLabel(index: number): string {
   return EXPENSE_LABELS[index] ?? "";
 }
 
@@ -69,7 +69,7 @@ export function parseActivitySort(value: string): ActivitySort {
 
 type EntryStatus = ReturnType<typeof expenseEntryStatus>;
 
-/** A day is activity only when at least one category has a recorded amount; an unentered day is not a record. */
+/** A day is activity only when at least one label has a recorded amount; an unentered day is not a record. */
 function recordedEntries(
   days: readonly ExpenseDay[],
 ): readonly { readonly day: ExpenseDay; readonly status: EntryStatus }[] {
@@ -106,7 +106,7 @@ function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): 
   if (query === "") return true;
   if (matchesDate(row.day.date, query)) return true;
   if (!amountsHidden && row.total !== null && matchesAmount(row.total, query)) return true;
-  return row.day.amounts.some((amount, index) => amount !== null && categoryLabel(index).toLowerCase().includes(query));
+  return row.day.amounts.some((amount, index) => amount !== null && expenseLabel(index).toLowerCase().includes(query));
 }
 
 /** The order the list really takes: by size only while the sizes can be seen. */
@@ -123,7 +123,7 @@ function compareRows(sort: ActivitySort): (left: ActivityRow, right: ActivityRow
   return (left, right) => compareIsoDates(right.day.date, left.day.date);
 }
 
-/** Filters and sorts the recorded days. Missing categories are reported, never filled in. */
+/** Filters and sorts the recorded days. Missing labels are reported, never filled in. */
 export function activityRows(days: readonly ExpenseDay[], options: ActivityOptions): readonly ActivityRow[] {
   const query = options.query.trim().toLowerCase();
   const rows = recordedEntries(days).flatMap(({ day, status }): ActivityRow[] => {

@@ -18,7 +18,7 @@ const SORT_LABELS: Readonly<Record<ActivitySort, string>> = {
 };
 
 function searchHint(show: ActivityShow, hidden: boolean): string {
-  const what = show === "expenses" ? ["Dates", "categories"] : ["Funds", "dates"];
+  const what = show === "expenses" ? ["Dates", "labels"] : ["Funds", "dates"];
   return hidden ? what.join(" or ") : `${what.join(", ")} or amounts`;
 }
 

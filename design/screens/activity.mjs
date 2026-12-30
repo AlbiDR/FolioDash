@@ -7,7 +7,7 @@ import { sheet, fixes } from "./sections.mjs";
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const full = { sizingH: "fill" };
 const INTRO = "Money in and out of your funds, and your work expenses.";
-const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
+const LABEL_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
 const d = (date, lunch, total, o = {}) => ({ date, total, detail: "3 amounts of 5 recorded", amounts: ["2,40€", lunch, "2,40€", "-", "-"], result: "Complete", ...o });
 export const WEEKS = [
   ["Week of Monday 16 November", "2 days", [d("Tuesday 17 November", "7,00€", "11,80€"), d("Monday 16 November", "7,25€", "12,05€")]],
@@ -79,7 +79,7 @@ export function list(parent, width, phone, box, { weeks = WEEKS, hidden = false 
     instance(s, C["Week head"], { Week: week, Count: count }, full);
     for (const r of rows) {
       const props = { Layout: phone ? "Stacked" : "Wide", Result: r.result, Date: r.date, Detail: r.detail, Total: shown(r.total) };
-      if (!phone) CATEGORY_NAMES.forEach((n, i) => (props[n] = shown(r.amounts[i])));
+      if (!phone) LABEL_NAMES.forEach((n, i) => (props[n] = shown(r.amounts[i])));
       const i = instance(s, C["Activity row"], props, full);
       if (phone) continue;
       // as live: the five columns already say how many amounts there are, so only a missing one keeps its line

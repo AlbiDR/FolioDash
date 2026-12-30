@@ -268,7 +268,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
         {show === "expenses" && groups.length > 0 && (
           <div class="activity-columns" aria-hidden="true">
             <span />
-            <span class="activity-categories">
+            <span class="activity-labels">
               {EXPENSE_SHORT_LABELS.map((label) => (
                 <span key={label}>{label}</span>
               ))}

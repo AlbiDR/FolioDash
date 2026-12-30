@@ -152,7 +152,7 @@ it("another year moves its figures, leaves the names and the rows' own places, a
   expect(find(".expense-metric .card-label").getAnimations()).toEqual([]);
   expect(copies(".expense-year-section").length).toBeGreaterThan(5);
   expect(copies(".expense-record").some((copy) => copy.matches(".day-row-date"))).toBe(true);
-  // The bar starts from the shares it had, and a category without costs in a year ends with no width.
+  // The bar starts from the shares it had, and a label without costs in a year ends with no width.
   widths().forEach((width, index) => {
     expect(width).toBeCloseTo(old[index] ?? Number.NaN, 0);
   });

@@ -87,7 +87,7 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
   });
   expect(order()).toEqual(["10 Nov", "9 Nov"]);
   expect((sort.querySelector('option[value="largest"]') as HTMLOptionElement).disabled).toBe(true);
-  expect(search.placeholder).toBe("Dates or categories");
+  expect(search.placeholder).toBe("Dates or labels");
   search.value = "900";
   search.dispatchEvent(new Event("input", { bubbles: true }));
   await vi.waitFor(() => {

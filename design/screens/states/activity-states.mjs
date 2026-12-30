@@ -36,7 +36,7 @@ const controls = [
 ];
 const view = (c, p, View = "Expenses") => instance(p, C["View card"], { Layout: c.phone ? "Phone" : "Desktop", View }, c.phone ? full : { width: 360 });
 const totals = [
-  [["Portfolio chosen: the funds alone", (p, c) => view(c, p, "Portfolio")], ["Expenses chosen: by category", (p, c) => view(c, p)]],
+  [["Portfolio chosen: the funds alone", (p, c) => view(c, p, "Portfolio")], ["Expenses chosen: by label", (p, c) => view(c, p)]],
   [["The total is not fully known: a sum too large to add exactly", (p, c) => view(c, p, "Not fully known")], ["Amounts hidden: the counts stay", (p, c) => {
     const v = view(c, p);
     for (const has of ["174,20", "28,80", "107,00", "26,40", "12,00", "0,00€"]) fix(v, { type: "TEXT", text: has }, { characters: M });

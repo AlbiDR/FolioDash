@@ -12,7 +12,7 @@
 
 **Nested corners.** Inner radius = outer radius − gap, wherever the gap is smaller than the outer radius (track 12, gap 4, thumb 8). Otherwise controls sit at least one radius in from their container, and keep their own radius.
 
-**Bars.** A trough only where part of the bar can stay empty, as in the monthly change and the progress of a save. A bar that is always full, the share bar, stands on the sheet by itself: 10 high, pieces 2 apart, corners of 3 between them, round ends. Point at a fund or a category in the list and its piece grows to one and a half times its height, while the others step back.
+**Bars.** A trough only where part of the bar can stay empty, as in the monthly change and the progress of a save. A bar that is always full, the share bar, stands on the sheet by itself: 10 high, pieces 2 apart, corners of 3 between them, round ends. Point at a fund or a label in the list and its piece grows to one and a half times its height, while the others step back.
 
 **Shape.** 12 (`shape/md`): buttons, icon buttons, tracks, fields, chips, rows, nav items and inner cards. 8: segment thumbs inside a track. 16: sheets and the deep card. Full round only for bars and dots.
 

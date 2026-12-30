@@ -6,7 +6,7 @@ import {
   EXPENSE_OPTIONAL_INDICES,
   EXPENSE_REPORTING_POLICY,
   EXPENSE_REQUIRED_INDICES,
-  expenseCategoryShares,
+  expenseLabelShares,
   expenseEntryStatus,
   expenseWeekday,
   filledExpenseFields,
@@ -96,7 +96,7 @@ describe("expense boundaries and classification", () => {
     );
   });
 
-  it("preserves blank and zero and includes the fifth category", () => {
+  it("preserves blank and zero and includes the fifth label", () => {
     const amounts = parseExpenseAmounts([100, null, 0, 200, 350]);
     expect(amounts).toEqual([100, null, 0, 200, 350]);
     if (amounts === null) throw new Error("Invalid fixture");
@@ -155,9 +155,9 @@ describe("expense boundaries and classification", () => {
   });
 });
 
-describe("expenseCategoryShares", () => {
-  it("gives each category its share of the known total", () => {
-    expect(expenseCategoryShares(cents(1000), [cents(250), cents(750), cents(0), null, cents(0)])).toEqual([
+describe("expenseLabelShares", () => {
+  it("gives each label its share of the known total", () => {
+    expect(expenseLabelShares(cents(1000), [cents(250), cents(750), cents(0), null, cents(0)])).toEqual([
       0.25,
       0.75,
       0,
@@ -166,7 +166,7 @@ describe("expenseCategoryShares", () => {
     ]);
   });
   it("has no shares without a positive total", () => {
-    expect(expenseCategoryShares(null, [cents(1)])).toEqual([null]);
-    expect(expenseCategoryShares(cents(0), [cents(0)])).toEqual([null]);
+    expect(expenseLabelShares(null, [cents(1)])).toEqual([null]);
+    expect(expenseLabelShares(cents(0), [cents(0)])).toEqual([null]);
   });
 });

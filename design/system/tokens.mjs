@@ -122,11 +122,11 @@ export const color = {
   "area/end": ["#2456cf00", "#7aa6ff00"],
   "mark/best": ["#0b6e4847", "#3ddc9747"],
   "mark/worst": ["#b8213fb3", "#ff8098b3"],
-  "category/outbound": ["#2456cf", "#7aa6ff"],
-  "category/lunch": ["#1d3f8f", "#a9c5ff"],
-  "category/inbound": ["#6b8bd8", "#43619c"],
-  "category/dinner": ["#6f727a", "#8d8f96"],
-  "category/other": ["#8e9199", "#6c6f78"],
+  "label/outbound": ["#2456cf", "#7aa6ff"],
+  "label/lunch": ["#1d3f8f", "#a9c5ff"],
+  "label/inbound": ["#6b8bd8", "#43619c"],
+  "label/dinner": ["#6f727a", "#8d8f96"],
+  "label/other": ["#8e9199", "#6c6f78"],
 };
 // Monthly returns: gain and loss laid over surface-2 at the app's own four strengths (features/overview/styles/returns.css).
 const over = (base, top, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(base.slice(i, i + 2), 16) * (1 - t) + parseInt(top.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");

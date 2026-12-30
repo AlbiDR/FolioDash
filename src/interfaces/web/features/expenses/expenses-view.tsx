@@ -14,7 +14,7 @@ import "./styles/base.css";
 import "./styles/record-a-day.css";
 import "./styles/save-panel.css";
 import "./styles/week-and-year.css";
-import "./styles/categories-and-record.css";
+import "./styles/labels-and-record.css";
 import "./styles/responsive-and-hover.css";
 import "./styles/day-rows.css";
 import { saveText } from "../../presentation/save-text";
@@ -71,7 +71,7 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
       <PageNav
         items={[
           { id: "expense-year-heading", label: "Year" },
-          { id: "expense-breakdown", label: "Categories" },
+          { id: "expense-breakdown", label: "Labels" },
           { id: "expense-record-heading", label: "Record" },
         ]}
       />

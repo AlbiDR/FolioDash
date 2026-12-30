@@ -4,7 +4,7 @@ import { LengthStages } from "../../shared/ui/words/length-stages";
 import { StatusTag } from "../../shared/controls/status-tag";
 import { formatDateLong } from "../../../../core/values/iso-date";
 import { expenseReportFor } from "./expense-reports";
-import { ExpenseCategories } from "./expense-categories";
+import { ExpenseLabels } from "./expense-labels";
 import { ExpenseAmount } from "./expense-format";
 import { ExpenseYearStrip } from "./expense-year-strip";
 import type { ExpenseShared } from "./use-expense-editor";
@@ -26,15 +26,15 @@ const YEAR_PARTS = [
   ".card-subtitle",
   ".expense-metric-value",
   ".stat-caption",
-  ".expense-categories-total",
-  ".expense-category-figure",
+  ".expense-labels-total",
+  ".expense-label-figure",
 ];
 
 export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.Element {
   const { x } = p.shared;
   const { hidden, year, setYear, policy, setPolicy, setMonth, showRecord, report, yearConflicts, reportReady, years } =
     x;
-  const categoriesReady = reportReady && report.totalYearly !== null;
+  const labelsReady = reportReady && report.totalYearly !== null;
   const recordedDays = report.completeDays + report.partialDays;
   const section = useRef<HTMLElement>(null);
   useStepCamera(section, String(year), YEAR_PARTS, hidden);
@@ -157,7 +157,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                 </div>
               ))}
             </div>
-            <ExpenseCategories report={report} ready={categoriesReady} hidden={hidden} />
+            <ExpenseLabels report={report} ready={labelsReady} hidden={hidden} />
             <CardDialog
               class="expense-definitions"
               summary="How these summaries work"

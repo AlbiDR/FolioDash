@@ -1,48 +1,48 @@
-/* ---------- Categories, definitions, record ---------- */
-/* Categories, inside Your averages: one shared share bar (presentation/charts/share/share-bar.tsx), the category legend under
+/* ---------- Labels, definitions, record ---------- */
+/* Labels, inside Your averages: one shared share bar (presentation/charts/share/share-bar.tsx), the label legend under
  * it with each amount and share, and a caption. The bar is a picture of the legend's figures. */
-.expense-categories {
+.expense-labels {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--edge-divider);
 }
 /* Blocks and no grid: the mark that says where the bar lies stands in the flow (pinned-share-bar.tsx). */
-.expense-categories > :not(:first-child) {
+.expense-labels > :not(:first-child) {
   margin-top: var(--space-3);
 }
-.expense-categories:focus {
+.expense-labels:focus {
   outline: none;
 }
-.expense-categories-head {
+.expense-labels-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
 }
-.expense-categories-head .card-label {
+.expense-labels-head .card-label {
   margin: 0;
   color: var(--color-text);
   font-weight: var(--weight-semibold);
 }
-.expense-categories-total {
+.expense-labels-total {
   color: var(--color-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 /* Hidden amounts: one plain piece, so no share shows, paler than the grays of Dinner and Other. */
-.expense-share > .expense-category-masked {
+.expense-share > .expense-label-masked {
   --series-color: color-mix(in srgb, var(--color-muted) 50%, transparent);
 }
-/* A category without costs has no width, and takes back the gap beside it. */
+/* A label without costs has no width, and takes back the gap beside it. */
 .expense-share > .expense-share-none {
   min-inline-size: 0;
   margin-inline-start: -2px;
 }
 /* The figures end on the bar's own right edge. */
-.expense-categories-total .expense-money {
+.expense-labels-total .expense-money {
   text-align: end;
 }
-.expense-category-legend {
+.expense-label-legend {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
   gap: var(--space-2) var(--space-3);
@@ -50,7 +50,7 @@
   padding: 0;
   list-style: none;
 }
-.expense-category-legend li {
+.expense-label-legend li {
   position: relative;
   display: grid;
   gap: var(--space-2);
@@ -58,46 +58,46 @@
   font-size: var(--text-caption);
 }
 /* Each reaches over the gaps before and above it, so the light goes from one to the next without a blink (UXC-16). */
-.expense-category-legend li::before {
+.expense-label-legend li::before {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--space-2)) 0 0 calc(-1 * var(--space-3));
 }
-.expense-category-name {
+.expense-label-name {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--space-2);
   color: var(--color-muted);
 }
-.expense-category-figure .amount {
+.expense-label-figure .amount {
   min-width: 0;
   font-size: var(--text-small);
 }
-.expense-category-dot {
+.expense-label-dot {
   margin-top: calc((1lh - 0.5rem) / 2);
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: var(--shape-full);
   background: var(--series-color);
 }
-.expense-category-figure {
+.expense-label-figure {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
-.expense-category-share {
+.expense-label-share {
   color: var(--color-muted);
   font-weight: var(--weight-regular);
 }
-.expense-categories .hint {
+.expense-labels .hint {
   margin: 0;
 }
-/* Category colors by role (categoryToneClass in expense-format.tsx), set as the series color so the shared share bar
+/* Label colors by role (labelToneClass in expense-format.tsx), set as the series color so the shared share bar
  * and the legend dots both read it. The daily essentials are steps of the accent; the optional work costs are neutral
- * steps, as the form groups them. A category keeps its color in every year. */
+ * steps, as the form groups them. A label keeps its color in every year. */
 .expense-essential-0 {
   --series-color: var(--color-accent);
 }

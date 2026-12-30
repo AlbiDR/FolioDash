@@ -18,7 +18,7 @@ export function ValueLedger(props: { readonly class?: string; readonly children:
 }
 
 /**
- * Facts that stand close together inside a band that also holds words: counts, or a total by category. Its children are
+ * Facts that stand close together inside a band that also holds words: counts, or a total by label. Its children are
  * `FactRow`s.
  *
  * @catalogue Amounts and privacy

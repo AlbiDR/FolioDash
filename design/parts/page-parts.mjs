@@ -6,7 +6,7 @@ import { C, each, single, set, prop, optional, box, centered, deepCard, stratum,
 import { chosenControl } from "./expense-states.mjs";
 
 export function expenseParts(track) {
-  track("Expense tabs", ["Year", "Categories", "Record"], 0, "Tab", 296);
+  track("Expense tabs", ["Year", "Labels", "Record"], 0, "Tab", 296);
 
   // the whole box is the field. Hidden: the mask in the amount's place, and a press shows the amounts again
   const al = [], av = [], ae = [];
@@ -152,7 +152,7 @@ export function expenseParts(track) {
   }), 2);
 }
 // Activity: a read-only list, so its rows are flat and ruled, never raised.
-const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
+const LABEL_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
 const COLUMN_NAMES = ["Outbound", "Lunch", "Inbound", "Dinner", "Other"]; // a column holds an amount, so its head has only the short name
 export function activityParts(track) {
   track("Status tabs", ["All", "Portfolio", "Expenses"], 0, "Tab", 296);
@@ -166,7 +166,7 @@ export function activityParts(track) {
 
   const head = frame(null, { name: "Column head", w: 742, layout: "h", gap: "space/2", pad: ["space/0", "space/0", "space/2", "space/0"], cross: "max" });
   text(head, " ", "caption/regular", "color/muted", { fill: true });
-  CATEGORY_NAMES.forEach((n, i) => cell(head, COLUMN_NAMES[i], 68, "caption/regular", "color/muted", n));
+  LABEL_NAMES.forEach((n, i) => cell(head, COLUMN_NAMES[i], 68, "caption/regular", "color/muted", n));
   text(head, "Status", "caption/regular", "color/muted", { w: 88, align: "right" });
   cell(head, "Total", 72, "caption/regular", "color/muted", "Total");
   single("Column head", head);
@@ -176,7 +176,7 @@ export function activityParts(track) {
   const wc = text(wk, "2 days", "caption/regular", "color/muted", { name: "Count" });
   single("Week head", wk); prop("Week", [wl]); prop("Count", [wc]);
 
-  const days = [], details = [], totals = [], amounts = CATEGORY_NAMES.map(() => []);
+  const days = [], details = [], totals = [], amounts = LABEL_NAMES.map(() => []);
   const DAY = { Complete: ["Tuesday 17 November", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Incomplete: ["Tuesday 10 November", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
   set("Activity row", ["Wide", "Stacked"].flatMap((layout) => ["Complete", "Incomplete"].map((result) => {
     const wide = layout === "Wide", [date, detail, total, costs] = DAY[result];
@@ -187,7 +187,7 @@ export function activityParts(track) {
       const who = frame(f, { name: "Day", layout: "v", gap: "space/1", sizingH: "fill" });
       days.push(text(who, date, "small/semibold", "color/text", { name: "Date" }));
       details.push(text(who, detail, "caption/regular", "color/muted", { name: "Detail", fill: true }));
-      CATEGORY_NAMES.forEach((n, i) => amounts[i].push(cell(f, costs[i], 68, "small/regular", "color/muted", n)));
+      LABEL_NAMES.forEach((n, i) => amounts[i].push(cell(f, costs[i], 68, "small/regular", "color/muted", n)));
       badge(f, result, 88);
       totals.push(cell(f, total, 72, "small/semibold", "color/text", "Total"));
     } else {
@@ -200,7 +200,7 @@ export function activityParts(track) {
     return f;
   })), 1);
   prop("Date", days); prop("Detail", details); prop("Total", totals);
-  CATEGORY_NAMES.forEach((n, i) => prop(n, amounts[i]));
+  LABEL_NAMES.forEach((n, i) => prop(n, amounts[i]));
 
   // money in or out of one fund, or a month of expenses: flat on its card, and the whole row opens what it names
   const names = [], notes = [], sums = [], says = [];
@@ -246,8 +246,8 @@ export function activityParts(track) {
     pair(first, "Complete days", "12"); pair(first, "Incomplete days", "1");
     small(first, "Incomplete days add only the amounts they have. Nothing is filled in.");
     const kinds = stratum(f, 2, wide, { pad: "space/3", gap: "space/2" });
-    text(kinds, "Categories", "small/semibold", "color/on-hero");
-    ["28,80€", known ? "107,00€" : "-", "26,40€", "12,00€", "0,00€"].forEach((a, i) => pair(kinds, CATEGORY_NAMES[i], a));
+    text(kinds, "Labels", "small/semibold", "color/on-hero");
+    ["28,80€", known ? "107,00€" : "-", "26,40€", "12,00€", "0,00€"].forEach((a, i) => pair(kinds, LABEL_NAMES[i], a));
     return f;
   }), 2);
 }

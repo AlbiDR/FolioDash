@@ -88,13 +88,13 @@ const assertions = await runSyntheticJourney({
         true,
       "editable day",
     );
-    // The as-it-comes journey: adding to a blank category on a recorded day is an addition, saved in one step without a correction review.
+    // The as-it-comes journey: adding to a blank label on a recorded day is an addition, saved in one step without a correction review.
     await evaluate(
       "(()=>{const input=document.getElementById('expense-3');input.value='12,50';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
     );
     await check(
       "[...document.querySelectorAll('.expense-save-button')].some(button=>button.textContent.trim()==='Save added expenses')",
-      "filling a blank category offers Save added expenses, not a correction",
+      "filling a blank label offers Save added expenses, not a correction",
     );
     await click("Save added expenses");
     await waitFor(

@@ -43,26 +43,26 @@
   }
 }
 
-/* A narrow averages card lists the categories as rows: the name on the left, the amount and its share on the right. */
+/* A narrow averages card lists the labels as rows: the name on the left, the amount and its share on the right. */
 @container expense-averages (max-width: 35.999rem) {
-  .expense-category-legend {
+  .expense-label-legend {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
-  .expense-category-legend li {
+  .expense-label-legend li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
   }
-  .expense-category-figure {
+  .expense-label-figure {
     flex-direction: row;
     align-items: baseline;
   }
-  .expense-category-figure .expense-money {
+  .expense-label-figure .expense-money {
     text-align: end;
   }
-  .expense-category-share {
+  .expense-label-share {
     min-inline-size: 3rem;
     text-align: end;
   }
@@ -70,17 +70,17 @@
 /* Large text on a phone: not even "Outbound" fits beside its amount, so each name has a line of its own, and the lines it
  * needs. The amount is whole under it. */
 @container expense-averages (max-width: 14.5rem) {
-  .expense-category-legend li {
+  .expense-label-legend li {
     flex-wrap: wrap;
     justify-content: end;
   }
-  .expense-category-name {
+  .expense-label-name {
     --length-stage: whole;
     flex: 0 0 100%;
   }
 }
 @container expense-averages (min-width: 36rem) {
-  .expense-category-legend {
+  .expense-label-legend {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-2);
   }

@@ -1,7 +1,7 @@
 /* Screens: the motion of screen styles that load after control feedback (the Portfolio polish and the expense screens).
  * Role owner under docs/design/polished-by-default.md; moved here in phase 3, move 4, in the original order. */
 
-/* From features/expenses/styles/categories-and-record.css. */
+/* From features/expenses/styles/labels-and-record.css. */
 @keyframes expense-feedback-cue {
   from {
     opacity: var(--motion-reveal-opacity);
@@ -108,7 +108,7 @@
   }
 }
 
-/* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the category share bar is
+/* Expenses micro-motion. Each rule answers one question the person is asking: how big is this share (the label share bar is
  * uncovered from its left edge as one wipe, share-bar-wipe in chart-arrival.css, a single animated element so the page
  * arrival stays inside its ceiling), where does this row lead (its chevron leans toward the destination on
  * hover), and

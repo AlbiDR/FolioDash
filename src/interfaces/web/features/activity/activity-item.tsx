@@ -61,11 +61,11 @@ function missingWords(places: readonly number[]): StagedWords {
 const MOST_MISSING = missingWords([EXPENSE_REQUIRED_INDICES[0], EXPENSE_REQUIRED_INDICES[2]]);
 
 /** The five amounts of a day, each named for a screen reader; a blank stays a dash, never a zero. */
-function CategoryCells(props: { readonly row: ActivityRow }): JSX.Element {
+function LabelCells(props: { readonly row: ActivityRow }): JSX.Element {
   return (
-    <span class="activity-categories">
+    <span class="activity-labels">
       {EXPENSE_LABELS.map((label, index) => (
-        <span key={label} class="activity-category">
+        <span key={label} class="activity-label">
           <span class="visually-hidden">{label} </span>
           <Amount cents={props.row.day.amounts[index] ?? null} />
         </span>
@@ -155,7 +155,7 @@ export const ActivityItemRow = memo(
             <LengthStages words={missingWords(row.missing)} beside={[MOST_MISSING]} />
           )
         }
-        columns={props.columns && <CategoryCells row={row} />}
+        columns={props.columns && <LabelCells row={row} />}
         state={
           <StatusTag tone={row.complete ? "done" : "review"}>{row.complete ? "Complete" : "Incomplete"}</StatusTag>
         }

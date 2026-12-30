@@ -22,7 +22,7 @@ export const RECORD = [["17 November 2026", "11,80€"], ["16 November 2026", "1
   ["10 November 2026", "10,90€", true], ["9 November 2026", "13,30€"], ["6 November 2026", "13,55€"], ["4 November 2026", "14,05€"],
   ["3 November 2026", "14,30€"], ["2 November 2026", "14,55€"], ["30 October 2026", "14,80€"], ["29 October 2026", "15,05€"], ["28 October 2026", "15,30€"]];
 const WEEK = [["Mon 16", "12,05€", "Recorded"], ["Tue 17", "11,80€", "Recorded"], ["Wed 18", "-", "Not entered"], ["Thu 19", "-", "Future date"], ["Fri 20", "-", "Future date"]];
-const CATEGORIES = [["Outbound", "28,80€", "17%", 28.8], ["Lunch", "107,00€", "61%", 107], ["Inbound", "26,40€", "15%", 26.4], ["Dinner", "12,00€", "7%", 12], ["Other", "0,00€", "0%", 0]];
+const LABELS = [["Outbound", "28,80€", "17%", 28.8], ["Lunch", "107,00€", "61%", 107], ["Inbound", "26,40€", "15%", 26.4], ["Dinner", "12,00€", "7%", 12], ["Other", "0,00€", "0%", 0]];
 export const INTRO = "Record each day's spending and see how the week and year add up.";
 
 export const MASK = "••••€"; // an amount while amounts are hidden
@@ -162,16 +162,16 @@ export function averages(parent, width, phone, box, o = {}) {
     whole(note(a, look === "conflict" ? "Choose a version for each day that has two" : why));
   }
   divider(s);
-  const ch = row(s, "Categories head", { main: "spaceBetween", cross: "baseline" });
-  text(ch, "Categories", "small/semibold", "color/text");
+  const ch = row(s, "Labels head", { main: "spaceBetween", cross: "baseline" });
+  text(ch, "Labels", "small/semibold", "color/text");
   text(ch, shut ?? "174,20€", "caption/regular", "color/muted");
-  if (look === "hidden") add("node.set", { ids: [ref(shareBar(s, "Category bar", [["Hidden", "color/muted", 1]], inner))], opacity: 0.5 }); // one plain piece, so no share shows; paler than the grays of Dinner and Other
-  else if (!look) shareBar(s, "Category bar", CATEGORIES.filter((c) => c[3]).map(([name, , , v]) => [name, "category/" + name.toLowerCase(), v]), inner);
-  const keys = frame(s, { name: "Category key", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
-  for (const [name, amount, share] of CATEGORIES) {
+  if (look === "hidden") add("node.set", { ids: [ref(shareBar(s, "Label bar", [["Hidden", "color/muted", 1]], inner))], opacity: 0.5 }); // one plain piece, so no share shows; paler than the grays of Dinner and Other
+  else if (!look) shareBar(s, "Label bar", LABELS.filter((c) => c[3]).map(([name, , , v]) => [name, "label/" + name.toLowerCase(), v]), inner);
+  const keys = frame(s, { name: "Label key", layout: phone ? "v" : "h", gap: "space/2", cross: "min" });
+  for (const [name, amount, share] of LABELS) {
     const k = frame(keys, { name, layout: phone ? "h" : "v", gap: "space/2", ...(phone ? {} : { sizingH: "fixed", w: (inner - 32) / 5 }) });
     const who = row(k, "Name", phone ? { sizingH: "fixed", w: 128, cross: "center" } : { cross: "center" });
-    rect(who, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "category/" + name.toLowerCase() });
+    rect(who, { name: "Dot", ellipse: true, w: 8, h: 8, fill: "label/" + name.toLowerCase() });
     text(who, phone && name.endsWith("bound") ? `${name} commute` : name, "caption/regular", "color/muted"); // five side by side have room for the short names
     text(k, shut ?? amount, "small/semibold", "color/text", phone ? { fill: true, align: "right" } : {});
     if (!shut) text(k, share, "caption/regular", "color/muted", phone ? { w: 48, align: "right" } : {});

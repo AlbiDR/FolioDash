@@ -58,7 +58,7 @@ describe("activityRows", () => {
     expect(datesOf({ status: "partial" })).toEqual(["2026-11-10", "2026-10-30"]);
   });
 
-  it("reports the missing required categories of a partial day", () => {
+  it("reports the missing required labels of a partial day", () => {
     const rows = activityRows(DAYS, { ...ALL, status: "partial" });
     expect(rows.find((row) => row.day.date === "2026-11-10")?.missing).toEqual([1]);
     expect(rows.find((row) => row.day.date === "2026-10-30")?.missing).toEqual([1, 2]);
@@ -70,8 +70,8 @@ describe("activityRows", () => {
     expect(datesOf({ month: "2026-11" })).toHaveLength(4);
   });
 
-  it("searches dates, category names and amounts, case-insensitively", () => {
-    // 2026-11-11 records a zero Lunch, so the category is present on that day even though its amount is nil.
+  it("searches dates, label names and amounts, case-insensitively", () => {
+    // 2026-11-11 records a zero Lunch, so the label is present on that day even though its amount is nil.
     expect(datesOf({ query: "  LUNCH " })).toEqual(["2026-11-13", "2026-11-11", "2026-11-09"]);
     // Search reads the label as shown, day first: `Tue 10 Nov`, and the long form, `10 November 2026`.
     expect(datesOf({ query: "10 nov" })).toEqual(["2026-11-10"]);

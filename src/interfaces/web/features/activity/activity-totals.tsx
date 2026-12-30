@@ -61,11 +61,11 @@ export function ActivityTotals(props: {
             <p class="hint">Incomplete days add only the amounts they have. Nothing is filled in.</p>
           </Stratum>
           <Stratum step={2} holds="text">
-            <h3 class="activity-subhead">Categories</h3>
+            <h3 class="activity-subhead">Labels</h3>
             <FactList>
               {EXPENSE_LABELS.map((label, index) => (
                 <FactRow key={label} label={label}>
-                  <Amount cents={expenses.categoryTotals[index] ?? null} />
+                  <Amount cents={expenses.labelTotals[index] ?? null} />
                 </FactRow>
               ))}
             </FactList>
