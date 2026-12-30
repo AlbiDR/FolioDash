@@ -7,21 +7,27 @@ const VALUE_LABEL_GAP = 12;
 /** The least clear space between the plot and the dots of hidden labels, which are wider than a short label. */
 const MASK_GAP = 6;
 
-/** The room of the widest label or of the mask, added up from characters measured in the axis itself, one by one. */
-function roomFor(node: SVGGElement, labels: readonly string[], gap: number): number {
+/**
+ * The room of the widest label or of the mask, added up from characters measured in the axis itself, one by one. `widths`
+ * keeps those measured before in the same font, so an axis with other amounts measures only what is new to it.
+ */
+function roomFor(node: SVGGElement, labels: readonly string[], gap: number, widths: Map<string, number>): number {
   const probes = new Map<string, SVGTextElement>();
   for (const words of [MASK, ...new Set(labels.join(""))]) {
+    if (widths.has(words)) continue;
     const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
     probe.setAttribute("class", "chart-tick chart-value-label");
     probe.textContent = words;
     probes.set(words, probe);
   }
-  node.append(...probes.values());
-  const widths = new Map([...probes].map(([words, probe]) => [words, probe.getComputedTextLength()]));
+  if (probes.size > 0) node.append(...probes.values());
+  // Before its font is there a character has another width, which serves only this once.
+  const known = document.fonts.status === "loaded" ? widths : new Map(widths);
+  for (const [words, probe] of probes) known.set(words, probe.getComputedTextLength());
   for (const probe of probes.values()) probe.remove();
   const wide = (label: string): number =>
-    Array.from(label).reduce((sum, character) => sum + (widths.get(character) ?? 0), 0);
-  const mask = Math.ceil(widths.get(MASK) ?? 0) + Math.min(gap, MASK_GAP);
+    Array.from(label).reduce((sum, character) => sum + (known.get(character) ?? 0), 0);
+  const mask = Math.ceil(known.get(MASK) ?? 0) + Math.min(gap, MASK_GAP);
   return Math.max(mask, Math.ceil(Math.max(0, ...labels.map(wide))) + gap);
 }
 
@@ -34,6 +40,7 @@ function roomFor(node: SVGGElement, labels: readonly string[], gap: number): num
 export function useValueAxis(labelKey: object, gap = VALUE_LABEL_GAP) {
   const group = useRef<SVGGElement>(null);
   const words = useRef<readonly string[]>([]);
+  const [widths] = useState(() => new Map<string, number>());
   const [measurement, setMeasurement] = useState<{
     key: object;
     margin: number;
@@ -45,10 +52,14 @@ export function useValueAxis(labelKey: object, gap = VALUE_LABEL_GAP) {
     const labels = [...node.querySelectorAll<SVGTextElement>("text")];
     const measure = (): void => {
       if (node.getClientRects().length === 0) return;
-      const margin = roomFor(node, words.current, gap);
+      const margin = roomFor(node, words.current, gap, widths);
       setMeasurement((previous) =>
         previous?.key === labelKey && previous.margin === margin ? previous : { key: labelKey, margin },
       );
+    };
+    const measureAnew = (): void => {
+      widths.clear();
+      measure();
     };
     measure();
     // Labels report a new box on every frame they move or the plot resizes, though their glyphs keep their width to a
@@ -64,13 +75,13 @@ export function useValueAxis(labelKey: object, gap = VALUE_LABEL_GAP) {
         seen.set(entry.target, now);
         if (before?.words === now.words && Math.abs(now.width - before.width) >= 0.5) changed = true;
       }
-      if (changed) measure();
+      if (changed) measureAnew();
     });
     for (const label of labels) observer.observe(label);
-    document.fonts.addEventListener("loadingdone", measure);
+    document.fonts.addEventListener("loadingdone", measureAnew);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
+      document.fonts.removeEventListener("loadingdone", measureAnew);
     };
   }, [labelKey, gap]);
 

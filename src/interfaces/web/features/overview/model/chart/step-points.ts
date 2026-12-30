@@ -116,9 +116,48 @@ function pointsOf(
   return points.map((point) => (periodEnd(point.time, step) === point.time ? point : { ...point, offStep: true }));
 }
 
-/** The line from one point of a step to the next. Money that moved on the way counts at its end (FD-033). */
-function pathTo(from: StepPoint, to: StepPoint, run: Run): EstimatedGapPath {
-  const within = run.paths.filter((path) => path.end > from.time && path.start < to.time);
+/** The entries for which `after` and then `before` hold, asked for from left to right, so a history is walked once. */
+function windowOf<Entry>(entries: readonly Entry[]) {
+  let first = 0;
+  return (after: (entry: Entry) => boolean, before: (entry: Entry) => boolean): readonly Entry[] => {
+    while (first < entries.length && !after(entries[first] as Entry)) first += 1;
+    let end = first;
+    while (end < entries.length && before(entries[end] as Entry)) end += 1;
+    return entries.slice(first, end);
+  };
+}
+
+/** The line of a run from each point of a step to the next. */
+function pathsOf(run: Run, shown: readonly StepPoint[]): readonly EstimatedGapPath[] {
+  const paths = windowOf(run.paths);
+  const points = windowOf(run.points);
+  return shown.slice(1).map((to, index) => {
+    const from = shown[index] as StepPoint;
+    return pathTo(
+      from,
+      to,
+      paths(
+        ({ end }) => end > from.time,
+        ({ start }) => start < to.time,
+      ),
+      points(
+        ({ time }) => time > from.time,
+        ({ time }) => time < to.time,
+      ),
+    );
+  });
+}
+
+/**
+ * The line from one point of a step to the next, with the paths and the statements between them. Money that moved on the
+ * way counts at its end (FD-033).
+ */
+function pathTo(
+  from: StepPoint,
+  to: StepPoint,
+  within: readonly EstimatedGapPath[],
+  recorded: readonly ChartPoint[],
+): EstimatedGapPath {
   // Money counts at the statement that records it, so a statement after this point has not moved any yet.
   const moved = within
     .filter((path) => path.end <= to.time)
@@ -128,7 +167,7 @@ function pathTo(from: StepPoint, to: StepPoint, run: Run): EstimatedGapPath {
   const endCents = (to.value ?? 0) * 100;
   const beforeCashCents = Math.max(0, endCents - moved);
   const inside = (time: number): boolean => time > from.time && time < to.time;
-  const statements = run.points.filter(({ time }) => inside(time)).map(({ time }) => ({ time, priced: 1, held: 1 }));
+  const statements = recorded.map(({ time }) => ({ time, priced: 1, held: 1 }));
   const days = within.flatMap((path) => path.days ?? []).filter(({ time }) => inside(time));
   return {
     start: from.time,
@@ -230,9 +269,7 @@ export function stepPoints(
   const { runs, ...points } = steppedSeries(chart, step, curve, opening);
   return {
     ...points,
-    paths: runs.flatMap(({ run, points: shown }) =>
-      shown.slice(1).map((point, index) => pathTo(shown[index] as StepPoint, point, run)),
-    ),
+    paths: runs.flatMap(({ run, points: shown }) => pathsOf(run, shown)),
   };
 }
 
@@ -248,22 +285,29 @@ function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCu
   const drawn = shown.map(({ factual, ...point }): ChartPoint =>
     factual === 1 && point.role !== "estimate" ? point : { ...point, role: "estimate" },
   );
-  /** Net invested on a day: known where no money moved between the statements around it. */
-  const investedAt = (time: number, invested: readonly ChartPoint[]): number | null => {
-    const path = chart.paths.find(({ start, end }) => start < time && end >= time);
-    const before = invested.findLast((point) => point.time < time);
-    if (path?.tail === true) return centsToEuros(path.heldNetInvestedCents ?? null);
-    return path?.heldNetInvestedCents == null ? null : (before?.value ?? null);
+  /** Net invested on a day, asked for from left to right: known where no money moved between the statements around it. */
+  const investedOn = (invested: readonly ChartPoint[]) => {
+    let nextPath = 0;
+    let nextPoint = 0;
+    return (time: number): number | null => {
+      while ((chart.paths[nextPath]?.end ?? Infinity) < time) nextPath += 1;
+      while ((invested[nextPoint]?.time ?? Infinity) < time) nextPoint += 1;
+      const path = chart.paths[nextPath];
+      if (path === undefined || path.start >= time) return null;
+      if (path.tail === true) return centsToEuros(path.heldNetInvestedCents ?? null);
+      return path.heldNetInvestedCents == null ? null : (invested[nextPoint - 1]?.value ?? null);
+    };
   };
   const stepped = (series: LineSource["series"]): LineSource["series"] =>
     series.map((entry) => {
       if (entry.markers === true) return entry;
       if (entry.id === "value") return { ...entry, points: drawn };
       const own = new Map(entry.points.map((point) => [point.time, point]));
+      const investedAt = investedOn(entry.points);
       const points = shown.flatMap(({ time }): ChartPoint[] => {
         const recorded = own.get(time);
         if (recorded !== undefined) return [recorded];
-        const invested = investedAt(time, entry.points);
+        const invested = investedAt(time);
         return invested === null ? [] : [{ time, value: invested }];
       });
       return { ...entry, points };

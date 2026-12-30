@@ -41,6 +41,21 @@ describe("timingFrom", () => {
       easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
     });
   });
+
+  it("asks the page for a token once in a task, and again in the next", () => {
+    vi.useFakeTimers();
+    class Computed {
+      getPropertyValue = vi.fn((name: string) => tokens[name] ?? "");
+    }
+    vi.stubGlobal("CSSStyleDeclaration", Computed);
+    const page = new Computed();
+    expect(timingFrom(page)).toEqual(timing);
+    expect(timingFrom(new Computed())).toEqual(timing);
+    expect(page.getPropertyValue).toHaveBeenCalledTimes(2);
+    vi.runAllTimers();
+    timingFrom(page);
+    expect(page.getPropertyValue).toHaveBeenCalledTimes(4);
+  });
 });
 
 describe("createMotion", () => {

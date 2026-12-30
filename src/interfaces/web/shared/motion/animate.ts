@@ -12,6 +12,28 @@ export interface MotionTiming {
   readonly composite?: CompositeOperation;
 }
 
+/** The motion tokens read in the task under way. */
+const tokens = new Map<string, string>();
+
+/**
+ * A motion token, read from the page once in a task. Each reading makes the browser bring every style and the layout up to
+ * date, and one press starts many motions with changes to the page between them. The tokens stand on the root alone, so
+ * every element reads the same, and nothing is remembered longer than the task.
+ */
+function tokenIn(style: { getPropertyValue(name: string): string }, name: string): string {
+  if (typeof CSSStyleDeclaration === "undefined" || !(style instanceof CSSStyleDeclaration))
+    return style.getPropertyValue(name);
+  const known = tokens.get(name);
+  if (known !== undefined) return known;
+  const value = style.getPropertyValue(name);
+  if (tokens.size === 0)
+    setTimeout(() => {
+      tokens.clear();
+    });
+  tokens.set(name, value);
+  return value;
+}
+
 /**
  * Reads a motion's timing from a computed style. The defaults are the standard duration and easing; a caller names
  * other tokens only when its motion needs them.
@@ -22,8 +44,8 @@ export function timingFrom(
   easingToken = "--ease-state",
 ): MotionTiming {
   return {
-    duration: motionMilliseconds(style.getPropertyValue(durationToken)),
-    easing: style.getPropertyValue(easingToken).trim(),
+    duration: motionMilliseconds(tokenIn(style, durationToken)),
+    easing: tokenIn(style, easingToken).trim(),
   };
 }
 
