@@ -190,10 +190,18 @@ export function filledReader(
   const segments = filledRuns(paths, observations)
     .flat()
     .map((points) => ({ points, read: monotoneReader(points) }));
+  // The first segment that can hold the time asked for: days are mostly read one after another.
+  let start = 0;
+  let before = -Infinity;
   return (time) => {
+    if (time < before) start = 0;
+    before = time;
+    while ((segments[start]?.points.at(-1)?.x ?? Infinity) < time) start += 1;
     let value: number | null = null;
-    for (const { points, read } of segments)
+    for (let index = start; (segments[index]?.points[0]?.x ?? Infinity) <= time; index += 1) {
+      const { points, read } = segments[index] as (typeof segments)[number];
       value = (points.length === 1 && points[0]?.x === time ? points[0].y : read(time)) ?? value;
+    }
     return value;
   };
 }

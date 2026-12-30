@@ -42,6 +42,16 @@ describe("monotone curve", () => {
     expect(looks - once).toBeLessThan(200 * 4);
   });
 
+  it("reads the same whatever was read before", () => {
+    const read = monotoneReader(spiky);
+    const places = Array.from({ length: 427 }, (_, index) => ((index * 163) % 427) / 2);
+    for (const x of [...places, ...spiky.map((point) => point.x), 213, 0, 61, 61]) {
+      expect(read(x)).toBe(monotoneValue(spiky, x));
+    }
+    expect(read(-1)).toBeNull();
+    expect(read(214)).toBeNull();
+  });
+
   it("keeps its control points inside the range too, so the drawing agrees with the values read", () => {
     for (const segment of monotoneSegments(spiky)) {
       const low = Math.min(segment.from.y, segment.to.y);

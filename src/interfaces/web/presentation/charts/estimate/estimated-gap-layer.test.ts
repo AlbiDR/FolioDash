@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChartSeries } from "../line-chart-geometry";
 import { estimatedGaps } from "./estimated-gap";
-import { filledValue } from "./estimated-gap-layer";
+import { filledReader, filledValue } from "./estimated-gap-layer";
 
 const DAY = 86_400_000;
 
@@ -32,5 +32,12 @@ describe("filled line with cash at the statement that records it", () => {
   it("reads the recorded value on the statement's own date", () => {
     expect(filledValue(paths, observations, 10 * DAY)).toBe(1500);
     expect(filledValue(paths, observations, 0)).toBe(1000);
+  });
+
+  it("reads the same day alike whatever was read before", () => {
+    const read = filledReader(paths, observations);
+    for (const day of [3, 10, 10, 0, 7.5, 5, 9, 10, 1, -1, 11, 4]) {
+      expect(read(day * DAY)).toBe(filledValue(paths, observations, day * DAY));
+    }
   });
 });

@@ -61,10 +61,14 @@ export function monotoneReader(points: readonly CurvePoint[]): (x: number) => nu
   const first = points[0]?.x ?? Infinity;
   const last = points.at(-1)?.x ?? -Infinity;
   let segments: ReturnType<typeof monotoneSegments> | null = null;
+  /** The piece read last: days are mostly read one after another, so the next is there or just after it. */
+  let at = 0;
   return (x) => {
     if (x < first || x > last) return null;
     segments ??= monotoneSegments(points);
-    const segment = segments.find(({ from, to }) => x >= from.x && x <= to.x);
+    if (x < (segments[at]?.from.x ?? 0) || (at > 0 && x <= (segments[at - 1]?.to.x ?? 0))) at = 0;
+    while (x > (segments[at]?.to.x ?? Infinity)) at += 1;
+    const segment = segments[at];
     if (segment === undefined) return null;
     const t = (x - segment.from.x) / (segment.to.x - segment.from.x);
     const u = 1 - t;
