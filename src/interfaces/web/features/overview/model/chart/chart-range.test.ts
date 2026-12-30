@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseIsoDate } from "../../../../../../core/values/iso-date";
+import { YEAR_TO_DATE_GAIN } from "../../../../presentation/figures/gain-names";
 import { availableRanges, rangeFromDate, rangeStart, resolveRange } from "./chart-range";
 
 const dates = [
@@ -56,6 +57,11 @@ describe("availableRanges", () => {
     expect(ids(["2026-01-05", "2026-11-01"])).not.toContain("YTD");
     expect(ids(["2025-12-01", "2026-01-05"])).not.toContain("YTD");
     expect(ids(["2025-06-01", "2026-03-01", "2026-11-01"])).toContain("YTD");
+  });
+
+  it("writes Year to date as the gains do, and keeps the id a device may have saved", () => {
+    const options = availableRanges(dates);
+    expect(options.find((option) => option.id === "YTD")?.label).toBe(YEAR_TO_DATE_GAIN[2]);
   });
 
   it("starts YTD at January of the latest statement's year", () => {

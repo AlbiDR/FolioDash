@@ -6,7 +6,8 @@ const ALL_RANGES: readonly { readonly id: ChartRange; readonly label: string }[]
   { id: "1M", label: "1M" },
   { id: "3M", label: "3M" },
   { id: "6M", label: "6M" },
-  { id: "YTD", label: "YTD" },
+  // Written as the short name of the Year to date gain; the id is what a device has saved as the last choice.
+  { id: "YTD", label: "YtD" },
   { id: "1Y", label: "1Y" },
   { id: "3Y", label: "3Y" },
   { id: "All", label: "All" },

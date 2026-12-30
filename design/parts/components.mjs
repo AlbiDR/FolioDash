@@ -74,7 +74,7 @@ export function components() {
   const track = (name, ...how) => single(name, trackOf(name, ...how));
   const SECTIONS = ["Performance", "Holdings", "Trends"];
   set("Section tabs", SECTIONS.map((section, i) => trackOf("Chosen=" + section, SECTIONS, i, "Tab", 384)), 1); // wide enough that the longest name has the room the others have
-  const range = track("Range", ["1M", "3M", "6M", "YTD", "1Y", "3Y", "All"], 6, "Small", 264);
+  const range = track("Range", ["1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 6, "Small", 264);
   add("node.set", { ids: [ref(range)], height: 44 });
   // the point step is a setting, not a second range: a small button that opens its three choices
   const LIVE = ["Rest", "Hover", "Pressed", "Focus"];
