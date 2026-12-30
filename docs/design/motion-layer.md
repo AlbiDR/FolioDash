@@ -19,7 +19,11 @@ The value line of a chart is one curve: a value for each day of the whole histor
 
 There is one way to draw it. `drawCurve` takes the curve and a view and gives the line, and `paintCurve` writes it, at rest and on every frame of a change. Where days are closer together than pixels, a stretch of them is drawn by its lowest and its highest day, so no peak is lost. `use-curve-motion.ts` holds one clock, `--time-arrival` on `--ease-morph`, and asks it on every frame how far the change is. Nothing is copied, read back from the drawing or handed over at the end, and a period chosen on the way goes on from the view on screen. The rings of one kind are one path. A ring both steps have stays, and the others come or leave with the change. The labels of the axes move with the same view (`axis-ride.ts`): one that only the old period has leaves in the first half, one that only the new period has comes in the second. Copies of old value labels go at once when amounts are hidden. Reduced motion, the first drawing and a new size draw at once.
 
-Performance is drawn this way. The other line charts still use the camera described below; each one moves here, and then the camera is deleted.
+The line is drawn from one side of the plot to the other and no further: where an edge falls between two days, the piece is divided there. So on every frame the line, its shading and net invested begin at the edge as they do at rest, with the same soft side, instead of being cut by a clip. A ring or a checkpoint that leaves the plot shrinks away just outside it.
+
+A chart hands over one curve for each of its value lines (`curves`, by series id), and net invested is drawn from the curve of the line it belongs to. An estimate is read on the curve too, for a point of a week or month and under the pointer, so a date has one estimate on every range and step (`features/overview/model/chart/chart-curves.test.ts` holds every point to its curve).
+
+Performance and Value of each fund are drawn this way. The other line charts still use the camera described below; each one moves here, and then the camera is deleted.
 
 ### The line chart's period change is a camera (2026-12-12)
 

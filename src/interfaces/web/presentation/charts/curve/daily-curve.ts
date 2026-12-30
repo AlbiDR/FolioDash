@@ -30,6 +30,12 @@ const pointsOf = (series: readonly ChartSeries[], id: string): readonly ChartPoi
 export const dayAt = (curve: Pick<DailyCurve, "first">, time: number): number =>
   Math.round((time - curve.first) / DAY_MILLISECONDS);
 
+/** What a curve reads on a day: the one estimate a day without a recorded value has, on every range and step. */
+export function curveValue(curve: DailyCurve, time: number): number | null {
+  const value = curve.value[dayAt(curve, time)];
+  return value === undefined || Number.isNaN(value) ? null : value;
+}
+
 /** The curve through every recorded value, with the days between them filled, of a whole history day by day. */
 export function dailyCurve(
   paths: readonly EstimatedGapPath[],
@@ -73,16 +79,16 @@ function factualDays(
   return factual;
 }
 
-/** The lowest and the highest value between two times, with net invested or without, for the axis to fit. */
+/** The lowest and the highest value of a line between two times, for the axis to fit. */
 export function curveExtent(
   curve: DailyCurve,
   from: number,
   to: number,
-  withInvested: boolean,
+  shows: "value" | "invested",
 ): readonly [low: number, high: number] | null {
   let low = Infinity;
   let high = -Infinity;
-  const lines = [curve.value, curve.before, ...(withInvested ? [curve.invested] : [])];
+  const lines = shows === "value" ? [curve.value, curve.before] : [curve.invested];
   const first = Math.max(0, dayAt(curve, from));
   const last = Math.min(curve.value.length - 1, dayAt(curve, to));
   for (const line of lines)
@@ -94,3 +100,6 @@ export function curveExtent(
     }
   return low === Infinity ? null : [low, high];
 }
+
+/** The curves of a chart by the id of the value line each one draws. */
+export type ChartCurves = ReadonlyMap<string, DailyCurve>;

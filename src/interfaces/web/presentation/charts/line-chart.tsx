@@ -46,6 +46,7 @@ import { PointStep } from "./choices/line-options";
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
 import { useGeometryMorph } from "./motion/use-geometry-morph";
+import { curveValue } from "./curve/daily-curve";
 import { useCurveMotion } from "./curve/use-curve-motion";
 import { useCurveScene, withCurveExtent } from "./curve/use-curve-scene";
 
@@ -70,11 +71,11 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const line = useFilledInputs(props.series, props.estimatedIntervals, props.estimateObservations);
   const { enabled: estimateMode, everyDay, listed, times, stops, seriesTimes } = line;
   const near = useCloseUp(props, line.chartSeries, picked, pickedFit);
-  const { fit, drawnOnly } = near;
-  const curve = props.curve ?? null;
-  const chartSeries = useMemo(
-    () => withCurveExtent(near.chartSeries, curve, drawnOnly === undefined),
-    [near.chartSeries, curve, drawnOnly],
+  const { drawnOnly } = near;
+  const curves = props.curves ?? null;
+  const { chartSeries, fit } = useMemo(
+    () => withCurveExtent(near.chartSeries, curves, near.fit, drawnOnly),
+    [near.chartSeries, near.fit, curves, drawnOnly],
   );
   const dateControl = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLElement>(null);
@@ -110,8 +111,9 @@ export function LineChart(props: LineChartProps): JSX.Element {
         fit,
         margin: { ...LAYOUT.margin, right: valueAxis.margin },
         rounded: !line.offered,
+        pointsOnly: curves !== null,
       }),
-    [chartSeries, width, plotHeight, includeZero, zeroFloor, fit, valueAxis.margin, line.offered],
+    [chartSeries, width, plotHeight, includeZero, zeroFloor, fit, valueAxis.margin, line.offered, curves],
   );
   // A period with nothing to plot has no drawing of its own: the last one stays, unseen, so it can fade out and the next
   // period goes on from it.
@@ -137,7 +139,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
   const clipId = `${props.id}-plot-clip`;
   const viewKey = `${props.updateKey ?? ""} ${props.interval?.value ?? ""} ${[...(fit ?? [])].join()}`;
   const layoutReady = drawn.empty || valueAxis.ready;
-  const scene = useCurveScene(curve, chartSeries, drawn);
+  const scene = useCurveScene(curves, chartSeries, drawn, zeroFloor && fit === undefined);
   useCurveMotion({
     layer: seriesLayer,
     frame: seriesFrame,
@@ -165,7 +167,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     props.estimateObservations,
     estimateMode,
     times,
-    curve !== null,
+    curves !== null,
   );
   const filled = useRef(along.filled);
   if (!geometry.empty) filled.current = along.filled;
@@ -221,9 +223,17 @@ export function LineChart(props: LineChartProps): JSX.Element {
       ? undefined
       : (xByTime.get(activeTime) ?? (estimateMode ? estimateCoordinates(geometry, activeTime, 0)?.x : undefined));
   const visibleSeries = plotted.filter((entry) => entry.id !== "estimated-extents");
+  const main = curves?.get("value");
   const inspectionSeries =
     estimateMode && props.estimateObservations !== undefined && props.estimatedIntervals !== undefined
-      ? estimatedInspection(visibleSeries, props.estimateObservations, props.estimatedIntervals, geometry, activeTime)
+      ? estimatedInspection(
+          visibleSeries,
+          props.estimateObservations,
+          props.estimatedIntervals,
+          geometry,
+          activeTime,
+          main === undefined ? undefined : (time) => curveValue(main, time),
+        )
       : visibleSeries;
   const inspection = activeX !== undefined && (selectedTime !== null || hoveredTime !== null);
   // On a chart of many lines the card and the marks are of the picked lines, or of the one pointed at while none is
@@ -361,7 +371,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
           <ReadingFade as="g" show={inspection} from={readFrom}>
             {inspection && <ChartCrosshair x={activeX} top={geometry.plot.top} bottom={baseline} />}
           </ReadingFade>
-          <PlotClip id={clipId} plot={geometry.plot} />
+          <PlotClip id={clipId} plot={geometry.plot} ownEdges={scene !== null} />
           <g ref={seriesFrame} class="chart-lines" data-fitted={fit === undefined ? undefined : ""}>
             <g ref={seriesLayer}>
               <g class="plot-sweep">

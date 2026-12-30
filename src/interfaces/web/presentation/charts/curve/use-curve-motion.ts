@@ -89,13 +89,14 @@ export function useCurveMotion(options: {
     const root = layer.current;
     const view = viewOf(geometry);
     if (scene === null || root === null || view === null) return;
-    if (!options.ready && shown.current !== null) return;
+    // Until the room of the value labels is known the plot has another width, which would be drawn for nothing.
+    if (!options.ready) return;
     const last = shown.current;
     const same = goal.current?.scene === scene && sameView(goal.current.view, view);
     goal.current = { view, scene };
     const copied = old.current;
-    if (options.ready) old.current = null;
-    if (copied !== null && last !== null && options.ready) {
+    old.current = null;
+    if (copied !== null && last !== null) {
       end();
       if (sameView(last.view, view) && last.scene === scene) return;
       // The clock moves nothing by itself: it is asked on every frame how far the change is.

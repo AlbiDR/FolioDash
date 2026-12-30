@@ -1,4 +1,9 @@
-import { type DailyCurve, dailyCurve } from "../../../../presentation/charts/curve/daily-curve";
+import {
+  type ChartCurves,
+  type DailyCurve,
+  curveValue,
+  dailyCurve,
+} from "../../../../presentation/charts/curve/daily-curve";
 import type { MarketLine } from "../../../../../../core/prices/market-days";
 import {
   DAY_MILLISECONDS,
@@ -143,14 +148,23 @@ function withoutNextDays(paths: readonly EstimatedGapPath[]): readonly Estimated
   return paths.filter(({ start, end, tail }) => tail === true || !isNextDay(start, end));
 }
 
-/** A chart's value line day by day over its whole history, which every range and step is a view of. */
-export function chartCurve(
+/** A chart's value lines day by day over their whole history, which every range and step is a view of. */
+export function chartCurves(
   model: Pick<OverviewModel, "dates">,
-  chart: LineSource,
-  prices: { readonly line: MarketLine | undefined; readonly invested: EuroCents | null },
-): DailyCurve | null {
-  const { paths, observations } = stepPoints(marketChart(model, chart, prices.line, prices.invested), "day");
-  return dailyCurve(paths, observations);
+  lines: readonly {
+    readonly id: string;
+    /** The line from the first statement on. */
+    readonly line: LineSource;
+    readonly prices: Prices;
+  }[],
+): ChartCurves {
+  return new Map(
+    lines.flatMap(({ id, line, prices }): [string, DailyCurve][] => {
+      const { paths, observations } = stepPoints(marketChart(model, line, prices.line, prices.invested), "day");
+      const curve = dailyCurve(paths, observations);
+      return curve === null ? [] : [[id, curve]];
+    }),
+  );
 }
 
 /**
@@ -158,15 +172,24 @@ export function chartCurve(
  * the first value of the range to the newest. A statement is a point where it falls on such a date. A date with neither
  * a statement nor a published price is read on the daily line and named an estimate.
  */
-export function stepPoints(chart: LineSource, step: Granularity): LineSource {
-  if (step === "day")
-    return {
-      ...chart,
-      paths: withoutNextDays(chart.paths),
-    };
+export function stepPoints(chart: LineSource, step: Granularity, curve?: DailyCurve): LineSource {
+  if (step === "day") return { ...chart, paths: withoutNextDays(chart.paths) };
+  const { runs, ...points } = steppedSeries(chart, step, curve);
+  return {
+    ...points,
+    paths: runs.flatMap(({ run, points: shown }) =>
+      shown.slice(1).map((point, index) => pathTo(shown[index] as StepPoint, point, run)),
+    ),
+  };
+}
+
+function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCurve | undefined) {
   const value = chart.observations.find(({ id }) => id === "value")?.points ?? [];
-  // The daily line as Day draws it, so a date has one estimate whatever step is chosen.
-  const read = filledReader(withoutNextDays(chart.paths), chart.observations);
+  // An estimate is read on the line the chart draws, so a date has one, whatever range and step are chosen.
+  const read =
+    curve === undefined
+      ? filledReader(withoutNextDays(chart.paths), chart.observations)
+      : (time: number) => curveValue(curve, time);
   const runs = runsOf(value, chart.paths).map((run) => ({ run, points: pointsOf(run, step, read) }));
   const shown = runs.flatMap(({ points }) => points);
   const drawn = shown.map(({ factual, ...point }): ChartPoint =>
@@ -194,21 +217,39 @@ export function stepPoints(chart: LineSource, step: Granularity): LineSource {
     });
   const series = stepped(chart.series);
   return {
-    paths: runs.flatMap(({ run, points }) =>
-      points.slice(1).map((point, index) => pathTo(points[index] as StepPoint, point, run)),
-    ),
+    runs,
     series,
     observations: chart.observations === chart.series ? series : stepped(chart.observations),
   };
+}
+
+type Prices = { readonly line: MarketLine | undefined; readonly invested: EuroCents | null };
+
+interface Shown {
+  readonly from: IsoDate | null;
+  readonly step: Granularity;
+  /** The curve the chart draws this line from, where it has one. */
+  readonly curve?: DailyCurve | undefined;
 }
 
 /** A line chart as its range and its step show it: the daily line with its prices, cut to the range, then its points. */
 export function chartLine(
   model: Pick<OverviewModel, "dates">,
   chart: LineSource,
-  prices: { readonly line: MarketLine | undefined; readonly invested: EuroCents | null },
-  shown: { readonly from: IsoDate | null; readonly step: Granularity },
+  prices: Prices,
+  shown: Shown,
 ): LineSource & { readonly lead: RangeLead | null } {
   const { lead, ...daily } = startingAt(marketChart(model, chart, prices.line, prices.invested), shown.from);
-  return { ...stepPoints(daily, shown.step), lead };
+  return { ...stepPoints(daily, shown.step, shown.curve), lead };
+}
+
+/** Only the points of a weekly or monthly step, for a chart that fills no days between them. */
+export function chartPoints(
+  model: Pick<OverviewModel, "dates">,
+  chart: LineSource,
+  prices: Prices,
+  shown: Shown & { readonly step: "week" | "month" },
+): LineSource["series"] {
+  const daily = startingAt(marketChart(model, chart, prices.line, prices.invested), shown.from);
+  return steppedSeries(daily, shown.step, shown.curve).series;
 }

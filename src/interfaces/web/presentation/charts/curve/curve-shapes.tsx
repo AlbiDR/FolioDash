@@ -9,6 +9,8 @@ import { RING_GROUPS, RING_KINDS, STRENGTH_OFFSETS } from "./curve-paint";
  */
 export function CurveShapes(props: {
   readonly id: string;
+  /** The series the line belongs to. */
+  readonly series: string;
   /** The line is quieter where it is estimated. */
   readonly graded: boolean;
   /** Shade the area under it. */
@@ -49,7 +51,7 @@ export function CurveShapes(props: {
       )}
       <path
         class="line filled-shape"
-        data-curve="value"
+        data-curve={props.series}
         fill="none"
         {...(props.graded ? { style: { stroke: `url(#${strength})` } } : {})}
       />

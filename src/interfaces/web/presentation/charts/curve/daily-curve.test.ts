@@ -74,10 +74,10 @@ describe("one curve for a whole history", () => {
 
   it("fits the axis to the days a period shows and to nothing outside it", () => {
     const curve = made();
-    expect(curveExtent(curve, at(20), at(30), false)).toEqual([900, 1200]);
-    expect(curveExtent(curve, at(0), at(9), true)?.[0]).toBe(1000);
-    expect(curveExtent(curve, at(0), at(10), false)?.[1]).toBe(1500);
-    expect(curveExtent(curve, at(12), at(18), false)).toBeNull();
+    expect(curveExtent(curve, at(20), at(30), "value")).toEqual([900, 1200]);
+    expect(curveExtent(curve, at(0), at(10), "invested")).toEqual([1000, 1400]);
+    expect(curveExtent(curve, at(0), at(10), "value")?.[1]).toBe(1500);
+    expect(curveExtent(curve, at(12), at(18), "value")).toBeNull();
   });
 });
 
@@ -111,6 +111,26 @@ describe("a curve drawn in a view", () => {
       expect(line.match(/M/gu)).toHaveLength(2);
       expect(areas).toHaveLength(2);
     }
+  });
+
+  it("begins and ends at the sides of the plot, on the line itself, wherever between two days they fall", () => {
+    const whole = view(0, 10);
+    for (const width of [300, 6]) {
+      const shown = { ...view(2.4, 7.7), plot: { ...plot, width } };
+      const { line, shape } = drawCurve(made(), shown);
+      const places = ends(line);
+      expect(places[0]?.[0]).toBe(plot.left);
+      expect(places.at(-1)?.[0]).toBe(plot.left + width);
+      expect([shape[0]?.start, shape.at(-1)?.end]).toEqual([plot.left, plot.left + width]);
+    }
+    // The cut line is as high at the edge as the whole one is there.
+    const at24 = drawCurve(made(), whole).shape.find(({ start, end }) => start <= 82 && end >= 82);
+    const [a = 0, b = 0, c = 0, d = 0] = at24?.y ?? [];
+    const share = (82 - (at24?.start ?? 0)) / ((at24?.end ?? 1) - (at24?.start ?? 0));
+    const rest = 1 - share;
+    const height = rest ** 3 * a + 3 * rest ** 2 * share * b + 3 * rest * share ** 2 * c + share ** 3 * d;
+    expect(ends(drawCurve(made(), view(2.4, 7.7)).line)[0]?.[1]).toBeCloseTo(height, 1);
+    expect(drawInvested(made(), view(2.4, 10))).toMatch(/^M10\.00,/u);
   });
 
   it("steps net invested on the day money moved", () => {

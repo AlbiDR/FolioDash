@@ -15,11 +15,21 @@ export interface Ring {
   readonly kind: RingKind;
 }
 
-/** Everything a chart draws from its curve. A period and a step change the rings and the view, never the line. */
-export interface CurveScene {
+/** One line of a chart: a value line, or the net invested that belongs to it. */
+export interface CurveLine {
+  /** The series it draws. */
+  readonly id: string;
   readonly curve: DailyCurve;
+  readonly shows: "value" | "invested";
   readonly rings: readonly Ring[];
+}
+
+/** Everything a chart draws from its curves. A period and a step change the rings and the view, never a line. */
+export interface CurveScene {
+  readonly lines: readonly CurveLine[];
   readonly radius: Readonly<Record<RingKind, number>>;
+  /** The lowest value drawn, where the axis starts at zero whatever the lines do. */
+  readonly floor?: number | undefined;
 }
 
 /** Rings that are in both drawings of a change, only in the new one, or only in the old one. */
@@ -38,10 +48,16 @@ function put(node: Element | null | undefined, name: string, value: string): voi
   node.setAttribute(name, value);
 }
 
+/** The elements of one line. */
+interface LineParts {
+  readonly line: Element | null;
+  readonly rings: ReadonlyMap<string, Element>;
+  readonly ringGroups: ReadonlyMap<string, Element>;
+}
+
 /** The elements of a drawing, looked up once for each layer that is rendered. */
 export interface CurveParts {
-  readonly line: Element | null;
-  readonly invested: Element | null;
+  readonly lines: ReadonlyMap<string, LineParts>;
   readonly strength: Element | null;
   readonly strengthStops: readonly Element[];
   readonly layers: readonly Element[];
@@ -49,17 +65,25 @@ export interface CurveParts {
   readonly fill: Element | null;
   readonly fade: Element | null;
   readonly fadeStops: readonly Element[];
-  readonly rings: ReadonlyMap<string, Element>;
-  readonly ringGroups: ReadonlyMap<string, Element>;
 }
 
 export function curveParts(root: Element): CurveParts {
   const all = (query: string): readonly Element[] => [...root.querySelectorAll(query)];
-  const named = (attribute: string): ReadonlyMap<string, Element> =>
-    new Map(all(`[${attribute}]`).map((node) => [node.getAttribute(attribute) as string, node]));
+  const named = (within: Element, attribute: string): ReadonlyMap<string, Element> =>
+    new Map(
+      [...within.querySelectorAll(`[${attribute}]`)].map((node) => [node.getAttribute(attribute) as string, node]),
+    );
   return {
-    line: root.querySelector("[data-curve=value]"),
-    invested: root.querySelector("[data-curve=invested]"),
+    lines: new Map(
+      [...named(root, "data-series")].map(([id, series]) => [
+        id,
+        {
+          line: series.querySelector("[data-curve]"),
+          rings: named(series, "data-ring"),
+          ringGroups: named(series, "data-rings"),
+        },
+      ]),
+    ),
     strength: root.querySelector(".chart-line-strength"),
     strengthStops: all(".chart-line-strength > stop"),
     layers: all(".area-layer"),
@@ -67,8 +91,6 @@ export function curveParts(root: Element): CurveParts {
     fill: root.querySelector(".area-fill"),
     fade: root.querySelector(".chart-area-fade"),
     fadeStops: all(".chart-area-fade > stop"),
-    rings: named("data-ring"),
-    ringGroups: named("data-rings"),
   };
 }
 
@@ -78,26 +100,45 @@ const circle = (x: number, y: number, r: number): string => {
   return `M${(x - r).toFixed(2)},${y.toFixed(2)}a${reach} 0 1,0 ${across},0a${reach} 0 1,0 -${across},0`;
 };
 
+/** How far outside the plot a mark is gone. */
+const GONE = 8;
+
+/** How much of its size a mark has: whole on the plot, and shrinking away just outside it instead of being cut there. */
+function sizeAt(x: number, { plot }: ChartView): number {
+  const outside = Math.max(plot.left - x, x - plot.left - plot.width, 0);
+  return Math.max(0, 1 - Math.max(0, outside - 0.01) / GONE);
+}
+
 /** A change of period under way: what was drawn before it, and how far it is, from 0 to 1. */
 export interface Change {
   readonly before: CurveScene;
   readonly share: number;
 }
 
-function paintRings(parts: CurveParts, scene: CurveScene, view: ChartView, change: Change | null): void {
+function paintRings(
+  parts: LineParts,
+  { id, rings }: CurveLine,
+  radius: CurveScene["radius"],
+  view: ChartView,
+  change: Change | null,
+): void {
+  if (parts.rings.size === 0) return;
   const { x, y } = placedIn(view);
-  const own = new Set(scene.rings.map(({ time }) => time));
-  const old = change === null ? own : new Set(change.before.rings.map(({ time }) => time));
+  const before = change?.before.lines.find((line) => line.id === id)?.rings ?? [];
+  const own = new Set(rings.map(({ time }) => time));
+  const old = change === null ? own : new Set(before.map(({ time }) => time));
   const groups: Readonly<Record<RingGroup, readonly Ring[]>> = {
-    stay: scene.rings.filter(({ time }) => old.has(time)),
-    come: scene.rings.filter(({ time }) => !old.has(time)),
-    leave: change?.before.rings.filter(({ time }) => !own.has(time)) ?? [],
+    stay: rings.filter(({ time }) => old.has(time)),
+    come: rings.filter(({ time }) => !old.has(time)),
+    leave: before.filter(({ time }) => !own.has(time)),
   };
   const share = change?.share ?? 1;
   for (const group of RING_GROUPS) {
     const paths: Record<RingKind, string> = { statement: "", close: "", estimate: "" };
-    for (const { time, value, kind } of groups[group])
-      if (time >= view.time[0] && time <= view.time[1]) paths[kind] += circle(x(time), y(value), scene.radius[kind]);
+    for (const { time, value, kind } of groups[group]) {
+      const size = sizeAt(x(time), view);
+      if (size > 0) paths[kind] += circle(x(time), y(value), radius[kind] * size);
+    }
     for (const kind of RING_KINDS) put(parts.rings.get(`${group}-${kind}`), "d", paths[kind]);
     put(
       parts.ringGroups.get(group),
@@ -127,11 +168,23 @@ function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, 
 /** Draws a scene in a view: the same way at rest and on every frame of a change. */
 export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView, change: Change | null): void {
   const { plot } = view;
-  const drawing = drawCurve(scene.curve, view);
-  put(parts.line, "d", drawing.line);
-  if (parts.invested !== null) put(parts.invested, "d", drawInvested(scene.curve, view));
-  paintShading(parts, drawing, plot.top + plot.height);
-  const strength = parts.strength === null ? null : curveStrength(scene.curve, view);
+  let first: CurveLine | null = null;
+  for (const line of scene.lines) {
+    const own = parts.lines.get(line.id);
+    if (own === undefined) continue;
+    if (line.shows === "invested") {
+      put(own.line, "d", drawInvested(line.curve, view, scene.floor));
+      continue;
+    }
+    // The shading and the quieter stretches belong to the chart's first value line.
+    const shaded = first === null && parts.fill !== null;
+    const drawing = drawCurve(line.curve, view, scene.floor, shaded);
+    put(own.line, "d", drawing.line);
+    paintRings(own, line, scene.radius, view, change);
+    if (shaded) paintShading(parts, drawing, plot.top + plot.height);
+    first ??= line;
+  }
+  const strength = parts.strength === null || first === null ? null : curveStrength(first.curve, view);
   if (strength !== null) {
     put(parts.strength, "x1", plot.left.toFixed(2));
     put(parts.strength, "x2", (plot.left + plot.width).toFixed(2));
@@ -139,7 +192,6 @@ export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView
       put(stop, "stop-opacity", (strength[index] ?? 1).toFixed(3));
     });
   }
-  paintRings(parts, scene, view, change);
 }
 
 /** The offsets of the strength's stops, which never change. */
@@ -153,14 +205,14 @@ export function placeMarks(root: Element, view: ChartView): void {
   const { x, y } = placedIn(view);
   for (const mark of root.querySelectorAll<SVGElement>("[data-mark]")) {
     const [time = NaN, value = NaN] = (mark.dataset["mark"] ?? "").split(" ").map(Number);
-    const outside = time < view.time[0] || time > view.time[1];
+    const size = sizeAt(x(time), view);
     // Rounded as the chart rounds its own positions, so a mark and the reading on it are in exactly one place.
     const place = { x: round(x(time)), y: round(y(value)) };
-    if (outside) mark.setAttribute("visibility", "hidden");
+    if (size === 0) mark.setAttribute("visibility", "hidden");
     else mark.removeAttribute("visibility");
     if (mark instanceof SVGCircleElement) {
       mark.setAttribute("cx", String(place.x));
       mark.setAttribute("cy", String(place.y));
-    } else mark.setAttribute("d", diamond(place, CHECKPOINT_REACH));
+    } else mark.setAttribute("d", diamond(place, CHECKPOINT_REACH * size));
   }
 }

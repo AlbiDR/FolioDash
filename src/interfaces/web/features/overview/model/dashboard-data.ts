@@ -1,3 +1,4 @@
+import type { ChartCurves } from "../../../presentation/charts/curve/daily-curve";
 import type { LineSource } from "./chart/market-points";
 import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
@@ -192,11 +193,15 @@ export function computeFundSeries(
   range: ChartRange,
   /** What one point stands for; Performance steps its own line (`chartLine`). */
   step: Granularity,
+  curves?: ChartCurves,
 ): readonly ChartSeries[] {
   const { dates, funds } = model;
   const colors = fundColors(funds);
   const window = rangeWindow(dates, range, pricedTo(model));
-  const lines = funds.map((fund) => ({ fund, points: fundPoints(model, fund, window, step, isWeeks(range)) }));
+  const lines = funds.map((fund) => ({
+    fund,
+    points: fundPoints(model, fund, window, step, isWeeks(range), curves?.get(fund.isin)),
+  }));
   return [
     ...lines.map(({ fund, points }) => ({
       id: `${fund.isin}-invested`,

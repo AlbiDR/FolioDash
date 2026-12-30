@@ -112,7 +112,8 @@ export function ChartSeriesLayer(props: {
         const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         const scene = props.scene ?? null;
-        const curved = scene !== null && index === 0;
+        const own = scene?.lines.find((line) => line.id === entry.id);
+        const curved = own?.shows === "value";
         // Where the curve is drawn, a mark is put in its place by it, at rest and while the view moves.
         const mark = (point: { readonly time: number; readonly value: number }) =>
           scene === null ? {} : { "data-mark": `${String(point.time)} ${String(point.value)}` };
@@ -125,11 +126,17 @@ export function ChartSeriesLayer(props: {
           >
             {curved ? (
               <>
-                <CurveShapes id={props.id} graded={scene.curve.factual !== null} filled={props.fillFirst} />
+                <CurveShapes
+                  id={props.id}
+                  series={entry.id}
+                  // Many lines keep one strength each: a fund stands out by being picked.
+                  graded={props.many !== true && own.curve.factual !== null}
+                  filled={props.fillFirst}
+                />
                 {ringed && <CurveRings />}
               </>
-            ) : scene !== null && entry.dashed ? (
-              <path class="line" data-curve="invested" fill="none" />
+            ) : own !== undefined ? (
+              <path class="line" data-curve={entry.id} fill="none" />
             ) : (
               <SeriesShapes
                 id={props.id}
@@ -315,12 +322,20 @@ export function ChartInspectionTooltip(props: {
   return <InspectionTooltip anchor={props.anchor} rows={rows} stacked={props.only !== undefined && !compared} />;
 }
 
-/** The plot's rectangle, padded above and to the right for the marks on its edge, that the series are clipped to while the camera moves. */
-export function PlotClip(props: { readonly id: string; readonly plot: ChartGeometry["plot"] }): JSX.Element {
+/**
+ * The rectangle the series are clipped to while a chart moves: the plot, padded above and to the right for the marks on
+ * its edge. Lines drawn from a curve end at the sides by themselves (`ownEdges`), so there the left has room for a mark too.
+ */
+export function PlotClip(props: {
+  readonly id: string;
+  readonly plot: ChartGeometry["plot"];
+  readonly ownEdges?: boolean;
+}): JSX.Element {
   const { x, y, width, height } = clipRect(props.plot);
+  const [side, foot] = props.ownEdges === true ? [10, 2] : [0, 0];
   return (
     <clipPath id={props.id}>
-      <rect x={x} y={y} width={width} height={height} />
+      <rect x={x - side} y={y} width={width + side} height={height + foot} />
     </clipPath>
   );
 }

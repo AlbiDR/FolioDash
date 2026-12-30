@@ -5,7 +5,8 @@ import type { ChartPoint, ChartSeries } from "../../../../presentation/charts/li
 import type { RangeWindow } from "./chart-range";
 import type { Granularity } from "./chart-points";
 import type { LineSource } from "./market-points";
-import { chartLine } from "./step-points";
+import { chartCurves, chartPoints } from "./step-points";
+import type { ChartCurves, DailyCurve } from "../../../../presentation/charts/curve/daily-curve";
 import type { OverviewFund, OverviewModel } from "../overview-model";
 
 interface FundPoints {
@@ -68,6 +69,20 @@ export function fundLine(
   return { paths, series, observations: series };
 }
 
+/** What a fund's days after its newest statement are drawn from: its prices, and what is invested meanwhile. */
+const pricesOf = (fund: OverviewFund) => ({
+  line: fund.marketValue,
+  invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null,
+});
+
+/** Every fund's one curve over its whole history, by ISIN: the line of the fund's own page. */
+export function fundCurves(model: Pick<OverviewModel, "dates" | "months" | "funds">): ChartCurves {
+  return chartCurves(
+    model,
+    model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(fund) })),
+  );
+}
+
 /**
  * One fund's two lines on Value of each fund: its statements inside the range, and its newest published price, where the
  * figures beside the chart stand. A range that begins between two statements begins on the fund's first price inside it;
@@ -80,15 +95,16 @@ export function fundPoints(
   window: RangeWindow,
   step: Granularity,
   everyDay: boolean,
+  /** The fund's curve, which its estimates are read on. */
+  curve?: DailyCurve,
 ): FundPoints {
   const { dates, now } = model;
   if (step !== "day") {
-    const { series } = chartLine(
-      model,
-      fundLine(model, fund, window.start),
-      { line: fund.marketValue, invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null },
-      { from: window.from, step },
-    );
+    const series = chartPoints(model, fundLine(model, fund, window.start), pricesOf(fund), {
+      from: window.from,
+      step,
+      curve,
+    });
     return { value: series[0]?.points ?? [], invested: series[1]?.points ?? [] };
   }
   const values = fund.plotted?.values ?? fund.values;

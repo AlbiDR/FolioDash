@@ -60,6 +60,8 @@ export interface ChartLayout {
    * zero start is the honest baseline.
    */
   readonly zeroFloor?: boolean;
+  /** Place the points and draw no line through them, for a chart that draws its lines from curves (curve/). */
+  readonly pointsOnly?: boolean;
   /**
    * Fit the value axis to these lines alone, by id, from the lowest to the highest value among them, whatever
    * `includeZero` and `zeroFloor` say for the whole chart. The other lines keep their exact place on that axis, which may
@@ -288,7 +290,7 @@ export function computeLineChart(series: readonly ChartSeries[], layout: ChartLa
     );
   };
   const draw = (entry: ChartSeries, run: readonly PlottedPoint[]): string | null => {
-    if (run.length < 2 || entry.markers === true) return null;
+    if (run.length < 2 || entry.markers === true || layout.pointsOnly === true) return null;
     if (entry.dashed === true || entry.muted === true) return stepped(run);
     // The curve needs strictly increasing x; two observations on one spot are joined straight instead.
     const increasing = run.every((point, index) => index === 0 || point.x > (run[index - 1] as PlottedPoint).x);

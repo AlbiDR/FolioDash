@@ -5,10 +5,15 @@ import { dayLabel, euroLabel, euroAxisLabel, monthLabel, modelObservationName } 
 import type { Granularity } from "./model/chart/chart-points";
 import { type dashboardFor, fundSeriesFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
+import { fundCurves } from "./model/chart/fund-lines";
+import { memoizeLast } from "../../shared/memo";
 import type { ReturnsYear } from "./model/returns-grid";
 import { FundLegend } from "./fund-legend";
 import { MonthlyChangeCard } from "./monthly-change-card";
 import { ReturnsCard } from "./returns-card";
+
+/** The remembered curves: a period and a step only look at another part of them. */
+const fundCurvesFor = memoizeLast((model: OverviewModel) => fundCurves(model));
 
 /**
  * Value of each fund is drawn to this card height beside Month on month gain, which is never taller than this with
@@ -27,6 +32,7 @@ export function AnalysisSection(props: {
   readonly years: readonly ReturnsYear[];
 }): JSX.Element {
   const { bars, years } = props;
+  const curves = fundCurvesFor(props.model);
   return (
     <section class="cell-12 dashboard-analysis" aria-label="Trends">
       <div class="dash analysis-grid">
@@ -40,7 +46,8 @@ export function AnalysisSection(props: {
             updateKey={props.range}
             title="Value of each fund"
             description="One solid line per fund showing its value over time, and a faint dotted line in the same color for the money invested in it. A fund that was not held leaves a gap."
-            series={fundSeriesFor(props.model, props.range, props.step)}
+            series={fundSeriesFor(props.model, props.range, props.step, curves)}
+            curves={curves}
             zeroFloor
             inspectionTooltip="line"
             figures={({ picked }) => <FundLegend funds={props.model.funds} picked={picked} />}

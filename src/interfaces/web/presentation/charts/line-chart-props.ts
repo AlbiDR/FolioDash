@@ -1,4 +1,4 @@
-import type { DailyCurve } from "./curve/daily-curve";
+import type { ChartCurves } from "./curve/daily-curve";
 import type { ComponentChildren, JSX } from "preact";
 import type { ChartRangeChoice } from "./chart-controls";
 import type { ChartIntervalChoice } from "./choices/line-options";
@@ -31,10 +31,10 @@ export interface LineChartProps {
   readonly closeUp?: boolean;
   readonly series: readonly ChartSeries[];
   /**
-   * The chart's value line day by day over its whole history (curve/daily-curve.ts). A period is then a view of this one
-   * line, which the period and the step never change.
+   * The chart's value lines day by day over their whole history (curve/daily-curve.ts), by series id. A period is then a
+   * view of these lines, which the period and the step never change.
    */
-  readonly curve?: DailyCurve | null | undefined;
+  readonly curves?: ChartCurves | undefined;
   readonly estimatedIntervals?: readonly EstimatedGapPath[];
   readonly estimateObservations?: readonly ChartSeries[];
   /**

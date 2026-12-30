@@ -12,12 +12,12 @@ function anchorsOf(path: EstimatedGapPath): readonly CurvePoint[] {
     : path.days.map(({ time, cents }) => ({ x: time, y: centsToEuros(cents) }));
 }
 
-/** Values used only to set the axes; this series is never rendered or exposed as recorded data. */
+/** A series of values used only to set the axes; it is never rendered or exposed as recorded data. */
+export const EXTENTS = { id: "estimated-extents", label: "", muted: true } as const;
+
 export function estimateExtents(paths: readonly EstimatedGapPath[], observations: readonly ChartSeries[]): ChartSeries {
   return {
-    id: "estimated-extents",
-    label: "",
-    muted: true,
+    ...EXTENTS,
     points: [
       ...observations.flatMap((series) => series.points),
       ...paths.flatMap((path) => [
@@ -50,6 +50,8 @@ export function estimatedInspection(
   paths: readonly EstimatedGapPath[],
   geometry: ChartGeometry,
   time: number | undefined,
+  /** What the value line reads on a day without a recorded value; the filled line of these paths unless given. */
+  read: (time: number) => number | null = (day) => filledValue(paths, observations, day),
 ): readonly PlottedSeries[] {
   if (time === undefined) return series;
   const gap = estimatedGapAt(paths, time);
@@ -64,11 +66,7 @@ export function estimatedInspection(
     const held = entry.id === "invested" && gap !== null ? (gap.heldNetInvestedCents ?? null) : null;
     const value =
       recorded?.value ??
-      (entry.id === "value" && gap !== null
-        ? (filledValue(paths, observations, time) ?? NaN)
-        : held === null
-          ? null
-          : centsToEuros(held));
+      (entry.id === "value" && gap !== null ? (read(time) ?? NaN) : held === null ? null : centsToEuros(held));
     if (value === null || !Number.isFinite(value)) return entry;
     const at = estimateCoordinates(geometry, time, value);
     if (at === null) return entry;
