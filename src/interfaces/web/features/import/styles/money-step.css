@@ -1,6 +1,7 @@
 /* ---------- Bought or sold (manual/money-step.tsx) ----------
  * The bank's file over everything, then the last statement on the left and the question on the right. In a narrow sheet the
- * question comes first and the card follows it. */
+ * question comes first and the card follows it. The step puts them in the page in the same order (`useColumnCount`); the
+ * order here holds the place until the width is measured. */
 .manual-entry {
   container: manual-entry / inline-size;
 }

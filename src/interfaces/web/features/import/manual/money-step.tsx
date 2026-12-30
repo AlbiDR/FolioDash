@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useId } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import type { Snapshot } from "../../../../../core/portfolio/ledger";
 import { formatDayMonth } from "../../../../../core/values/iso-date";
@@ -9,6 +9,7 @@ import { PickMany } from "../../../shared/controls/choices/pick-many";
 import { Notice } from "../../../shared/controls/notice";
 import { LiveStatus } from "../../../shared/controls/live-status";
 import { YesOrNo } from "../../../shared/controls/choices/yes-or-no";
+import { useColumnCount } from "../../../shared/motion/column-count";
 import { ShowWhen } from "../../../shared/ui/show-when";
 import { bySize, type FundColors, FundMark, LastStatementCard } from "./last-statement-card";
 import type { ManualDraft, ManualPath } from "./manual-path";
@@ -38,6 +39,14 @@ export function MoneyStep(props: {
 }): JSX.Element {
   const { draft, path, refused, last } = props;
   const id = useId();
+  const step = useRef<HTMLFormElement>(null);
+  // The card stands before the question beside it, and after the question above it, so it is read where it is seen.
+  // It changes place after the browser has measured, since a new card inside that measuring would be measured in it too.
+  const columns = useColumnCount(step);
+  const [beside, setBeside] = useState(false);
+  useEffect(() => {
+    setBeside(columns > 1);
+  }, [columns]);
   const question =
     last === undefined ? "Your first statement" : `Did you buy or sell since ${formatDayMonth(last.date)}?`;
   const waiting = refused ? path.waiting : {};
@@ -48,8 +57,13 @@ export function MoneyStep(props: {
     "aria-invalid": waiting[part] === undefined ? undefined : ("true" as const),
     "aria-describedby": waiting[part] === undefined ? undefined : `${id}-${part}`,
   });
+  // A key for each place draws the card anew there. One key would let the question be lifted instead, and lose its focus.
+  const card = last !== undefined && (
+    <LastStatementCard key={beside ? "beside" : "below"} last={last} held={held} colors={props.colors} />
+  );
   return (
     <form
+      ref={step}
       class="money-step"
       noValidate
       onSubmit={(event) => {
@@ -58,8 +72,8 @@ export function MoneyStep(props: {
       }}
     >
       {props.file}
-      {last !== undefined && <LastStatementCard last={last} held={held} colors={props.colors} />}
-      <div class="money-question">
+      {beside && card}
+      <div key="question" class="money-question">
         <header>
           <h3 id={props.headingId} tabIndex={-1}>
             {question}
@@ -160,6 +174,7 @@ export function MoneyStep(props: {
           Continue
         </Button>
       </div>
+      {!beside && card}
     </form>
   );
 }

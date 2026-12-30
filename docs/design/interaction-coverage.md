@@ -239,8 +239,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 66348e44d696-1 | [fresh-card.tsx:109](../../src/interfaces/web/features/import/manual/fresh-card.tsx#L109) | button / action | {'Remove ${name} from this entry'} | SOURCE CLASSIFIED; STATES OPEN |
 | 231cc2dc83db-1 | [kept-entry.tsx:30](../../src/interfaces/web/features/import/manual/kept-entry.tsx#L30) | button / action | Start over | SOURCE CLASSIFIED; STATES OPEN |
 | d9986220a935-1 | [manual-panel.tsx:61](../../src/interfaces/web/features/import/manual/manual-panel.tsx#L61) | button / action | Use an Excel file instead | SOURCE CLASSIFIED; STATES OPEN |
-| a7e1d2a8edc3-1 | [money-step.tsx:146](../../src/interfaces/web/features/import/manual/money-step.tsx#L146) | button / action | Type this older month | SOURCE CLASSIFIED; STATES OPEN |
-| 577b0d6ef857-1 | [money-step.tsx:159](../../src/interfaces/web/features/import/manual/money-step.tsx#L159) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| a7e1d2a8edc3-1 | [money-step.tsx:160](../../src/interfaces/web/features/import/manual/money-step.tsx#L160) | button / action | Type this older month | SOURCE CLASSIFIED; STATES OPEN |
+| 577b0d6ef857-1 | [money-step.tsx:173](../../src/interfaces/web/features/import/manual/money-step.tsx#L173) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | c44f4b69bcde-1 | [value-row.tsx:72](../../src/interfaces/web/features/import/manual/value-row.tsx#L72) | button / action | {'I sold all of ${fund.name}'} | SOURCE CLASSIFIED; STATES OPEN |
 | da12bd36fc33-1 | [value-row.tsx:87](../../src/interfaces/web/features/import/manual/value-row.tsx#L87) | button / action | {'Add the shares of ${fund.name}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 45ffce3c0e9c-1 | [values-step.tsx:133](../../src/interfaces/web/features/import/manual/values-step.tsx#L133) | button / action | Undo removal | SOURCE CLASSIFIED; STATES OPEN |

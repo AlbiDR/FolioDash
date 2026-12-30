@@ -81,7 +81,7 @@ Four pages stay the home of their own subject, and this one only points to them:
 - **UI-32. Words shorten before anything moves or is cut** ([Length Stages](components.md#length-stages)). Every length means the same. _Lengths swapped or stored by hand are checked; the meaning is by eye._
 - **UI-33. Money is never shortened, clipped or cut.** _An amount in a stage is checked; clipping and cutting are by eye._
 - **UI-34. A list or group changes length together.** _By eye._
-- **UI-35. An amount and its percentage stay on one line.** _By eye, once SignedPair is used._
+- **UI-35. An amount and its percentage stay on one line.** _By eye. SignedPair does it._
 - **UI-36. Dates are day first,** with no comma after the weekday. _By eye._
 - **UI-37. Amounts look like `12˙345,67€`.** Typing accepts a comma or a period for the decimals. _Who may write the mark is tested._
 - **UI-38. A missing value is a dash with a reason,** never a zero. _By eye._
@@ -140,6 +140,4 @@ The list is [window-widths.ts](../../src/interfaces/web/shared/ui/window/window-
 
 Where the app does not follow its own rules yet:
 
-- **UI-41:** in a narrow sheet, the first step of a typed statement shows the question first, while the last statement comes first in the page.
-- **UI-10:** the styles still give a percentage that is exactly zero or unknown a gray pill beside its amount.
 - **UI-3:** `--space-group` and `--space-section` are defined and never used.

@@ -130,3 +130,38 @@ it("takes today or yesterday in one press, and opens the calendar for another da
   await press(host, "Other");
   expect(field(host, "#manual-date").value).toBe(addDays(todayOnDevice(), -1));
 });
+
+/** Whether what is higher or further left on the screen also comes first in the page. */
+const readAsSeen = (): boolean => {
+  const question = host.querySelector(".money-question");
+  if (question === null) throw new Error("No question");
+  const [seen, asked] = [card().getBoundingClientRect(), question.getBoundingClientRect()];
+  const cardSeenFirst = seen.top < asked.bottom && seen.left < asked.left;
+  const cardReadFirst = (card().compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  return cardSeenFirst === cardReadFirst;
+};
+
+it("reads the card and the question in the order they are seen, and keeps the focus when the width changes", async () => {
+  const warnings: string[] = [];
+  const heard = (event: ErrorEvent): void => {
+    warnings.push(event.message);
+    event.preventDefault();
+  };
+  window.addEventListener("error", heard);
+  await page.viewport(1280, 1200);
+  await draw(3);
+  await expect.poll(() => card().nextElementSibling?.className).toBe("money-question");
+  expect(readAsSeen()).toBe(true);
+  const yes = host.querySelector<HTMLElement>(".yes-or-no button");
+  yes?.focus();
+  await page.viewport(390, 1200);
+  await expect.poll(() => card().previousElementSibling?.className).toBe("money-question");
+  expect(readAsSeen()).toBe(true);
+  expect(document.activeElement).toBe(yes);
+  await page.viewport(1280, 1200);
+  await expect.poll(() => card().nextElementSibling?.className).toBe("money-question");
+  expect(readAsSeen()).toBe(true);
+  expect(document.activeElement).toBe(yes);
+  window.removeEventListener("error", heard);
+  expect(warnings).toEqual([]);
+});

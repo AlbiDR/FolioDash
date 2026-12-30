@@ -4,7 +4,7 @@ import { ratio, statementAmounts } from "../../../../../core/portfolio/metrics";
 import { formatDateBrief } from "../../../../../core/values/iso-date";
 import { ShareBar } from "../../../presentation/charts/share/share-bar";
 import { countOf } from "../../../presentation/count-text";
-import { Percent, Signed } from "../../../presentation/figures/signed-figures";
+import { Percent, SignedPair } from "../../../presentation/figures/signed-figures";
 import { type FundColor, fundClass, fundStyle } from "../../../presentation/fund-color";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { Card } from "../../../shared/controls/cards/card";
@@ -63,7 +63,7 @@ export function LastStatementCard(props: {
         <div>
           <dt class="hero-line">Total gain</dt>
           <dd>
-            <Signed cents={gain} /> <Percent ratio={ratio(gain, invested)} signed />
+            <SignedPair cents={gain} ratio={ratio(gain, invested)} />
           </dd>
         </div>
       </Stratum>

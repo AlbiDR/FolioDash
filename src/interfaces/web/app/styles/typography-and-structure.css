@@ -85,17 +85,6 @@ p {
   block-size: var(--icon-empty);
 }
 
-.pill {
-  display: inline-block;
-  padding: 0.1rem var(--space-2);
-  border-radius: var(--shape-full);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  background: var(--color-surface-2);
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* An amount and its percentage (`SignedPair`): one line at every width, on one baseline. */
 .figure-pair {
   display: inline-flex;
@@ -111,20 +100,6 @@ p {
 
 :is(strong, h4) {
   font-weight: var(--weight-semibold);
-}
-
-.pill.gain,
-.pill.loss {
-  padding-inline: 0;
-  background: transparent;
-}
-
-.pill.gain {
-  color: var(--color-gain);
-}
-
-.pill.loss {
-  color: var(--color-loss);
 }
 
 .gain {
