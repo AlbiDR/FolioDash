@@ -70,7 +70,7 @@ export function expenseParts(track) {
   set("Status", [["Recorded", "status-done"], ["Not entered", "status-open"], ["Needs review", "status-review"], ["Note", "status-idle"], ["New", "status-new"]].map(([kind, shape]) => {
     const f = frame(null, { name: "Kind=" + kind, layout: "h", sizingH: "hug", gap: "space/1" });
     statusMark(f, shape);
-    stl.push(text(f, kind === "Note" ? "Estimate" : kind, "caption/regular", kind === "Needs review" ? "color/warning" : "color/muted", { name: "Label" }));
+    stl.push(text(f, { Note: "Estimate", Recorded: "Complete", "Needs review": "Incomplete" }[kind] ?? kind, "caption/regular", kind === "Needs review" ? "color/warning" : "color/muted", { name: "Label" }));
     return f;
   }), 5);
   prop("Label", stl);
@@ -97,7 +97,7 @@ export function expenseParts(track) {
     const f = day(open, state, { name: `Open=${open}, Interaction=${state}`, w: 296, layout: "h", gap: "space/2", pad: ["space/2", "space/3"], cross: "center", radius: "shape/md" });
     const l = frame(f, { name: "Day", layout: "v", gap: "space/1", sizingH: "fill" });
     dd.push(text(l, "17 November 2026", "small/semibold", "color/text", { name: "Date" }));
-    instance(l, C.Status, { Kind: "Recorded", Label: "Recorded" });
+    instance(l, C.Status, { Kind: "Recorded", Label: "Complete" });
     da.push(text(f, "11,80€", "small/semibold", "color/text", { name: "Amount" }));
     icon(f, "chevron", "size/icon-small", "color/muted");
     return f;
@@ -134,7 +134,7 @@ export function expenseParts(track) {
     const wide = layout === "Desktop", f = deepCard(null, "Layout=" + layout, { w: wide ? 360 : 358 });
     const small = (into, s) => text(into, s, "caption/regular", "color/hero-muted", { fill: true });
     const top = stratum(f, 0, wide);
-    text(top, "Total yearly", "lead/semibold", "color/on-hero", { name: "Name" });
+    text(top, "Year total", "lead/semibold", "color/on-hero", { name: "Name" });
     const total = frame(top, { name: "Total", layout: "v", gap: "space/1" });
     text(total, "174,20€", wide ? "display-wide/semibold" : "display/semibold", "color/on-hero", { name: "Figure" });
     small(total, "All recorded amounts in this year. Includes known amounts from 1 incomplete day.");

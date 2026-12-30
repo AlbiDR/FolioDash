@@ -117,7 +117,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
             {entryStatus.partial && (
               <StatusTag class="expense-state" tone="review">
                 {/* One text, or its picture would lay the pieces out side by side. */}
-                {`${countOf(missingRequired, "daily cost needs", "daily costs need")} review`}
+                {`${countOf(missingRequired, "daily cost")} missing`}
               </StatusTag>
             )}
             {/* Every complete day keeps its room, so an empty place tells nothing about a hidden total. */}
@@ -172,7 +172,7 @@ export function ExpenseEntryForm(p: { readonly shared: ExpenseShared }): JSX.Ele
                         ? "Save added expenses"
                         : entryStatus.complete
                           ? "Save day"
-                          : "Save partial day"
+                          : "Save incomplete day"
                 }
                 busyLabel="Saving…"
                 saved={x.saved}

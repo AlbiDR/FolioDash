@@ -47,9 +47,9 @@ export function missingCostWords(missing: number): StagedWords {
 export function labelFor(kind: ReturnType<typeof expenseDayKind>): string {
   switch (kind) {
     case "complete":
-      return "Recorded";
+      return "Complete";
     case "partial":
-      return "Needs review";
+      return "Incomplete";
     case "no-work":
       return "No onsite work";
     case "future":
@@ -80,7 +80,7 @@ export function dayTone(
 export function weekLabelFor(kind: ReturnType<typeof expenseDayKind>): string {
   switch (kind) {
     case "complete":
-      return "Recorded";
+      return "Complete";
     case "no-work":
       return "No onsite work";
     case "not-entered":

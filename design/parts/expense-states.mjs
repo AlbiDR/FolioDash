@@ -20,7 +20,7 @@ export function expenseStateParts() {
     const day = frame(line, { name: "Day", layout: "v", gap: "space/1" });
     const row = (name, o = {}) => frame(day, { name, layout: "h", gap: "space/2", ...o });
     const count = (p) => counts.push(text(p, "2 of 3 daily costs", "caption/regular", "color/muted", { name: "Count" }));
-    const chip = (p) => instance(p, C.Status, { Kind: "Needs review", Label: "1 daily cost needs review" });
+    const chip = (p) => instance(p, C.Status, { Kind: "Needs review", Label: "1 daily cost missing" });
     const head = row("Head", wide ? {} : { main: "spaceBetween" });
     labels.push(text(head, "Recorded so far", "small/semibold", "color/muted", { name: "Label" }));
     if (wide) count(head);

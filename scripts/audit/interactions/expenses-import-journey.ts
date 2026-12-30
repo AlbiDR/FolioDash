@@ -29,20 +29,20 @@ export async function expensesImportJourney({
   await survey("Expenses / desktop / initial and disclosures");
   if (
     (await evaluate(
-      "![...document.querySelectorAll('.expense-week-list button')].some(b=>b.querySelector('.day-row-state').textContent==='Recorded')",
+      "![...document.querySelectorAll('.expense-week-list button')].some(b=>b.querySelector('.day-row-state').textContent==='Complete')",
     )) === true
   ) {
     await evaluate("document.querySelector('.expense-week-controls button[aria-label=\"Previous week\"]').click()");
     await waitFor(
       async () =>
         (await evaluate(
-          "[...document.querySelectorAll('.expense-week-list button')].some(b=>b.querySelector('.day-row-state').textContent==='Recorded')",
+          "[...document.querySelectorAll('.expense-week-list button')].some(b=>b.querySelector('.day-row-state').textContent==='Complete')",
         )) === true,
-      "a recorded synthetic workday in the previous week",
+      "a complete synthetic workday in the previous week",
     );
   }
   await evaluate(
-    "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.day-row-state').textContent==='Recorded').click()",
+    "[...document.querySelectorAll('.expense-week-list button')].find(b=>b.querySelector('.day-row-state').textContent==='Complete').click()",
   );
   await delay(WAIT.click);
   await evaluate(

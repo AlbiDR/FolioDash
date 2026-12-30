@@ -144,7 +144,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
           {weekHasConflict
             ? "Resolve this week’s conflicting versions before its total can be shown."
             : "Known amounts only."}
-          {weekPartial > 0 ? ` ${countOf(weekPartial, "day needs", "days need")} review.` : " Zero-cost days count."}
+          {weekPartial > 0 ? ` ${countOf(weekPartial, "day is", "days are")} incomplete.` : " Zero-cost days count."}
         </p>
       </div>
       <ShowWhen value={report.partialDays > 0 || conflicts.length > 0}>

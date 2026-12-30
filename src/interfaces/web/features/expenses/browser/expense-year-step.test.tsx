@@ -182,7 +182,7 @@ it("the words of the save panel go with one more cost, and its total and the typ
   type(1, "7");
   await rendered();
   await ended();
-  expect(find(".expense-entry-completeness").textContent).toContain("1 daily cost needs review");
+  expect(find(".expense-entry-completeness").textContent).toContain("1 daily cost missing");
   type(2, "3");
   await rendered();
   hold(0);

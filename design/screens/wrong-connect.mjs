@@ -64,7 +64,7 @@ export const signIn = [
     safe(p, c.phone, { mark: "warning", answer: "Your sheet is empty", more: "It holds no statements, and this device has no copy to restore.", button: "Sync now", counts: ["0", "0"] });
   }], ["Statuses", (p, c) => {
     const s = card(c, p, "Statuses");
-    for (const [kind, label] of [["Recorded", "Recorded"], ["Needs review", "Needs review"], ["Not entered", "Not entered"], ["New", "New"], ["Note", "Estimate"]])
+    for (const [kind, label] of [["Recorded", "Complete"], ["Needs review", "Incomplete"], ["Not entered", "Not entered"], ["New", "New"], ["Note", "Estimate"]])
       instance(s, C.Status, { Kind: kind, Label: label });
   }]],
 ];

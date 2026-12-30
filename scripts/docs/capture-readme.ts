@@ -80,7 +80,7 @@ async function capture(
     // Previous steps one calendar day, so from a weekend or a Monday it takes up to three steps back to the last synthetic recorded workday.
     for (let step = 0; step < 4; step++) {
       if (
-        (await evaluate("document.querySelector('.expense-entry .expense-state')?.textContent === 'Recorded'")) === true
+        (await evaluate("document.querySelector('.expense-entry .expense-state')?.textContent === 'Complete'")) === true
       )
         break;
       await evaluate("document.querySelector('.expense-date-controls button')?.click()");
@@ -89,7 +89,7 @@ async function capture(
     await waitFor(
       async () =>
         (await evaluate(
-          "document.querySelectorAll('.expense-fields input').length === 5 && document.querySelector('.expense-entry .expense-state')?.textContent === 'Recorded'",
+          "document.querySelectorAll('.expense-fields input').length === 5 && document.querySelector('.expense-entry .expense-state')?.textContent === 'Complete'",
         )) === true,
       "a complete synthetic workday",
     );

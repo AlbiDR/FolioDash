@@ -14,7 +14,8 @@ const note = (p, s, o = {}) => text(p, s, "caption/regular", "color/muted", { fi
 const whole = (t) => fix(t, undefined, { wrapStyle: "pretty" }); // as the app: no word alone on the last line
 const divider = (p) => rect(p, { name: "Divider", fill: "edge/divider", w: 100, h: 1, sizingH: "fill" });
 const row = (p, name, o = {}) => frame(p, { name, layout: "h", gap: "space/2", cross: "min", ...o });
-const status = (p, kind, label = kind) => instance(p, C.Status, { Kind: kind, Label: label });
+const SAYS = { Recorded: "Complete", "Needs review": "Incomplete" }; // what a day's mark says, unless its place says more
+const status = (p, kind, label = SAYS[kind] ?? kind) => instance(p, C.Status, { Kind: kind, Label: label });
 
 export const RECORD = [["17 November 2026", "11,80€"], ["16 November 2026", "12,05€"], ["13 November 2026", "0,00€"], ["12 November 2026", "24,55€"],
   ["10 November 2026", "10,90€", true], ["9 November 2026", "13,30€"], ["6 November 2026", "13,55€"], ["4 November 2026", "14,05€"],
@@ -46,7 +47,7 @@ export function days(parent, list, width, columns) {
  * save [label, state, kind], words. Everything the day form can say about itself is one of these.
  */
 export function savePanel(parent, wide, width, p = {}) {
-  const { label = "Recorded so far", amount = "-", count = "0 of 3 daily costs", chip, none = "No costs today", noneState = "Rest", save = ["Save partial day", "Disabled"], words } = p;
+  const { label = "Recorded so far", amount = "-", count = "0 of 3 daily costs", chip, none = "No costs today", noneState = "Rest", save = ["Save incomplete day", "Disabled"], words } = p;
   const i = instance(parent, C["Save panel"], { Layout: wide ? "Desktop" : "Phone", Label: label, Amount: amount, Count: count, Words: words ?? " " }, full);
   if (chip) kind(i, ...chip); else fix(i, { name: "Status" }, { visible: false });
   if (words === undefined) fix(i, { name: "Words", type: "TEXT" }, { visible: false });
@@ -141,7 +142,7 @@ export function week(parent, width, phone, box, o = {}) {
   return s;
 }
 
-const AVERAGES = [["Average daily", "13,61€", "12 recorded days, zero-cost days included"], ["Average weekly", "56,45€", "1 completed eligible week"], ["Average monthly", "-", "No eligible completed month yet"]];
+const AVERAGES = [["Daily average", "13,61€", "12 complete days, zero-cost days included"], ["Weekly average", "56,45€", "1 completed eligible week"], ["Monthly average", "-", "No eligible completed month yet"]];
 /** o: tag, list, look: "hidden" (masked, one plain bar, no shares) or "conflict" (nothing can be added up). */
 export function averages(parent, width, phone, box, o = {}) {
   const { tag = "Completed periods", list = AVERAGES, look } = o, shut = look === "hidden" ? MASK : look === "conflict" ? "-" : null;

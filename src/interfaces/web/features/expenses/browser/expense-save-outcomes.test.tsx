@@ -30,7 +30,7 @@ type Answer = () => ExpenseSaveOutcome | Promise<ExpenseSaveOutcome>;
 
 describe("saving a day", () => {
   const CHECK = "Check save outcome";
-  const SAVE = "Save partial day";
+  const SAVE = "Save incomplete day";
   const locks: boolean[] = [];
   const checking: boolean[] = [];
 
@@ -139,7 +139,7 @@ describe("a readable tab that turns out to be behind the saved records", () => {
   it("takes the place of Saved when the news comes, and gives it back once the tab is refreshed", async () => {
     await draw(false);
     await type(host, "#expense-0", "12,50");
-    await press(host, "Save partial day");
+    await press(host, "Save incomplete day");
     await expect.poll(said).toBe(SAVED);
     await draw(true);
     await expect.poll(said).toBe(BEHIND);
@@ -157,7 +157,7 @@ describe("a readable tab that turns out to be behind the saved records", () => {
     const answer = EXPENSE_OUTCOMES[status];
     await draw(true, { answer });
     await type(host, "#expense-0", "12,50");
-    await press(host, "Save partial day");
+    await press(host, "Save incomplete day");
     await expect.poll(said).toContain("message" in answer ? answer.message : "missing");
     expect(said()).not.toContain("saved entries");
   });

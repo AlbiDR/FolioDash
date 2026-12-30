@@ -24,7 +24,7 @@ beforeEach(async () => {
           <DayRow
             date={<ShortDate date={date} />}
             tone="done"
-            state="Recorded"
+            state="Complete"
             amount="12,05€"
             pressed={index === 0}
             disabled={false}
@@ -45,7 +45,7 @@ afterEach(() => {
 const rows = (): HTMLElement[] => [...host.querySelectorAll<HTMLElement>("button")];
 
 it("names the day, its state and its amount, and says which day is open", () => {
-  expect(rows().map((row) => row.textContent)).toEqual(["Mon 16Recorded12,05€", "Tue 17Recorded12,05€"]);
+  expect(rows().map((row) => row.textContent)).toEqual(["Mon 16Complete12,05€", "Tue 17Complete12,05€"]);
   expect(rows().map((row) => row.getAttribute("aria-pressed"))).toEqual(["true", "false"]);
   rows()[1]?.click();
   expect(picked).toHaveBeenCalledOnce();
@@ -59,5 +59,5 @@ it("stands as a row under a row on a wide screen and as a tile beside a tile on 
   expect(right?.left).toBeGreaterThan(left?.right ?? Infinity);
   expect(right?.top).toBe(left?.top);
   // The word leaves the tile for the eye only: it is still in the button's name.
-  expect(rows()[0]?.textContent).toContain("Recorded");
+  expect(rows()[0]?.textContent).toContain("Complete");
 });

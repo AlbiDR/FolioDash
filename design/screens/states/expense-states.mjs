@@ -24,7 +24,7 @@ const version = (values) => LABELS.map((l, i) => [l, values[i] ?? "Blank"]);
 
 // ---------- one day, from empty to saved ----------
 export const TYPED = { tag: ["Needs review", "Unsaved changes"], values: ["2,40", "8,50"], foot: DRAFT, after: discard,
-  panel: { amount: "10,90€", count: "2 of 3 daily costs", chip: ["Needs review", "1 daily cost needs review"], none: null, save: ["Save partial day"] } };
+  panel: { amount: "10,90€", count: "2 of 3 daily costs", chip: ["Needs review", "1 daily cost missing"], none: null, save: ["Save incomplete day"] } };
 
 /** The form under the panel that stays in reach: a phone always, any width while a draft is open. */
 function pinned(p, c) {
@@ -53,7 +53,7 @@ const ANSWERS = [
 ];
 const list = (all) => (p, c) => all.forEach(([caption, o]) => { hint(p, caption); panel(p, c, o); if (o.under) hint(p, o.under); });
 
-const SAVES = [["Save partial day", "Disabled"], ["Save partial day"], ["Save day"], ["Save added expenses"], ["Review correction"], ["Save resolution"], ["Saving…", "Busy"], ["Show amounts to edit"]];
+const SAVES = [["Save incomplete day", "Disabled"], ["Save incomplete day"], ["Save day"], ["Save added expenses"], ["Review correction"], ["Save resolution"], ["Saving…", "Busy"], ["Show amounts to edit"]];
 
 const UNREAD = ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20"].map((d) => [d, "-", "Not checked"]);
 const note = (body, days = []) => (s, inner) => message({ phone: inner < 600 }, s, "Info", { body, actions: days.map((d) => [d]) });
@@ -62,7 +62,7 @@ export const dayEntry = [
   [["A day with typed amounts: the running total, and what is still missing", day(TYPED), DAY],
    ["The same day in the week: the open day is tinted", (p, c) => week(p, c.width, c.phone, fixed(c)), SIDE]],
   [["The panel stays in reach while the form moves under it", pinned, DAY], ["The panel, for every kind of day", list(PANELS), SIDE]],
-  [["An amount that cannot be read: only its box grows, and there is no total", day({ ...TYPED, values: ["2,40", { wrong: "8.50" }, "2,40"], panel: { ...TYPED.panel, amount: "-", save: ["Save partial day", "Disabled"] } }), DAY],
+  [["An amount that cannot be read: only its box grows, and there is no total", day({ ...TYPED, values: ["2,40", { wrong: "8.50" }, "2,40"], panel: { ...TYPED.panel, amount: "-", save: ["Save incomplete day", "Disabled"] } }), DAY],
    ["The save button's words, from nothing typed to hidden amounts", (p, c) => { const s = card(c, p, "Save button"); SAVES.forEach(([label, state]) => button(c, s, label, { kind: "Accent", state })); }, SIDE]],
   [["A saved day, opened again", day({ day: "Tue 17 November 2026", iso: "2026-11-17", tag: ["Recorded"], values: ["2,40", "7,00", "2,40"], foot: "This entry is saved.",
     panel: { label: "Day total", amount: "11,80€", count: "3 of 3 daily costs", none: null, save: ["Save added expenses", "Disabled"] } }), DAY],
@@ -153,7 +153,7 @@ export function yearHead(p, phone, chosen, years, hover) {
   const strip = frame(box, { name: "Years", layout: "h", gap: "space/2", sizingH: "hug" });
   for (const [year, amount] of years) instance(strip, C["Year chip"], { Chosen: year === chosen ? "Yes" : "No", Interaction: year === hover ? "Hover" : "Rest", Year: year, Total: amount });
 }
-const TYPICAL = [["Average daily", "13,61€", "12 recorded days, zero-cost days included"], ["Average weekly", "68,04€", "Typical five-day week, estimated from your daily average"], ["Average monthly", "295,98€", "Typical month, estimated from the year's weekdays"]];
+const TYPICAL = [["Daily average", "13,61€", "12 complete days, zero-cost days included"], ["Weekly average", "68,04€", "Typical five-day week, estimated from your daily average"], ["Monthly average", "295,98€", "Typical month, estimated from the year's weekdays"]];
 const YEARS = [["2026", "174,20€"], ["2025", "319,20€"]]; // 2025 is a mock value: 24 days of 13,30€
 const HIDDEN = ["hidden", "hidden", "hidden", "hidden", "hidden"];
 const covered = (rows) => rows.map(([d, amount, st]) => [d, amount === "-" ? "-" : MASK, st]);
