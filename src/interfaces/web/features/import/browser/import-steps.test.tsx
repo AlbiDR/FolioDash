@@ -255,9 +255,11 @@ describe("from one step to the next", () => {
     hold(0.4);
     for (const old of copies()) expect(shift(old)).toBeLessThan(0);
     goBack();
+    await Promise.resolve();
+    // Held at once: a slow machine would otherwise be past the movement before it is looked at.
+    hold(0);
     await settle();
     // Turned round midway, the ways in go on from where they are drawn.
-    hold(0);
     expect(shift(host.querySelector("#file-entry-panel"))).toBeLessThan(0);
     for (const animation of document.getAnimations()) animation.finish();
     await expect.poll(copies).toHaveLength(0);
