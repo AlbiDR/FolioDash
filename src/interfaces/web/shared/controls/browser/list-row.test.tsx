@@ -51,3 +51,29 @@ it("leaves out what a row does not have", () => {
     '<li class="list-row"><span class="list-row-words"><b class="list-row-title">Mon 7 Dec</b></span></li>',
   );
 });
+
+it("is one link or one button when it has a place to go, and ends in the chevron", () => {
+  let opened = 0;
+  render(
+    <ul>
+      <ListRow class="own" icon="portfolio" href="#fund/A" title="Fund A" state="You paid" figure="12,00€" />
+      <ListRow
+        title="Work expenses"
+        onOpen={() => {
+          opened++;
+        }}
+      />
+    </ul>,
+    host,
+  );
+  const [led, pressed] = [...host.querySelectorAll("li")];
+  expect(led?.className).toBe("list-row-place own");
+  expect(led?.querySelector("a")?.getAttribute("href")).toBe("#fund/A");
+  expect([...(led?.querySelectorAll("svg") ?? [])].map((icon) => icon.dataset["icon"])).toEqual([
+    "portfolio",
+    "chevron",
+  ]);
+  pressed?.querySelector("button")?.click();
+  expect(opened).toBe(1);
+  expect(pressed?.querySelector("a")).toBeNull();
+});

@@ -5,9 +5,9 @@ import { Amount } from "../../presentation/privacy/privacy";
 import { ToldList } from "./steps/told-list";
 
 const ACTION_TEXT: Readonly<Partial<Record<Holding["action"], string>>> = {
-  Add: "New",
+  Add: "New fund",
   Close: "Sold all",
-  Reopen: "Held again",
+  Reopen: "Bought again",
 };
 
 /** What happened in one fund, in the words of the questions before. */

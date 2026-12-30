@@ -70,12 +70,12 @@ const SCREENS: readonly Screen[] = [
   },
   {
     route: "activity",
-    press: [".notice.banner button", ".activity-status button:nth-of-type(2)"],
-    // Nothing opens on Activity. Its large change is the filter, which takes rows out of the list and puts them back.
+    press: [".notice.banner button", ".activity-show button:nth-of-type(3)"],
+    // Nothing opens on Activity. Its large change is the view, which puts another list in place of the one there.
     open: {
-      by: ".activity-status button:nth-of-type(2)",
-      shows: ".activity-status button:nth-of-type(2)[aria-pressed=true]",
-      close: ".activity-status button:nth-of-type(1)",
+      by: ".activity-show button:nth-of-type(3)",
+      shows: ".activity-show button:nth-of-type(3)[aria-pressed=true]",
+      close: ".activity-show button:nth-of-type(1)",
     },
   },
 ];

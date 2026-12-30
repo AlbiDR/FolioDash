@@ -53,7 +53,7 @@ export const empty = [
     plain(c, p, "Your record", "Nothing needs attention in this view.", "Expenses");
     plain(c, p, "Your record", "Your expense record has not been checked yet.", "Expenses");
   }]],
-  [["Activity: no match", (p, c) => plain(c, p, "Recorded days", "No recorded day matches. Clear the search or choose All.", "Activity")],
+  [["Activity: no match", (p, c) => plain(c, p, "All activity", "Nothing matches. Clear the search or choose another view or month.", "Activity")],
    ["Your data: nothing to check, nothing to restore", (p, c) => {
     message(c, p, "Success", { title: "Nothing to check yet", body: "No months are saved yet." });
     message(c, p, "Error", { title: "Nothing to restore", body: "This device holds no saved statements." });

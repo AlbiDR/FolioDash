@@ -1,5 +1,5 @@
 /* The activity list uses FolioDash's shared cards, range selector, field shape and amounts; this file only composes them.
- * DOM order is the reading order: filters, the totals, then the recorded days they add up. */
+ * DOM order is the reading order: filters, the totals, then the rows they add up. */
 .dash.activity-dashboard {
   align-items: start;
 }
@@ -11,7 +11,7 @@
   display: grid;
   gap: var(--space-3);
 }
-/* Search takes the room the others leave: month and sort 220px each, and the status as wide as its three words need. On a
+/* Search takes the room the others leave: month and sort 220px each, and what is shown as wide as its three words need. On a
  * phone each has a row of its own. */
 .activity-controls {
   display: flex;
@@ -35,28 +35,27 @@
 .activity-field > .select-box {
   max-width: none;
 }
-.activity-status > span {
+.activity-show > span {
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
 /* The track is as high as the fields beside it. */
-.activity-status .range-selector {
+.activity-show .range-selector {
   --option-height: 2.5rem;
   min-width: 100%;
 }
 @media (min-width: 40.001rem) {
-  .activity-field.activity-status {
+  .activity-field.activity-show {
     flex: 0 0 18.5rem;
   }
 }
 @media (max-width: 40rem) {
-  .activity-field.activity-status {
+  .activity-field.activity-show {
     flex: 1 1 100%;
   }
 }
 
-.activity-list > .card-subtitle {
-  margin-bottom: var(--space-1);
+.activity-list .card-subtitle {
   font-size: var(--text-caption);
 }
 
@@ -108,6 +107,26 @@
     top: calc(var(--header-clearance, 0px) + var(--space-3));
   }
 }
+/* With no names of columns between them the first month stands close under the title. */
+.activity-list > .card-head + .activity-days > .list-group:first-child > .list-group-head {
+  padding-top: var(--space-1);
+}
+/* Every row keeps the same room for its state and a usual amount, so the words before them shorten together. */
+@container activity-list (min-width: 20rem) {
+  .activity-row .list-row-state {
+    justify-content: end;
+    min-width: 6.25rem;
+  }
+}
+/* The smallest phones: the words need the room more than the square that tells the kinds apart. */
+@container activity-list (max-width: 18rem) {
+  .activity-row .list-row-icon {
+    display: none;
+  }
+  .shell .activity-row > .list-row-opens.list-row-with-icon {
+    grid-template-columns: [icon words] minmax(0, 1fr) [figure] auto [end] auto;
+  }
+}
 .activity-columns,
 .activity-categories {
   display: none;
@@ -115,19 +134,19 @@
 @container activity-list (min-width: 44rem) {
   /* Each track holds the widest amount it can show, masked or real: a category up to 999,99€ in the small size
    * (4rem), a day's total up to 12.345,67€ (5rem). The narrowest row leaves the date over 7rem at the switch. */
-  .activity-list :is(.activity-row, .activity-columns) {
+  .activity-list :is(.activity-day, .activity-columns) {
     grid-template-columns: minmax(6rem, 1fr) auto 5.5rem 5rem;
     column-gap: var(--space-2);
   }
-  .activity-list .activity-row {
+  .activity-list .activity-day {
     align-items: center;
   }
-  .activity-row > :is(.list-row-words, .list-row-state, .list-row-figure) {
+  .activity-day > :is(.list-row-words, .list-row-state, .list-row-figure) {
     grid-area: auto;
     grid-template-rows: none;
   }
-  /* A complete day's count is visible in its columns; a partial day keeps the line naming what is missing. */
-  .activity-row:has(.status-tag[data-tone="done"]) .list-row-detail {
+  /* A complete day's count is visible in its columns; an incomplete day keeps the line naming what is missing. */
+  .activity-day:has(.status-tag[data-tone="done"]) .list-row-detail {
     display: none;
   }
   .activity-columns,
@@ -154,11 +173,11 @@
   }
   /* Each amount fills its fixed column instead of the shared 11ch, so its right edge meets its label's. The width
    * still comes from the column, never from the figure, so hiding amounts moves nothing. */
-  .activity-row > .list-row-figure {
+  .activity-day > .list-row-figure {
     justify-self: stretch;
     font-size: var(--text-small);
   }
-  .activity-row .amount {
+  .activity-day .amount {
     min-width: 0;
     width: 100%;
     text-align: end;

@@ -9,6 +9,7 @@ import "../../../shared/tokens.css";
 import "../../../app/styles/controls-and-charts.css";
 import "../../../shared/ui/motion/layers.css";
 import "../../../shared/ui/motion/screens.css";
+import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { ActivityView } from "../activity-view";
 
 // Another month, status or order: the new list stands in its place from the first frame, and a picture of the old leaves.
@@ -36,7 +37,7 @@ const DAYS = [
 function open(hidden = false, days: readonly ExpenseDay[] = DAYS): void {
   render(
     <PrivacyProvider hidden={hidden}>
-      <ActivityView days={days} />
+      <ActivityView days={days} conflicts={[]} ledger={EMPTY_LEDGER} />
     </PrivacyProvider>,
     host,
   );
@@ -70,13 +71,19 @@ const choose = async (list: number, value: string): Promise<void> => {
   select.dispatchEvent(new Event("change", { bubbles: true }));
   await Promise.resolve();
 };
-const status = async (name: string): Promise<void> => {
-  [...host.querySelectorAll<HTMLElement>(".activity-status button")].find((one) => one.textContent === name)?.click();
+const press = async (group: string, name: string): Promise<void> => {
+  [...host.querySelectorAll<HTMLElement>(`${group} button`)].find((one) => one.textContent === name)?.click();
   await Promise.resolve();
 };
+const showDays = async (): Promise<void> => {
+  await press(".activity-show", "Expenses");
+  await finish();
+};
+const status = (name: string): Promise<void> => press(".activity-list .card-head", name);
 
 it("another month stands in its place in the frame of the press, and the old one leaves as a picture", async () => {
   open();
+  await showDays();
   await choose(0, "2026-11");
   await finish();
   const first = live()[0];
@@ -102,7 +109,8 @@ it("another month stands in its place in the frame of the press, and the old one
 
 it("a change of status keeps no day of the old list among the new ones", async () => {
   open(false, [...DAYS, day("2026-11-17", null)]);
-  await status("Partial");
+  await showDays();
+  await status("Incomplete");
   expect(names()).toEqual(["Tue 17 Nov"]);
   await status("Complete");
   expect(names()).toEqual(["Tue 10 Nov", "Mon 9 Nov", "Tue 20 Oct", "Tue 13 Oct", "Mon 12 Oct"]);
@@ -112,6 +120,7 @@ it("a change of status keeps no day of the old list among the new ones", async (
 
 it("a month chosen back midway returns from where its picture is drawn", async () => {
   open();
+  await showDays();
   await choose(0, "2026-11");
   await finish();
   await choose(0, "2026-10");
@@ -126,9 +135,10 @@ it("a month chosen back midway returns from where its picture is drawn", async (
 
 it("with no match the note comes in while the days and the names of their columns go out", async () => {
   open();
+  await showDays();
   await choose(0, "2026-10");
   await finish();
-  await status("Partial");
+  await status("Incomplete");
   hold(0);
   const list = find(".activity-days:not(.step-copy)");
   expect(list.querySelector(".empty-note")).not.toBeNull();
@@ -140,6 +150,7 @@ it("with no match the note comes in while the days and the names of their column
 
 it("hiding the amounts takes every picture of them away in the same task", async () => {
   open();
+  await showDays();
   await choose(0, "2026-10");
   expect(copies().length).toBeGreaterThan(0);
   open(true);

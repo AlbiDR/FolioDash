@@ -54,6 +54,7 @@ src/
 │   ├── expenses/
 │   ├── integrity/
 │   ├── portfolio/
+│   │   └── entries/
 │   ├── prices/
 │   ├── statements/
 │   │   ├── amending/

@@ -122,8 +122,8 @@ export const cashQuestions = [
     const s = card(c, p, "Summary");
     words(s, "What changed", "body/semibold");
     told(s, HELD.name, "+151,81€", "Only the price changed", true);
-    told(s, NEW.name, "0,00€", "New. You paid 1˙000,00€", false, "color/text");
-    told(s, BACK.name, "0,00€", "Held again. You paid 2˙500,00€", false, "color/text");
+    told(s, NEW.name, "0,00€", "New fund. You paid 1˙000,00€", false, "color/text");
+    told(s, BACK.name, "0,00€", "Bought again. You paid 2˙500,00€", false, "color/text");
     told(s, GONE.name, "−1,22€", "Sold all. You received 2˙929,88€", false, "color/loss");
     rail(p, c.phone, { ...RAIL, bar: c.phone ? 324 : 302, share: 1, status: "Every fund is answered.", after: "31˙219,69€" });
   }]],

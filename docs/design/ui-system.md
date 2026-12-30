@@ -78,7 +78,7 @@ The body font is Inter (FD-032, see [Body font, 2026-12-07](#body-font-2026-12-0
 
 ### One of several
 
-Every choice of one of several is a raised thumb in a sunken track (since 2026-12-25): a chart's period and point step, Activity's status, the section bar and the theme control. The demo links have the same look.
+Every choice of one of several is a raised thumb in a sunken track (since 2026-12-25): a chart's period and point step, Activity's view, the section bar and the theme control. The demo links have the same look.
 
 - **Track and thumb.** The track is `--well-fill` with a 4px rim and a 12px corner; the thumb is a raised surface with an 8px corner. The chosen word is accent and semibold, the others muted and regular. All options are as wide as each other and keep the room of their semibold word, so a choice moves nothing beside it.
 - **Sizes.** `RangeSelector` takes `size`: "tab" for words (32px options), "range" for a period (36px) and "step" for the letters on a chart's title line (28px). Every option has a hit box 48px high.
@@ -613,3 +613,20 @@ One style on screen, and nothing a person types can be read two ways.
 - **Hidden amounts** mask the upper dot with the digits.
 - **Font:** the bundled Inter has no upper dot. `public/fonts/thousands-dot.ttf`, one character drawn by `scripts/artifacts/thousands-dot.ts`, joins the Inter family for U+02D9. Its `font-weight` range must equal that of the Inter face, or a browser never takes it.
 - **Drafts** kept before this rule hold periods as thousands marks and are converted once when opened.
+
+## Activity: funds and expenses, 2026-12-30
+
+Owner request: a second page that repeats Expenses has no reason of its own. Activity is now where a person looks back at everything recorded. It only reads: what is changed is changed on the page that owns it, and a row leads there.
+
+- **One switch, Show:** All, Portfolio or Expenses, in the words of the menu. All stands by month; each entry of a fund is a row, and a month of expenses is one row, so they do not bury the few entries. Pressing it opens the same list with that month's days.
+- **You paid and You received,** never bought or sold (`fund-entries.ts` and the naming contract say why).
+- **Months** come from `reportingMonths`, as on Month by month: a statement of 1 November closes October.
+- **The total agrees with Portfolio.** What the first statement opened with, plus paid, minus received, is Net invested to the cent. A month or a search shows Change in net invested. Funds and expenses are never added together.
+- **Conflicting days are named.** A day two devices saved differently has no amount that can be counted, so a notice says so and leads to Expenses.
+- **Largest first** is offered for Portfolio and for Expenses, not for All, and never while amounts are hidden.
+- **Length Stages:** the line under a fund's name, the costs a day misses, and "Put in by your first statement" ("Put in at the start").
+- **Ways in:** About this data on Portfolio has a row to it.
+
+Built from shared parts only: `RangeSelector`, `Field`, `SelectField`, `Card`, `Stratum`, `FactList`, `ListGroup`, `Notice`, `EmptyNote` and `StatusTag`. `ListRow` was extended instead of copied: it can have an icon, and it can be one link or one button. A row that opens is flat, as a `ToolRow` is, because the card is the surface. `FactRow` takes staged words.
+
+Reference considered: `ToolLink` and the Astryx settings template behind it (component-sources.md) already give the flat row with a chevron, so no new library was searched.

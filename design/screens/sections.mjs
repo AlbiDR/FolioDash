@@ -347,7 +347,7 @@ export function about(parent, { pad }) {
   const s = sheet(parent, "About this data", { pad, gap: "space/2-5" });
   title(s, "About this data");
   text(s, "248 statements over 60 months since 15 Jan 2022 · 10 funds ever held", "small/regular", "color/muted", { fill: true });
-  for (const l of ["Month by month", "Checkpoints", "Definitions"]) disclosure(s, l);
+  for (const l of ["Activity", "Month by month", "Checkpoints", "Definitions"]) disclosure(s, l);
 }
 
 // One choice among the demos: the segment's own states, at touch size, with a label that may take two lines.

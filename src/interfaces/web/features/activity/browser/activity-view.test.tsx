@@ -1,11 +1,29 @@
-import { render } from "preact";
+import { type JSX, render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { parseExpenseAmounts, type ExpenseDay } from "../../../../../core/expenses/work-expenses";
 import { parseIsoDate } from "../../../../../core/values/iso-date";
 import "../../../shared/tokens.css";
 import "../../../shared/ui/motion/state-content.css";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
+import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { ActivityView } from "../activity-view";
+
+/** The page with nothing but expenses, in the view that lists them by day. */
+function Expenses(props: { readonly days: readonly ExpenseDay[] }): JSX.Element {
+  return <ActivityView days={props.days} conflicts={[]} ledger={EMPTY_LEDGER} />;
+}
+async function showDays(): Promise<void> {
+  [...host.querySelectorAll<HTMLElement>(".activity-show button")]
+    .find((one) => one.textContent === "Expenses")
+    ?.click();
+  await vi.waitFor(() => {
+    expect(host.querySelector(".activity-day")).not.toBeNull();
+  });
+  for (const animation of document.getAnimations()) animation.finish();
+  await vi.waitFor(() => {
+    expect(host.querySelector("[data-stepping]")).toBeNull();
+  });
+}
 
 const host = document.createElement("div");
 document.body.append(host);
@@ -22,14 +40,15 @@ function day(text: string): ExpenseDay {
 }
 
 it("stops filtering by a month that is no longer listed when the days change", async () => {
-  render(<ActivityView days={[day("2026-10-12"), day("2026-11-09")]} />, host);
+  render(<Expenses days={[day("2026-10-12"), day("2026-11-09")]} />, host);
+  await showDays();
   const select = host.querySelector("select") as HTMLSelectElement;
   select.value = "2026-10";
   select.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
   });
-  render(<ActivityView days={[day("2026-11-09")]} />, host);
+  render(<Expenses days={[day("2026-11-09")]} />, host);
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".activity-row")).toHaveLength(1);
   });
@@ -47,10 +66,11 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
   const days = [bigDay("2026-11-09", 90000), bigDay("2026-11-10", 1000)];
   const shown = (hidden: boolean) => (
     <PrivacyProvider hidden={hidden}>
-      <ActivityView days={days} />
+      <Expenses days={days} />
     </PrivacyProvider>
   );
   render(shown(false), host);
+  await showDays();
   const search = host.querySelector('input[type="search"]') as HTMLInputElement;
   const sort = host.querySelectorAll("select")[1] as HTMLSelectElement;
   sort.value = "largest";
@@ -82,7 +102,8 @@ it("while amounts are hidden, a typed amount finds nothing and Largest first wai
 });
 
 it("keeps a filtered day while it fades, out of reach, then glides the others with their card around them", async () => {
-  render(<ActivityView days={[day("2026-11-09"), day("2026-11-10"), day("2026-11-17"), day("2026-11-18")]} />, host);
+  render(<Expenses days={[day("2026-11-09"), day("2026-11-10"), day("2026-11-17"), day("2026-11-18")]} />, host);
+  await showDays();
   const card = host.querySelector(".activity-list");
   // A row out of sight takes its place without a glide.
   card?.scrollIntoView();
@@ -106,7 +127,8 @@ it("keeps a filtered day while it fades, out of reach, then glides the others wi
 });
 
 it("turns a day round at the strength it is drawn when the search is changed back while it fades", async () => {
-  render(<ActivityView days={[day("2026-11-09"), day("2026-11-10")]} />, host);
+  render(<Expenses days={[day("2026-11-09"), day("2026-11-10")]} />, host);
+  await showDays();
   const search = host.querySelector('input[type="search"]') as HTMLInputElement;
   const type = (words: string): void => {
     search.value = words;

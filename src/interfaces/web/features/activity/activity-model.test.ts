@@ -8,11 +8,8 @@ import {
 } from "../../../../core/expenses/work-expenses";
 import { parseIsoDate, type IsoDate } from "../../../../core/values/iso-date";
 import {
-  activityDaysFor,
-  activityMonths,
   activityRows,
   activityTotals,
-  activityWeeks,
   parseActivitySort,
   parseActivityStatus,
   shownSort,
@@ -63,8 +60,8 @@ describe("activityRows", () => {
 
   it("reports the missing required categories of a partial day", () => {
     const rows = activityRows(DAYS, { ...ALL, status: "partial" });
-    expect(rows.find((row) => row.day.date === "2026-11-10")?.missingLabels).toEqual(["Lunch"]);
-    expect(rows.find((row) => row.day.date === "2026-10-30")?.missingLabels).toEqual(["Lunch", "Inbound commute"]);
+    expect(rows.find((row) => row.day.date === "2026-11-10")?.missing).toEqual([1]);
+    expect(rows.find((row) => row.day.date === "2026-10-30")?.missing).toEqual([1, 2]);
     expect(rows.every((row) => !row.complete)).toBe(true);
   });
 
@@ -97,7 +94,7 @@ describe("activityRows", () => {
   });
 });
 
-describe("activityWeeks", () => {
+describe("hidden amounts", () => {
   it("while amounts are hidden, finds no day by its amount and never orders by size", () => {
     expect(datesOf({ query: "1.180,00", amountsHidden: true })).toEqual([]);
     expect(datesOf({ query: "lunch", amountsHidden: true })).toEqual(["2026-11-13", "2026-11-11", "2026-11-09"]);
@@ -105,19 +102,6 @@ describe("activityWeeks", () => {
     expect(shownSort("largest", true)).toBe("newest");
     expect(shownSort("oldest", true)).toBe("oldest");
     expect(shownSort("largest", false)).toBe("largest");
-  });
-
-  it("groups rows under their Monday, in the order of the sorted rows", () => {
-    const weeks = activityWeeks(activityRows(DAYS, ALL));
-    expect(weeks.map((week) => week.start)).toEqual(["2026-11-09", "2026-10-26"]);
-    expect(weeks[0]?.rows.map((row) => row.day.date)).toEqual(["2026-11-13", "2026-11-11", "2026-11-10", "2026-11-09"]);
-    expect(weeks[1]?.rows).toHaveLength(1);
-  });
-});
-
-describe("activityMonths", () => {
-  it("lists only months with recorded activity, newest first", () => {
-    expect(activityMonths(DAYS).map((month) => month.key)).toEqual(["2026-11", "2026-10"]);
   });
 });
 
@@ -135,13 +119,6 @@ describe("activityTotals", () => {
     const totals = activityTotals(activityRows(DAYS, { ...ALL, query: "no such shop" }));
     expect(totals.total).toBe(0);
     expect(totals.completeDays).toBe(0);
-  });
-});
-
-describe("activityDaysFor", () => {
-  it("shows the synthetic sample only while signed out", () => {
-    expect(activityDaysFor(true, DAYS, [])).toBe(DAYS);
-    expect(activityDaysFor(false, [], DAYS)).toBe(DAYS);
   });
 });
 

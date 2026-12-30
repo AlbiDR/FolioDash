@@ -49,10 +49,10 @@ const SELECTORS: readonly {
 }[] = [
   { route: "overview", selector: ".chart-controls > .range-selector" },
   { route: "fund/XSDEMOEQ0008", selector: ".chart-controls > .range-selector" },
-  // Activity's status filter does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
+  // Activity's view switch does not reflow at narrow widths, so one narrow width and the tier's edges are enough.
   {
     route: "activity",
-    selector: ".activity-status .range-selector",
+    selector: ".activity-show .range-selector",
     widths: [320, 1023, 1024, 1440],
   },
 ] as const;

@@ -53,7 +53,7 @@ export const components = {
   },
   "Task row": {
     app: "ToolRow (opens in place) and ToolLink (leads to another screen), in ToolColumns",
-    code: ["shared/controls/rows/tool-row.tsx", "shared/controls/rows/tool-row.css", "features/account/sections/account-tools.tsx", "features/account/sections/backups-row.tsx", "features/account/prices/market-prices-row.tsx", "features/account/sections/demo-mode-row.tsx", "features/expenses/expense-data-tools.tsx"],
+    code: ["shared/controls/rows/tool-row.tsx", "shared/controls/rows/tool-row.css", "features/activity/activity-item.tsx", "features/account/sections/account-tools.tsx", "features/account/sections/backups-row.tsx", "features/account/prices/market-prices-row.tsx", "features/account/sections/demo-mode-row.tsx", "features/expenses/expense-data-tools.tsx"],
     variants: { Chevron: ["Right", "Down", "Up"] }, states: RFPD,
     status: "same",
     notes: ["Right is a link, Down and Up a native disclosure that grows as a Disclosure row does.", "The card is the only surface: a row has a tint under a pointer and a ring on focus, 8px past its words on both sides, and a hairline between rows.", "To do stands beside the name while the task waits on the person, also while the row is closed."],
@@ -120,7 +120,7 @@ export const components = {
   },
   "Search field": {
     app: "Field with <input type=\"search\">, on Holdings and Activity",
-    code: ["shared/controls/field.tsx", "features/overview/overview-holdings.tsx", "features/activity/activity-view.tsx", "app/styles/forms-and-buttons.css", "features/activity/styles/activity.css"],
+    code: ["shared/controls/field.tsx", "features/overview/overview-holdings.tsx", "features/activity/activity-tools.tsx", "app/styles/forms-and-buttons.css", "features/activity/styles/activity.css"],
     variants: {}, states: FIELD,
     status: "same",
     notes: ["Text is 14px with a mouse on a wide screen and 16px on touch, or iOS zooms the page.", "On Holdings it appears only with seven funds or more; Escape clears it, and Clear search is disabled while it is empty.", "With amounts hidden, Activity's hint stops offering a search by amount."],
@@ -134,10 +134,17 @@ export const components = {
   },
   "Status tabs": {
     app: "RangeSelector",
-    code: ["shared/ui/range-selector.tsx", "features/activity/activity-view.tsx", "features/activity/styles/activity.css"],
+    code: ["shared/ui/range-selector.tsx", "features/activity/activity-tools.tsx", "features/activity/styles/activity.css"],
     variants: {}, states: [],
     status: "change", change: "As Range, in the larger size.",
-    notes: ["On a phone it takes its own row and shares the card's width in three."],
+    notes: ["What Activity shows: everything, the funds or the expenses. On a phone it takes its own row and shares the card's width in three."],
+  },
+  "Day tabs": {
+    app: "RangeSelector",
+    code: ["shared/ui/range-selector.tsx", "features/activity/activity-view.tsx"],
+    variants: {}, states: [],
+    status: "change", change: "As Range.",
+    notes: ["Only while Activity shows the expenses, beside the title of their list."],
   },
   "Privacy button": {
     app: "PrivacyToggle",
@@ -243,11 +250,11 @@ export const components = {
     notes: ["With large text on a phone it keeps its place under the form, so it never covers the boxes, and its button names may take two lines.", "Phone: it rests 8px above the bottom bar from the first screen, and the form moves under it. Wider: it rests 8px above the edge only while a draft is open; otherwise it keeps its place under the form.", "The Desktop layout starts where the card is 36rem wide; a narrower card takes the Phone one.", "Label is Day total once the day is complete, else Recorded so far. The total is a dash when nothing is typed or an amount cannot be read.", "The quiet button is there only while nothing is typed. Beside each other the two share the row equally on a phone; a label too long for its half takes a row of its own.", "Words is a live region: what a save answered is said beside the button that caused it.", "Its buttons, and Discard draft under it, are 48px high. On a wide card the two buttons are both 196px wide, so the one that can be pressed is never the smaller; Save alone is 232px, which holds its longest name."],
   },
   "View card": {
-    app: "the deep Card .activity-totals in ActivityView, with a FactList in each band",
-    code: ["features/activity/activity-view.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "presentation/cards/value-ledger.tsx", "features/activity/styles/activity.css"],
-    variants: { Layout: ["Phone", "Desktop"], Total: ["Known", "Not fully known"] }, states: [],
+    app: "the deep Card in ActivityTotals, with a FactList in each band",
+    code: ["features/activity/activity-totals.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "presentation/cards/value-ledger.tsx", "features/activity/styles/activity.css"],
+    variants: { Layout: ["Phone", "Desktop"], View: ["All", "Portfolio", "Expenses", "Not fully known"] }, states: [],
     status: "same",
-    notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the left of the days.", "A figure that a filter changes takes one short cue and never counts; no cue under reduced motion.", "Not fully known stands for a sum too large to add exactly; the words keep the phone's size so they fit."],
+    notes: ["It comes before the list in reading order, so a phone shows it first; on a wide screen it stands to the left of the list.", "Money in funds and money spent are never added together. A month or a search shows Change in net invested in place of Net invested, and leaves out what the first statement opened with.", "A figure that a filter changes takes one short cue and never counts; no cue under reduced motion.", "Not fully known stands for a sum too large to add exactly; the words keep the phone's size so they fit."],
   },
   "Day row": {
     app: "DayRow, an OpenRow, in the week card and in the record's list",
@@ -311,7 +318,7 @@ export const components = {
   },
   "Status": {
     app: "StatusTag",
-    code: ["shared/controls/status-tag.tsx", "app/styles/status-tags.css", "features/activity/activity-view.tsx", "features/account/sections/account-tools.tsx"],
+    code: ["shared/controls/status-tag.tsx", "app/styles/status-tags.css", "features/account/sections/account-tools.tsx"],
     variants: { Kind: ["Recorded", "Not entered", "Needs review", "Note", "New"] }, states: [],
     status: "same",
     notes: ["StatusTag's tones match: done, open, review, quiet.", "The mark (a check, a triangle, a ring or a dot) changes its shape at once and eases its color when the state changes; under reduced motion both are at once."],
@@ -331,11 +338,18 @@ export const components = {
     status: "same",
   },
   "Activity row": {
-    app: "ListRow, in ActivityView",
-    code: ["shared/controls/rows/list-row.tsx", "shared/controls/rows/list-row.css", "features/activity/activity-view.tsx", "features/activity/styles/activity.css"],
-    variants: { Layout: ["Wide", "Stacked"], Result: ["Complete", "Partial"] }, states: [],
+    app: "ListRow, in ActivityItemRow, for a day of expenses",
+    code: ["shared/controls/rows/list-row.tsx", "shared/controls/rows/list-row.css", "features/activity/activity-item.tsx", "features/activity/styles/activity.css"],
+    variants: { Layout: ["Wide", "Stacked"], Result: ["Complete", "Incomplete"] }, states: [],
     status: "same",
     notes: ["Wide and Stacked are one row that answers to the list's width (44rem).", "On a phone the total stands beside the date; the reading order stays date, status, total.", "Days glide or fade when a filter changes; not under reduced motion.", "On a wide list a complete day hides its count of amounts: the five columns already say it."],
+  },
+  "Entry row": {
+    app: "ListRow with an icon and a place to go, in ActivityItemRow",
+    code: ["shared/controls/rows/list-row.tsx", "shared/controls/rows/list-row.css", "features/activity/activity-item.tsx", "features/activity/styles/activity.css"],
+    variants: { Kind: ["Portfolio", "Expenses"] }, states: RFPD,
+    status: "same",
+    notes: ["The whole row is the control: a fund's leads to the fund, a month of expenses opens as its days in the same list.", "It says You paid or You received, never bought or sold: a statement cannot tell a sale from a payout.", "The line under the name shortens in Length Stages (Statement of Sun 1 Nov, Statement 1 Nov), every row at one width; the amount never does.", "Under 18rem the square with the icon goes, so the words keep their room.", "Disabled is drawn for the set only: no row of the app is ever disabled."],
   },
   "Import choice": {
     app: "ImportChoice",

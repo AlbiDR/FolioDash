@@ -64,6 +64,8 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Closed gain   | The part of a fund's Total gain fixed by its last full sale; a later purchase never changes it. Not the fund's status     | `closedGains` in `src/core/portfolio/metrics.ts`        |
 | Open gain     | The part of a fund's Total gain earned since it was bought again after that sale; Closed gain plus Open gain is Total gain      | `closedGains` in `src/core/portfolio/metrics.ts`        |
 | Total invested | All the money ever paid into a fund, whatever came out of it. Shown in place of Net invested while the fund is closed, and what its percentage is measured against | `totalsInvested` in `src/core/portfolio/metrics.ts` |
+| You paid, You received | Money a statement records into or out of one fund. Never "bought" or "sold" for a saved amount: a payout is saved as a sale is, and a switch counts in both funds. "Sold all", "New fund" and "Bought again" are said only of what the statement proves | `src/core/portfolio/entries/fund-entries.ts` |
+| Complete, Incomplete | Whether a recorded day of work expenses has its daily costs. "Needs attention" is wider: it also covers days two devices saved differently | [Work expenses](../operations/work-expenses.md) |
 | Oracle        | The built-output comparison that proves a refactor changed no built byte                                            | [Repository policy](../operations/repository-policy.md) |
 | Ratchet       | A check that tolerates recorded violations but never allows a new one                                               | This document                                           |
 

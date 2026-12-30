@@ -83,7 +83,7 @@ export function ChangeFigures(props: {
 }
 
 /** A row that states one fact in words or a key and a figure, such as a share or a count. */
-export function FactRow(props: { readonly label: string; readonly children: JSX.Element | string }): JSX.Element {
+export function FactRow(props: { readonly label: StagedWords; readonly children: JSX.Element | string }): JSX.Element {
   return (
     <LedgerRow label={props.label} kind="fact">
       <dd class="value-ledger-fact-figure">{props.children}</dd>

@@ -1,12 +1,11 @@
 import {
   compareIsoDates,
   formatDateLong,
-  formatMonthYear,
   formatWeekdayDayMonth,
   monthKey,
   type IsoDate,
 } from "../../../../core/values/iso-date";
-import { groupBy, optionOf } from "../../../../core/values/collections";
+import { optionOf } from "../../../../core/values/collections";
 import { formatEuro, type EuroCents } from "../../../../core/values/money";
 import { THOUSANDS_MARK } from "../../../../core/values/signs";
 import {
@@ -14,7 +13,6 @@ import {
   expenseEntryStatus,
   expenseTotals,
   sumExpenseAmounts,
-  weekDates,
   type ExpenseDay,
   type ExpenseTotals,
 } from "../../../../core/expenses/work-expenses";
@@ -46,17 +44,8 @@ export interface ActivityRow {
   readonly total: EuroCents | null;
   readonly complete: boolean;
   readonly filledCount: number;
-  readonly missingLabels: readonly string[];
-}
-
-export interface ActivityWeek {
-  readonly start: IsoDate;
-  readonly rows: readonly ActivityRow[];
-}
-
-export interface ActivityMonth {
-  readonly key: string;
-  readonly label: string;
+  /** The daily costs still to enter, by their place in the record. */
+  readonly missing: readonly number[];
 }
 
 /** The app's one day-first form, the same as Expenses: `Fri 4 Dec`. */
@@ -88,27 +77,11 @@ function recordedEntries(
   });
 }
 
-export function recordedDays(days: readonly ExpenseDay[]): readonly ExpenseDay[] {
-  return recordedEntries(days).map((entry) => entry.day);
-}
-
-/** Months that have recorded activity, newest first. */
-export function activityMonths(days: readonly ExpenseDay[]): readonly ActivityMonth[] {
-  const firstDate = new Map<string, IsoDate>();
-  for (const day of recordedDays(days)) {
-    const key = monthKey(day.date);
-    if (!firstDate.has(key)) firstDate.set(key, day.date);
-  }
-  return [...firstDate]
-    .sort(([left], [right]) => right.localeCompare(left))
-    .map(([key, date]) => ({ key, label: formatMonthYear(date) }));
-}
-
 /**
  * An amount is found as it is shown (`1˙234,56`) and however it is typed: with a comma or a point for the cents, and
  * with its thousands unmarked (`1234`), spaced (`1 234`) or marked as elsewhere (`1.234`).
  */
-function matchesAmount(total: EuroCents, query: string): boolean {
+export function matchesAmount(total: EuroCents, query: string): boolean {
   const shown = formatEuro(total);
   const plain = shown.replaceAll(THOUSANDS_MARK, "");
   const typed = query.replace(/(?<=\d)[\s\u02d9](?=\d)/gu, "");
@@ -117,11 +90,14 @@ function matchesAmount(total: EuroCents, query: string): boolean {
   return [typed, typed.replace(".", ",")].some((as) => plain.includes(as));
 }
 
+/** A date is found as it is shown (`Fri 4 Dec`), in full (`4 December 2026`) and as it is stored. */
+export function matchesDate(date: IsoDate, query: string): boolean {
+  return [date, activityDayLabel(date), formatDateLong(date)].some((as) => as.toLowerCase().includes(query));
+}
+
 function matchesQuery(row: ActivityRow, query: string, amountsHidden: boolean): boolean {
   if (query === "") return true;
-  if (row.day.date.includes(query)) return true;
-  if (activityDayLabel(row.day.date).toLowerCase().includes(query)) return true;
-  if (formatDateLong(row.day.date).toLowerCase().includes(query)) return true;
+  if (matchesDate(row.day.date, query)) return true;
   if (!amountsHidden && row.total !== null && matchesAmount(row.total, query)) return true;
   return row.day.amounts.some((amount, index) => amount !== null && categoryLabel(index).toLowerCase().includes(query));
 }
@@ -152,26 +128,11 @@ export function activityRows(days: readonly ExpenseDay[], options: ActivityOptio
       total: sumExpenseAmounts(day.amounts),
       complete: status.complete,
       filledCount: status.filled,
-      missingLabels: status.missingRequired.map(categoryLabel),
+      missing: status.missingRequired,
     };
     return matchesQuery(row, query, options.amountsHidden) ? [row] : [];
   });
   return rows.sort(compareRows(shownSort(options.sort, options.amountsHidden)));
-}
-
-/** Groups rows by their Monday, in the order the rows already have, so the chosen sort carries into the groups. */
-export function activityWeeks(rows: readonly ActivityRow[]): readonly ActivityWeek[] {
-  const weeks = groupBy(rows, (row) => weekDates(row.day.date)[0] ?? row.day.date);
-  return [...weeks].map(([start, weekRows]) => ({ start, rows: weekRows }));
-}
-
-/** The days the screen reads: the synthetic sample while signed out, otherwise the person's own recorded days. */
-export function activityDaysFor(
-  signedOut: boolean,
-  sample: readonly ExpenseDay[],
-  own: readonly ExpenseDay[],
-): readonly ExpenseDay[] {
-  return signedOut ? sample : own;
 }
 
 /** The figures under "In this view": the canonical totals of the shown days, with partial days counted apart. */

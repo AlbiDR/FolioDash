@@ -1,7 +1,7 @@
 import type { SessionState } from "../../../applications/session/session-model";
 import type { OverviewModel } from "../features/overview/model/overview-model";
 import type { FillingName } from "../shared/ui/drawings/icon-parts";
-import { demoPortfolio } from "./demo/demo-portfolio";
+import { demoLedger, demoPortfolio } from "./demo/demo-portfolio";
 import { demoCheckpoints } from "./demo/demo-checkpoints";
 import { type Checkpoint, chartMarkers } from "../../../core/portfolio/checkpoints";
 import { memoizeLast } from "../shared/memo";
@@ -33,6 +33,7 @@ export const NO_CHECKPOINTS: readonly Checkpoint[] = [];
 export const markersFor = memoizeLast((active: readonly Checkpoint[]) => chartMarkers(active));
 export const demoCheckpointsFor = memoizeLast(demoCheckpoints);
 export const demoFor = memoizeLast(demoPortfolio);
+export const demoLedgerFor = memoizeLast(demoLedger);
 
 export const browserPrivacyStorage = (): Storage => window.localStorage;
 
@@ -98,7 +99,7 @@ export function demoNoticeFor(route: Route): {
     case "expenses":
       return { thing: "expense tracker", next: "start your own", offersConnect: true };
     case "activity":
-      return { thing: "expense history", next: "see your own recorded days", offersConnect: true };
+      return { thing: "activity", next: "see your own activity", offersConnect: true };
     case "import":
       return {
         thing: "import",

@@ -330,11 +330,11 @@ export async function portfolioJourney({
     "[...document.querySelectorAll('.returns-year')].every(year=>{const halves=[...year.querySelectorAll('.returns-half')];return halves.length<2||Math.round(halves[0].getBoundingClientRect().top)===Math.round(halves[1].getBoundingClientRect().top)})",
     "each year of returns is one row of twelve on a wide card",
   );
-  // The decided About this data card: the last card, a context line, Month by month and Checkpoints with a right chevron,
+  // The decided About this data card: the last card, a context line, Activity, Month by month and Checkpoints with a right chevron,
   // Definitions last and opening in a panel above the page, and no free-standing footer under it.
   await check(
-    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('.card-dialog')&&card.lastElementChild.querySelector(':scope > button').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
-    "About this data is the last card, with its context line, two linked rows and Definitions last",
+    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]{2} \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Activity,Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('.card-dialog')&&card.lastElementChild.querySelector(':scope > button').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
+    "About this data is the last card, with its context line, three linked rows and Definitions last",
   );
   await evaluate("document.querySelector('.about-data .card-dialog > button').click()");
   await check(

@@ -1,4 +1,4 @@
-/* The flat rows of a list that is only read, and the head of a group of them (list-row.tsx). One hairline on top of each
+/* The flat rows of a list, and the head of a group of them (list-row.tsx). One hairline on top of each
  * row: the first one closes the group's head, and nothing is drawn under the last. */
 .list-rows {
   margin: 0;
@@ -7,7 +7,7 @@
 }
 .list-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: [words] minmax(0, 1fr) [figure] auto;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
   padding-block: var(--space-2-5);
@@ -17,7 +17,10 @@
 /* The words take both lines of a narrow row, so the figure stands on the line of the name and the state on the next. */
 .list-row-words {
   display: grid;
-  grid-row: span 2;
+  grid-column: words;
+  grid-row: 1 / span 2;
+  /* The words may take less than they ask for, so staged ones shorten instead of running under the state. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
   align-items: baseline;
   row-gap: var(--space-1);
@@ -33,7 +36,7 @@
   overflow-wrap: anywhere;
 }
 .list-row-figure {
-  grid-area: 1 / 2;
+  grid-area: 1 / figure;
   justify-self: end;
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
@@ -44,9 +47,61 @@
 }
 .list-row-state {
   display: flex; /* as high as the state itself */
-  grid-area: 2 / 2;
+  grid-area: 2 / figure;
   justify-self: end;
 }
+/* A square before the words, as high as both lines, tells one kind of row from another. */
+.list-row-with-icon {
+  grid-template-columns: [icon] auto [words] minmax(0, 1fr) [figure] auto;
+}
+.list-row-icon {
+  display: grid;
+  grid-area: 1 / icon / span 2;
+  place-items: center;
+  align-self: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--shape-md);
+  background: var(--surface-tint-lift);
+  color: var(--color-muted);
+}
+.list-row-icon[data-tone="accent"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+/* A row that opens something stays flat, as the rows of a ToolColumns do: the card is the surface. It answers as every other row
+ * (app/styles/rows.css, shared/ui/control-feedback.css), and its tint reaches past the words on both sides. */
+.list-row-place {
+  border-top: 1px solid var(--edge-card);
+}
+.shell .list-row.list-row-opens {
+  --row-inset: var(--space-2);
+  --control-rest: initial;
+  --control-lift: inset 0 0 0 999px var(--surface-tint-lift);
+  --control-press: inset 0 0 0 999px var(--surface-tint-press);
+  --control-sink: 1;
+  display: grid;
+  grid-template-columns: [words] minmax(0, 1fr) [figure] auto [end] auto;
+  align-items: baseline;
+  justify-content: stretch;
+  gap: var(--space-1) var(--space-2);
+  width: calc(100% + 2 * var(--row-inset));
+  margin-inline: calc(-1 * var(--row-inset));
+  padding: var(--space-2-5) var(--row-inset);
+  border-top: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: var(--weight-regular);
+}
+.shell .list-row.list-row-opens.list-row-with-icon {
+  grid-template-columns: [icon] auto [words] minmax(0, 1fr) [figure] auto [end] auto;
+}
+.list-row-opens > svg {
+  grid-area: 1 / end / span 2;
+  align-self: center;
+}
+
 .list-group-head {
   display: flex;
   align-items: baseline;

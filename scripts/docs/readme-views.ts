@@ -105,7 +105,7 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
     },
   },
   activity: {
-    skip: "A read-only list of recorded expense days, not yet in the README gallery; the rendered audits check it.",
+    skip: "A read-only list of money in and out of the funds and of work expenses, not yet in the README gallery; the rendered audits check it.",
   },
   history: { skip: "Reached from Import and shown by the same signed-out card, so Import already represents it." },
 };

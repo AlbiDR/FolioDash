@@ -1,10 +1,14 @@
 import type { ComponentChildren, ComponentProps, JSX } from "preact";
+import { Icon, type LargeIcon } from "../../ui/icons";
+import { Button } from "../actions/button";
 import "./list-row.css";
 
 /**
- * One row of a list that is only read: flat on its sheet under a hairline, with its name, a quiet line under it, a state
- * and one figure at the right edge. Narrow, the figure stands on the name's line and the state under it; the list that
- * holds it sets the columns of a wide one. What can be pressed is not this: it is raised (OpenRow, RowLink).
+ * One row of a list: flat on its sheet under a hairline, with its name, a quiet line under it, a state and one figure at
+ * the right edge. Narrow, the figure stands on the name's line and the state under it; the list that holds it sets the
+ * columns of a wide one. It is read, unless it has a place to go: with `href` it leads to a page and with `onOpen` it
+ * opens something on this one. Then the whole row is the control and ends in the chevron of every such row. An `icon`
+ * tells the kinds of a mixed list apart.
  *
  * @catalogue Layout and navigation
  * @instead a list item with a name, a state and a figure laid out by hand
@@ -15,6 +19,10 @@ export function ListRow({
   state,
   figure,
   columns,
+  icon,
+  iconTone,
+  href,
+  onOpen,
   class: own,
   ...attributes
 }: Omit<ComponentProps<"li">, "class" | "title" | "children"> & {
@@ -24,10 +32,22 @@ export function ListRow({
   readonly figure?: ComponentChildren;
   /** Further figures, for a list wide enough to show them; the list hides them when it is not. */
   readonly columns?: ComponentChildren;
+  readonly icon?: LargeIcon;
+  /** The kind that stands out from the others. */
+  readonly iconTone?: "accent" | undefined;
   readonly class?: string | undefined;
-}): JSX.Element {
-  return (
-    <li {...attributes} class={own === undefined ? "list-row" : `list-row ${own}`}>
+} & (
+    | { readonly href?: undefined; readonly onOpen?: undefined }
+    | { readonly href: string; readonly onOpen?: undefined }
+    | { readonly href?: undefined; readonly onOpen: () => void }
+  )): JSX.Element {
+  const parts = (
+    <>
+      {icon !== undefined && (
+        <span class="list-row-icon" data-tone={iconTone}>
+          <Icon name={icon} size={24} />
+        </span>
+      )}
       <span class="list-row-words">
         <b class="list-row-title">{title}</b>
         {detail !== undefined && <small class="list-row-detail">{detail}</small>}
@@ -35,6 +55,28 @@ export function ListRow({
       {columns}
       {state !== undefined && <span class="list-row-state">{state}</span>}
       {figure !== undefined && <span class="list-row-figure">{figure}</span>}
+    </>
+  );
+  const holds = icon === undefined ? "list-row" : "list-row list-row-with-icon";
+  if (href === undefined && onOpen === undefined)
+    return (
+      <li {...attributes} class={own === undefined ? holds : `${holds} ${own}`}>
+        {parts}
+      </li>
+    );
+  return (
+    <li {...attributes} class={own === undefined ? "list-row-place" : `list-row-place ${own}`}>
+      {href === undefined ? (
+        <Button level="bare" class={`open-row ${holds} list-row-opens`} onClick={onOpen}>
+          {parts}
+          <Icon name="chevron" size={16} />
+        </Button>
+      ) : (
+        <a class={`row-link plain ${holds} list-row-opens`} href={href}>
+          {parts}
+          <Icon name="chevron" size={16} />
+        </a>
+      )}
     </li>
   );
 }

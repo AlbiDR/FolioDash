@@ -40,12 +40,12 @@ import { ImportRoutes, type HandedFile } from "./app-import-routes";
 import { ActivityView, FundView, MonthsView, pageLoading } from "./app-views";
 import { createPageGate } from "./platform/background-loading";
 import { useReadPlaces } from "./platform/use-read-places";
-import { activityDaysFor } from "../features/activity/activity-model";
 import {
   NO_CHECKPOINTS,
   browserPrivacyStorage,
   demoCheckpointsFor,
   demoFor,
+  demoLedgerFor,
   markersFor,
   overviewFor,
   sourceOf,
@@ -422,7 +422,11 @@ export function App(): JSX.Element {
                   />
                 )}
                 {route.name === "activity" && (
-                  <ActivityView days={activityDaysFor(data.mode === "signed-out", expenseDemo, expenseData.days)} />
+                  <ActivityView
+                    days={data.mode === "signed-out" ? expenseDemo : expenseData.days}
+                    conflicts={data.mode === "signed-out" ? [] : expenseData.conflicts}
+                    ledger={data.mode === "signed-out" ? demoLedgerFor(variant) : data.ledger}
+                  />
                 )}
                 {route.name === "expenses" && (
                   <ExpensesRoute

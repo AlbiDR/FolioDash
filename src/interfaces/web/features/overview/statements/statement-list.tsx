@@ -82,10 +82,10 @@ function Row(props: {
       <td class={row.moved ? "history-moved" : "history-same"}>
         <Amount cents={row.netInvested} />
         {holding !== undefined && holding.moneyIn !== 0 && (
-          <Note words="You put in" cents={holding.moneyIn} shown={picking} />
+          <Note words="You paid" cents={holding.moneyIn} shown={picking} />
         )}
         {holding !== undefined && holding.moneyOut !== 0 && (
-          <Note words="You took out" cents={holding.moneyOut} shown={picking} />
+          <Note words="You received" cents={holding.moneyOut} shown={picking} />
         )}
       </td>
     </tr>

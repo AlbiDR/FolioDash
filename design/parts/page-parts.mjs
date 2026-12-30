@@ -154,7 +154,8 @@ export function expenseParts(track) {
 // Activity: a read-only list, so its rows are flat and ruled, never raised.
 const CATEGORY_NAMES = ["Outbound commute", "Lunch", "Inbound commute", "Dinner", "Other expenses"];
 export function activityParts(track) {
-  track("Status tabs", ["All", "Complete", "Partial"], 0, "Tab", 296);
+  track("Status tabs", ["All", "Portfolio", "Expenses"], 0, "Tab", 296);
+  track("Day tabs", ["All days", "Complete", "Incomplete"], 0, "Tab", 276);
   const ruled = (f) => add("node.set", { ids: [ref(f)], stroke: { $var: "edge/card" }, strokeTopWeight: 1, strokeRightWeight: 0, strokeBottomWeight: 0, strokeLeftWeight: 0 });
   const cell = (p, s, w, style, color, name) => text(p, s, style, color, { name, w, align: "right" });
   const badge = (p, result, w) => {
@@ -175,8 +176,8 @@ export function activityParts(track) {
   single("Week head", wk); prop("Week", [wl]); prop("Count", [wc]);
 
   const days = [], details = [], totals = [], amounts = CATEGORY_NAMES.map(() => []);
-  const DAY = { Complete: ["Tue 17 Nov", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Partial: ["Tue 10 Nov", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
-  set("Activity row", ["Wide", "Stacked"].flatMap((layout) => ["Complete", "Partial"].map((result) => {
+  const DAY = { Complete: ["Tue 17 Nov", "3 amounts of 5 recorded", "11,80€", ["2,40€", "7,00€", "2,40€", "-", "-"]], Incomplete: ["Tue 10 Nov", "Missing inbound commute", "10,90€", ["2,40€", "8,50€", "-", "-", "-"]] };
+  set("Activity row", ["Wide", "Stacked"].flatMap((layout) => ["Complete", "Incomplete"].map((result) => {
     const wide = layout === "Wide", [date, detail, total, costs] = DAY[result];
     const f = frame(null, { name: `Layout=${layout}, Result=${result}`, w: wide ? 742 : 294, layout: wide ? "h" : "v", gap: wide ? "space/2" : "space/1", pad: ["space/2-5", "space/0"], cross: "min" });
     ruled(f);
@@ -200,20 +201,49 @@ export function activityParts(track) {
   prop("Date", days); prop("Detail", details); prop("Total", totals);
   CATEGORY_NAMES.forEach((n, i) => prop(n, amounts[i]));
 
-  // what the filters leave, on the screen's one deep card
-  const views = ["Known", "Not fully known"].flatMap((total) => ["Phone", "Desktop"].map((layout) => [layout, total]));
-  set("View card", views.map(([layout, total]) => {
-    const wide = layout === "Desktop", known = total === "Known", f = deepCard(null, `Layout=${layout}, Total=${total}`, { w: wide ? 360 : 358 });
-    const { figure } = deepHead(stratum(f, 0, wide, { main: "min", gap: "space/3" }), wide, "In this view", "Recorded total", known ? "174,20€" : total);
+  // money in or out of one fund, or a month of expenses: flat on its card, and the whole row opens what it names
+  const names = [], notes = [], sums = [], says = [];
+  set("Entry row", each(["Portfolio", "Expenses"]).map(([kind, state]) => {
+    const fund = kind === "Portfolio";
+    const f = control(null, "flat", state, { name: `Kind=${kind}, Interaction=${state}`, w: 358, layout: "h", gap: "space/2", pad: ["space/2-5", "space/2"], cross: "center", radius: "shape/md" });
+    const tile = frame(f, { name: "Kind", w: 40, h: 40, ...centered, radius: "shape/md", fill: fund ? "column/chosen" : "color/surface-2" });
+    icon(tile, fund ? "portfolio" : "expenses", "size/icon-large", fund ? "color/accent" : "color/muted");
+    const words = frame(f, { name: "Words", layout: "v", gap: "space/1", sizingH: "fill" });
+    names.push(text(words, fund ? "Global Equity" : "Work expenses", "small/semibold", "color/text", { name: "Name", fill: true }));
+    notes.push(text(words, fund ? "Statement of Tue 1 Sep" : "10 days", "caption/regular", "color/muted", { name: "Detail", fill: true }));
+    const money = frame(f, { name: "Money", layout: "v", gap: "space/1", sizingH: "hug", cross: "max" });
+    sums.push(text(money, fund ? "3˙190,00€" : "129,05€", "body/semibold", "color/text", { name: "Amount" }));
+    says.push(instance(money, C.Status, fund ? { Kind: "Note", Label: "You paid" } : { Kind: "Recorded", Label: "Complete" }));
+    icon(f, "chevron", "size/icon-small", "color/muted");
+    return f;
+  }));
+  prop("Name", names); prop("Detail", notes); prop("Amount", sums);
+
+  // what is listed, on the screen's one deep card. Money in funds and money spent stand in bands of their own
+  const views = ["All", "Portfolio", "Expenses", "Not fully known"].flatMap((view) => ["Phone", "Desktop"].map((layout) => [layout, view]));
+  set("View card", views.map(([layout, view]) => {
+    const wide = layout === "Desktop", known = view !== "Not fully known", funds = view === "All" || view === "Portfolio";
+    const f = deepCard(null, `Layout=${layout}, View=${view}`, { w: wide ? 360 : 358 });
+    const { figure } = deepHead(stratum(f, 0, wide, { main: "min", gap: "space/3" }), wide, "In this view", funds ? "Net invested" : "Recorded total", funds ? "97˙098,35€" : known ? "174,20€" : view);
     if (!known) add("style.apply", { ids: [ref(figure)], style: "display/semibold" }); // the words are wider than any amount
     const pair = (into, label, value) => {
       const r = frame(into, { name: label, layout: "h", main: "spaceBetween", cross: "baseline" });
       text(r, label, "small/regular", "color/hero-muted");
       text(r, value, "small/semibold", "color/on-hero");
     };
-    const days = stratum(f, 1, wide, { pad: "space/3", gap: "space/2" });
-    pair(days, "Complete days", "12"); pair(days, "Partial days", "1");
-    text(days, "Partial days add only the amounts they have. Nothing is filled in.", "caption/regular", "color/hero-muted", { fill: true });
+    const small = (into, words) => text(into, words, "caption/regular", "color/hero-muted", { fill: true });
+    const first = stratum(f, 1, wide, { pad: "space/3", gap: "space/2" });
+    if (funds) {
+      pair(first, "Put in by your first statement", "22˙300,00€"); pair(first, "You paid", "147˙048,91€"); pair(first, "You received", "72˙250,56€");
+      small(first, "Switches and payouts count too.");
+      if (view === "Portfolio") return f;
+      const spent = stratum(f, 2, wide, { pad: "space/3", gap: "space/2" });
+      text(spent, "Work expenses", "small/semibold", "color/on-hero");
+      pair(spent, "Recorded total", "174,20€"); pair(spent, "Days", "13");
+      return f;
+    }
+    pair(first, "Complete days", "12"); pair(first, "Incomplete days", "1");
+    small(first, "Incomplete days add only the amounts they have. Nothing is filled in.");
     const kinds = stratum(f, 2, wide, { pad: "space/3", gap: "space/2" });
     text(kinds, "Categories", "small/semibold", "color/on-hero");
     ["28,80€", known ? "107,00€" : "-", "26,40€", "12,00€", "0,00€"].forEach((a, i) => pair(kinds, CATEGORY_NAMES[i], a));

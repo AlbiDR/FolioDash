@@ -50,7 +50,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
 
 /**
  * The decided About this data card (portfolio-mobile-redesign.md), the last card on the page as reference material: a
- * context line, then three rows. Month by month and Checkpoints open their views with a right chevron; What the
+ * context line, then four rows. Activity, Month by month and Checkpoints open their views with a right chevron; What the
  * numbers mean, last, opens in place with a down chevron and holds the plain meanings and the exact definitions.
  */
 export function AboutDataCard(props: {
@@ -70,6 +70,7 @@ export function AboutDataCard(props: {
         {" · "}
         {countOf(props.fundCount, "fund")} ever held
       </p>
+      <RowLink href="#activity">Activity</RowLink>
       <RowLink href="#months">Month by month</RowLink>
       <RowLink href="#checkpoints">Checkpoints</RowLink>
       <CardDialog class="about-numbers dashboard-glossary" summary="Definitions">

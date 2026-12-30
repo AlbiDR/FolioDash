@@ -77,13 +77,13 @@ Run each on every device in the matrix, once with motion and once with Reduce Mo
 
 **M6, Reduce Motion.** With the OS setting on, repeat M1 to M5. Expect no transition or animation anywhere, every state change still visible, amounts to hide at once, page changes to be instant with no view transition, and no page left inert or half-faded.
 
-**M7, touch and focus.** On touch: every control gives a small press reaction, nothing stays highlighted after the finger lifts, and targets are at least 48 pixels. With a keyboard: tab through a page after navigating, focus rings are visible and never hidden behind the sticky toolbar, and arrow keys, Home and End move within Activity's status filter and Import's entry-method switch.
+**M7, touch and focus.** On touch: every control gives a small press reaction, nothing stays highlighted after the finger lifts, and targets are at least 48 pixels. With a keyboard: tab through a page after navigating, focus rings are visible and never hidden behind the sticky toolbar, and arrow keys, Home and End move within Activity's view switch and Import's entry-method switch.
 
 **M8, reflow and text size.** At the narrowest width, in landscape, and at the largest text size, run M2 and M4. Expect no sideways scrolling, no clipped text or notice while it leaves, and no overflow during a transition. Evidence: screenshots at rest and mid-transition.
 
 **M9, frame pacing (an older or cheaper phone).** Record a page change and a period change. Expect no freeze over about a tenth of a second and the navigation pill's stretch to be visible. Where Chrome remote debugging is available, record a performance trace of one page change. A result from a new flagship says so in its notes.
 
-**M10, screen readers.** For each reader in the matrix: after navigating, focus is on the page and its title is read; a notice that enters is announced once, and one that is leaving is neither announced again nor reachable; a figure that changes is not announced twice; masked amounts read as "Amount hidden"; Activity's status filter and Import's entry-method switch read as toggle buttons with their pressed state; the busy line announces its message once. On a Mac, start VoiceOver with Command and F5.
+**M10, screen readers.** For each reader in the matrix: after navigating, focus is on the page and its title is read; a notice that enters is announced once, and one that is leaving is neither announced again nor reachable; a figure that changes is not announced twice; masked amounts read as "Amount hidden"; Activity's view switch and Import's entry-method switch read as toggle buttons with their pressed state; the busy line announces its message once. On a Mac, start VoiceOver with Command and F5.
 
 **M11, installed app.** Install on Android and iPhone, then repeat M1, M2 and M6 from the installed icon. Expect the same behaviour in the standalone window and no update interrupting an unsaved entry ([installable app](pwa.md)).
 

@@ -178,7 +178,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 99214724a044-1 | [account-recovery.tsx:101](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L101) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | c5bbd932dafe-1 | [account-tools.tsx:96](../../src/interfaces/web/features/account/sections/account-tools.tsx#L96) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 758fcc710471-1 | [account-tools.tsx:150](../../src/interfaces/web/features/account/sections/account-tools.tsx#L150) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
-| 00b91cabc489-1 | [activity-view.tsx:219](../../src/interfaces/web/features/activity/activity-view.tsx#L219) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 18e985f7d02f-1 | [activity-tools.tsx:55](../../src/interfaces/web/features/activity/activity-tools.tsx#L55) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:132](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L132) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
 | 25e2e744a114-1 | [checkpoints-preserved.tsx:157](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L157) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
 | ba8d3bcc832a-1 | [checkpoints-view.tsx:188](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L188) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
@@ -348,6 +348,8 @@ One row is a source template; a fund-link template can render many controls. All
 | 4600cc03541f-1 | [pending-button.tsx:69](../../src/interfaces/web/shared/controls/pending-button.tsx#L69) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8b0a33cc4e44-1 | [privacy-link.tsx:13](../../src/interfaces/web/shared/controls/privacy-link.tsx#L13) | a / action | Privacy policy | SOURCE CLASSIFIED; STATES OPEN |
 | 7b124a872405-1 | [row-link.tsx:24](../../src/interfaces/web/shared/controls/row-link.tsx#L24) | a / action | {["row-link plain", props.tone === "warning" ? "row-link-warning" : "", props.class ? | SOURCE CLASSIFIED; STATES OPEN |
+| 28cdd958b915-1 | [list-row.tsx:70](../../src/interfaces/web/shared/controls/rows/list-row.tsx#L70) | button / action | {'open-row ${holds} list-row-opens'} | SOURCE CLASSIFIED; STATES OPEN |
+| 069162a31759-1 | [list-row.tsx:75](../../src/interfaces/web/shared/controls/rows/list-row.tsx#L75) | a / action | {'row-link plain ${holds} list-row-opens'} | SOURCE CLASSIFIED; STATES OPEN |
 | 0e68a9a07e6e-1 | [tool-row.tsx:67](../../src/interfaces/web/shared/controls/rows/tool-row.tsx#L67) | a / action | row-link plain tool-row | SOURCE CLASSIFIED; STATES OPEN |
 | e2f4780af4e3-1 | [select-field.tsx:28](../../src/interfaces/web/shared/controls/select-field.tsx#L28) | select / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 9164c19ad9a4-1 | [use-kept.test.tsx:15](../../src/interfaces/web/shared/hooks/browser/use-kept.test.tsx#L15) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

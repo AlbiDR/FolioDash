@@ -167,7 +167,7 @@ export interface Measurement {
 }
 
 /**
- * One of several options in a track: a chart's period and Activity's status (range-selector.tsx). The thumb is measured from
+ * One of several options in a track: a chart's period and Activity's view (range-selector.tsx). The thumb is measured from
  * the chosen option, so all four of its sides must match that option's within half a pixel, for the first and the last
  * option and at every width. Every option keeps a hit box 48px high, and the track stays in its card. A screen with several
  * selectors (a fund's page has one on each chart) has each measured on its own, `which` being its place among them.
