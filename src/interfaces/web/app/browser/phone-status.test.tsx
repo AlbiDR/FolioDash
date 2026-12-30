@@ -39,6 +39,10 @@ const ATTENTION: SourceStatus = {
   short: "Needs attention",
 };
 
+/** The one status that is a button: a button centers its words, a link does not. */
+const TAP: SourceStatus = { label: "Saved on this device · tap to sync", short: "Tap to sync" };
+const reconnect = vi.fn();
+
 function draw(title: StagedWords, source: SourceStatus | null, leaveDemo: (() => void) | null = null): void {
   render(
     <div class="content">
@@ -52,12 +56,12 @@ function draw(title: StagedWords, source: SourceStatus | null, leaveDemo: (() =>
           data={
             {
               mode: "signed-in",
-              connection: "connected",
+              connection: source === TAP ? "waiting" : "connected",
             } as unknown as SessionState
           }
           source={source}
           reviewLocked={false}
-          session={{} as unknown as Session}
+          session={{ reconnect } as unknown as Session}
           hidden={false}
           setHidden={() => undefined}
           pageMotion={{ finish: () => undefined } as unknown as ReturnType<typeof usePageMotion>}
@@ -123,6 +127,41 @@ it("keeps a status whole under the title on every width of a phone", async () =>
     }
   }
   expect(wrong).toEqual([]);
+});
+
+/** The gap in pixels between the dot and the first letter of the words that are drawn. */
+function gapAfterDot(): number {
+  const line = host.querySelector(".status-chip .length-stages") as HTMLElement;
+  const full = line.querySelector(":scope > .length-stages-words") as HTMLElement;
+  const last = line.querySelector(".length-stages-last") as HTMLElement;
+  const shortened = full.getBoundingClientRect().top >= line.getBoundingClientRect().bottom - 1;
+  const box = (shortened ? last : full).getBoundingClientRect();
+  // The shorter words are generated content, which no range can measure: a copy of them says how wide they are.
+  const copy = document.createElement("span");
+  copy.style.cssText = "position:absolute;white-space:nowrap";
+  copy.textContent = shortened ? (last.dataset["words"] ?? "") : full.textContent;
+  line.append(copy);
+  const { width } = copy.getBoundingClientRect();
+  copy.remove();
+  const spare = Math.max(0, box.width - width);
+  const align = getComputedStyle(shortened ? last : full).textAlign;
+  return box.left + (align === "center" ? spare / 2 : align === "start" ? 0 : spare) - boxOf(".status-dot").right;
+}
+
+it("keeps the words beside the dot, also where the status is a button, and a tap syncs", async () => {
+  const wrong: string[] = [];
+  for (const source of [TAP, ATTENTION]) {
+    draw("Portfolio", source);
+    for (let width = 320; width <= 440; width += 6) {
+      await page.viewport(width, 700);
+      const gap = gapAfterDot();
+      if (gap > 12) wrong.push(`${source.short} at ${String(width)}px: ${gap.toFixed(0)}px after the dot`);
+    }
+  }
+  expect(wrong).toEqual([]);
+  draw("Portfolio", TAP);
+  await userEvent.click(host.querySelector(".status-chip") as HTMLElement);
+  expect(reconnect).toHaveBeenCalledOnce();
 });
 
 it("never breaks a title of one word, with or without a status", async () => {

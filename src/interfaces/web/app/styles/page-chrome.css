@@ -131,6 +131,8 @@
   color: var(--color-muted);
   font-size: var(--text-small);
   font-weight: var(--weight-regular);
+  /* A button centers its words, which would leave the short ones far from the dot on a phone's wide line. */
+  text-align: start;
 }
 
 a.status-chip,
