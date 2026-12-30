@@ -7,6 +7,7 @@ import type { RebuildReport } from "../import/rebuild";
 import type { MarketPrices } from "../../core/prices/market-days";
 import type { PricePlace, PriceProblem } from "../prices/price-model";
 import type { FolderPlace } from "./folder-model";
+import type { SheetsFound } from "./sheets-model";
 
 export interface Workbook {
   readonly id: string;
@@ -114,6 +115,8 @@ export interface SessionState {
   readonly bankTabs?: number;
   /** Where the spreadsheet is in Drive, known once Your data has looked. */
   readonly folder?: FolderPlace;
+  /** The other portfolio spreadsheets of this account, known once they were looked for in this visit. */
+  readonly sheets?: SheetsFound;
   /** The statement archive, known once it was looked for in this visit. */
   readonly archive?: ArchivePlace;
   /** The backups of the spreadsheet, known once they were looked for in this visit. */
@@ -144,6 +147,16 @@ export type ConnectOutcome =
       readonly sheet: Exclude<SheetStatus, "unchecked" | "ok">;
       readonly message: string;
     };
+
+/** What came of using another spreadsheet on this device. Nothing is ever written to either of them. */
+export type UseSheetOutcome =
+  | { readonly status: "using"; readonly statements: number }
+  /** A save on this device still has to be checked against the spreadsheet it was sent to. */
+  | { readonly status: "unresolved-save" }
+  | { readonly status: "superseded" }
+  | { readonly status: "sign-in-failed"; readonly reason: SignInFailure }
+  /** It could not be read, so this device goes on with the one it has. */
+  | { readonly status: "failed"; readonly failure: CallFailure | "unreadable" };
 
 export interface TakenBackStatement {
   readonly date: IsoDate;

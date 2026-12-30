@@ -146,6 +146,25 @@ export const yourData = [
     button(c, p, "Use the one from 21 December 2026, 14:05");
     button(c, p, "Use the one from 22 December 2026, 09:30");
   }]],
+  [["Two sheets: what each one holds, and the one to use", (p, c) => {
+    const s = card(c, p, "You have two FolioDash sheets");
+    heading(s, "You have two FolioDash sheets");
+    words(s, "Each sheet keeps its own records, so devices that use different sheets show different figures. FolioDash never mixes them and never deletes one.");
+    words(s, "On each device, use the sheet that has everything. If each has something the others lack, keep them all until you have added what is missing. Then move the ones you do not need to the trash in Google Drive.");
+    words(s, "The sheet this device uses", "small/semibold");
+    words(s, "247 statements, the last from 8 December 2026. 40 days of work expenses.", "small/regular", "color/muted");
+    words(s, "The sheet made on 3 December 2026", "small/semibold");
+    words(s, "248 statements, the last from 15 December 2026. 40 days of work expenses.", "small/regular", "color/muted");
+    words(s, "Only in this sheet: 15 December 2026.", "small/regular", "color/muted");
+    button(c, s, "Use this sheet");
+    message(c, p, "Success", { title: "This device uses the other sheet now", body: "It holds 248 statements, and every record was checked. The sheet you used before is unchanged in Google Drive." });
+  }], ["The sheet in use is in the trash", (p, c) => {
+    const s = card(c, p, "Your sheet is in the trash");
+    heading(s, "Your sheet is in the trash");
+    words(s, "The sheet this device uses is in your Google Drive trash, and Google deletes it for good after 30 days. To keep it, take it out of the trash in Google Drive.");
+    words(s, "The sheet this device uses", "small/semibold");
+    words(s, "248 statements, the last from 15 December 2026. 40 days of work expenses.", "small/regular", "color/muted");
+  }]],
   [["The archive: still filling, not confirmed, not complete", (p, c) => {
     hint(p, "3 of 248 statements still to archive. FolioDash adds them by itself.");
     message(c, p, "Unknown", { title: "Organized. The statement archive is not confirmed", body: REBUILT + " Google did not confirm that every statement was archived. Your records are not affected. Organize again to check and continue." });

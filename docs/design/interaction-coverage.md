@@ -137,14 +137,15 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| be256e2f2989-1 | [app-chrome.tsx:65](../../src/interfaces/web/app/app-chrome.tsx#L65) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:116](../../src/interfaces/web/app/app-chrome.tsx#L116) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:120](../../src/interfaces/web/app/app-chrome.tsx#L120) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 5eafdb4142de-1 | [app-chrome.tsx:147](../../src/interfaces/web/app/app-chrome.tsx#L147) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 13f7f1c4396e-1 | [app-chrome.tsx:155](../../src/interfaces/web/app/app-chrome.tsx#L155) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| 149f6117cff7-1 | [app-chrome.tsx:167](../../src/interfaces/web/app/app-chrome.tsx#L167) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:247](../../src/interfaces/web/app/app-chrome.tsx#L247) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:264](../../src/interfaces/web/app/app-chrome.tsx#L264) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| be256e2f2989-1 | [app-chrome.tsx:66](../../src/interfaces/web/app/app-chrome.tsx#L66) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:121](../../src/interfaces/web/app/app-chrome.tsx#L121) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:148](../../src/interfaces/web/app/app-chrome.tsx#L148) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 13f7f1c4396e-1 | [app-chrome.tsx:156](../../src/interfaces/web/app/app-chrome.tsx#L156) | button / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| 149f6117cff7-1 | [app-chrome.tsx:168](../../src/interfaces/web/app/app-chrome.tsx#L168) | a / action | {source.label} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:248](../../src/interfaces/web/app/app-chrome.tsx#L248) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-2 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:277](../../src/interfaces/web/app/app-chrome.tsx#L277) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:331](../../src/interfaces/web/app/app.tsx#L331) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 0b8ca27c6e60-1 | [app.tsx:387](../../src/interfaces/web/app/app.tsx#L387) | button / action | Leave without saving | SOURCE CLASSIFIED; STATES OPEN |
@@ -165,7 +166,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 841fba35ed80-1 | [theme-switch.tsx:137](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L137) | button / action | {'Theme: ${nameOf(props.choice)}. Switch to ${nameOf(turn)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 17db192d3d60-1 | [update-chip.tsx:21](../../src/interfaces/web/app/toolbar/update-chip.tsx#L21) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55ff4983df1d-1 | [update-now-button.tsx:58](../../src/interfaces/web/app/toolbar/update-now-button.tsx#L58) | button / action | Get the latest version | SOURCE CLASSIFIED; STATES OPEN |
-| 672f25606bd9-1 | [account-view.tsx:52](../../src/interfaces/web/features/account/account-view.tsx#L52) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
+| 672f25606bd9-1 | [account-view.tsx:54](../../src/interfaces/web/features/account/account-view.tsx#L54) | button / action | Reconnect with Google | SOURCE CLASSIFIED; STATES OPEN |
 | bf7ef68a41b8-1 | [build-stamp.tsx:20](../../src/interfaces/web/features/account/build-stamp.tsx#L20) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 027e0970ee9d-1 | [demo-notice.tsx:95](../../src/interfaces/web/features/account/demo-notice.tsx#L95) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
 | 8f5b2abbfd52-1 | [key-steps.tsx:81](../../src/interfaces/web/features/account/prices/key-steps.tsx#L81) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -176,6 +177,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 7d606f96651c-1 | [account-foot.tsx:18](../../src/interfaces/web/features/account/sections/account-foot.tsx#L18) | button / action | How staying connected works | SOURCE CLASSIFIED; STATES OPEN |
 | 461466140e63-1 | [account-place-card.tsx:17](../../src/interfaces/web/features/account/sections/account-place-card.tsx#L17) | a / action | place-link | SOURCE CLASSIFIED; STATES OPEN |
 | 99214724a044-1 | [account-recovery.tsx:101](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L101) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
+| 9c067d25e40e-1 | [account-sheets.tsx:85](../../src/interfaces/web/features/account/sections/account-sheets.tsx#L85) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
 | c5bbd932dafe-1 | [account-tools.tsx:96](../../src/interfaces/web/features/account/sections/account-tools.tsx#L96) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 758fcc710471-1 | [account-tools.tsx:150](../../src/interfaces/web/features/account/sections/account-tools.tsx#L150) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 18e985f7d02f-1 | [activity-tools.tsx:55](../../src/interfaces/web/features/activity/activity-tools.tsx#L55) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

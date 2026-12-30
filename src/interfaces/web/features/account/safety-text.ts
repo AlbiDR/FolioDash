@@ -1,4 +1,5 @@
 import type { SessionState } from "../../../../applications/session/session-model";
+import { sheetsTitle } from "./drive/sheets-text";
 import { countOf } from "../../presentation/count-text";
 import { describeAge } from "./time-ago";
 
@@ -97,6 +98,14 @@ export function describeSafety(state: SessionState, now: number, canRestore: boo
   }
   if (state.mode !== "online" || state.sheet !== "ok" || age === null)
     return copy("You are seeing the copy on this device while FolioDash looks for anything newer.");
+  const twofold = sheetsTitle(state.sheets);
+  if (twofold !== null)
+    return {
+      tone: state.sheets?.inTrash === true ? "act" : "know",
+      answer: twofold,
+      more: `Every record in the sheet this device uses passed its checks, ${age}. See below what to do.`,
+      action: "sync",
+    };
   const unfinished =
     state.trailingRows === 0
       ? ""

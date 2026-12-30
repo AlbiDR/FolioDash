@@ -68,6 +68,7 @@ async function open(backups: BackupPlace, change: Partial<SessionState> = {}) {
         removePriceKey: unused,
         checkFolder: () => Promise.resolve(),
         placeInFolder: unused,
+        useSheet: unused,
         setClientId: () => false,
         ...actions,
       }}

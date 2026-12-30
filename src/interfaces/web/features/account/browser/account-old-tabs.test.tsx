@@ -52,6 +52,7 @@ function open(change: Partial<SessionState>) {
           chooseBackups: unused,
           backUp: unused,
           restoreBackup: unused,
+          useSheet: unused,
           setClientId: () => false,
         }}
       />,

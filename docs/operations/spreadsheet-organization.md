@@ -116,6 +116,19 @@ Restoring replaces the whole spreadsheet, after the person agreed, and never mix
 
 A device that finds its spreadsheet closed or gone follows the pointer, or the note the restored file carries of the one it replaced (`foliodash.tookOver`), and finishes the third step if it was cut off. A pointer on a spreadsheet that was never closed is ignored, because that restore was given up. An unanswered expense save comes along, to be checked or given up. A restore does not begin while a save is unresolved on the device that starts it. The link to the spreadsheet changes, because a restored copy is another file.
 
+## More than one portfolio spreadsheet
+
+Built on `beta` on 2026-12-30 and checked with synthetic providers only; not tried on real Google.
+
+A device keeps the spreadsheet it found first. When an account has two, for example because Google's search missed one that existed, or because one is in the trash and Google still opens it there, two devices can show different figures while every sync and check passes.
+
+1. After a good read, and at most once an hour while there is nothing to settle, the app lists the portfolio spreadsheets of the account by their tag and asks whether the one in use is in the trash. **Sync now** looks again at once. It reads only.
+2. The archive, the backups and a spreadsheet that a restore closed are not counted. Without a complete answer from Google nothing is said, and what was known stays.
+3. **Your data** then shows what each one holds: how many statements, the last one, the days of work expenses, and the statements only it has. The Portfolio points there. Equal dates do not prove equal amounts, and the app does not claim it.
+4. The person can use another one on this device, after a confirmation. It is read and checked first; when that fails, the device keeps what it has. The change waits while a save is unresolved. Nothing is written to either spreadsheet, nothing is merged and nothing is deleted: moving one to the trash is done in Google Drive.
+5. The choice is for one device, and each device asks for itself. Another open window of the same browser keeps the spreadsheet it has until it is reloaded, and can put that one back as the device's copy.
+6. A device with no saved copy still opens the newest one, and then says that there are others. A portfolio spreadsheet whose tag was never written is not seen by the others; **Organize your data** writes the tag again.
+
 ## The market prices file
 
 Built on `beta` on 2026-12-29 and checked with synthetic providers only. A person turns it on under Market prices in Your data (`features/account/prices/`), or from the offer on the Portfolio (`app/portfolio/price-offer.tsx`). The value charts draw them (`docs/design/ui-system.md`, "Published prices on the value lines"); no figure reads them.

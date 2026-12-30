@@ -76,6 +76,7 @@ export function ConnectionRoute(props: {
         chooseBackups: (settings) => session.chooseBackups(settings),
         backUp: () => session.backUp(),
         restoreBackup: (id) => session.restoreBackup(id),
+        useSheet: (id) => session.useSheet(id),
         checkPrices: () => session.checkPrices(),
         addPriceKey: (key) => session.addPriceKey(key),
         removePriceKey: () => session.removePriceKey(),

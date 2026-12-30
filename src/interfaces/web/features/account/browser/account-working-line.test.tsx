@@ -65,6 +65,7 @@ it("turns a mark beside Waiting for Google, stops it within five seconds, and ke
         chooseBackups: () => Promise.resolve(true),
         backUp: () => Promise.resolve({ status: "superseded" }),
         restoreBackup: () => Promise.resolve({ status: "superseded" }),
+        useSheet: () => Promise.resolve({ status: "superseded" }),
         checkFolder: () => Promise.resolve(),
         placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,

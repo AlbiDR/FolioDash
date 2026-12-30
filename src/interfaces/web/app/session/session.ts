@@ -3,6 +3,7 @@ import type {
   RestoreOutcome,
   SessionState,
   TidyOutcome,
+  UseSheetOutcome,
   VerifyOutcome,
   Workbook,
 } from "../../../../applications/session/session-model";
@@ -31,6 +32,7 @@ import { SessionArchive } from "./stack/session-archive";
 import { SessionBankTabs } from "./stack/session-bank-tabs";
 import { SessionBackups } from "./stack/session-backups";
 import { SessionPrices } from "./stack/session-prices";
+import { SessionSheets } from "./stack/session-sheets";
 import { SessionSync } from "./stack/session-sync";
 import { SessionRecords } from "./stack/session-records";
 import { SessionRestore } from "./stack/session-restore";
@@ -80,6 +82,7 @@ export class Session {
   private readonly bankTabs: SessionBankTabs;
   private readonly backups: SessionBackups;
   private readonly prices: SessionPrices;
+  private readonly sheets: SessionSheets;
   private readonly sync: SessionSync;
   private readonly restore: SessionRestore;
 
@@ -95,8 +98,16 @@ export class Session {
     this.bankTabs = new SessionBankTabs(this.core, this.access, this.tidy, this.archive);
     this.backups = new SessionBackups(this.core, this.access, this.folder, this);
     this.prices = new SessionPrices(this.core, this.access, this.folder);
-    const { archive, backups, prices } = this;
-    this.sync = new SessionSync(this.core, this.access, this.tidy, this.folder, { archive, backups, prices }, this);
+    this.sheets = new SessionSheets(this.core, this.access, this);
+    const { archive, backups, prices, sheets } = this;
+    this.sync = new SessionSync(
+      this.core,
+      this.access,
+      this.tidy,
+      this.folder,
+      { archive, backups, prices, sheets },
+      this,
+    );
     this.save = new SessionRecords(this.core, this.access, this.sync, this.backups).save;
     const bound = <Draft>(drafts: KeptDrafts<Draft> | undefined): KeptDrafts<Draft> => ({
       load: (workbookId) => drafts?.load(workbookId) ?? null,
@@ -168,6 +179,7 @@ export class Session {
 
   /** Confirms the saved copy against the spreadsheet. A failed or odd answer never replaces the copy. */
   refresh(): Promise<ConnectOutcome> {
+    this.sheets.lookAgain();
     return this.sync.refresh();
   }
 
@@ -232,6 +244,13 @@ export class Session {
     return this.restore.restoreBackup(backupId);
   }
 
+  /** Uses another portfolio spreadsheet of this account on this device, after the person confirms. It writes to neither. */
+  useSheet(workbookId: string): Promise<UseSheetOutcome> {
+    return this.sheets.use(workbookId, (workbook, token, generation) =>
+      this.sync.load(workbook, token, false, generation, "chosen"),
+    );
+  }
+
   /** Collects the published prices that are missing, with access it already has. */
   checkPrices(): Promise<void> {
     return this.prices.look();
@@ -270,6 +289,7 @@ export class Session {
     await this.archive.idle();
     await this.backups.idle();
     await this.prices.idle();
+    await this.sheets.idle();
   }
 
   /** Whether the next click should renew Google access quietly: a remembered connection with little or no access left. */
@@ -431,6 +451,7 @@ export class Session {
     this.archive.forget();
     this.backups.forget();
     this.prices.forget();
+    this.sheets.forget();
     this.core.set({
       mode: "signed-out",
       ledger: EMPTY_LEDGER,

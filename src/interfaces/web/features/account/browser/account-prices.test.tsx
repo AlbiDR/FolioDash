@@ -67,6 +67,7 @@ async function show(prices: PricePlace | undefined, own = actions(), change: Par
         chooseBackups: unused,
         backUp: unused,
         restoreBackup: unused,
+        useSheet: unused,
         setClientId: () => false,
         ...own,
       }}

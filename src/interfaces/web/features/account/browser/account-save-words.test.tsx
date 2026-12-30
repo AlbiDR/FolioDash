@@ -59,6 +59,7 @@ async function undoWith(result: () => RecordResult | Promise<RecordResult>, chec
         chooseBackups: () => Promise.resolve(true),
         backUp: () => Promise.resolve({ status: "superseded" }),
         restoreBackup: () => Promise.resolve({ status: "superseded" }),
+        useSheet: () => Promise.resolve({ status: "superseded" }),
         checkFolder: () => Promise.resolve(),
         placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,

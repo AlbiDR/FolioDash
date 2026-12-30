@@ -10,6 +10,7 @@ import { AccountPlaceCard } from "./sections/account-place-card";
 import { AccountHistoryRecovery, AccountRestore } from "./sections/account-recovery";
 import { Result } from "./sections/account-result";
 import { AccountSafeCard } from "./sections/account-safe-card";
+import { AccountSheets } from "./sections/account-sheets";
 import { AccountTools } from "./sections/account-tools";
 import { useAccountController } from "./use-account-controller";
 
@@ -23,6 +24,7 @@ const WORKING = {
   "backup-settings": "Saving your choice…",
   "back-up": "Making a backup and checking it…",
   "restore-backup": "Restoring your backup and checking the result…",
+  "use-sheet": "Opening the other sheet and checking it…",
   "price-key": "Trying your key…",
   prices: "Looking for new prices…",
   tidy: "Checking and organizing your data…",
@@ -70,6 +72,7 @@ export function AccountView(props: AccountViewProps): JSX.Element {
       </div>
 
       <div class="account-part">
+        <AccountSheets shared={shared} />
         <AccountRestore shared={shared} asked={asked} />
         <AccountHistoryRecovery shared={shared} />
         <AccountTools shared={shared} />

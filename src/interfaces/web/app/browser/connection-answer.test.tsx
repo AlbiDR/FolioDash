@@ -38,6 +38,7 @@ it("says that the device was forgotten, though forgetting replaces the view, and
     chooseBackups: () => Promise.resolve(true),
     backUp: () => Promise.resolve({ status: "superseded" }),
     restoreBackup: () => Promise.resolve({ status: "superseded" }),
+    useSheet: () => Promise.resolve({ status: "superseded" }),
     checkFolder: () => Promise.resolve(),
     forget: () => {
       show(SIGNED_OUT);

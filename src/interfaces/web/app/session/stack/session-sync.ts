@@ -27,6 +27,7 @@ import type { SessionFolder } from "./session-folder";
 import type { SessionArchive } from "./session-archive";
 import type { SessionBackups } from "./session-backups";
 import type { SessionPrices } from "./session-prices";
+import type { SessionSheets } from "./session-sheets";
 import { replacementOf } from "../../../../../adapters/google/workbook/backup-restore";
 import { DEFAULT_IDENTITY } from "../../../../../adapters/google/google-workbook";
 
@@ -41,6 +42,7 @@ export class SessionSync {
   private readonly archive: SessionArchive;
   private readonly backups: SessionBackups;
   private readonly prices: SessionPrices;
+  private readonly sheets: SessionSheets;
   private readonly features: SessionFeatures;
   syncSequence = 0;
   freshness: Promise<void> | null = null;
@@ -55,6 +57,7 @@ export class SessionSync {
       readonly archive: SessionArchive;
       readonly backups: SessionBackups;
       readonly prices: SessionPrices;
+      readonly sheets: SessionSheets;
     },
     features: SessionFeatures,
   ) {
@@ -65,6 +68,7 @@ export class SessionSync {
     this.archive = behind.archive;
     this.backups = behind.backups;
     this.prices = behind.prices;
+    this.sheets = behind.sheets;
     this.features = features;
   }
 
@@ -102,13 +106,16 @@ export class SessionSync {
     return this.load(this.core.current.workbook, signed.token, false, generation);
   }
 
-  /** `replacing` says that this workbook took the place of the one held now, in the same account. */
+  /**
+   * `moving` says why this is another workbook of the same account: it took the place of the one held now, or the person
+   * chose it. A chosen one that cannot be read changes nothing on this device.
+   */
   async load(
     workbook: Workbook,
     accessToken: string,
     created: boolean,
     generation: number,
-    replacing = false,
+    moving: "replaced" | "chosen" | null = null,
   ): Promise<ConnectOutcome> {
     const sequence = ++this.syncSequence;
     const read = await readDirect(this.core.deps.rest, accessToken, workbook.id, true);
@@ -118,15 +125,17 @@ export class SessionSync {
       const identity = this.core.deps.workbookIdentity ?? DEFAULT_IDENTITY;
       const next = await replacementOf(this.core.deps.rest, accessToken, identity, workbook.id);
       if (generation !== this.core.generation || sequence !== this.syncSequence) return { status: "superseded" };
-      if (next !== null) return this.load(next, accessToken, false, generation, true);
+      if (next !== null) return this.load(next, accessToken, false, generation, "replaced");
     }
     // Without an answer about the new sheet, this device keeps what it has and asks again later.
-    if (replacing && read.status === "call-failed") return { status: "call-failed", failure: read.failure };
+    if (moving !== null && read.status === "call-failed") return { status: "call-failed", failure: read.failure };
+    if (moving === "chosen" && read.status !== "ok")
+      return { status: "needs-attention", sheet: "damaged", message: NEEDS.damaged };
     if (this.core.current.workbook !== null && this.core.current.workbook.id !== workbook.id) {
       // A newly selected account/workbook cannot inherit the previous feature's private cache.
       this.verifying = null;
       this.core.deps.cache.clear();
-      if (replacing) this.features.expenses.moveTo(workbook.id);
+      if (moving === "replaced") this.features.expenses.moveTo(workbook.id);
       else this.features.expenses.forget();
       this.core.set({
         mode: "online",
@@ -202,6 +211,7 @@ export class SessionSync {
     if (this.tidy.pendingView !== null && !this.tidy.organizationPending) this.tidy.queueViews(workbook, ledger, []);
     this.archive.saw(workbook, read.sources);
     this.backups.saw(workbook);
+    this.sheets.saw(workbook);
     this.prices.saw(workbook, read.sources);
     this.refreshFeatures();
     return {

@@ -100,6 +100,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         chooseBackups: () => Promise.resolve(true),
         backUp: () => Promise.resolve({ status: "superseded" as const }),
         restoreBackup: () => Promise.resolve({ status: "superseded" as const }),
+        useSheet: () => Promise.resolve({ status: "superseded" as const }),
         checkFolder: () => Promise.resolve(),
         placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
         setClientId: () => false,

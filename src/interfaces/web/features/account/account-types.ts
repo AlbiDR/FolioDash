@@ -11,6 +11,7 @@ import type {
   RestoreOutcome,
   SessionState,
   TidyOutcome,
+  UseSheetOutcome,
   VerifyOutcome,
 } from "../../../../applications/session/session-model";
 import type { FolderOutcome } from "../../../../applications/session/session-model";
@@ -37,6 +38,8 @@ export interface AccountActions {
   backUp(): Promise<BackupOutcome>;
   /** Puts a backup in the place of the sheet. Only after the person agreed. */
   restoreBackup(id: string): Promise<RestoreBackupOutcome>;
+  /** Uses another portfolio sheet of this account on this device. Only after the person agreed. */
+  useSheet(id: string): Promise<UseSheetOutcome>;
   /** Collects the published prices that are missing, with access it already has. */
   checkPrices(): Promise<void>;
   /** Keeps the person's key for the price service and tries it at once. */

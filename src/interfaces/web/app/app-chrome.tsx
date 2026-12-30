@@ -1,5 +1,6 @@
 import type { JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { sheetsToSettle } from "../../../applications/session/sheets-model";
 import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
 import { DemoNotice } from "../features/account/demo-notice";
 import { PrivacyToggle } from "../presentation/privacy/privacy";
@@ -247,6 +248,18 @@ export function AppNotices(props: {
             Your Google Sheet needs attention. <a href="#connection">See what to do</a>
           </p>
         </Notice>
+      </ShowWhen>
+      <ShowWhen value={portfolioScreen && !needsAttention && sheetsToSettle(data.sheets) && data.sheets}>
+        {({ inTrash }) => (
+          <Notice tone="warning">
+            <p>
+              {inTrash
+                ? "Your sheet is in the Google Drive trash."
+                : "You have more than one FolioDash sheet, so your devices may show different figures."}{" "}
+              <a href="#connection">See what to do</a>
+            </p>
+          </Notice>
+        )}
       </ShowWhen>
     </>
   );

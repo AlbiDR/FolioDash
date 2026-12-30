@@ -74,7 +74,8 @@ export class SessionRestore {
       if (result.status === "failed") return result;
       // An unclear end is settled by looking: the old sheet either still works or leads to the restored one.
       const next = result.status === "restored" ? result.workbook : workbook;
-      if (next !== null) await this.sync.load(next, signed.token, false, generation, next.id !== workbook?.id);
+      if (next !== null)
+        await this.sync.load(next, signed.token, false, generation, next.id === workbook?.id ? null : "replaced");
       if (generation !== this.core.generation) return { status: "unknown" };
       await this.backups.fresh(signed.token);
       if (result.status === "restored") return { status: "restored", statements: result.statements };

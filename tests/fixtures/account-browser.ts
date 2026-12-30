@@ -53,6 +53,7 @@ function Harness() {
         chooseBackups: (settings) => session.chooseBackups(settings),
         backUp: () => session.backUp(),
         restoreBackup: (id) => session.restoreBackup(id),
+        useSheet: (id) => session.useSheet(id),
         checkFolder: () => session.checkFolder(),
         placeInFolder: (chosen) => session.placeInFolder(chosen),
         checkPrices: () => session.checkPrices(),

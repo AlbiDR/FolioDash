@@ -24,7 +24,7 @@ import { taggedFiles } from "./tagged-files";
 /** The records tab of a sheet that was put aside. No version of the app reads or writes records under this name. */
 const CLOSED_LEDGER_TAB = `${LEDGER_TAB} (set aside)`;
 /** On a sheet that was put aside: the file that took its place. */
-const REPLACED_BY = "foliodash.replacedBy";
+export const REPLACED_BY = "foliodash.replacedBy";
 /** On a restored sheet: the file whose place it took. It leads there when the old file itself is gone. */
 const TOOK_OVER = "foliodash.tookOver";
 const SPREADSHEET = "application/vnd.google-apps.spreadsheet";

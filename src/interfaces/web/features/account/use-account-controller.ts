@@ -6,6 +6,7 @@ import { usePendingAction } from "../../shared/hooks/use-pending-action";
 import { UNCONFIRMED, describeRestore, describeTidy, describeVerify } from "./account-text";
 import { SETTINGS_NOT_KEPT, describeBackupOutcome, describeBackupRestore } from "./drive/backup-text";
 import { describeFolder } from "./drive/folder-text";
+import { describeUseSheet } from "./drive/sheets-text";
 import type { BackupSettings } from "../../../../applications/session/backup-model";
 import { KEY_NOT_REMOVED, describeAddKey } from "./prices/prices-text";
 import { type Message, describeConnect } from "./connect-text";
@@ -26,6 +27,7 @@ type ActionKind =
   | "backup-settings"
   | "back-up"
   | "restore-backup"
+  | "use-sheet"
   | "price-key"
   | "prices";
 
@@ -265,6 +267,14 @@ export function useAccountController(props: AccountViewProps) {
     });
   }
 
+  async function useSheet(id: string): Promise<void> {
+    if (busy) return;
+    await start("use-sheet", async () => {
+      await answer([message, setMessage], () => actions.useSheet(id), describeUseSheet);
+      showAnswer();
+    });
+  }
+
   async function addPriceKey(key: string): Promise<void> {
     if (busy) return;
     await start("price-key", () =>
@@ -315,6 +325,7 @@ export function useAccountController(props: AccountViewProps) {
     chooseBackups,
     backUp,
     restoreBackup,
+    useSheet,
     priceMessage,
     addPriceKey,
     lookForPrices,
