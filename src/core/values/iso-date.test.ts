@@ -9,7 +9,6 @@ import {
   formatDateDigits,
   formatDateLong,
   formatDateBrief,
-  formatDateShort,
   formatDayMonth,
   formatMonthShort,
   formatMonthYear,
@@ -18,14 +17,12 @@ import {
   formatWeekdayDayMonth,
   fromDayNumber,
   fromSpreadsheetSerial,
-  MONTH_NAMES,
   mondayOf,
   monthKey,
   monthSerial,
   monthStart,
   parseBankDate,
   parseIsoDate,
-  SHORT_MONTH_NAMES,
   toIsoDate,
   toSpreadsheetSerial,
   utcMidnight,
@@ -153,10 +150,6 @@ describe("display", () => {
     expect(formatMonthYear(date("2025-02-01"))).toBe("February 2025");
   });
 
-  it("shortens the month, never the day or year, for a narrow reading", () => {
-    expect(formatDateShort(date("2026-11-01"))).toBe("01 Nov 2026");
-    expect(formatDateShort(date("2025-09-30"))).toBe("30 Sep 2025");
-  });
   it("writes the brief date with a short month and no leading zero", () => {
     expect(formatDateBrief(date("2026-12-08"))).toBe("8 Dec 2026");
     expect(formatDateBrief(date("2025-07-15"))).toBe("15 Jul 2025");
@@ -245,7 +238,5 @@ describe("day arithmetic the interface shares", () => {
   it("labels a day and short month as the headline and week labels did", () => {
     expect(formatDayMonth(date("2026-09-28"))).toBe("28 Sep");
     expect(formatDayMonth(date("2026-03-01"))).toBe("1 Mar");
-    expect(SHORT_MONTH_NAMES).toEqual(MONTH_NAMES.map((name) => name.slice(0, 3)));
-    expect(SHORT_MONTH_NAMES[8]).toBe("Sep");
   });
 });

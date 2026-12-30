@@ -28,9 +28,6 @@ export const MONTH_NAMES = [
   "December",
 ] as const;
 
-/** The three-letter month names, `Jan` first. Display only. */
-export const SHORT_MONTH_NAMES: readonly string[] = MONTH_NAMES.map((name) => name.slice(0, 3));
-
 /** Milliseconds in a calendar day, for timestamps built from a day number. */
 export const DAY_MILLISECONDS = 86_400_000;
 
@@ -191,7 +188,7 @@ export function formatDateDigits(date: IsoDate): string {
 
 /**
  * The parts of a chart's day, for the fixed slots each is shown in: `01`, `November` or `Nov`, and `2026`. The short
- * month is the first three letters, as in formatDateShort.
+ * month is the first three letters.
  */
 export function dateDigitParts(
   date: IsoDate,
@@ -204,12 +201,6 @@ export function dateDigitParts(
     month: month === "long" ? name : name.slice(0, 3),
     year: String(named.year),
   };
-}
-
-/** Display only, a chart's day where a full date must fit a narrow reading, for example `01 Nov 2026`. */
-export function formatDateShort(date: IsoDate): string {
-  const { year, month, day } = parts(date);
-  return `${String(day).padStart(2, "0")} ${monthName(month).slice(0, 3)} ${String(year)}`;
 }
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;

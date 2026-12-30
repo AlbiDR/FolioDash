@@ -3,7 +3,7 @@ import { reportingMonths } from "../statements/statement-labels";
 import type { HoldingStatus, LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
 
-/**
+/*
  * Reporting policy "observed-cash-v1" (decision FD-033, 2026-12-20). It replaces
  * legacy-parity-v1 (FD-007) and period-close-v1 (FD-031) altogether.
  *
@@ -35,7 +35,6 @@ import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/m
  * Nothing is annualised. The money-weighted return and the timing effect are in
  * `money-weighted.ts`, under the same rule.
  */
-export const REPORTING_POLICY = "observed-cash-v1";
 
 export interface FundMetrics {
   readonly value: EuroCents;

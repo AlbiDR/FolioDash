@@ -5,6 +5,7 @@ import { useState } from "preact/hooks";
 import { afterEach, expect, it } from "vitest";
 import type { ConnectOutcome, SessionState } from "../../../../../applications/session/session-model";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { accountActions } from "../../../../../../tests/fixtures/account-actions";
 import { press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import { AccountView } from "../account-view";
@@ -26,7 +27,6 @@ const SIGNED_OUT: SessionState = {
   sheet: "unchecked",
   trailingRows: 0,
 };
-const unused = () => Promise.reject(new Error("The test did not expect this action."));
 
 const FAILED: ConnectOutcome = { status: "sign-in-failed", reason: "closed" };
 const after = (time: number): Promise<ConnectOutcome> =>
@@ -47,26 +47,7 @@ function Page(props: { readonly connect: () => Promise<ConnectOutcome>; readonly
           keep({ message });
         },
       ]}
-      actions={{
-        connect: props.connect,
-        refresh: unused,
-        reconnect: unused,
-        restore: unused,
-        verify: unused,
-        tidy: unused,
-        forget: () => undefined,
-        checkBackups: () => Promise.resolve(),
-        chooseBackups: () => Promise.resolve(true),
-        backUp: () => Promise.resolve({ status: "superseded" }),
-        restoreBackup: () => Promise.resolve({ status: "superseded" }),
-        useSheet: () => Promise.resolve({ status: "superseded" }),
-        checkFolder: () => Promise.resolve(),
-        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
-        checkPrices: () => Promise.resolve(),
-        addPriceKey: unused,
-        removePriceKey: unused,
-        setClientId: () => false,
-      }}
+      actions={accountActions({ connect: props.connect })}
     />
   );
 }

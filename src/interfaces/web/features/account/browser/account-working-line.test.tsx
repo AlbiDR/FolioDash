@@ -4,6 +4,7 @@ import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
 import type { ConnectOutcome, SessionState } from "../../../../../applications/session/session-model";
 import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
+import { accountActions } from "../../../../../../tests/fixtures/account-actions";
 import { press, settle } from "../../../../../../tests/fixtures/saves/screen";
 import "../../../shared/tokens.css";
 import "../../../shared/ui/motion/layers.css";
@@ -27,7 +28,6 @@ const SIGNED_OUT: SessionState = {
   sheet: "unchecked",
   trailingRows: 0,
 };
-const unused = () => Promise.reject(new Error("The test did not expect this action."));
 
 function words(): HTMLElement {
   const line = host.querySelector<HTMLElement>(".status p");
@@ -47,29 +47,12 @@ it("turns a mark beside Waiting for Google, stops it within five seconds, and ke
       state={SIGNED_OUT}
       now={1_700_000_000_000}
       clientConfigured
-      actions={{
+      actions={accountActions({
         connect: () =>
           new Promise<ConnectOutcome>((resolve) => {
             answer = resolve;
           }),
-        refresh: unused,
-        reconnect: unused,
-        restore: unused,
-        verify: unused,
-        tidy: unused,
-        forget: () => undefined,
-        checkPrices: () => Promise.resolve(),
-        addPriceKey: unused,
-        removePriceKey: unused,
-        checkBackups: () => Promise.resolve(),
-        chooseBackups: () => Promise.resolve(true),
-        backUp: () => Promise.resolve({ status: "superseded" }),
-        restoreBackup: () => Promise.resolve({ status: "superseded" }),
-        useSheet: () => Promise.resolve({ status: "superseded" }),
-        checkFolder: () => Promise.resolve(),
-        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
-        setClientId: () => false,
-      }}
+      })}
     />,
     host,
   );

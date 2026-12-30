@@ -1,5 +1,6 @@
 // Production import and account controls with an isolated, synthetic Google transport.
 import { h, render } from "preact";
+import { accountActions } from "../account-actions";
 import { readAllDirect } from "../../../src/adapters/google/direct-ledger";
 import { buildManualSheet } from "../../../src/adapters/fideuram/fideuram-manual-sheet";
 import { presentStatement } from "../../../src/adapters/fideuram/fideuram-presentation";
@@ -83,7 +84,7 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
       clientConfigured: true,
       build: "synthetic dense browser",
       revisionSave: session.save,
-      actions: {
+      actions: accountActions({
         connect: () => session.connect(),
         refresh: () => session.refresh(),
         reconnect: (options) => session.reconnect(options),
@@ -93,18 +94,9 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         forget: () => {
           session.forget();
         },
-        checkBackups: () => Promise.resolve(),
-        checkPrices: () => Promise.resolve(),
         addPriceKey: () => Promise.resolve({ status: "superseded" as const }),
         removePriceKey: () => Promise.resolve(false),
-        chooseBackups: () => Promise.resolve(true),
-        backUp: () => Promise.resolve({ status: "superseded" as const }),
-        restoreBackup: () => Promise.resolve({ status: "superseded" as const }),
-        useSheet: () => Promise.resolve({ status: "superseded" as const }),
-        checkFolder: () => Promise.resolve(),
-        placeInFolder: () => Promise.resolve({ status: "superseded" as const }),
-        setClientId: () => false,
-      },
+      }),
     }),
   });
 }

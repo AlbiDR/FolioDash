@@ -273,12 +273,6 @@ export function strokeCoverage(distance: Float32Array, width: number): Float32Ar
   return coverage;
 }
 
-export function multiply(a: Float32Array, b: Float32Array): Float32Array {
-  const product = new Float32Array(a.length);
-  for (let slot = 0; slot < a.length; slot++) product[slot] = (a[slot] ?? 0) * (b[slot] ?? 0);
-  return product;
-}
-
 /** The SVG specification's box-blur approximation of a Gaussian blur, applied to a coverage mask. */
 export function blur(mask: Float32Array, size: number, sigma: number): Float32Array {
   const d = Math.floor((sigma * 3 * Math.sqrt(2 * Math.PI)) / 4 + 0.5);
