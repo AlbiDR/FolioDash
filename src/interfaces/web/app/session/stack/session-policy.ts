@@ -73,7 +73,7 @@ export const ORGANIZATION_CONFIRM_DELAYS: readonly number[] = [0, 5_000, 15_000,
 
 export const NEEDS: Readonly<Record<Exclude<SheetStatus, "unchecked" | "ok">, string>> = {
   missing:
-    "Your Google Sheet can no longer be opened. It may have been deleted or moved to the bin. This device still has your saved copy.",
+    "Your Google Sheet can no longer be opened. It may have been deleted or moved to the trash. This device still has your saved copy.",
   emptied: "Your Google Sheet holds no statements, but this device still has your saved copy.",
   damaged:
     "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed.",

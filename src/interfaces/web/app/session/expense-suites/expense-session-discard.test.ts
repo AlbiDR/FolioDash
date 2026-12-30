@@ -53,7 +53,7 @@ describe("discarding an unresolved expense save", () => {
     expect((await session.save(request)).status).toBe("unknown");
     setRest(google.client);
     const outcome = await session.discardPending();
-    expect(outcome.status === "kept" && outcome.message).toContain("holds the original save");
+    expect(outcome.status === "kept" && outcome.message).toContain("did reach your sheet");
     expect(session.state.pending).toBe(true);
     expect((await session.checkPending()).status).toBe("saved");
   });

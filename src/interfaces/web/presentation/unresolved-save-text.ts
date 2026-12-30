@@ -7,11 +7,11 @@
  * @instead `saveText.unresolved` on the first screen, or a screen's own words for an earlier save
  */
 export const unresolvedSaveText = {
-  historyInOverview: "A history change needs checking before you save another statement.",
-  historyInAccount: "A previous history change needs checking before another portfolio save.",
-  expense: "An earlier save is awaiting confirmation. Check that original save before editing another day.",
+  historyInOverview: "An earlier change is not confirmed. Check it before you save another statement.",
+  historyInAccount: "An earlier change is not confirmed. Check it before you change your portfolio again.",
+  expense: "An earlier save is not confirmed. Check it before you change another day.",
   checkpoint:
-    "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.",
-  checkpointElsewhere: "A save from that workbook was never confirmed; it is listed below and included in the copy.",
-  checkpointUnreadable: "This device's record of an unsent save for it could not be read; it was left untouched.",
+    "We don't know yet if your last save worked. Check it before you save anything else. Checking changes nothing.",
+  checkpointElsewhere: "A save to that sheet was never confirmed. It is listed below and included in the copy.",
+  checkpointUnreadable: "This device's note of an unsent save for it could not be read. It is left as it is.",
 } as const;

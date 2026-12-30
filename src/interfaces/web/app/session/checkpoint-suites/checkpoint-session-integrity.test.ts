@@ -20,7 +20,7 @@ describe("checkpoint session", () => {
     await session.refresh();
     expect(session.state.ready).toBe(false);
     expect(session.state.active).toHaveLength(1);
-    expect(session.state.message).toMatch(/missing/u);
+    expect(session.state.message).toMatch(/lacks checkpoints/u);
   });
 
   it("C4 never touches the ledger tab's rows", async () => {
@@ -37,7 +37,7 @@ describe("checkpoint session", () => {
     required(google.tab(workbook.id, CHECKPOINT_LOG_TITLE)).rows.splice(1);
     const result = await session.add(request("2026-11-12", 950));
     expect(result.status).toBe("not-saved");
-    expect(result.message).toMatch(/missing/u);
+    expect(result.message).toMatch(/lacks checkpoints/u);
     expect(appends()).toBe(before);
     expect(session.state.pending).toEqual([]);
   });
@@ -204,7 +204,7 @@ describe("checkpoint session", () => {
     required(w.google.tab(w.workbook.id, CHECKPOINT_LOG_TITLE)).rows.splice(1);
     await a.refresh();
     expect(a.state.ready).toBe(false);
-    expect(a.state.message).toMatch(/missing/u);
+    expect(a.state.message).toMatch(/lacks checkpoints/u);
   });
 
   it("CR-005 removing something another device already removed brings this window up to date without writing", async () => {
@@ -280,7 +280,7 @@ describe("checkpoint session", () => {
     await delayed;
     expect(slow.state.ready).toBe(false);
     expect(slow.state.suspect).toBe(true);
-    expect(slow.state.message).toMatch(/knows of checkpoints|missing/u);
+    expect(slow.state.message).toMatch(/but this device does|lacks checkpoints|their tab is missing/u);
   });
 
   it("REVIEW-004 an unsuccessful read stops the markers until a read succeeds, and the copy stays listed", async () => {

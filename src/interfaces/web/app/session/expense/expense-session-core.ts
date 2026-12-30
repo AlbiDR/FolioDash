@@ -80,9 +80,7 @@ export abstract class ExpenseSessionCore {
           cached: true,
           viewBehind: false,
           pending,
-          message: pending
-            ? "A previous save needs checking. Its outcome will be reconciled before another write."
-            : "",
+          message: pending ? "An earlier save is not confirmed. It is checked before anything else is saved." : "",
         };
       }
     }
@@ -156,8 +154,7 @@ export abstract class ExpenseSessionCore {
       ready: false,
       cached: true,
       viewBehind: false,
-      message:
-        "Your expense copy is preserved. Restore it into the replacement workbook before recording new expenses.",
+      message: "Your expenses are kept on this device. Restore them into the new sheet before you record new ones.",
     });
     this.keep();
     return true;
@@ -170,7 +167,7 @@ export abstract class ExpenseSessionCore {
       const history = "commands" in result ? parseExpenseHistory(result.commands) : null;
       if (history === null || !this.containsKnownHistory(history.commands)) {
         const message =
-          "The returned expense history does not include every known saved correction. Your device copy and original request were preserved. Check the workbook before another write.";
+          "Your sheet lacks corrections that this device has. The copy on this device and your save are kept. Check your sheet before you save again.";
         this.set({
           ...this.current,
           ready: false,

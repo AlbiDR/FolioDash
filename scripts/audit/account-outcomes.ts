@@ -147,7 +147,7 @@ const assertions = await runSyntheticJourney({
     // Maintenance with a lost answer is not claimed as done.
     await evaluate("window.syntheticAccount.loseNextWrite()");
     await click("Organize your data");
-    await seen("Organization not confirmed", "unconfirmed organization");
+    await seen("Organizing is not confirmed", "unconfirmed organization");
     await check(
       "window.syntheticAccount.statements()===1",
       "an unconfirmed organization leaves the portfolio history alone",

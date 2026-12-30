@@ -6,7 +6,7 @@ import { ExpenseSessionCore } from "./expense/expense-session-core";
 import { holdsEveryCommand } from "../../../../core/integrity/known-commands";
 
 type Request = Omit<ExpenseCommand, "id">;
-const NOTHING_SENT = "The account or device state changed, so nothing was sent.";
+const NOTHING_SENT = "The Google account or the copy on this device changed meanwhile, so nothing was sent.";
 
 /** Feature-specific state: the shared Google connection is supplied by the app session. */
 export class ExpenseSession extends ExpenseSessionCore {
@@ -19,7 +19,7 @@ export class ExpenseSession extends ExpenseSessionCore {
           ...this.current,
           ready: false,
           message:
-            "Your expense records could not be checked against Google. Your backup and device copy were preserved; connect and check again.",
+            "Your expenses could not be checked with Google. Your backup and the copy on this device are kept. Connect and check again.",
         });
     });
     this.refreshing = refresh;
@@ -49,7 +49,7 @@ export class ExpenseSession extends ExpenseSessionCore {
           ...this.current,
           ready: false,
           message:
-            "Google is missing or has changed expense history already saved on this device. Your copy was preserved. Download a backup and review the workbook before another write.",
+            "Your sheet lacks expenses that this device has, or shows them differently. The copy on this device is kept. Download a backup and check your sheet before you save again.",
         });
         return;
       }
@@ -88,22 +88,25 @@ export class ExpenseSession extends ExpenseSessionCore {
   /** With `checking`, the press asks only about an earlier save, so when none is left here nothing is sent. */
   async save(request: Request, checking = false): Promise<ExpenseSaveOutcome> {
     if (this.busy)
-      return { status: "not-saved", message: "An expense operation is already running. Wait for its outcome." };
+      return { status: "not-saved", message: "Your expenses are still being saved or checked. Wait a moment." };
     this.busy = true;
     this.sequence++;
     const epoch = this.epoch;
     try {
       if (this.pendingRestore !== null)
-        return { status: "unknown", message: "Check the unresolved expense recovery before saving a day." };
+        return {
+          status: "unknown",
+          message: "An earlier restore of your expenses is not confirmed. Check it before you save a day.",
+        };
       const access = await this.deps.access("write");
       if (epoch !== this.epoch)
         return {
           status: "unknown",
-          message: "The account changed while checking this save. Reconnect to check the original workbook.",
+          message: "The Google account changed during the check. Go back to the first one to check this save.",
         };
       if (!access.ok) return this.refusal(access.message);
       if (this.workbookId !== null && this.workbookId !== access.workbook.id)
-        return this.refusal("The connected workbook changed. Reload expenses before saving.");
+        return this.refusal("FolioDash is connected to another sheet now. Reload your expenses before you save.");
       this.workbookId = access.workbook.id;
       if (this.pendingCommand !== null) {
         const pending = this.pendingCommand;
@@ -117,7 +120,7 @@ export class ExpenseSession extends ExpenseSessionCore {
         if (epoch !== this.epoch)
           return {
             status: "unknown",
-            message: "The account changed. Check the original workbook before trying another write.",
+            message: "The Google account changed. Go back to the first one and check your sheet before you save again.",
           };
         const accepted = this.accept(result);
         if (accepted.status === "saved") this.refreshView(access);
@@ -132,13 +135,13 @@ export class ExpenseSession extends ExpenseSessionCore {
         )
           return {
             status: "not-saved",
-            message: "The previous save was checked. Review the current day before saving this different draft.",
+            message: "The earlier save is checked. Look at this day again before you save these other amounts.",
           };
         return accepted;
       }
-      if (checking) return { status: "not-saved", message: "There is no unresolved expense save." };
+      if (checking) return { status: "not-saved", message: "No earlier save is waiting to be checked." };
       if (!this.current.ready)
-        return { status: "not-saved", message: "Load and check your expense records before saving." };
+        return { status: "not-saved", message: "Your expenses have to be loaded and checked before you can save." };
       this.pendingCommand = { ...request, id: this.deps.newId() };
       this.keep();
       const result = await saveExpense(
@@ -154,18 +157,22 @@ export class ExpenseSession extends ExpenseSessionCore {
       if (epoch !== this.epoch)
         return {
           status: "unknown",
-          message: "The account changed during the save. Check the original workbook before another write.",
+          message:
+            "The Google account changed during the save. Go back to the first one and check your sheet before you save again.",
         };
       const accepted = this.accept(result);
       if (accepted.status === "saved") this.refreshView(access);
       return accepted;
     } catch {
       if (epoch !== this.epoch)
-        return { status: "unknown", message: "The account changed. Check the original workbook before another save." };
+        return {
+          status: "unknown",
+          message: "The Google account changed. Go back to the first one and check your sheet before you save again.",
+        };
       this.set({
         ...this.current,
         pending: this.pendingCommand !== null,
-        message: "The save outcome could not be checked. Keep this draft and check again.",
+        message: "The save could not be checked. Keep these amounts here and check again.",
       });
       this.keep();
       return { status: "unknown", message: this.current.message };
@@ -176,7 +183,7 @@ export class ExpenseSession extends ExpenseSessionCore {
   async checkPending(): Promise<ExpenseSaveOutcome> {
     if (this.pendingRestore !== null) return this.restoreBackup(this.pendingRestore);
     const pending = this.pendingCommand;
-    if (pending === null) return { status: "not-saved", message: "There is no unresolved expense save." };
+    if (pending === null) return { status: "not-saved", message: "No earlier save is waiting to be checked." };
     return this.save({ date: pending.date, amounts: pending.amounts, expectedRevision: pending.expectedRevision });
   }
   /**
@@ -186,33 +193,44 @@ export class ExpenseSession extends ExpenseSessionCore {
    */
   async discardPending(): Promise<ExpenseDiscardOutcome> {
     const pending = this.pendingCommand;
-    if (this.busy) return { status: "kept", message: "An expense operation is already running. Wait for its outcome." };
-    if (pending === null) return { status: "kept", message: "There is no unresolved expense save." };
+    if (this.busy) return { status: "kept", message: "Your expenses are still being saved or checked. Wait a moment." };
+    if (pending === null) return { status: "kept", message: "No earlier save is waiting to be checked." };
     this.busy = true;
     this.sequence++;
     const epoch = this.epoch;
     try {
       const access = await this.deps.access("read");
       if (epoch !== this.epoch)
-        return { status: "kept", message: "The account changed. Check the original workbook before discarding." };
+        return {
+          status: "kept",
+          message:
+            "The Google account changed. Go back to the first one and check your sheet before you discard this save.",
+        };
       if (!access.ok) return { status: "kept", message: access.message };
       if (this.workbookId !== null && this.workbookId !== access.workbook.id)
-        return { status: "kept", message: "The connected workbook changed. Reload expenses before discarding." };
+        return {
+          status: "kept",
+          message: "FolioDash is connected to another sheet now. Reload your expenses before you discard this save.",
+        };
       const read = await readExpenses(this.deps.rest, access.token, access.workbook.id, this.current.initialized);
       if (epoch !== this.epoch)
-        return { status: "kept", message: "The account changed. Check the original workbook before discarding." };
+        return {
+          status: "kept",
+          message:
+            "The Google account changed. Go back to the first one and check your sheet before you discard this save.",
+        };
       if (read.status !== "ok" && read.status !== "absent")
-        return { status: "kept", message: `${read.message} The unresolved save was kept.` };
+        return { status: "kept", message: `${read.message} The earlier save is kept.` };
       const commands = read.status === "ok" ? read.commands : [];
       if (commands.some((command) => command.id === pending.id))
         return {
           status: "kept",
-          message: "Google holds the original save after all. Check the original save to confirm it.",
+          message: "The earlier save did reach your sheet. Press Check what happened to confirm it.",
         };
       if (!this.containsKnownHistory(commands))
         return {
           status: "kept",
-          message: "Google is missing expense history saved on this device, so the unresolved save was kept.",
+          message: "Your sheet lacks expenses that this device has, so the earlier save is kept.",
         };
       this.pendingCommand = null;
       const days = read.status === "ok" ? read.days : [];
@@ -227,7 +245,7 @@ export class ExpenseSession extends ExpenseSessionCore {
       this.keep();
       return { status: "discarded", date: pending.date, amounts: pending.amounts, days };
     } catch {
-      return { status: "kept", message: "Google could not be checked, so the unresolved save was kept." };
+      return { status: "kept", message: "Google could not be checked, so the earlier save is kept." };
     } finally {
       this.busy = false;
     }
@@ -235,24 +253,26 @@ export class ExpenseSession extends ExpenseSessionCore {
   async restoreBackup(text: string): Promise<ExpenseSaveOutcome> {
     const history = this.previewBackup(text);
     if (history === null)
-      return { status: "not-saved", message: "This expense backup failed its format or integrity checks." };
+      return { status: "not-saved", message: "This is not a complete backup of your expenses, or it is damaged." };
     if (this.pendingRestore === null && !holdsEveryCommand(history.commands, this.current.commands))
       return {
         status: "not-saved",
         message:
-          "This backup omits saved corrections already known on this device. Preserve the current expense backup before choosing a recovery source.",
+          "This backup lacks corrections that this device has. Download a backup of your expenses as they are now before you choose which one to restore.",
       };
     if (this.pendingRestore !== null) {
       const original = this.previewBackup(this.pendingRestore);
       if (original === null || canonicalJson(original.commands) !== canonicalJson(history.commands))
         return {
           status: "unknown",
-          message:
-            "A different expense recovery is unresolved. Check the original recovery before selecting another backup.",
+          message: "An earlier restore of your expenses is not confirmed. Check it before you choose another backup.",
         };
     }
     if (this.busy || this.pendingCommand !== null)
-      return { status: "not-saved", message: "Resolve the current save before restoring expenses." };
+      return {
+        status: "not-saved",
+        message: "An earlier save is not confirmed. Check it before you restore your expenses.",
+      };
     this.busy = true;
     this.sequence++;
     const epoch = this.epoch;
@@ -261,18 +281,23 @@ export class ExpenseSession extends ExpenseSessionCore {
       if (epoch !== this.epoch)
         return {
           status: "unknown",
-          message: "The account changed. Check the original workbook before continuing recovery.",
+          message:
+            "The Google account changed. Go back to the first one and check your sheet before you go on with the restore.",
         };
       if (!access.ok) return this.refusal(access.message);
       if (this.pendingRestore !== null && this.workbookId !== access.workbook.id)
         return {
           status: "unknown",
-          message: "The workbook changed. Check the original recovery workbook before continuing.",
+          message:
+            "FolioDash is connected to another sheet now. Go back to the one you were restoring and check it before you go on.",
         };
       // Recovery may target a newly recreated workbook, but never merges with existing expense history.
       const before = await readExpenses(this.deps.rest, access.token, access.workbook.id);
       if (epoch !== this.epoch)
-        return { status: "unknown", message: "The account changed during recovery. Check the original workbook." };
+        return {
+          status: "unknown",
+          message: "The Google account changed during the restore. Go back to the first one and check your sheet.",
+        };
       if (
         this.pendingRestore !== null &&
         !(before.status === "ok" && holdsEveryCommand(before.commands, history.commands))
@@ -280,7 +305,7 @@ export class ExpenseSession extends ExpenseSessionCore {
         return {
           status: "unknown",
           message:
-            "The original recovery is not confirmed yet. Keep the backup and check again; no recovery was resubmitted.",
+            "The earlier restore is not confirmed yet. Keep the backup and check again. Nothing was sent a second time.",
         };
       // A failed preflight read has not submitted a recovery write.
       if (before.status !== "ok" && before.status !== "absent") return { status: "not-saved", message: before.message };
@@ -299,14 +324,17 @@ export class ExpenseSession extends ExpenseSessionCore {
             );
       if (result.status === "cancelled") return { status: "not-saved", message: NOTHING_SENT };
       if (epoch !== this.epoch)
-        return { status: "unknown", message: "The account changed during recovery. Check the original workbook." };
+        return {
+          status: "unknown",
+          message: "The Google account changed during the restore. Go back to the first one and check your sheet.",
+        };
       if (result.status !== "ok") {
         if (result.status !== "unavailable") this.pendingRestore = null;
         this.set({ ...this.current, pending: this.pendingRestore !== null });
         this.keep();
         return {
           status: result.status === "unavailable" ? "unknown" : "not-saved",
-          message: "message" in result ? result.message : "Expense recovery could not be confirmed.",
+          message: "message" in result ? result.message : "The restore of your expenses could not be confirmed.",
         };
       }
       this.workbookId = access.workbook.id;
@@ -321,7 +349,8 @@ export class ExpenseSession extends ExpenseSessionCore {
       }
       return {
         status: "unknown",
-        message: "Expense recovery could not be confirmed. Preserve the backup and check the workbook before retrying.",
+        message:
+          "The restore of your expenses could not be confirmed. Keep the backup and check your sheet before you try again.",
       };
     } finally {
       this.busy = false;

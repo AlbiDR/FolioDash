@@ -23,7 +23,7 @@ export class CheckpointSession extends CheckpointSessionCore {
         this.set({
           ...this.current,
           ready: false,
-          message: "Your checkpoints could not be checked against Google. Your device copy was kept.",
+          message: "Your checkpoints could not be checked with Google. The copy on this device is kept.",
         });
     });
     this.refreshing = run;
@@ -53,21 +53,27 @@ export class CheckpointSession extends CheckpointSessionCore {
 
   private async write(command: CheckpointCommand): Promise<CheckpointWriteResult> {
     if (this.busy)
-      return { status: "not-saved", message: "A checkpoint operation is already running. Wait for its outcome." };
+      return { status: "not-saved", message: "Your checkpoints are still being saved or checked. Wait a moment." };
     this.busy = true;
     this.sequence++;
     const epoch = this.epoch;
     try {
       if (this.current.receiptsUnreadable) return { status: "unknown", message: UNREADABLE };
       if (this.current.pending.length > 0)
-        return { status: "unknown", message: "A previous checkpoint save needs checking first. Use Check outcome." };
+        return {
+          status: "unknown",
+          message: "An earlier checkpoint is not confirmed. Press Check what happened first.",
+        };
       if (!this.current.ready)
-        return { status: "not-saved", message: "Load and check your checkpoints before saving." };
+        return { status: "not-saved", message: "Your checkpoints have to be loaded and checked before you can save." };
       const access = await this.deps.access("write");
       if (epoch !== this.epoch) return this.accountChanged();
       if (!access.ok) return { status: "not-saved", message: access.message };
       if (this.workbookId !== access.workbook.id)
-        return { status: "not-saved", message: "The connected workbook changed. Reload checkpoints before saving." };
+        return {
+          status: "not-saved",
+          message: "FolioDash is connected to another sheet now. Reload your checkpoints before you save.",
+        };
       const id = access.workbook.id;
       const today = this.deps.today?.() ?? deviceToday(Date.now());
       const held = await this.deps.lock.run(() => this.locked(access.token, id, command, today, epoch));
@@ -85,7 +91,7 @@ export class CheckpointSession extends CheckpointSessionCore {
       this.refreshPending();
       return {
         status: "unknown",
-        message: "The save outcome could not be checked. Use Check outcome before saving again.",
+        message: "The save could not be checked. Press Check what happened before you save again.",
       };
     } finally {
       this.busy = false;
@@ -111,11 +117,11 @@ export class CheckpointSession extends CheckpointSessionCore {
       this.set({
         ...this.current,
         pending: stored.receipts.map((receipt) => receipt.command),
-        message: "A previous checkpoint save needs checking first.",
+        message: "An earlier checkpoint is not confirmed. Check it first.",
       });
       return {
         status: "unknown",
-        message: "A previous checkpoint save, possibly from another window, needs checking first. Use Check outcome.",
+        message: "An earlier checkpoint, maybe from another window, is not confirmed. Press Check what happened first.",
       };
     }
     const known = this.knownCommands(id);
@@ -194,7 +200,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     const known = this.knownCommands(id);
     if (outcome.status !== "saved" && receipt.phase !== "not-submitted") {
       if (!this.deps.store.saveReceipts(id, [{ command: receipt.command, phase: "not-submitted" }])) {
-        const message = "This device could not record that nothing was sent. Use Check outcome to finish.";
+        const message = "This device could not record that nothing was sent. Press Check what happened to finish.";
         this.refreshPending();
         this.set({ ...this.current, message });
         return { status: "unknown", message };
@@ -204,7 +210,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     if (commands !== undefined) {
       if (!holdsEveryCommand(commands, known)) {
         const message =
-          "Google's log does not include every checkpoint known on this device. Your copy and the unsent command were kept. Review the workbook before saving again.";
+          "Your sheet lacks checkpoints that this device has. The copy on this device and the unsent checkpoint are kept. Check your sheet before you save again.";
         this.refreshPending();
         this.set({ ...this.current, ready: false, suspect: true, message });
         return { status: "unknown", message };
@@ -217,10 +223,10 @@ export class CheckpointSession extends CheckpointSessionCore {
         // Nothing is lost: the receipt stays until the local copy can be written.
         const message =
           kept === "stale"
-            ? "Another window holds newer checkpoint data. Use Check outcome to finish."
+            ? "Another window holds newer checkpoint data. Press Check what happened to finish."
             : outcome.status === "saved"
-              ? "Saved in Google, but this device could not update its local copy. Use Check outcome to finish."
-              : "This device could not update its local copy. Use Check outcome to finish.";
+              ? "Saved in Google, but this device could not update its local copy. Press Check what happened to finish."
+              : "This device could not update its local copy. Press Check what happened to finish.";
         this.refreshPending();
         this.set({ ...this.current, commands, active: activeCheckpoints(commands), initialized, message });
         return { status: "unknown", message };
@@ -236,7 +242,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     }
     const cleared = this.deps.store.saveReceipts(id, []);
     if (!cleared) {
-      const message = "A finished save could not be cleared from this device. Use Check outcome.";
+      const message = "A finished save could not be cleared from this device. Press Check what happened.";
       this.refreshPending();
       this.set({ ...this.current, message });
       return { status: "unknown", message };
@@ -250,7 +256,7 @@ export class CheckpointSession extends CheckpointSessionCore {
   /** Reads the unresolved command back from Google. Never submits anything. */
   async checkPending(): Promise<CheckpointWriteResult> {
     if (this.busy)
-      return { status: "not-saved", message: "A checkpoint operation is already running. Wait for its outcome." };
+      return { status: "not-saved", message: "Your checkpoints are still being saved or checked. Wait a moment." };
     const id = this.workbookId;
     if (id === null) return { status: "not-saved", message: "Connect first." };
     this.busy = true;
@@ -263,7 +269,7 @@ export class CheckpointSession extends CheckpointSessionCore {
       if (access.workbook.id !== id)
         return {
           status: "not-saved",
-          message: "The connected workbook changed. Reconnect to the original workbook to check this save.",
+          message: "FolioDash is connected to another sheet now. Go back to the first one to check this save.",
         };
       const held = await this.deps.lock.run(async (): Promise<CheckpointWriteResult> => {
         const stored = this.receiptsOf(id);
@@ -271,7 +277,7 @@ export class CheckpointSession extends CheckpointSessionCore {
         const receipt = stored.receipts[0];
         if (receipt === undefined) {
           this.set({ ...this.current, pending: [], receiptsUnreadable: false });
-          return { status: "no-change", message: "There is no unresolved checkpoint save." };
+          return { status: "no-change", message: "No earlier checkpoint is waiting to be checked." };
         }
         if (receipt.phase === "not-submitted") {
           // Known never sent: clean up from the authoritative log, with no need for the command to exist in Google.
@@ -280,7 +286,7 @@ export class CheckpointSession extends CheckpointSessionCore {
           if (read.status !== "ok" && read.status !== "absent")
             return {
               status: "unknown",
-              message: "The save outcome could not be checked yet. Keep this page open and try again.",
+              message: "The save could not be checked yet. Keep this page open and try again.",
             };
           const settled = this.resolve(
             id,
@@ -310,7 +316,7 @@ export class CheckpointSession extends CheckpointSessionCore {
     } catch {
       return {
         status: "unknown",
-        message: "The save outcome could not be checked yet. Keep this page open and try again.",
+        message: "The save could not be checked yet. Keep this page open and try again.",
       };
     } finally {
       this.busy = false;

@@ -31,7 +31,8 @@ type Mirror = { readonly date: IsoDate; readonly sheet: RawSheet };
 
 const ACCOUNT_CHANGED_DURING_SAVE: RecordResult = {
   status: "unknown",
-  message: "The account changed during this save. Check its outcome in the original workbook before another attempt.",
+  message:
+    "The Google account changed during this save. Go back to the first one and check what happened before you try again.",
 };
 
 type Landed = Extract<RemoteCommit, { readonly status: "committed" | "already-committed" }>;
@@ -101,7 +102,7 @@ export class SessionRecords {
         ? {
             revise: (change: StatementChange, commandId: string, expectedRevision: string): Promise<RecordResult> =>
               this.saveStatements(
-                "Check the previous history change before changing a statement.",
+                "An earlier change is not confirmed. Check it before you change a statement.",
                 (deps, token, workbookId) =>
                   reviseDirect(deps, token, workbookId, { commandId, expectedRevision, change }),
                 (change.kind === "replace" || change.kind === "insert") && change.source !== undefined
@@ -117,7 +118,7 @@ export class SessionRecords {
 
       record: (request: RecordRequest, commandId: string, expectedRevision: string): Promise<RecordResult> =>
         this.saveStatements(
-          "Check the previous history change before saving another statement.",
+          "An earlier change is not confirmed. Check it before you save another statement.",
           (deps, token, workbookId) =>
             commitDirect(
               deps,
@@ -138,7 +139,7 @@ export class SessionRecords {
 
       attach: (items: readonly AttachItem[], commandId: string, expectedRevision: string): Promise<RecordResult> =>
         this.saveStatements(
-          "Check the previous history change before attaching statements.",
+          "An earlier change is not confirmed. Check it before you attach statements.",
           (deps, token, workbookId) => attachDirect(deps, token, workbookId, { commandId, expectedRevision, items }),
           items.map((item) => ({ date: item.date, sheet: item.source.sheet })),
         ),
@@ -158,13 +159,13 @@ export class SessionRecords {
         if (workbook.id !== expectedWorkbookId)
           return {
             status: "cannot-tell",
-            message: "The account changed. Check this operation in its original workbook.",
+            message: "The Google account changed. Go back to the first one to check this change.",
           };
         const pending = this.core.deps.revisionPending?.load(workbook.id);
         if (pending !== undefined && !pending.ok)
-          return { status: "cannot-tell", message: "The pending change on this device could not be read." };
+          return { status: "cannot-tell", message: "This device's note of the unfinished change could not be read." };
         if (pending?.ok === true && pending.commandId !== null && pending.commandId !== commandId)
-          return { status: "cannot-tell", message: "A different history change needs checking first." };
+          return { status: "cannot-tell", message: "Another change needs checking first." };
         const signed = await this.access.accessToken();
         if (!signed.ok)
           return { status: "cannot-tell", message: signInFailed(signed.reason, "The change was not checked.") };
@@ -178,7 +179,7 @@ export class SessionRecords {
                 if (!this.core.deps.revisionPending?.clearUnsent(workbook.id, commandId))
                   return {
                     status: "cannot-tell",
-                    message: "The change is not visible yet. Check again before making another change.",
+                    message: "The change is not in your sheet yet. Check again before you change anything else.",
                   };
                 this.core.set({ ...this.core.current, pendingRevision: null });
                 return { status: "not-recorded" };
@@ -193,7 +194,8 @@ export class SessionRecords {
               if (fenced === "unknown")
                 return {
                   status: "cannot-tell",
-                  message: "The change could not yet be resolved. Check again before making another change.",
+                  message:
+                    "It is not known yet what happened to the change. Check again before you change anything else.",
                 };
               const read = await this.sync.readBack(workbook, signed.token);
               if (read.status !== "recorded")
@@ -202,7 +204,10 @@ export class SessionRecords {
                   message: "Your sheet could not be reloaded. Check the change again.",
                 };
               if (!this.core.deps.revisionPending?.clear(workbook.id, commandId))
-                return { status: "cannot-tell", message: "The pending receipt could not be cleared on this device." };
+                return {
+                  status: "cannot-tell",
+                  message: "This device could not clear its note of the unfinished change.",
+                };
               this.core.set({ ...this.core.current, pendingRevision: null });
               return fenced === "fenced" ? { status: "not-recorded" } : read;
             }
@@ -225,7 +230,7 @@ export class SessionRecords {
               if (!this.core.deps.revisionPending?.clear(workbook.id, commandId))
                 return {
                   status: "cannot-tell",
-                  message: "The change is saved, but its pending receipt could not be cleared on this device.",
+                  message: "The change is saved, but this device could not clear its note of it.",
                 };
               this.core.set({ ...this.core.current, pendingRevision: null });
             }
@@ -254,7 +259,7 @@ export class SessionRecords {
       return {
         status: "not-saved",
         message:
-          "The account changed before saving. Nothing was submitted. Review the selected account before continuing.",
+          "The Google account changed before the save. Nothing was sent. Check which account is chosen before you go on.",
       };
     const held = await this.withoutBackup(hardToUndo, workbook, signed.token);
     if (held !== null) return held;
@@ -283,7 +288,7 @@ export class SessionRecords {
     const { generation } = this.core;
     const problem = await this.backups.before(workbook, token, generation);
     if (generation !== this.core.generation)
-      return { status: "not-saved", message: "The account changed before saving. Nothing was submitted." };
+      return { status: "not-saved", message: "The Google account changed before the save. Nothing was sent." };
     const told = this.toldWithout === change;
     this.toldWithout = problem === null || told ? null : change;
     return problem === null || told ? null : { status: "not-saved", message: NO_BACKUP_TEXT };
@@ -308,14 +313,13 @@ export class SessionRecords {
     const signed = await this.access.accessToken(WRITE_MINIMUM_MILLISECONDS);
     if (!signed.ok) return { status: "not-saved", message: signInFailed(signed.reason, "Nothing was saved.") };
     if (generation !== this.core.generation)
-      return { status: "not-saved", message: "The account changed before saving. Nothing was submitted." };
+      return { status: "not-saved", message: "The Google account changed before the save. Nothing was sent." };
     const held = await this.withoutBackup(hardToUndo, workbook, signed.token);
     if (held !== null) return held;
     if (this.core.deps.revisionPending === undefined || !this.core.deps.revisionPending.begin(workbook.id, commandId))
       return {
         status: "not-saved",
-        message:
-          "The previous history change needs checking, or this device cannot keep a recovery receipt. Nothing was submitted.",
+        message: "An earlier change needs checking, or this device cannot keep a note of the save. Nothing was sent.",
       };
     this.core.set({ ...this.core.current, pendingRevision: commandId });
     let result: RemoteCommit;
@@ -341,7 +345,7 @@ export class SessionRecords {
       if (!this.core.deps.revisionPending.clear(workbook.id, commandId))
         return {
           status: "unknown",
-          message: "The pending receipt could not be cleared. Check the change before continuing.",
+          message: "This device could not clear its note of the save. Check the change before you go on.",
         };
       this.core.set({ ...this.core.current, pendingRevision: null });
     }
@@ -356,7 +360,7 @@ export class SessionRecords {
       return {
         status: "unknown",
         message:
-          "The change was saved, but its pending receipt could not be cleared. Check the change before continuing.",
+          "The change was saved, but this device could not clear its note of it. Check the change before you go on.",
       };
     this.core.set({ ...this.core.current, pendingRevision: null });
     return read;

@@ -98,15 +98,15 @@ export class SessionRestore {
     if (this.features.expenses.state.pending)
       return {
         status: "failed",
-        message: "Check the unresolved expense save or recovery before restoring the workbook.",
+        message:
+          "An earlier save or restore of your expenses is not confirmed. Check it before you restore your sheet.",
       };
     if (ledger.snapshots.length === 0 && !hasExpenses) return { status: "nothing-to-restore" };
     if (sheet !== "missing" && sheet !== "emptied") return { status: "not-needed" };
     if (hasDenseHistory(ledger) && !this.core.deps.allowDenseWrites)
       return {
         status: "failed",
-        message:
-          "This version can view your dated device copy. Restoring it requires a version with dated recovery enabled. Keep this device copy.",
+        message: "This version of FolioDash can show the copy on this device but cannot restore it. Keep the copy.",
       };
     const signed = await this.access.accessToken(WRITE_MINIMUM_MILLISECONDS);
     if (!signed.ok) return { status: "sign-in-failed", reason: signed.reason };
@@ -121,19 +121,20 @@ export class SessionRestore {
         return {
           // A missing sheet means a recovery workbook may already have been created in the original account.
           status: sheet === "missing" ? "unknown" : "failed",
-          message: "The account changed during recovery. Check the original workbook before another attempt.",
+          message:
+            "The Google account changed during the restore. Go back to the first one and check your sheet before you try again.",
         };
       if (ensured === null || ensured.status !== "ready")
         return {
           status: "failed",
           message:
-            "A recovery workbook could not be confirmed. Preserve your expense backup and reconnect before retrying.",
+            "FolioDash could not confirm the sheet to restore into. Keep the backup of your expenses and reconnect before you try again.",
         };
       if (!this.features.expenses.prepareWorkbookRecovery(ensured.workbook.id))
         return {
           status: "failed",
           message:
-            "An expense operation is still running. Preserve your backup and check its outcome before continuing recovery.",
+            "Your expenses are still being saved or checked. Keep your backup, and check what happened before you go on with the restore.",
         };
       this.access.keep(ensured.workbook, ledger);
       this.core.set({
@@ -149,7 +150,7 @@ export class SessionRestore {
         ? { status: "restored", workbook: ensured.workbook }
         : {
             status: restored.status === "unknown" ? "unknown" : "failed",
-            message: `The workbook connection is ready. ${restored.message} Expense recovery is not confirmed.`,
+            message: `Your sheet is connected. ${restored.message} The restore of your expenses is not confirmed.`,
           };
     }
     const deps: DirectDeps = {
@@ -158,7 +159,7 @@ export class SessionRestore {
       ...(this.core.deps.workbookIdentity === undefined ? {} : { workbookIdentity: this.core.deps.workbookIdentity }),
     };
     if (generation !== this.core.generation)
-      return { status: "failed", message: "The account changed before recovery. Nothing was submitted." };
+      return { status: "failed", message: "The Google account changed before the restore. Nothing was sent." };
     const result = await restoreDirect(
       deps,
       signed.token,
@@ -169,18 +170,18 @@ export class SessionRestore {
     if (generation !== this.core.generation)
       return {
         status: "unknown",
-        message: "The account changed during recovery. Its outcome must be checked in the original workbook.",
+        message:
+          "The Google account changed during the restore. Go back to the first one and check what happened in your sheet.",
       };
     if (result.status === "unknown")
       return {
         status: "unknown",
-        message:
-          "The restore may have been recorded. Reconnect and check the destination workbook before trying again.",
+        message: "Your data may already be restored. Reconnect and check your sheet before you try again.",
       };
     if (result.status === "stale")
       return {
         status: "failed",
-        message: "The workbook changed before the restore was sent. Refresh it before trying again.",
+        message: "Your sheet changed before the restore was sent. Reload it before you try again.",
       };
     if (result.status !== "restored") {
       return {
@@ -195,7 +196,7 @@ export class SessionRestore {
       return {
         status: "failed",
         message:
-          "Portfolio figures were restored, but an expense operation is still running. Preserve your backup and check its outcome before continuing expense recovery.",
+          "Your portfolio figures were restored, but your expenses are still being saved or checked. Keep your backup, and check what happened before you restore them.",
       };
     this.access.keep(result.workbook, result.ledger);
     this.core.set({
@@ -213,7 +214,7 @@ export class SessionRestore {
       if (restored.status !== "saved")
         return {
           status: restored.status === "unknown" ? "unknown" : "failed",
-          message: `Your portfolio figures were restored. Expense recovery is not confirmed: ${restored.message} Keep your expense backup.`,
+          message: `Your portfolio figures were restored. The restore of your expenses is not confirmed: ${restored.message} Keep your expense backup.`,
         };
     }
     if (generation === this.core.generation) this.sync.refreshFeatures();

@@ -71,14 +71,14 @@ export const dayEntry = [
    ["A day still to come", day({ day: "Thu 19 November 2026", iso: "2026-11-19", tag: ["Not entered", "Future date"], form: false, note: note("This day has not happened yet. Browse ahead, and record it when it arrives.") }), SIDE]],
   [["Before the records are read: the day cannot be typed in yet", day({ tag: ["Note", "Not checked"], off: true, panel: { noneState: "Disabled" } }), DAY],
    ["The week before the records are read", (p, c) => week(p, c.width, c.phone, fixed(c), { list: UNREAD, total: "-", attention: null }), SIDE]],
-  [["The records could not be checked", (p, c) => message(c, p, "Info", { body: "Your expense records could not be checked against Google. Your backup and device copy were preserved; connect and check again.", actions: [["Check records"]] }), DAY],
-   ["An earlier save is still waiting", (p, c) => message(c, p, "Info", { body: "A previous save needs checking. Its outcome will be reconciled before another write.", actions: [["Check records"]] }), SIDE]],
+  [["The records could not be checked", (p, c) => message(c, p, "Info", { body: "Your expenses could not be checked with Google. Your backup and the copy on this device are kept. Connect and check again.", actions: [["Check records"]] }), DAY],
+   ["An earlier save is still waiting", (p, c) => message(c, p, "Info", { body: "An earlier save is not confirmed. It is checked before anything else is saved.", actions: [["Check records"]] }), SIDE]],
 ];
 
 // ---------- a saved day changed, and two devices that disagree ----------
 const TUESDAY = { day: "Tue 17 November 2026", iso: "2026-11-17", foot: DRAFT };
 const THREE = { label: "Day total", count: "3 of 3 daily costs", none: null };
-const CONFIRM = "Confirm the amounts below. This saves a new revision and keeps the earlier entry recoverable in history.";
+const CONFIRM = "Check the amounts below. The earlier entry is kept, so you can go back to it.";
 const review = (c, p, title, body, rows, confirm = "Confirm correction") =>
   message(c, p, "Warning", { title, body, fill: (put) => facts(put, rows), actions: [[confirm, { kind: "Accent" }], ["Keep editing"]] });
 const under = (draw) => (s, inner) => { discard(s, inner); draw({ phone: inner < 600 }, s); };
@@ -94,7 +94,7 @@ function versions(s, inner) {
   const c = { phone: inner < 600 };
   const box = frame(s, { name: "Previous saved versions", layout: "v", gap: "space/2" });
   previous(box, true);
-  hint(box, "Earlier entries stay in history. Use their amounts as a draft, then review and confirm a new correction.");
+  hint(box, "Earlier entries are kept. To go back to one, use its amounts and save them again.");
   instance(box, C["Disclosure row"], { Chevron: "Up", Label: "Earlier version 2" }, full);
   facts((component, props) => instance(box, component, props, full), version(["2,40€", "7,50€", "2,40€"]));
   button(c, box, "Use these amounts");
@@ -102,23 +102,23 @@ function versions(s, inner) {
 }
 const BOTH = [["2,40€", "7,00€", "2,40€"], ["2,40€", "7,00€", "2,40€", "12,00€"]];
 function conflict(c, s) {
-  message(c, s, "Warning", { title: "17 November 2026 · Conflicting versions", body: "Two devices changed this day. Review a version, then save a correction. No version has silently replaced the other.",
+  message(c, s, "Warning", { title: "17 November 2026 · Two versions", body: "Two devices saved different amounts for this day. Choose the right one. Both are kept.",
     fill: (put) => {
       put(C["Disclosure row"], { Chevron: "Down", Label: "Version 1" });
       put(C["Disclosure row"], { Chevron: "Up", Label: "Version 2" });
       facts(put, version(BOTH[1]));
     }, actions: [["Review this version"]] });
 }
-const RESOLVING = "Review these amounts, then save the correction to resolve the conflicting versions. Both earlier versions remain in history.";
-const COPIED = "Earlier amounts copied into this draft. Review and confirm the correction to save them as a new version; your current saved entry has not changed.";
-const CLASH = [["Mon 16", "12,05€", "Recorded"], ["Tue 17", "-", "Conflicting versions"], ["Wed 18", "-", "Not entered"], ["Thu 19", "-", "Future date"], ["Fri 20", "-", "Future date"]];
+const RESOLVING = "Check these amounts, then save them. Both earlier versions are kept.";
+const COPIED = "The earlier amounts are filled in. Save them to use them again. Until then your saved entry has not changed.";
+const CLASH = [["Mon 16", "12,05€", "Recorded"], ["Tue 17", "-", "Two versions"], ["Wed 18", "-", "Not entered"], ["Thu 19", "-", "Future date"], ["Fri 20", "-", "Future date"]];
 
 export const corrections = [
   [["A saved amount changed: the review before it is saved", day({ ...TUESDAY, tag: ["Needs review", "Unsaved changes"], values: ["2,40", "9,50", "2,40"], panel: { ...THREE, amount: "14,30€", save: ["Review correction"] },
     after: under((c, s) => review(c, s, "Review your correction", CONFIRM, [["Lunch", "7,00€ → 9,50€"]])) }), DAY],
    ["Every field cleared: a day with no onsite work", (p, c) => {
     panel(p, c, { none: "No costs this day", save: ["Review correction"] });
-    review(c, p, "Change this day to no onsite work?", "All five fields will be blank. This past weekday will no longer count as a recorded onsite workday. The earlier entry remains in history.",
+    review(c, p, "Clear this day?", "All five amounts will be empty, and the day no longer counts as a day at work. The earlier entry is kept.",
       [["Outbound commute", "2,40€ → Blank"], ["Lunch", "7,00€ → Blank"], ["Inbound commute", "2,40€ → Blank"]]);
   }, SIDE]],
   [["What was saved before", day({ ...TUESDAY, tag: ["Recorded"], values: ["2,40", "7,00", "2,40"], foot: "This entry is saved.", panel: { ...THREE, amount: "11,80€", save: ["Save added expenses", "Disabled"] }, more: versions }), DAY],
@@ -128,11 +128,11 @@ export const corrections = [
   }, SIDE]],
   [["Two devices changed the same day: each version can be opened", (p, c) => record(p, c.width, c.phone, fixed(c), { list: RECORD.slice(1), total: 12, conflicts: (s) => conflict(c, s) }), 1153]],
   [["The version chosen, ready to settle the day", day({ ...TUESDAY, tag: ["Needs review", "Unsaved changes"], values: ["2,40", "7,00", "2,40", "12,00"], foot: null, panel: { ...THREE, amount: "23,80€", save: ["Save resolution"], words: RESOLVING },
-    after: under((c, s) => review(c, s, "Resolve these conflicting versions?", CONFIRM, version(BOTH[1]).map(([l, v]) => [l, `${v} → ${v}`]))), more: closed }), DAY],
-   ["The week cannot be added up", (p, c) => week(p, c.width, c.phone, fixed(c), { list: CLASH, open: "Tue 17", total: "-", foot: "Resolve this week’s conflicting versions before its total can be shown. Zero-cost days count.", attention: "Needs attention: 2 days" }), SIDE]],
-  [["The day itself, before a version is chosen", day({ ...TUESDAY, tag: ["Needs review", "Conflicting versions"], off: true, foot: "Nothing is saved until you choose Save.", panel: { none: "No costs this day", noneState: "Disabled" }, more: closed }), DAY],
+    after: under((c, s) => review(c, s, "Use these amounts?", CONFIRM, version(BOTH[1]).map(([l, v]) => [l, `${v} → ${v}`]))), more: closed }), DAY],
+   ["The week cannot be added up", (p, c) => week(p, c.width, c.phone, fixed(c), { list: CLASH, open: "Tue 17", total: "-", foot: "The total shows once you choose a version for each day that has two. Zero-cost days count.", attention: "Needs attention: 2 days" }), SIDE]],
+  [["The day itself, before a version is chosen", day({ ...TUESDAY, tag: ["Needs review", "Two versions"], off: true, foot: "Nothing is saved until you choose Save.", panel: { none: "No costs this day", noneState: "Disabled" }, more: closed }), DAY],
    ["The page says why the year is empty", (p, c) => {
-    message(c, p, "Warning", { body: "This year has conflicting day versions. Its summaries remain unavailable until those days are resolved below." });
+    message(c, p, "Warning", { body: "Some days of this year have two versions. Its totals show once you choose one for each of them below." });
     total(p, c, "-", "12 · 1 incomplete");
   }, SIDE]],
   [["The averages while a day is unsettled", (p, c) => averages(p, c.width, c.phone, fixed(c), { look: "conflict" }), DAY]],

@@ -115,9 +115,9 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check outcome')",
+          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check what happened')",
         )) === true,
-      "an unknown save offers Check outcome",
+      "an unknown save offers Check what happened",
     );
     await check(
       "window.syntheticCheckpoints.receipt() && !!document.querySelector('.checkpoint-form button[type=submit]').disabled",
@@ -128,10 +128,10 @@ const assertions = await runSyntheticJourney({
       "the unconfirmed save is described, not only counted",
     );
     const sent = await evaluate("window.syntheticCheckpoints.appends()");
-    await click("Check outcome");
+    await click("Check what happened");
     await waitFor(
       async () =>
-        (await evaluate(text("not visible in Google yet"))) === true ||
+        (await evaluate(text("not in your sheet yet"))) === true ||
         (await evaluate(text("could not be checked"))) === true,
       "checking while it is still missing stays unknown",
     );
@@ -144,7 +144,7 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check outcome')",
+          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check what happened')",
         )) === true,
       "the unresolved save survives a reload",
     );
@@ -154,7 +154,7 @@ const assertions = await runSyntheticJourney({
     );
     // The delayed command arrives and the check resolves it.
     await evaluate("window.syntheticCheckpoints.deliverPending()");
-    await click("Check outcome");
+    await click("Check what happened");
     await waitFor(
       async () => (await evaluate(`${enabled} && !window.syntheticCheckpoints.receipt()`)) === true,
       "the confirmed save clears the receipt and unblocks the form",

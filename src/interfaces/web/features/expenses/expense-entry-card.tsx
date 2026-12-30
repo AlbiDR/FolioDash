@@ -102,7 +102,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           }
         >
           {selectedConflict !== undefined && !editor.resolving
-            ? "Conflicting versions"
+            ? "Two versions"
             : dirty
               ? "Unsaved changes"
               : props.ready
@@ -212,11 +212,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             class="expense-review"
             titleRef={reviewHeading}
             title={
-              filled === 0
-                ? "Change this day to no onsite work?"
-                : editor.resolving
-                  ? "Resolve these conflicting versions?"
-                  : "Review your correction"
+              filled === 0 ? "Clear this day?" : editor.resolving ? "Use these amounts?" : "Review your correction"
             }
             action={
               <div class="expense-entry-actions">
@@ -243,8 +239,8 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
           >
             <p>
               {filled === 0
-                ? "All five fields will be blank. This past weekday will no longer count as a recorded onsite workday. The earlier entry remains in history."
-                : "Confirm the amounts below. This saves a new revision and keeps the earlier entry recoverable in history."}
+                ? "All five amounts will be empty, and the day no longer counts as a day at work. The earlier entry is kept."
+                : "Check the amounts below. The earlier entry is kept, so you can go back to it."}
             </p>
             <dl class="facts stacked">
               {EXPENSE_LABELS.map(
@@ -317,9 +313,7 @@ export function ExpenseEntryCard(p: { readonly shared: ExpenseShared }): JSX.Ele
             </>
           }
         >
-          <p class="hint">
-            Earlier entries stay in history. Use their amounts as a draft, then review and confirm a new correction.
-          </p>
+          <p class="hint">Earlier entries are kept. To go back to one, use its amounts and save them again.</p>
           {earlierVersions.map((command, index) => (
             <ExpenseVersion
               key={command.id}

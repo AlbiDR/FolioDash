@@ -178,31 +178,31 @@ One row is a source template; a fund-link template can render many controls. All
 | 461466140e63-1 | [account-place-card.tsx:17](../../src/interfaces/web/features/account/sections/account-place-card.tsx#L17) | a / action | place-link | SOURCE CLASSIFIED; STATES OPEN |
 | 99214724a044-1 | [account-recovery.tsx:101](../../src/interfaces/web/features/account/sections/account-recovery.tsx#L101) | a / action | Checkpoints screen | SOURCE CLASSIFIED; STATES OPEN |
 | 9c067d25e40e-1 | [account-sheets.tsx:85](../../src/interfaces/web/features/account/sections/account-sheets.tsx#L85) | a / action | Open in Google Sheets | SOURCE CLASSIFIED; STATES OPEN |
-| c5bbd932dafe-1 | [account-tools.tsx:96](../../src/interfaces/web/features/account/sections/account-tools.tsx#L96) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 758fcc710471-1 | [account-tools.tsx:150](../../src/interfaces/web/features/account/sections/account-tools.tsx#L150) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
+| c5bbd932dafe-1 | [account-tools.tsx:97](../../src/interfaces/web/features/account/sections/account-tools.tsx#L97) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 758fcc710471-1 | [account-tools.tsx:151](../../src/interfaces/web/features/account/sections/account-tools.tsx#L151) | button / action | Use a different Google account | SOURCE CLASSIFIED; STATES OPEN |
 | 18e985f7d02f-1 | [activity-tools.tsx:55](../../src/interfaces/web/features/activity/activity-tools.tsx#L55) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1a5031a2c2b6-1 | [checkpoints-preserved.tsx:132](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L132) | button / action | Copy as text | SOURCE CLASSIFIED; STATES OPEN |
-| 25e2e744a114-1 | [checkpoints-preserved.tsx:157](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L157) | textarea / field | Checkpoints kept from another workbook, as text | SOURCE CLASSIFIED; STATES OPEN |
-| ba8d3bcc832a-1 | [checkpoints-view.tsx:188](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L188) | button / action | Check outcome | SOURCE CLASSIFIED; STATES OPEN |
+| 4a58786af257-1 | [checkpoints-preserved.tsx:157](../../src/interfaces/web/features/checkpoints/checkpoints-preserved.tsx#L157) | textarea / field | Checkpoints kept from another sheet, as text | SOURCE CLASSIFIED; STATES OPEN |
+| 834382678b77-1 | [checkpoints-view.tsx:188](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L188) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | faa2e18d2593-1 | [checkpoints-view.tsx:226](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L226) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 4d949a683bb7-1 | [checkpoints-view.tsx:240](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L240) | button / action | Save checkpoint | SOURCE CLASSIFIED; STATES OPEN |
 | 9d22beddf2f2-1 | [checkpoints-view.tsx:300](../../src/interfaces/web/features/checkpoints/checkpoints-view.tsx#L300) | button / action | Undo | SOURCE CLASSIFIED; STATES OPEN |
-| e8bdc13b8947-1 | [expense-data-tools.tsx:162](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L162) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 4bb57375429c-1 | [expense-data-tools.tsx:180](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L180) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
-| 2059f98f6ef4-1 | [expense-data-tools.tsx:236](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L236) | button / action | Check original recovery or save | SOURCE CLASSIFIED; STATES OPEN |
+| e8bdc13b8947-1 | [expense-data-tools.tsx:161](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L161) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4bb57375429c-1 | [expense-data-tools.tsx:179](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L179) | button / action | Download expense backup | SOURCE CLASSIFIED; STATES OPEN |
+| c6be576c91d1-1 | [expense-data-tools.tsx:235](../../src/interfaces/web/features/expenses/expense-data-tools.tsx#L235) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 72916ead97a3-1 | [expense-entry-card.tsx:115](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L115) | button / action | {stepName("Previous", previousDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | dc08a802ec1c-1 | [expense-entry-card.tsx:124](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L124) | button / action | Today | SOURCE CLASSIFIED; STATES OPEN |
 | 31f623d3d464-1 | [expense-entry-card.tsx:132](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L132) | button / action | {stepName("Next", nextDay)} | SOURCE CLASSIFIED; STATES OPEN |
 | d9cdbee8b957-1 | [expense-entry-card.tsx:162](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L162) | button / action | {'Previous workday, ${workdayLabel(previousWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 9289415b4b8e-1 | [expense-entry-card.tsx:174](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L174) | button / action | {'Next workday, ${workdayLabel(nextWorkday)}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 5f757b4d7ee0-1 | [expense-entry-card.tsx:201](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L201) | button / action | Discard draft | SOURCE CLASSIFIED; STATES OPEN |
-| 080296fbc480-1 | [expense-entry-card.tsx:225](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L225) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
-| 45c7bf9bacf6-1 | [expense-entry-card.tsx:230](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L230) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| a1100b4cd924-1 | [expense-entry-card.tsx:279](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L279) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
-| d83c97523fed-1 | [expense-entry-card.tsx:286](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L286) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
-| 8d1549d64a48-1 | [expense-entry-card.tsx:289](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L289) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
+| 080296fbc480-1 | [expense-entry-card.tsx:221](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L221) | button / action | Confirm correction | SOURCE CLASSIFIED; STATES OPEN |
+| 45c7bf9bacf6-1 | [expense-entry-card.tsx:226](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L226) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| a1100b4cd924-1 | [expense-entry-card.tsx:275](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L275) | button / action | Keep editing | SOURCE CLASSIFIED; STATES OPEN |
+| d83c97523fed-1 | [expense-entry-card.tsx:282](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L282) | button / action | Save this day | SOURCE CLASSIFIED; STATES OPEN |
+| 8d1549d64a48-1 | [expense-entry-card.tsx:285](../../src/interfaces/web/features/expenses/expense-entry-card.tsx#L285) | button / action | Discard and open day | SOURCE CLASSIFIED; STATES OPEN |
 | 521a1cc5ccdb-1 | [expense-entry-form.tsx:134](../../src/interfaces/web/features/expenses/expense-entry-form.tsx#L134) | button / action | expense-no-costs | SOURCE CLASSIFIED; STATES OPEN |
-| 17cda0867c29-1 | [expense-unresolved-save.tsx:18](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L18) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| dae05469022d-1 | [expense-unresolved-save.tsx:17](../../src/interfaces/web/features/expenses/expense-unresolved-save.tsx#L17) | button / action | Check what happened | SOURCE CLASSIFIED; STATES OPEN |
 | 50abf2b3b4a8-1 | [expense-version.tsx:40](../../src/interfaces/web/features/expenses/expense-version.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | a4496c546d9b-1 | [expense-week-card.tsx:82](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L82) | button / action | Previous week | SOURCE CLASSIFIED; STATES OPEN |
 | f4dd44931f36-1 | [expense-week-card.tsx:91](../../src/interfaces/web/features/expenses/expense-week-card.tsx#L91) | button / action | Next week | SOURCE CLASSIFIED; STATES OPEN |

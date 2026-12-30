@@ -21,8 +21,8 @@ const LOG: AppendLog = {
   key: EXPENSE_METADATA_KEY,
   role: EXPENSE_RECORD_ROLE,
   title: EXPENSE_LOG_TITLE,
-  unreachable: "Your work expense records could not be checked against Google. Nothing on this device was replaced.",
-  unreadable: "Work expense records could not be read. Your saved copy was preserved.",
+  unreachable: "Your work expenses could not be checked with Google. Nothing on this device was changed.",
+  unreadable: "Your work expenses could not be read. The copy on this device is kept.",
 };
 
 export type ExpenseRead =
@@ -37,7 +37,7 @@ export type DirectExpenseOutcome = CheckedExpenseOutcome | typeof CANCELLED;
 const damaged = (): ExpenseRead => ({
   status: "damaged",
   message:
-    "Work expense history failed its checks or its records tab is missing. Nothing was reset. Keep your backup and review Your data.",
+    "The work expenses in your sheet failed their checks, or their tab is missing. Nothing was changed. Keep your backup and look at Your data.",
 });
 
 /** Read-only discovery. The durable anchor survives removal of the records tab, preventing accidental reinitialisation. */
@@ -67,7 +67,7 @@ function saved(read: Extract<ExpenseRead, { status: "ok" }>, command: ExpenseCom
     return {
       ...read,
       status: "conflict",
-      message: "This day also changed on another device. Review the saved versions before choosing its amounts.",
+      message: "This day also changed on another device. Look at both versions before you choose the amounts.",
     };
   return { ...read, status: "saved" };
 }
@@ -84,19 +84,19 @@ export async function checkExpense(
   if (read.status !== "ok")
     return {
       status: "unknown",
-      message: "The save outcome could not be checked yet. Keep this page open and check again before another save.",
+      message: "The save could not be checked yet. Keep this page open and check again before you save anything else.",
     };
   const prior = read.commands.find((item) => item.id === command.id);
   if (prior === undefined)
     return {
       status: "unknown",
       message:
-        "That command is not visible in Google yet. Keep the draft and check again; do not submit it as a new save.",
+        "That save is not in your sheet yet. Keep these amounts here and check again. Do not save them a second time.",
     };
   if (!sameCommand(prior, command))
     return {
       status: "not-saved",
-      message: "That save identifier already belongs to different amounts. Nothing further was written.",
+      message: "Your sheet holds that save with other amounts. Nothing more was written.",
     };
   return saved(read, command);
 }
@@ -113,10 +113,10 @@ export async function saveExpense(
   if (today !== undefined && command.date > today)
     return {
       status: "not-saved",
-      message: "Future dates can be browsed, but expenses can be saved only when the day arrives.",
+      message: "You can look at a day ahead, but you can save it only when it comes.",
     };
   if (exactExpenseCommand(command) === null)
-    return { status: "not-saved", message: "Enter valid weekday amounts before saving." };
+    return { status: "not-saved", message: "Check the amounts, and choose a day from Monday to Friday." };
   let read = await readExpenses(rest, token, id, expectedInitialized);
   if (!alive()) return CANCELLED;
   if (read.status === "absent") {
@@ -128,31 +128,34 @@ export async function saveExpense(
       return {
         status: "not-saved",
         message:
-          "Work expense setup could not be confirmed. No expense entry was submitted; check the Google connection before trying again.",
+          "FolioDash could not confirm that your sheet is ready for expenses. No entry was sent. Check the connection to Google, then try again.",
       };
   }
   if (read.status !== "ok") return { status: "not-saved", message: read.message };
   const prior = read.commands.find((item) => item.id === command.id);
   if (prior !== undefined) {
     if (!sameCommand(prior, command))
-      return { status: "not-saved", message: "That save identifier already belongs to a different entry." };
+      return {
+        status: "not-saved",
+        message: "Your sheet holds another entry under that save, so this one was not saved.",
+      };
     return saved(read, command);
   }
   if (currentRevision(read, command.date) !== command.expectedRevision)
     return {
       ...read,
       status: "conflict",
-      message: "This day changed since you opened it. Review the current amounts before saving a correction.",
+      message: "This day changed since you opened it. Look at its amounts now before you save a correction.",
     };
   const append = await appendLog(rest, token, id, LOG, [command], alive);
   if (append.status === "cancelled") return CANCELLED;
   if (append.status === "unavailable") return { status: "not-saved", message: append.message };
   if (append.status === "missing-tab")
-    return { status: "not-saved", message: "The expense record tab is missing. Nothing was written." };
+    return { status: "not-saved", message: "The tab for expenses is missing from your sheet. Nothing was saved." };
   if (append.status === "not-written")
     return {
       status: "not-saved",
-      message: "Google refused this save. Your draft is intact; reconnect before trying again.",
+      message: "Google refused this save. What you entered is still here. Reconnect, then try again.",
     };
   return checkExpense(rest, token, id, command, true);
 }
@@ -195,7 +198,8 @@ export async function restoreExpenses(
   alive: () => boolean = () => true,
 ): Promise<ExpenseRead | typeof CANCELLED> {
   const history = parseExpenseHistory(commands);
-  if (history === null) return { status: "damaged", message: "The expense backup is invalid. Nothing was written." };
+  if (history === null)
+    return { status: "damaged", message: "This backup of your expenses is not valid. Nothing was written." };
   const before = await readExpenses(rest, token, id);
   if (!alive()) return CANCELLED;
   if (before.status === "ok" && holdsEveryCommand(before.commands, history.commands)) return before;
@@ -204,8 +208,8 @@ export async function restoreExpenses(
       status: "damaged",
       message:
         before.status === "unavailable"
-          ? "Google could not be checked. No recovery records were submitted; keep the backup and reconnect."
-          : "Expense recovery requires an empty expense history. Existing or damaged records were not replaced.",
+          ? "Google could not be checked. Nothing was restored. Keep the backup and reconnect."
+          : "Expenses can only be restored into a sheet that has none. What your sheet holds was not replaced.",
     };
   }
   let setup: LogWrite;
@@ -222,12 +226,12 @@ export async function restoreExpenses(
     if (append.status === "unavailable")
       return {
         status: "damaged",
-        message: "Google could not confirm the empty expense store. No recovery records were submitted.",
+        message: "Google could not confirm that your sheet has no expenses yet. Nothing was restored.",
       };
     if (append.status === "missing-tab")
       return {
         status: "damaged",
-        message: "The checked expense record tab is missing. No recovery records were submitted.",
+        message: "The tab for expenses is missing from your sheet. Nothing was restored.",
       };
     setup = append.status;
   }
@@ -237,29 +241,30 @@ export async function restoreExpenses(
     return {
       status: "unavailable",
       message:
-        "The recovery response was lost and its records are not confirmed yet. Keep the backup and check the original workbook before any retry.",
+        "Google's answer was lost, so the restore is not confirmed yet. Keep the backup and check your sheet before you try again.",
     };
   if (setup === "not-written" && read.status !== "ok")
     return {
       status: "damaged",
-      message: "Google did not accept expense recovery. No recovery records were submitted; the backup is unchanged.",
+      message: "Google did not accept the restore. Nothing was restored, and your backup is unchanged.",
     };
   // Google accepted the records, so a read-back that cannot show them leaves the outcome open; it is never "not saved".
   if (read.status !== "ok")
     return {
       status: "unavailable",
-      message: "Expense recovery outcome could not be confirmed. Preserve your backup and check before retrying.",
+      message: "The restore of your expenses could not be confirmed. Keep your backup and check before you try again.",
     };
   if (!holdsEveryCommand(read.commands, history.commands))
     return setup === "not-written"
       ? {
           status: "damaged",
           message:
-            "Expense recovery was not submitted. Existing records were preserved; keep the backup and reconnect before trying again.",
+            "Your expenses were not restored. What your sheet holds is unchanged. Keep the backup and reconnect before you try again.",
         }
       : {
           status: "unavailable",
-          message: "Expense recovery outcome could not be confirmed. Preserve your backup and check before retrying.",
+          message:
+            "The restore of your expenses could not be confirmed. Keep your backup and check before you try again.",
         };
   return read;
 }

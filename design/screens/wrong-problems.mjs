@@ -43,12 +43,12 @@ export const errors = [
     field(s, "Text field", "Invalid", "Google OAuth client ID", "not-a-client-id", "That does not look like a client ID. It ends with .apps.googleusercontent.com.");
     button(c, s, "Save client ID");
   }], ["Spreadsheet checks", (p, c) => {
-    message(c, p, "Error", { title: "Something does not match", body: "Replayed 10 of 12 months exactly from attached bank statements. Saved figures differ from the source on March 2026, April 2026." });
-    message(c, p, "Error", { title: "Organization not confirmed", body: "Google could not be reached, so nothing was changed." });
+    message(c, p, "Error", { title: "Something does not match", body: "10 of 12 months match the bank’s file exactly. The saved figures do not match the bank’s file of March 2026, April 2026." });
+    message(c, p, "Error", { title: "Organizing is not confirmed", body: "Google could not be reached, so nothing was changed." });
     message(c, p, "Error", { title: "Something went wrong", body: "The result could not be confirmed. Check your sheet and connection before trying again." });
   }]],
   [["Leaving a locked review", (p, c) => message(c, p, "Warning", { body: NOTHING_LOCKED })],
-   ["Leaving an expense draft", (p, c) => message(c, p, "Warning", { body: "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first." })]],
+   ["Leaving an expense draft", (p, c) => message(c, p, "Warning", { body: "Save or discard your expenses before leaving. If a save is not confirmed, check it first." })]],
   [["Leaving unsaved values", (p, c) => message(c, p, "Warning", { body: "What you entered here is not saved yet. Save it first, or leave without saving and lose it.", actions: [["Leave without saving"]] })],
    ["An update waits for the review", (p, c) => { BANNER(c, p, " Finish the import or go back to the list before updating."); BANNER(c, p, " Save or discard the expense draft, or check its uncertain save, before updating."); }]],
   [["A screen that did not load", (p, c) => message(c, p, "Error", { title: "This view could not load", body: "Check your connection before reloading. Reloading discards unsaved entries.", actions: [["Reload view", { kind: "Accent" }]] })],
@@ -59,7 +59,7 @@ export const errors = [
   }]],
   [["Expense backup refused", (p, c) => {
     message(c, p, "Info", { body: "Choose an expense backup smaller than 2 MB." });
-    message(c, p, "Info", { body: "This backup failed its format, history or checksum checks. Nothing was changed." });
+    message(c, p, "Info", { body: "This is not a complete backup of your expenses, or it is damaged. Nothing was changed." });
   }], ["Copying checkpoints refused", (p, c) => kept(c, p, { copied: "Copying was not allowed. Select the text below instead." })]],
 ];
 
@@ -77,8 +77,8 @@ export const confirms = [
     words(s, "Take it off the chart? It stays in the log.");
     answers(c, s, [["Remove", { kind: "Accent" }], ["Keep", { state: "Focus" }]]);
   }], ["Removed, with a way back", (p, c) => message(c, p, "Info", { body: "Checkpoint removed.", actions: [["Undo"]] })]],
-  [["Give up an unconfirmed expense save", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the form so you can save them again.", actions: [["Discard and keep amounts", { kind: "Accent" }], ["Keep waiting", { state: "Focus" }]] })],
-   ["While Google is checked", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the form so you can save them again.", actions: [["Checking Google…", { kind: "Accent", state: "Busy" }], ["Keep waiting", { state: "Disabled" }]] })]],
+  [["Give up an unconfirmed expense save", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Your sheet is checked first, and the save is discarded only if it never arrived. Its amounts come back to the form so you can save them again.", actions: [["Discard and keep amounts", { kind: "Accent" }], ["Keep waiting", { state: "Focus" }]] })],
+   ["While Google is checked", (p, c) => message(c, p, "Warning", { title: "Discard the earlier save?", body: "Your sheet is checked first, and the save is discarded only if it never arrived. Its amounts come back to the form so you can save them again.", actions: [["Checking Google…", { kind: "Accent", state: "Busy" }], ["Keep waiting", { state: "Disabled" }]] })]],
   [["Delete a statement: running", (p, c) => message(c, p, "Warning", { title: "Delete the statement of 15 December 2026?", body: "Your figures go back to the statement before it. You can put it back afterwards.", actions: [["Deleting…", { kind: "Accent", state: "Busy" }], ["Keep it", { state: "Disabled" }]] })],
    ["Delete the only statement: asked", (p, c) => message(c, p, "Warning", { title: "Delete the statement of 15 December 2026?", body: "Your portfolio will be empty until you add another statement. You can put it back afterwards.", actions: [["Yes, delete it", { kind: "Accent" }], ["Keep it", { state: "Focus" }]] })]],
   [["Put a deleted statement back: asked", (p, c) => message(c, p, "Warning", { title: "Put back the statement of 15 December 2026?", actions: [["Yes, put it back", { kind: "Accent" }], ["Leave it", { state: "Focus" }]] })],
@@ -87,8 +87,8 @@ export const confirms = [
    ["Consent: asked", (p, c) => prev(c, p, "Asked")]],
   [["Consent: running", (p, c) => prev(c, p, "Busy")],
    ["Restore from this device", (p, c) => restore(c, p, { empty: true, expenses: false })]],
-  [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", actions: [["Restore expense history", { kind: "Accent" }]] })],
-   ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.", extra: "Your expense store already contains saved history. Restore will refuse to overwrite it. Existing entries can be corrected in Expenses." })]],
+  [["Restore an expense backup", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 days with two versions.", actions: [["Restore these expenses", { kind: "Accent" }]] })],
+   ["Backup into a store that has history", (p, c) => message(c, p, "Result", { body: "42 recorded days, 47 saved entries and corrections, 0 days with two versions.", extra: "Your sheet already has expenses, so this backup cannot be restored over them. You can correct a day in Expenses." })]],
   [["Yes or no: the money question", (p, c) => {
     const s = card(c, p, "Bought and sold");
     words(s, "Did you buy or sell since 15 December 2026?", "small/semibold");
@@ -106,7 +106,7 @@ export const confirms = [
   [["Confirm a correction", (p, c) => {
     const s = card(c, p, "Review correction");
     heading(s, "Review your correction");
-    words(s, "Confirm the amounts below. This saves a new revision and keeps the earlier entry recoverable in history.");
+    words(s, "Check the amounts below. The earlier entry is kept, so you can go back to it.");
     instance(s, C.Fact, { Layout: "Row", Label: "Lunch", Value: "8,00€ → 9,50€" }, full);
     answers(c, s, [["Confirm correction", { kind: "Accent" }], ["Keep editing"]]);
   }]],

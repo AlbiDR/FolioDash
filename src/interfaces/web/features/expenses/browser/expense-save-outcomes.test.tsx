@@ -29,7 +29,7 @@ afterEach(() => {
 type Answer = () => ExpenseSaveOutcome | Promise<ExpenseSaveOutcome>;
 
 describe("saving a day", () => {
-  const CHECK = "Check save outcome";
+  const CHECK = "Check what happened";
   const SAVE = "Save incomplete day";
   const locks: boolean[] = [];
   const checking: boolean[] = [];
@@ -174,9 +174,9 @@ describe("a readable tab that turns out to be behind the saved records", () => {
 });
 
 describe("restoring an expense backup", () => {
-  const RESTORE = "Restore expense history";
+  const RESTORE = "Restore these expenses";
   const YES = "Yes, restore it";
-  const CHECK = "Check original recovery or save";
+  const CHECK = "Check what happened";
   const locks: boolean[] = [];
 
   async function restoreWith(restore: Answer, check: Answer = () => EXPENSE_OUTCOMES.unknown) {

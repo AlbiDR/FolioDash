@@ -294,14 +294,14 @@ export class SessionSync {
       return {
         status: "failed",
         message:
-          "The account changed before this check. Check the current account's history instead. Nothing was changed.",
+          "The Google account changed before this check. Nothing was changed. Check again with the account you use now.",
       };
     const all = await readAllDirect(this.core.deps.rest, signed.token, workbook.id, true);
     if (!currentContext())
       return {
         status: "failed",
         message:
-          "The account changed during this check. Its result was discarded. Check the current account's history instead. Nothing was changed.",
+          "The Google account changed during this check, so its result was not used. Nothing was changed. Check again with the account you use now.",
       };
     switch (all.status) {
       case "damaged":

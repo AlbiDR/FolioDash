@@ -8,12 +8,12 @@ import * as P from "../signed-in/parts.mjs";
 import { answers, message, card, button, words, hint, heading, asked, consentCard, fix, full } from "../wrong-kit.mjs";
 
 export const TITLE = "Restore the previous history";
-export const PREVIOUS = "Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes made since then will no longer appear in the current portfolio. Work expenses are not changed.";
+export const PREVIOUS = "This brings back your portfolio and bank statements as they were before you last added older statements. Changes made since then will no longer appear. Work expenses are not changed.";
 function waiting(c, p, busy) {
   const s = card(c, p, TITLE);
   heading(s, TITLE);
   words(s, PREVIOUS);
-  words(s, "A previous history change needs checking before another portfolio save.");
+  words(s, "An earlier change is not confirmed. Check it before you change your portfolio again.");
   button(c, s, busy ? "Checking…" : "Check what happened", { state: busy ? "Busy" : "Rest" });
 }
 
@@ -21,9 +21,9 @@ const SHEET = "Restore your Google Sheet";
 /** Restoring the device's copy, into a new sheet or, when `empty`, back into the one that lost its rows. */
 export const restore = (c, p, { empty = false, expenses = true, state = "Rest" } = {}) => consentCard(c, p, { title: SHEET, to: "Checkpoints screen", state,
   subtitle: `${empty ? "Your sheet is empty." : "Your sheet cannot be opened."} This device still has 12 statements.`,
-  body: `Restoring writes the copy on this device ${empty ? "back into your empty Google Sheet" : "into a new Google Sheet"}, then reads it back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need to be imported again. `
-    + (expenses ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved." : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately, under Work expenses backup.")
-    + " Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the Checkpoints screen.",
+  body: `Restoring writes the copy on this device ${empty ? "back into your empty Google Sheet" : "into a new Google Sheet"}, then reads it back and checks it. The copy holds your figures but not the bank's own files, so those need to be imported again. `
+    + (expenses ? "The work expenses on this device go into a new sheet too. Expenses your sheet already has are kept." : "This device has no work expenses to restore. A backup you downloaded is restored separately, under Work expenses backup.")
+    + " Checkpoints do not go into a new sheet: this device keeps them, read only, on the Checkpoints screen.",
   label: "Restore from this device",
   ask: { question: "Restore your Google Sheet from this device?", detail: `12 statements are written into ${empty ? "your empty Google Sheet" : "a new Google Sheet"}.`, yes: "Yes, restore it", keep: "Not now", busy: "Restoring and checking…" } });
 
@@ -52,29 +52,29 @@ function prices(c, p, draw) {
 }
 
 const FILE = "foliodash-work-expenses.json";
-const COUNTS = "42 recorded days, 47 saved entries and corrections, 0 conflicting days requiring review.";
+const COUNTS = "42 recorded days, 47 saved entries and corrections, 0 days with two versions.";
 /** The opened row, its file field, then whatever the chosen file brought. */
 function backup(c, p, { file, field = "Rest", after = () => {} } = {}) {
   const s = card(c, p, "Restore an expense backup");
   instance(s, C["Disclosure row"], { Label: "Restore an expense backup", Chevron: "Up" }, full);
-  words(s, "Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore requires your confirmation and preserves portfolio data.");
+  words(s, "Choose an expense backup to see what it holds. Nothing is written until you confirm, and your portfolio is not changed.");
   const f = frame(s, { name: "Expense backup", layout: "v", gap: "space/1" });
   words(f, "Expense backup (JSON)", "small/semibold");
   const pick = instance(f, C["File field"], { Chosen: file ? "Yes" : "No", Interaction: field }, full);
   if (file) fix(pick, { name: "File name", type: "TEXT" }, { characters: file });
   after(s);
 }
-const original = (c, s) => button(c, s, "Check original recovery or save");
-const INTO = { question: "Restore this history into your empty expense record? Your portfolio is not changed.", yes: "Yes, restore it", keep: "Not now", busy: "Restoring…" };
+const original = (c, s) => button(c, s, "Check what happened");
+const INTO = { question: "Restore these expenses? Your portfolio is not changed.", yes: "Yes, restore it", keep: "Not now", busy: "Restoring…" };
 /** What the backup holds. state: "Rest" or "Disabled" for its button, "Asked" or "Busy" for the question in its place. */
 const counted = (c, s, state = "Rest", extra) => message(c, s, "Result", state === "Asked" || state === "Busy"
   ? { body: COUNTS, extra: INTO.question, actions: asked(INTO, state === "Busy") }
-  : { body: COUNTS, ...(extra ? { extra } : {}), actions: [["Restore expense history", { kind: "Accent", state }]] });
+  : { body: COUNTS, ...(extra ? { extra } : {}), actions: [["Restore these expenses", { kind: "Accent", state }]] });
 const stay = "Your selected backup stays here.";
 
-const VERIFIED = "Replayed 12 of 12 months exactly from attached bank statements.";
-const NO_SOURCE = (n) => `${n} months have no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. Those months cannot be replayed from a bank document; the saved records still pass validation.`;
-const REBUILT = "The portfolio summary and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.";
+const VERIFIED = "12 of 12 months match the bank’s file exactly.";
+const NO_SOURCE = (n) => `${n} months have no bank file to compare with. That is normal for values you typed, for older ones and after a restore from this device. The saved records themselves passed their checks.`;
+const REBUILT = "The portfolio page and the work expenses page, if you use it, were made again and put in order. Your saved records are unchanged.";
 
 export const yourData = [
   [["A previous history change needs checking", (p, c) => waiting(c, p)],
@@ -99,12 +99,12 @@ export const yourData = [
   [["Restoring the backup", (p, c) => {
     backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
       counted(c, s, "Busy");
-      words(s, "Restoring your expense records and checking the result…"); // a plain line in the app, not a notice
+      words(s, "Restoring your expenses and checking the result…"); // a plain line in the app, not a notice
     } });
   }], ["A result nobody knows: check it first", (p, c) => {
     backup(c, p, { file: FILE, field: "Disabled", after: (s) => {
       // the yes is spent once the attempt ends, whatever came of it
-      counted(c, s, "Disabled", "Check the original operation below before starting another restore.");
+      counted(c, s, "Disabled", "Check what happened, below, before you start another restore.");
       original(c, s);
     } });
     message(c, p, "Info", { body: "This may or may not have been restored. Check what happened before trying again. Keep the backup until then." });
@@ -115,11 +115,11 @@ export const yourData = [
     message(c, p, "Warning", { body: "Connect to Google and check your expense records before restoring. " + stay, actions: [["Connect and check"]] });
   }]],
   [["What the expense tools answer", (p, c) => {
-    for (const s of ["Expense backup downloaded. It includes the complete saved correction history.", "Expense history restored and checked. Your portfolio records were preserved.", "The original operation is confirmed and your expense records are checked.",
-      "Google and your expense records are checked. Your chosen backup is still here.", "The backup could not be read. Nothing was changed."]) message(c, p, "Info", { body: s });
+    for (const s of ["Expense backup downloaded. It includes every saved correction.", "Your expenses are restored and checked. Your portfolio was not changed.", "The earlier restore or save is confirmed, and your expenses are checked.",
+      "Your expenses are checked with Google. Your chosen backup is still here.", "The backup could not be read. Nothing was changed."]) message(c, p, "Info", { body: s });
   }], ["Check my history: the good answers, and a check that could not run", (p, c) => {
     message(c, p, "Success", { title: "Your whole history can be rebuilt", body: VERIFIED });
-    message(c, p, "Success", { title: "What can be checked, matches", body: "Replayed 10 of 12 months exactly from attached bank statements. " + NO_SOURCE(2) });
+    message(c, p, "Success", { title: "What can be checked, matches", body: "10 of 12 months match the bank’s file exactly. " + NO_SOURCE(2) });
     message(c, p, "Success", { title: "Saved records are valid", body: NO_SOURCE(12) });
     message(c, p, "Error", { title: "Could not check", body: "Google could not be reached, so nothing was checked." });
   }]],
@@ -132,7 +132,7 @@ export const yourData = [
     button(c, o, "Organizing your data…", { state: "Busy" });
   }], ["Organize: both answers", (p, c) => {
     message(c, p, "Success", { title: "Your data is organized", body: REBUILT });
-    message(c, p, "Error", { title: "Organized; some tabs need review", body: REBUILT + " 3 unrecognized tabs were preserved for review." });
+    message(c, p, "Error", { title: "Organized, and some tabs need a look", body: REBUILT + " 3 tabs look like copies, so FolioDash left them alone." });
   }]],
   [["Organize also moves an older sheet into its folder", (p, c) => {
     const s = card(c, p, "Organize your data");
@@ -220,7 +220,7 @@ export const yourData = [
   [["What organizing changes, opened", (p, c) => {
     const s = card(c, p, "Organize your data");
     instance(s, C["Disclosure row"], { Label: "What organizing changes", Chevron: "Up" }, full);
-    hint(s, "Tabs are ordered: portfolio, work expenses, bank statements if your sheet has them, then your other tabs and hidden records. Unrecognized or edited tabs are preserved for review. Financial records and exact imported sources are kept. Statements missing from your archive are added to it, and no page of it is removed. New statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove them.");
+    hint(s, "The tabs are put in order: portfolio, work expenses, bank statements if your sheet has them, then your own tabs and the hidden records. A tab FolioDash does not know, or that was changed by hand, is left alone. Your records and the bank's files are kept. Statements missing from your archive are added to it, and no page of it is removed. New statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove them.");
   }], ["How staying connected works, opened", (p, c) => {
     const s = card(c, p, "How staying connected works");
     heading(s, "How staying connected works"); // a panel above the page

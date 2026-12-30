@@ -230,8 +230,7 @@ describe("a readable tab that could not be written", () => {
     expect(seen).toEqual(["false  false", "false  true"]);
     expect(session.state.organization).toEqual({
       status: "pending",
-      message:
-        "Your expense entry is saved. Its readable page in your sheet will be refreshed on the next connection or save.",
+      message: "Your expense entry is saved. Its page in your sheet is refreshed the next time you connect or save.",
     });
     expect(shown()).toBe(1);
     expect((await save("2026-11-04")).status).toBe("saved");
@@ -418,7 +417,7 @@ describe("workbook organization and the refresh after a save take turns", () => 
     const calls = google.calls.length;
     expect(await organizing).toEqual({
       status: "failed",
-      message: "The connected account changed before organization. No layout batch was submitted.",
+      message: "The Google account changed before your data was organized. Nothing was changed.",
     });
     // Only the write that was already on its way: nothing is even read with the old account's access.
     expect(google.calls.length - calls).toBe(1);

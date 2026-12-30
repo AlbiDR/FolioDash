@@ -153,7 +153,7 @@ it("lists the dates in full where they fit and keeps the device note behind one 
   await vi.waitFor(() => {
     expect(panel.open).toBe(true);
   });
-  expect(panel.textContent).toContain("If a workbook is ever recreated from this device");
+  expect(panel.textContent).toContain("If your sheet is ever restored from this device");
 });
 
 it("offers Undo after a removal, which records the same checkpoint again once and then goes", async () => {

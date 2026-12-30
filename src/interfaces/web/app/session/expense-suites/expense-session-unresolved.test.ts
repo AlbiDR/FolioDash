@@ -103,7 +103,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
     const text = encodeExpenseBackup([first]);
     expect(await session.restoreBackup(text)).toEqual({
       status: "unknown",
-      message: "Expense recovery outcome could not be confirmed. Preserve your backup and check before retrying.",
+      message: "The restore of your expenses could not be confirmed. Keep your backup and check before you try again.",
     });
     expect(damaged).toBe(true);
     expect(boundCache.load()?.pendingRestore).toBe(text);
@@ -126,7 +126,7 @@ describe("an unresolved expense save or recovery is never reported as not saved"
     const writes = google.callsMatching(/POST/u).length;
     expect(await session.save(request, true)).toEqual({
       status: "not-saved",
-      message: "There is no unresolved expense save.",
+      message: "No earlier save is waiting to be checked.",
     });
     expect(google.callsMatching(/POST/u)).toHaveLength(writes);
     expect((await session.save(request)).status).toBe("saved");

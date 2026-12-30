@@ -186,7 +186,7 @@ export function CheckpointsView(props: {
               role="status"
               action={
                 <Button level="primary" disabled={busy} onClick={() => void check()}>
-                  Check outcome
+                  Check what happened
                 </Button>
               }
             >
@@ -307,8 +307,8 @@ export function CheckpointsView(props: {
           </ShowWhen>
           <CardDialog summary="About checkpoints">
             <p class="footnote">
-              If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on
-              this device until you choose Forget this device.
+              If your sheet is ever restored from this device, checkpoints do not go into the new one. This list stays
+              on this device until you choose Forget this device.
             </p>
           </CardDialog>
         </Card>

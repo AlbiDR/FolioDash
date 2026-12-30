@@ -150,7 +150,7 @@ try {
       await evaluate('window.denseAudit.show("account")');
       await evaluate('for (const row of document.querySelectorAll("details.tool-row")) row.open = true');
       await click("Check my history");
-      await waitText("Replayed 1096 of 1096 statements exactly");
+      await waitText("1096 of 1096 statements match the bank's file exactly");
 
       await evaluate('window.denseAudit.show("months")');
       await waitText(`Month ${String(months)} of ${String(months)}`);
@@ -188,7 +188,7 @@ try {
       assert.deepEqual(await evaluate("window.denseAudit.metrics()"), { ...(metrics as object), sources: 0 });
       await evaluate('for (const row of document.querySelectorAll("details.tool-row")) row.open = true');
       await click("Check my history");
-      await waitText("1096 statements have no attached bank statement");
+      await waitText("1096 statements have no bank file to compare with");
       assert.equal(await evaluate("window.denseAudit.confirmGate()"), true);
       console.log(
         JSON.stringify({

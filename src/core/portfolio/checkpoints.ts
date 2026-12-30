@@ -173,13 +173,13 @@ export function admitCheckpoint(
       return {
         status: "refuse",
         message:
-          "This log is full: it holds as many checkpoints as it accepts. Removing one does not free a place, because a removed checkpoint stays in the log.",
+          "Your list of checkpoints is full. Removing one does not free a place, because the sheet keeps a record of it.",
       };
     return { status: "admit" };
   }
   const target = commands.find((entry) => entry.id === command.target);
   if (target === undefined || target.kind !== "add")
-    return { status: "refuse", message: "That checkpoint is not in this log." };
+    return { status: "refuse", message: "That checkpoint is not in your list." };
   const alreadyVoided = commands.some((entry) => entry.kind === "void" && entry.target === command.target);
   return alreadyVoided ? { status: "no-op" } : { status: "admit" };
 }

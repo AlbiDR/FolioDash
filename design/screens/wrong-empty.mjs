@@ -47,11 +47,11 @@ export const empty = [
   [["Funds: none held", (p, c) => plain(c, p, "Holdings", "No funds are held.", "Portfolio")],
    ["Fund with no statement", (p, c) => plain(c, p, "Statement history", "This fund has no statements yet.", "Statements")]],
   [["Checkpoints: none", (p, c) => plain(c, p, "Your checkpoints", "No checkpoints yet.", "Checkpoints")],
-   ["Another workbook: none confirmed", (p, c) => plain(c, p, "Kept from another workbook", "No confirmed checkpoints.", "Checkpoints")]],
-  [["Expenses: no day yet", (p, c) => plain(c, p, "Your record", "No recorded days in this view yet. Start with a day above, or choose a past date to backfill.", "Expenses")],
+   ["Another workbook: none confirmed", (p, c) => plain(c, p, "Kept from another sheet", "No confirmed checkpoints.", "Checkpoints")]],
+  [["Expenses: no day yet", (p, c) => plain(c, p, "Your record", "No recorded days in this view yet. Start with a day above, or pick a past one.", "Expenses")],
    ["Expenses: nothing to review, or not checked", (p, c) => { // never both: the app says one or the other
     plain(c, p, "Your record", "Nothing needs attention in this view.", "Expenses");
-    plain(c, p, "Your record", "Your expense record has not been checked yet.", "Expenses");
+    plain(c, p, "Your record", "Your expenses have not been checked yet.", "Expenses");
   }]],
   [["Activity: no match", (p, c) => plain(c, p, "All activity", "Nothing matches. Clear the search or choose another view or month.", "Activity")],
    ["Your data: nothing to check, nothing to restore", (p, c) => {
@@ -67,6 +67,6 @@ export const empty = [
   [["Your data: work in progress", (p, c) => {
     for (const s of ["Checking your latest saved history…", "Reading and checking your saved statements…", "Checking and organizing your data…", "Restoring your sheet and checking the result…", "Restoring or checking your previous portfolio history…"]) message(c, p, "Busy", { body: s });
   }], ["Other waits", (p, c) => {
-    for (const s of ["Reading and checking your history file…", "Connecting to Google and checking your expense records…", "Checking the original operation…", "Checking your sheet without writing…"]) message(c, p, "Busy", { body: s });
+    for (const s of ["Reading and checking your history file…", "Connecting to Google and checking your expenses…", "Checking what happened…", "Checking your sheet without writing…"]) message(c, p, "Busy", { body: s });
   }]],
 ];

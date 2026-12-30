@@ -14,7 +14,7 @@ const assertions = await runSyntheticJourney({
     // A damaged backup is refused before anything is previewed or written.
     await evaluate("window.syntheticRestore.chooseBackup(window.syntheticRestore.corruptedBackup())");
     await waitFor(
-      async () => (await evaluate(text("failed its format, history or checksum checks"))) === true,
+      async () => (await evaluate(text("not a complete backup of your expenses"))) === true,
       "damaged backup refusal",
     );
     await check(
@@ -32,9 +32,9 @@ const assertions = await runSyntheticJourney({
       "window.syntheticRestore.writes()===0 && window.syntheticRestore.commands()===0",
       "previewing a backup writes nothing",
     );
-    await click("Restore expense history");
+    await click("Restore these expenses");
     await waitFor(
-      async () => (await evaluate(text("Restore this history into your empty expense record?"))) === true,
+      async () => (await evaluate(text("Restore these expenses?"))) === true,
       "restore asks before it acts",
     );
     await check(
@@ -48,19 +48,19 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check original recovery or save')",
+          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check what happened')",
         )) === true,
       "unknown restore outcome",
     );
     await check("window.syntheticRestore.pending()===true", "an unknown restore retains a receipt");
     await check(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore expense history').disabled && document.querySelector('input[type=file]').disabled",
+      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Restore these expenses').disabled && document.querySelector('input[type=file]').disabled",
       "an unknown restore blocks resubmission and choosing another backup",
     );
-    await click("Check original recovery or save");
+    await click("Check what happened");
     await waitFor(
       async () =>
-        (await evaluate(text("The original operation is confirmed and your expense records are checked."))) === true,
+        (await evaluate(text("The earlier restore or save is confirmed, and your expenses are checked."))) === true,
       "checked restore result",
     );
     await check(
@@ -74,7 +74,7 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          "!document.querySelector('.review-adjustments') && ![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check original recovery or save')",
+          "!document.querySelector('.review-adjustments') && ![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check what happened')",
         )) === true,
       "the recovery controls clear once settled",
     );

@@ -112,7 +112,7 @@ export function entry(parent, width, phone, box, o = {}) {
 /** o: list, open (the day in the editor), total, foot, attention (null for none). */
 export function week(parent, width, phone, box, o = {}) {
   const { list: shown = WEEK, open = "Wed 18", total: sum = "23,85€", foot = "Known amounts only. Zero-cost days count.", attention = "Needs attention: 1 day" } = o;
-  const TONE = { Recorded: "Recorded", "Needs review": "Needs review", "Conflicting versions": "Needs review", "Not checked": "Not checked" };
+  const TONE = { Recorded: "Recorded", "Needs review": "Needs review", "Two versions": "Needs review", "Not checked": "Not checked" };
   const s = sheet(parent, "Your week", { pad: phone ? "space/3" : "space/4", box });
   const inner = width - (phone ? 34 : 50);
   const head = row(s, "Head");
@@ -143,7 +143,7 @@ export function week(parent, width, phone, box, o = {}) {
   return s;
 }
 
-const AVERAGES = [["Daily average", "13,61€", "12 complete days, zero-cost days included"], ["Weekly average", "56,45€", "1 completed eligible week"], ["Monthly average", "-", "No eligible completed month yet"]];
+const AVERAGES = [["Daily average", "13,61€", "12 complete days, zero-cost days included"], ["Weekly average", "56,45€", "1 finished week"], ["Monthly average", "-", "No finished month to count yet"]];
 /** o: tag, list, look: "hidden" (masked, one plain bar, no shares) or "conflict" (nothing can be added up). */
 export function averages(parent, width, phone, box, o = {}) {
   const { tag = "Completed periods", list = AVERAGES, look } = o, shut = look === "hidden" ? MASK : look === "conflict" ? "-" : null;
@@ -159,7 +159,7 @@ export function averages(parent, width, phone, box, o = {}) {
     const top = frame(a, { name: "Figure", layout: phone ? "h" : "v", gap: "space/1", ...(phone ? { main: "spaceBetween", cross: "baseline" } : {}) });
     text(top, label, "small/semibold", "color/muted");
     text(top, value === "-" ? "-" : shut ?? value, "title/semibold", "color/text");
-    whole(note(a, look === "conflict" ? "Resolve conflicting days to calculate this summary" : why));
+    whole(note(a, look === "conflict" ? "Choose a version for each day that has two" : why));
   }
   divider(s);
   const ch = row(s, "Categories head", { main: "spaceBetween", cross: "baseline" });
@@ -237,15 +237,15 @@ export function desktop(x) {
 const SUMMARY = ["Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch are recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay blank. All entered costs are included. A blank past weekday inside your tracked history means no onsite work. Incomplete routine entries without optional costs stay visible for review and do not count in averages.",
   "Weekly and monthly averages use completed periods with recorded days, wholly inside the year's tracked history. Periods containing an incomplete entry are excluded.",
   "The yearly total includes every known amount; the projection uses complete days only. Future entries are excluded. All figures use exact cents and rounded displayed averages.",
-  "Tracked history begins 28 October 2026. Earlier dates have no coverage."];
+  "Your expenses start on 28 October 2026. Days before that are not counted."];
 
-const TYPICAL = "Typical weeks use five times your daily average. Typical months use the year's weekday count divided by twelve. These are estimates, not averages of actual completed periods.";
+const TYPICAL = "A typical week is five times your daily average. A typical month is your daily average times the year's weekdays, divided by twelve. These are estimates, not averages of real weeks and months.";
 export const SUMMARY_TITLE = "How the expense summaries work";
 /** The whole panel: the choice, then what it means. Only its second paragraph depends on the choice. */
 export function summaryWords(body, typical) {
   const view = frame(body, { name: "View", layout: "v", sizingH: typical ? "fill" : "hug", gap: "space/1" });
   text(view, "Weekly and monthly view", "small/semibold", "color/text");
-  instance(view, C["Select field"], { Value: typical ? "Estimated typical periods" : "Actual completed periods" }, typical ? full : {});
+  instance(view, C["Select field"], { Value: typical ? "A typical week and month" : "Finished weeks and months" }, typical ? full : {});
   SUMMARY.forEach((p, i) => whole(text(body, typical && i === 1 ? TYPICAL : p, "small/regular", "color/muted", { fill: true })));
 }
 

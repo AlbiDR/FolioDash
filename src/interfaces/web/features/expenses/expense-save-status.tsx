@@ -29,7 +29,6 @@ export function ExpenseSaveStatus(p: { readonly shared: ExpenseShared }): JSX.El
             action={
               <ExpenseUnresolvedSave
                 busy={x.busy}
-                checkLabel="Check save outcome"
                 onCheck={() => void x.save(true)}
                 onDiscard={props.onDiscardPending === undefined ? undefined : x.discardStoredSave}
               />

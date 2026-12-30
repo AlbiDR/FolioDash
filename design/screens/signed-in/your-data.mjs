@@ -27,11 +27,11 @@ const OPEN = {
   },
   "Market prices": (p, phone) => adding(p, phone, { w: phone ? 326 : 544 }),
   "Work expenses backup": (p, phone) => {
-    P.para(p, "Your work expenses are a separate checked record in the same Google Sheet, with a backup of their own.", "color/text");
+    P.para(p, "Your work expenses are in the same Google Sheet, with a backup of their own.", "color/text");
     const facts = P.group(p, "Facts", "space/0");
-    const rows = [["Recorded days", "340"], ["Saved entries and corrections", "344"], ["Conflicting days to review", "0"]].map(([l, v]) => P.fact(facts, l, v));
+    const rows = [["Recorded days", "340"], ["Saved entries and corrections", "344"], ["Days with two versions", "0"]].map(([l, v]) => P.fact(facts, l, v));
     P.fix(rows.at(-1), { name: "Divider" }, { visible: false }); // a line between rows, none after the last
-    P.hint(p, "The JSON backup contains private amounts and every saved correction. It can restore expense history into an empty expense store; it does not replace or merge an existing history.");
+    P.hint(p, "The backup holds your amounts and every saved correction, so keep the file private. It can be restored only into a sheet that has no expenses yet.");
     P.actions(p, phone, [["Download expense backup", "Secondary", 240]]);
     P.disclosure(p, "Restore an expense backup");
   },

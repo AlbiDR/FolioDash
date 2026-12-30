@@ -109,7 +109,7 @@ it("opens a month of expenses as its days, and gives that list the focus", async
 it("says that conflicting days are not counted, where expenses are shown", async () => {
   open(false, [{ date: date("2026-11-11"), revision: "conflict:synthetic", versions: [] }]);
   const notice = (): string | undefined => host.querySelector(".notice")?.textContent;
-  expect(notice()).toContain("1 day has conflicting versions");
+  expect(notice()).toContain("1 day has two versions");
   press("Portfolio");
   await vi.waitFor(() => {
     expect(notice()).toBeUndefined();

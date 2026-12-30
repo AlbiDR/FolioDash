@@ -273,8 +273,8 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     if (hidden || locked) {
       setFeedback(
         hidden
-          ? "Show amounts before reviewing a version."
-          : "Save or discard your current draft before reviewing another version.",
+          ? "Show amounts before you choose a version."
+          : "Save or discard what you entered before you choose another version.",
       );
       return;
     }
@@ -288,9 +288,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
       });
       setWeek(conflict.date);
       setReviewing(false);
-      setFeedback(
-        "Review these amounts, then save the correction to resolve the conflicting versions. Both earlier versions remain in history.",
-      );
+      setFeedback("Check these amounts, then save them. Both earlier versions are kept.");
     });
   }
 
@@ -300,7 +298,7 @@ export function useExpenseEditor(props: ExpensesViewProps) {
     setEditor({ ...current, draft: expenseDraftFor(command.amounts) });
     setReviewing(false);
     setFeedback(
-      "Earlier amounts copied into this draft. Review and confirm the correction to save them as a new version; your current saved entry has not changed.",
+      "The earlier amounts are filled in. Save them to use them again. Until then your saved entry has not changed.",
     );
   }
 

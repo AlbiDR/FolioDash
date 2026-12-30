@@ -64,7 +64,7 @@ export function ExpenseDataTools(props: {
     setTimeout(() => {
       URL.revokeObjectURL(url);
     }, 1000);
-    setMessage("Expense backup downloaded. It includes the complete saved correction history.");
+    setMessage("Expense backup downloaded. It includes every saved correction.");
   }
   async function recover(check = false): Promise<void> {
     if (!check && preview === null) return;
@@ -95,14 +95,13 @@ export function ExpenseDataTools(props: {
       props.onLock(true);
       try {
         await props.onSync();
-        if (mounted.current)
-          setMessage("Google and your expense records are checked. Your chosen backup is still here.");
+        if (mounted.current) setMessage("Your expenses are checked with Google. Your chosen backup is still here.");
       } catch (error) {
         if (mounted.current)
           setMessage(
             error instanceof Error
               ? error.message
-              : "Google could not be checked. Your backup is still selected; connect and check again.",
+              : "Google could not be checked. Your chosen backup is still here. Connect and check again.",
           );
       } finally {
         if (mounted.current) props.onLock(uncertain);
@@ -123,7 +122,7 @@ export function ExpenseDataTools(props: {
     const text = read.content;
     const checked = props.onPreview(text);
     if (checked === null) {
-      setMessage("This backup failed its format, history or checksum checks. Nothing was changed.");
+      setMessage("This is not a complete backup of your expenses, or it is damaged. Nothing was changed.");
       return;
     }
     setPreview({ text, ...checked });
@@ -136,7 +135,7 @@ export function ExpenseDataTools(props: {
       description="Download a copy, or restore one"
       status={(props.conflicts > 0 || props.pending || uncertain) && <StatusTag tone="review">To do</StatusTag>}
     >
-      <p>Your work expenses are a separate checked record in the same Google Sheet, with a backup of their own.</p>
+      <p>Your work expenses are in the same Google Sheet, with a backup of their own.</p>
       <dl class="facts stacked">
         <div>
           <dt>Recorded days</dt>
@@ -147,13 +146,13 @@ export function ExpenseDataTools(props: {
           <dd>{props.commands}</dd>
         </div>
         <div>
-          <dt>Conflicting days to review</dt>
+          <dt>Days with two versions</dt>
           <dd>{props.conflicts}</dd>
         </div>
       </dl>
       <p class="hint">
-        The JSON backup contains private amounts and every saved correction. It can restore expense history into an
-        empty expense store; it does not replace or merge an existing history.
+        The backup holds your amounts and every saved correction, so keep the file private. It can be restored only into
+        a sheet that has no expenses yet.
       </p>
       <ShowWhen value={!props.ready}>
         <Notice
@@ -172,8 +171,8 @@ export function ExpenseDataTools(props: {
           <p>
             {props.message ||
               (props.connected
-                ? "Check your expense records against Google before restoring. Your selected backup stays here."
-                : "Connect to Google and check your expense records before restoring. Your selected backup stays here.")}
+                ? "Your expenses have to be checked with Google before you restore. Your chosen backup stays here."
+                : "Connect to Google and check your expenses before you restore. Your chosen backup stays here.")}
           </p>
         </Notice>
       </ShowWhen>
@@ -182,8 +181,8 @@ export function ExpenseDataTools(props: {
       </Button>
       <Disclosure summary="Restore an expense backup">
         <p>
-          Choose a FolioDash expense backup to check it first. Selecting a file does not write to Google. Restore
-          requires your confirmation and preserves portfolio data.
+          Choose an expense backup to see what it holds. Nothing is written until you confirm, and your portfolio is not
+          changed.
         </p>
         <FilePicker
           label="Expense backup (JSON)"
@@ -202,8 +201,8 @@ export function ExpenseDataTools(props: {
                     subject={preview.text}
                     look="plain"
                     level="primary"
-                    label="Restore expense history"
-                    question="Restore this history into your empty expense record?"
+                    label="Restore these expenses"
+                    question="Restore these expenses?"
                     confirmLabel="Yes, restore it"
                     keepLabel="Not now"
                     busyLabel="Restoring…"
@@ -213,19 +212,19 @@ export function ExpenseDataTools(props: {
                   >
                     {props.ready
                       ? "Your portfolio is not changed."
-                      : "Your portfolio is not changed. You can restore once your expense records are checked."}
+                      : "Your portfolio is not changed. You can restore once your expenses are checked."}
                   </ConsentAction>
                 )
               }
             >
               <p>
-                {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts}{" "}
-                conflicting days requiring review.
+                {preview.days} recorded days, {preview.commands} saved entries and corrections, {preview.conflicts} days
+                with two versions.
               </p>
               {hasHistory && (
                 <p>
-                  Your expense store already contains saved history. Restore will refuse to overwrite it. Existing
-                  entries can be corrected in Expenses.
+                  Your sheet already has expenses, so this backup cannot be restored over them. You can correct a day in
+                  Expenses.
                 </p>
               )}
               {(props.pending || uncertain) && <p class="notice-next">{saveText.expenseRestore.doNotRepeat}</p>}
@@ -234,7 +233,7 @@ export function ExpenseDataTools(props: {
         </ShowWhen>
         <ShowWhen value={uncertain || props.pending}>
           <Button disabled={busy} onClick={() => void recover(true)}>
-            Check original recovery or save
+            Check what happened
           </Button>
         </ShowWhen>
       </Disclosure>
@@ -242,10 +241,10 @@ export function ExpenseDataTools(props: {
         <ShowWhen value={busy}>
           <p>
             {operation === "connect"
-              ? "Connecting to Google and checking your expense records…"
+              ? "Connecting to Google and checking your expenses…"
               : operation === "check"
-                ? "Checking the original operation…"
-                : "Restoring your expense records and checking the result…"}
+                ? "Checking what happened…"
+                : "Restoring your expenses and checking the result…"}
           </p>
         </ShowWhen>
         <ShowWhen value={!busy && message !== ""}>

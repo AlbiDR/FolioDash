@@ -33,7 +33,7 @@ describe("what is said about the folder", () => {
     expect(describeTidy({ ...tidied, folder: { status: "unknown" } })).toMatchObject({
       good: false,
       uncertain: true,
-      body: expect.stringContaining("were rebuilt") as unknown,
+      body: expect.stringContaining("were made again") as unknown,
     });
   });
   it("names each folder by when it was made", () => {

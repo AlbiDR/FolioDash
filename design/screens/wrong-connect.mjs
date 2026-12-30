@@ -21,7 +21,7 @@ const DATA = "Your\u00a0data", START = `${IMPORT} Start your own on ${DATA}.`; /
  * latest statement is more than 35 days old (features/overview/model/attention.ts); today is 22 December on the Portfolio boards.
  */
 export function portfolioAttention(c, p) {
-  message(c, p, "Unknown", { body: "A history change needs checking before you save another statement.", link: "Check it" });
+  message(c, p, "Unknown", { body: "An earlier change is not confirmed. Check it before you save another statement.", link: "Check it" });
   message(c, p, "Warning", { body: "Your latest statement is 41 days old (11 November 2026). Add the next one to keep these figures current.", link: "Add statement" });
 }
 
@@ -57,7 +57,7 @@ export const signIn = [
   [["Sheet needs attention, or is missing checkpoints", (p, c) => {
     message(c, p, "Error", { title: "Your Google Sheet needs attention", body: "Your Google Sheet's records failed their checks, so they were not used. This device still has your saved copy. Nothing was changed." });
     message(c, p, "Warning", { body: "Your Google Sheet needs attention.", link: "See what to do" });
-    message(c, p, "Warning", { body: "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint." });
+    message(c, p, "Warning", { body: "Your sheet lacks checkpoints that this device has. The copy on this device is kept. Check your sheet before you save another one." });
   }], ["Portfolio attention", (p, c) => portfolioAttention(c, p)]],
   [["The sheet cannot be used, and nothing here can restore it", (p, c) => {
     safe(p, c.phone, { mark: "warning", answer: "Your sheet cannot be opened", more: "Google cannot open it, and this device has no copy to restore.", button: "Sync now", counts: ["0", "0"] });
@@ -129,5 +129,5 @@ export const hidden = [
     field(card(c, p, "Record a checkpoint"), "Text field", "Masked", "Portfolio value (EUR)", "••••");
     field(card(c, p, "Bought and sold"), "Text field", "Masked", "You received (EUR)", "••••", "The whole amount, not only the profit. Enter 0 if it was nothing.");
   }]],
-  [["Copied text leaves amounts out", (p, c) => kept(c, p, { hidden: true })], ["A save waiting, amounts hidden", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, " + M, actions: [["Check outcome", { kind: "Accent" }]] })]],
+  [["Copied text leaves amounts out", (p, c) => kept(c, p, { hidden: true })], ["A save waiting, amounts hidden", (p, c) => message(c, p, "Unknown", { body: "We don't know yet if your last save worked. Check it before you save anything else. Checking changes nothing.", extra: "Save of 18 November 2026, " + M, actions: [["Check what happened", { kind: "Accent" }]] })]],
 ];

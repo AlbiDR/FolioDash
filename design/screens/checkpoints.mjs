@@ -93,6 +93,6 @@ export function desktop(x) {
   return f;
 }
 export function popups() {
-  const fill = (b) => text(b, "If a workbook is ever recreated from this device, checkpoints are not restored into it. This list stays on this device until you choose Forget this device.", "small/regular", "color/muted", { fill: true });
+  const fill = (b) => text(b, "If your sheet is ever restored from this device, checkpoints do not go into the new one. This list stays on this device until you choose Forget this device.", "small/regular", "color/muted", { fill: true });
   return [{ title: "About checkpoints", phone: popup(null, "Phone", "About checkpoints", fill, { tall: false }), desktop: popup(null, "Desktop", "About checkpoints", fill, { tall: false }) }];
 }

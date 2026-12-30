@@ -296,32 +296,33 @@ export const saveText = {
     savedInDemo: "Saved to this demo preview only. Your sheet was not changed.",
     lost: `${LOST} Keep this entry here until then.`,
     checked: byStatus<ExpenseSaveOutcome>({
-      saved: "The original entry is confirmed saved. You can continue.",
+      saved: "The earlier entry is saved. You can go on.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
     notChecked: NOT_CHECKED,
     discarded: byStatus<ExpenseDiscardOutcome>({
-      discarded: "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
+      discarded:
+        "That save never reached your sheet, so it was discarded. Its amounts are back in the form to save again.",
       kept: passed,
     }),
-    notDiscarded: "Google could not be checked, so the unresolved save was kept.",
+    notDiscarded: "Google could not be checked, so the earlier save is kept.",
   },
 
   /** An expense backup written into an empty expense store. */
   expenseRestore: {
     text: byStatus<ExpenseSaveOutcome>({
-      saved: "Expense history restored and checked. Your portfolio records were preserved.",
+      saved: "Your expenses are restored and checked. Your portfolio was not changed.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,
     }),
-    doNotRepeat: "Check the original operation below before starting another restore.",
+    doNotRepeat: "Check what happened, below, before you start another restore.",
     /** For the restore and for its check alike. */
     lost: `${LOST_RESTORE} Keep the backup until then.`,
     checked: byStatus<ExpenseSaveOutcome>({
-      saved: "The original operation is confirmed and your expense records are checked.",
+      saved: "The earlier restore or save is confirmed, and your expenses are checked.",
       conflict: passed,
       "not-saved": passed,
       unknown: passed,

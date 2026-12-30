@@ -46,7 +46,7 @@ const assertions = await runSyntheticJourney({
     await evaluate("window.syntheticOverview.setPending(true)");
     await settle();
     await check(
-      `(()=>{const items=${notices};const link=document.querySelector('.attention .notice a');return items.length===1&&items[0].startsWith('A history change needs checking')&&link.getAttribute('href')==='#connection'})()`,
+      `(()=>{const items=${notices};const link=document.querySelector('.attention .notice a');return items.length===1&&items[0].startsWith('An earlier change is not confirmed')&&link.getAttribute('href')==='#connection'})()`,
       "an unconfirmed history change is raised on its own",
     );
     // Nobody can say yet whether that change arrived, so it is the quiet card and never a warning.
@@ -57,7 +57,7 @@ const assertions = await runSyntheticJourney({
     await evaluate("window.syntheticOverview.setToday('2027-08-01')");
     await settle();
     await check(
-      `(()=>{const items=${notices};return items.length===2&&items[0].startsWith('A history change needs checking')&&items[1].includes('47 days old')})()`,
+      `(()=>{const items=${notices};return items.length===2&&items[0].startsWith('An earlier change is not confirmed')&&items[1].includes('47 days old')})()`,
       "an unconfirmed change is listed before the reminder",
     );
     await evaluate("window.syntheticOverview.setPending(false)");

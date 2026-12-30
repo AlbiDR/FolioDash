@@ -118,7 +118,7 @@ describe("organization outcome after a lost answer", () => {
       expect(batches(google)).toBe(before + 1);
       expect(runMarker(google, workbook.id)).toBeUndefined();
       expect(written).toMatchObject({
-        message: "Organization stopped after 1 of 3 groups of tabs; the rest is still pending.",
+        message: "Only part of your sheet was organized: 1 of 3 groups of tabs. The rest is still to do.",
       });
     });
   });

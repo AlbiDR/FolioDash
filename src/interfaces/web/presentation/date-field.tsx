@@ -11,7 +11,7 @@ import { Field } from "../shared/controls/field";
 export function todayOnDevice(): IsoDate {
   const now = new Date();
   const today = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  if (today === null) throw new Error("The device date is outside the supported range.");
+  if (today === null) throw new Error("The date on this device looks wrong.");
   return today;
 }
 

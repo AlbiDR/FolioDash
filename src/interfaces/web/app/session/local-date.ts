@@ -9,6 +9,6 @@ export function browserLocalDate(milliseconds: number): IsoDate | null {
 /** Today on this device. A clock outside the supported years is refused rather than guessed. */
 export function deviceToday(milliseconds: number): IsoDate {
   const today = browserLocalDate(milliseconds);
-  if (today === null) throw new Error("The device date is outside the supported range.");
+  if (today === null) throw new Error("The date on this device looks wrong.");
   return today;
 }

@@ -140,7 +140,7 @@ describe("expense session integrity and recovery", () => {
     });
     expect(await session.save(request)).toEqual({
       status: "not-saved",
-      message: "The account or device state changed, so nothing was sent.",
+      message: "The Google account or the copy on this device changed meanwhile, so nothing was sent.",
     });
     expect(google.callsMatching(/POST .*:append/u)).toHaveLength(0);
   });

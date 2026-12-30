@@ -24,7 +24,7 @@ const STATE: CheckpointScreenState = {
   preserved: [],
 };
 const SAVE = "Save checkpoint";
-const CHECK = "Check outcome";
+const CHECK = "Check what happened";
 
 function show(state: CheckpointScreenState, add: () => Promise<CheckpointAction>): void {
   render(

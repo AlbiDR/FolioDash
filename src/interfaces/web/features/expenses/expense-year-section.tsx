@@ -121,25 +121,25 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   title: "Daily average",
                   amount: report.averageDaily,
                   note: `${countOf(report.completeDays, "complete day")}, zero-cost days included`,
-                  unavailable: "Record a complete workday to see your daily average",
+                  unavailable: "Record a complete day to see your daily average",
                 },
                 {
                   title: "Weekly average",
                   amount: report.averageWeekly,
                   note:
                     policy === "completed-periods"
-                      ? countOf(report.eligibleWeeks, "completed eligible week")
+                      ? countOf(report.eligibleWeeks, "finished week")
                       : "Typical five-day week, estimated from your daily average",
-                  unavailable: "No eligible completed week yet",
+                  unavailable: "No finished week to count yet",
                 },
                 {
                   title: "Monthly average",
                   amount: report.averageMonthly,
                   note:
                     policy === "completed-periods"
-                      ? countOf(report.eligibleMonths, "completed eligible month")
+                      ? countOf(report.eligibleMonths, "finished month")
                       : "Typical month, estimated from the year's weekdays",
-                  unavailable: "No eligible completed month yet",
+                  unavailable: "No finished month to count yet",
                 },
               ].map((metric) => (
                 <div class="expense-metric" key={metric.title}>
@@ -149,7 +149,7 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   </p>
                   <p class="stat-caption">
                     {yearConflicts.length > 0
-                      ? "Resolve conflicting days to calculate this summary"
+                      ? "Choose a version for each day that has two"
                       : metric.amount === null
                         ? metric.unavailable
                         : metric.note}
@@ -171,27 +171,25 @@ export function ExpenseYearSection(p: { readonly shared: ExpenseShared }): JSX.E
                   setPolicy(value === "typical-periods" ? "typical-periods" : "completed-periods");
                 }}
               >
-                <option value="completed-periods">Actual completed periods</option>
-                <option value="typical-periods">Estimated typical periods</option>
+                <option value="completed-periods">Finished weeks and months</option>
+                <option value="typical-periods">A typical week and month</option>
               </SelectField>
               <p>
-                Daily averages use complete days: either dinner or other expenses is entered, or both commutes and lunch
-                are recorded. Explicit zeroes count. Optional costs can complete a day on their own; other blanks stay
-                blank. All entered costs are included. A blank past weekday inside your tracked history means no onsite
-                work. An incomplete day stays listed until its missing costs are entered, and does not count in
-                averages.
+                The daily average counts complete days only. A day is complete with both commutes and lunch, or with
+                dinner or other expenses alone. A 0 counts as an amount; an empty box does not. A past weekday left
+                empty means you were not at work. An incomplete day stays in the list until you enter what is missing.
               </p>
               <p>
                 {policy === "completed-periods"
-                  ? "Weekly and monthly averages use completed periods with recorded days, wholly inside the year's tracked history. Periods containing an incomplete day are excluded."
-                  : "Typical weeks use five times your daily average. Typical months use the year's weekday count divided by twelve. These are estimates, not averages of actual completed periods."}
+                  ? "The weekly and monthly averages count finished weeks and months that have recorded days and lie wholly between the first of your expenses and the end of the year. One with an incomplete day is left out."
+                  : "A typical week is five times your daily average. A typical month is your daily average times the year's weekdays, divided by twelve. These are estimates, not averages of real weeks and months."}
               </p>
               <p>
-                The year total includes every known amount; the projection uses complete days only. Future entries are
-                excluded. All figures use exact cents and rounded displayed averages.
+                The year total counts every amount, also of incomplete days. The estimate for the year counts complete
+                days only. Days ahead are left out. Only the averages you see are rounded.
               </p>
               {report.startDate !== null && (
-                <p>Tracked history begins {formatDateLong(report.startDate)}. Earlier dates have no coverage.</p>
+                <p>Your expenses start on {formatDateLong(report.startDate)}. Days before that are not counted.</p>
               )}
             </CardDialog>
           </Card>

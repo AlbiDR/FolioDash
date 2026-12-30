@@ -47,12 +47,12 @@ export function describeVerify(outcome: VerifyOutcome): Message {
       const format = dense ? formatDateLong : formatMonthYear;
       const lines: string[] = [];
       if (report.differing.length > 0)
-        lines.push(`Saved figures differ from the source on ${report.differing.map(format).join(", ")}.`);
+        lines.push(`The saved figures do not match the bank's file of ${report.differing.map(format).join(", ")}.`);
       if (report.unreadable.length > 0)
         lines.push(`Saved bank statements could not be read for ${report.unreadable.map(format).join(", ")}.`);
       if (report.withoutStatement > 0) {
         lines.push(
-          `${countOf(report.withoutStatement, `${unit} has`, `${unit}s have`)} no attached bank statement. This can happen with manual entry, older entries or a device-copy restoration. ${report.withoutStatement === 1 ? `That ${unit} cannot` : `Those ${unit}s cannot`} be replayed from a bank document; the saved records still pass validation.`,
+          `${countOf(report.withoutStatement, `${unit} has`, `${unit}s have`)} no bank file to compare with. That is normal for values you typed, for older ones and after a restore from this device. The saved records themselves passed their checks.`,
         );
       }
       const clean = report.differing.length === 0 && report.unreadable.length === 0;
@@ -71,7 +71,7 @@ export function describeVerify(outcome: VerifyOutcome): Message {
           ...(noSources
             ? []
             : [
-                `Replayed ${String(report.matching)} of ${countOf(report.months, unit)} exactly from attached bank statements.`,
+                `${String(report.matching)} of ${countOf(report.months, unit)} ${report.matching === 1 ? "matches" : "match"} the bank's file exactly.`,
               ]),
           ...lines,
         ].join(" "),
@@ -87,16 +87,16 @@ export function describeTidy(outcome: TidyOutcome): Message {
     case "needs-attention":
       return { good: false, title: "Your Google Sheet needs attention", body: outcome.message };
     case "failed":
-      return { good: false, title: "Organization not confirmed", body: outcome.message };
+      return { good: false, title: "Organizing is not confirmed", body: outcome.message };
     case "tidied": {
       const rest =
         outcome.withoutStatement > 0
-          ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no kept statement, so there is no readable copy of ${outcome.withoutStatement === 1 ? "it" : "them"}.`
+          ? ` ${countOf(outcome.withoutStatement, "month has", "months have")} no bank file, so there is no page for ${outcome.withoutStatement === 1 ? "it" : "them"}.`
           : "";
       const organized: Message = {
         good: (outcome.preservedTabs ?? 0) === 0,
-        title: outcome.preservedTabs ? "Organized; some tabs need review" : "Your data is organized",
-        body: `The portfolio summary${outcome.months === 0 ? "" : `, ${countOf(outcome.months, "bank tab")}`} and any enabled work expenses view were rebuilt, formatted and ordered. Saved records were preserved.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "verified duplicate tab was", "verified duplicate tabs were")} consolidated.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "unrecognized tab was", "unrecognized tabs were")} preserved for review.` : ""}${rest}`,
+        title: outcome.preservedTabs ? "Organized, and some tabs need a look" : "Your data is organized",
+        body: `The portfolio page${outcome.months === 0 ? "" : `, ${countOf(outcome.months, "bank tab")}`} and the work expenses page, if you use it, were made again and put in order. Your saved records are unchanged.${outcome.consolidatedTabs ? ` ${countOf(outcome.consolidatedTabs, "extra copy of a tab was", "extra copies of tabs were")} removed.` : ""}${outcome.preservedTabs ? ` ${countOf(outcome.preservedTabs, "tab looks like a copy, so FolioDash left it alone.", "tabs look like copies, so FolioDash left them alone.")}` : ""}${rest}`,
       };
       // The tabs were organized either way, so what did not succeed after that is told with it and never instead of it.
       return [

@@ -210,7 +210,7 @@ describe("expenses after Google access has lapsed", () => {
     await reopened.expenses.refresh();
     expect(reopened.expenses.state.ready).toBe(false);
     expect(reopened.expenses.state.days[0]?.amounts).toEqual(zeroDay.amounts);
-    expect(reopened.expenses.state.message).toContain("saved expense copy was kept");
+    expect(reopened.expenses.state.message).toContain("expenses on this device are kept");
     await reopened.idle();
   });
   it("a save still requires a checked portfolio and writes nothing to Google", async () => {

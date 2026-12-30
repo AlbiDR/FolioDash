@@ -8,6 +8,7 @@ import { VIEW_TAB } from "../../../../../adapters/google/sheets-layout";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/raw-sheet";
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
+import { countOf } from "../../../presentation/count-text";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
 import type { SessionAccess } from "./session-access";
 import type { SessionArchive } from "./session-archive";
@@ -18,7 +19,7 @@ import { ViewTurns } from "./view-turns";
 
 const ACCOUNT_CHANGED: TidyOutcome = {
   status: "failed",
-  message: "The connected account changed before organization. No layout batch was submitted.",
+  message: "The Google account changed before your data was organized. Nothing was changed.",
 };
 
 /** The readable spreadsheet views and their organization: queued after a quiet moment, written once, tidied on request. */
@@ -116,8 +117,7 @@ export class SessionTidy {
           ...this.core.current,
           organization: {
             status: "pending",
-            message:
-              "Spreadsheet organization could not be checked. It will be checked again when Google is available.",
+            message: "FolioDash could not check whether your sheet is in order. It tries again when Google answers.",
           },
         });
         return;
@@ -187,7 +187,7 @@ export class SessionTidy {
             status: "preservedTabs" in result && result.preservedTabs ? "needs-attention" : "current",
             message:
               "preservedTabs" in result && result.preservedTabs
-                ? "Saved views were refreshed. Unrecognized duplicate candidates were preserved for review."
+                ? "The pages of your sheet were refreshed. Some tabs look like copies, so FolioDash left them alone. Have a look at them."
                 : "The pages of your sheet were refreshed and organized.",
           },
         });
@@ -197,7 +197,7 @@ export class SessionTidy {
       const message =
         "message" in result && typeof result.message === "string"
           ? result.message
-          : "The readable pages of your sheet could not be refreshed. Saved records are preserved; maintenance will retry on a later connection or save.";
+          : "The pages of your sheet could not be refreshed. Your records are safe. FolioDash tries again the next time you connect or save.";
       this.core.set({ ...this.core.current, organization: { status: "needs-attention", message } });
     }
   }
@@ -236,7 +236,7 @@ export class SessionTidy {
           ...this.core.current,
           organization: {
             status: "needs-attention",
-            message: "message" in outcome ? outcome.message : "Spreadsheet organization needs a Google connection.",
+            message: "message" in outcome ? outcome.message : "Connect to Google to organize your data.",
           },
         });
       }
@@ -262,7 +262,7 @@ export class SessionTidy {
     const localRevision = this.core.current.ledger.revision;
     this.core.set({
       ...this.core.current,
-      organization: { status: "organizing", message: "Organizing your data from checked records…" },
+      organization: { status: "organizing", message: "Organizing your data…" },
     });
     const all = await readAllDirect(this.core.deps.rest, token, workbook.id, true);
     if (all.status === "update-required") return { status: "needs-attention", message: all.message };
@@ -283,18 +283,18 @@ export class SessionTidy {
       this.features.expenses.state.initialized,
     );
     if (expenses.status === "damaged" || expenses.status === "unavailable")
-      return { status: "needs-attention", message: `${expenses.message} Organization was not started.` };
+      return { status: "needs-attention", message: `${expenses.message} Nothing was organized.` };
     if (expenses.status === "ok" && !holdsEveryCommand(expenses.commands, this.features.expenses.state.commands))
       return {
         status: "needs-attention",
         message:
-          "Google is missing expense corrections known on this device. Organization was not started; preserve the device copy and review the workbook.",
+          "Your sheet lacks expense corrections that this device has. Nothing was organized. Keep the copy on this device and check your sheet.",
       };
     const today = browserLocalDate(this.core.deps.now());
     if (today === null)
       return {
         status: "failed",
-        message: "The device date is outside the supported range. Organization was not started.",
+        message: "The date on this device looks wrong. Nothing was organized.",
       };
     // Their pages are in the archive, so the bank tabs that are left are not rebuilt over whatever somebody did to them.
     const leave = leaveBankTabs || (await this.archive.exists(workbook, token)) !== false;
@@ -325,7 +325,7 @@ export class SessionTidy {
         status: "failed",
         message:
           written.message ??
-          "Organization could not be confirmed. Google may have applied the layout if its response was lost. If a tab has an unrecognized or duplicate ownership marker, or an unmarked tab differs from the saved view, it is preserved and organization stops. Check your connection and workbook before trying again. Saved financial records are never rewritten by this action.",
+          "Google did not confirm that your data was organized. It may have been done all the same. FolioDash stops at a tab that looks like a copy or was changed by hand, and leaves it alone. Check your connection and your sheet before you try again. Organizing never changes your saved records.",
       };
     if (generation === this.core.generation) {
       this.countBankTabs(written.bankTabs);
@@ -337,8 +337,8 @@ export class SessionTidy {
         organization: {
           status: written.preservedTabs ? "needs-attention" : "current",
           message: written.preservedTabs
-            ? `${String(written.preservedTabs)} unrecognized duplicate candidate(s) were preserved for review. Verified generated views were organized.`
-            : "Your data is organized. Saved views are maintained automatically.",
+            ? `Your data is organized. ${countOf(written.preservedTabs, "tab looks like a copy, so FolioDash left it alone. Have a look at it.", "tabs look like copies, so FolioDash left them alone. Have a look at them.")}`
+            : "Your data is organized. The pages of your sheet are kept up to date by themselves.",
         },
       });
     }
@@ -352,7 +352,7 @@ export class SessionTidy {
         organization: {
           status: "pending",
           message:
-            "A save completed during organization. The newest readable views will be refreshed after activity settles.",
+            "Something was saved while your data was being organized. FolioDash refreshes the pages of your sheet in a moment.",
         },
       });
       this.queueViews(workbook, this.core.current.ledger, [], true);

@@ -9,14 +9,13 @@ import { Button } from "../../shared/controls/actions/button";
  */
 export function ExpenseUnresolvedSave(props: {
   readonly busy: boolean;
-  readonly checkLabel: string;
   readonly onCheck: () => void;
   readonly onDiscard?: (() => Promise<boolean>) | undefined;
 }): JSX.Element {
   const [asking, setAsking] = useState(false);
   const check = (
     <Button level="primary" disabled={props.busy} onClick={props.onCheck}>
-      {props.checkLabel}
+      Check what happened
     </Button>
   );
   if (props.onDiscard === undefined) return check;
@@ -34,8 +33,8 @@ export function ExpenseUnresolvedSave(props: {
       disabled={props.busy}
       onConfirm={props.onDiscard}
     >
-      Google is checked first, and the save is discarded only if Google does not hold it. Its amounts come back to the
-      form so you can save them again.
+      Your sheet is checked first, and the save is discarded only if it never arrived. Its amounts come back to the form
+      so you can save them again.
     </ConfirmAction>
   );
 }

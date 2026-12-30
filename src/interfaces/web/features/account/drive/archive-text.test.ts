@@ -37,7 +37,7 @@ describe("what is said about the statement archive", () => {
     } as const;
     const added = describeTidy({ ...tidied, archive: { status: "kept", statements: 2, added: 2 } });
     expect(added).toMatchObject({ good: true, title: "Your data is organized" });
-    expect(added.body).toMatch(/were rebuilt.*in your FolioDash folder.*2 bank statements were added/u);
+    expect(added.body).toMatch(/were made again.*in your FolioDash folder.*2 bank statements were added/u);
     const failed = describeTidy({ ...tidied, archive: { status: "failed", failure: "forbidden" } });
     expect(failed).toMatchObject({ good: false, title: "Organized. The statement archive is not complete" });
     expect(failed.body).toContain("in your FolioDash folder");

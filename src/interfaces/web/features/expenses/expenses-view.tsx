@@ -50,7 +50,6 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
           action={
             <ExpenseUnresolvedSave
               busy={busy}
-              checkLabel="Check original save"
               onCheck={() => void checkStoredSave()}
               onDiscard={props.onDiscardPending === undefined ? undefined : discardStoredSave}
             />
@@ -61,10 +60,7 @@ export function ExpensesView(props: ExpensesViewProps): JSX.Element {
       </ShowWhen>
       <ShowWhen value={yearConflictNote} class="cell-12">
         <Notice tone="warning">
-          <p>
-            This year has conflicting day versions. Its summaries remain unavailable until those days are resolved
-            below.
-          </p>
+          <p>Some days of this year have two versions. Its totals show once you choose one for each of them below.</p>
         </Notice>
       </ShowWhen>
 

@@ -17,7 +17,7 @@ const assertions = await runSyntheticJourney({
       "a refused save records nothing and leaves no unknown receipt",
     );
     await check(
-      "![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check save outcome')",
+      "![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check what happened')",
       "a refused save offers no outcome check",
     );
     await check(
@@ -51,7 +51,7 @@ const assertions = await runSyntheticJourney({
     await waitFor(
       async () =>
         (await evaluate(
-          "[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check save outcome')",
+          `${inFeedback("Check what happened")}?.disabled === false && !document.querySelector('.expense-save-feedback [aria-busy="true"]')`,
         )) === true,
       "unknown save outcome",
     );
@@ -61,7 +61,7 @@ const assertions = await runSyntheticJourney({
       "days are locked while the outcome is unknown",
     );
     const appendsBefore = await evaluate("window.syntheticExpenses.appends()");
-    await click("Check save outcome");
+    await evaluate(`${inFeedback("Check what happened")}.click()`);
     await waitFor(
       async () => (await evaluate(text("Saved to your sheet.") + "||" + text("Your entry is saved."))) === true,
       "checked save result",
@@ -70,10 +70,7 @@ const assertions = await runSyntheticJourney({
       "window.syntheticExpenses.commands()===1 && window.syntheticExpenses.pending()===false",
       "the lost answer is confirmed once, without a second write",
     );
-    await check(
-      "![...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Check save outcome')",
-      "the outcome check disappears once settled",
-    );
+    await check(`!${inFeedback("Check what happened")}`, "the outcome check disappears once settled");
     await check(
       `window.syntheticExpenses.appends()===${String(appendsBefore)}`,
       "the check read the original without appending again",
@@ -81,7 +78,7 @@ const assertions = await runSyntheticJourney({
 
     // Two devices write the same day: neither version replaces the other until the owner resolves it.
     await waitFor(
-      async () => (await evaluate("!document.body.innerText.includes('Check original save')")) === true,
+      async () => (await evaluate("!document.body.innerText.includes('Check what happened')")) === true,
       "settled save notice leaving",
     );
     await click("Show amounts to edit");
@@ -109,7 +106,7 @@ const assertions = await runSyntheticJourney({
       "an addition saves directly with no review step",
     );
     await waitFor(
-      async () => (await evaluate("!document.body.innerText.includes('Check original save')")) === true,
+      async () => (await evaluate("!document.body.innerText.includes('Check what happened')")) === true,
       "settled addition notice leaving",
     );
     await click("Show amounts to edit");
@@ -156,7 +153,7 @@ const assertions = await runSyntheticJourney({
       "a collision is a known conflict, not an unknown outcome",
     );
     await check("window.syntheticExpenses.commands()===5", "both versions are kept in history");
-    await check(text("Conflicting versions"), "the day is labelled as conflicting");
+    await check(text("Two versions"), "the day is labelled as conflicting");
     await check(
       "[...document.querySelectorAll('.expense-entry-card input[type=text], #expense-0')].every(input=>input.disabled)",
       "entry fields are locked until a version is chosen",
@@ -180,10 +177,7 @@ const assertions = await runSyntheticJourney({
       "discarding the draft allows a version to be reviewed",
     );
     await click("Review this version");
-    await waitFor(
-      async () => (await evaluate(text("Review these amounts, then save the correction"))) === true,
-      "version review",
-    );
+    await waitFor(async () => (await evaluate(text("Check these amounts, then save them"))) === true, "version review");
     await waitFor(
       async () =>
         (await evaluate("!!document.getElementById('expense-0') && !document.getElementById('expense-0').disabled")) ===
@@ -195,10 +189,7 @@ const assertions = await runSyntheticJourney({
       "choosing a version unlocks the editor for a resolving correction",
     );
     await click("Save resolution");
-    await waitFor(
-      async () => (await evaluate(text("Resolve these conflicting versions?"))) === true,
-      "resolution review",
-    );
+    await waitFor(async () => (await evaluate(text("Use these amounts?"))) === true, "resolution review");
     await check("window.syntheticExpenses.conflicts()===1", "review alone does not resolve the conflict");
     await click("Confirm correction");
     await waitFor(

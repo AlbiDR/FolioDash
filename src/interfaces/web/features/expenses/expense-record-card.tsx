@@ -121,12 +121,9 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
                 tone="warning"
                 role="static"
                 class="expense-conflict"
-                title={<>{formatDateLong(conflict.date)} · Conflicting versions</>}
+                title={<>{formatDateLong(conflict.date)} · Two versions</>}
               >
-                <p>
-                  Two devices changed this day. Review a version, then save a correction. No version has silently
-                  replaced the other.
-                </p>
+                <p>Two devices saved different amounts for this day. Choose the right one. Both are kept.</p>
                 {conflict.versions.map((version, index) => (
                   <ExpenseVersion
                     key={version.revision}
@@ -151,8 +148,8 @@ export function ExpenseRecordCard(p: { readonly shared: ExpenseShared }): JSX.El
           {props.ready
             ? reviewOnly
               ? "Nothing needs attention in this view."
-              : "No recorded days in this view yet. Start with a day above, or choose a past date to backfill."
-            : "Your expense record has not been checked yet."}
+              : "No recorded days in this view yet. Start with a day above, or pick a past one."
+            : "Your expenses have not been checked yet."}
         </EmptyNote>
       )}
       {matchingDays.length > displayedDays.length && (

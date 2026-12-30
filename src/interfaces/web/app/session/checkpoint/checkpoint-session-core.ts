@@ -64,7 +64,7 @@ export const EMPTY: CheckpointSessionState = {
   generation: 0,
 };
 export const UNREADABLE =
-  "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it.";
+  "This device's note of an unfinished checkpoint could not be read, so nothing can be saved. It is left as it is. Reload the page. Use Forget this device only if you accept losing it.";
 
 /** Every command the device knows must still be in the other list, with the same content. */
 /** The state of the checkpoint session and what every operation shares: the device copy, the guards, `set`, `load` and the bookkeeping around them. */
@@ -153,7 +153,7 @@ export abstract class CheckpointSessionCore {
       message: own.unreadable
         ? UNREADABLE
         : own.receipts.length > 0
-          ? "A previous checkpoint save needs checking. Its outcome is reconciled before anything else is saved."
+          ? "An earlier checkpoint is not confirmed. It is checked before anything else is saved."
           : "",
     };
   }
@@ -226,7 +226,7 @@ export abstract class CheckpointSessionCore {
     if (epoch !== this.epoch || sequence !== this.sequence) return;
     if (result.status === "ok") {
       const missing =
-        "Google is missing checkpoints already saved on this device. Your copy was kept. Review the workbook before saving another checkpoint.";
+        "Your sheet lacks checkpoints that this device has. The copy on this device is kept. Check your sheet before you save another one.";
       // Known history includes what another window stored, not only this window's own view.
       if (!holdsEveryCommand(result.commands, this.knownCommands(id))) {
         this.set({ ...this.current, ready: false, suspect: true, message: missing });
@@ -270,7 +270,7 @@ export abstract class CheckpointSessionCore {
           ready: false,
           suspect: true,
           message:
-            "Google shows no checkpoint log, but this device knows of checkpoints. Your copy was kept. Review the workbook before saving another checkpoint.",
+            "Your sheet holds no checkpoints, but this device does. The copy on this device is kept. Check your sheet before you save another one.",
         });
         return;
       }
@@ -295,7 +295,8 @@ export abstract class CheckpointSessionCore {
   protected accountChanged(): CheckpointWriteResult {
     return {
       status: "unknown",
-      message: "The account changed while saving. Check the original workbook before another save.",
+      message:
+        "The Google account changed during the save. Go back to the first one and check your sheet before you save again.",
     };
   }
   protected refreshPending(): void {

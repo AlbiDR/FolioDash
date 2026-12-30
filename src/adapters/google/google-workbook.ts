@@ -294,14 +294,14 @@ export async function writeGridTabs(
     const error = (message: string): GridWriteResult => ({
       ok: false,
       failure: "unexpected",
-      message: `${message} ${NOT_SUBMITTED} Saved records are preserved.`,
+      message: `${message} ${NOT_SUBMITTED} Your saved records are safe.`,
     });
     if (
       owned.some(
         (candidate) => candidate.title === LEDGER_TAB || candidate.financialRecords || candidate.viewRoles.length !== 1,
       )
     )
-      return error(`The ownership of “${tab.title}” is ambiguous.`);
+      return error(`FolioDash cannot tell which tab is its own “${tab.title}”.`);
     // Compatibility renderings are generated only for an actual migration;
     // normal writes to a marked view never render every historical summary.
     let expected: readonly string[] | null = null;
@@ -324,11 +324,11 @@ export async function writeGridTabs(
     // Multiple ownership markers require ledger-backed compatibility renderings
     // and independently verified contents before consolidation.
     if (owned.length > 1 && (tab.legacyGrids === undefined || owned.some((candidate) => !matches(candidate))))
-      return error(`The ownership of “${tab.title}” is ambiguous.`);
+      return error(`FolioDash cannot tell which tab is its own “${tab.title}”.`);
     const canonical = candidates.find((candidate) => candidate.title === tab.title);
     if (canonical !== undefined && !owned.includes(canonical) && (!eligible.includes(canonical) || !matches(canonical)))
       return error(
-        `“${canonical.title}” differs from its retained statement or saved view. Preserve and rename that tab before organizing again.`,
+        `“${canonical.title}” is not as FolioDash made it. Rename that tab to keep it, then organize again.`,
       );
     const chosen =
       (tab.legacyGrids === undefined ? (owned[0] ?? canonical) : (canonical ?? owned[0])) ?? eligible.find(matches);
@@ -463,7 +463,7 @@ async function writeInGroups(
       return {
         ...written,
         message:
-          `Organization stopped after ${String(index)} of ${String(groups.length)} groups of tabs; the rest is still pending. ${detail}`.trim(),
+          `Only part of your sheet was organized: ${String(index)} of ${String(groups.length)} groups of tabs. The rest is still to do. ${detail}`.trim(),
       };
     }
     consolidatedTabs += written.consolidatedTabs ?? 0;

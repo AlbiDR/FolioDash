@@ -61,16 +61,16 @@ export const longSaves = [
 ];
 
 export const otherSaves = [
-  [["Expenses: unknown save, beside the save button", (p, c) => unknown(c, p, { title: undefined, body: LOST + " Keep this entry here until then.", extra: undefined, actions: [["Check save outcome", { kind: "Accent" }], ["It never arrived"]] })],
+  [["Expenses: unknown save, beside the save button", (p, c) => unknown(c, p, { title: undefined, body: LOST + " Keep this entry here until then.", extra: undefined, actions: [["Check what happened", { kind: "Accent" }], ["It never arrived"]] })],
    ["Expenses: what the check or the discard answered", (p, c) => {
-    message(c, p, "Success", { body: "The original entry is confirmed saved. You can continue." });
-    message(c, p, "Info", { body: "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again." });
-    message(c, p, "Unknown", { body: "Google could not be checked, so the unresolved save was kept." });
+    message(c, p, "Success", { body: "The earlier entry is saved. You can go on." });
+    message(c, p, "Info", { body: "That save never reached your sheet, so it was discarded. Its amounts are back in the form to save again." });
+    message(c, p, "Unknown", { body: "Google could not be checked, so the earlier save is kept." });
   }]],
-  [["Expenses: an earlier save is waiting", (p, c) => message(c, p, "Unknown", { body: "An earlier save is awaiting confirmation. Check that original save before editing another day.", actions: [["Check original save", { kind: "Accent" }], ["It never arrived"]] })],
+  [["Expenses: an earlier save is waiting", (p, c) => message(c, p, "Unknown", { body: "An earlier save is not confirmed. Check it before you change another day.", actions: [["Check what happened", { kind: "Accent" }], ["It never arrived"]] })],
    ["Expenses: saved, view needs a refresh", (p, c) => message(c, p, "Warning", { body: "Your entries are saved. The expenses page in your sheet still needs a refresh. You don’t need to save again." })]],
-  [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.", extra: "Save of 18 November 2026, 117˙000,00€", actions: [["Check outcome", { kind: "Accent" }]] })],
-   ["Checkpoints: this device cannot read its own record", (p, c) => message(c, p, "Error", { body: "This device's record of a checkpoint save in progress could not be read, so nothing can be saved. It was left untouched. Reload, or use Forget this device only if you accept losing it." })]],
+  [["Checkpoints: unconfirmed save blocks saving", (p, c) => message(c, p, "Unknown", { body: "We don't know yet if your last save worked. Check it before you save anything else. Checking changes nothing.", extra: "Save of 18 November 2026, 117˙000,00€", actions: [["Check what happened", { kind: "Accent" }]] })],
+   ["Checkpoints: this device cannot read its own record", (p, c) => message(c, p, "Error", { body: "This device's note of an unfinished checkpoint could not be read, so nothing can be saved. It is left as it is. Reload the page. Use Forget this device only if you accept losing it." })]],
   [["Portfolio history: a restore that is not known", (p, c) => message(c, p, "Unknown", { title: NOT_KNOWN, body: "This may or may not have been restored. Check what happened before trying again.", actions: [CHECK] })],
    ["Portfolio history: a restore that failed", (p, c) => message(c, p, "Error", { title: "History not restored", body: "Your sheet did not accept this, so nothing was restored." })]],
   [["Confirmed saves, short answers", (p, c) => {

@@ -143,7 +143,7 @@ export class Session {
             organization: {
               status: "pending",
               message:
-                "Your expense entry is saved. Its readable page in your sheet will be refreshed on the next connection or save.",
+                "Your expense entry is saved. Its page in your sheet is refreshed the next time you connect or save.",
             },
           });
         } else if (this.tidy.organizationPending && this.core.current.workbook !== null)
@@ -345,7 +345,7 @@ export class Session {
     | { readonly ok: false; readonly message: string }
   > {
     if (this.core.current.workbook === null)
-      return { ok: false, message: "Continue with Google first to create or find your private FolioDash workbook." };
+      return { ok: false, message: "Continue with Google first, to create or find your Google Sheet." };
     if (purpose === "background") {
       const token = this.access.validToken();
       return this.core.current.sheet === "ok" && token !== null
@@ -373,7 +373,7 @@ export class Session {
     const { sheet } = this.core.current;
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
-      return "Google could not check your workbook, so your saved checkpoint copy was kept. Check again shortly.";
+      return "Google could not check your sheet, so the checkpoints on this device are kept. Check again shortly.";
     return "Sync and check your Google Sheet in Your data before saving a checkpoint.";
   }
 
@@ -382,7 +382,7 @@ export class Session {
     const { sheet } = this.core.current;
     if (sheet !== "ok" && sheet !== "unchecked") return NEEDS[sheet];
     if (purpose === "read")
-      return "Google could not check your workbook, so your saved expense copy was kept. Check again shortly.";
+      return "Google could not check your sheet, so the expenses on this device are kept. Check again shortly.";
     return "Sync and check your Google Sheet in Your data before changing expenses.";
   }
 

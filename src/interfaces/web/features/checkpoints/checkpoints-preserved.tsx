@@ -89,13 +89,13 @@ export function PreservedList(props: {
     <Card
       as="section"
       class="checkpoint-preserved"
-      title="Kept from another workbook"
+      title="Kept from another sheet"
       titleId={`preserved-${props.workbookId}`}
       level={3}
       subtitle={
         <>
-          These checkpoints belong to a workbook that is not the one connected now. They are kept on this device, read
-          only. They are not restored into a new workbook.
+          These checkpoints belong to another sheet, not the one connected now. They are kept on this device, read only,
+          and do not go into a new sheet.
           {props.pending.length > 0 ? ` ${saveText.unresolved.checkpointElsewhere}` : ""}
           {props.unreadable ? ` ${saveText.unresolved.checkpointUnreadable}` : ""}
           {hidden ? " Amounts are hidden, so the text below and the copy leave them out." : ""}
@@ -159,7 +159,7 @@ export function PreservedList(props: {
             readOnly
             rows={Math.min(8, Math.max(2, props.active.length))}
             value={text}
-            aria-label="Checkpoints kept from another workbook, as text"
+            aria-label="Checkpoints kept from another sheet, as text"
           />
         )}
       </Field>

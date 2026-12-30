@@ -80,10 +80,11 @@ function Organize(p: { readonly shared: AccountShared }): JSX.Element {
       )}
       <Disclosure summary="What organizing changes">
         <p class="hint">
-          Tabs are ordered: portfolio, work expenses, bank statements if your sheet has them, then your other tabs and
-          hidden records. Unrecognized or edited tabs are preserved for review. Financial records and exact imported
-          sources are kept. Statements missing from your archive are added to it, and no page of it is removed. New
-          statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove them.
+          The tabs are put in order: portfolio, work expenses, bank statements if your sheet has them, then your own
+          tabs and the hidden records. A tab FolioDash does not know, or that was changed by hand, is left alone. Your
+          records and the bank's files are kept. Statements missing from your archive are added to it, and no page of it
+          is removed. New statements go to the archive only. Old bank tabs stay in your sheet until you choose to remove
+          them.
         </p>
       </Disclosure>
       <ShowWhen value={several}>

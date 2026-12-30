@@ -111,7 +111,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
               <DayRow
                 date={<ShortDate date={date} week={dates} />}
                 tone={props.ready ? dayTone(kind, conflict) : "quiet"}
-                state={!props.ready ? "Not checked" : conflict ? "Conflicting versions" : weekLabelFor(kind)}
+                state={!props.ready ? "Not checked" : conflict ? "Two versions" : weekLabelFor(kind)}
                 amount={
                   day === undefined || filledExpenseFields(day.amounts) === 0 ? (
                     <MissingValue spoken="Nothing recorded" />
@@ -143,7 +143,7 @@ export function ExpenseWeekCard(p: { readonly shared: ExpenseShared }): JSX.Elem
         </p>
         <p class="hint">
           {weekHasConflict
-            ? "Resolve this week’s conflicting versions before its total can be shown."
+            ? "The total shows once you choose a version for each day that has two."
             : "Known amounts only."}
           {weekPartial > 0 ? ` ${countOf(weekPartial, "day is", "days are")} incomplete.` : " Zero-cost days count."}
         </p>

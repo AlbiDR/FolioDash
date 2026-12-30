@@ -18,8 +18,8 @@ const LOG: AppendLog = {
   key: CHECKPOINT_METADATA_KEY,
   role: CHECKPOINT_RECORD_ROLE,
   title: CHECKPOINT_LOG_TITLE,
-  unreachable: "Your checkpoints could not be checked against Google. Nothing on this device was replaced.",
-  unreadable: "Your checkpoints could not be read. Your saved copy was preserved.",
+  unreachable: "Your checkpoints could not be checked with Google. Nothing on this device was changed.",
+  unreadable: "Your checkpoints could not be read. The copy on this device is kept.",
 };
 
 export type CheckpointRead =
@@ -49,12 +49,12 @@ export type CheckpointPreflight =
 
 /** Every command the device already knows must still be in Google's log, with the same content. */
 const MISSING_KNOWN =
-  "Google is missing checkpoints already saved on this device. Nothing was sent. Your copy was kept; review the workbook before saving another checkpoint.";
+  "Your sheet lacks checkpoints that this device has. Nothing was sent. The copy on this device is kept. Check your sheet before you save another one.";
 
 const damaged = (): CheckpointRead => ({
   status: "damaged",
   message:
-    "The checkpoint log failed its checks or its records tab is missing. Nothing was reset or recreated. Your device copy was kept.",
+    "The checkpoints in your sheet failed their checks, or their tab is missing. Nothing was changed. The copy on this device is kept.",
 });
 
 /**
@@ -109,19 +109,19 @@ export async function checkCheckpoint(
   if (read.status !== "ok")
     return {
       status: "unknown",
-      message: "The save outcome could not be checked yet. Keep this page open and check again before another save.",
+      message: "The save could not be checked yet. Keep this page open and check again before you save anything else.",
     };
   const prior = read.commands.find((entry) => entry.id === command.id);
   if (prior === undefined)
     return {
       status: "unknown",
-      message: "That checkpoint is not visible in Google yet. Check again; do not submit it as a new one.",
+      message: "That checkpoint is not in your sheet yet. Check again, and do not save it a second time.",
     };
   if (!sameCommand(prior, command))
     return {
       status: "conflict",
       message:
-        "A checkpoint with this save identifier is in Google with different content. The original save cannot be confirmed. Nothing further was written; review the workbook.",
+        "Your sheet holds this checkpoint with other content, so the save cannot be confirmed. Nothing more was written. Check your sheet.",
       commands: read.commands,
     };
   return { status: "saved", commands: read.commands };
@@ -143,13 +143,13 @@ export async function appendCheckpoint(
 ): Promise<CheckpointOutcome> {
   const cancelled: CheckpointOutcome = {
     status: "not-submitted",
-    message: "The account or device state changed, so nothing was sent.",
+    message: "The Google account or the copy on this device changed meanwhile, so nothing was sent.",
   };
   let read = await readCheckpoints(rest, token, id, expectedInitialized);
   if (!alive()) return cancelled;
   if (read.status === "absent") {
     if (command.kind === "void")
-      return { status: "refused", message: "That checkpoint is not in this log.", commands: [] };
+      return { status: "refused", message: "That checkpoint is not in your list.", commands: [] };
     if (!alive()) return cancelled;
     await initializeLog(rest, token, id, LOG);
     read = await readCheckpoints(rest, token, id);
@@ -158,7 +158,7 @@ export async function appendCheckpoint(
       return {
         status: "not-submitted",
         message:
-          "Checkpoint setup could not be confirmed. Nothing was submitted; check the Google connection before trying again.",
+          "FolioDash could not confirm that your sheet is ready for checkpoints. No checkpoint was sent. Check the connection to Google, then try again.",
       };
   }
   if (read.status !== "ok") return { status: "not-submitted", message: read.message };
@@ -180,13 +180,13 @@ export async function appendCheckpoint(
   if (append.status === "missing-tab")
     return {
       status: "not-submitted",
-      message: "The checkpoint tab is missing. Nothing was written.",
+      message: "The tab for checkpoints is missing from your sheet. Nothing was saved.",
       commands: read.commands,
     };
   if (append.status === "not-written")
     return {
       status: "not-submitted",
-      message: "Google refused this save. Your draft is intact; reconnect before trying again.",
+      message: "Google refused this save. What you entered is still here. Reconnect, then try again.",
       commands: read.commands,
     };
   return checkCheckpoint(rest, token, id, command, true);

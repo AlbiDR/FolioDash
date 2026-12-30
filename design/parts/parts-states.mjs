@@ -19,7 +19,7 @@ export const TONES = {
 /** What an empty place would hold, shown as a line drawing above its sentence. */
 export const EMPTY = { None: null, Portfolio: "portfolio", Expenses: "expenses", Activity: "activity", Statements: "calendar", Search: "search", Checkpoints: "checkpoint" };
 // the app's own words, so that the parts read as they will be used
-const NOTHING = { None: "Nothing needs attention in this view.", Portfolio: "No funds are held.", Expenses: "Your expense record has not been checked yet.", Activity: "Nothing matches. Clear the search or choose another view or month.",
+const NOTHING = { None: "Nothing needs attention in this view.", Portfolio: "No funds are held.", Expenses: "Your expenses have not been checked yet.", Activity: "Nothing matches. Clear the search or choose another view or month.",
   Statements: "No statements have been imported yet.", Search: "No funds match. Try another name or ISIN.", Checkpoints: "No checkpoints yet." };
 const FIELDS = {
   "Text field": { label: "Shares held", value: "12,5", note: "The number of shares, for example 12,5", wrong: "0", why: "The number of shares must be above zero, for example 12,5." },

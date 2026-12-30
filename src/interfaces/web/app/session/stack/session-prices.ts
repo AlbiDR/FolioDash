@@ -133,7 +133,7 @@ export class SessionPrices {
   /** The price service counts its days in universal time, so its requests are counted the same way. */
   private today(): IsoDate {
     const today = fromDayNumber(Math.floor(this.core.deps.now() / DAY_MILLISECONDS));
-    if (today === null) throw new Error("The device date is outside the supported range.");
+    if (today === null) throw new Error("The date on this device looks wrong.");
     return today;
   }
 

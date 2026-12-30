@@ -25,8 +25,8 @@ export function AccountHistoryRecovery(p: { readonly shared: AccountShared }): J
       {(workbook) => (
         <Card as="section" title="Restore the previous history" titleId="account-recover-history-heading">
           <p>
-            Restore the portfolio and bank statements from before the most recent earlier-history insertion. Changes
-            made since then will no longer appear in the current portfolio. Work expenses are not changed.
+            This brings back your portfolio and bank statements as they were before you last added older statements.
+            Changes made since then will no longer appear. Work expenses are not changed.
           </p>
           {state.recoveryTarget != null && pendingChange === null && (
             <ConsentAction
@@ -92,12 +92,12 @@ function RestoreCard(p: { readonly shared: AccountShared; readonly asked: number
       <p>
         Restoring writes the copy on this device{" "}
         {state.sheet === "missing" ? "into a new Google Sheet" : "back into your empty Google Sheet"}, then reads it
-        back and checks it. The portfolio copy holds figures but not original bank statements, so those statements need
-        to be imported again.{" "}
+        back and checks it. The copy holds your figures but not the bank's own files, so those need to be imported
+        again.{" "}
         {props.expenseCommands
-          ? "The saved expense correction history on this device is also recovered into a replacement workbook; existing expense records are preserved."
-          : "This device has no saved expense correction history to restore. Downloaded expense backups are restored separately, under Work expenses backup."}{" "}
-        Checkpoints are not restored into a replacement workbook: this device keeps them, read only, on the{" "}
+          ? "The work expenses on this device go into a new sheet too. Expenses your sheet already has are kept."
+          : "This device has no work expenses to restore. A backup you downloaded is restored separately, under Work expenses backup."}{" "}
+        Checkpoints do not go into a new sheet: this device keeps them, read only, on the{" "}
         <a href="#checkpoints">Checkpoints screen</a>.
       </p>
       <ConsentAction

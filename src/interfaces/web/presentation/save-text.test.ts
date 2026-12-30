@@ -296,7 +296,7 @@ describe("work expenses", () => {
   });
 
   it("says what a check or a discard came to", () => {
-    expect(expense.checked(saved)).toBe("The original entry is confirmed saved. You can continue.");
+    expect(expense.checked(saved)).toBe("The earlier entry is saved. You can go on.");
     expect(expense.notChecked).toBe(
       "Your sheet could not be checked. Nothing more was sent. Try checking again shortly.",
     );
@@ -304,23 +304,21 @@ describe("work expenses", () => {
     if (date === null) throw new Error("The test date is valid.");
     const amounts: ExpenseAmounts = [null, null, null, null, null];
     expect(expense.discarded({ status: "discarded", date, amounts, days: [] })).toBe(
-      "Google does not hold that save, so it was discarded. Its amounts are back in the form to save again.",
+      "That save never reached your sheet, so it was discarded. Its amounts are back in the form to save again.",
     );
     expect(expense.discarded({ status: "kept", message })).toBe(message);
-    expect(expense.notDiscarded).toBe("Google could not be checked, so the unresolved save was kept.");
+    expect(expense.notDiscarded).toBe("Google could not be checked, so the earlier save is kept.");
   });
 
   it("says what each result of restoring a backup means", () => {
-    expect(expenseRestore.text(saved)).toBe(
-      "Expense history restored and checked. Your portfolio records were preserved.",
-    );
+    expect(expenseRestore.text(saved)).toBe("Your expenses are restored and checked. Your portfolio was not changed.");
     expect(expenseRestore.checked(saved)).toBe(
-      "The original operation is confirmed and your expense records are checked.",
+      "The earlier restore or save is confirmed, and your expenses are checked.",
     );
     expect(expenseRestore.lost).toBe(
       "This may or may not have been restored. Check what happened before trying again. Keep the backup until then.",
     );
-    expect(expenseRestore.doNotRepeat).toBe("Check the original operation below before starting another restore.");
+    expect(expenseRestore.doNotRepeat).toBe("Check what happened, below, before you start another restore.");
   });
 
   it("keeps the message of every other result", () => {
@@ -355,13 +353,13 @@ describe("checkpoints", () => {
 
 it("names a save from before that is still without a result", () => {
   expect(saveText.unresolved).toEqual({
-    historyInOverview: "A history change needs checking before you save another statement.",
-    historyInAccount: "A previous history change needs checking before another portfolio save.",
-    expense: "An earlier save is awaiting confirmation. Check that original save before editing another day.",
+    historyInOverview: "An earlier change is not confirmed. Check it before you save another statement.",
+    historyInAccount: "An earlier change is not confirmed. Check it before you change your portfolio again.",
+    expense: "An earlier save is not confirmed. Check it before you change another day.",
     checkpoint:
-      "A save was sent but its outcome was never confirmed. Nothing else can be saved until it is checked. Checking only reads; it never sends the save again.",
-    checkpointElsewhere: "A save from that workbook was never confirmed; it is listed below and included in the copy.",
-    checkpointUnreadable: "This device's record of an unsent save for it could not be read; it was left untouched.",
+      "We don't know yet if your last save worked. Check it before you save anything else. Checking changes nothing.",
+    checkpointElsewhere: "A save to that sheet was never confirmed. It is listed below and included in the copy.",
+    checkpointUnreadable: "This device's note of an unsent save for it could not be read. It is left as it is.",
   });
 });
 

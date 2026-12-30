@@ -236,7 +236,7 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
           tone="warning"
           role="static"
           class="cell-12"
-          title={`${countOf(conflicts.length, "day has", "days have")} conflicting versions`}
+          title={`${countOf(conflicts.length, "day has", "days have")} two versions`}
           action={<ButtonLink href="#expenses">Open Expenses</ButtonLink>}
           beside
         >

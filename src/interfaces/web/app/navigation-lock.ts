@@ -5,7 +5,7 @@ export type NavigationLock = "import" | "expense" | "draft";
 
 export const LEAVE_MESSAGE: Readonly<Record<NavigationLock, string>> = {
   import: "Finish the import or go back to the list before leaving. Your reviewed answers are still here.",
-  expense: "Save or discard your expense draft before leaving. If a save is uncertain, check its outcome first.",
+  expense: "Save or discard your expenses before leaving. If a save is not confirmed, check it first.",
   draft: "What you entered here is not saved yet. Save it first, or leave without saving and lose it.",
 };
 
