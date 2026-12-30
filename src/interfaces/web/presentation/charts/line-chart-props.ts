@@ -25,7 +25,7 @@ export interface LineChartProps {
   readonly range?: ChartRangeChoice;
   /** What one point stands for, offered where a month holds several statements; shown with the line choice. */
   readonly interval?: ChartIntervalChoice;
-  /** One point stands for a day, so in a period of up to a month every day carries a ring, an estimated day a quieter one. */
+  /** One point stands for a day, so every day carries a ring where the rings have room to stay apart, an estimated day a quieter one. */
   readonly marksDays?: boolean;
   /** A line of figures under the range, about the period it shows. */
   readonly periodFigures?: ComponentChildren;

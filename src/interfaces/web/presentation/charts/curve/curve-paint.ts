@@ -3,7 +3,7 @@ import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
 import type { ChartView } from "../motion/geometry-morph";
 import { curveStrength, drawCurve, drawInvested, placedIn, STRENGTH_STOPS } from "./curve-drawing";
-import type { DailyCurve } from "./daily-curve";
+import { curveValue, type DailyCurve, mixedCurve } from "./daily-curve";
 
 export type RingKind = "statement" | "close" | "estimate";
 export const RING_KINDS: readonly RingKind[] = ["statement", "close", "estimate"];
@@ -24,10 +24,12 @@ export interface CurveLine {
   readonly rings: readonly Ring[];
 }
 
-/** Everything a chart draws from its curves. A period and a step change the rings and the view, never a line. */
+/** Everything a chart draws from its curves. */
 export interface CurveScene {
   readonly lines: readonly CurveLine[];
   readonly radius: Readonly<Record<RingKind, number>>;
+  /** Every day in view has a ring, because each has room for one. */
+  readonly eachDay: boolean;
   /** The lowest value drawn, where the axis starts at zero whatever the lines do. */
   readonly floor?: number | undefined;
 }
@@ -115,9 +117,23 @@ export interface Change {
   readonly share: number;
 }
 
+/** The scene halfway through a change: the new one, each line on its way from where the old one had it. */
+export function mixedScene(from: CurveScene, to: CurveScene, share: number): CurveScene {
+  const before = new Map(from.lines.map(({ id, curve }) => [id, curve]));
+  const made = new Map<DailyCurve, DailyCurve>();
+  const lines = to.lines.map((line) => {
+    const old = before.get(line.id) ?? line.curve;
+    // A value line and its net invested are of one curve, which is mixed once.
+    const curve = made.get(line.curve) ?? mixedCurve(old, line.curve, share);
+    made.set(line.curve, curve);
+    return { ...line, curve };
+  });
+  return lines.every(({ curve }, index) => curve === to.lines[index]?.curve) ? to : { ...to, lines };
+}
+
 function paintRings(
   parts: LineParts,
-  { id, rings }: CurveLine,
+  { id, rings, curve }: CurveLine,
   radius: CurveScene["radius"],
   view: ChartView,
   change: Change | null,
@@ -137,7 +153,11 @@ function paintRings(
     const paths: Record<RingKind, string> = { statement: "", close: "", estimate: "" };
     for (const { time, value, kind } of groups[group]) {
       const size = sizeAt(x(time), view);
-      if (size > 0) paths[kind] += circle(x(time), y(value), radius[kind] * size);
+      if (size > 0) {
+        // While the line changes shape its points stay on it.
+        const height = change === null ? value : (curveValue(curve, time) ?? value);
+        paths[kind] += circle(x(time), y(height), radius[kind] * size);
+      }
     }
     for (const kind of RING_KINDS) put(parts.rings.get(`${group}-${kind}`), "d", paths[kind]);
     put(

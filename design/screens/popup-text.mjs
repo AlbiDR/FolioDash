@@ -1,7 +1,7 @@
 // Words and visible rows of Portfolio's popups, copied verbatim from the live capture (Live/SVG/Portfolio), synthetic data.
 export const performance = {
   title: "Performance: chart details",
-  intro: "Portfolio value against net invested. Each point is the last weekday of a month. Where that day has no statement, it is an estimate.",
+  intro: "Portfolio value against net invested. Each point is the last day of a month. Where that day has no statement, it is an estimate.",
   help: ["Explore dates with the slider. Escape, or the reset icon beside the chart, returns it to its default view.",
     "Pick one or more lines to make them stand out. The scale stays the same. Lines between points are drawn smoothly, and a point that is an estimate says so."],
   recorded: "Every plotted date in the selected range. An empty cell means no observation for that series on that date.",

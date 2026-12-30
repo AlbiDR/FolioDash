@@ -5,7 +5,7 @@ import type { ChartPoint, ChartSeries } from "../../../../presentation/charts/li
 import type { RangeWindow } from "./chart-range";
 import type { Granularity } from "./chart-points";
 import type { LineSource } from "./market-points";
-import { chartCurves, chartLine, chartPoints } from "./step-points";
+import { chartLine, chartPoints, drawnCurves, type WholeLines, wholeLines } from "./step-points";
 import type { ChartCurves, DailyCurve } from "../../../../presentation/charts/curve/daily-curve";
 import type { OverviewFund, OverviewModel } from "../overview-model";
 import { memoizeLast } from "../../../../shared/memo";
@@ -107,9 +107,9 @@ const pricesOf = (fund: OverviewFund) => ({
 
 const sharePricesOf = (fund: OverviewFund) => ({ line: fund.marketShare, invested: null });
 
-/** Every fund's one curve over its whole history, by ISIN: the line of the fund's own page. */
-export function fundCurves(model: Pick<OverviewModel, "dates" | "months" | "funds">): ChartCurves {
-  return chartCurves(
+/** Every fund's line over its whole history, by ISIN: the line of the fund's own page. */
+export function wholeFundLines(model: Pick<OverviewModel, "dates" | "months" | "funds">): WholeLines {
+  return wholeLines(
     model,
     model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(fund) })),
   );
@@ -118,25 +118,25 @@ export function fundCurves(model: Pick<OverviewModel, "dates" | "months" | "fund
 /** What the two charts of a fund's own page show in a range and a step, and the curves they are drawn from. */
 export const fundPageLines = memoizeLast(
   (model: OverviewModel, fund: OverviewFund, from: IsoDate | null, start: number, step: Granularity) => {
-    const curves = fundPageCurves(model, fund);
+    const whole = wholePageLines(model, fund);
     const shown = (
-      curve: ChartCurves,
+      lines: WholeLines,
       line: LineSource,
       prices: Parameters<typeof chartLine>[2],
-    ): ReturnType<typeof chartLine> & { readonly curves: ChartCurves } => ({
-      ...chartLine(model, line, prices, { from, step, curve: curve.get("value") }),
-      curves: curve,
-    });
+    ): ReturnType<typeof chartLine> & { readonly curves: ChartCurves } => {
+      const drawn = chartLine(model, line, prices, { from, step, curve: lines.get("value")?.daily });
+      return { ...drawn, curves: drawnCurves(lines, drawn.series, step) };
+    };
     return {
-      value: shown(curves.value, fundLine(model, fund, start), pricesOf(fund)),
-      price: shown(curves.price, priceLine(model, fund, start), sharePricesOf(fund)),
+      value: shown(whole.value, fundLine(model, fund, start), pricesOf(fund)),
+      price: shown(whole.price, priceLine(model, fund, start), sharePricesOf(fund)),
     };
   },
 );
 
-const fundPageCurves = memoizeLast((model: OverviewModel, fund: OverviewFund) => ({
-  value: chartCurves(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(fund) }]),
-  price: chartCurves(model, [{ id: "value", line: priceLine(model, fund, 0), prices: sharePricesOf(fund) }]),
+const wholePageLines = memoizeLast((model: OverviewModel, fund: OverviewFund) => ({
+  value: wholeLines(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(fund) }]),
+  price: wholeLines(model, [{ id: "value", line: priceLine(model, fund, 0), prices: sharePricesOf(fund) }]),
 }));
 
 /**
@@ -151,7 +151,7 @@ export function fundPoints(
   window: RangeWindow,
   step: Granularity,
   everyDay: boolean,
-  /** The fund's curve, which its estimates are read on. */
+  /** The fund's daily line, which its estimates are read on. */
   curve?: DailyCurve,
 ): FundPoints {
   const { dates, now } = model;

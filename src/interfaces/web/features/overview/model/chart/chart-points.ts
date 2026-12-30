@@ -1,7 +1,7 @@
 import { DAY_MILLISECONDS } from "../../../../../../core/values/iso-date";
 import type { ChartRange } from "./chart-range";
 
-/** What one chart point stands for: every day with a value, or the last weekday of a week or a month (step-points.ts). */
+/** What one chart point stands for: every day with a value, or the last day of a week or a month (step-points.ts). */
 export type Granularity = "day" | "week" | "month";
 
 export const GRANULARITIES: readonly {

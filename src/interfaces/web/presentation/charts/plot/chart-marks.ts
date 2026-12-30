@@ -22,11 +22,17 @@ const RINGS = {
   estimate: { reach: 2.7, stroke: 1.25 },
 } as const;
 
-/** A point's hollow ring: a month's close a little larger than a statement, an estimate a little smaller, and all smaller on a phone. */
-export function ringRadius(plotWidth: number, kind: keyof typeof RINGS): number {
+/** Rings closer together than this, in units of the plot, would run into each other however small they are. */
+export const RING_ROOM = 4.5;
+
+/**
+ * A point's hollow ring: a month's close a little larger than a statement, an estimate a little smaller, and all smaller
+ * on a phone. Where each has only `room` units to itself it is made small enough to stay apart from the next.
+ */
+export function ringRadius(plotWidth: number, kind: keyof typeof RINGS, room = Infinity): number {
   const size = plotWidth < NARROW_PLOT ? 0.7 : 0.85;
   const { reach, stroke } = RINGS[kind];
-  return Number((reach * size - stroke / 2).toFixed(2));
+  return Number((Math.min(reach * size, room * 0.44) - stroke / 2).toFixed(2));
 }
 
 /** A diamond centered on its observation, reaching `reach` from its center to each corner. */

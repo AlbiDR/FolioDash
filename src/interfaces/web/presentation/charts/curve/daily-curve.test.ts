@@ -4,7 +4,7 @@ import { filledValue } from "../estimate/estimated-gap-layer";
 import type { ChartSeries } from "../line-chart-geometry";
 import type { ChartView } from "../motion/geometry-morph";
 import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
-import { curveExtent, dailyCurve, type DailyCurve } from "./daily-curve";
+import { curveExtent, dailyCurve, type DailyCurve, mixedCurve } from "./daily-curve";
 
 const DAY = 86_400_000;
 const at = (day: number): number => day * DAY;
@@ -78,6 +78,26 @@ describe("one curve for a whole history", () => {
     expect(curveExtent(curve, at(0), at(10), "invested")).toEqual([1000, 1400]);
     expect(curveExtent(curve, at(0), at(10), "value")?.[1]).toBe(1500);
     expect(curveExtent(curve, at(12), at(18), "value")).toBeNull();
+  });
+});
+
+describe("a line on its way from one step to another", () => {
+  const straight = (value: number, days = 5): DailyCurve => {
+    const line = Float64Array.from({ length: days }, () => value);
+    return { first: 0, value: line, before: line, starts: new Set(), factual: null, invested: line };
+  };
+
+  it("has gone the same share of the way on every day, and is the new line at the end", () => {
+    const [from, to] = [straight(100), straight(200)];
+    expect([...mixedCurve(from, to, 0.25).value]).toEqual([125, 125, 125, 125, 125]);
+    expect([...mixedCurve(from, to, 0.25).invested]).toEqual([125, 125, 125, 125, 125]);
+    expect(mixedCurve(from, to, 1)).toBe(to);
+  });
+
+  it("is the new line at once where the two are not of the same history, and on a day the old one had nothing", () => {
+    expect(mixedCurve(straight(100, 4), straight(200), 0.5).value[0]).toBe(200);
+    const broken = { ...straight(100), value: Float64Array.from([100, NaN, 100, 100, 100]) };
+    expect([...mixedCurve(broken, straight(200), 0.5).value]).toEqual([150, 200, 150, 150, 150]);
   });
 });
 

@@ -5,15 +5,22 @@ import { dayLabel, euroLabel, euroAxisLabel, monthLabel, modelObservationName } 
 import type { Granularity } from "./model/chart/chart-points";
 import { type dashboardFor, fundSeriesFor } from "./model/dashboard-data";
 import type { OverviewModel } from "./model/overview-model";
-import { fundCurves } from "./model/chart/fund-lines";
+import { wholeFundLines } from "./model/chart/fund-lines";
+import { drawnCurves } from "./model/chart/step-points";
 import { memoizeLast } from "../../shared/memo";
 import type { ReturnsYear } from "./model/returns-grid";
 import { FundLegend } from "./fund-legend";
 import { MonthlyChangeCard } from "./monthly-change-card";
 import { ReturnsCard } from "./returns-card";
 
-/** The remembered curves: a period and a step only look at another part of them. */
-const fundCurvesFor = memoizeLast((model: OverviewModel) => fundCurves(model));
+const wholeLinesFor = memoizeLast((model: OverviewModel) => wholeFundLines(model));
+
+/** What Value of each fund shows in a range and a step, and the curves it is drawn from. */
+const fundChartFor = memoizeLast((model: OverviewModel, range: ChartRange, step: Granularity) => {
+  const whole = wholeLinesFor(model);
+  const series = fundSeriesFor(model, range, step, whole);
+  return { series, curves: drawnCurves(whole, series, step) };
+});
 
 /**
  * Value of each fund is drawn to this card height beside Month on month gain, which is never taller than this with
@@ -34,7 +41,7 @@ export function AnalysisSection(props: {
   readonly years: readonly ReturnsYear[];
 }): JSX.Element {
   const { bars, years } = props;
-  const curves = fundCurvesFor(props.model);
+  const { series, curves } = fundChartFor(props.model, props.range, props.step);
   return (
     <section class="cell-12 dashboard-analysis" aria-label="Trends">
       <div class="dash analysis-grid">
@@ -45,10 +52,10 @@ export function AnalysisSection(props: {
             id="funds-chart"
             fillHeight
             matchHeight={FUND_CHART_CARD_HEIGHT}
-            updateKey={props.range}
+            updateKey={`${props.range} ${props.step}`}
             title="Value of each fund"
             description="One solid line per fund showing its value over time, and a faint dotted line in the same color for the money invested in it. A fund that was not held leaves a gap."
-            series={fundSeriesFor(props.model, props.range, props.step, curves)}
+            series={series}
             curves={curves}
             marksDays={props.marksDays}
             zeroFloor

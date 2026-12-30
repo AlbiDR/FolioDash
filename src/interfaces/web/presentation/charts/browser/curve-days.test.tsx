@@ -3,7 +3,7 @@ import "preact/compat";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, expect, it } from "vitest";
-import { dailyCurve } from "../curve/daily-curve";
+import { type DailyCurve, dailyCurve } from "../curve/daily-curve";
 import { estimatedGaps } from "../estimate/estimated-gap";
 import { LineChart } from "../line-chart";
 import type { ChartSeries } from "../line-chart-geometry";
@@ -92,13 +92,46 @@ it("gives every day of a week a ring by Day, a quieter one where nothing is know
   expect([rings("statement"), rings("estimate")]).toEqual([1, 0]);
 });
 
-it("has a ring on every day of a month, and only on the statements of a longer period", async () => {
+it("has a ring on every day while they have room, and none where they do not", async () => {
   await draw(history(31), "day");
   await settled();
   expect(rings("statement") + rings("estimate")).toBe(31);
-  await draw(history(60), "day", "3M");
+  await draw(history(91), "day", "3M");
   await settled();
-  expect(rings("statement") + rings("estimate")).toBe(1);
+  expect(rings("statement") + rings("estimate")).toBe(91);
+  await draw(history(365), "day", "1Y");
+  await settled();
+  expect(rings("statement") + rings("estimate")).toBe(0);
+});
+
+it("draws another line for another step, and keeps every ring on it on the way there", async () => {
+  const chart = history(7);
+  const daily = chart.curves.get("value") as DailyCurve;
+  // By Week the priced day is no point, so the line goes straight past it.
+  const straight = daily.value.map((_, day) => 1000 + (day * 40) / 7);
+  const byWeek = { ...chart, curves: new Map([["value", { ...daily, value: straight, before: straight, daily }]]) };
+  const line = (): SVGPathElement => host.querySelector("[data-curve]") as SVGPathElement;
+  await draw(byWeek, "week");
+  await settled();
+  const before = line().getAttribute("d");
+  await draw(chart, "day");
+  const drawings = new Set<string>();
+  for (let frame = 0; frame < 20; frame += 1) {
+    drawings.add(line().getAttribute("d") ?? "");
+    const length = line().getTotalLength();
+    const places = Array.from({ length: 800 }, (_, at) => line().getPointAtLength((length * at) / 799));
+    for (const ring of host.querySelectorAll("[data-ring]"))
+      for (const [, x = "", y = "", reach = ""] of (ring.getAttribute("d") ?? "").matchAll(
+        /M([\d.]+),([\d.]+)a([\d.]+)/gu,
+      )) {
+        const [cx, cy] = [Number(x) + Number(reach), Number(y)];
+        expect(Math.min(...places.map((place) => Math.hypot(place.x - cx, place.y - cy)))).toBeLessThan(1);
+      }
+    await new Promise(requestAnimationFrame);
+  }
+  await settled();
+  expect(line().getAttribute("d")).not.toBe(before);
+  expect(drawings.size).toBeGreaterThan(3);
 });
 
 it("keeps the last date where it stands on every frame of another step", async () => {

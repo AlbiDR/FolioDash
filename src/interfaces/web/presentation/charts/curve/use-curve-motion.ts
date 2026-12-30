@@ -4,7 +4,7 @@ import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import type { ChartGeometry } from "../line-chart-geometry";
 import { type ChartView, viewAt, viewOf } from "../motion/geometry-morph";
 import { type AxisPair, type AxisRide, copyAxes, rideAxes } from "./axis-ride";
-import { type CurveParts, type CurveScene, curveParts, paintCurve, placeMarks } from "./curve-paint";
+import { type CurveParts, type CurveScene, curveParts, mixedScene, paintCurve, placeMarks } from "./curve-paint";
 
 /** A change of period under way. */
 interface Moving {
@@ -16,8 +16,9 @@ interface Moving {
 }
 
 /**
- * Draws a chart's curve and moves it from one period to the next. A period is a view of the one curve, so a change of
- * period only moves the view, and every frame is the same drawing a chart at rest has (curve-paint.ts): nothing is
+ * Draws a chart's curve and moves it from one period to the next. A period is a view of a curve over the
+ * whole history, so a change of period moves the view. Another step has a curve of its own, and the line goes from one to
+ * the other day by day. Every frame is the same drawing a chart at rest has (curve-paint.ts): nothing is
  * copied, read back or handed over at the end. A period chosen on the way goes on from the view on screen. The first
  * drawing, reduced motion and a new size draw at once.
  *
@@ -75,10 +76,11 @@ export function useCurveMotion(options: {
     if (now !== null && now.clock.playState !== "running") end();
     const still = moving.current;
     const view = still === null ? to.view : viewAt(still.from, to.view, share);
-    paintCurve(parts.current.found, to.scene, view, still === null ? null : { before: still.before, share });
+    const scene = still === null ? to.scene : mixedScene(still.before, to.scene, share);
+    paintCurve(parts.current.found, scene, view, still === null ? null : { before: still.before, share });
     placeMarks(root, view);
     still?.axes?.at(view, share);
-    shown.current = { view, scene: to.scene };
+    shown.current = { view, scene };
   };
   const tick = (): void => {
     paint();
@@ -100,7 +102,7 @@ export function useCurveMotion(options: {
       end();
       if (sameView(last.view, view) && last.scene === scene) return;
       // The clock moves nothing by itself: it is asked on every frame how far the change is. Another step in the same
-      // period leaves the line where it is and changes only the points on it, so it takes the time of a changed state.
+      // period moves no date and no axis, only the line to its new points, so it takes the time of a changed state.
       const still = sameView(last.view, view);
       const pace = still ? (["--time-state", "--ease-state"] as const) : (["--time-arrival", "--ease-morph"] as const);
       const clock = motion.play(root, [{}, {}], timingFrom(getComputedStyle(root), ...pace));

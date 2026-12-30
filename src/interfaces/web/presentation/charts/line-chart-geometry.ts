@@ -5,6 +5,8 @@ import type { FundColor } from "../fund-color";
 
 /** Domain-blind chart input: times are UTC milliseconds, values are plain numbers. */
 export interface ChartPoint {
+  /** Only where a line begins or ends, on no date of the chosen step: the line passes it, with no ring on it. */
+  readonly offStep?: true;
   readonly time: number;
   /** Null is a gap (no observation). Zero is a real value. */
   readonly value: number | null;

@@ -4,7 +4,7 @@ import { EXTENTS } from "../estimate/estimated-gap-layer";
 import { ESTIMATED } from "../estimate/market-day";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import { viewOf } from "../motion/geometry-morph";
-import { ringRadius } from "../plot/chart-marks";
+import { RING_ROOM, ringRadius } from "../plot/chart-marks";
 import type { PickedLines } from "../inspection/use-picked-lines";
 import type { CurveLine, CurveScene, Ring } from "./curve-paint";
 import { type ChartCurves, type DailyCurve, curveExtent, curveValue, dayAt } from "./daily-curve";
@@ -22,9 +22,6 @@ const linesOf = (curves: ChartCurves, series: readonly ChartSeries[]) =>
     const line = lineOf(curves, entry);
     return line === null ? [] : [{ ...line, points: entry.points }];
   });
-
-/** The longest period whose days have a ring each, on a phone too: one month. In a longer one they would run together. */
-const MOST_DAYS = 31;
 
 /** The days between the points of a line, each with a ring of its own: smaller and quieter where nothing is known. */
 function dayRings(curve: DailyCurve, points: ChartSeries["points"]): readonly Ring[] {
@@ -55,7 +52,9 @@ export function useCurveScene(
   const spans = viewOf(geometry) !== null;
   const plotWidth = geometry.plot.width;
   const [begin, finish] = geometry.domain?.time ?? [0, Infinity];
-  const eachDay = marksDays && finish - begin <= MOST_DAYS * DAY_MILLISECONDS;
+  const dayWidth = (plotWidth * DAY_MILLISECONDS) / (finish - begin);
+  const eachDay = marksDays && dayWidth >= RING_ROOM;
+  const room = eachDay ? dayWidth : undefined;
   return useMemo(() => {
     // A single day has no span to look at: it is drawn as the points it has.
     if (curves === null || !spans) return null;
@@ -67,24 +66,27 @@ export function useCurveScene(
     const ringsOn = (points: ChartSeries["points"]): readonly Ring[] =>
       points.flatMap((point): Ring[] => {
         // The newest value has a solid dot of its own.
-        if (point.value === null || point.time === last) return [];
+        if (point.value === null || point.time === last || point.offStep === true) return [];
         const kind = point.detail === ESTIMATED ? "estimate" : point.role === "close" ? "close" : "statement";
         return [{ time: point.time, value: point.value, kind }];
       });
     return {
       lines: lines.map(({ points, ...line }) => {
         const between = eachDay && line.shows === "value" ? dayRings(line.curve, points) : [];
-        const rings = line.shows === "value" ? [...ringsOn(points), ...between] : [];
+        // Every day or none: some of them alone would not say what a point stands for.
+        const ringed = line.shows === "value" && (eachDay || !marksDays);
+        const rings = ringed ? [...ringsOn(points), ...between] : [];
         return { ...line, rings: idleAt === undefined ? rings : rings.filter(({ time }) => !idleAt(time)) };
       }),
       radius: {
-        statement: ringRadius(plotWidth, "statement"),
-        close: ringRadius(plotWidth, "close"),
-        estimate: ringRadius(plotWidth, "estimate"),
+        statement: ringRadius(plotWidth, "statement", room),
+        close: ringRadius(plotWidth, "close", room),
+        estimate: ringRadius(plotWidth, "estimate", room),
       },
+      eachDay,
       floor: atZero ? 0 : undefined,
     };
-  }, [curves, series, plotWidth, spans, atZero, idleAt, eachDay]);
+  }, [curves, series, plotWidth, spans, atZero, idleAt, marksDays, eachDay, room]);
 }
 
 /**
@@ -104,7 +106,14 @@ export function withCurveExtent(
   for (const { points } of recorded)
     for (const { time, value } of points) if (value !== null) [from, to] = [Math.min(from, time), Math.max(to, time)];
   const held = linesOf(curves, recorded).filter(({ id }) => (drawnOnly ?? fit)?.has(id) !== false);
-  const values = from > to ? [] : held.flatMap(({ curve, shows }) => curveExtent(curve, from, to, shows) ?? []);
+  const values =
+    from > to
+      ? []
+      : held.flatMap(({ curve, shows }) =>
+          [curve, ...(curve.daily === undefined ? [] : [curve.daily])].flatMap(
+            (each) => curveExtent(each, from, to, shows) ?? [],
+          ),
+        );
   if (values.length === 0) return { chartSeries: series, fit };
   const extents: ChartSeries = {
     ...EXTENTS,

@@ -101,14 +101,14 @@ export function ChartSeriesLayer(props: {
   readonly idleAt?: (time: number) => boolean;
 }): JSX.Element {
   // One ring decision for the whole chart (line-chart-layout.ts).
-  const ringHistory = statementRings(props.series, props.rings);
+  const ringHistory = props.scene?.eachDay === true || statementRings(props.series, props.rings);
   // Checkpoints another period brings back come in with its movement, not once more with the page (UXC-19).
   const marked = props.series.flatMap((entry) => (entry.markers ? entry.points.map(({ time }) => time) : []));
   const arriving = useFirstArrival(marked.join());
   return (
     <g class={props.many === true ? "chart-series-layer chart-many" : "chart-series-layer"}>
       {props.series.map((entry, index) => {
-        // A ring on each statement, only for a short enough history that they stay apart.
+        // A ring on each point, only where they stay apart.
         const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         const scene = props.scene ?? null;

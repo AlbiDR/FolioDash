@@ -44,7 +44,7 @@ const assertions = await runSyntheticJourney({
     );
     await settle(`${rows}===6`, "the first statement, four ends of a month and the latest statement");
     await check(
-      "document.querySelector('.chart-note').textContent.includes('last weekday of a month')",
+      "document.querySelector('.chart-note').textContent.includes('last day of a month')",
       "the chart note says what a point is",
     );
     await choose("week");
@@ -74,7 +74,7 @@ const assertions = await runSyntheticJourney({
     await choose("day");
     await settle(`${rows}===128`, "every statement at the daily step");
     await check(
-      "!document.querySelector('.chart-note').textContent.includes('last weekday of a')",
+      "!document.querySelector('.chart-note').textContent.includes('last day of a')",
       "the daily step needs no note",
     );
 

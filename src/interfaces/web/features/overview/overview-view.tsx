@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { usePageSettled } from "../../shared/motion/page/page-settled";
 import { type IsoDate, monthSerial } from "../../../../core/values/iso-date";
 import { availableRanges, type ChartRange, isWeeks, namesDays, pricedTo } from "./model/chart/chart-range";
-import { chartCurves, chartLine } from "./model/chart/step-points";
+import { chartLine, drawnCurves, wholeLines } from "./model/chart/step-points";
 import { periodGain } from "./model/chart/period-gain";
 import { PeriodGainLine } from "./period-gain-line";
 import type { Granularity } from "./model/chart/chart-points";
@@ -30,9 +30,9 @@ import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
 
-/** The portfolio's one curve over its whole history, which every period and step is a view of. */
-const totalCurveFor = memoizeLast((model: OverviewModel) =>
-  chartCurves(model, [
+/** The portfolio's line over its whole history, which every period is a view of. */
+const wholeTotalFor = memoizeLast((model: OverviewModel) =>
+  wholeLines(model, [
     {
       id: "value",
       line: portfolioLine(model, 0),
@@ -42,14 +42,16 @@ const totalCurveFor = memoizeLast((model: OverviewModel) =>
 );
 
 /** The portfolio's line with its published prices, remembered so an unchanged chart is not drawn again. */
-const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Granularity) =>
-  chartLine(
+const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Granularity) => {
+  const whole = wholeTotalFor(model);
+  const line = chartLine(
     model,
     { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
     { line: model.marketValue, invested: model.totals.at(-1)?.invested ?? null },
-    { from: d.window.from, step, curve: totalCurveFor(model).get("value") },
-  ),
-);
+    { from: d.window.from, step, curve: whole.get("value")?.daily },
+  );
+  return { ...line, curves: drawnCurves(whole, line.series, step) };
+});
 
 /** What may need attention, most urgent first: each comes and goes in its own place. */
 const ATTENTION: readonly AttentionItem["id"][] = ["pending-change", "statement-due"];
@@ -177,7 +179,7 @@ export function OverviewView(props: {
             {...step.chartProps}
             description="Two lines over time: the value of all funds, and the cash invested in them, dashed."
             series={line.series}
-            curves={totalCurveFor(props.model)}
+            curves={line.curves}
             estimatedIntervals={line.paths}
             estimateObservations={line.observations}
             fillFirst

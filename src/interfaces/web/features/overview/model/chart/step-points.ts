@@ -33,23 +33,14 @@ function periodEnd(time: number, step: "week" | "month"): number {
 }
 
 /**
- * The exact dates a step stands for between two days: the last weekday of every week or month, because nothing is priced
- * on a weekend (owner, 2026-12-30). A statement of that weekend holds the same prices, so it is the point itself.
+ * The exact dates a step stands for between two days: every Sunday, or the last day of every month. Nothing ever moves or
+ * replaces one, neither a statement of another day nor a weekend without prices (owner, 2026-12-30).
  */
-export function stepDates(
-  first: number,
-  last: number,
-  step: "week" | "month",
-  statements: readonly number[],
-): readonly number[] {
+export function stepDates(first: number, last: number, step: "week" | "month"): readonly number[] {
   const dates: number[] = [];
-  for (let end = periodEnd(first, step); ; end = periodEnd(end + DAY_MILLISECONDS, step)) {
-    const weekday = end - ([2, 0, 0, 0, 0, 0, 1][new Date(end).getUTCDay()] as number) * DAY_MILLISECONDS;
-    if (weekday >= last) return dates;
-    const date = statements.findLast((time) => time >= weekday && time <= end) ?? weekday;
-    // The first and the newest value are points of their own, also on such a weekend.
-    if (weekday > first && end < last) dates.push(date);
-  }
+  for (let end = periodEnd(first, step); end < last; end = periodEnd(end + DAY_MILLISECONDS, step))
+    if (end > first) dates.push(end);
+  return dates;
 }
 
 /** A stretch of the line with nothing missing in it: its recorded points, and the paths between and after them. */
@@ -88,14 +79,21 @@ interface StepPoint extends ChartPoint {
 }
 
 /** The points of a run: its first and its last value, and one on every date of the step between them. */
-function pointsOf(run: Run, step: "week" | "month", read: (time: number) => number | null): readonly StepPoint[] {
+function pointsOf(
+  run: Run,
+  step: "week" | "month",
+  read: (time: number) => number | null,
+  /** The day a range begins on, a point of its own like the first value. */
+  opening: number | undefined,
+): readonly StepPoint[] {
   const recorded = new Map(run.points.map((point) => [point.time, point]));
   const known = new Map(run.paths.flatMap((path) => path.days ?? []).map((day) => [day.time, day]));
   const first = (run.points[0] as ChartPoint).time;
   const last = run.paths.at(-1)?.end ?? (run.points.at(-1) as ChartPoint).time;
-  const ends = first === last ? [first] : [first, last];
-  const times = [...new Set([...ends, ...stepDates(first, last, step, [...recorded.keys()])])].sort((a, b) => a - b);
-  return times.flatMap((time): StepPoint[] => {
+  const opens = opening !== undefined && opening > first && opening < last;
+  const ends = [first, ...(opens ? [opening] : []), last];
+  const times = [...new Set([...ends, ...stepDates(first, last, step)])].sort((a, b) => a - b);
+  const points = times.flatMap((time): StepPoint[] => {
     const point = recorded.get(time);
     if (point !== undefined) return [{ ...point, factual: 1 }];
     const day = known.get(time);
@@ -112,6 +110,8 @@ function pointsOf(run: Run, step: "week" | "month", read: (time: number) => numb
     const value = read(time);
     return value === null ? [] : [{ time, value, role: "estimate", detail: ESTIMATED, factual: 0 }];
   });
+  // Where the line begins or ends it may be on any day, and only a date of the step is a point of it (owner, 2026-12-30).
+  return points.map((point) => (periodEnd(point.time, step) === point.time ? point : { ...point, offStep: true }));
 }
 
 /** The line from one point of a step to the next. Money that moved on the way counts at its end (FD-033). */
@@ -148,8 +148,21 @@ function withoutNextDays(paths: readonly EstimatedGapPath[]): readonly Estimated
   return paths.filter(({ start, end, tail }) => tail === true || !isNextDay(start, end));
 }
 
-/** A chart's value lines day by day over their whole history, which every range and step is a view of. */
-export function chartCurves(
+/** A value line over its whole history, as each step draws it. */
+export interface WholeLine {
+  /** Every day of it, on which every estimate is read. */
+  readonly daily: DailyCurve;
+  /**
+   * The line through the points of a step: by Day the daily one, by Week and Month one through fewer points. `opening` is
+   * the day a range begins on, a point of its own that the line has to pass.
+   */
+  readonly drawn: (step: Granularity, opening: number | undefined) => DailyCurve;
+}
+
+/** A chart's value lines over their whole history, by the id of the series each one draws. */
+export type WholeLines = ReadonlyMap<string, WholeLine>;
+
+export function wholeLines(
   model: Pick<OverviewModel, "dates">,
   lines: readonly {
     readonly id: string;
@@ -157,24 +170,53 @@ export function chartCurves(
     readonly line: LineSource;
     readonly prices: Prices;
   }[],
-): ChartCurves {
+): WholeLines {
   return new Map(
-    lines.flatMap(({ id, line, prices }): [string, DailyCurve][] => {
-      const { paths, observations } = stepPoints(marketChart(model, line, prices.line, prices.invested), "day");
-      const curve = dailyCurve(paths, observations);
-      return curve === null ? [] : [[id, curve]];
+    lines.flatMap(({ id, line, prices }): [string, WholeLine][] => {
+      const chart = marketChart(model, line, prices.line, prices.invested);
+      const { paths, observations } = stepPoints(chart, "day");
+      const daily = dailyCurve(paths, observations);
+      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily) }]];
     }),
   );
 }
 
+/** Each step's line, worked out when it is first asked for and then remembered. */
+function steppedCurves(chart: LineSource, daily: DailyCurve): WholeLine["drawn"] {
+  const made = new Map<string, DailyCurve>();
+  return (step, opening) => {
+    if (step === "day") return daily;
+    const key = `${step} ${String(opening)}`;
+    const known = made.get(key);
+    if (known !== undefined) return known;
+    const { paths, observations } = stepPoints(chart, step, daily, opening);
+    // How much of a day is known does not depend on the step.
+    const curve = { ...(dailyCurve(paths, observations) ?? daily), factual: daily.factual, daily };
+    made.set(key, curve);
+    return curve;
+  };
+}
+
+/** The curves a chart draws its lines from in a step: each passes every point its series has. */
+export function drawnCurves(whole: WholeLines, series: LineSource["series"], step: Granularity): ChartCurves {
+  const opening = new Map(series.map(({ id, points }) => [id, points.find(({ value }) => value !== null)?.time]));
+  return new Map([...whole].map(([id, line]) => [id, line.drawn(step, opening.get(id))]));
+}
+
 /**
- * The points of a weekly or monthly step (owner, 2026-12-30): the value on the last weekday of each week or month, from
+ * The points of a weekly or monthly step (owner, 2026-12-30): the value on each Sunday or last day of a month, from
  * the first value of the range to the newest. A statement is a point where it falls on such a date. A date with neither
  * a statement nor a published price is read on the daily line and named an estimate.
  */
-export function stepPoints(chart: LineSource, step: Granularity, curve?: DailyCurve): LineSource {
+export function stepPoints(
+  chart: LineSource,
+  step: Granularity,
+  curve?: DailyCurve,
+  /** The day a range begins on, where the line starts before it. */
+  opening?: number,
+): LineSource {
   if (step === "day") return { ...chart, paths: withoutNextDays(chart.paths) };
-  const { runs, ...points } = steppedSeries(chart, step, curve);
+  const { runs, ...points } = steppedSeries(chart, step, curve, opening);
   return {
     ...points,
     paths: runs.flatMap(({ run, points: shown }) =>
@@ -183,14 +225,14 @@ export function stepPoints(chart: LineSource, step: Granularity, curve?: DailyCu
   };
 }
 
-function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCurve | undefined) {
+function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCurve | undefined, opening?: number) {
   const value = chart.observations.find(({ id }) => id === "value")?.points ?? [];
-  // An estimate is read on the line the chart draws, so a date has one, whatever range and step are chosen.
+  // An estimate is read on the daily line, so a date has one, whatever range and step are chosen.
   const read =
     curve === undefined
       ? filledReader(withoutNextDays(chart.paths), chart.observations)
       : (time: number) => curveValue(curve, time);
-  const runs = runsOf(value, chart.paths).map((run) => ({ run, points: pointsOf(run, step, read) }));
+  const runs = runsOf(value, chart.paths).map((run) => ({ run, points: pointsOf(run, step, read, opening) }));
   const shown = runs.flatMap(({ points }) => points);
   const drawn = shown.map(({ factual, ...point }): ChartPoint =>
     factual === 1 && point.role !== "estimate" ? point : { ...point, role: "estimate" },
@@ -228,7 +270,7 @@ type Prices = { readonly line: MarketLine | undefined; readonly invested: EuroCe
 interface Shown {
   readonly from: IsoDate | null;
   readonly step: Granularity;
-  /** The curve the chart draws this line from, where it has one. */
+  /** The daily line of the whole history, where the chart is drawn from one. */
   readonly curve?: DailyCurve | undefined;
 }
 

@@ -70,30 +70,40 @@ function lineOf(
 }
 
 describe("the dates of a step", () => {
-  const between = (first: string, last: string, step: "week" | "month", ...statements: string[]) =>
-    stepDates(at(first), at(last), step, statements.map(at)).map(text);
+  const between = (first: string, last: string, step: "week" | "month") =>
+    stepDates(at(first), at(last), step).map(text);
 
-  it("are the last weekday of every month between the two ends", () => {
+  it("are the last day of every month between the two ends", () => {
     // 31 January and 28 February 2026 are Saturdays, 31 May is a Sunday.
     expect(between("2026-01-15", "2026-06-10", "month")).toEqual([
-      ...["2026-01-30", "2026-02-27", "2026-03-31", "2026-04-30", "2026-05-29"],
+      ...["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"],
     ]);
     expect(between("2026-12-15", "2027-01-15", "month")).toEqual(["2026-12-31"]);
   });
 
-  it("are the Friday of every week", () => {
-    expect(between("2026-03-02", "2026-03-18", "week")).toEqual(["2026-03-06", "2026-03-13"]);
+  it("are the Sunday of every week", () => {
+    expect(between("2026-03-02", "2026-03-18", "week")).toEqual(["2026-03-08", "2026-03-15"]);
   });
 
-  it("are the statement of that weekend, which holds the same prices, but never one from another day", () => {
-    expect(between("2026-01-15", "2026-02-10", "month", "2026-01-29", "2026-01-31", "2026-02-01")).toEqual([
-      "2026-01-31",
-    ]);
-    expect(between("2026-03-02", "2026-03-10", "week", "2026-03-05", "2026-03-08")).toEqual(["2026-03-08"]);
+  it("are never a statement of another day nor a weekday before it (owner, 2026-12-30)", () => {
+    const chart = lineOf(
+      [
+        ["2026-11-30", 2000, 900],
+        ["2026-12-05", 2000, 900],
+        ["2026-12-13", 2000, 900],
+      ],
+      "week",
+      { priced: ["2026-12-01", "2026-12-29"] },
+    );
+    const sundays = ["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"];
+    expect(chart.value.map(([date]) => date)).toEqual(["2026-11-30", ...sundays, "2026-12-29"]);
+    // The line begins and ends on other days, which are no points of a week.
+    const points = chart.series[0]?.points ?? [];
+    expect(points.filter(({ offStep }) => offStep !== true).map(({ time }) => text(time))).toEqual(sundays);
   });
 
-  it("leave out a period that an end of the line already stands for", () => {
-    expect(between("2026-01-30", "2026-02-10", "month")).toEqual([]);
+  it("leave out a period whose last day is an end of the line", () => {
+    expect(between("2026-01-31", "2026-02-10", "month")).toEqual([]);
     expect(between("2026-01-15", "2026-01-31", "month")).toEqual([]);
     expect(between("2026-01-15", "2026-01-30", "month")).toEqual([]);
   });
@@ -110,21 +120,21 @@ describe("the points of a step", () => {
   it("name the date and say where its value is an estimate, a statement or a published price", () => {
     expect(lineOf(MONTHLY, "month").value).toEqual([
       ["2026-01-10", "statement"],
-      ["2026-01-30", "Estimated"],
-      ["2026-02-27", "Estimated"],
+      ["2026-01-31", "Estimated"],
+      ["2026-02-28", "Estimated"],
       ["2026-03-31", "statement"],
       ["2026-04-12", "statement"],
     ]);
     const priced = lineOf(MONTHLY, "month", { priced: ["2026-02-20", "2026-05-20"] });
     expect(priced.value).toEqual([
       ["2026-01-10", "statement"],
-      ["2026-01-30", "Estimated"],
-      ["2026-02-27", "Market"],
+      ["2026-01-31", "Estimated"],
+      ["2026-02-28", "Estimated"],
       ["2026-03-31", "statement"],
       ["2026-04-30", "Market"],
       ["2026-05-20", "Market"],
     ]);
-    expect(lineOf(MONTHLY, "month", { priced: ["2026-02-20", "2026-05-20"], some: true }).value[2]?.[1]).toBe(
+    expect(lineOf(MONTHLY, "month", { priced: ["2026-02-20", "2026-05-20"], some: true }).value[4]?.[1]).toBe(
       "Market · 1 of 2 funds",
     );
   });
@@ -167,7 +177,7 @@ describe("the points of a step", () => {
     );
     expect(chart.invested).toEqual([
       ["2026-01-10", 900],
-      ["2026-02-27", 1400],
+      ["2026-02-28", 1400],
       ["2026-03-10", 1400],
     ]);
     const [first, second] = chart.paths;
@@ -189,7 +199,7 @@ describe("the points of a step", () => {
       "month",
     );
     expect(chart.value.map(([date]) => date)).toEqual([
-      ...["2026-01-10", "2026-01-30", "2026-02-10", "2026-04-10", "2026-04-30", "2026-05-10"],
+      ...["2026-01-10", "2026-01-31", "2026-02-10", "2026-04-10", "2026-04-30", "2026-05-10"],
     ]);
     expect(chart.paths.some(({ start }) => text(start) === "2026-02-10")).toBe(false);
   });

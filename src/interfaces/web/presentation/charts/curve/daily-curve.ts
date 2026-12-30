@@ -5,8 +5,8 @@ import type { EstimatedGapPath } from "../estimate/estimated-gap";
 import type { ChartPoint, ChartSeries } from "../line-chart-geometry";
 
 /**
- * A line of a chart as one value for each day of its whole history. It is worked out once, when the data changes. A
- * period is only a part of it that is looked at (curve-drawing.ts), so no period or step has a line of its own.
+ * A line of a chart as one value for each day of its whole history. A period is only a part of it that is looked at
+ * (curve-drawing.ts). Day, Week and Month each have one, drawn through the points of that step.
  */
 export interface DailyCurve {
   /** The first day, in UTC milliseconds. */
@@ -21,6 +21,8 @@ export interface DailyCurve {
   readonly factual: Float64Array | null;
   /** Net invested on each day; not a number where it is not known. It changes only on the day money moves. */
   readonly invested: Float64Array;
+  /** The line of every day, for one drawn through fewer points: the axis holds both, so another step does not move it. */
+  readonly daily?: DailyCurve;
 }
 
 const pointsOf = (series: readonly ChartSeries[], id: string): readonly ChartPoint[] =>
@@ -30,7 +32,7 @@ const pointsOf = (series: readonly ChartSeries[], id: string): readonly ChartPoi
 export const dayAt = (curve: Pick<DailyCurve, "first">, time: number): number =>
   Math.round((time - curve.first) / DAY_MILLISECONDS);
 
-/** What a curve reads on a day: the one estimate a day without a recorded value has, on every range and step. */
+/** What a curve reads on a day. An estimate is always read on the daily one, so a date has one on every range and step. */
 export function curveValue(curve: DailyCurve, time: number): number | null {
   const value = curve.value[dayAt(curve, time)];
   return value === undefined || Number.isNaN(value) ? null : value;
@@ -77,6 +79,22 @@ function factualDays(
   for (const point of recorded) if (point.value !== null) factual[at(point.time)] = 1;
   for (const { known } of paths) for (const day of known ?? []) factual[at(day.time)] = day.priced / day.held;
   return factual;
+}
+
+/** The line on its way from one step to another: on each day the same share of the way between the two. */
+export function mixedCurve(from: DailyCurve, to: DailyCurve, share: number): DailyCurve {
+  if (from === to || share >= 1 || from.first !== to.first || from.value.length !== to.value.length) return to;
+  const mix = (old: Float64Array, now: Float64Array): Float64Array =>
+    now.map((value, day) => {
+      const before = old[day] as number;
+      return Number.isNaN(before) ? value : before + (value - before) * share;
+    });
+  return {
+    ...to,
+    value: mix(from.value, to.value),
+    before: mix(from.before, to.before),
+    invested: mix(from.invested, to.invested),
+  };
 }
 
 /** The lowest and the highest value of a line between two times, for the axis to fit. */

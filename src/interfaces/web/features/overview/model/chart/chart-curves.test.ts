@@ -4,12 +4,12 @@ import { DAY_MILLISECONDS, utcMidnight } from "../../../../../../core/values/iso
 import { demoPrices } from "../../../../app/demo/demo-prices";
 import { type DemoVariant, demoLedger, demoUnits } from "../../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../../app/session/overview-from-ledger";
-import { dayAt } from "../../../../presentation/charts/curve/daily-curve";
+import { type DailyCurve, dayAt } from "../../../../presentation/charts/curve/daily-curve";
 import { computeDashboard, computeFundSeries, portfolioLine } from "../dashboard-data";
 import type { OverviewModel } from "../overview-model";
 import { CHART_RANGE_IDS, pricedTo, rangeWindow } from "./chart-range";
-import { fundCurves, fundPageLines } from "./fund-lines";
-import { chartCurves, chartLine } from "./step-points";
+import { fundPageLines, wholeFundLines } from "./fund-lines";
+import { chartLine, drawnCurves, wholeLines } from "./step-points";
 
 const STEPS = ["day", "week", "month"] as const;
 
@@ -28,7 +28,7 @@ function model(variant: DemoVariant, priced: boolean): OverviewModel {
 
 /** Every point a chart reads, on every range and step, beside what its curve has on that day. */
 function apart(
-  curve: NonNullable<ReturnType<ReturnType<typeof chartCurves>["get"]>>,
+  curve: DailyCurve,
   line: "value" | "invested",
   points: readonly { readonly time: number; readonly value: number | null }[],
 ): string[] {
@@ -39,6 +39,13 @@ function apart(
       ? []
       : [`${line} ${new Date(time).toISOString().slice(0, 10)}: point ${String(value)}, line ${String(drawn)}`];
   });
+}
+
+/** How often a line turns from rising to falling or back: fewer where it passes fewer points. */
+function bends({ value }: DailyCurve): number {
+  const ways = [...value].flatMap((now, day) => (day === 0 ? [] : [Math.sign(now - (value[day - 1] as number))]));
+  const moving = ways.filter((way) => way !== 0 && !Number.isNaN(way));
+  return moving.filter((way, index) => index > 0 && way !== moving[index - 1]).length;
 }
 
 describe.each([
@@ -52,18 +59,21 @@ describe.each([
 
   it("have every point of Value of each fund on them", () => {
     if (priced) expect(shown.marketValue).toBeDefined();
-    const curves = fundCurves(shown);
-    expect(curves.size).toBe(shown.funds.length);
+    const whole = wholeFundLines(shown);
+    expect(whole.size).toBe(shown.funds.length);
     let read = 0;
     for (const range of CHART_RANGE_IDS)
-      for (const step of STEPS)
-        for (const entry of computeFundSeries(shown, range, step, curves)) {
+      for (const step of STEPS) {
+        const series = computeFundSeries(shown, range, step, whole);
+        const curves = drawnCurves(whole, series, step);
+        for (const entry of series) {
           const curve = curves.get(entry.companionOf ?? entry.id);
           if (curve === undefined) throw new Error(`${entry.label} has no curve.`);
           const line = entry.companionOf === undefined ? "value" : "invested";
           expect(apart(curve, line, entry.points), `${entry.label}, ${range}, ${step}`).toEqual([]);
           read += entry.points.length;
         }
+      }
     expect(read).toBeGreaterThan(100);
   });
 
@@ -87,13 +97,18 @@ describe.each([
 
   it("have every point of Performance on them", () => {
     const prices = { line: shown.marketValue, invested: shown.totals.at(-1)?.invested ?? null };
-    const curve = chartCurves(shown, [{ id: "value", line: portfolioLine(shown, 0), prices }]).get("value");
-    if (curve === undefined) throw new Error("The portfolio has no curve.");
+    const whole = wholeLines(shown, [{ id: "value", line: portfolioLine(shown, 0), prices }]);
+    const daily = whole.get("value")?.daily;
+    if (daily === undefined) throw new Error("The portfolio has no curve.");
     for (const range of CHART_RANGE_IDS)
       for (const step of STEPS) {
         const d = computeDashboard(shown, range);
         const line = { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations };
-        const { series } = chartLine(shown, line, prices, { from: d.window.from, step, curve });
+        const { series } = chartLine(shown, line, prices, { from: d.window.from, step, curve: daily });
+        const curve = drawnCurves(whole, series, step).get("value") as DailyCurve;
+        // Another step has a shape of its own over the whole history, and is no other line by Day.
+        if (step === "day") expect(curve).toBe(daily);
+        else if (range === "All" && priced) expect(bends(curve)).toBeLessThan(bends(daily) / 2);
         for (const id of ["value", "invested"] as const)
           expect(
             apart(curve, id, series.find((entry) => entry.id === id)?.points ?? []),

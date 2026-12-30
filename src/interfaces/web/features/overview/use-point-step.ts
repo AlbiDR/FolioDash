@@ -18,7 +18,7 @@ type StepProps = Pick<ComponentProps<typeof LineChart>, "interval" | "marksDays"
 function pointNote(points: Granularity | undefined, market: boolean): string {
   const prices = market ? " Days named Market use published prices." : "";
   if (points === undefined || points === "day") return prices;
-  return `${prices} Each point is the last weekday of a ${points}. Where that day has no statement${market ? " or published price" : ""}, it is an estimate.`;
+  return `${prices} Each point is ${points === "week" ? "a Sunday" : "the last day of a month"}. Where that day has no statement${market ? " or published price" : ""}, it is an estimate.`;
 }
 
 /**
