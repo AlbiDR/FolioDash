@@ -7,6 +7,7 @@ import { dailyCurve } from "../curve/daily-curve";
 import { estimatedGaps } from "../estimate/estimated-gap";
 import { LineChart } from "../line-chart";
 import type { ChartSeries } from "../line-chart-geometry";
+import { tryShade } from "../plot/moving-shade";
 import { PrivacyProvider } from "../../privacy/privacy";
 import "../../../shared/tokens.css";
 import "../../../app/styles/controls-and-charts.css";
@@ -73,6 +74,11 @@ const still = async (): Promise<void> => {
     expect(host.querySelector(".area-fill")?.getAttribute("d")).toBeTruthy();
   }, 4000);
 };
+/** A trial on a device where each drawing takes `ms`. */
+const deviceOf = (ms: number): Promise<void> => {
+  let clock = 0;
+  return tryShade(() => (clock += ms));
+};
 const expectAtRest = (): void => {
   expect(hidden(".area-shade")).toBe(false);
   expect(hidden(".area-moving")).toBe(true);
@@ -80,6 +86,7 @@ const expectAtRest = (): void => {
 };
 
 it("lays the shading on a canvas while the period changes, and gives the place back at rest", async () => {
+  await deviceOf(1);
   await draw(30);
   await still();
   expectAtRest();
@@ -103,12 +110,25 @@ it("lays the shading on a canvas while the period changes, and gives the place b
 });
 
 it("keeps the shading itself where a browser gives no canvas", async () => {
+  await deviceOf(1);
   await draw(30);
   await still();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   await draw(300);
   expect(moving()).toBe(true);
   expect(hidden(".area-shade")).toBe(false);
+  await still();
+  expectAtRest();
+});
+
+it("keeps the shading itself where a canvas is slow", async () => {
+  await deviceOf(20);
+  await draw(30);
+  await still();
+  await draw(300);
+  expect(moving()).toBe(true);
+  expect(hidden(".area-shade")).toBe(false);
+  expect(hidden(".area-moving")).toBe(true);
   await still();
   expectAtRest();
 });

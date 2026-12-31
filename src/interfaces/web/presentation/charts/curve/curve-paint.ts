@@ -1,5 +1,5 @@
 import { areaShade, sideStops, STRONGEST } from "../plot/area-shade";
-import { drawShade, lowerShade, raiseShade, type ShadeStand } from "../plot/moving-shade";
+import { drawShade, lowerShade, planTrial, raiseShade, type ShadeStand } from "../plot/moving-shade";
 import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
 import { type ChartView, placedIn } from "../motion/chart-view";
@@ -187,6 +187,7 @@ function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, 
   }
   if (stand !== null) lowerShade(stand);
   raised.delete(root);
+  if (!moving) planTrial();
   parts.layers.forEach((layer, index) => {
     put(layer, "d", shade?.layers[index] ?? "");
   });

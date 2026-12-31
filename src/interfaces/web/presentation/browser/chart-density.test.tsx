@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { LineChart } from "../charts/line-chart";
 import type { ChartSeries } from "../charts/line-chart-geometry";
 import { straightCurve } from "../charts/browser/straight-curve";
+import { tryShade } from "../charts/plot/moving-shade";
 import { readShape } from "../charts/motion/line-shape";
 import { PrivacyProvider } from "../privacy/privacy";
 import "../../shared/tokens.css";
@@ -220,7 +221,12 @@ it("goes on with the names of the axes as strong as they are drawn when a second
   for (const [name, opacity] of now) expect(Math.abs(opacity - (midway.get(name) ?? 0)), name).toBeLessThan(0.02);
 });
 
-it("starts the color under the line at the line's lower edge, still and on the way", async () => {
+it.each([
+  ["a quick canvas", 1],
+  ["the mask, where a canvas is slow", 20],
+])("starts the color under the line at the line's lower edge, still and on the way: %s", async (_, ms) => {
+  let time = 0;
+  await tryShade(() => (time += ms));
   const cutAndLine = (): readonly string[][] =>
     ["path.area-cut", "path.line"].map((kind) =>
       [...layer().querySelectorAll(kind)].flatMap((path) => {
@@ -236,8 +242,12 @@ it("starts the color under the line at the line's lower edge, still and on the w
   draw("1M", 240, "day");
   await takeOff();
   await at(0.4);
-  const [, movingLine] = cutAndLine();
+  const [movingCut, movingLine] = cutAndLine();
   expect(movingLine).not.toEqual(stillLine);
+  if (ms === 20) {
+    expect(movingCut).toEqual(movingLine);
+    return;
+  }
   // On the way the color is on a canvas (plot/moving-shade.ts), so its pixels are read: none in the line, some below it.
   const line = layer().querySelector("path.line") as SVGPathElement;
   const canvas = layer().querySelector(".area-moving canvas") as HTMLCanvasElement;
