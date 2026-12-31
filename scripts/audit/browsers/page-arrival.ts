@@ -7,7 +7,7 @@ import { shownInstead } from "../../lib/audit-timing.ts";
 import { takeCores } from "../../lib/machine/cpu-budget.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 
-const until = Date.now() + Number(process.argv[2] ?? 8) * 60_000;
+const until = Date.now() + Number(process.argv[2] ?? 7) * 60_000;
 /** Far longer than a page needs, and short enough to go on looking. */
 const LONGEST = 12_000;
 const WIDTHS = [1440, 1023, 390, 768, 1024, 320, 1280, 433];

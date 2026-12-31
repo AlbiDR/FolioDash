@@ -46,6 +46,7 @@ describe("the CI lanes", () => {
           "Firefox",
         ]),
         ...inEachEngine("audit:hover-frames", ["Chrome", "Safari engine"]),
+        "run audit:page-arrival",
         ...inEachEngine("audit:page-loading", ["Chrome", "Safari engine"]),
         ...inEachEngine("audit:app-update", ["Chrome", "Safari engine"]),
         ...inEachEngine("test:browser", ["--project chromium", "--project webkit", "--project firefox"]),

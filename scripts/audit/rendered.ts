@@ -91,7 +91,7 @@ export const LANES: Readonly<Record<string, Lane>> = {
   },
   "webkit-cross-engine-phone": {
     engine: "webkit",
-    commands: [["audit:cross-engine", "Safari engine, iPhone"]],
+    commands: [["audit:page-arrival"], ["audit:cross-engine", "Safari engine, iPhone"]],
     video: true,
   },
   "webkit-hover-and-page-loading": {
@@ -101,7 +101,6 @@ export const LANES: Readonly<Record<string, Lane>> = {
       ["audit:page-loading", "Safari engine"],
     ],
   },
-  "webkit-page-arrival": { engine: "webkit", commands: [["audit:page-arrival"]] },
   "webkit-components": { engine: "webkit", commands: [["test:browser", "--project", "webkit"]] },
   "firefox-page-overflow": { engine: "firefox", commands: [["audit:page-overflow", "Firefox"]] },
   "firefox-cross-engine": {
