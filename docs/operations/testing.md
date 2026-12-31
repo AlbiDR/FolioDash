@@ -45,7 +45,7 @@ Local checks and GitHub's checks do not wait for each other (owner, 2026-12-31).
 4. **If either side fails, fix it in a follow-up commit.** When the fault is certain and GitHub's run is still going, stop that run (`gh run cancel <id>`) instead of waiting for a verdict that is already known. Stop only the run of your own commit.
 5. **The work is finished when both have passed.** Until then, say what is still running.
 
-A release to `stable` still waits for both, on the very commit that is released. That costs little: a release reuses the checks of a green `beta` run ([GitHub Actions](github-actions.md)), and one started earlier has to run them all again.
+A release to `stable` waits for GitHub's `beta` run of the very commit that is released, and not for the full local set (owner, 2026-12-31). History is one straight line, so that commit is the one that passed the quick checks here and every check there. The green run is needed: a release reuses it ([GitHub Actions](github-actions.md)), and one started earlier runs every check again. If the full local set finds a fault after the release, tell the owner at once, fix it on `beta` and release the fix the same way.
 
 ## One CPU budget for all sessions
 
