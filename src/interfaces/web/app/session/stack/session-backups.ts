@@ -17,6 +17,7 @@ import {
   writeBackupSettings,
 } from "../../../../../adapters/google/workbook/backups";
 import { deviceToday } from "../local-date";
+import { QuietTimer } from "./quiet-timer";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore, SessionFeatures } from "./session-core";
 import type { SessionFolder } from "./session-folder";
@@ -38,7 +39,7 @@ export class SessionBackups {
   private shelf: BackupShelf | null | undefined;
   private problem: BackupProblem | null = null;
   private lookAfter: { readonly workbookId: string; readonly time: number } | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly quiet: QuietTimer;
   private turn: Promise<unknown> = Promise.resolve();
 
   constructor(core: SessionCore, access: SessionAccess, folder: SessionFolder, features: SessionFeatures) {
@@ -46,26 +47,19 @@ export class SessionBackups {
     this.access = access;
     this.folder = folder;
     this.features = features;
+    this.quiet = new QuietTimer(core, () => this.keepUp());
   }
 
   /** Every good read of the record comes by here. A backup that is due follows after a quiet moment. */
   saw(workbook: Workbook): void {
     if (this.nothingToKeep()) return;
     if (this.lookAfter?.workbookId === workbook.id && this.core.deps.now() < this.lookAfter.time) return;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.core.later(this.keepUp());
-    }, this.core.deps.quietMilliseconds ?? 1500);
+    this.quiet.restart();
   }
 
   /** Resolves when no backup waits to be made by itself. */
   async idle(): Promise<void> {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-      await this.keepUp();
-    }
+    await this.quiet.finish();
     await this.turn;
   }
 
@@ -133,8 +127,7 @@ export class SessionBackups {
 
   /** A new account or a forgotten device leaves nothing of the last one behind. */
   forget(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.quiet.cancel();
     this.shelf = undefined;
     this.problem = null;
     this.lookAfter = null;

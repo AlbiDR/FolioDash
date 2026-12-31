@@ -438,8 +438,7 @@ export class Session {
     this.core.deps.typedDrafts?.clear();
     if (this.access.token !== null && announce && revoke) this.core.deps.revoke?.(this.access.token.accessToken);
     this.access.token = null;
-    if (this.tidy.quietTimer !== null) clearTimeout(this.tidy.quietTimer);
-    this.tidy.quietTimer = null;
+    this.tidy.quiet.cancel();
     this.tidy.pendingView = null;
     this.tidy.pendingTabs = new Map();
     this.tidy.tidied = null;

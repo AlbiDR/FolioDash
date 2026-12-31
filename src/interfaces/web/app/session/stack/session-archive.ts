@@ -11,6 +11,7 @@ import {
   findArchive,
   writeArchivePages,
 } from "../../../../../adapters/google/workbook/statement-archive";
+import { QuietTimer } from "./quiet-timer";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore } from "./session-core";
 import type { SessionFolder } from "./session-folder";
@@ -35,13 +36,14 @@ export class SessionArchive {
   private startedEmpty: string | null = null;
   /** The person organized, and the folder has to be chosen before the archive can be made. */
   private wanted = false;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly quiet: QuietTimer;
   private turn: Promise<unknown> = Promise.resolve();
 
   constructor(core: SessionCore, access: SessionAccess, folder: SessionFolder) {
     this.core = core;
     this.access = access;
     this.folder = folder;
+    this.quiet = new QuietTimer(core, () => this.keepUp());
   }
 
   /** Every good read of the record brings its statements here, and what is missing follows after a quiet moment. */
@@ -52,20 +54,12 @@ export class SessionArchive {
     if (this.core.current.ledger.snapshots.length === 0) this.startedEmpty = workbook.id;
     this.tell();
     if (this.archive?.workbookId === workbook.id && this.archive.found !== null && this.missing().length === 0) return;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.core.later(this.keepUp());
-    }, this.core.deps.quietMilliseconds ?? 1500);
+    this.quiet.restart();
   }
 
   /** Resolves when no page waits to be written by itself. */
   async idle(): Promise<void> {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-      await this.keepUp();
-    }
+    await this.quiet.finish();
     await this.turn;
   }
 
@@ -124,8 +118,7 @@ export class SessionArchive {
 
   /** A new account or a forgotten device leaves nothing of the last one behind. */
   forget(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.quiet.cancel();
     this.saved = null;
     this.archive = null;
     this.startedEmpty = null;

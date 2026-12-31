@@ -10,6 +10,7 @@ import { type RawSheet, parseStoredSheet } from "../../../../../core/statements/
 import type { LedgerState } from "../../../../../core/portfolio/ledger";
 import { countOf } from "../../../presentation/count-text";
 import { NEEDS, ORGANIZATION_CONFIRM_DELAYS } from "./session-policy";
+import { QuietTimer } from "./quiet-timer";
 import type { SessionAccess } from "./session-access";
 import type { SessionArchive } from "./session-archive";
 import type { SessionCore, SessionFeatures } from "./session-core";
@@ -30,7 +31,7 @@ export class SessionTidy {
   private readonly archive: SessionArchive;
   pendingTabs = new Map<IsoDate, RawSheet>();
   pendingView: { readonly workbook: Workbook; readonly state: LedgerState } | null = null;
-  quietTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly quiet: QuietTimer;
   tidied: string | null = null;
   organizationChecked: string | null = null;
   organizationCheck: Promise<void> | null = null;
@@ -45,6 +46,7 @@ export class SessionTidy {
     this.access = access;
     this.features = features;
     this.archive = archive;
+    this.quiet = new QuietTimer(core, () => this.flushViews());
   }
 
   /**
@@ -68,10 +70,7 @@ export class SessionTidy {
   /** Resolves when the readable tabs written after a save have finished. They never delay a save and never affect it. */
   async idle(): Promise<void> {
     while (this.core.background.size > 0) await Promise.allSettled([...this.core.background]);
-    if (this.quietTimer !== null) {
-      clearTimeout(this.quietTimer);
-      this.quietTimer = null;
-    }
+    this.quiet.cancel();
     await this.flushViews();
     while (this.core.background.size > 0) await Promise.allSettled([...this.core.background]);
   }
@@ -89,11 +88,7 @@ export class SessionTidy {
     this.organizationPending ||= organize;
     this.pendingView = { workbook, state };
     for (const month of months) this.pendingTabs.set(month.date, month.sheet);
-    if (this.quietTimer !== null) clearTimeout(this.quietTimer);
-    this.quietTimer = setTimeout(() => {
-      this.quietTimer = null;
-      this.core.later(this.flushViews());
-    }, this.core.deps.quietMilliseconds ?? 1500);
+    this.quiet.restart();
   }
 
   async scheduleOrganization(
@@ -218,8 +213,7 @@ export class SessionTidy {
     if (outcome.status === "tidied" && this.pendingView === pending) {
       this.pendingView = null;
       this.pendingTabs = new Map();
-      if (this.quietTimer !== null) clearTimeout(this.quietTimer);
-      this.quietTimer = null;
+      this.quiet.cancel();
     }
     return outcome;
   }

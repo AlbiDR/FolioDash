@@ -3,6 +3,7 @@ import type { SourceRecord } from "../../../../../applications/import/statement-
 import type { AddKeyOutcome, Workbook } from "../../../../../applications/session/session-model";
 import { DAY_MILLISECONDS, type IsoDate, fromDayNumber } from "../../../../../core/values/iso-date";
 import type { PriceRun, PriceWork } from "./price-work";
+import { QuietTimer } from "./quiet-timer";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore } from "./session-core";
 import type { SessionFolder } from "./session-folder";
@@ -28,13 +29,15 @@ export class SessionPrices {
     readonly workbookId: string;
     readonly time: number;
   } | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly quiet: QuietTimer;
   private turn: Promise<unknown> = Promise.resolve();
 
   constructor(core: SessionCore, access: SessionAccess, folder: SessionFolder) {
     this.core = core;
     this.access = access;
     this.folder = folder;
+    // Work that could not begin is tried again at the next good read; nothing on screen waits for it.
+    this.quiet = new QuietTimer(core, () => this.keepUp().catch(() => undefined));
   }
 
   /** Every good read of the record comes by here. What is missing is asked for after a quiet moment. */
@@ -42,21 +45,12 @@ export class SessionPrices {
     if (sources === undefined) return;
     this.saved = { workbookId: workbook.id, sources };
     if (this.lookAfter?.workbookId === workbook.id && this.core.deps.now() < this.lookAfter.time) return;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      // Work that could not begin is tried again at the next good read; nothing on screen waits for it.
-      this.core.later(this.keepUp().catch(() => undefined));
-    }, this.core.deps.quietMilliseconds ?? 1500);
+    this.quiet.restart();
   }
 
   /** Resolves when nothing waits to be collected. */
   async idle(): Promise<void> {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-      await this.keepUp();
-    }
+    await this.quiet.finish();
     await this.turn;
   }
 
@@ -97,8 +91,7 @@ export class SessionPrices {
 
   /** A new account or a forgotten device leaves nothing of the last one behind. */
   forget(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.quiet.cancel();
     this.saved = null;
     this.lookAfter = null;
   }

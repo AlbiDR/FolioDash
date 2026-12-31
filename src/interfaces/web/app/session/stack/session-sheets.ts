@@ -2,6 +2,7 @@ import type { ConnectOutcome, UseSheetOutcome, Workbook } from "../../../../../a
 import { type OtherSheet, sheetsToSettle } from "../../../../../applications/session/sheets-model";
 import { DEFAULT_IDENTITY } from "../../../../../adapters/google/google-workbook";
 import { lookForSheets } from "../../../../../adapters/google/workbook/other-sheets";
+import { QuietTimer } from "./quiet-timer";
 import type { SessionAccess } from "./session-access";
 import type { SessionCore, SessionFeatures } from "./session-core";
 
@@ -21,24 +22,21 @@ export class SessionSheets {
   private readonly access: SessionAccess;
   private readonly features: SessionFeatures;
   private lookAfter: { readonly workbookId: string; readonly time: number } | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly quiet: QuietTimer;
   private looking: Promise<void> = Promise.resolve();
 
   constructor(core: SessionCore, access: SessionAccess, features: SessionFeatures) {
     this.core = core;
     this.access = access;
     this.features = features;
+    this.quiet = new QuietTimer(core, () => this.look());
   }
 
   /** Every good read of the record comes by here. The look follows after a quiet moment, with access there already is. */
   saw(workbook: Workbook): void {
     const recent = this.lookAfter?.workbookId === workbook.id && this.core.deps.now() < this.lookAfter.time;
     if (recent && !sheetsToSettle(this.core.current.sheets)) return;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.core.later(this.look());
-    }, this.core.deps.quietMilliseconds ?? 1500);
+    this.quiet.restart();
   }
 
   /** The person asked for a check, so the next good read looks again whatever the hour. */
@@ -47,17 +45,12 @@ export class SessionSheets {
   }
 
   async idle(): Promise<void> {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-      await this.look();
-    }
+    await this.quiet.finish();
     await this.looking;
   }
 
   forget(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.quiet.cancel();
     this.lookAfter = null;
   }
 
