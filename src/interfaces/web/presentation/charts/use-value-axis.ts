@@ -21,8 +21,10 @@ function roomFor(node: SVGGElement, labels: readonly string[], gap: number, widt
     probes.set(words, probe);
   }
   if (probes.size > 0) node.append(...probes.values());
-  // Before its font is there a character has another width, which serves only this once.
-  const known = document.fonts.status === "loaded" ? widths : new Map(widths);
+  // Before its font is there a character has another width, which serves only this once. Safari can draw the page before
+  // its styles are there, and calls all fonts loaded then, since it knows of none.
+  const styled = document.readyState === "complete" && document.fonts.status === "loaded";
+  const known = styled ? widths : new Map(widths);
   for (const [words, probe] of probes) known.set(words, probe.getComputedTextLength());
   for (const probe of probes.values()) probe.remove();
   const wide = (label: string): number =>
@@ -79,9 +81,11 @@ export function useValueAxis(labelKey: object, gap = VALUE_LABEL_GAP) {
     });
     for (const label of labels) observer.observe(label);
     document.fonts.addEventListener("loadingdone", measureAnew);
+    window.addEventListener("load", measureAnew);
     return () => {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measureAnew);
+      window.removeEventListener("load", measureAnew);
     };
   }, [labelKey, gap]);
 

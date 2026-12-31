@@ -9,8 +9,8 @@ export const gray = (light: number): string => {
 };
 
 /**
- * The fill under a value line, in the color of its series (area-shade.ts). A change of period moves the fill and lays the
- * shading anew on every frame (camera-paint.ts).
+ * The fill under a value line, in the color of its series (area-shade.ts). A line drawn from a
+ * curve has its own, laid on every frame (curve/curve-paint.ts).
  */
 export const AreaShading = memo(function AreaShading(props: {
   readonly id: string;
@@ -43,10 +43,6 @@ export const AreaShading = memo(function AreaShading(props: {
           ))}
         </linearGradient>
       </defs>
-      {/* The shape under the line, which a change of period moves and the shading is laid by. It is not drawn itself. */}
-      {props.areas.map((d, index) => (
-        <path key={index} class="area" d={d} fill="none" />
-      ))}
       <g mask={`url(#${picture})`}>
         {shade.fills.map((d, index) => (
           <path key={index} class="area-fill" d={d} style={{ fill: `url(#${fade})` }} />

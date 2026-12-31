@@ -71,9 +71,10 @@ export function useCurveMotion(options: {
   if (scene !== null && key.current !== updateKey) {
     key.current = updateKey;
     if (shown.current !== null) {
-      moving.current?.axes?.dropGhosts();
       const axes = { value: options.axes.value.current, time: options.axes.time.current };
+      // Copied with the labels still fading out, which the next change takes over as strong as they are.
       old.current = { axes: copyAxes(axes), hidden: wasHidden.current };
+      moving.current?.axes?.dropGhosts();
     }
   }
 

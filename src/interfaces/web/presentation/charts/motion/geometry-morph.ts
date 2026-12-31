@@ -132,7 +132,7 @@ export function mapAlong(views: readonly ChartView[], drawing: ChartView, progre
 }
 
 /** The plot's place at `progress` along `views`, between two views as the browser draws it. */
-export function plotAlong(views: readonly ChartView[], progress: number): ChartGeometry["plot"] | null {
+function plotAlong(views: readonly ChartView[], progress: number): ChartGeometry["plot"] | null {
   const last = views.length - 1;
   const first = views[0];
   if (first === undefined) return null;

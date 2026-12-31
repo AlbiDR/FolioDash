@@ -45,7 +45,6 @@ import { PointStep } from "./choices/line-options";
 
 import { ChartBackdrop } from "./plot/chart-fades";
 import { useChartSize } from "./sizing/use-chart-size";
-import { useGeometryMorph } from "./motion/use-geometry-morph";
 import { curveValue } from "./curve/daily-curve";
 import { useCurveMotion } from "./curve/use-curve-motion";
 import { useCurveScene, withCurveExtent } from "./curve/use-curve-scene";
@@ -158,16 +157,6 @@ export function LineChart(props: LineChartProps): JSX.Element {
     axes: { value: valueAxis.group, time: axis.group },
     hidden,
   });
-  useGeometryMorph(
-    seriesLayer,
-    drawn,
-    // A chart with a curve moves by its view alone.
-    scene === null ? viewKey : "",
-    layoutReady,
-    seriesFrame,
-    clipId,
-    { value: valueAxis.group, time: axis.group, id: props.id, hidden },
-  );
   const along = useFilledGeometry(
     geometry,
     props.estimatedIntervals,

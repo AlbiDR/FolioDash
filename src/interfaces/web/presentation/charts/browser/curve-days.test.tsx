@@ -69,7 +69,13 @@ async function draw(chart: ReturnType<typeof history>, step: "day" | "week", upd
   });
 }
 
-const settled = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 700));
+/** Until the change of the chart is over: the lines are clipped to the plot for as long as they move. */
+async function settled(): Promise<void> {
+  const wait = (time: number): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, time));
+  await wait(100);
+  for (let count = 0; count < 100 && host.querySelector(".chart-lines[clip-path]") !== null; count += 1) await wait(20);
+  await wait(50);
+}
 const rings = (kind: string): number =>
   [...host.querySelectorAll(`[data-ring$="-${kind}"]`)].reduce(
     (count, ring) => count + (ring.getAttribute("d") ?? "").split("M").length - 1,

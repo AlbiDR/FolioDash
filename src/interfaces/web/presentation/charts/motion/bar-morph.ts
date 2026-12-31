@@ -98,7 +98,7 @@ export interface BarMorphController {
 }
 
 /**
- * Moves a monthly chart from one period to another as the camera of the line charts does: every bar, those that leave
+ * Moves a monthly chart from one period to another as a camera does: every bar, those that leave
  * and those that come included, stands on every frame where one drawing on its way between the two periods has it, so the
  * bars never touch, and the zero line, the guides, the labels and the divider ride along on the same clock. A period
  * chosen midway starts from the place on screen. Reduced motion, browsers without the Web Animations API and the first

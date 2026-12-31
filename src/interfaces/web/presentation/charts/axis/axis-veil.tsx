@@ -55,7 +55,7 @@ function standIn(words: string): { readonly place: HTMLElement; readonly element
   return { place, element, text };
 }
 
-/** The labels that stand still and can be seen: one that rides the camera or has stepped aside simply changes. */
+/** The labels that stand still and can be seen: one that moves with the period or has stepped aside simply changes. */
 function restingLabels(axis: SVGGElement): Map<string, SVGTextElement> {
   const found = new Map<string, SVGTextElement>();
   const box = axis.ownerSVGElement?.getBoundingClientRect();

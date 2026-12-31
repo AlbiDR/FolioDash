@@ -34,7 +34,8 @@ export interface LineChartProps {
   readonly series: readonly ChartSeries[];
   /**
    * The chart's value lines day by day over their whole history (curve/daily-curve.ts), by series id. A period is then a
-   * view of these lines, which the period and the step never change.
+   * view of these lines, and a change of period moves that view. Without them another
+   * period is drawn at once.
    */
   readonly curves?: ChartCurves | undefined;
   readonly estimatedIntervals?: readonly EstimatedGapPath[];

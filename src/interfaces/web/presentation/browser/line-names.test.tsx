@@ -2,6 +2,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, expect, it } from "vitest";
 import { TOUCH_HOLD_MS } from "../charts/inspection/use-plot-scrub";
+import { straightCurve } from "../charts/browser/straight-curve";
 import type { ChartSeries } from "../charts/line-chart-geometry";
 import { LineChart } from "../charts/line-chart";
 import { PrivacyProvider } from "../privacy/privacy";
@@ -49,6 +50,17 @@ const series: ChartSeries[] = [
   },
 ];
 
+/** Every fund's curve, with what was put into it where the chart draws that. */
+const curvesOf = (lines: readonly ChartSeries[]) =>
+  new Map(
+    lines
+      .filter(({ muted }) => muted !== true)
+      .map((line) => [
+        line.id,
+        straightCurve(line.points, lines.find(({ companionOf }) => companionOf === line.id)?.points),
+      ]),
+  );
+
 async function draw(hidden = false, lines = series): Promise<SVGSVGElement> {
   await act(() => {
     render(
@@ -59,6 +71,7 @@ async function draw(hidden = false, lines = series): Promise<SVGSVGElement> {
           title="Value of each fund"
           description="Synthetic values of three funds"
           series={lines}
+          curves={curvesOf(lines)}
           zeroFloor
           inspectionTooltip="line"
           showInspectionDetails={false}
@@ -78,16 +91,24 @@ async function draw(hidden = false, lines = series): Promise<SVGSVGElement> {
 
 /** Points at a line's own recorded point, as a mouse or a finger does. */
 async function pointAt(svg: SVGSVGElement, id: string, date: number, type: string, pointerType: string): Promise<void> {
-  const mark = [...svg.querySelectorAll<SVGCircleElement>(`[data-series="${id}"] circle`)][date];
-  if (mark === undefined) throw new Error("No such point");
-  const box = mark.getBoundingClientRect();
+  // A dot stands on the first of the five dates and on the last.
+  const dots = [...svg.querySelectorAll(".chart-lines circle")].map((dot) => Number(dot.getAttribute("cx")));
+  const [first, last] = [Math.min(...dots), Math.max(...dots)];
+  const x = first + ((last - first) * date) / 4;
+  const path = svg.querySelector<SVGPathElement>(`path.line[data-curve="${id}"]`);
+  const matrix = path?.getScreenCTM();
+  if (path == null || matrix == null || !(last > first)) throw new Error("No such line");
+  const length = path.getTotalLength();
+  const along = Array.from({ length: 400 }, (_, step) => path.getPointAtLength((length * step) / 399));
+  const mark = along.reduce((best, point) => (Math.abs(point.x - x) < Math.abs(best.x - x) ? point : best));
+  const at = new DOMPoint(mark.x, mark.y).matrixTransform(matrix);
   await act(() => {
     svg.dispatchEvent(
       new PointerEvent(type, {
         bubbles: true,
         pointerType,
-        clientX: box.left + box.width / 2,
-        clientY: box.top + box.height / 2,
+        clientX: at.x,
+        clientY: at.y,
         button: 0,
         buttons: pointerType === "mouse" ? 0 : 1,
       }),
@@ -140,7 +161,7 @@ async function pick(name: string): Promise<HTMLInputElement> {
   return box;
 }
 const standing = (): (string | undefined)[] =>
-  [...host.querySelectorAll<SVGGElement>(":not(.camera-ghost) > .plot-sweep .chart-series[data-series].focused")].map(
+  [...host.querySelectorAll<SVGGElement>(".plot-sweep .chart-series[data-series].focused")].map(
     (line) => line.dataset["series"],
   );
 
@@ -191,9 +212,7 @@ it("lets every picked line go with the reset", async () => {
     host.querySelector<HTMLButtonElement>("[aria-label='Reset chart inspection']")?.click();
   });
   expect(standing()).toEqual([]);
-  expect(host.querySelectorAll(":not(.camera-ghost) > .plot-sweep .unfocused, label.pick input:checked")).toHaveLength(
-    0,
-  );
+  expect(host.querySelectorAll(".plot-sweep .unfocused, label.pick input:checked")).toHaveLength(0);
 });
 
 const ticks = (): number[] =>
@@ -232,16 +251,17 @@ it("fits the axis to the picked lines, shows them alone, and goes back to all of
 
 it("moves to the picked lines' scale as one glide, with no step at its start or its end", async () => {
   await draw();
+  const moving = (): boolean => host.querySelector(".chart-lines[clip-path]") !== null;
   const box = await pick("A sold fund with a rather long name");
   await act(() => {
     box.click();
   });
-  await expect.poll(() => host.querySelector("[data-morphing]")).toBeNull();
+  await expect.poll(moving).toBe(false);
   const height = (): number => line("held").querySelector("path.line")?.getBoundingClientRect().top ?? NaN;
   const before = height();
   await pick("Held fund");
   const seen = [before];
-  while (host.querySelector("[data-morphing]") !== null) {
+  while (moving()) {
     seen.push(height());
     await new Promise((done) => requestAnimationFrame(done));
   }

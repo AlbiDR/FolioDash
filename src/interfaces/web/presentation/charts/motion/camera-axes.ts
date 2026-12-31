@@ -2,7 +2,7 @@ import type { Motion, MotionTiming } from "../../../shared/motion/animate";
 import { type ChartView, mapTo } from "./geometry-morph";
 
 /**
- * The axes under the period zoom. The drawing moves as a camera (camera-flight.ts); its tick labels and guides ride the
+ * The axes of the monthly bars under the period zoom. The bars move as a camera (bar-morph.ts); their tick labels and guides ride the
  * same views, so a label sits at the value or date it names on every frame: a tick that exists before and after just
  * moves, one that only the old axis had fades out as it leaves, one that only the new axis has fades in as it arrives.
  * Only transforms and opacity move; a tick is translated, never scaled, so its text keeps its size. The settled axes

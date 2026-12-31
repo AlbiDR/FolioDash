@@ -4,7 +4,8 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { LineChart } from "../charts/line-chart";
 import type { ChartSeries } from "../charts/line-chart-geometry";
-import { heightsWithin, readShape } from "../charts/motion/line-shape";
+import { straightCurve } from "../charts/browser/straight-curve";
+import { readShape } from "../charts/motion/line-shape";
 import { PrivacyProvider } from "../privacy/privacy";
 import "../../shared/tokens.css";
 import "../charts/charts.css";
@@ -29,6 +30,11 @@ const history = (from: number, every: number): ChartSeries[] => [
       .map((day) => ({ time: START + day * DAY, value: 1000 + day + 150 * Math.sin(day) })),
   },
 ];
+const DAILY = straightCurve(history(0, 1)[0]?.points ?? []);
+const CURVES = {
+  day: new Map([["value", DAILY]]),
+  month: new Map([["value", straightCurve(history(0, 30)[0]?.points ?? [], [], DAILY)]]),
+};
 const noop = (): void => undefined;
 const steps = ["day", "month"].map((id) => ({ id, label: id }));
 const frame = (): Promise<void> =>
@@ -52,6 +58,7 @@ function draw(period: string, from: number, step: "day" | "month", hidden = fals
         rings="always"
         fillFirst
         series={history(from, step === "day" ? 1 : 30)}
+        curves={CURVES[step]}
         formatTime={(time) => new Date(time).toISOString().slice(0, 10)}
         formatValue={(value) => value.toFixed(0)}
         emptyMessage="Nothing"
@@ -61,48 +68,41 @@ function draw(period: string, from: number, step: "day" | "month", hidden = fals
   );
 }
 
-const layers = (): SVGGElement[] =>
-  [...host.querySelectorAll<SVGGElement>(".plot-sweep")].map((sweep) => sweep.parentNode as SVGGElement);
-const camera = (): Animation | undefined => layers().at(-1)?.getAnimations()[0];
-const settledLine = (): string => layers().at(-1)?.querySelector("path.line")?.getAttribute("d") ?? "";
+const layer = (): SVGGElement => host.querySelector(".plot-sweep")?.parentNode as SVGGElement;
+/** The clock of the change under way. */
+const clock = (): Animation | undefined => layer().getAnimations()[0];
+const drawnLine = (): string => layer().querySelector("path.line")?.getAttribute("d") ?? "";
+/** What the chart draws only while it moves: the clip of its lines, and the labels of the period before. */
+const MOVING = ".chart-lines[clip-path], [data-ghost]";
 
-/** The line as it is drawn now, at places across the plot: what every layer shows, by its opacity and its place. */
+/** The height of the line as it is drawn now, at places across the plot. */
 function shown(): number[] {
-  const seen = layers().flatMap((layer) => {
-    const { opacity, transform } = getComputedStyle(layer);
-    const map = new DOMMatrix(transform === "none" ? undefined : transform);
-    const shape = readShape([...layer.querySelectorAll("path.line")].map((path) => path.getAttribute("d") ?? ""));
-    return shape.length === 0 ? [] : [{ opacity: Number(opacity), map, shape }];
-  });
+  const shape = readShape([drawnLine()]);
   return Array.from({ length: 60 }, (_, index) => 40 + index * 10).map((x) => {
-    let height = 0;
-    for (const { opacity, map, shape } of seen) {
-      const at = (x - map.e) / map.a;
-      const piece = shape.find((entry) => entry.start <= at && entry.end >= at);
-      if (piece === undefined) continue;
-      height += opacity * (map.d * heightsWithin(piece, at, at)[0] + map.f);
-    }
-    return height;
+    const piece = shape.find((entry) => entry.start <= x && entry.end >= x);
+    if (piece === undefined) return 0;
+    const [far, near] = [(x - piece.start) / (piece.end - piece.start), (piece.end - x) / (piece.end - piece.start)];
+    const [a, b, c, d] = piece.y;
+    return a * near ** 3 + 3 * b * near ** 2 * far + 3 * c * near * far ** 2 + d * far ** 3;
   });
 }
 const furthest = (left: readonly number[], right: readonly number[]): number =>
   Math.max(...left.map((height, index) => Math.abs(height - (right[index] ?? 0))));
 
+/** Holds the change at a share of its time. A clock that stands still counts as over, so it goes on, imperceptibly. */
 async function at(share: number): Promise<number[]> {
-  for (const layer of layers())
-    for (const animation of layer.getAnimations()) {
-      animation.pause();
-      animation.currentTime = share * Number(animation.effect?.getTiming().duration);
-    }
-  // The line follows the camera in a frame callback of its own, which may come after this one: a second frame has it.
-  await frame();
+  const now = clock();
+  if (now !== undefined) {
+    now.playbackRate = 1e-6;
+    now.currentTime = share * Number(now.effect?.getTiming().duration);
+  }
   await frame();
   return shown();
 }
 
-/** Until the camera has started. The chart measures itself first, which takes a busy machine more than one frame. */
+/** Until the change has started. The chart measures itself first, which takes a busy machine more than one frame. */
 async function takeOff(): Promise<void> {
-  for (let count = 0; count < 60 && camera() === undefined; count++) await frame();
+  for (let count = 0; count < 60 && clock() === undefined; count++) await frame();
 }
 
 /** Until the first drawing rests: a busy machine measures the chart late, and a change before that has no line to start from. */
@@ -114,13 +114,17 @@ async function drawn(): Promise<void> {
   const line = (): string => host.querySelector(".chart-series")?.innerHTML ?? "";
   for (let still = 0, count = 0, before = ""; still < 3 && count < 120; count++) {
     await frame();
-    still = line() !== "" && line() === before && camera() === undefined ? still + 1 : 0;
+    still = line() !== "" && line() === before && clock() === undefined ? still + 1 : 0;
     before = line();
   }
 }
 
 async function settle(): Promise<void> {
-  camera()?.finish();
+  const now = clock();
+  if (now !== undefined) {
+    now.playbackRate = 1;
+    now.finish();
+  }
   await frame();
 }
 
@@ -135,30 +139,29 @@ it.each<[string, Drawing, Drawing]>([
   const old = shown();
   draw(...after);
   await takeOff();
-  expect(camera()).toBeDefined();
+  expect(clock()).toBeDefined();
   // The first frame is the old line, and the last is the new one: neither end of the move changes anything.
   expect(furthest(old, await at(0))).toBeLessThan(1);
   const last = await at(0.995);
   await settle();
   expect(furthest(last, shown())).toBeLessThan(1);
-  expect(host.querySelector(".camera-ghost, [data-morphing]")).toBeNull();
+  expect(host.querySelector(MOVING)).toBeNull();
 });
 
 it("leaves exactly the drawing the chart computed, and starts a second press from what is drawn", async () => {
   draw("1M", 240, "day");
   await frame();
   await settle();
-  const own = settledLine();
+  const own = drawnLine();
   const dots = host.querySelectorAll("circle").length;
   draw("All", 0, "month");
   await frame();
   const midway = await at(0.5);
-  camera()?.play();
   draw("1M", 240, "day");
   await frame();
   expect(furthest(midway, await at(0))).toBeLessThan(1.5);
   await settle();
-  expect(settledLine()).toBe(own);
+  expect(drawnLine()).toBe(own);
   expect(host.querySelectorAll("circle")).toHaveLength(dots);
   expect(host.querySelector(".chart-series [style*=opacity]")).toBeNull();
 });
@@ -175,8 +178,8 @@ it("changes at once under reduced motion", async () => {
   });
   draw("1M", 240, "day");
   await frame();
-  expect(camera()).toBeUndefined();
-  expect(host.querySelector(".camera-ghost, [data-morphing]")).toBeNull();
+  expect(clock()).toBeUndefined();
+  expect(host.querySelector(MOVING)).toBeNull();
 });
 
 it("carries no amount while amounts are hidden", async () => {
@@ -186,7 +189,7 @@ it("carries no amount while amounts are hidden", async () => {
   draw("1M", 240, "day", true);
   await frame();
   await at(0.4);
-  expect(camera()).toBeDefined();
+  expect(clock()).toBeDefined();
   expect(host.querySelector(".chart-plot [data-value]")).toBeNull();
 });
 
@@ -196,15 +199,8 @@ function labels(): Map<string, number> {
   return new Map(
     ticks
       .filter((tick) => tick.getAttribute("visibility") !== "hidden")
-      .map((tick) => [tick.dataset["tick"] ?? tick.dataset["axisKey"] ?? "", Number(getComputedStyle(tick).opacity)]),
+      .map((tick) => [tick.dataset["tick"] ?? tick.dataset["axisKey"] ?? "", Number(tick.dataset["strength"] ?? 1)]),
   );
-}
-function holdLabels(share: number): void {
-  for (const tick of host.querySelectorAll("[data-tick], [data-axis-key]"))
-    for (const animation of tick.getAnimations()) {
-      animation.pause();
-      animation.currentTime = share * Number(animation.effect?.getTiming().duration);
-    }
 }
 
 it("goes on with the names of the axes as strong as they are drawn when a second press turns the move round", async () => {
@@ -212,15 +208,13 @@ it("goes on with the names of the axes as strong as they are drawn when a second
   await drawn();
   draw("All", 0, "month");
   await takeOff();
-  holdLabels(0.3);
   await at(0.3);
   const midway = labels();
   expect([...midway.values()].some((opacity) => opacity > 0 && opacity < 0.9)).toBe(true);
-  const first = camera();
-  first?.play();
+  const first = clock();
   draw("1M", 240, "day");
-  for (let count = 0; count < 60 && (camera() === undefined || camera() === first); count++) await frame();
-  holdLabels(0);
+  for (let count = 0; count < 60 && (clock() === undefined || clock() === first); count++) await frame();
+  await at(0);
   const now = labels();
   expect(now.size).toBeGreaterThan(0);
   for (const [name, opacity] of now) expect(Math.abs(opacity - (midway.get(name) ?? 0)), name).toBeLessThan(0.02);
@@ -229,7 +223,7 @@ it("goes on with the names of the axes as strong as they are drawn when a second
 it("starts the color under the line at the line's lower edge, still and on the way", async () => {
   const cutAndLine = (): readonly string[][] =>
     ["path.area-cut", "path.line"].map((kind) =>
-      [...(layers().at(-1)?.querySelectorAll(kind) ?? [])].flatMap((path) => {
+      [...layer().querySelectorAll(kind)].flatMap((path) => {
         const { strokeWidth, vectorEffect } = getComputedStyle(path);
         return [path.getAttribute("d") ?? "", strokeWidth, vectorEffect];
       }),
@@ -245,4 +239,28 @@ it("starts the color under the line at the line's lower edge, still and on the w
   const [movingCut, movingLine] = cutAndLine();
   expect(movingLine).not.toEqual(stillLine);
   expect(movingCut).toEqual(movingLine);
+});
+
+it("gives the value labels their own room once the page has loaded, drawn before its styles were there or not", async () => {
+  const room = (): number => Number(host.querySelector("clipPath rect")?.getAttribute("width"));
+  draw("All", 0, "month");
+  await drawn();
+  const own = room();
+  render(null, host);
+  // Safari can draw the page before its styles are there: every character is wider then.
+  const unstyled = document.createElement("style");
+  unstyled.textContent = ".chart-value-label { font-size: 30px !important; }";
+  document.head.append(unstyled);
+  const ready = vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+  draw("All", 0, "month");
+  unstyled.remove();
+  ready.mockReturnValue("complete");
+  window.dispatchEvent(new Event("load"));
+  await drawn();
+  expect(room()).toBe(own);
+  draw("1M", 240, "day");
+  await settle();
+  draw("All", 0, "month");
+  await settle();
+  expect(room()).toBe(own);
 });

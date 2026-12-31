@@ -1,3 +1,4 @@
+import type { ChartGeometry } from "./line-chart-geometry";
 import { staysNearest } from "../../shared/motion/page/past-border";
 import { type FundColor, fundClass } from "../fund-color";
 
@@ -114,4 +115,16 @@ export function latestLineTime(
     series.filter((entry) => entry.markers !== true).flatMap((entry) => entry.points.map((point) => point.time)),
   );
   return times.findLast((time) => lineTimes.has(time)) ?? times[times.length - 1];
+}
+
+/**
+ * The plot's rectangle as a clip path's rectangle, padded only above and to the right, where the marks on the plot's
+ * edge (the latest point's dot, the top of a line) sit beyond it. Left and below it is exact: padding there would show a
+ * zoomed history 10px past the axes until the move ends and the settled chart is cut at the plot.
+ */
+export function clipRect(
+  plot: ChartGeometry["plot"],
+  pad = 10,
+): { x: number; y: number; width: number; height: number } {
+  return { x: plot.left, y: plot.top - pad, width: plot.width + pad, height: plot.height + pad };
 }

@@ -15,14 +15,13 @@ import { CurveRings, CurveShapes } from "./curve/curve-shapes";
 import type { CurveScene } from "./curve/curve-paint";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { NOT_KNOWN } from "./inspection/observation-name";
-import { clipRect } from "./motion/camera-flight";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
 import { useFirstArrival } from "./motion/use-first-arrival";
 import type { PickedLines } from "./inspection/use-picked-lines";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
-import { GUIDE_OVERHANG, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
+import { clipRect, GUIDE_OVERHANG, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { ValueLabel } from "./axis/value-label";
 

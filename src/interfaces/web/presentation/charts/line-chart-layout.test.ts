@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { RING_MAX_STATEMENTS, isValueLine, nearestTime, seriesClass, statementRings } from "./line-chart-layout";
+import {
+  RING_MAX_STATEMENTS,
+  clipRect,
+  isValueLine,
+  nearestTime,
+  seriesClass,
+  statementRings,
+} from "./line-chart-layout";
 
 const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolean; markers?: boolean } = {}) => ({
   dashed: kind.dashed === true,
@@ -84,5 +91,12 @@ describe("nearestTime", () => {
       [3, 303],
     ]);
     expect([nearestTime(uneven, 303, 2), nearestTime(uneven, 300, 3)]).toEqual([3, 2]);
+  });
+});
+
+describe("clipRect", () => {
+  it("pads the plot only above and to the right, so nothing shows past the left or bottom axis", () => {
+    const plot = { left: 10, top: 10, width: 300, height: 100 };
+    expect(clipRect(plot, 10)).toEqual({ x: 10, y: 0, width: 310, height: 110 });
   });
 });

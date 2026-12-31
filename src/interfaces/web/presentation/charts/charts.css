@@ -159,15 +159,15 @@
   stroke-width: 2.5;
 }
 
-/* Present the entire financial shape on first paint; only its emphasis settles. A period change morphs the drawn lines
- * between axes instead (use-geometry-morph.ts). */
+/* Present the entire financial shape on first paint; only its emphasis settles. A period change moves the view
+ * of the lines instead (curve/use-curve-motion.ts). */
 
 /* Inspection owns opacity even if a legend is used during the entrance cue. */
 
 /* The color under a line starts at the line and fades out toward the foot of the chart and at both ends, so the line carries
  * the eye and the fill only grounds it (AreaShading). Its picture is an SVG mask: a CSS mask on an SVG shape
  * is not drawn by WebKit, which left a flat slab. */
-.chart-series :is(path.area, path.area-layer) {
+.chart-series path.area-layer {
   stroke: none;
 }
 
