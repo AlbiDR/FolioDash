@@ -1,8 +1,8 @@
 // Checks only what a change touches, for use while it is being made:
 //   npm run verify:touched            against the last commit
 //   npm run verify:touched -- --list  only says what would run
-// The source checks, the tests that reach a changed file and the rendered journeys of the changed parts. It is no gate:
-// `npm run verify` and `npm run audit:rendered` still run in full, once, before a push.
+// The source checks, the tests that reach a changed file and the rendered journeys of the changed parts. It comes
+// before a push to beta; `npm run verify` and `npm run audit:rendered` run in full, once, alongside it.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import process from "node:process";

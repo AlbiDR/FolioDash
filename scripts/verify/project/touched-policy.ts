@@ -1,4 +1,4 @@
-// Which checks a change needs while it is being made. The full set still runs once before a push (AGENTS.md).
+// Which checks a change needs while it is being made. The full set runs once, alongside the push (AGENTS.md).
 
 /** An npm script and the arguments passed to it after `--`. */
 export type Check = readonly [script: string, ...args: string[]];

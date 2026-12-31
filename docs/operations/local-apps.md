@@ -17,9 +17,9 @@ Every new window of both opens in [demo mode](demo-mode.md). Leaving it holds fo
 ## The way of a change
 
 1. **Work on Dev.** The change is made and looked at on port 12345, live, on made-up data.
-2. **Finish it.** The checks of [testing](testing.md) run and are fixed.
-3. **Show it on Beta.** `npm run build:beta` puts the finished change on port 1234, before the push, so nobody waits for GitHub to see it. A server already running there shows it after a reload.
-4. **Push it** to `beta`. The live site changes only with a release.
+2. **Finish it.** The quick checks of [testing](testing.md) run and are fixed.
+3. **Show it on Beta.** `npm run build:beta` puts the finished change on port 1234, so nobody waits for GitHub to see it. The push does not wait for it. A server already running there shows it after a reload.
+4. **Push it** to `beta`. The full checks run here and on GitHub at the same time ([testing](testing.md), "Push early, check alongside"). The live site changes only with a release.
 
 No other server is started to look at a change. A port that is already served is used as it is, and never stopped or moved to another number. Both ports show the main folder of the project; work in another worktree is shown once it is there. The audits choose free ports for themselves, and that stays so.
 

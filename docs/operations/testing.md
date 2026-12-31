@@ -31,9 +31,21 @@ To see what a slow device does to the rendered audits, `AUDIT_CPU_THROTTLE=10` s
 
 `npm run verify:touched` looks at the files that differ from the last commit and runs what they reach: the source checks, every unit, script and Chromium component test that imports a changed file at any distance, and the rendered journeys of the changed parts, after a fresh build. `npm run verify:touched -- --list` only says what would run. `scripts/verify/project/touched-policy.ts` holds which journey belongs to which part; add a new journey there too.
 
-It is no gate and replaces nothing. Collect every fix first, then run the full set once before the push: `npm run verify`, then `npm run audit:rendered`, which runs every lane, four at the same time, and then the component tests of each engine, one after another, because each fills the machine by itself. On an 11-core Mac the first takes about 35 seconds and the second about 5 minutes (2026-12-28). An audit asks the system for a free port, so any number can run together.
+It replaces nothing. Collect every fix first, then run the full set once, alongside the push: `npm run verify`, then `npm run audit:rendered`, which runs every lane, four at the same time, and then the component tests of each engine, one after another, because each fills the machine by itself. On an 11-core Mac the first takes about 35 seconds and the second about 5 minutes (2026-12-28). An audit asks the system for a free port, so any number can run together.
 
 `npm run verify:audit-words` is one of the source checks. The rendered audits press buttons by name, and it fails when a script names a button that no source of the app shows any more, so a changed word is found in a second and not after minutes in a browser.
+
+## Push early, check alongside
+
+Local checks and GitHub's checks do not wait for each other (owner, 2026-12-31). A push to `beta` releases nothing, so waiting there only adds the two times together.
+
+1. **Before the push, only what is quick:** `npm run verify:touched`, and `npm run verify:content`, because the repository is public and a push of private data cannot be taken back. The commit hooks run by themselves.
+2. **Push to `beta`.** GitHub starts its run.
+3. **At once, run the full set here:** `npm run verify`, then `npm run audit:rendered`. Go on with other work meanwhile, but not in files the checks are reading.
+4. **If either side fails, fix it in a follow-up commit.** When the fault is certain and GitHub's run is still going, stop that run (`gh run cancel <id>`) instead of waiting for a verdict that is already known. Stop only the run of your own commit.
+5. **The work is finished when both have passed.** Until then, say what is still running.
+
+A release to `stable` still waits for both, on the very commit that is released. That costs little: a release reuses the checks of a green `beta` run ([GitHub Actions](github-actions.md)), and one started earlier has to run them all again.
 
 ## One CPU budget for all sessions
 
