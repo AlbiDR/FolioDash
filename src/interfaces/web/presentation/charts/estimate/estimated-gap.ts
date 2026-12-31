@@ -52,13 +52,7 @@ export interface GapEndpoint {
  * joins stretches over the statements it leaves out.
  */
 export function estimatedGaps(endpoints: readonly GapEndpoint[], nextDay = false): readonly EstimatedGapPath[] {
-  if (
-    endpoints.some(
-      (endpoint, index) =>
-        !Number.isFinite(endpoint.time) || (index > 0 && endpoint.time <= (endpoints[index - 1]?.time ?? Infinity)),
-    )
-  )
-    return [];
+  if (!inTimeOrder(endpoints)) return [];
   const paths: EstimatedGapPath[] = [];
   for (let index = 1; index < endpoints.length; index += 1) {
     const before = endpoints[index - 1];
@@ -127,13 +121,7 @@ export interface PriceEndpoint {
  * of it is a recorded price or an input to a calculation. Where either price is missing, nothing is illustrated.
  */
 export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[], nextDay = false): readonly EstimatedGapPath[] {
-  if (
-    endpoints.some(
-      (endpoint, index) =>
-        !Number.isFinite(endpoint.time) || (index > 0 && endpoint.time <= (endpoints[index - 1]?.time ?? Infinity)),
-    )
-  )
-    return [];
+  if (!inTimeOrder(endpoints)) return [];
   const paths: EstimatedGapPath[] = [];
   for (let index = 1; index < endpoints.length; index += 1) {
     const before = endpoints[index - 1];
@@ -161,6 +149,13 @@ export function estimatedPriceGaps(endpoints: readonly PriceEndpoint[], nextDay 
     });
   }
   return paths;
+}
+
+/** Whether every endpoint has a real time, each later than the one before it. */
+function inTimeOrder(endpoints: readonly { readonly time: number }[]): boolean {
+  return endpoints.every(
+    ({ time }, index) => Number.isFinite(time) && (index === 0 || time > (endpoints[index - 1]?.time ?? Infinity)),
+  );
 }
 
 /** Whether one day follows the other, so that no day lies between them. */

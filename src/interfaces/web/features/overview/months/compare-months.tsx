@@ -90,6 +90,24 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
       const position = atEnd ? Math.max(0, target.scrollWidth - target.clientWidth) : source.scrollLeft;
       leading.put(target, position);
     };
+  /** Both tables have the same statement columns, so their headings differ only in what the rows are. */
+  const heading = (rows: string): JSX.Element => (
+    <thead>
+      <tr>
+        <th scope="col" class="matrix-label">
+          {rows}
+        </th>
+        <th scope="col" class="matrix-measure">
+          Measure
+        </th>
+        {dates.map((date, position) => (
+          <th key={date} scope="col" class={columnClass(periods, position, index)}>
+            <StatementHeading label={labels[position]} date={date} />
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
   return (
     <Card
       as="section"
@@ -108,21 +126,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
           tabIndex={0}
         >
           <table class="matrix totals">
-            <thead>
-              <tr>
-                <th scope="col" class="matrix-label">
-                  Portfolio
-                </th>
-                <th scope="col" class="matrix-measure">
-                  Measure
-                </th>
-                {dates.map((date, position) => (
-                  <th key={date} scope="col" class={columnClass(periods, position, index)}>
-                    <StatementHeading label={labels[position]} date={date} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
+            {heading("Portfolio")}
             <tbody>
               <tr class="matrix-first matrix-headline">
                 <th scope="row" class="matrix-label">
@@ -202,21 +206,7 @@ export function CompareMonths(props: { readonly model: OverviewModel; readonly i
           tabIndex={0}
         >
           <table class="matrix">
-            <thead>
-              <tr>
-                <th scope="col" class="matrix-label">
-                  Fund
-                </th>
-                <th scope="col" class="matrix-measure">
-                  Measure
-                </th>
-                {dates.map((date, position) => (
-                  <th key={date} scope="col" class={columnClass(periods, position, index)}>
-                    <StatementHeading label={labels[position]} date={date} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
+            {heading("Fund")}
             <tbody>
               {funds.flatMap((fund) => [
                 <tr key={`${fund.isin}-value`} class="matrix-first">

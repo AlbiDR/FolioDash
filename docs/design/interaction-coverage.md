@@ -264,8 +264,8 @@ One row is a source template; a fund-link template can render many controls. All
 | dbf82249854a-1 | [fund-value-card.tsx:94](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L94) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | 6f71ff84ee97-1 | [history-table.tsx:11](../../src/interfaces/web/features/overview/history-table.tsx#L11) | div / scroll-region | {props.label} | SOURCE CLASSIFIED; STATES OPEN |
 | dd7f85d17998-1 | [month-change-rows.tsx:91](../../src/interfaces/web/features/overview/month-change-rows.tsx#L91) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| 3f2a14482770-1 | [compare-months.tsx:102](../../src/interfaces/web/features/overview/months/compare-months.tsx#L102) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| 07eecba447b7-1 | [compare-months.tsx:196](../../src/interfaces/web/features/overview/months/compare-months.tsx#L196) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
+| ffd800695b41-1 | [compare-months.tsx:120](../../src/interfaces/web/features/overview/months/compare-months.tsx#L120) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
+| 0cf631cb49e7-1 | [compare-months.tsx:200](../../src/interfaces/web/features/overview/months/compare-months.tsx#L200) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
 | facb6ee7957a-1 | [statement-picker.tsx:56](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L56) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
 | e2720943741c-1 | [statement-picker.tsx:60](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L60) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
 | aff131f65119-1 | [statement-picker.tsx:64](../../src/interfaces/web/features/overview/months/statement-picker.tsx#L64) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
