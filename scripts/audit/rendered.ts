@@ -91,7 +91,7 @@ export const LANES: Readonly<Record<string, Lane>> = {
   },
   "webkit-cross-engine-phone": {
     engine: "webkit",
-    commands: [["audit:page-arrival"], ["audit:cross-engine", "Safari engine, iPhone"]],
+    commands: [["audit:cross-engine", "Safari engine, iPhone"]],
     video: true,
   },
   "webkit-hover-and-page-loading": {
