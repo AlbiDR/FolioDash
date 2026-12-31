@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { estimatedGaps } from "../estimate/estimated-gap";
 import { filledValue } from "../estimate/estimated-gap-layer";
 import type { ChartSeries } from "../line-chart-geometry";
-import type { ChartView } from "../motion/geometry-morph";
-import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
+import { type ChartView, placedIn } from "../motion/chart-view";
+import { curveStrength, drawCurve, drawInvested } from "./curve-drawing";
 import { curveExtent, dailyCurve, type DailyCurve, mixedCurve, roundedCurve, steppedCurve } from "./daily-curve";
 
 const DAY = 86_400_000;

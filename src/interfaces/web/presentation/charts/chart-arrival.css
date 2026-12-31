@@ -137,9 +137,7 @@
   animation-duration: var(--time-layer);
 }
 
-/* What the monthly bars had before the period changed (motion/bar-morph.ts) never replays an arrival or a transition. */
-.camera-ghost,
-.camera-ghost *,
+/* A copy of a segment that leaves never replays its arrival. */
 .step-copy .motion-share-segment {
   animation: none;
   transition: none;

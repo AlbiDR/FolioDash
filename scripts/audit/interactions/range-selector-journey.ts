@@ -14,6 +14,7 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
   );
   // The line of the period chosen next, as it is drawn when nothing moves: what the moving line must come to rest on.
   const linePaths = `JSON.stringify([...document.querySelector('#total-chart-title').closest('figure').querySelectorAll('path.line')].map(p=>p.getAttribute('d')))`;
+  const barPaths = `JSON.stringify([...document.querySelectorAll('.bars-now .bar')].map(p=>p.getAttribute('d')))`;
   const pressPeriod = (name: string): string =>
     `[...document.querySelectorAll('.range-selector[data-size=range] button')].find(b=>b.textContent==='${name}').click()`;
   // How many frames pass until the line is drawn somewhere else, and what is true on that frame. Frames and not
@@ -92,13 +93,20 @@ export async function rangeSelectorJourney({ call, evaluate, waitFor, check, vis
     "period change moves the plotted lines between axes",
   );
   await check(
-    "[...document.querySelectorAll('.bars-item')].some(g=>g.getAnimations().some(a=>a.playState==='running'))",
+    `(()=>{window.auditBars=${barPaths};return [...document.querySelectorAll('.bars-svg > g')].some(g=>g.getAnimations().some(a=>a.playState==='running'))})()`,
     "monthly bars glide to their places for the new period",
   );
   await waitFor(
     async () =>
       (await evaluate(`window.auditLayer.getAnimations().length===0&&${linePaths}!==window.auditMidway`)) === true,
     "moving line settles to the exact new geometry",
+  );
+  await waitFor(
+    async () =>
+      (await evaluate(
+        `![...document.querySelectorAll('.bars-svg > g')].some(g=>g.getAnimations().length>0)&&${barPaths}!==window.auditBars`,
+      )) === true,
+    "moving bars come to rest in other places than they had on the way",
   );
   await check(
     "JSON.stringify([...window.auditChart.querySelectorAll('path.line')].map(p=>p.getAttribute('d')))!==JSON.stringify(window.auditPaths)",

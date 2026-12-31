@@ -1,25 +1,9 @@
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { STOPS, strengthIn } from "../estimate/line-strength";
 import { monotoneSegments } from "../estimate/monotone";
-import type { ChartView } from "../motion/geometry-morph";
+import { type ChartView, placedIn } from "../motion/chart-view";
 import type { LinePiece, LineShape } from "../motion/line-shape";
 import type { DailyCurve } from "./daily-curve";
-
-/** Where a day and a value stand in a view. */
-export interface Placed {
-  readonly x: (time: number) => number;
-  readonly y: (value: number) => number;
-}
-
-export function placedIn(view: ChartView): Placed {
-  const { plot } = view;
-  const across = plot.width / (view.time[1] - view.time[0]);
-  const up = plot.height / (view.value[1] - view.value[0]);
-  return {
-    x: (time) => plot.left + (time - view.time[0]) * across,
-    y: (value) => plot.top + plot.height - (value - view.value[0]) * up,
-  };
-}
 
 /** The value line as a view shows it. */
 export interface CurveDrawing {
@@ -137,7 +121,7 @@ function daysIn(curve: DailyCurve, view: ChartView): readonly [from: number, to:
 
 /**
  * Draws a curve as a view shows it. It is the one way a value line is drawn: at rest, and on every frame between two
- * periods, where the view is on its way from one to the other (motion/geometry-morph.ts, viewAt). Nothing is drawn below
+ * periods, where the view is on its way from one to the other (motion/chart-view.ts, viewAt). Nothing is drawn below
  * `floor`, for a chart whose axis starts at zero. What the shading needs is left out where a line is not `shaded`.
  */
 export function drawCurve(curve: DailyCurve, view: ChartView, floor = -Infinity, shaded = true): CurveDrawing {

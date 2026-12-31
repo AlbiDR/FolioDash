@@ -63,7 +63,7 @@ function restingLabels(axis: SVGGElement): Map<string, SVGTextElement> {
   if (axis.closest("[data-empty]") !== null) return found;
   for (const tick of axis.querySelectorAll<SVGGElement>(":scope > [data-tick]")) {
     const text = tick.querySelector("text");
-    if (text === null || text.hasAttribute("data-aside") || tick.getAnimations().length > 0) continue;
+    if (text === null || text.hasAttribute("data-aside") || tick.hasAttribute("data-strength")) continue;
     found.set(tick.getAttribute("data-tick") ?? "", text);
   }
   return found;

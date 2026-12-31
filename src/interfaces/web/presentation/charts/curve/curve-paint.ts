@@ -1,8 +1,8 @@
 import { areaShade, sideStops, STRONGEST } from "../plot/area-shade";
 import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
-import type { ChartView } from "../motion/geometry-morph";
-import { curveStrength, drawCurve, drawInvested, placedIn } from "./curve-drawing";
+import { type ChartView, placedIn } from "../motion/chart-view";
+import { curveStrength, drawCurve, drawInvested } from "./curve-drawing";
 import { STOPS } from "../estimate/line-strength";
 import { curveValue, type DailyCurve, mixedCurve } from "./daily-curve";
 

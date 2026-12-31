@@ -44,7 +44,7 @@
 .chart-tick[data-aside] {
   opacity: 0;
 }
-/* While a change of period sets a label's strength on every frame (charts/curve/axis-ride.ts), a fade of its own would lag behind. */
+/* While a change of period sets a label's strength on every frame (charts/motion/axis-ride.ts), a fade of its own would lag behind. */
 .chart-tick:is([data-strength], [data-strength] *) {
   transition: none;
 }

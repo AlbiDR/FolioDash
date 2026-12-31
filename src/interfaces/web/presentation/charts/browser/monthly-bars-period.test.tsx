@@ -1,4 +1,4 @@
-// Another period moves the monthly bars as the camera of the line charts does: every bar, and what names its place, starts
+// Another period moves the view of the monthly bars as it does on the line charts: every bar, and what names its place, starts
 // where it was drawn. Months used to vanish, bars to change width and labels to stand elsewhere in one frame.
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
@@ -48,11 +48,13 @@ function draw(months: number, hidden = false): void {
 const plot = () => host.querySelector<SVGSVGElement>(".bars-svg") as SVGSVGElement;
 const moving = () => plot().getAnimations({ subtree: true });
 /** Holds every movement at one share of its way, so what is drawn there can be measured on any machine. */
-function holdAt(share: number): void {
+async function holdAt(share: number): Promise<void> {
   for (const animation of moving()) {
-    animation.pause();
+    // Almost still, because a clock that is paused counts as one that has ended.
+    animation.playbackRate = 1e-7;
     animation.currentTime = share * Number(animation.effect?.getComputedTiming().duration);
   }
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 async function settled(months: number): Promise<void> {
   draw(months);
@@ -68,7 +70,7 @@ async function change(months: number, hidden = false): Promise<void> {
   draw(months, hidden);
   await vi.waitFor(() => {
     expect(plot().querySelectorAll(".bars-item").length).toBeGreaterThanOrEqual(months);
-    expect(moving().length).toBeGreaterThan(months);
+    expect(moving()).toHaveLength(1);
   });
 }
 
@@ -113,7 +115,7 @@ it("starts another period from what was drawn, the months that leave and the nam
     await settled(from);
     const before = drawn();
     await change(to);
-    holdAt(0);
+    await holdAt(0);
     expectSame(drawn(), before);
   }
 });
@@ -122,7 +124,7 @@ it("keeps the bars apart and the zero line at its label all the way", async () =
   await settled(36);
   await change(12);
   for (const share of [0.2, 0.5, 0.8]) {
-    holdAt(share);
+    await holdAt(share);
     const { bars, zeroLine, zeroLabel } = drawn();
     bars.slice(1).forEach((bar, index) => {
       const last = bars[index];
@@ -135,28 +137,24 @@ it("keeps the bars apart and the zero line at its label all the way", async () =
 it("turns round from where it is", async () => {
   await settled(36);
   await change(12);
-  holdAt(0.4);
+  await holdAt(0.4);
   const midway = drawn();
   await change(36);
-  holdAt(0);
+  await holdAt(0);
   expectSame(drawn(), midway);
 });
 
-/** Every label of the axes that can be seen, in the band its axis is cut to: how strongly it is drawn, and where. */
+/** Every label of the axes that can be seen: how strongly it is drawn, and where. */
 function labels(): Map<string, { readonly opacity: number; readonly x: number; readonly y: number }> {
   const seen = new Map<string, { opacity: number; x: number; y: number }>();
   const from = plot().getBoundingClientRect();
   const scale = from.width / plot().viewBox.baseVal.width;
   for (const tick of plot().querySelectorAll<SVGElement>("[data-tick], [data-axis-key]")) {
-    const opacity = Number(getComputedStyle(tick).opacity);
+    const opacity = Number(tick.dataset["strength"] ?? 1);
     if (tick.getAttribute("visibility") === "hidden" || opacity < 0.01) continue;
     const box = (tick.querySelector("text") ?? tick).getBoundingClientRect();
     const x = (box.left + box.width / 2 - from.left) / scale;
     const y = (box.top + box.height / 2 - from.top) / scale;
-    const clip = tick.parentElement?.getAttribute("clip-path")?.match(/#(.+)\)/)?.[1] ?? "";
-    const band = document.getElementById(clip)?.querySelector("rect");
-    const edge = (name: string): number => Number(band?.getAttribute(name));
-    if (x < edge("x") || x > edge("x") + edge("width") || y < edge("y") || y > edge("y") + edge("height")) continue;
     const key = tick.dataset["tick"] ?? tick.dataset["axisKey"] ?? "";
     expect(seen.has(key), `${key} is drawn twice`).toBe(false);
     seen.set(key, { opacity, x, y });
@@ -166,17 +164,17 @@ function labels(): Map<string, { readonly opacity: number; readonly x: number; r
 
 it.each([
   ["back to the first period", 0.25, 36],
-  ["back to the first period, later", 0.5, 36],
+  ["back to the first period, later", 0.65, 36],
   ["on to a third period", 0.25, 6],
-  ["on to a third period, later", 0.5, 6],
+  ["on to a third period, later", 0.65, 6],
 ])("goes on with every label as strong as it is drawn, midway %s", async (_, share, next) => {
   await settled(36);
   await change(12);
-  holdAt(share);
+  await holdAt(share);
   const midway = labels();
   expect([...midway.values()].some(({ opacity }) => opacity < 0.9)).toBe(true);
   await change(next);
-  holdAt(0);
+  await holdAt(0);
   const now = labels();
   expect([...now.keys()].sort()).toEqual([...midway.keys()].sort());
   for (const [key, label] of midway) {
@@ -193,7 +191,7 @@ it("ends as the new period draws it, with nothing left behind", async () => {
   await change(12);
   for (const animation of moving()) animation.finish();
   await vi.waitFor(() => {
-    expect(plot().querySelectorAll(".camera-ghost, [clip-path]")).toHaveLength(0);
+    expect(plot().querySelectorAll("[data-ghost], [data-strength], .bars-leaving > *, [clip-path]")).toHaveLength(0);
   });
   expect(plot().querySelectorAll(".bar")).toHaveLength(12);
   expectSame(drawn(), rest);
@@ -202,7 +200,7 @@ it("ends as the new period draws it, with nothing left behind", async () => {
 it("drops the old amounts of the axis at once when amounts are hidden", async () => {
   await settled(36);
   await change(12);
-  const old = () => [...plot().querySelectorAll(".camera-ghost [data-tick] text")].map((label) => label.textContent);
+  const old = () => [...plot().querySelectorAll("[data-tick][data-ghost] text")].map((label) => label.textContent);
   expect(old().length).toBeGreaterThan(0);
   draw(12, true);
   await vi.waitFor(() => {

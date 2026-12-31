@@ -3,7 +3,7 @@ import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { EXTENTS } from "../estimate/estimated-gap-layer";
 import { ESTIMATED } from "../estimate/market-day";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
-import { viewOf } from "../motion/geometry-morph";
+import { viewOf } from "../motion/chart-view";
 import { ringRadius } from "../plot/chart-marks";
 import type { PickedLines } from "../inspection/use-picked-lines";
 import type { CurveLine, CurveScene, Ring } from "./curve-paint";

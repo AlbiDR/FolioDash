@@ -19,10 +19,11 @@ import { monthScaleStep } from "./line-chart-geometry";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { visibleFormatter } from "../privacy/privacy-choice";
 import { PlotClip } from "./line-chart-parts";
-import { useBarMorph } from "./motion/use-bar-morph";
+import type { ChartView } from "./motion/chart-view";
+import { useViewMotion } from "./motion/use-view-motion";
 import { useFirstArrival } from "./motion/use-first-arrival";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
-import { barShape, barWidthIn } from "./plot/bar-shape";
+import { barDrawing, type BarScene, barPath, dividerAt, firstPlace } from "./plot/bar-drawing";
 import { useChartSize } from "./sizing/use-chart-size";
 import { AxisVeil } from "./axis/axis-veil";
 import { ValueLabel } from "./axis/value-label";
@@ -183,7 +184,6 @@ export function MonthlyBars(props: {
   }, [chosen, onChoose]);
   const plotHeight = drawing - PAD.top - PAD.bottom;
   const zeroY = span === 0 ? PAD.top + plotHeight : PAD.top + (top / span) * plotHeight;
-  const barWidth = barWidthIn(band);
   const show = visibleFormatter(hidden, props.formatValue);
   const formatValue = props.formatValue;
   const formatCount = useCallback((value: number) => `${value > 0 ? "+" : ""}${formatValue(value)}`, [formatValue]);
@@ -221,31 +221,54 @@ export function MonthlyBars(props: {
     MONTH_GAP,
   );
 
+  const latest = props.bars.findLast((bar) => bar.value !== null);
+  const selected = props.bars.find((bar) => bar.key === chosen);
+  const shown = props.bars.find((bar) => bar.key === hovered) ?? selected ?? latest;
+
   // The drawing as it is now, so a change of period can carry it over to the next one.
+  const places = useRef<{ readonly of: ReadonlyMap<string, number>; readonly history: number }>({
+    of: new Map(),
+    history: 0,
+  });
+  const keys = props.bars.map((bar) => bar.key);
+  const joined = firstPlace(places.current.of, keys);
+  const first = joined ?? 0;
+  places.current = {
+    of: new Map(keys.map((key, index) => [key, first + index])),
+    history: places.current.history + (joined === null ? 1 : 0),
+  };
+  const scene: BarScene = {
+    months: props.bars.map((bar, index) => ({
+      key: bar.key,
+      place: first + index,
+      value: bar.value,
+      state: `bars-item${bar.key === shown?.key ? " is-active" : ""}${bar.key === (selected ?? latest)?.key ? " is-selected" : ""}`,
+      tone: `bar ${toneOf(bar.value) ?? ""}`,
+    })),
+    pending: pendingIndex < 0 ? null : first + pendingIndex,
+    gap,
+    history: places.current.history,
+  };
   const slots = Math.max(1, props.bars.length);
   const area = { left: PAD.left, top: PAD.top, width: band * slots, height: plotHeight };
-  const flat = span === 0 || plotHeight <= 0 || band <= 0;
-  useBarMorph(
-    { plot, layer, value: valueAxis.group, time: axis.group },
-    props.id,
-    {
-      keys: props.bars.map((bar) => bar.key),
-      values: props.bars.map((bar) => bar.value ?? 0),
-      view: flat ? null : { time: [0, slots], value: [bottom, top], plot: area },
-      pending: pendingIndex,
-      gap,
-    },
-    valueAxis.ready,
-    props.updateKey,
+  // Months that all stand at zero have no scale of their own; theirs puts the zero line at the foot, as for gains alone.
+  const view: ChartView = { time: [first, first + slots], value: span === 0 ? [0, 1] : [bottom, top], plot: area };
+  useViewMotion({
+    layer,
+    frame: layer,
+    clip: `${props.id}-plot-clip`,
+    scene: present.length === 0 ? null : scene,
+    view: span === 0 || plotHeight <= 0 || band <= 0 ? null : view,
+    drawing: barDrawing,
+    updateKey: props.updateKey,
+    ready: valueAxis.ready,
+    axes: { value: valueAxis.group, time: axis.group },
     hidden,
-  );
+  });
 
   if (present.length === 0) {
     return <EmptyNote>No month has a figure to show yet.</EmptyNote>;
   }
-  const latest = props.bars.findLast((bar) => bar.value !== null);
-  const selected = props.bars.find((bar) => bar.key === chosen);
-  const shown = props.bars.find((bar) => bar.key === hovered) ?? selected ?? latest;
   const shownIndex = props.bars.findIndex((bar) => bar.key === shown?.key);
   // The values card follows a bar being read, as on the Performance chart; the pill alone stays while the slider has focus.
   const reading = hovered !== null || selected !== undefined;
@@ -345,35 +368,30 @@ export function MonthlyBars(props: {
           {pendingIndex >= 0 && (
             <line
               class="bars-divider"
-              x1={bandLeft(pendingIndex) - gap / 2}
-              x2={bandLeft(pendingIndex) - gap / 2}
+              x1={dividerAt(view, scene)}
+              x2={dividerAt(view, scene)}
               y1={PAD.top}
               y2={drawing - PAD.bottom}
             />
           )}
           <g ref={layer}>
-            {props.bars.map((bar, index) => {
-              const x = bandLeft(index) + (band - barWidth) / 2;
-              const value = bar.value;
-              const height = value === null || span === 0 ? 0 : (Math.abs(value) / span) * plotHeight;
-              return (
-                <g
-                  key={bar.key}
-                  class={`bars-item${bar.key === shown?.key ? " is-active" : ""}${bar.key === (selected ?? latest)?.key ? " is-selected" : ""}`}
-                >
-                  {value !== null && (
+            <g class="bars-leaving" />
+            <g class="bars-now">
+              {scene.months.map((month, index) => (
+                <g key={month.key} class={month.state}>
+                  {month.value !== null && (
                     <path
-                      class={`bar ${toneOf(value) ?? ""} ${arriving ? chartArrivalClass("bar") : ""}`}
+                      class={`${month.tone} ${arriving ? chartArrivalClass("bar") : ""}`}
                       style={{
                         "--plot-arrival-origin": `${String(zeroY)}px`,
                         ...chartArrivalOrder(index),
                       }}
-                      d={barShape({ x, width: barWidth, zero: zeroY, size: height, up: value >= 0 })}
+                      d={barPath(view, scene, month)}
                     />
                   )}
                 </g>
-              );
-            })}
+              ))}
+            </g>
           </g>
           <TimeAxis group={axis.group} labels={axis.labels} y={drawing - 6} />
         </svg>
