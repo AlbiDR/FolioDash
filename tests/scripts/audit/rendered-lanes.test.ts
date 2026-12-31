@@ -69,7 +69,7 @@ describe("the CI lanes", () => {
 });
 
 describe("the CI lane matrices", () => {
-  it("lists the Firefox lanes unless a push to beta leaves them out", () => {
+  it("lists the Firefox lanes unless a push or a release leaves them out", () => {
     const all = matrix("playwright").map((item) => item.lane);
     const quick = matrix("playwright", "--without", "firefox").map((item) => item.lane);
     expect(all.filter((name) => name.startsWith("firefox-"))).toHaveLength(2);
