@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ChartSeries } from "../line-chart-geometry";
 import { estimatedGaps } from "./estimated-gap";
 import { filledReader, filledValue } from "./estimated-gap-layer";
+import { monotoneReader } from "./monotone";
 
 const DAY = 86_400_000;
 
@@ -39,5 +40,38 @@ describe("filled line with cash at the statement that records it", () => {
     for (const day of [3, 10, 10, 0, 7.5, 5, 9, 10, 1, -1, 11, 4]) {
       expect(read(day * DAY)).toBe(filledValue(paths, observations, day * DAY));
     }
+  });
+});
+
+describe("filled line between the points of a week or month", () => {
+  const points = [
+    { time: 0, value: 1000 },
+    { time: 7 * DAY, value: 1010 },
+    { time: 14 * DAY, value: 1100 },
+    { time: 21 * DAY, value: 1130 },
+  ];
+  const line = [{ id: "value", label: "Value", points }];
+  const gaps = (netInvested: readonly number[]) =>
+    estimatedGaps(
+      points.map(({ time, value }, index) => ({
+        time,
+        valueCents: value * 100,
+        netInvestedCents: (netInvested[index] ?? 0) * 100,
+      })),
+    ).map((path) => ({ ...path, stepped: true as const }));
+
+  it("is the one curve through its points, with nothing hidden between them (owner, 2026-12-31)", () => {
+    const read = filledReader(gaps([900, 900, 900, 900]), line);
+    const curve = monotoneReader(points.map(({ time, value }) => ({ x: time, y: value })));
+    for (let day = 0; day <= 21; day += 0.5) expect(read(day * DAY)).toBeCloseTo(curve(day * DAY) ?? NaN, 6);
+    // Half-way on the straight line would be 1,055: a point no dot shows.
+    expect(read(10.5 * DAY)).not.toBeCloseTo(1055, 0);
+  });
+
+  it("still steps by the cash at the point that counts it", () => {
+    const read = filledReader(gaps([900, 900, 960, 960]), line);
+    expect(read(14 * DAY - 1)).toBeCloseTo(1040, 2);
+    expect(read(14 * DAY)).toBe(1100);
+    expect(read(7 * DAY)).toBe(1010);
   });
 });

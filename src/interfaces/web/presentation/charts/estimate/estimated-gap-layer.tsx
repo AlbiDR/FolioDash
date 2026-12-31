@@ -5,8 +5,12 @@ import { marketDayAt, marketKind, tailOf } from "./market-day";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
 
-/** What the line passes between two statements: every day with a published price, or else the half-way value. */
+/**
+ * What the line passes between two statements: every day with a published price, or else the half-way value. Between two
+ * points of a week or month it passes nothing: each point has a dot, and the dots alone shape the line (UI-55).
+ */
 function anchorsOf(path: EstimatedGapPath): readonly CurvePoint[] {
+  if (path.stepped === true) return [];
   return path.days === undefined || path.days.length === 0
     ? [{ x: path.middle, y: centsToEuros(path.middleCents) }]
     : path.days.map(({ time, cents }) => ({ x: time, y: centsToEuros(cents) }));
@@ -128,8 +132,8 @@ export function filledShapes(
 }
 
 /**
- * The filled line in data units (time, euros): each run is joined, and is split into segments half-way through each
- * gap and where the illustration steps by its cash movement, at the statement that records it. Each segment is one monotone curve, so it is rounded at every statement without
+ * The filled line in data units (time, euros): each run is joined, and is split into segments at each anchor
+ * between two statements and where the illustration steps by its cash movement, at the statement that records it. Each segment is one monotone curve, so it is rounded at every statement without
  * reaching beyond the values it joins. A lifecycle break, a missing value or an interval without an illustration ends
  * the run, so nothing unrelated is joined.
  */

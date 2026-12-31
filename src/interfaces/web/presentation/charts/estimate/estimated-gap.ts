@@ -28,7 +28,7 @@ export interface EstimatedGapPath {
   readonly days?: readonly MarketDay[];
   /** Every day inside it with a known value, also where the chosen step draws none of them. */
   readonly known?: readonly MarketDay[];
-  /** It joins two points of a weekly or monthly step, and the days inside it are not read. */
+  /** It joins two points of a weekly or monthly step, and nothing inside it is read or shapes the line. */
   readonly stepped?: true;
   /** How much of the value it ends on is factual, from 0 to 1. Left out where all of it is. */
   readonly endFactual?: number;

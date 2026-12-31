@@ -129,7 +129,7 @@ The list is [window-widths.ts](../../src/interfaces/web/shared/ui/window/window-
 
 What a line chart shows. These are core: no gain in speed or simplicity is worth losing one, and a change to any of them needs the owner's yes first, with the loss named in plain words.
 
-- **UI-55. The line follows its step.** Day, Week and Month each draw the line through their own points, so another step changes its shape. _Tested on every line chart and period._
+- **UI-55. The line follows its step.** Day, Week and Month each draw the line through their own points, so another step changes its shape. By Week and Month the dots alone shape it: nothing hidden bends the line between two of them. _Tested on every line chart and period._
 - **UI-56. A point stands on an exact date:** every day by Day, every Sunday by Week, the last day of every month by Month. No statement, price or import moves, replaces or adds one. _Tested._
 - **UI-57. Every point has a dot that says how sure its value is:** a statement, a published price or an estimate. The surer it is, the larger, stronger and fuller the dot. _Tested._
 - **UI-58. A line begins and ends with a solid dot,** on an estimate too, both as close to the edge of the chart. _Tested, also while the period changes._
