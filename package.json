@@ -95,6 +95,7 @@
     "audit:reload-stability": "node scripts/audit/reload-stability.ts",
     "audit:startup-size": "node scripts/audit/startup/size.ts",
     "audit:app-update": "node scripts/audit/browsers/app-update.ts",
+    "audit:page-arrival": "node scripts/audit/browsers/page-arrival.ts",
     "audit:page-loading": "node scripts/audit/browsers/page-loading.ts",
     "audit:page-overflow": "node scripts/audit/browsers/page-overflow.ts",
     "verify:lint-canary": "node scripts/verify/code/lint-canary.ts"

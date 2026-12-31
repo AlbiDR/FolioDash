@@ -101,6 +101,7 @@ export const LANES: Readonly<Record<string, Lane>> = {
       ["audit:page-loading", "Safari engine"],
     ],
   },
+  "webkit-page-arrival": { engine: "webkit", commands: [["audit:page-arrival"]] },
   "webkit-components": { engine: "webkit", commands: [["test:browser", "--project", "webkit"]] },
   "firefox-page-overflow": { engine: "firefox", commands: [["audit:page-overflow", "Firefox"]] },
   "firefox-cross-engine": {
