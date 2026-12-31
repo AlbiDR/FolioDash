@@ -144,6 +144,12 @@
 .chart-series path.line {
   stroke: var(--series-color);
 }
+/* A worker draws the moving lines here, over the chart, while the chart's own wait unseen (worker/hand-over.ts). */
+.chart-moving {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
 /* The color under a line leaves out exactly the line (plot/area-shading.tsx). */
 .chart-series :is(path.line, path.area-cut) {
   stroke-width: 2;

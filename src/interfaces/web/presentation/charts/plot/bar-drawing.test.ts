@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChartView } from "../motion/chart-view";
-import { type BarMonth, type BarScene, barDrawing, barPath, dividerAt, firstPlace } from "./bar-drawing";
+import { type BarMonth, type BarScene, barPath, dividerAt, firstPlace } from "./bar-drawing";
+import { barDrawing } from "./bar-scene-drawing";
 
 /** `count` months from `first` on, over 200 units, with the zero line in the middle of the plot. */
 const view = (first: number, count: number): ChartView => ({

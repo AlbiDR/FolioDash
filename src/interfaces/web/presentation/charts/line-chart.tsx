@@ -26,6 +26,7 @@ import {
   ChartInspectionDots,
   ChartInspectionTooltip,
   ChartSeriesLayer,
+  MovingCanvas,
   PlotClip,
 } from "./line-chart-parts";
 import { marketDayAt } from "./estimate/market-day";
@@ -394,6 +395,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
             <ChartInspectionDots {...read} drawnOnly={drawnOnly} time={activeTime} picked={picked} />
           </ReadingFade>
         </svg>
+        <MovingCanvas />
         <AxisVeil axis={valueAxis.group} hidden={hidden} label={axisLabel} />
         <ReadingFade as="div" show={pill !== null} from={readFrom}>
           {pill !== null && (

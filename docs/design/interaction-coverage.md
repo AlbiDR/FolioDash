@@ -282,7 +282,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 15c7cf61ec16-1 | [save-outcome.test.tsx:29](../../src/interfaces/web/presentation/browser/save-outcome.test.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 55cecc1996f4-1 | [chart-date-control.tsx:44](../../src/interfaces/web/presentation/charts/chart-date-control.tsx#L44) | input / slider | {'${props.title}: ${months ? "month" : "observation date"}'} | SOURCE CLASSIFIED; STATES OPEN |
 | ecafafbbc15c-1 | [inspection-details.tsx:42](../../src/interfaces/web/presentation/charts/inspection/inspection-details.tsx#L42) | div / scroll-region | {'${props.title}: values table'} | SOURCE CLASSIFIED; STATES OPEN |
-| 6715fec293f6-1 | [monthly-bars.tsx:325](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L325) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
+| f8eb73c055bd-1 | [monthly-bars.tsx:326](../../src/interfaces/web/presentation/charts/monthly-bars.tsx#L326) | svg / chart-mark | {props.description} | SOURCE CLASSIFIED; STATES OPEN |
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d343091fd947-1 | [fund-draft-fields.tsx:37](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L37) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 0336e73d002c-1 | [fund-draft-fields.tsx:54](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L54) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

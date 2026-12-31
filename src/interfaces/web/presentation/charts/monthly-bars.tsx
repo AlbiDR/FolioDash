@@ -18,12 +18,13 @@ import { TimeAxis } from "./axis/time-axis";
 import { monthScaleStep } from "./line-chart-geometry";
 import { useAxisLabels } from "./axis/use-axis-labels";
 import { visibleFormatter } from "../privacy/privacy-choice";
-import { PlotClip } from "./line-chart-parts";
+import { MovingCanvas, PlotClip } from "./line-chart-parts";
 import type { ChartView } from "./motion/chart-view";
 import { useViewMotion } from "./motion/use-view-motion";
 import { useFirstArrival } from "./motion/use-first-arrival";
 import { chartArrivalClass, chartArrivalOrder } from "./motion/recipe";
-import { barDrawing, type BarScene, barPath, dividerAt, firstPlace } from "./plot/bar-drawing";
+import { type BarScene, barPath, dividerAt, firstPlace } from "./plot/bar-drawing";
+import { barDrawing } from "./plot/bar-scene-drawing";
 import { useChartSize } from "./sizing/use-chart-size";
 import { AxisVeil } from "./axis/axis-veil";
 import { ValueLabel } from "./axis/value-label";
@@ -368,6 +369,7 @@ export function MonthlyBars(props: {
           {pendingIndex >= 0 && (
             <line
               class="bars-divider"
+              data-moves
               x1={dividerAt(view, scene)}
               x2={dividerAt(view, scene)}
               y1={PAD.top}
@@ -395,6 +397,7 @@ export function MonthlyBars(props: {
           </g>
           <TimeAxis group={axis.group} labels={axis.labels} y={drawing - 6} />
         </svg>
+        <MovingCanvas />
         <AxisVeil axis={valueAxis.group} hidden={hidden} label={labelOf} />
         <ReadingFade as="div" show={pill !== null} from={readFrom}>
           {pill !== null && shown !== undefined && (

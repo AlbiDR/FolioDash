@@ -136,6 +136,7 @@ What a line chart shows. These are core: no gain in speed or simplicity is worth
 - **UI-59. Every period follows the same rules.** Nothing is hidden or changed because a period is long. _Tested._
 - **UI-60. The shading stays:** the color under the line, and the line quieter where less is known, with one tone between two points of a week or month. _Tested._
 - **UI-61. Before a chart is rebuilt, it is compared with the released one** on every chart, period and step, and every difference is shown to the owner. _By eye._
+- **UI-62. A moving chart keeps its own timer.** In Safari a worker draws every moving chart on a timer that belongs to it alone, because that is the only way past Safari's 60 pictures a second. It is separate on purpose and is never merged into a shared timer, moved to the page or put on `requestAnimationFrame`. Neither it nor its test (`charts/worker/own-timer.test.ts`) changes without the owner's yes. _Tested._
 
 ## 13. When you change something
 

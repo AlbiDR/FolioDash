@@ -16,7 +16,12 @@ const LINE_WIDTH = 2;
  * every picture, which cost a chart on its way to another period some of its frames. Each layer adds the same share of
  * strength, so where all of them lie the picture is whole, and only then is it cut to the fill, faded and colored.
  */
-export function drawShade(context: CanvasRenderingContext2D, picture: ShadePicture, width: number, height: number) {
+export function drawShade(
+  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  picture: ShadePicture,
+  width: number,
+  height: number,
+) {
   const { shade, line, color } = picture;
   const all = (paint: string | CanvasGradient, how: GlobalCompositeOperation): void => {
     context.globalCompositeOperation = how;
@@ -43,7 +48,7 @@ export function drawShade(context: CanvasRenderingContext2D, picture: ShadePictu
 }
 
 /** Half of a picture at 60 a second. With a graphics chip a trial takes 2 to 6 ms, without one 16 to 32 (2026-12-31). */
-const QUICK_MS = 8;
+export const QUICK_MS = 8;
 /** The page has opened and its first drawing rests by then. */
 const TRIAL_AFTER_MS = 2000;
 /** As large as a chart, with edges as long as a line of many points. */
@@ -63,6 +68,19 @@ function trialPicture(): ShadePicture {
     line: `M${edge(0.3)}`,
     color: "black",
   };
+}
+
+/** How long a worker takes for one shading, which chart-worker.ts asks once. */
+export function trialMilliseconds(canvas: OffscreenCanvas): number {
+  const { width, height } = TRIAL;
+  const context = canvas.getContext("2d");
+  if (context === null) return Infinity;
+  if (canvas.width !== width * 2) [canvas.width, canvas.height] = [width * 2, height * 2];
+  context.setTransform(2, 0, 0, 2, 0, 0);
+  const start = performance.now();
+  drawShade(context, trialPicture(), width, height);
+  context.getImageData(0, 0, 1, 1);
+  return performance.now() - start;
 }
 
 /** Whether the canvas is quick on this device; null until it has been tried. */

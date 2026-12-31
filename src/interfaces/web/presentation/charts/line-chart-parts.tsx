@@ -365,3 +365,8 @@ export function PlotClip(props: {
     </clipPath>
   );
 }
+
+/** The canvas a worker draws a moving chart on in Safari (worker/hand-over.ts), beside the chart's own drawing. */
+export function MovingCanvas(): JSX.Element {
+  return <canvas class="chart-moving" width={0} height={0} aria-hidden="true" />;
+}

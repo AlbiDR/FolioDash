@@ -1,8 +1,10 @@
 import type { RefObject } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import { type AxisPair, type AxisRide, copyAxes, type DatePlaces, rideAxes } from "./axis-ride";
 import { type ChartView, viewAt, zoomTime } from "./chart-view";
+import { handOver, prepareWorker, type StandIn } from "../worker/hand-over";
+import type { Picture } from "../worker/messages";
 
 /** How far outside the screen a chart still counts as seen, so it is drawn before its first pixel shows. */
 const NEAR = "200px";
@@ -38,6 +40,8 @@ export interface SceneDrawing<Scene> {
   mix(before: Scene, to: Scene, share: number): Scene;
   /** Draws `to` in `view`; with `change`, on the way from what was before. */
   paint(root: SVGGElement, to: Scene, view: ChartView, change: SceneChange<Scene> | null): void;
+  /** The change with how the chart looks, for a worker to draw it in Safari (worker/hand-over.ts). */
+  picture(root: SVGGElement, before: Scene, to: Scene): Picture;
   /** Where the labels of the date axis stand, for a chart that does not name them by their time. */
   dates?(before: Scene, to: Scene): DatePlaces;
 }
@@ -48,6 +52,7 @@ interface Moving<Scene> {
   readonly before: Scene;
   readonly axes: AxisRide | null;
   readonly clock: Animation;
+  readonly standIn: StandIn | null;
   frame: number;
 }
 
@@ -101,6 +106,7 @@ export function useViewMotion<Scene>(options: {
     moving.current = null;
     cancelAnimationFrame(now.frame);
     now.axes?.end();
+    now.standIn?.end();
     if (layer.current !== null) motion.stop(layer.current);
     options.frame.current?.removeAttribute("clip-path");
   };
@@ -113,7 +119,8 @@ export function useViewMotion<Scene>(options: {
     if (now !== null && now.clock.playState !== "running") end();
     const still = moving.current;
     const view = still === null ? to.view : viewAt(still.from, to.view, share);
-    drawing.paint(root, to.scene, view, still === null ? null : { before: still.before, share });
+    if (still?.standIn?.covers() !== true)
+      drawing.paint(root, to.scene, view, still === null ? null : { before: still.before, share });
     still?.axes?.at(view, share);
     shown.current = { view, scene: still === null ? to.scene : drawing.mix(still.before, to.scene, share) };
   };
@@ -159,13 +166,21 @@ export function useViewMotion<Scene>(options: {
         const views = { from: last.view, to: view };
         // Labels copied while amounts were hidden say the mask alone, so they may fade as any other.
         const axes = rideAxes(live, copied.axes, views, !hidden || copied.hidden, drawing.dates?.(last.scene, scene));
-        moving.current = { from: last.view, before: last.scene, axes, clock, frame: 0 };
+        const picture = (): Picture => drawing.picture(root, last.scene, scene);
+        const change = { from: last.view, view, picture };
+        const standIn = near.current ? handOver(root, clock, options.clip, change) : null;
+        moving.current = { from: last.view, before: last.scene, axes, clock, standIn, frame: 0 };
         tick();
         return;
       }
     }
     if (!same || moving.current !== null) paint();
+    const now = moving.current;
+    now?.standIn?.again({ from: now.from, view, picture: () => drawing.picture(root, now.before, scene) });
   });
+  // The chart may come after its card, when there is something to draw.
+  const drawn = scene !== null;
+  useEffect(() => prepareWorker(layer.current), [drawn]);
   useLayoutEffect(() => {
     wasHidden.current = hidden;
     if (hidden) moving.current?.axes?.dropGhosts();

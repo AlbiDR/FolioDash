@@ -131,7 +131,8 @@ src/
         │   │   ├── motion/
         │   │   ├── plot/
         │   │   ├── share/
-        │   │   └── sizing/
+        │   │   ├── sizing/
+        │   │   └── worker/
         │   ├── figures/
         │   ├── fund-fields/
         │   ├── privacy/

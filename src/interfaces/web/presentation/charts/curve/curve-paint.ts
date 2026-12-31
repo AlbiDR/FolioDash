@@ -99,9 +99,9 @@ export function curveParts(root: Element): CurveParts {
  * One touch of a round pen as wide as the dot. Measured on 2,000 moving dots with Chrome slowed four times, it takes 60%
  * less work than the outline of a circle. The hundredth of a pixel keeps WebKit from drawing each touch as a shape of its own.
  */
-const touch = (x: number, y: number): string => `M${x.toFixed(2)},${y.toFixed(2)}h.01`;
+export const touch = (x: number, y: number): string => `M${x.toFixed(2)},${y.toFixed(2)}h.01`;
 
-const circle = (x: number, y: number, r: number): string => {
+export const circle = (x: number, y: number, r: number): string => {
   const across = (r * 2).toFixed(2);
   const reach = `${r.toFixed(2)},${r.toFixed(2)}`;
   return `M${(x - r).toFixed(2)},${y.toFixed(2)}a${reach} 0 1,0 ${across},0a${reach} 0 1,0 -${across},0`;
@@ -111,7 +111,7 @@ const circle = (x: number, y: number, r: number): string => {
 const GONE = 8;
 
 /** How much of its size a mark has: whole on the plot, and shrinking away just outside it instead of being cut there. */
-function sizeAt(x: number, { plot }: ChartView): number {
+export function sizeAt(x: number, { plot }: ChartView): number {
   const outside = Math.max(plot.left - x, x - plot.left - plot.width, 0);
   return Math.max(0, 1 - Math.max(0, outside - 0.01) / GONE);
 }
@@ -140,7 +140,7 @@ type DotGroups = Readonly<Record<DotGroup, readonly Dot[]>>;
 /** The groups of a line's dots, which are the same on every frame of a change. */
 const grouped = new WeakMap<readonly Dot[], { readonly before: readonly Dot[]; readonly groups: DotGroups }>();
 
-function dotGroups(dots: readonly Dot[], before: readonly Dot[]): DotGroups {
+export function dotGroups(dots: readonly Dot[], before: readonly Dot[]): DotGroups {
   const known = grouped.get(dots);
   if (known?.before === before) return known.groups;
   const own = new Set(dots.map(({ time }) => time));
@@ -160,6 +160,28 @@ function dotGroups(dots: readonly Dot[], before: readonly Dot[]): DotGroups {
  */
 const SAME_PLACE = 0.5;
 
+/** The dots of a group as a view shows them, by kind, each with how much of its size it has. */
+export function placedDots(
+  dots: readonly Dot[],
+  curve: DailyCurve,
+  view: ChartView,
+  moving: boolean,
+): Readonly<Record<DotKind, readonly { readonly x: number; readonly y: number; readonly size: number }[]>> {
+  const { x, y } = placedIn(view);
+  const placed: Record<DotKind, { x: number; y: number; size: number }[]> = { estimate: [], market: [], statement: [] };
+  for (const { time, value, kind } of dots) {
+    const across = x(time);
+    const size = sizeAt(across, view);
+    if (size === 0) continue;
+    // While the line changes shape its points stay on it.
+    const down = y(moving ? (curveValue(curve, time) ?? value) : value);
+    const last = placed[kind].at(-1);
+    if (last !== undefined && Math.hypot(across - last.x, down - last.y) < SAME_PLACE) continue;
+    placed[kind].push({ x: across, y: down, size });
+  }
+  return placed;
+}
+
 function paintDots(
   parts: LineParts,
   { id, dots, curve }: CurveLine,
@@ -168,7 +190,6 @@ function paintDots(
   change: Change | null,
 ): void {
   if (parts.dots.size === 0) return;
-  const { x, y } = placedIn(view);
   const before = change === null ? dots : (change.before.lines.find((line) => line.id === id)?.dots ?? []);
   const groups = dotGroups(dots, before);
   const share = change?.share ?? 1;
@@ -176,21 +197,13 @@ function paintDots(
   const passing: Record<DotKind, string> = { estimate: "", market: "", statement: "" };
   for (const group of DOT_GROUPS) {
     const paths: Record<DotKind, string> = { estimate: "", market: "", statement: "" };
-    const last: Record<DotKind, readonly [number, number] | null> = { estimate: null, market: null, statement: null };
-    for (const { time, value, kind } of groups[group]) {
-      const across = x(time);
-      const size = sizeAt(across, view);
-      if (size === 0) continue;
-      // While the line changes shape its points stay on it.
-      const down = y(change === null ? value : (curveValue(curve, time) ?? value));
-      const drawn = last[kind];
-      if (drawn !== null && Math.hypot(across - drawn[0], down - drawn[1]) < SAME_PLACE) continue;
-      last[kind] = [across, down];
-      // A dot that shrinks away past an edge has a size of its own, which a pen has not.
-      if (size === 1) paths[kind] += touch(across, down);
-      else passing[kind] += circle(across, down, sizes[kind].radius * size * strength[group]);
-    }
+    const placed = placedDots(groups[group], curve, view, change !== null);
     for (const kind of DOT_KINDS) {
+      for (const { x, y, size } of placed[kind]) {
+        // A dot that shrinks away past an edge has a size of its own, which a pen has not.
+        if (size === 1) paths[kind] += touch(x, y);
+        else passing[kind] += circle(x, y, sizes[kind].radius * size * strength[group]);
+      }
       const { radius, edge } = sizes[kind];
       for (const [part, width] of [
         ["edge", radius * 2 + edge],

@@ -39,7 +39,7 @@ All four line charts are drawn this way: Performance, Value of each fund, and Pe
 
 ### The monthly bars (2026-12-31)
 
-The bars move as the lines do, by the same hook (`motion/use-view-motion.ts`), and no other way of moving a chart is left. What differs is only the drawing (`plot/bar-drawing.ts`): a month has a place that counts along the whole history, so it is the same in every period, and `barPath` draws its bar in a view, at rest and on every frame. Until this day a bar was a picture stretched by a transform between up to 24 sampled views, which squashed its round end on the way; now its corners and its gap to the zero line keep their size.
+The bars move as the lines do, by the same hook (`motion/use-view-motion.ts`), and no other way of moving a chart is left. What differs is only the drawing (`plot/bar-drawing.ts`, moved by `plot/bar-scene-drawing.ts`): a month has a place that counts along the whole history, so it is the same in every period, and `barPath` draws its bar in a view, at rest and on every frame. Until this day a bar was a picture stretched by a transform between up to 24 sampled views, which squashed its round end on the way; now its corners and its gap to the zero line keep their size.
 
 - Months that leave are drawn in `.bars-leaving` until the change ends and go on past the edge. Months that come enter from there. The divider goes along.
 - The labels of both axes ride as on the line charts (`motion/axis-ride.ts`). The zero line goes with its value, because both periods have it as their baseline; the foot of a line chart, which has another value in each period, stays.
@@ -47,6 +47,25 @@ The bars move as the lines do, by the same hook (`motion/use-view-motion.ts`), a
 - Labels copied while amounts are hidden hold the mask alone, so they fade like any other, on the line charts too. Copies with amounts go at once when amounts are hidden.
 
 Compared with the version before on every range, in Chrome and WebKit, wide and narrow: at rest every bar, label and line is the same to a thousandth of a unit.
+
+### 120 pictures a second in Safari (2026-12-31)
+
+Safari holds a page to 60 pictures a second on a screen that shows 120, so a moving chart looked choppy there and smooth in Chrome. Filmed on a Mac with that limit on (WebKit 27.4), a plain moving box reached:
+
+| Drawn by                                                       | Pictures a second |
+| -------------------------------------------------------------- | ----------------- |
+| The page, on `requestAnimationFrame` or on a timer             | 58 to 60          |
+| A worker's canvas, on the worker's own `requestAnimationFrame` | 58                |
+| **A worker's canvas, on a timer of its own**                   | **119 to 120**    |
+
+So a worker draws every chart that moves, the lines with their shading and dots and the monthly bars, on a canvas over the chart (`presentation/charts/worker/`). It is one way for all of them: `motion/use-view-motion.ts` hands a change over, and `lines-canvas.ts` and `bars-canvas.ts` draw it with the same shapes the page uses. The chart's own drawing waits unseen and takes its place back at the end. The axes and labels stay on the page.
+
+- **The timer is separate on purpose (UI-62).** A shared timer or `requestAnimationFrame` looks tidier and brings the choppiness back. `worker/own-timer.test.ts` fails when somebody tries it. That test is not loosened, and neither changes without the owner's yes.
+- **The two drawings lie on the same pixels of the screen.** Half a pixel between them, or a fade on the element that is hidden, is seen as a twitch at the end. Both happened in the trial.
+- **Each chart has its own worker and timer.** With one for all three charts of the Portfolio page, the bars and the fund lines had a picture every 16 ms; with one each, every 9 to 11.
+- **A look on its way goes along.** A line that steps back while another is picked fades in the worker as it does on the page (`look.ts`).
+- **The page draws by itself** in every other browser, until the worker has answered, on a device where the worker is slow, and when the worker fails.
+- Safari does not document this. If it closes the way, the charts fall back to 60.
 
 ## Decision
 

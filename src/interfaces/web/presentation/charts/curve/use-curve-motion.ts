@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import type { ChartGeometry } from "../line-chart-geometry";
 import { viewOf } from "../motion/chart-view";
 import { type SceneDrawing, useViewMotion } from "../motion/use-view-motion";
+import { linesPicture } from "../worker/lines-look";
 import { type CurveParts, type CurveScene, curveParts, mixedScene, paintCurve, placeMarks } from "./curve-paint";
 
 /** Draws curves in one chart, and remembers the parts of the page it draws them with. */
@@ -10,6 +11,7 @@ function createCurveDrawing(): SceneDrawing<CurveScene> {
   return {
     compare: (before, to) => (before === to ? "same" : "moves"),
     mix: mixedScene,
+    picture: linesPicture,
     paint(root, to, view, change) {
       if (parts?.root !== root || parts.scene !== to) parts = { root, scene: to, found: curveParts(root) };
       paintCurve(parts.found, change === null ? to : mixedScene(change.before, to, change.share), view, change);
