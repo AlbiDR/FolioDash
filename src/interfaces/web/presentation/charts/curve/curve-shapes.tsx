@@ -49,6 +49,12 @@ export function CurveShapes(props: {
           <path class="area-fill" style={{ fill: `url(#${fade})` }} />
         </g>
       )}
+      {/* Stands in for the shading while the view moves (plot/moving-shade.ts). */}
+      {props.filled && (
+        <foreignObject class="area-moving" display="none">
+          <canvas width={0} height={0} />
+        </foreignObject>
+      )}
       <path
         class="line filled-shape"
         data-curve={props.series}

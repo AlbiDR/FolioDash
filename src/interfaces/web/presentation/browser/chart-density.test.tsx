@@ -236,9 +236,19 @@ it("starts the color under the line at the line's lower edge, still and on the w
   draw("1M", 240, "day");
   await takeOff();
   await at(0.4);
-  const [movingCut, movingLine] = cutAndLine();
+  const [, movingLine] = cutAndLine();
   expect(movingLine).not.toEqual(stillLine);
-  expect(movingCut).toEqual(movingLine);
+  // On the way the color is on a canvas (plot/moving-shade.ts), so its pixels are read: none in the line, some below it.
+  const line = layer().querySelector("path.line") as SVGPathElement;
+  const canvas = layer().querySelector(".area-moving canvas") as HTMLCanvasElement;
+  const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+  const scale = context.getTransform().a;
+  const strength = (x: number, y: number): number =>
+    context.getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1).data[3] ?? 0;
+  const middle = line.getTotalLength() / 2;
+  const places = Array.from({ length: 40 }, (_, index) => line.getPointAtLength(middle + index * 2));
+  expect(Math.max(...places.map(({ x, y }) => strength(x, y)))).toBeLessThan(8);
+  expect(Math.max(...places.map(({ x, y }) => strength(x, y + 4)))).toBeGreaterThan(40);
 });
 
 it("gives the value labels their own room once the page has loaded, drawn before its styles were there or not", async () => {

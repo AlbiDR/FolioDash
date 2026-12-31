@@ -1,4 +1,5 @@
 import { areaShade, sideStops, STRONGEST } from "../plot/area-shade";
+import { drawShade, lowerShade, raiseShade, type ShadeStand } from "../plot/moving-shade";
 import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
 import { type ChartView, placedIn } from "../motion/chart-view";
@@ -58,6 +59,7 @@ interface LineParts {
 
 /** The elements of a drawing, looked up once for each layer that is rendered. */
 export interface CurveParts {
+  readonly root: Element;
   readonly lines: ReadonlyMap<string, LineParts>;
   readonly strength: Element | null;
   readonly strengthStops: readonly Element[];
@@ -75,6 +77,7 @@ export function curveParts(root: Element): CurveParts {
       [...within.querySelectorAll(`[${attribute}]`)].map((node) => [node.getAttribute(attribute) as string, node]),
     );
   return {
+    root,
     lines: new Map(
       [...named(root, "data-series")].map(([id, series]) => [
         id,
@@ -167,9 +170,23 @@ function paintRings(
   }
 }
 
-function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, foot: number): void {
+/** The canvas in place of the shading, for each chart whose view is moving. */
+const raised = new WeakMap<Element, ShadeStand>();
+
+function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, foot: number, moving: boolean): void {
+  const { root } = parts;
   if (parts.fill === null) return;
   const shade = areaShade(drawing.areas, drawing.shape, foot);
+  const stand = raised.get(root) ?? (moving ? raiseShade(root) : null);
+  if (moving && stand !== null) {
+    raised.set(root, stand);
+    const { context, color, size } = stand;
+    if (shade === null) context.clearRect(0, 0, size.width, size.height);
+    else drawShade(context, { shade, line: drawing.line, color }, size.width, size.height);
+    return;
+  }
+  if (stand !== null) lowerShade(stand);
+  raised.delete(root);
   parts.layers.forEach((layer, index) => {
     put(layer, "d", shade?.layers[index] ?? "");
   });
@@ -185,21 +202,29 @@ function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, 
 }
 
 /** What the lines of a drawing were last drawn from: while it is the same, only the rings can have changed. */
-const drawnFrom = new WeakMap<CurveParts, { readonly scene: CurveScene; readonly view: string }>();
+const drawnFrom = new WeakMap<
+  CurveParts,
+  {
+    readonly scene: CurveScene;
+    readonly view: string;
+    readonly moving: boolean;
+  }
+>();
 
-/** Draws a scene in a view: the same way at rest and on every frame of a change. */
+/** Draws a scene in a view, at rest and on every frame of a change, where only the shading is laid another way. */
 export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView, change: Change | null): void {
   const { plot } = view;
   const place = JSON.stringify(view);
+  const moving = change !== null;
   const before = drawnFrom.get(parts);
-  if (before?.scene === scene && before.view === place) {
+  if (before?.scene === scene && before.view === place && before.moving === moving) {
     for (const line of scene.lines) {
       const own = parts.lines.get(line.id);
       if (own !== undefined && line.shows === "value") paintRings(own, line, scene.radius, view, change);
     }
     return;
   }
-  drawnFrom.set(parts, { scene, view: place });
+  drawnFrom.set(parts, { scene, view: place, moving });
   let first: CurveLine | null = null;
   for (const line of scene.lines) {
     const own = parts.lines.get(line.id);
@@ -213,7 +238,7 @@ export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView
     const drawing = drawCurve(line.curve, view, scene.floor, shaded);
     put(own.line, "d", drawing.line);
     paintRings(own, line, scene.radius, view, change);
-    if (shaded) paintShading(parts, drawing, plot.top + plot.height);
+    if (shaded) paintShading(parts, drawing, plot.top + plot.height, moving);
     first ??= line;
   }
   const strength = parts.strength === null || first === null ? null : curveStrength(first.curve, view);
