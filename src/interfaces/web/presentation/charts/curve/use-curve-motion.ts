@@ -2,7 +2,7 @@ import type { RefObject } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../../shared/motion/animate";
 import type { ChartGeometry } from "../line-chart-geometry";
-import { type ChartView, viewAt, viewOf } from "../motion/geometry-morph";
+import { type ChartView, viewAt, viewOf, zoomTime } from "../motion/geometry-morph";
 import { type AxisPair, type AxisRide, copyAxes, rideAxes } from "./axis-ride";
 import { type CurveParts, type CurveScene, curveParts, mixedScene, paintCurve, placeMarks } from "./curve-paint";
 
@@ -128,7 +128,9 @@ export function useCurveMotion(options: {
       // period moves no date and no axis, only the line to its new points, so it takes the time of a changed state.
       const still = sameView(last.view, view);
       const pace = still ? (["--time-state", "--ease-state"] as const) : (["--time-arrival", "--ease-morph"] as const);
-      const clock = motion.play(root, [{}, {}], timingFrom(getComputedStyle(root), ...pace));
+      const timing = timingFrom(getComputedStyle(root), ...pace);
+      const duration = timing.duration * zoomTime(last.view, view);
+      const clock = motion.play(root, [{}, {}], { ...timing, duration });
       if (clock !== null) {
         options.frame.current?.setAttribute("clip-path", `url(#${options.clip})`);
         const live = { value: options.axes.value.current, time: options.axes.time.current };

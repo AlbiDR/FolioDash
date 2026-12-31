@@ -99,6 +99,20 @@ export function viewAt(from: ChartView, to: ChartView, progress: number): ChartV
   };
 }
 
+/** A zoom up to this many times takes the usual time. */
+const SHORT_ZOOM = 4;
+/** The most a long zoom adds to the usual time, as a share of it. */
+const MOST_LONGER = 0.3;
+
+/**
+ * How many times the usual time a change of period takes. A month that opens onto years passes far more on its way than
+ * one that opens onto a quarter, so it is given a little longer, and every frame moves it less (owner, 2026-12-31).
+ */
+export function zoomTime(from: ChartView, to: ChartView): number {
+  const zoom = Math.abs(Math.log((to.time[1] - to.time[0]) / (from.time[1] - from.time[0])));
+  return 1 + Math.min(MOST_LONGER, Math.max(0, zoom - Math.log(SHORT_ZOOM)) * 0.12);
+}
+
 /** The most views a camera is sampled at; each is one keyframe that every moving part of the chart shares. */
 const MOST_VIEWS = 24;
 

@@ -1,7 +1,7 @@
 import { createMotion, type Motion, timingFrom } from "../../../shared/motion/animate";
 import { barReach, barWidthIn, ZERO_GAP } from "../plot/bar-shape";
 import { type AxisFlight, type AxisGroups, flyAxes, placeLeaving } from "./camera-axes";
-import { cameraViews, type ChartView, isIdentity, mapTo, viewAlong } from "./geometry-morph";
+import { cameraViews, type ChartView, isIdentity, mapTo, viewAlong, zoomTime } from "./geometry-morph";
 
 /**
  * The bars as one render draws them. The view counts time in slots, one band wide: slot 0 is the drawing's first month.
@@ -166,7 +166,8 @@ export function createBarMorph(parts: () => BarParts | null, motion: Motion = cr
 
       const { svg, layer, id } = now;
       const views = cameraViews(from, to);
-      const timing = timingFrom(getComputedStyle(svg), "--time-arrival", "--ease-morph");
+      const usual = timingFrom(getComputedStyle(svg), "--time-arrival", "--ease-morph");
+      const timing = { ...usual, duration: usual.duration * zoomTime(from, to) };
       const moving: Element[] = [];
       const play = (element: Element, transformIn: (view: ChartView) => string): Animation | null => {
         moving.push(element);

@@ -5,6 +5,7 @@ import {
   cameraViews,
   isIdentity,
   mapAlong,
+  zoomTime,
   mapTo,
   viewAlong,
   viewAt,
@@ -168,5 +169,19 @@ describe("the camera between two periods", () => {
     expect(seen.x).toBeCloseTo(drawn.x, 6);
     expect(seen.y).toBeCloseTo(drawn.y, 6);
     expect(isIdentity(mapAlong(views, long, 1))).toBe(true);
+  });
+});
+
+describe("zoomTime", () => {
+  const plot = { left: 0, top: 0, width: 300, height: 100 };
+  const days = (count: number): ChartView => ({ time: [1000 - count, 1000], value: [0, 1], plot });
+
+  it("gives a long jump a little longer, the same both ways, and a short one the usual time", () => {
+    expect(zoomTime(days(30), days(91))).toBe(1);
+    expect(zoomTime(days(30), days(30))).toBe(1);
+    const long = zoomTime(days(30), days(900));
+    expect(long).toBeGreaterThan(1.2);
+    expect(zoomTime(days(900), days(30))).toBeCloseTo(long, 9);
+    expect(zoomTime(days(7), days(5000))).toBe(1.3);
   });
 });
