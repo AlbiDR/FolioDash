@@ -10,8 +10,8 @@ import type { ChartSeries } from "./line-chart-geometry";
 /** What a line chart is given (line-chart.tsx). */
 export interface LineChartProps {
   readonly id: string;
-  /** `always` puts a ring on every plotted point, for a chart whose reader chooses the granularity. Default: only a short history. */
-  readonly rings?: "auto" | "always";
+  /** `always` puts a dot on every plotted point, for a chart whose reader chooses the granularity. Default: only a short history. */
+  readonly dots?: "auto" | "always";
   readonly title: string;
   /** Presentation cue for a changed period; plotted observations update immediately. */
   readonly updateKey?: string;
@@ -25,7 +25,7 @@ export interface LineChartProps {
   readonly range?: ChartRangeChoice;
   /** What one point stands for, offered where a month holds several statements; shown with the line choice. */
   readonly interval?: ChartIntervalChoice;
-  /** One point stands for a day, so every day with a statement or a published price is one, and carries a ring. */
+  /** One point stands for a day, so every day is one and carries a dot. */
   readonly marksDays?: boolean;
   /** A line of figures under the range, about the period it shows. */
   readonly periodFigures?: ComponentChildren;
@@ -42,7 +42,7 @@ export interface LineChartProps {
   readonly estimateObservations?: readonly ChartSeries[];
   /**
    * True at a time when the chart's subject is not held at all (a fund sold out, before it is bought again). Such a time
-   * is named "No holding" in place of its kind, carries no ring, and shows no values where it is read: the lines run
+   * is named "No holding" in place of its kind, carries no dot, and shows no values where it is read: the lines run
    * through it, but there is nothing to say about it.
    */
   readonly idleAt?: (time: number) => boolean;

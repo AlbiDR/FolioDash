@@ -76,9 +76,9 @@ async function settled(): Promise<void> {
   for (let count = 0; count < 100 && host.querySelector(".chart-lines[clip-path]") !== null; count += 1) await wait(20);
   await wait(50);
 }
-const rings = (kind: string): number =>
-  [...host.querySelectorAll(`[data-ring$="-${kind}"]`)].reduce(
-    (count, ring) => count + (ring.getAttribute("d") ?? "").split("M").length - 1,
+const dots = (kind: string): number =>
+  [...host.querySelectorAll(`[data-dot$="-${kind}-edge"]`)].reduce(
+    (count, dot) => count + (dot.getAttribute("d") ?? "").split("M").length - 1,
     0,
   );
 const lastDate = (): number => {
@@ -86,27 +86,51 @@ const lastDate = (): number => {
   return labels.at(-1)?.getBoundingClientRect().left ?? NaN;
 };
 
-it("rings every known day by Day, only the points by Week, and never an estimate, however long the period", async () => {
+it("marks every day by Day, and says which value is a price and which an estimate, however long the period", async () => {
   for (const [days, updateKey] of [
     [7, "1W"],
     [91, "3M"],
     [1200, "All"],
   ] as const) {
-    const chart = history(days);
-    await draw(chart, "day", updateKey);
+    await draw(history(days), "day", updateKey);
     await settled();
-    // The priced day. Both ends of the line have solid dots of their own.
-    expect(rings("statement"), updateKey).toBe(1);
+    // The two statements are the ends of the line, which have solid dots of their own.
+    expect(dots("statement"), updateKey).toBe(0);
+    expect(dots("market"), updateKey).toBe(1);
+    // Every other day, except where two of them would stand in one place.
+    if (days < 1200) expect(dots("estimate"), updateKey).toBe(days - 2);
+    else expect(dots("estimate"), updateKey).toBeGreaterThan(500);
+    expect(dots("estimate"), updateKey).toBeLessThan(1200);
     expect(host.querySelectorAll("circle.is-first"), updateKey).toHaveLength(1);
-    expect(host.querySelectorAll('[data-ring$="-estimate"]')).toHaveLength(0);
   }
-  await draw(history(7), "week", "1W");
-  await settled();
-  expect(rings("statement")).toBe(0);
-  expect(host.querySelectorAll("circle.is-first")).toHaveLength(1);
 });
 
-it("draws another line for another step, and keeps every ring on it on the way there", async () => {
+it("marks only the points of the step by Week, an estimate and a price each with its own dot", async () => {
+  const whole = history(28);
+  const curve = whole.curves.get("value") as DailyCurve;
+  const point = (day: number, more: object) => ({ time: at(day), value: curve.value[day] as number, ...more });
+  const points = [
+    point(0, {}),
+    point(7, { role: "estimate", detail: "Estimated" }),
+    point(14, { role: "estimate", detail: "Market" }),
+    point(21, { role: "close" }),
+    point(28, {}),
+  ];
+  await draw({ ...whole, series: [{ id: "value", label: "Value", points }] }, "week", "1M");
+  await settled();
+  expect([dots("estimate"), dots("market"), dots("statement")]).toEqual([1, 1, 1]);
+});
+
+it("runs through the days on which nothing is held with no dot", async () => {
+  const chart = history(28);
+  const series = chart.series.map((entry) => ({ ...entry, idle: [{ from: at(10), to: at(19) }] }));
+  await draw({ ...chart, series }, "day", "1M");
+  await settled();
+  expect(dots("market")).toBe(1);
+  expect(dots("estimate")).toBe(26 - 10);
+});
+
+it("draws another line for another step, and keeps every dot on it on the way there", async () => {
   const chart = history(7);
   const daily = chart.curves.get("value") as DailyCurve;
   // By Week the priced day is no point, so the line goes straight past it.
@@ -122,11 +146,9 @@ it("draws another line for another step, and keeps every ring on it on the way t
     drawings.add(line().getAttribute("d") ?? "");
     const length = line().getTotalLength();
     const places = Array.from({ length: 800 }, (_, at) => line().getPointAtLength((length * at) / 799));
-    for (const ring of host.querySelectorAll("[data-ring]"))
-      for (const [, x = "", y = "", reach = ""] of (ring.getAttribute("d") ?? "").matchAll(
-        /M([\d.]+),([\d.]+)a([\d.]+)/gu,
-      )) {
-        const [cx, cy] = [Number(x) + Number(reach), Number(y)];
+    for (const dot of host.querySelectorAll('[data-dot$="-edge"]'))
+      for (const [, x, y] of (dot.getAttribute("d") ?? "").matchAll(/M([\d.]+),([\d.]+)h/gu)) {
+        const [cx, cy] = [Number(x), Number(y)];
         expect(Math.min(...places.map((place) => Math.hypot(place.x - cx, place.y - cy)))).toBeLessThan(1);
       }
     await new Promise(requestAnimationFrame);

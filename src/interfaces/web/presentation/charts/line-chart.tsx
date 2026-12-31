@@ -145,6 +145,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
     zeroFloor && fit === undefined,
     props.idleAt,
     props.marksDays,
+    namesOneLine,
   );
   useCurveMotion({
     layer: seriesLayer,
@@ -383,7 +384,7 @@ export function LineChart(props: LineChartProps): JSX.Element {
                   hidden={hidden}
                   picked={fit ?? picked}
                   many={namesOneLine}
-                  {...(props.rings === undefined ? {} : { rings: props.rings })}
+                  {...(props.dots === undefined ? {} : { dots: props.dots })}
                   {...(props.idleAt === undefined ? {} : { idleAt: props.idleAt })}
                 />
               </g>

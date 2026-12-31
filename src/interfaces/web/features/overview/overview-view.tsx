@@ -167,7 +167,7 @@ export function OverviewView(props: {
             fillHeight
             updateKey={`${props.range}${market === undefined ? "" : " market"}`}
             title="Performance"
-            rings="always"
+            dots="always"
             note={`Portfolio value against net invested.${step.note}`}
             range={{
               value: props.range,

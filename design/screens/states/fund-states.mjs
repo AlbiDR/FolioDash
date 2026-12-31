@@ -30,7 +30,7 @@ const TECH = [["Fund value", "0,00€"], ["Net invested", "0,00€", true]], TEC
 // A split, drawn by hand: the demo funds have none. The line stops and starts again, because the prices are of different shares.
 const SPLIT = {
   value: ["M8,38C40,36 70,30 100,29", "M146,118C176,116 200,110 228,108C246,107 262,104 276,102"],
-  rings: [[8, 38, 4], [54, 33, 4], [100, 29, 4], [146, 118, 4], [192, 112, 4], [228, 108, 4], [276, 102, 4.5]], diamonds: [],
+  rings: [[8, 38, 4], [54, 33, 4], [100, 29, 4], [146, 118, 4], [192, 112, 4], [228, 108, 4], [276, 102, 4.5]], points: [[54, 33, "statement"], [100, 29, "statement"], [192, 112, "statement"], [228, 108, "statement"]], diamonds: [],
   ticks: [[172, "0"], [118.67, "5"], [65.33, "10"], [12, "15"]], left: 8, right: 276, xlabels: [[54, "Aug 26"], [146, "Oct 26"], [228, "Nov 26"]],
 };
 const split = (hidden, says) => (p, c) => chart(p, "Value per share", [["Value per share", "6,56€"]], SPLIT, { ...size(c), says: says ?? `Your shares changed with no money moved on 31 October 2026${hidden ? "" : " (100 → 200)"}, so the line starts again there.` });

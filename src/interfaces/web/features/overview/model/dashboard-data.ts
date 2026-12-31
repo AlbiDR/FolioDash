@@ -8,7 +8,7 @@ import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
 import { type ChartRange, isWeeks, pricedTo, type RangeWindow, rangeWindow } from "./chart/chart-range";
-import { fundPoints } from "./chart/fund-lines";
+import { fundPoints, idleRuns } from "./chart/fund-lines";
 import type { Granularity } from "./chart/chart-points";
 import { fundColors } from "./fund-colors";
 import { memoizeLast } from "../../../shared/memo";
@@ -215,7 +215,8 @@ export function computeFundSeries(
       id: fund.isin,
       label: fund.name,
       fundColor: colors.get(fund.isin),
-      // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted).
+      // A sold fund is drawn at zero until it is bought again (OverviewFund.plotted), with no dot on the way.
+      idle: idleRuns(dates, fund.plotted?.idle ?? []),
       points: points.value,
     })),
   ];

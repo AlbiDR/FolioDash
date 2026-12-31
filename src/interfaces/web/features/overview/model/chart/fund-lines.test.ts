@@ -78,3 +78,15 @@ it("keeps every statement, without prices, for the whole history", () => {
     ["12-15", 10.1],
   ]);
 });
+
+it("says which points are published prices, so each has the dot of one", () => {
+  const window = { from: "2026-12-01" as IsoDate, start: 1 };
+  const { value } = fundPoints(model, fund(cents(900, 900)), window, "day", true);
+  expect(value.map(({ time, detail }) => [new Date(time).toISOString().slice(5, 10), detail])).toEqual([
+    ["12-04", "Market"],
+    ["12-09", "Market"],
+    ["12-15", undefined],
+    ["12-22", "Market"],
+    ["12-29", "Market"],
+  ]);
+});

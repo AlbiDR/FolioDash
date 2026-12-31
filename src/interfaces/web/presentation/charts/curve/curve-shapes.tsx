@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
 import { gray } from "../plot/area-shading";
 import { LAYER_LIGHT, SIDE_FADE } from "../plot/area-shade";
-import { RING_GROUPS, RING_KINDS, STRENGTH_OFFSETS } from "./curve-paint";
+import { DOT_KINDS } from "../plot/chart-marks";
+import { DOT_GROUPS, STRENGTH_OFFSETS } from "./curve-paint";
 
 /**
  * The elements a value line is drawn with, all empty: `paintCurve` writes every path and color stop, at rest and on every
@@ -65,16 +66,26 @@ export function CurveShapes(props: {
   );
 }
 
-/** The rings on the points of the chosen step. Those of one kind are one path, however many they are. */
-export function CurveRings(): JSX.Element {
+/**
+ * The dots on the points of the chosen step. Those of one kind are one path, however many they are, and a surer kind lies
+ * over a less sure one. A pen as wide as the dot draws its edge and a finer one its fill; a statement is all one color, so
+ * it has one. The dots passing an edge of the plot are apart, because each has a size of its own.
+ */
+export function CurveDots(): JSX.Element {
   return (
     <>
-      {RING_GROUPS.map((group) => (
-        <g key={group} data-rings={group}>
-          {RING_KINDS.map((kind) => (
-            <path key={kind} class={`chart-ring is-${kind}`} data-ring={`${group}-${kind}`} />
+      {DOT_GROUPS.map((group) => (
+        <g key={group} data-dots={group}>
+          {DOT_KINDS.map((kind) => (
+            <g key={kind} class={`is-${kind}`}>
+              <path class="dot-edge" data-dot={`${group}-${kind}-edge`} />
+              {kind !== "statement" && <path class="dot-fill" data-dot={`${group}-${kind}-fill`} />}
+            </g>
           ))}
         </g>
+      ))}
+      {DOT_KINDS.map((kind) => (
+        <path key={kind} class={`dot-passing is-${kind}`} data-dot={`passing-${kind}`} />
       ))}
     </>
   );

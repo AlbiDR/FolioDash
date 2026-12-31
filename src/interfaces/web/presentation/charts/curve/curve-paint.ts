@@ -1,20 +1,17 @@
 import { areaShade, sideStops, STRONGEST } from "../plot/area-shade";
 import { drawShade, lowerShade, planTrial, raiseShade, type ShadeStand } from "../plot/moving-shade";
-import { CHECKPOINT_REACH, diamond } from "../plot/chart-marks";
+import { CHECKPOINT_REACH, diamond, DOT_KINDS, type DotKind, type DotSize } from "../plot/chart-marks";
 import { round } from "../line-chart-geometry";
 import { type ChartView, placedIn } from "../motion/chart-view";
 import { curveStrength, drawCurve, drawInvested } from "./curve-drawing";
 import { STOPS } from "../estimate/line-strength";
 import { curveValue, type DailyCurve, mixedCurve } from "./daily-curve";
 
-export type RingKind = "statement" | "close";
-export const RING_KINDS: readonly RingKind[] = ["statement", "close"];
-
-/** A point of the chosen step, drawn as a hollow ring on the line. */
-export interface Ring {
+/** A point of the chosen step, drawn as a dot on the line. */
+export interface Dot {
   readonly time: number;
   readonly value: number;
-  readonly kind: RingKind;
+  readonly kind: DotKind;
 }
 
 /** One line of a chart: a value line, or the net invested that belongs to it. */
@@ -23,20 +20,20 @@ export interface CurveLine {
   readonly id: string;
   readonly curve: DailyCurve;
   readonly shows: "value" | "invested";
-  readonly rings: readonly Ring[];
+  readonly dots: readonly Dot[];
 }
 
 /** Everything a chart draws from its curves. */
 export interface CurveScene {
   readonly lines: readonly CurveLine[];
-  readonly radius: Readonly<Record<RingKind, number>>;
+  readonly sizes: Readonly<Record<DotKind, DotSize>>;
   /** The lowest value drawn, where the axis starts at zero whatever the lines do. */
   readonly floor?: number | undefined;
 }
 
-/** Rings that are in both drawings of a change, only in the new one, or only in the old one. */
-export type RingGroup = "stay" | "come" | "leave";
-export const RING_GROUPS: readonly RingGroup[] = ["leave", "stay", "come"];
+/** Dots that are in both drawings of a change, only in the new one, or only in the old one. */
+export type DotGroup = "stay" | "come" | "leave";
+export const DOT_GROUPS: readonly DotGroup[] = ["leave", "stay", "come"];
 
 const written = new WeakMap<Element, Map<string, string>>();
 
@@ -53,8 +50,8 @@ function put(node: Element | null | undefined, name: string, value: string): voi
 /** The elements of one line. */
 interface LineParts {
   readonly line: Element | null;
-  readonly rings: ReadonlyMap<string, Element>;
-  readonly ringGroups: ReadonlyMap<string, Element>;
+  readonly dots: ReadonlyMap<string, Element>;
+  readonly dotGroups: ReadonlyMap<string, Element>;
 }
 
 /** The elements of a drawing, looked up once for each layer that is rendered. */
@@ -83,8 +80,8 @@ export function curveParts(root: Element): CurveParts {
         id,
         {
           line: series.querySelector("[data-curve]"),
-          rings: named(series, "data-ring"),
-          ringGroups: named(series, "data-rings"),
+          dots: named(series, "data-dot"),
+          dotGroups: named(series, "data-dots"),
         },
       ]),
     ),
@@ -97,6 +94,12 @@ export function curveParts(root: Element): CurveParts {
     fadeStops: all(".chart-area-fade > stop"),
   };
 }
+
+/**
+ * One touch of a round pen as wide as the dot. Measured on 2,000 moving dots with Chrome slowed four times, it takes 60%
+ * less work than the outline of a circle. The hundredth of a pixel keeps WebKit from drawing each touch as a shape of its own.
+ */
+const touch = (x: number, y: number): string => `M${x.toFixed(2)},${y.toFixed(2)}h.01`;
 
 const circle = (x: number, y: number, r: number): string => {
   const across = (r * 2).toFixed(2);
@@ -133,40 +136,77 @@ export function mixedScene(from: CurveScene, to: CurveScene, share: number): Cur
   return lines.every(({ curve }, index) => curve === to.lines[index]?.curve) ? to : { ...to, lines };
 }
 
-function paintRings(
+type DotGroups = Readonly<Record<DotGroup, readonly Dot[]>>;
+/** The groups of a line's dots, which are the same on every frame of a change. */
+const grouped = new WeakMap<readonly Dot[], { readonly before: readonly Dot[]; readonly groups: DotGroups }>();
+
+function dotGroups(dots: readonly Dot[], before: readonly Dot[]): DotGroups {
+  const known = grouped.get(dots);
+  if (known?.before === before) return known.groups;
+  const own = new Set(dots.map(({ time }) => time));
+  const old = before === dots ? own : new Set(before.map(({ time }) => time));
+  const groups = {
+    stay: dots.filter(({ time }) => old.has(time)),
+    come: dots.filter(({ time }) => !old.has(time)),
+    leave: before.filter(({ time }) => !own.has(time)),
+  };
+  grouped.set(dots, { before, groups });
+  return groups;
+}
+
+/**
+ * Two dots of one kind closer than this, in pixels, are one to the eye: the second would only be painted over the first.
+ * It keeps the work of a chart to what its width can show, however many days it has.
+ */
+const SAME_PLACE = 0.5;
+
+function paintDots(
   parts: LineParts,
-  { id, rings, curve }: CurveLine,
-  radius: CurveScene["radius"],
+  { id, dots, curve }: CurveLine,
+  sizes: CurveScene["sizes"],
   view: ChartView,
   change: Change | null,
 ): void {
-  if (parts.rings.size === 0) return;
+  if (parts.dots.size === 0) return;
   const { x, y } = placedIn(view);
-  const before = change?.before.lines.find((line) => line.id === id)?.rings ?? [];
-  const own = new Set(rings.map(({ time }) => time));
-  const old = change === null ? own : new Set(before.map(({ time }) => time));
-  const groups: Readonly<Record<RingGroup, readonly Ring[]>> = {
-    stay: rings.filter(({ time }) => old.has(time)),
-    come: rings.filter(({ time }) => !old.has(time)),
-    leave: before.filter(({ time }) => !own.has(time)),
-  };
+  const before = change === null ? dots : (change.before.lines.find((line) => line.id === id)?.dots ?? []);
+  const groups = dotGroups(dots, before);
   const share = change?.share ?? 1;
-  for (const group of RING_GROUPS) {
-    const paths: Record<RingKind, string> = { statement: "", close: "" };
+  const strength = { stay: 1, come: share, leave: 1 - share };
+  const passing: Record<DotKind, string> = { estimate: "", market: "", statement: "" };
+  for (const group of DOT_GROUPS) {
+    const paths: Record<DotKind, string> = { estimate: "", market: "", statement: "" };
+    const last: Record<DotKind, readonly [number, number] | null> = { estimate: null, market: null, statement: null };
     for (const { time, value, kind } of groups[group]) {
-      const size = sizeAt(x(time), view);
-      if (size > 0) {
-        // While the line changes shape its points stay on it.
-        const height = change === null ? value : (curveValue(curve, time) ?? value);
-        paths[kind] += circle(x(time), y(height), radius[kind] * size);
+      const across = x(time);
+      const size = sizeAt(across, view);
+      if (size === 0) continue;
+      // While the line changes shape its points stay on it.
+      const down = y(change === null ? value : (curveValue(curve, time) ?? value));
+      const drawn = last[kind];
+      if (drawn !== null && Math.hypot(across - drawn[0], down - drawn[1]) < SAME_PLACE) continue;
+      last[kind] = [across, down];
+      // A dot that shrinks away past an edge has a size of its own, which a pen has not.
+      if (size === 1) paths[kind] += touch(across, down);
+      else passing[kind] += circle(across, down, sizes[kind].radius * size * strength[group]);
+    }
+    for (const kind of DOT_KINDS) {
+      const { radius, edge } = sizes[kind];
+      for (const [part, width] of [
+        ["edge", radius * 2 + edge],
+        ["fill", radius * 2 - edge],
+      ] as const) {
+        const pen = parts.dots.get(`${group}-${kind}-${part}`);
+        put(pen, "d", paths[kind]);
+        put(pen, "stroke-width", width.toFixed(2));
       }
     }
-    for (const kind of RING_KINDS) put(parts.rings.get(`${group}-${kind}`), "d", paths[kind]);
-    put(
-      parts.ringGroups.get(group),
-      "opacity",
-      (group === "stay" ? 1 : group === "come" ? share : 1 - share).toFixed(3),
-    );
+    put(parts.dotGroups.get(group), "opacity", strength[group].toFixed(3));
+  }
+  for (const kind of DOT_KINDS) {
+    const path = parts.dots.get(`passing-${kind}`);
+    put(path, "d", passing[kind]);
+    put(path, "stroke-width", sizes[kind].edge.toFixed(2));
   }
 }
 
@@ -202,7 +242,7 @@ function paintShading(parts: CurveParts, drawing: ReturnType<typeof drawCurve>, 
   });
 }
 
-/** What the lines of a drawing were last drawn from: while it is the same, only the rings can have changed. */
+/** What the lines of a drawing were last drawn from: while it is the same, only the dots can have changed. */
 const drawnFrom = new WeakMap<
   CurveParts,
   {
@@ -221,7 +261,7 @@ export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView
   if (before?.scene === scene && before.view === place && before.moving === moving) {
     for (const line of scene.lines) {
       const own = parts.lines.get(line.id);
-      if (own !== undefined && line.shows === "value") paintRings(own, line, scene.radius, view, change);
+      if (own !== undefined && line.shows === "value") paintDots(own, line, scene.sizes, view, change);
     }
     return;
   }
@@ -238,7 +278,7 @@ export function paintCurve(parts: CurveParts, scene: CurveScene, view: ChartView
     const shaded = first === null && parts.fill !== null;
     const drawing = drawCurve(line.curve, view, scene.floor, shaded);
     put(own.line, "d", drawing.line);
-    paintRings(own, line, scene.radius, view, change);
+    paintDots(own, line, scene.sizes, view, change);
     if (shaded) paintShading(parts, drawing, plot.top + plot.height, moving);
     first ??= line;
   }

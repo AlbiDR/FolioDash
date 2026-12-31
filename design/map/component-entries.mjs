@@ -94,7 +94,7 @@ export const components = {
     code: ["presentation/charts/choices/line-options.tsx", "shared/ui/range-selector.tsx", "features/overview/use-point-step.ts"],
     variants: { Open: ["No", "Yes"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
     status: "change", change: "Built as Day, Week, Month in a small track on the chart's title line (owner, 2026-12-29), and as D, W, M on a phone up to 368px (LengthStages). This drawing shows the other answer, one button that opens a list.",
-    notes: ["A point stands on a Sunday or the last day of a month, and nothing moves it. Where that day has no statement or published price, it has no ring: the line runs through it, and it is named Estimated when read.", "Shown only when a month holds several statements or published prices; the title line must also work without it.", "A native popover anchored under the button, right edges aligned; it opens above if there is no room below.", "Enter, Space or Down opens it with focus on the chosen step; Escape or a press outside closes it and returns focus to the button.", "Give it a 44px hit area around the 36px drawing."],
+    notes: ["A point stands on a Sunday or the last day of a month, and nothing moves it. Where that day has no statement or published price, its dot is that of an estimate (Chart dot), and it is named Estimated when read.", "Shown only when a month holds several statements or published prices; the title line must also work without it.", "A native popover anchored under the button, right edges aligned; it opens above if there is no room below.", "Enter, Space or Down opens it with focus on the chosen step; Escape or a press outside closes it and returns focus to the button.", "Give it a 44px hit area around the 36px drawing."],
   },
   "Step menu": {
     app: "PointStep (RangeSelector with size=\"step\")",
@@ -293,7 +293,7 @@ export const components = {
     status: "change", change: "Built without the drawn chevron: the owner's question about it is open, and the recommended answer is no arrow under By fund.",
     notes: ["Five funds, the biggest moves up or down first, then one row for the rest; that row opens nothing and has no chevron.", "A bar's length is its move over the biggest one, never under 6%; a gain grows right from zero, a loss left.", "A row links to its fund and answers hover, press and focus; the tint reaches 8px past the words, so nothing moves. A fund not held the whole month has no percentage, and its row still opens it.", "The bars grow from zero when the month changes, and are simply there under reduced motion.", "Row height follows the card beside it."],
   },
-  ...chartEntries, // Chart values, Date pill
+  ...chartEntries, // Chart values, Chart dot, Date pill
   "Fund legend": {
     app: "FundLegend",
     code: ["features/overview/fund-legend.tsx", "features/overview/styles/fund-legend.css"],

@@ -1,15 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { CHECKPOINT_READ_REACH, CHECKPOINT_REACH, diamond, ringRadius } from "./chart-marks";
+import {
+  CHECKPOINT_READ_REACH,
+  CHECKPOINT_REACH,
+  diamond,
+  dotSize,
+  DOT_KINDS,
+  LATEST_RADIUS,
+  LATEST_RADIUS_MANY,
+} from "./chart-marks";
 
 describe("the marks of a line chart", () => {
-  it("draws a month's close larger than a statement, and both smaller on a phone", () => {
-    for (const [width, close, statement] of [
-      [290, 2.8, 2.24],
-      [700, 3.4, 2.72],
-    ] as const) {
-      // The outer edge: the radius and the outer half of the ring's own stroke.
-      expect(ringRadius(width, "close") + 1.75 / 2).toBeCloseTo(close, 1);
-      expect(ringRadius(width, "statement") + 1.25 / 2).toBeCloseTo(statement, 1);
+  it("draws a dot larger the surer its value is, and never larger than the solid dot at the end of its line", () => {
+    for (const width of [290, 700])
+      for (const many of [false, true]) {
+        const [estimate = 0, market = 0, statement = 0] = DOT_KINDS.map((kind) => {
+          const { radius, edge } = dotSize(width, kind, many);
+          return radius + edge / 2;
+        });
+        expect(estimate).toBeGreaterThan(many ? 1.25 / 2 : 2 / 2); // Wider than the line it stands on.
+        expect(market).toBeGreaterThan(estimate);
+        expect(statement).toBeGreaterThan(market);
+        expect(statement).toBeLessThan(many ? LATEST_RADIUS_MANY : LATEST_RADIUS);
+      }
+  });
+
+  it("draws every dot smaller on a phone and on a chart of many lines", () => {
+    for (const kind of DOT_KINDS) {
+      expect(dotSize(290, kind).radius).toBeLessThan(dotSize(700, kind).radius);
+      expect(dotSize(700, kind, true).radius).toBeLessThan(dotSize(700, kind).radius);
     }
   });
 

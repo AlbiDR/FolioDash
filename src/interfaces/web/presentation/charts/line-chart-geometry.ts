@@ -5,7 +5,7 @@ import type { FundColor } from "../fund-color";
 
 /** Domain-blind chart input: times are UTC milliseconds, values are plain numbers. */
 export interface ChartPoint {
-  /** Only where a line begins or ends, on no date of the chosen step: the line passes it, with no ring on it. */
+  /** Only where a line begins or ends, on no date of the chosen step: the line passes it, with no dot of a point on it. */
   readonly offStep?: true;
   readonly time: number;
   /** Null is a gap (no observation). Zero is a real value. */
@@ -42,6 +42,8 @@ export interface ChartSeries {
   readonly companionOf?: string;
   /** Observations to read, not a line to follow: drawn as separate markers, never joined, and left out of the inline legend. */
   readonly markers?: boolean;
+  /** The stretches in which what the line is about is not held: the line runs through them with no dot. */
+  readonly idle?: readonly { readonly from: number; readonly to: number }[];
   readonly points: readonly ChartPoint[];
 }
 

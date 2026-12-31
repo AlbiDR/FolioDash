@@ -1,16 +1,16 @@
 import { useMemo } from "preact/hooks";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
 import { EXTENTS } from "../estimate/estimated-gap-layer";
-import { ESTIMATED } from "../estimate/market-day";
 import type { ChartGeometry, ChartSeries } from "../line-chart-geometry";
 import { viewOf } from "../motion/chart-view";
-import { ringRadius } from "../plot/chart-marks";
+import { dotKind } from "../estimate/market-day";
+import { dotSize } from "../plot/chart-marks";
 import type { PickedLines } from "../inspection/use-picked-lines";
-import type { CurveLine, CurveScene, Ring } from "./curve-paint";
+import type { CurveLine, CurveScene, Dot } from "./curve-paint";
 import { type ChartCurves, type DailyCurve, curveExtent, curveValue, dayAt } from "./daily-curve";
 
 /** The curve a series is drawn from: its own, or for net invested that of the value line it belongs to. */
-function lineOf(curves: ChartCurves, entry: ChartSeries): Omit<CurveLine, "rings"> | null {
+function lineOf(curves: ChartCurves, entry: ChartSeries): Omit<CurveLine, "dots"> | null {
   const own = curves.get(entry.id);
   if (own !== undefined) return { id: entry.id, curve: own, shows: "value" };
   const main = curves.get(entry.companionOf ?? (entry.dashed === true ? "value" : ""));
@@ -20,34 +20,37 @@ function lineOf(curves: ChartCurves, entry: ChartSeries): Omit<CurveLine, "rings
 const linesOf = (curves: ChartCurves, series: readonly ChartSeries[]) =>
   series.flatMap((entry) => {
     const line = lineOf(curves, entry);
-    return line === null ? [] : [{ ...line, points: entry.points }];
+    return line === null ? [] : [{ ...line, points: entry.points, idle: entry.idle ?? [] }];
   });
 
-/** The days between the recorded points of a line that have a published price. An estimated day is none (owner, 2026-12-30). */
-function pricedRings(curve: DailyCurve, points: ChartSeries["points"]): readonly Ring[] {
+/** The days between the recorded points of a line: a published price where there is one, an estimate where there is none. */
+function dayDots(curve: DailyCurve, points: ChartSeries["points"]): readonly Dot[] {
   const recorded = new Set(points.map(({ time }) => time));
   const [first, last] = [points[0]?.time, points.at(-1)?.time];
-  if (curve.factual === null || first === undefined || last === undefined) return [];
-  const rings: Ring[] = [];
+  if (first === undefined || last === undefined) return [];
+  const dots: Dot[] = [];
   for (let time = first; time < last; time += DAY_MILLISECONDS) {
-    if (recorded.has(time) || (curve.factual[dayAt(curve, time)] ?? 0) === 0) continue;
+    if (recorded.has(time)) continue;
     const value = curveValue(curve, time);
-    if (value !== null) rings.push({ time, value, kind: "statement" });
+    const priced = (curve.factual?.[dayAt(curve, time)] ?? 0) > 0;
+    if (value !== null) dots.push({ time, value, kind: priced ? "market" : "estimate" });
   }
-  return rings;
+  return dots;
 }
 
-/** What a chart draws from its curves: every line, with a ring on each point of the chosen step whose value is known. */
+/** What a chart draws from its curves: every line, with a dot on each point of the chosen step (UI-57). */
 export function useCurveScene(
   curves: ChartCurves | null,
   series: readonly ChartSeries[],
   geometry: ChartGeometry,
   /** The axis starts at zero, so nothing is drawn below it. */
   atZero: boolean,
-  /** Times at which nothing is held: their points carry no ring. */
+  /** Times at which nothing is held: their points carry no dot. */
   idleAt?: (time: number) => boolean,
-  /** One point stands for a day, so every day with a published price is a point too. */
+  /** One point stands for a day, so every day between two statements is a point too. */
   marksDays = false,
+  /** A chart of many lines, whose dots are smaller. */
+  many = false,
 ): CurveScene | null {
   const spans = viewOf(geometry) !== null;
   const plotWidth = geometry.plot.width;
@@ -59,26 +62,29 @@ export function useCurveScene(
       const end = shows === "value" ? (points.at(-1)?.time ?? newest) : newest;
       return Math.max(newest, end);
     }, -Infinity);
-    const ringsOn = (points: ChartSeries["points"]): readonly Ring[] =>
-      points.flatMap((point): Ring[] => {
-        // The two ends of the line have solid dots of their own, and an estimate has no ring.
+    const dotsOn = (points: ChartSeries["points"]): readonly Dot[] =>
+      points.flatMap((point): Dot[] => {
+        // The two ends of the line have solid dots of their own.
         const end = point.time === points[0]?.time || point.time === last;
-        if (point.value === null || end || point.offStep === true || point.detail === ESTIMATED) return [];
-        return [{ time: point.time, value: point.value, kind: point.role === "close" ? "close" : "statement" }];
+        if (point.value === null || end || point.offStep === true) return [];
+        return [{ time: point.time, value: point.value, kind: dotKind(point) }];
       });
     return {
-      lines: lines.map(({ points, ...line }) => {
-        const priced = marksDays && line.shows === "value" ? pricedRings(line.curve, points) : [];
-        const rings = line.shows === "value" ? [...ringsOn(points), ...priced] : [];
-        return { ...line, rings: idleAt === undefined ? rings : rings.filter(({ time }) => !idleAt(time)) };
+      lines: lines.map(({ points, idle, ...line }) => {
+        const held = (time: number): boolean =>
+          idleAt?.(time) !== true && !idle.some(({ from, to }) => time >= from && time <= to);
+        const between = marksDays && line.shows === "value" ? dayDots(line.curve, points) : [];
+        const dots = line.shows === "value" ? [...dotsOn(points), ...between].sort((a, b) => a.time - b.time) : [];
+        return { ...line, dots: dots.filter(({ time }) => held(time)) };
       }),
-      radius: {
-        statement: ringRadius(plotWidth, "statement"),
-        close: ringRadius(plotWidth, "close"),
+      sizes: {
+        estimate: dotSize(plotWidth, "estimate", many),
+        market: dotSize(plotWidth, "market", many),
+        statement: dotSize(plotWidth, "statement", many),
       },
       floor: atZero ? 0 : undefined,
     };
-  }, [curves, series, plotWidth, spans, atZero, idleAt, marksDays]);
+  }, [curves, series, plotWidth, spans, atZero, idleAt, marksDays, many]);
 }
 
 /**

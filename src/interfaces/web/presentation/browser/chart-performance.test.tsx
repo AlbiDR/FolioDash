@@ -56,7 +56,7 @@ it("retains the first, the selected and the last exact points without mounting h
   expect(host.querySelector("circle.is-last")?.getAttribute("data-time")).toBe("59");
 });
 
-it("rings no point where nothing is held, even while it is read, but keeps the last one", () => {
+it("marks no point where nothing is held, even while it is read, but keeps the last one", () => {
   render(
     <svg>
       <ChartSeriesLayer
@@ -68,7 +68,7 @@ it("rings no point where nothing is held, even while it is read, but keeps the l
         fillFirst={false}
         hidden={false}
         picked={new Set()}
-        rings="always"
+        dots="always"
         idleAt={(time) => time >= 10 && time <= 30}
       />
     </svg>,

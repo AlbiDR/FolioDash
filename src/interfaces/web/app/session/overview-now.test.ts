@@ -139,8 +139,14 @@ describe("the figures of now", () => {
     const ends = computeFundSeries(model, "All", "day")
       .filter(({ muted }) => muted !== true)
       .map(({ points }) => points.at(-1));
+    // It stands on a published price, and says so.
+    const market = { role: "estimate", detail: "Market" };
     expect(ends).toEqual(
-      model.funds.map((fund) => ({ time: utcMidnight(now.date), value: (fund.latest?.value ?? 0) / 100 })),
+      model.funds.map((fund) => ({
+        time: utcMidnight(now.date),
+        value: (fund.latest?.value ?? 0) / 100,
+        ...market,
+      })),
     );
   });
 });

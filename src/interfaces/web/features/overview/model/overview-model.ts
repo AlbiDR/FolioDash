@@ -78,7 +78,7 @@ export interface OverviewFund {
      * statements are built from, and in the fund's Closed gain.
      */
     readonly shownNetInvested: readonly (EuroCents | null)[];
-    /** True at each statement drawn while nothing is held: no ring, and "No holding" where it is read. */
+    /** True at each statement drawn while nothing is held: no dot, and "No holding" where it is read. */
     readonly idle: readonly boolean[];
     /** The fund's Closed gain at each statement (core `closedGains`), read in the popup while nothing is held. */
     readonly closedGain: readonly (EuroCents | null)[];

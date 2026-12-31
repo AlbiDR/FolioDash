@@ -14,11 +14,11 @@ import { countChangeName, countChangeNote } from "./model/chart/count-changes";
 import type { OverviewFund, OverviewModel } from "./model/overview-model";
 import { usePrivacy } from "../../presentation/privacy/privacy";
 import { type IsoDate, utcMidnight } from "../../../../core/values/iso-date";
-import { type EuroCents, centsToEuros } from "../../../../core/values/money";
+import { centsToEuros } from "../../../../core/values/money";
 import { FundValueCard } from "./cards/fund-value-card";
 import { fundColors } from "./model/fund-colors";
 import { memoizeLast } from "../../shared/memo";
-import { fundPageLines } from "./model/chart/fund-lines";
+import { fundPageLines, idleRuns, type IdleSpan } from "./model/chart/fund-lines";
 import { periodGain } from "./model/chart/period-gain";
 import { PeriodGainLine } from "./period-gain-line";
 import { usePointStep } from "./use-point-step";
@@ -28,37 +28,6 @@ import type { Corrections } from "../../presentation/statement-fix/corrections";
 import { goneSentence, StatementHistory } from "./statements/statement-history";
 import { FixDialog, FixResult } from "../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../presentation/statement-fix/use-fixing";
-
-/** One stretch of consecutive statements drawn while nothing is held, with the Closed gain the sale left. */
-export interface IdleSpan {
-  readonly from: number;
-  readonly to: number;
-  readonly closedGain: EuroCents | null;
-}
-
-/** The stretches, from first to last statement, of each run of consecutive statements drawn while nothing is held. */
-export function idleRuns(
-  dates: readonly IsoDate[],
-  idle: readonly boolean[],
-  closedGain: readonly (EuroCents | null)[] = [],
-): readonly IdleSpan[] {
-  const runs: { from: number; to: number; closedGain: EuroCents | null }[] = [];
-  let inside = false;
-  dates.forEach((date, index) => {
-    const time = utcMidnight(date);
-    if (idle[index] !== true) inside = false;
-    else if (inside) (runs.at(-1) as { to: number }).to = time;
-    else {
-      runs.push({
-        from: time,
-        to: time,
-        closedGain: closedGain[index] ?? null,
-      });
-      inside = true;
-    }
-  });
-  return runs;
-}
 
 /** Where a sold fund's line runs while nothing is held, from the statement that records the sale to the last before it is bought again. */
 const idleFor = memoizeLast((dates: readonly IsoDate[], fund: OverviewFund) => {
@@ -168,7 +137,7 @@ function FundPage(props: {
           fillHeight
           updateKey={updateKey}
           title="Performance"
-          rings="always"
+          dots="always"
           note={`Fund value against net invested.${step.note}`}
           range={{
             value: props.range,
@@ -200,7 +169,7 @@ function FundPage(props: {
           updateKey={updateKey}
           title="Value per share"
           {...(restartNote === undefined ? {} : { subtitle: restartNote })}
-          rings="always"
+          dots="always"
           revealsNoAmount
           {...(hasPrices
             ? {

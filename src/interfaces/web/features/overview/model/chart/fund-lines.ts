@@ -1,6 +1,7 @@
 import { type IsoDate, utcMidnight } from "../../../../../../core/values/iso-date";
 import { type EuroCents, centsToEuros } from "../../../../../../core/values/money";
 import { estimatedGaps, estimatedPriceGaps } from "../../../../presentation/charts/estimate/estimated-gap";
+import { marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { ChartPoint, ChartSeries } from "../../../../presentation/charts/line-chart-geometry";
 import type { RangeWindow } from "./chart-range";
 import type { Granularity } from "./chart-points";
@@ -13,6 +14,37 @@ import { memoizeLast } from "../../../../shared/memo";
 interface FundPoints {
   readonly value: readonly ChartPoint[];
   readonly invested: readonly ChartPoint[];
+}
+
+/** One stretch of consecutive statements drawn while nothing is held, with the Closed gain the sale left. */
+export interface IdleSpan {
+  readonly from: number;
+  readonly to: number;
+  readonly closedGain: EuroCents | null;
+}
+
+/** The stretches, from first to last statement, of each run of consecutive statements drawn while nothing is held. */
+export function idleRuns(
+  dates: readonly IsoDate[],
+  idle: readonly boolean[],
+  closedGain: readonly (EuroCents | null)[] = [],
+): readonly IdleSpan[] {
+  const runs: { from: number; to: number; closedGain: EuroCents | null }[] = [];
+  let inside = false;
+  dates.forEach((date, index) => {
+    const time = utcMidnight(date);
+    if (idle[index] !== true) inside = false;
+    else if (inside) (runs.at(-1) as { to: number }).to = time;
+    else {
+      runs.push({
+        from: time,
+        to: time,
+        closedGain: closedGain[index] ?? null,
+      });
+      inside = true;
+    }
+  });
+  return runs;
 }
 
 /** Whether the fund's line starts at a statement: it is opened or bought again there, or had no value before it. */
@@ -169,7 +201,12 @@ export function fundPoints(
   const first = window.from === null ? -Infinity : utcMidnight(window.from);
   const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const inside = dates.flatMap((_, index) => (index >= window.start && timeAt(index) >= first ? [index] : []));
-  const points = new Map<number, { readonly value: EuroCents | null; readonly invested: EuroCents | null }>();
+  /** What a published price gives, which its dot says (UI-57). */
+  const priced = { role: "estimate", detail: marketKind({ priced: 1, held: 1 }) } as const;
+  const points = new Map<
+    number,
+    { readonly value: EuroCents | null; readonly invested: EuroCents | null; readonly kind?: typeof priced }
+  >();
   for (const index of inside)
     points.set(timeAt(index), {
       value: values[index] ?? null,
@@ -189,6 +226,7 @@ export function fundPoints(
           time,
           value: cents as EuroCents,
           invested: held,
+          kind: priced,
         }));
     });
     for (const day of everyDay ? days : days.slice(0, 1))
@@ -198,12 +236,14 @@ export function fundPoints(
     points.set(utcMidnight(now.date), {
       value: fund.latest.value,
       invested: fund.latest.netInvested,
+      kind: priced,
     });
   const ordered = [...points].sort(([one], [other]) => one - other);
   return {
     value: ordered.map(([time, point]) => ({
       time,
       value: centsToEuros(point.value),
+      ...point.kind,
     })),
     invested: ordered.flatMap(([time, point]) =>
       point.invested === null && !inside.some((index) => timeAt(index) === time)

@@ -34,8 +34,8 @@ export function seriesClass(
   return `${styleClass(index, entry.slot, entry.fundColor)}${entry.dashed ? " dashed" : ""}`;
 }
 
-/** Most statements a chart's history may hold for its value lines to carry a ring on each (design-studies.md). */
-export const RING_MAX_STATEMENTS = 24;
+/** Most statements a chart's history may hold for its value lines to carry a dot on each (design-studies.md). */
+export const DOTS_MAX_STATEMENTS = 24;
 
 /** A plain value line: not net invested (dashed), not a quiet companion, not a set of checkpoint markers. */
 export function isValueLine(entry: {
@@ -47,24 +47,24 @@ export function isValueLine(entry: {
 }
 
 /**
- * Whether a chart's value lines carry a ring on each statement. The rule counts the statements of the chart's whole
- * history, across its value lines, not one line's points and not the width: every value line of one chart has rings or
- * none does, so a fund held for a few months is not ringed beside funds that are not, and a first measurement of the
- * width cannot switch them on. A chart that lets the reader choose how granular its points are (Performance) rings every
+ * Whether a chart's value lines carry a dot on each statement. The rule counts the statements of the chart's whole
+ * history, across its value lines, not one line's points and not the width: every value line of one chart has dots or
+ * none does, so a fund held for a few months has none beside funds that have none, and a first measurement of the
+ * width cannot switch them on. A chart that lets the reader choose how granular its points are (Performance) marks every
  * point it plots, however many: the choice is the way to thin them, and every point is a record.
  */
-export function statementRings(
+export function drawsDots(
   series: readonly {
     readonly dashed: boolean;
     readonly muted: boolean;
     readonly markers: boolean;
     readonly points: readonly { readonly time: number }[];
   }[],
-  rings: "auto" | "always" = "auto",
+  dots: "auto" | "always" = "auto",
 ): boolean {
-  if (rings === "always") return true;
+  if (dots === "always") return true;
   const times = new Set(series.filter(isValueLine).flatMap((entry) => entry.points.map(({ time }) => time)));
-  return times.size <= RING_MAX_STATEMENTS;
+  return times.size <= DOTS_MAX_STATEMENTS;
 }
 
 /** How far past the middle between two points a pointer moves before the reading changes: more than a resting hand moves it. */

@@ -1,9 +1,16 @@
 import type { MarketDay } from "../../../../../core/prices/market-days";
 import { DAY_MILLISECONDS } from "../../../../../core/values/iso-date";
+import type { DotKind } from "../plot/chart-marks";
 import { type EstimatedGapPath, estimatedGapAt, isNextDay } from "./estimated-gap";
 
 /** What a day with nothing known is named. */
 export const ESTIMATED = "Estimated";
+
+/** What a point's dot says of its value, which is also how the reading of that point names it. */
+export function dotKind(point: { readonly role?: string | null; readonly detail?: string | null }): DotKind {
+  if (point.detail === ESTIMATED) return "estimate";
+  return point.role === "estimate" ? "market" : "statement";
+}
 
 /** The day a published price gives a value, or null for a statement, an estimated day or a day the step leaves out. */
 export function marketDayAt(paths: readonly EstimatedGapPath[] | undefined, time: number): MarketDay | null {

@@ -1,17 +1,17 @@
-import { ESTIMATED } from "./estimate/market-day";
+import { dotKind } from "./estimate/market-day";
 import type { JSX, RefObject } from "preact";
 import { InspectionDot } from "./inspection/chart-crosshair";
 import {
   CHECKPOINT_READ_REACH,
   CHECKPOINT_REACH,
   diamond,
+  dotSize,
   LATEST_RADIUS,
   LATEST_RADIUS_MANY,
-  ringRadius,
 } from "./plot/chart-marks";
 import { InspectionReadout } from "./inspection/inspection-readout";
 import { type FilledLine, SeriesShapes } from "./plot/series-shapes";
-import { CurveRings, CurveShapes } from "./curve/curve-shapes";
+import { CurveDots, CurveShapes } from "./curve/curve-shapes";
 import type { CurveScene } from "./curve/curve-paint";
 import { InspectionTooltip } from "./inspection/inspection-tooltip";
 import { NOT_KNOWN } from "./inspection/observation-name";
@@ -21,7 +21,7 @@ import type { PickedLines } from "./inspection/use-picked-lines";
 import type { ChartGeometry, PlottedSeries } from "./line-chart-geometry";
 import { fundStyle } from "../fund-color";
 import { SeriesSwatch } from "./chart-legend";
-import { clipRect, GUIDE_OVERHANG, isValueLine, seriesClass, statementRings } from "./line-chart-layout";
+import { clipRect, GUIDE_OVERHANG, isValueLine, seriesClass, drawsDots } from "./line-chart-layout";
 import { printedTickLabels } from "./axis/axis-labels";
 import { ValueLabel } from "./axis/value-label";
 
@@ -94,21 +94,21 @@ export function ChartSeriesLayer(props: {
   readonly filled?: FilledLine | null;
   /** The one curve the value line and net invested are drawn from (curve/curve-paint.ts); null where a chart has none. */
   readonly scene?: CurveScene | null;
-  /** `always` rings every plotted point; the default rings a short enough history (line-chart-layout.ts). */
-  readonly rings?: "auto" | "always";
-  /** Times at which nothing is held: their points carry no ring, even while read (`LineChartProps.idleAt`). */
+  /** `always` marks every plotted point; the default marks a short enough history (line-chart-layout.ts). */
+  readonly dots?: "auto" | "always";
+  /** Times at which nothing is held: their points carry no dot, even while read (`LineChartProps.idleAt`). */
   readonly idleAt?: (time: number) => boolean;
 }): JSX.Element {
-  // One ring decision for the whole chart (line-chart-layout.ts).
-  const ringHistory = statementRings(props.series, props.rings);
+  // One decision on dots for the whole chart (line-chart-layout.ts).
+  const dotHistory = drawsDots(props.series, props.dots);
   // Checkpoints another period brings back come in with its movement, not once more with the page (UXC-19).
   const marked = props.series.flatMap((entry) => (entry.markers ? entry.points.map(({ time }) => time) : []));
   const arriving = useFirstArrival(marked.join());
   return (
     <g class={props.many === true ? "chart-series-layer chart-many" : "chart-series-layer"}>
       {props.series.map((entry, index) => {
-        // A ring on each point whose value is known: an estimate never has one (owner, 2026-12-30).
-        const ringed = isValueLine(entry) && ringHistory && entry.points.length > 1;
+        // A dot on each point, whose look says how sure its value is (UI-57).
+        const dotted = isValueLine(entry) && dotHistory && entry.points.length > 1;
         const filled = index === 0 && props.filled != null ? props.filled : null;
         const scene = props.scene ?? null;
         const own = scene?.lines.find((line) => line.id === entry.id);
@@ -119,7 +119,7 @@ export function ChartSeriesLayer(props: {
         return (
           <g
             key={entry.id}
-            class={`${groupClass(index, entry, props.picked)}${ringed ? " ringed" : ""}`}
+            class={`${groupClass(index, entry, props.picked)}${dotted ? " dotted" : ""}`}
             style={fundStyle(entry.fundColor)}
             data-series={entry.id}
           >
@@ -132,7 +132,7 @@ export function ChartSeriesLayer(props: {
                   graded={props.many !== true}
                   filled={props.fillFirst}
                 />
-                {ringed && <CurveRings />}
+                {dotted && <CurveDots />}
               </>
             ) : own !== undefined ? (
               <path class="line" data-curve={entry.id} fill="none" />
@@ -163,8 +163,7 @@ export function ChartSeriesLayer(props: {
               : entry.points.filter(
                   (point) =>
                     point.time === props.lastTime ||
-                    (props.idleAt?.(point.time) !== true &&
-                      ((ringed && !curved && point.detail !== ESTIMATED) || point.time === props.activeTime)),
+                    (props.idleAt?.(point.time) !== true && ((dotted && !curved) || point.time === props.activeTime)),
                 )
             ).map((point) => {
               const active = point.time === props.activeTime;
@@ -172,12 +171,12 @@ export function ChartSeriesLayer(props: {
               return (
                 <circle
                   key={point.time}
-                  class={`${active ? "is-active" : last ? "is-last" : ""}${point.role === "close" ? " is-close" : ""}`}
+                  class={`${active ? "is-active" : last ? "is-last" : ""} is-${dotKind(point)}`}
                   cx={point.x}
                   cy={point.y}
                   r={
-                    ringed && !active && !last
-                      ? ringRadius(props.plot.width, point.role === "close" ? "close" : "statement")
+                    dotted && !active && !last
+                      ? dotSize(props.plot.width, dotKind(point), props.many).radius
                       : props.many === true
                         ? LATEST_RADIUS_MANY
                         : LATEST_RADIUS

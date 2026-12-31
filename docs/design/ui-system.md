@@ -131,7 +131,7 @@ What a line chart shows. These are core: no gain in speed or simplicity is worth
 
 - **UI-55. The line follows its step.** Day, Week and Month each draw the line through their own points, so another step changes its shape. _Tested on every line chart and period._
 - **UI-56. A point stands on an exact date:** every day by Day, every Sunday by Week, the last day of every month by Month. No statement, price or import moves, replaces or adds one. _Tested._
-- **UI-57. A ring means a known value,** from a statement or a published price. An estimate never has one. _Tested._
+- **UI-57. Every point has a dot that says how sure its value is:** a statement, a published price or an estimate. The surer it is, the larger, stronger and fuller the dot. _Tested._
 - **UI-58. A line begins and ends with a solid dot,** on an estimate too, both as close to the edge of the chart. _Tested, also while the period changes._
 - **UI-59. Every period follows the same rules.** Nothing is hidden or changed because a period is long. _Tested._
 - **UI-60. The shading stays:** the color under the line, and the line quieter where less is known, with one tone between two points of a week or month. _Tested._

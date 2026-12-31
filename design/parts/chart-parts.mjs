@@ -1,10 +1,26 @@
 // What appears on a chart while a date is read (presentation/charts/inspection): the values beside the line and the
-// date under it. Placed by screens/states/chart-reading.mjs.
-import { add, ref, frame, line, text } from "../file/lib.mjs";
+// date under it. Placed by screens/states/chart-reading.mjs. And the dot on each point of a line, placed by screens/sections.mjs.
+import { add, ref, frame, line, rect, text } from "../file/lib.mjs";
+import { DOT_KINDS, dotSize } from "../../src/interfaces/web/presentation/charts/plot/chart-marks.ts"; // read only
 import { control } from "../system/states.mjs";
 import { set, prop } from "./kit.mjs";
 
+/** What each kind of dot is painted with: its fill and its edge. */
+const DOT_PAINT = { statement: ["color/accent", "color/accent"], market: ["dot/market-fill", "dot/market-edge"], estimate: ["color/surface", "dot/estimate-edge"] };
+export const dotName = (kind) => kind[0].toUpperCase() + kind.slice(1);
+/** How wide a dot is from edge to edge on a plot. */
+export const dotWidth = (plot, kind) => { const { radius, edge } = dotSize(plot, kind); return +(radius * 2 + edge).toFixed(2); };
+
 export function readingParts() {
+  // a point of a value line: the surer its value, the larger, stronger and fuller its dot
+  const WIDE = 720;
+  set("Chart dot", [...DOT_KINDS].reverse().map((kind) => {
+    const w = dotWidth(WIDE, kind), f = frame(null, { name: "Value=" + dotName(kind), w, h: w });
+    const [fill, stroke] = DOT_PAINT[kind], { radius, edge } = dotSize(WIDE, kind);
+    rect(f, { name: "Dot", ellipse: true, fill, x: edge / 2, y: edge / 2, w: 2 * radius, h: 2 * radius, stroke, strokeWidth: edge });
+    return f;
+  }), 3);
+
   // the values at the date being read: names on the left, figures on the right. A name without room is shortened, a figure never.
   const ROWS = [["First", "Portfolio value", "95˙281,73€"], ["Second", "Net invested", "83˙498,35€"], ["Third", "Checkpoint value", "82˙220,76€"]];
   const keyLines = [], made = Object.fromEntries(ROWS.flatMap(([n]) => [[n + " label", []], [n + " value", []]]));

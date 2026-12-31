@@ -188,33 +188,42 @@
   opacity: 1;
 }
 
-/* A statement ring on each observation of a value line, where there is room for one. Its size is in plot/chart-marks.ts. */
-.chart-series.ringed circle:not(.is-last, .is-active) {
-  opacity: 1;
-  fill: var(--color-surface);
-  stroke: var(--series-color);
-  stroke-width: 1.25;
+/* A dot on each point of a value line says how sure its value is, by three things at once: its size (plot/chart-marks.ts),
+ * how strong its color is and how full it is. A statement is all of it, a published price less, an estimate least. The
+ * tones are mixed into the card and not see-through, so the line never shows through a dot and the browser blends nothing. */
+.chart-series {
+  --dot-edge: var(--series-color);
+  --dot-fill: var(--series-color);
 }
-
-/* A month close is a statement too, so it is hollow like the others (portfolio-mobile-redesign.md, statement marks); it
- * keeps its modestly stronger mark (chart-history-journey.md) as a larger ring with a firmer edge, not a solid dot. Only
- * the two ends of a line are solid. */
-.chart-series.ringed circle.is-close:not(.is-last, .is-active) {
-  stroke-width: 1.75;
+.chart-series .is-market {
+  --dot-edge: color-mix(in oklab, var(--series-color) 80%, var(--color-surface));
+  --dot-fill: color-mix(in oklab, var(--series-color) 40%, var(--color-surface));
+}
+.chart-series .is-estimate {
+  --dot-edge: color-mix(in oklab, var(--series-color) 60%, var(--color-surface));
+  --dot-fill: var(--color-surface);
+}
+/* Where a chart draws its line from one curve (curve/curve-shapes.tsx), all dots of one kind are touches of one pen. */
+.chart-series :is(.dot-edge, .dot-fill) {
+  fill: none;
+  stroke: var(--dot-edge);
+  stroke-linecap: round;
+}
+.chart-series .dot-fill {
+  stroke: var(--dot-fill);
+}
+.chart-series.dotted circle:not(.is-last, .is-active),
+.chart-series .dot-passing {
+  opacity: 1;
+  fill: var(--dot-fill);
+  stroke: var(--dot-edge);
+}
+.chart-series.dotted circle:not(.is-last, .is-active) {
+  stroke-width: 1.25;
 }
 
 .chart-many .chart-series circle:is(.is-first, .is-last, .is-active) {
   stroke-width: 1.5;
-}
-
-/* The same rings where a chart draws its line from one curve (curve/curve-shapes.tsx): all of one kind are one path. */
-.chart-series path.chart-ring {
-  fill: var(--color-surface);
-  stroke: var(--series-color);
-  stroke-width: 1.25;
-}
-.chart-series path.chart-ring.is-close {
-  stroke-width: 1.75;
 }
 
 /* A checkpoint is one observation, not part of a line: a diamond that is always visible, never joined to its neighbours. */

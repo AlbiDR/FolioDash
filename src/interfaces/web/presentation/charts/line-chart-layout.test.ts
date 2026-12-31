@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  RING_MAX_STATEMENTS,
-  clipRect,
-  isValueLine,
-  nearestTime,
-  seriesClass,
-  statementRings,
-} from "./line-chart-layout";
+import { DOTS_MAX_STATEMENTS, clipRect, isValueLine, nearestTime, seriesClass, drawsDots } from "./line-chart-layout";
 
 const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolean; markers?: boolean } = {}) => ({
   dashed: kind.dashed === true,
@@ -16,28 +9,28 @@ const line = (times: readonly number[], kind: { dashed?: boolean; muted?: boolea
 });
 const days = (from: number, count: number): number[] => Array.from({ length: count }, (_, index) => from + index);
 
-describe("statement rings", () => {
-  it("rings every value line of a history of at most 24 statements", () => {
-    expect(statementRings([line(days(0, RING_MAX_STATEMENTS))])).toBe(true);
-    expect(statementRings([line(days(0, RING_MAX_STATEMENTS + 1))])).toBe(false);
+describe("dots on statements", () => {
+  it("marks every value line of a history of at most 24 statements", () => {
+    expect(drawsDots([line(days(0, DOTS_MAX_STATEMENTS))])).toBe(true);
+    expect(drawsDots([line(days(0, DOTS_MAX_STATEMENTS + 1))])).toBe(false);
   });
 
-  it("rings every point of a chart whose reader chooses the granularity, however many", () => {
-    expect(statementRings([line(days(0, RING_MAX_STATEMENTS * 20))], "always")).toBe(true);
-    expect(statementRings([line(days(0, RING_MAX_STATEMENTS * 20))], "auto")).toBe(false);
+  it("marks every point of a chart whose reader chooses the granularity, however many", () => {
+    expect(drawsDots([line(days(0, DOTS_MAX_STATEMENTS * 20))], "always")).toBe(true);
+    expect(drawsDots([line(days(0, DOTS_MAX_STATEMENTS * 20))], "auto")).toBe(false);
   });
 
-  it("counts the chart's whole history, so a short line beside a long one is not ringed alone", () => {
+  it("counts the chart's whole history, so a short line beside a long one is not marked alone", () => {
     const long = line(days(0, 20));
     const late = line(days(15, 10));
-    expect(statementRings([long, late])).toBe(false);
-    expect(statementRings([line(days(0, 12)), line(days(6, 12))])).toBe(true);
+    expect(drawsDots([long, late])).toBe(false);
+    expect(drawsDots([line(days(0, 12)), line(days(6, 12))])).toBe(true);
   });
 
   it("leaves net invested, quiet companions and checkpoints out of the count", () => {
     const value = line(days(0, 20));
     expect(
-      statementRings([
+      drawsDots([
         value,
         line(days(100, 20), { dashed: true }),
         line(days(200, 20), { muted: true }),

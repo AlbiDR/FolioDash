@@ -2,6 +2,8 @@
 import { add, run, ref, frame, text, rect, line, instance, decorate, V, hex, bind } from "../file/lib.mjs";
 import { readFileSync } from "node:fs";
 import { C, card, shareBar } from "../parts/components.mjs";
+import { dotName, dotWidth } from "../parts/chart-parts.mjs";
+import { DOT_KINDS } from "../../src/interfaces/web/presentation/charts/plot/chart-marks.ts"; // read only
 import * as D from "../system/data.mjs";
 import { space } from "../system/tokens.mjs";
 import { monotoneSegments } from "../../src/interfaces/web/presentation/charts/estimate/monotone.ts"; // read only
@@ -97,6 +99,29 @@ function shading(chart, pieces, bottom) {
 }
 /** The lines across a chart run this far past both ends of its line, as in the app. */
 const EDGE = 4;
+/**
+ * The last day of every month on a line, where the line passes it, and whether a statement was made on that day. The names
+ * under the axis stand on the first of their month, which gives every place its date. None where the line has a gap, or
+ * runs along zero because nothing is held.
+ */
+function monthEnds(live) {
+  const first = (label) => { const [month, year] = label.split(" "); return Date.UTC(2000 + +year, MONTHS.indexOf(month), 1) / 864e5; };
+  const [[x0, name0], [x1, name1]] = [live.xlabels[0], live.xlabels.at(-1)], from = first(name0), perDay = (x1 - x0) / (first(name1) - from);
+  const zero = live.ticks.find(([, label]) => label === "0")?.[0], days = new Set(D.model.dates.map(day)), found = [];
+  for (const piece of [].concat(live.value)) {
+    const line = [...piece.matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[A-Z]|$)/g)].map(([, x, y]) => [+x, +y]), [left] = line[0], [right] = line.at(-1);
+    const start = new Date((from + (left - x0) / perDay) * 864e5);
+    for (let month = start.getUTCMonth() + 1; ; month++) {
+      const end = Date.UTC(start.getUTCFullYear(), month, 0) / 864e5, x = x0 + (end - from) * perDay;
+      if (x >= right - 0.5) break;
+      const at = line.findIndex(([place]) => place >= x);
+      if (at < 1) continue;
+      const [[xa, ya], [xb, yb]] = [line[at - 1], line[at]], y = xa === xb ? yb : ya + ((yb - ya) * (x - xa)) / (xb - xa);
+      if (zero === undefined || Math.abs(y - zero) > 0.1) found.push([x, y, days.has(end) ? "statement" : "estimate"]);
+    }
+  }
+  return found;
+}
 /** hidden masks the axis; reading is a date being read, in the live chart's own units (data/chart-readings.json). */
 export function performanceChart(parent, w, h, live, { reading, hidden = false } = {}) {
   const chart = frame(parent, { name: "Performance chart", w, h });
@@ -120,12 +145,14 @@ export function performanceChart(parent, w, h, live, { reading, hidden = false }
   if (live.invested) line(chart, "Net invested", fit(live.invested), "color/muted", 1.5, { dashes: [5, 3] });
   for (const value of pieces) line(chart, live.name ?? "Portfolio value", value, "color/accent", 2);
   const dot = (name, x, y, r, fill, stroke, weight) => rect(chart, { name, ellipse: true, fill, x: X(x) - r, y: Y(y) - r, w: 2 * r, h: 2 * r, stroke, strokeWidth: weight });
-  const small = w < 400 ? 0.7 : 0.85; // the marks stay in proportion to the plot
-  live.rings.forEach(([x, y, r], i) => {
-    if (i === live.rings.length - 1) dot("Latest statement", x, y, 4.5, "color/accent", "color/surface", 2);
-    if (i === 0) return;
-    if (i < live.rings.length - 1) dot(r === 4 ? "Month close" : "Statement", x, y, r * small, "color/surface", "color/accent", r === 4 ? 1.75 : 1.25);
-  });
+  const mark = (kind, x, y) => {
+    const size = dotWidth(right, kind);
+    instance(chart, C["Chart dot"], { Value: dotName(kind) }, { x: X(x) - size / 2, y: Y(y) - size / 2, width: size, height: size });
+  };
+  // By Month a point is the last day of each month and nothing else. A drawing by hand names its own points.
+  const points = live.points ?? monthEnds(live);
+  for (const kind of DOT_KINDS) for (const [x, y, its] of points) if (its === kind) mark(kind, x, y);
+  dot("Latest value", ...live.rings.at(-1).slice(0, 2), 4.5, "color/accent", "color/surface", 2);
   if (live.invested) dot("First net invested", ...live.invested.match(/-?[\d.]+/g).slice(0, 2).map(Number), 4.5, "color/muted", "color/surface", 2);
   if (live.invested) dot("Latest net invested", ...live.investedEnd, 4.5, "color/muted", "color/surface", 2);
   dot("First value", ...live.rings[0].slice(0, 2), 4.5, "color/accent", "color/surface", 2); // a line begins with the solid dot it ends with, over that of net invested

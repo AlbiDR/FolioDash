@@ -56,7 +56,7 @@ function draw(period: string, from: number, step: "day" | "month", hidden = fals
         description="A synthetic history."
         updateKey={period}
         interval={{ value: step, options: steps, onChange: noop }}
-        rings="always"
+        dots="always"
         fillFirst
         series={history(from, step === "day" ? 1 : 30)}
         curves={CURVES[step]}
