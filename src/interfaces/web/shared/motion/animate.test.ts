@@ -26,6 +26,8 @@ const timing = { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 const frames = [{ opacity: 0 }, { opacity: 1 }];
 
 afterEach(() => {
+  // The timer that forgets the tokens, or the next test would read this one's.
+  if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -55,6 +57,22 @@ describe("timingFrom", () => {
     vi.runAllTimers();
     timingFrom(page);
     expect(page.getPropertyValue).toHaveBeenCalledTimes(4);
+  });
+
+  it("gives an easing the browser accepts, and no duration, while the stylesheet is not there", () => {
+    expect(timingFrom({ getPropertyValue: () => "" })).toEqual({ duration: 0, easing: "linear" });
+  });
+
+  it("does not remember a missing token, so the stylesheet counts as soon as it is there", () => {
+    vi.useFakeTimers();
+    let arrived = false;
+    class Computed {
+      getPropertyValue = (name: string): string => (arrived ? (tokens[name] ?? "") : "");
+    }
+    vi.stubGlobal("CSSStyleDeclaration", Computed);
+    expect(timingFrom(new Computed())).toEqual({ duration: 0, easing: "linear" });
+    arrived = true;
+    expect(timingFrom(new Computed())).toEqual(timing);
   });
 });
 

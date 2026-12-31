@@ -18,7 +18,7 @@ const tokens = new Map<string, string>();
 /**
  * A motion token, read from the page once in a task. Each reading makes the browser bring every style and the layout up to
  * date, and one press starts many motions with changes to the page between them. The tokens stand on the root alone, so
- * every element reads the same, and nothing is remembered longer than the task.
+ * every element reads the same. A busy machine can run the timer that forgets them much later than the task.
  */
 function tokenIn(style: { getPropertyValue(name: string): string }, name: string): string {
   if (typeof CSSStyleDeclaration === "undefined" || !(style instanceof CSSStyleDeclaration))
@@ -26,6 +26,9 @@ function tokenIn(style: { getPropertyValue(name: string): string }, name: string
   const known = tokens.get(name);
   if (known !== undefined) return known;
   const value = style.getPropertyValue(name);
+  // Safari can start the app before its stylesheet is there. What is not there yet is not remembered, or the first motion
+  // after the stylesheet came would still find it missing.
+  if (value.trim() === "") return value;
   if (tokens.size === 0)
     setTimeout(() => {
       tokens.clear();
@@ -45,7 +48,9 @@ export function timingFrom(
 ): MotionTiming {
   return {
     duration: motionMilliseconds(tokenIn(style, durationToken)),
-    easing: tokenIn(style, easingToken).trim(),
+    // A browser refuses an empty easing with an error that takes the whole page down. Without a stylesheet the duration is
+    // zero as well, so the change simply shows at once.
+    easing: tokenIn(style, easingToken).trim() || "linear",
   };
 }
 
