@@ -99,6 +99,32 @@ export async function untilWhole(evaluate: (expression: string) => Promise<unkno
 }
 
 /**
+ * What a page shows that did not come to what was asked of it. A screen that stops working says so in plain words and
+ * keeps the error to itself (`DeferredView`), so the error is looked for in what Preact holds of the page.
+ */
+export function shownInstead(page: Page): Promise<string> {
+  return page
+    .evaluate(() => {
+      const root = [document.body, ...document.querySelectorAll("body *")].find((element) => "__k" in element);
+      const seen = new Set<unknown>();
+      const next: unknown[] = root === undefined ? [] : [Reflect.get(root, "__k")];
+      let error: Error | undefined;
+      for (let index = 0; index < next.length && index < 300_000 && error === undefined; index += 1) {
+        const value = next[index];
+        if (value instanceof Error) error = value;
+        if (typeof value !== "object" || value === null || value instanceof Node || value === window) continue;
+        if (seen.has(value)) continue;
+        seen.add(value);
+        for (const key of Object.keys(value)) next.push(Reflect.get(value, key));
+      }
+      const words = (document.querySelector("#main-content") ?? document.body).textContent.trim().slice(0, 300);
+      const kept = error === undefined ? "no error kept" : `${String(error)} at ${String(error.stack).slice(0, 1500)}`;
+      return `${location.href}, ${document.readyState}, "${words}", ${kept}`;
+    })
+    .catch((failure: unknown) => `nothing, for the page does not answer (${String(failure).slice(0, 200)})`);
+}
+
+/**
  * Waits until something is true on the page, and fails when it is not in time. It asks from here, again and again:
  * Playwright's own `waitForFunction` repeats its question with `eval`, which the app's Content Security Policy refuses.
  */
@@ -116,7 +142,9 @@ export async function untilTrue(page: Page, condition: string | (() => boolean),
     if (page.isClosed() || Date.now() >= deadline) break;
     await delay(WAIT.poll);
   }
-  throw new Error(`Not true on the page within ${String(timeout)} ms: ${String(condition).slice(0, 200)}`, {
-    cause: failure,
-  });
+  const shown = page.isClosed() ? "nothing, for it is closed" : await shownInstead(page);
+  throw new Error(
+    `Not true on the page within ${String(timeout)} ms: ${String(condition).slice(0, 200)}. It shows ${shown}`,
+    { cause: failure },
+  );
 }

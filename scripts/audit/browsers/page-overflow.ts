@@ -116,11 +116,11 @@ async function openScreen(page: Page, route: string, where: string): Promise<voi
     requestAnimationFrame(look);
   })()`);
   const url = await page.evaluate("location.href");
-  const arrived = await untilTrue(page, screenArrived(String(url), SCREEN_HEADINGS[route] ?? null)).then(
-    () => true,
-    () => false,
+  const missing = await untilTrue(page, screenArrived(String(url), SCREEN_HEADINGS[route] ?? null)).then(
+    () => null,
+    (error: unknown) => String(error),
   );
-  expectThat(arrived, "the screen did not arrive within thirty seconds", `${where}, ${route}`);
+  expectThat(missing === null, `the screen did not arrive: ${missing ?? ""}`, `${where}, ${route}`);
   await delay(WAIT.arrival);
   const widest = await page.evaluate<number>("window.__widest");
   expectThat(widest <= 0, `the page was ${String(widest)}px too wide while the screen arrived`, `${where}, ${route}`);
