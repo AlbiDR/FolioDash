@@ -166,7 +166,7 @@ export function createBarMorph(parts: () => BarParts | null, motion: Motion = cr
 
       const { svg, layer, id } = now;
       const views = cameraViews(from, to);
-      const usual = timingFrom(getComputedStyle(svg), "--time-arrival", "--ease-morph");
+      const usual = timingFrom(getComputedStyle(svg), "--time-arrival", "--ease-zoom");
       const timing = { ...usual, duration: usual.duration * zoomTime(from, to) };
       const moving: Element[] = [];
       const play = (element: Element, transformIn: (view: ChartView) => string): Animation | null => {

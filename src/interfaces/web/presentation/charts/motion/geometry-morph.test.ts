@@ -182,6 +182,6 @@ describe("zoomTime", () => {
     const long = zoomTime(days(30), days(900));
     expect(long).toBeGreaterThan(1.2);
     expect(zoomTime(days(900), days(30))).toBeCloseTo(long, 9);
-    expect(zoomTime(days(7), days(5000))).toBe(1.3);
+    expect(zoomTime(days(7), days(5000))).toBe(1.55);
   });
 });

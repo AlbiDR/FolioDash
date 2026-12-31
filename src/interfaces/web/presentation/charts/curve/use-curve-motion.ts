@@ -127,7 +127,7 @@ export function useCurveMotion(options: {
       // The clock moves nothing by itself: it is asked on every frame how far the change is. Another step in the same
       // period moves no date and no axis, only the line to its new points, so it takes the time of a changed state.
       const still = sameView(last.view, view);
-      const pace = still ? (["--time-state", "--ease-state"] as const) : (["--time-arrival", "--ease-morph"] as const);
+      const pace = still ? (["--time-state", "--ease-state"] as const) : (["--time-arrival", "--ease-zoom"] as const);
       const timing = timingFrom(getComputedStyle(root), ...pace);
       const duration = timing.duration * zoomTime(last.view, view);
       const clock = motion.play(root, [{}, {}], { ...timing, duration });

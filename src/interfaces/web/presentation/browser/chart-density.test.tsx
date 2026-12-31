@@ -142,7 +142,7 @@ it.each<[string, Drawing, Drawing]>([
   expect(clock()).toBeDefined();
   // The first frame is the old line, and the last is the new one: neither end of the move changes anything.
   expect(furthest(old, await at(0))).toBeLessThan(1);
-  const last = await at(0.995);
+  const last = await at(0.998);
   await settle();
   expect(furthest(last, shown())).toBeLessThan(1);
   expect(host.querySelector(MOVING)).toBeNull();

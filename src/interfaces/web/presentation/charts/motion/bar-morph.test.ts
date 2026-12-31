@@ -74,7 +74,7 @@ function setup({ reduced = false } = {}) {
   vi.stubGlobal("window", { matchMedia: () => ({ matches: reduced }) });
   vi.stubGlobal("getComputedStyle", () => ({
     getPropertyValue: (name: string) =>
-      ({ "--time-arrival": "560ms", "--ease-morph": " cubic-bezier(0.37, 0, 0.63, 1) " })[name] ?? "",
+      ({ "--time-arrival": "560ms", "--ease-zoom": " cubic-bezier(0.2, 0, 0.8, 1) " })[name] ?? "",
   }));
   let items: FakeElement[] = [];
   const leaving: FakeElement[] = [];
@@ -140,7 +140,7 @@ describe("createBarMorph", () => {
     expect(scaleX).toBeCloseTo(0.5, 6);
     expect(scaleX * 10 + translateX).toBeCloseTo(105, 5);
     expect(lastFrame(items[0])).toEqual([1, 0, 0, 1, 0, 0]);
-    expect(items[0]?.animate.mock.calls[0]?.[1]).toEqual({ duration: 560, easing: "cubic-bezier(0.37, 0, 0.63, 1)" });
+    expect(items[0]?.animate.mock.calls[0]?.[1]).toEqual({ duration: 560, easing: "cubic-bezier(0.2, 0, 0.8, 1)" });
   });
 
   it("keeps a picture of the months that leave, going on past the edge", () => {
