@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, expect, it } from "vitest";
+import "../charts/browser/page-draws";
 import { TOUCH_HOLD_MS } from "../charts/inspection/use-plot-scrub";
 import { straightCurve } from "../charts/browser/straight-curve";
 import type { ChartSeries } from "../charts/line-chart-geometry";

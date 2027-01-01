@@ -2,6 +2,7 @@
 // where it was drawn. Months used to vanish, bars to change width and labels to stand elsewhere in one frame.
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import "./page-draws";
 import { type Bar, MonthlyBars } from "../monthly-bars";
 import { PrivacyProvider } from "../../privacy/privacy";
 import "../../../shared/tokens.css";

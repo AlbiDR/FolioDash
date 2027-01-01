@@ -3,6 +3,7 @@ import "preact/compat";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, expect, it } from "vitest";
+import "./page-draws";
 import { type DailyCurve, dailyCurve } from "../curve/daily-curve";
 import { estimatedGaps } from "../estimate/estimated-gap";
 import { LineChart } from "../line-chart";

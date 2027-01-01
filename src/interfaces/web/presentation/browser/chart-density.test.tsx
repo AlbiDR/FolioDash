@@ -2,6 +2,7 @@
 // change at the end of it, where the chart used to swap one drawing for the other in a single frame.
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
+import "../charts/browser/page-draws";
 import { LineChart } from "../charts/line-chart";
 import type { ChartSeries } from "../charts/line-chart-geometry";
 import { straightCurve } from "../charts/browser/straight-curve";
