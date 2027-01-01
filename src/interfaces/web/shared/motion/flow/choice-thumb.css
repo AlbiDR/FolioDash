@@ -46,7 +46,6 @@
   color: var(--color-muted);
   font: inherit;
   font-size: var(--option-text);
-  font-variant-numeric: tabular-nums;
   font-weight: var(--weight-regular);
   line-height: 1.2;
   cursor: pointer;
@@ -123,7 +122,6 @@
   padding: var(--thumb-rim);
   clip-path: inset(50%);
   font-size: var(--option-text);
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
   pointer-events: none;
 }

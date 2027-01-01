@@ -11,7 +11,6 @@
   /* The percentages keep a column of their own even where no row has one, so the amounts stand where they always do. */
   grid-template-columns: minmax(0, 1fr) max-content minmax(calc(4.75rem + var(--card-padding)), max-content);
   column-gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
 }
 @media (min-width: 47.501rem) {
   .value-ledger {

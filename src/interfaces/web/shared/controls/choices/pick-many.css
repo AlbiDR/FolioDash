@@ -82,7 +82,6 @@ label.check.pick > span {
   display: none;
   color: var(--color-text);
   font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
 }
 @container pick-many (max-width: 21.5rem) {
   .pick-figure {

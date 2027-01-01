@@ -218,7 +218,6 @@
   font-size: var(--text-figure);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
 }
 /* What was told of each fund, in the person's own order, and under it what nobody touched. */
 .manual-told {

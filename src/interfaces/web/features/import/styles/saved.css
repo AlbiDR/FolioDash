@@ -24,7 +24,6 @@
 .saved-statements-list > li {
   padding-block: var(--space-1);
   border-top: 1px solid var(--edge-divider);
-  font-variant-numeric: tabular-nums;
 }
 .saved-statements-list > li:not(.fix-row) {
   display: flex;

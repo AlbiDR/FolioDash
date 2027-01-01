@@ -50,7 +50,6 @@
   min-inline-size: 0;
   overflow: hidden;
   vertical-align: top;
-  font-variant-numeric: tabular-nums;
 }
 .expense-money > * {
   grid-area: 1 / 1;

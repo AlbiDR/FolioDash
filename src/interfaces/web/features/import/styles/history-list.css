@@ -28,7 +28,6 @@
   min-width: 0;
 }
 .history-day {
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .history-file {

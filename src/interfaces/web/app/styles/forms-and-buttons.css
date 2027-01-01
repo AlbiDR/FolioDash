@@ -92,7 +92,6 @@
   background: var(--color-surface-2);
   border-radius: var(--shape-md);
   font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
 }
 .manual-total > span {
   color: var(--color-muted);

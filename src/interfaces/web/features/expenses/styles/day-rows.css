@@ -78,7 +78,6 @@
   }
 }
 .day-row-amount {
-  font-variant-numeric: tabular-nums;
   text-align: end;
 }
 /* The day in the editor and the year in sight lie flat in the accent's tint, with the accent as their edge. Only a pointer

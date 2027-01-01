@@ -19,7 +19,6 @@
   align-items: baseline;
   gap: var(--space-1) var(--space-2);
   margin: var(--space-1) 0 0;
-  font-variant-numeric: tabular-nums;
 }
 .month-change-amount {
   font-size: var(--text-figure);
@@ -75,7 +74,6 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
 }
 .month-fund-figures > :first-child {
   font-weight: var(--weight-semibold);

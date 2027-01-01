@@ -15,7 +15,6 @@
   border-radius: var(--shape-sm);
   box-shadow: var(--depth-float);
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   pointer-events: none;
 }
@@ -36,8 +35,6 @@
 
 .chart-inspection-value > span {
   min-width: 0;
-  /* A name is words: with figures of one width its hyphen would stand as wide as a digit. */
-  font-variant-numeric: normal;
   color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;

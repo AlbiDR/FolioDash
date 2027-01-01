@@ -27,7 +27,6 @@
   align-items: baseline;
   gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .chart-readout-date {
@@ -133,12 +132,6 @@
     position: relative;
     left: 0.5px;
   }
-}
-/* An axis label has digits of their own width, as beside it, where every other amount has digits of one width. */
-.axis-veil .veil veil-ink,
-.axis-veil .animated-figure {
-  font-feature-settings: "case";
-  font-variant-numeric: normal;
 }
 
 .chart-series path.line {

@@ -108,7 +108,6 @@
   font-weight: var(--weight-semibold);
   line-height: 1.15;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
 }
 /* On this card an amount takes the width of its own digits: the ledger's columns line figures up. */
 .hero .amount {

@@ -186,7 +186,6 @@ button.status-chip {
 .update-chip :is(strong, a) {
   color: var(--color-text);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 47.5rem) {
   .update-room {
@@ -413,8 +412,4 @@ button.status-chip {
   border-radius: var(--shape-lg);
   padding: var(--card-padding);
   box-shadow: var(--card-depth);
-}
-
-.animated-figure {
-  font-variant-numeric: tabular-nums;
 }

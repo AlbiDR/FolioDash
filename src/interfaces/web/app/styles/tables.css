@@ -40,7 +40,6 @@ table {
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
 }
 .data-table :is(th, td) {
   padding: var(--space-2) 0;
@@ -142,7 +141,6 @@ table {
   border-spacing: 0;
   border-bottom: 1px solid var(--edge-divider);
   font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
 }
 .matrix th,
 .matrix td {

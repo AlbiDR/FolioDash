@@ -27,7 +27,6 @@
 .expense-labels-total {
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
 }
 /* Hidden amounts: one plain piece, so no share shows, paler than the grays of Dinner and Other. */
 .expense-share > .expense-label-masked {
@@ -86,7 +85,6 @@
   flex-direction: column;
   gap: var(--space-2);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 .expense-label-share {
   color: var(--color-muted);

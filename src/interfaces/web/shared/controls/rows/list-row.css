@@ -40,7 +40,6 @@
   justify-self: end;
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 .list-row-figure > .amount {
   min-width: 0;

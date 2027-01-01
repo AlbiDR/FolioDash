@@ -653,3 +653,9 @@ Owner request: with a value for every day, a chart should show weeks too, in a s
 - **The other cards.** Value of each fund draws every published price on 1W and 2W by Day, and stands on the same dates as Performance by Week and Month. Month on month gain keeps at least the last six months, because one or two bars compare nothing.
 
 Considered first: FolioDash's own `RangeSelector` with its `ChoiceThumb`, which was extended, and the threshold slider of another project of the owner, whose idea of one scale that is tapped or slid was adapted; no code was taken. The libraries were not searched again: their segmented controls were read on 2026-12-06 and 2026-12-28 (`astryx-reference.md`). A calendar for any two dates was left out on purpose, to keep the choice simple.
+
+## Equal digits everywhere (2027-01-01)
+
+- **One default instead of 45 rules (owner).** Digits of one width were set in 37 stylesheets, so the amount boxes outside Expenses, the month counter and the chart axes had been missed. `font-variant-numeric: tabular-nums` now stands once, on the root in `shared/tokens.css`, and the browser's own controls inherit it.
+- **The hyphen.** Inter's tabular figures also draw a hyphen as wide as a digit, so a name read "Small - Cap". Names were first kept out of the setting; now the bundled font leaves the hyphen out (`scripts/artifacts/text-hyphen.ts`, `npm run build:text-font`), so nothing needs an exception. Run it again after the font is replaced. The minus sign is another character and keeps the width of a digit.
+- **Month labels under the bars** stand 6px apart, not 8px, because their years are a little wider: a phone still names every month it named.

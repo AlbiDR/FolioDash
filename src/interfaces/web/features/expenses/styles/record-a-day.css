@@ -226,7 +226,6 @@ h3.expense-group-title {
   background: transparent;
   box-shadow: none;
   line-height: 1.25rem;
-  font-variant-numeric: tabular-nums;
   text-align: left;
 }
 .expense-entry .amount-unit {

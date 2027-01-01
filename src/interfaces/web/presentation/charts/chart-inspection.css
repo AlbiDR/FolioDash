@@ -152,7 +152,6 @@
   display: inline-grid;
   grid-template-columns: auto auto auto;
   column-gap: 0.3em;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

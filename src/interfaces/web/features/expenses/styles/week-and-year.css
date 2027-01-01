@@ -108,7 +108,6 @@
 .expense-metric-value {
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
 }
 /* The three averages stand 16px apart with no line between them: the gap and the bold figures tell them apart. */
@@ -198,7 +197,6 @@
 }
 .expense-year-chip-total {
   color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
 }
 /* On a phone the heading has its line to itself and the chips start the next one. */
 @media (max-width: 47.5rem) {

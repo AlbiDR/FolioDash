@@ -63,8 +63,8 @@ const RATIO = 168 / 360;
 const PAD = { top: 10, bottom: 24, left: 0 } as const;
 /** Between the plot and the longest value label. */
 const LABEL_GAP = 5;
-/** Between two month labels. Closer than on a line chart, so a phone names the months it named when they were smaller. */
-const MONTH_GAP = 8;
+/** Between two month labels. Closer than on a line chart, so a phone names every month it has room for. */
+const MONTH_GAP = 6;
 /** The clear space the unfinished month stands apart by, with its divider in the middle. */
 const PENDING_GAP = 10;
 

@@ -5,6 +5,11 @@
  * solid financial surfaces, one blue accent and a consistent type/spacing scale.
  */
 
+/* A browser gives its own controls a font of their own, which leaves out the digits set for the page below. */
+:where(button, input, select, textarea) {
+  font-variant-numeric: inherit;
+}
+
 /* The body font (FD-032): Inter 4.001 (SIL Open Font License, public/fonts/inter-license.txt), cut to Latin and to the
  * weights 400 to 600, shipped with the app so every platform, and every audit and screenshot, sets the same text. It is
  * scaled to 97% to keep the width of the system font it replaced, SF Pro, so no line moved. Until it loads, the system
@@ -37,6 +42,11 @@
    * that choice on the root as data-theme, and every colour below is a light-dark() pair that follows it. Without
    * script there is no mark and the system decides. */
   color-scheme: light dark;
+
+  /* Every digit takes the same room, so a number that changes moves nothing beside it and figures line up in columns.
+   * Set here once, for every text, field and chart of the app; no other rule names it (UI-63). The
+   * hyphen of a name keeps its own width, because the font leaves it out (scripts/artifacts/text-hyphen.ts). */
+  font-variant-numeric: tabular-nums;
 
   /* Six heights in one blue family, each layer up a step lighter in both themes: sunken, page, sheet, row, button and the
    * deep card (design/guides/2-language.md). The page and a sheet run very softly from top to bottom; the page's run is a

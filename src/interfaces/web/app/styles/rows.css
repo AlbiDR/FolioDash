@@ -53,7 +53,6 @@ button.open-row > svg,
   margin-inline-start: auto;
   color: var(--color-muted);
   font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- The row that grows ---------- */

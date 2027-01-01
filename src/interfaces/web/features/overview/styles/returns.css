@@ -29,7 +29,6 @@
 .returns-year-total {
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 /* A card wide enough for a whole year in one row (twelve cells as wide as a phone's six) puts the two halves side by
  * side under the year's heading; a lone half keeps its own cell width. Narrower, they stack as two rows of six. */
@@ -69,7 +68,6 @@
   background: var(--color-surface-2);
   color: var(--color-text);
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
   text-align: center;
   text-wrap: balance;
@@ -147,7 +145,6 @@
 .returns-key-labels > li {
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
   justify-self: start;
   /* From the start of its step to the middle of the gap before it. */

@@ -29,7 +29,6 @@
   font-size: var(--text-title);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
-  font-variant-numeric: tabular-nums;
 }
 .expense-day-total .expense-total {
   grid-area: value;

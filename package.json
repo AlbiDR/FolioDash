@@ -62,6 +62,7 @@
     "build:design": "node design/build.mjs",
     "build:icons": "node design/app-icons.mjs",
     "build:dot-font": "node scripts/artifacts/thousands-dot.ts",
+    "build:text-font": "node scripts/artifacts/text-hyphen.ts",
     "audit:design": "node design/check.mjs",
     "verify:design": "node design/check.mjs --source",
     "build:pages": "node scripts/artifacts/pages.ts",

@@ -25,7 +25,6 @@
 .history-tools select {
   block-size: var(--control-height, 2.75rem);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 30rem) {
   .history-tools {

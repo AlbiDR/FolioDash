@@ -128,7 +128,6 @@
 .checkpoint-value {
   grid-area: 1 / 2 / 3;
   justify-self: end;
-  font-variant-numeric: tabular-nums;
 }
 /* It ends at a fixed edge, so it needs no reserve to stay still when amounts are hidden, and a narrow date keeps its line. */
 .checkpoint-value > .amount {

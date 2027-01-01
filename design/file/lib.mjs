@@ -151,8 +151,8 @@ export function text(parent, chars, style, color, o = {}) {
   if (o.w !== undefined || o.fill) set.textAutoResize = "height";
   if (o.fill) set.sizingH = "fill";
   if (o.underline) set.textDecoration = "underline";
-  // figures are tabular, so columns line up; in names and dates that would set a hyphen as wide as a digit
-  set.features = { tnum: !/[a-z]|\d-\d/i.test(chars) };
+  // every digit is equally wide, as in the app; the app's font keeps the hyphen out of that, and FigCraft's Inter does not
+  set.features = { tnum: !chars.includes("-") };
   if (Object.keys(set).length) add("node.set", { ids: [ref(id)], ...set });
   return id;
 }

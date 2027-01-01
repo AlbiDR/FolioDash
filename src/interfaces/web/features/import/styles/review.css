@@ -55,7 +55,6 @@
   font-size: var(--text-figure);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
 }
 .statement-figure-meta {
   color: var(--color-muted);

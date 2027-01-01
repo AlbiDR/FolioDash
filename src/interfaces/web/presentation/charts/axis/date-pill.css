@@ -22,7 +22,6 @@
   color: var(--color-text);
   box-shadow: var(--depth-row);
   font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
   line-height: 1.3;
   overflow-wrap: anywhere;
   /* Both lines start on one edge: centred, a shorter date or kind moved the text sideways at every step. */

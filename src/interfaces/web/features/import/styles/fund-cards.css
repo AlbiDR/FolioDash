@@ -49,7 +49,6 @@
   display: grid;
   justify-items: end;
   gap: var(--space-1);
-  font-variant-numeric: tabular-nums;
 }
 .fund-question > .fund-question-body {
   align-self: start;

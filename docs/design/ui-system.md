@@ -85,6 +85,7 @@ Four pages stay the home of their own subject, and this one only points to them:
 - **UI-36. Dates are day first,** with no comma after the weekday. _By eye._
 - **UI-37. Amounts look like `12˙345,67€`.** Typing accepts a comma or a period for the decimals. _Who may write the mark is tested._
 - **UI-38. A missing value is a dash with a reason,** never a zero. _By eye._
+- **UI-63. Every digit is equally wide,** everywhere, with nothing to set: the root of `tokens.css` does it for the whole app. A hyphen and the letters keep their own width. _Tested; a second rule about digits is refused._
 
 ## 9. Page and width
 

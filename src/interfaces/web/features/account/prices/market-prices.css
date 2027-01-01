@@ -163,13 +163,11 @@
 .price-headline strong {
   font-size: var(--text-figure);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
   line-height: var(--leading-title);
 }
 .price-used {
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 .price-reach {
   --name-width: minmax(6rem, 32%);
