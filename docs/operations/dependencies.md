@@ -10,13 +10,13 @@ Development tooling is excluded (maintainer decision, 2026-11-17): GHSA-fc5q-39x
 
 ## Current security override
 
-`package.json` overrides minimatch to the exact patched release `11.0.10`. The locked package is used by Stryker core 10.2.0 (ESLint and typescript-eslint, the other users, were removed on 2026-12-20), whose latest release still requests vulnerable version 10.
+`package.json` overrides minimatch to the exact patched release `11.0.33`. The locked package is used by Stryker core 10.3.0 (ESLint and typescript-eslint, the other users, were removed on 2026-12-20), whose latest release still requests vulnerable version 10.
 
 The override addresses [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249), tracked by [Dependabot alert 1](https://github.com/AlbiDR/FolioDash/security/dependabot/1). Crafted glob patterns can amplify preprocessing work and consume excessive CPU/memory. This dependency is development tooling, not part of the browser's bank statement reader.
 
-The advisory identifies 11.0.1 as the first patched release. The override applies to all minimatch requests; review its scope when dependencies change. Version 11.0.10 supports the project's Node 26 CI version. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
+The advisory identifies 11.0.1 as the first patched release. The override applies to all minimatch requests; review its scope when dependencies change. Version 11.0.33 supports the project's Node 26 CI version. Remove it when the parent packages naturally resolve to patched versions, after a clean install, audit and project checks pass.
 
-Recorded verification of this major-version override (applied at 11.0.1; the pin was later raised to 11.0.10):
+Recorded verification of this major-version override (applied at 11.0.1; the pin was later raised to 11.0.10 and then 11.0.33):
 
 - Clean `npm ci --ignore-scripts` succeeds and `npm run audit:dependencies` reports zero vulnerabilities.
 - All 536 tests, type checking, linting, production build, PWA and Apps Script bundle checks pass.
@@ -45,7 +45,7 @@ Decided 2026-12-20. Nothing here depends on a person remembering, on Dependabot 
 
 ## Later Dependabot alerts
 
-Alerts 8 and 10 identified later vulnerabilities in minimatch; the override is 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes (reviewed 2026-12-06). Both packages are development-only transitive dependencies. Reconsider the minimatch override when parent packages resolve to a patched release without it.
+Alerts 8 and 10 identified later vulnerabilities in minimatch; the override was raised to 11.0.10, which also fixes the subsequent low-severity GHSA-3924-r96c-gp9w advisory. Alerts 9, 11 and 12 identified Windows command or argument injection in cross-spawn; the lockfile resolves 7.1.2, newer than the listed fixes (reviewed 2026-12-06). Both packages are development-only transitive dependencies. Alerts 15, 16 and 17 identified three more in minimatch, fixed by 11.0.25 at the latest; the override is 11.0.33 and the lockfile resolves its helper `@isaacs/nonrecursive-glob-match` to 1.1.15, so `npm audit` of the full tree reports nothing (reviewed 2027-01-01). Reconsider the minimatch override when parent packages resolve to a patched release without it.
 
 ## Compiler and linter: TypeScript 7 and oxlint
 
