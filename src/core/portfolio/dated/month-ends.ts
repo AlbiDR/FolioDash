@@ -1,5 +1,5 @@
 import { type PricedHolding, valuesOnDays } from "../../prices/market-days";
-import { reportingMonths } from "../../statements/statement-labels";
+import { calendarMonths } from "../../statements/statement-labels";
 import { type IsoDate, addDays, monthSerial, monthStart } from "../../values/iso-date";
 import type { LedgerState, Snapshot } from "../ledger";
 import { type DatedHistory, dayAfter } from "./newest-value";
@@ -58,10 +58,12 @@ export function withMonthEnds(
       snapshots.push(dayAfter(snapshot, end, (isin, holding) => worth.get(isin) ?? holding.value));
     }
   }
-  const opening = reportingMonths(dates)[0];
   return {
     state: { ...state, snapshots },
-    months: snapshots.map(({ date }, index) => (index === 0 ? (opening ?? monthSerial(date)) : monthSerial(date))),
+    months: calendarMonths(
+      snapshots.map(({ date }) => date),
+      dates,
+    ),
     added: new Map(
       ends.map((end, index) => [end, { priced: values[index]?.priced ?? 0, held: values[index]?.held ?? 0 }]),
     ),

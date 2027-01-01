@@ -1,4 +1,4 @@
-import { reportingMonths } from "../../statements/statement-labels";
+import { calendarMonths } from "../../statements/statement-labels";
 import { type IsoDate, monthStart } from "../../values/iso-date";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../../values/money";
 import type { HoldingAction, LedgerState } from "../ledger";
@@ -13,7 +13,7 @@ export interface FundEntry {
   readonly name: string;
   /** The statement that records it; the day the money moved is not known. */
   readonly date: IsoDate;
-  /** The first day of the month the statement is reported in, the same month as everywhere else (reportingMonths). */
+  /** The first day of the calendar month it counts in, the same as in every month's figures (FD-046, calendarMonths). */
   readonly month: IsoDate;
   readonly direction: "opening" | "paid" | "received";
   readonly cents: EuroCents;
@@ -23,7 +23,7 @@ export interface FundEntry {
 
 /** Every amount the statements record, oldest first and from what the first one opens with, the funds of one statement in the order of the ledger. */
 export function fundEntries(state: LedgerState): readonly FundEntry[] {
-  const months = reportingMonths(state.snapshots.map((snapshot) => snapshot.date));
+  const months = calendarMonths(state.snapshots.map((snapshot) => snapshot.date));
   return state.snapshots.flatMap(({ date, holdings }, index) => {
     const month = monthStart(months[index] ?? Number.NaN) ?? date;
     return state.funds.flatMap(({ isin, name }): FundEntry[] => {

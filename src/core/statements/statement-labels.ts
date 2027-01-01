@@ -169,3 +169,14 @@ export function statementLabels(dates: readonly IsoDate[]): readonly StatementLa
 export function reportingMonths(dates: readonly IsoDate[]): readonly number[] {
   return memberships(dates).map((entry) => entry.month);
 }
+
+/**
+ * The calendar month each day counts in, as a month serial, where every month is measured to its exact last day (FD-046):
+ * its own, whatever month a statement of that day is named after. Only the first statement may close the month before,
+ * which has nothing else. The days are in date order, the first statement first; `statements` are the days of them that
+ * have a statement, where some have none.
+ */
+export function calendarMonths(dates: readonly IsoDate[], statements = dates): readonly number[] {
+  const opening = reportingMonths(statements)[0];
+  return dates.map((date, index) => (index === 0 ? (opening ?? monthSerial(date)) : monthSerial(date)));
+}

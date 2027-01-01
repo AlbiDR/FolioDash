@@ -7,7 +7,7 @@ import type { ExpenseConflict } from "../../../../../core/expenses/expense-histo
 import type { ExpenseDay } from "../../../../../core/expenses/work-expenses";
 import { computeMetrics } from "../../../../../core/portfolio/metrics";
 import { formatEuro } from "../../../../../core/values/money";
-import { demoLedger } from "../../../app/demo/demo-portfolio";
+import { demoLedger, demoPortfolio } from "../../../app/demo/demo-portfolio";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import "../../../shared/tokens.css";
 import { ActivityView } from "../activity-view";
@@ -50,11 +50,16 @@ it("leads with the net invested of Portfolio, and with its change once a month i
   const invested = computeMetrics(LEDGER).at(-1)?.invested;
   if (invested === undefined) throw new Error("no statement");
   expect(lead()).toBe(`Net invested${formatEuro(invested)}`);
+  // What Month by month shows between the last day of October and that of November.
+  const months = demoPortfolio("typical").now?.months ?? [];
+  const at = months.findIndex(({ period }) => period === "2026-11-01");
+  const change = euros(((months[at]?.invested ?? 0) - (months[at - 1]?.invested ?? 0)) / 100);
+  expect(change).not.toBe(0);
   const month = host.querySelector("select") as HTMLSelectElement;
   month.value = "2026-11";
   month.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.waitFor(() => {
-    expect(lead()).toBe("Change in net invested0,00€");
+    expect(lead()).toBe(`Change in net invested${formatEuro(change)}`);
   });
 });
 

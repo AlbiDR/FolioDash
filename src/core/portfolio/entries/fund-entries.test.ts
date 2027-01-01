@@ -55,9 +55,16 @@ describe("fundEntries", () => {
     ]);
   });
 
-  it("puts a statement of the first of March in the month it closes", () => {
-    expect(fundEntries(LEDGER)[1]?.month).toBe("2026-02-01");
+  it("counts a statement of the first of March in March, as every month's figures do", () => {
+    expect(fundEntries(LEDGER)[1]?.month).toBe("2026-03-01");
     expect(fundEntries(LEDGER)[4]?.month).toBe("2026-03-01");
+  });
+
+  it("lets only the first statement close the month before it", () => {
+    const [, ...later] = LEDGER.snapshots;
+    const first = { ...LEDGER.snapshots[0], date: date("2026-02-02") };
+    const months = fundEntries({ ...LEDGER, snapshots: [first, ...later] } as LedgerState).map(({ month }) => month);
+    expect(months.slice(0, 2)).toEqual(["2026-01-01", "2026-03-01"]);
   });
 });
 

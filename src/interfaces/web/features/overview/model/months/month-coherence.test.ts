@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type IsoDate, dayNumber, fromDayNumber, utcMidnight } from "../../../../../../core/values/iso-date";
+import { fundEntries, fundEntryTotals } from "../../../../../../core/portfolio/entries/fund-entries";
 import { demoLedger, demoPortfolio, demoUnits } from "../../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../../app/session/overview-from-ledger";
 import { curveValue } from "../../../../presentation/charts/curve/daily-curve";
@@ -97,6 +98,14 @@ describe.each(MODELS)("the months of the %s demo", (name, build) => {
     }
     for (const month of months)
       expect(month.funds.reduce((sum, { point }) => sum + (point?.value ?? 0), 0)).toBe(month.value);
+  });
+
+  it("take in the money Activity lists under the same month", () => {
+    const entries = fundEntries(demoLedger(name === "priced" ? "typical" : name));
+    const added = months.map(({ period }) => fundEntryTotals(entries.filter(({ month }) => month === period)).change);
+    expect(added.slice(1)).toEqual(
+      months.slice(1).map(({ invested }, index) => invested - (months[index]?.invested ?? 0)),
+    );
   });
 
   it("are the bars of Month on month gain", () => {

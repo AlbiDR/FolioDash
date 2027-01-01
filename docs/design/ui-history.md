@@ -626,7 +626,7 @@ Owner request: a second page that repeats Expenses has no reason of its own. Act
 - **One switch, Show:** All, Portfolio or Expenses, in the words of the menu. All stands by month; each entry of a fund is a row, and a month of expenses is one row, so they do not bury the few entries. Pressing it opens the same list with that month's days.
 - **It starts at the start.** The first statement gives each fund it opens with a row, "First statement, Wed 1 Jul", with what was "Put in by then" (owner, 2026-12-30). Before that the list of a person who rarely moves money was nearly empty.
 - **You paid and You received,** never bought or sold (`fund-entries.ts` and the naming contract say why).
-- **Months** come from `reportingMonths`, as on Month by month: a statement of 1 November closes October.
+- **Months** are calendar months (`calendarMonths`), as in every month's figures since FD-046: what a statement of 1 November records counts in November, and a month's Change in net invested is what Month by month shows between its two month ends (2027-01-02; before, such a statement counted in October). Only the first statement may close the month before.
 - **The total agrees with Portfolio.** What the first statement opened with, plus paid, minus received, is Net invested to the cent. A month or a search shows Change in net invested, the same sum over the rows it lists. Funds and expenses are never added together.
 - **Conflicting days are named.** A day two devices saved differently has no amount that can be counted, so a notice says so and leads to Expenses.
 - **Largest first** is offered for Portfolio and for Expenses, not for All, and never while amounts are hidden.
