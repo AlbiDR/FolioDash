@@ -108,6 +108,16 @@ describe.each(MODELS)("the months of the %s demo", (name, build) => {
     );
   });
 
+  it("are changed by their own last statement, and by none where they have none", () => {
+    // Only the first statement may close the month before, which has nothing else.
+    const own = new Map(model.dates.slice(1).map((date) => [`${date.slice(0, 7)}-01`, date]));
+    const [first, ...later] = model.statementMonths;
+    expect(first?.period).toBe(months[0]?.period);
+    expect(later.map(({ period, date }) => [period, date])).toEqual(
+      [...own].filter(([period]) => period !== first?.period),
+    );
+  });
+
   it("are the bars of Month on month gain", () => {
     expect(computeDashboard(model, "All").bars.map(({ key, value }) => [key, inCents(value)])).toEqual(
       months.map(({ date, monthlyGain }) => [date, monthlyGain]),

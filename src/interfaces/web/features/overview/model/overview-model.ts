@@ -194,8 +194,8 @@ export interface OverviewModel {
   /** Null only without any statement. */
   readonly now: OverviewNow | null;
   /**
-   * Each month by its last statement, for changing that statement. The figures of a month are in `now.months`, on its
-   * exact last day.
+   * Each calendar month by its last statement, for changing that statement; a month without one is not here. The figures
+   * of a month are in `now.months`, on its exact last day.
    */
   readonly statementMonths: readonly OverviewMonth[];
   /** True when any cash moved, so percentages depend on assumed timing. */

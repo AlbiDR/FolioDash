@@ -20,7 +20,7 @@ import { type StatementMetrics, computeMetrics } from "../../../../core/portfoli
 import { isMonthEnd, withMonthEnds } from "../../../../core/portfolio/dated/month-ends";
 import { type DatedHistory, newestDay, upToNewest } from "../../../../core/portfolio/dated/newest-value";
 import { computePeriodCloseMetrics, computeYearTotals } from "../../../../core/portfolio/period-close";
-import { reportingMonths } from "../../../../core/statements/statement-labels";
+import { calendarMonths, reportingMonths } from "../../../../core/statements/statement-labels";
 import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
@@ -103,8 +103,10 @@ export function overviewFromLedger(
   market: MarketPrices = NO_MARKET_PRICES,
 ): OverviewModel {
   const metrics = computeMetrics(state);
-  const months = computePeriodCloseMetrics(state);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
+  // A statement is changed from the month its figures count in, so not from the one it is named after (FD-046).
+  const calendar = calendarMonths(dates);
+  const months = computePeriodCloseMetrics(state, calendar);
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
   const priced = state.funds.map((fund) => pricedHolding(state, fund.isin, units, market));
   const lines = priced.map((holding) => ({
@@ -240,7 +242,7 @@ export function overviewFromLedger(
             yearTotals: computeYearTotals(current.state, currentRows, current.months),
             headline: headlineOf(nowRows, running),
           },
-    statementMonths: monthsOf(state, months, monthOf, new Map()),
+    statementMonths: monthsOf(state, months, new Map(dates.map((date, index) => [date, calendar[index]])), new Map()),
     estimated: metrics.some((entry) => entry.estimated),
   };
 }

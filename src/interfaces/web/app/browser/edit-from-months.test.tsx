@@ -4,6 +4,7 @@ import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
 import { MonthsView } from "../../features/overview/months/months-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
+import { command, date } from "../../../../../tests/fixtures/ledger-builders";
 import { overviewFromLedger } from "../session/overview-from-ledger";
 import {
   A,
@@ -25,6 +26,8 @@ import {
   open,
   save,
   nameOf,
+  historyOf,
+  start as opening,
   host,
   clear,
 } from "../../../../../tests/fixtures/saves/edit-places";
@@ -137,6 +140,33 @@ it("gives focus back to the picked fund, and to Edit once a change is saved, wit
   await press("Put it back");
   await vi.waitFor(() => {
     expect(now.ledger).toBe(HISTORY);
+  });
+});
+
+it("edits the month's own last statement, not an early one of the next month, and has no Edit where there is none", async () => {
+  const on = (day: string, value: number) => [date(day), [[A, value]], [command(A, "Keep")]] as const;
+  const start = historyOf(
+    [date("2026-01-15"), [[A, 1100]], [opening(A, 1000)]],
+    on("2026-02-15", 1120),
+    on("2026-03-02", 1140),
+    on("2026-05-20", 1160),
+  );
+  show("months", A, { start });
+  const said = (): string => find(".month-funds-card .card-subtitle").textContent;
+  for (const [end, statement] of [
+    ["2026-02-28", "15 February 2026"],
+    ["2026-03-31", "2 March 2026"],
+  ] as const) {
+    await choose(".statement-field select", end);
+    await press("Edit");
+    await vi.waitFor(() => {
+      expect(said()).toMatch(new RegExp(`Statement of 0?${statement}`, "u"));
+    });
+    await press("Cancel");
+  }
+  await choose(".statement-field select", "2026-04-30");
+  await vi.waitFor(() => {
+    expect(host.querySelector(".fix-start")).toBeNull();
   });
 });
 
