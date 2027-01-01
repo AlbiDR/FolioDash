@@ -78,15 +78,18 @@ const firstFrom = (dates: readonly IsoDate[], from: IsoDate): number => {
   return index < 0 ? dates.length : index;
 };
 
-/** From the statement that ended the year before, which the Year to date gain is measured from, or the year's first. */
-function yearWindow(dates: readonly IsoDate[], months: readonly number[], end: IsoDate | undefined): RangeWindow {
-  const last = end === undefined || end === dates.at(-1) ? months.at(-1) : monthSerial(end);
-  if (last === undefined) return WHOLE;
-  const january = last - (last % 12);
-  const before = months.lastIndexOf(january - 1);
-  if (before >= 0) return { from: dates[before] ?? null, start: before };
-  const start = months.findIndex((month) => month >= january);
-  return start < 0 ? WHOLE : { from: monthStart(january), start };
+/** The days after the last statement are drawn on from the stretch before it, so with prices that is always read as well. */
+const leadingTo = (dates: readonly IsoDate[], start: number): number => Math.max(0, Math.min(start, dates.length - 2));
+
+/** From 31 December, which the Year to date gain is measured from, or from the year's first statement. */
+function yearWindow(dates: readonly IsoDate[], priced: IsoDate | undefined, end: IsoDate): RangeWindow {
+  const last = monthSerial(end);
+  const first = monthStart(last - (last % 12));
+  const before = first === null ? null : addDays(first, -1);
+  if (before === null) return WHOLE;
+  const start = dates.findLastIndex((date) => date <= before);
+  if (start < 0) return { from: first, start: 0 };
+  return { from: before, start: priced === undefined ? start : leadingTo(dates, start) };
 }
 
 /**
@@ -99,7 +102,7 @@ function yearWindow(dates: readonly IsoDate[], months: readonly number[], end: I
 export function rangeWindow(dates: readonly IsoDate[], range: ChartRange, priced?: IsoDate): RangeWindow {
   const end = priced ?? dates.at(-1);
   if (end === undefined || range === "All") return WHOLE;
-  if (range === "YTD") return yearWindow(dates, reportingMonths(dates), priced);
+  if (range === "YTD") return yearWindow(dates, priced, end);
   const { days, months = 0 } = optionOf(range) ?? {};
   const from = days === undefined ? monthsBefore(end, months) : addDays(end, -days);
   if (from === null) return WHOLE;
@@ -112,20 +115,21 @@ export function rangeWindow(dates: readonly IsoDate[], range: ChartRange, priced
   }
   const inside = firstFrom(dates, from);
   if (priced === undefined) return { from, start: inside === dates.length ? 0 : inside };
-  // The days after the last statement are drawn on from the stretch before it, so that is always read as well.
-  const before = Math.min(dates[inside] === from ? inside : inside - 1, dates.length - 2);
-  return { from, start: Math.max(0, before) };
+  return { from, start: leadingTo(dates, dates[inside] === from ? inside : inside - 1) };
 }
 
 /** Whether the history goes back far enough for the range and has at least two values in it. */
 function fills(dates: readonly IsoDate[], option: RangeOption, priced: IsoDate | undefined): boolean {
   if (option.id === "All") return true;
   const first = dates[0];
-  const { from, start } = rangeWindow(dates, option.id, priced);
+  const { from } = rangeWindow(dates, option.id, priced);
   if (first === undefined || from === null) return false;
   const goesOn = priced !== undefined && priced > from;
-  if (!goesOn && dates.length - firstFrom(dates, from) < 2) return false;
-  if (option.id === "YTD") return start > 0;
+  const year = option.id === "YTD";
+  // 31 December has a value of its own once anything is known before it.
+  const needed = year && first < from ? 1 : 2;
+  if (!goesOn && dates.length - firstFrom(dates, from) < needed) return false;
+  if (year) return first <= from;
   if (priced !== undefined || option.days !== undefined || hasSeveralPerMonth(dates)) return first <= from;
   const reported = reportingMonths(dates);
   return (reported.at(-1) ?? 0) - (reported[0] ?? 0) >= (option.months ?? 0);

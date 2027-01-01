@@ -71,12 +71,10 @@ const fundsOf = (session: Session): readonly FundCoverage[] => {
 const states = (session: Session) => fundsOf(session).map(({ last, state }) => [last, state]);
 
 /** Every figure with a past date, which only statements give. */
-const past = ({ dates, labels, totals, months, headline, funds }: OverviewModel) => ({
+const past = ({ dates, totals, statementMonths, funds }: OverviewModel) => ({
   dates,
-  labels,
   totals,
-  months,
-  headline,
+  statementMonths,
   funds: funds.map(({ values, netInvested, actions, prices, plotted }) => ({
     values,
     netInvested,

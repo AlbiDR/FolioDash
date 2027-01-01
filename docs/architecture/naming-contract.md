@@ -76,9 +76,9 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | -------------------------------------------------- | ------------------- | -------------- | ----- |
 | What all the funds are worth                       | Portfolio value     |                | Value |
 | Portfolio value, or a fund's value, minus what is invested | Total gain  |                | Gain  |
-| Change in Total gain since the previous month's close | Month on month gain | Month on month | MoM |
-| Change in Total gain since last December's close   | Year to date gain   | Year to date   | YtD   |
-| Change in Total gain since the same month's close last year | Year on year gain | Year on year | YoY |
+| Change in Total gain since the last day of the month before | Month on month gain | Month on month | MoM |
+| Change in Total gain since 31 December             | Year to date gain   | Year to date   | YtD   |
+| Change in Total gain since the last day of the same month last year | Year on year gain | Year on year | YoY |
 
 "Value" stands only in the table of Compare all months, under the heading "Portfolio", which says whose value it is. There all five rows turn short at the same width (owner, 2026-12-30).
 
@@ -86,7 +86,7 @@ The short form of the chart's range button is YtD too, not the more common YTD: 
 
 A link says the name of the page it opens, whatever screen it stands on: Month by month, Add your history (owner, 2026-12-30). A text that is too long for a phone is first made simpler at every width, and gets a shorter stage only where that is not enough.
 
-A latest month that no statement closes yet is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain. Its months are all named alike, the one in progress too: a thin line around it says it is not finished, and "so far" is never added to its name (owner, 2026-12-30).
+A latest month whose last day is not known yet, by a statement or by a price for every fund held, is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain. Its months are all named alike, the one in progress too: a thin line around it says it is not finished, and "so far" is never added to its name (owner, 2026-12-30).
 
 **Why "Closed gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Total gain · closed`. Closed gain and Open gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; small "gain" since 2026-12-30).
 

@@ -25,15 +25,15 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
   },
   {
     term: fullWords(MONTH_GAIN),
-    meaning: "How much the gain changed since the previous month's close.",
+    meaning: "How much the gain changed since the last day of the month before.",
   },
   {
     term: fullWords(YEAR_TO_DATE_GAIN),
-    meaning: "How much the gain changed since last December's close.",
+    meaning: "How much the gain changed since 31 December.",
   },
   {
     term: fullWords(YEAR_GAIN),
-    meaning: "How much the gain changed since the same month's close last year.",
+    meaning: "How much the gain changed since the last day of the same month last year.",
   },
   {
     term: "Percentages",
@@ -55,7 +55,7 @@ const GLOSSARY: readonly { readonly term: string; readonly meaning: string }[] =
  */
 export function AboutDataCard(props: {
   readonly dates: readonly IsoDate[];
-  /** How many months those statements close, which is what Month by month lists. */
+  /** How many months there are, which is what Month by month lists. */
   readonly monthCount: number;
   readonly fundCount: number;
   readonly kpis: readonly OverviewKpi[];
@@ -92,8 +92,9 @@ export function AboutDataCard(props: {
           ))}
         </dl>
         <p class="hint">
-          Monthly reporting uses month closes: a month's close is its last statement, and an early export counts as the
-          month it closes. A dash means the figure cannot be calculated.
+          Every month is measured to its exact last day: by a statement of that day, otherwise by the published prices
+          of that day, otherwise by an estimate between the values around it. A dash means the figure cannot be
+          calculated.
         </p>
       </CardDialog>
     </Card>

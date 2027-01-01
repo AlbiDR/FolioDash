@@ -51,7 +51,7 @@ function boxOf(selector: string): DOMRect {
 
 it.each([992, 1153])("stands the statement right above the picker, beside the funds, at %i wide", async (width) => {
   await show(width);
-  const picker = boxOf(".statement-picker");
+  const picker = boxOf(".month-picker");
   const statement = boxOf(".month-summary");
   const funds = boxOf(".month-funds-card");
   const compare = boxOf(".month-matrices");
@@ -67,7 +67,7 @@ it.each([992, 1153])("stands the statement right above the picker, beside the fu
   expect(compare.width).toBeCloseTo(width, 0);
 });
 
-const ORDER = ["month-summary", "statement-picker", "month-funds-card", "month-matrices"];
+const ORDER = ["month-summary", "month-picker", "month-funds-card", "month-matrices"];
 
 it("reads statement, picker, funds, comparison down one column where the page is narrow", async () => {
   await show(390);

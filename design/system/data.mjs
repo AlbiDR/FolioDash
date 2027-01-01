@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fundColors } from "../../src/interfaces/web/features/overview/model/fund-colors.ts";
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
-/** The comparison tables of Month by month: the last seven statements. The capture predates the app's true minus sign. */
+/** The comparison tables of Month by month: the last seven months, each on its last day. The capture predates the app's true minus sign. */
 export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
 const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replaceAll(".", "\u02d9").replace("-", "−");
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
@@ -28,10 +28,13 @@ export const latest = model.totals.at(-1);
 export const current = model.headline.current;
 export const previous = model.headline.previous;
 export const totalGain = model.kpis.find((k) => k.label === "Total gain");
-/** The portfolio as it stood on a statement date: its totals, its gain, the funds it held and, on a month's close, the month. */
+/** What a month's value stands on, in the app's words (month-kind.ts). */
+export const kindOf = (month) => (month.market === null ? "Statement" : month.market.priced === 0 ? "Estimated" : "Market");
+export const monthOf = (period) => model.months.find((m) => m.period === period);
+/** The portfolio as it stood on a statement date: its totals, its gain and the funds it held. */
 export const at = (date) => {
   const i = model.dates.indexOf(date), { value, invested } = model.totals[i];
-  return { value, invested, gain: { amount: value - invested, percent: (value - invested) / invested }, funds: model.funds.filter((f) => f.values[i] > 0).length, month: model.months.find((m) => m.date === date) };
+  return { value, invested, gain: { amount: value - invested, percent: (value - invested) / invested }, funds: model.funds.filter((f) => f.values[i] > 0).length };
 };
 /** A month by fund, as the app picks it (month-change.ts): the five biggest moves up or down, then the rest in one row. isin is null for that row; percent is null for it and for a fund not held the whole month. size is the bar's share of its side, never under 6%. */
 export const moves = (month) => {

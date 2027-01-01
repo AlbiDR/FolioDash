@@ -4,7 +4,6 @@ import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
 import type { EuroCents } from "../../../../../core/values/money";
-import type { StatementLabel } from "../../../../../core/statements/statement-labels";
 import type { GainTrailPoint } from "../../../../../core/portfolio/gain-trail";
 
 /**
@@ -108,13 +107,15 @@ export interface OverviewMonthFund {
   readonly point: OverviewFundLatest | null;
 }
 
-/** The portfolio's figures at one statement, as the monthly summary shows them. */
+/** The portfolio's figures for one month, on the day it is measured to. */
 export interface OverviewMonth {
-  /** The statement that closes this month. */
   readonly date: IsoDate;
+  /** How many of the funds held have a price on `date`, none where it is an estimate; null where a statement is of that day. */
+  readonly market: { readonly priced: number; readonly held: number } | null;
   /** The first day of the month this row reports, which an early export dates in the next month. */
   readonly period: IsoDate;
   readonly value: EuroCents;
+  readonly invested: EuroCents;
   readonly gain: EuroCents;
   readonly gainPercent: number | null;
   readonly monthlyGain: EuroCents | null;
@@ -123,7 +124,7 @@ export interface OverviewMonth {
   readonly yearToDatePercent: number | null;
   readonly yearOverYearGain: EuroCents | null;
   readonly yearOverYearPercent: number | null;
-  /** The statements the comparisons above were made against. Names the baseline only. */
+  /** The days the comparisons above were made against. Names the baseline only. */
   readonly previousDate: IsoDate | null;
   readonly yearToDateFrom: IsoDate | null;
   readonly yearOverYearFrom: IsoDate | null;
@@ -142,17 +143,12 @@ export interface HeadlineChange {
   readonly date: IsoDate;
 }
 
-/**
- * What the headline says about the latest month. The latest month is in progress until a statement closes it;
- * a missing close before it is named, never hidden.
- */
+/** What the headline says about the latest month, which is in progress until its last day is known. */
 export interface OverviewHeadline {
   /** The latest month's change since the close before it, or null when there is none to compare with. */
   readonly current: (HeadlineChange & { readonly since: IsoDate }) | null;
-  /** True when the latest month has no closing statement yet, so its change is "so far". */
+  /** True when the latest month is not over, so its change is "so far". */
   readonly inProgress: boolean;
-  /** The month with no close that stops the comparison, as the first day of that month. */
-  readonly missingClose: IsoDate | null;
   /** The month before, once it is complete and the latest month is still in progress. */
   readonly previous: HeadlineChange | null;
 }
@@ -169,7 +165,10 @@ export interface OverviewNow {
   readonly invested: EuroCents;
   readonly gain: EuroCents;
   readonly gainPercent: number | null;
-  /** The month rows up to `date`. The finished months are the statements' own; the last one may still be running. */
+  /**
+   * The month rows up to `date`, each finished month on its exact last day: a statement of that day, a published price or
+   * an estimate (core `withMonthEnds`). The last one may still be running.
+   */
   readonly months: readonly OverviewMonth[];
   /** Each calendar year's total return, newest last, from core (`computeYearTotals`). */
   readonly yearTotals: readonly YearTotal[];
@@ -180,8 +179,6 @@ export interface OverviewModel {
   /** Whether the figures come from synthetic demo data or from statements the user recorded. */
   readonly source: "demo" | "recorded";
   readonly dates: readonly IsoDate[];
-  /** How each statement is named on screen, aligned with `dates`. Display only. */
-  readonly labels: readonly StatementLabel[];
   readonly funds: readonly OverviewFund[];
   /** What the funds were worth together on the days with a published price, for the chart only. Absent without any. */
   readonly marketValue?: MarketLine;
@@ -196,15 +193,11 @@ export interface OverviewModel {
   readonly kpis: readonly OverviewKpi[];
   /** Null only without any statement. */
   readonly now: OverviewNow | null;
-  /** Reporting rows, each carrying the date of the statement used for it. */
-  readonly months: readonly OverviewMonth[];
-  /** What the last statement says about its month; `now` has the running one. */
-  readonly headline: OverviewHeadline;
+  /**
+   * Each month by its last statement, for changing that statement. The figures of a month are in `now.months`, on its
+   * exact last day.
+   */
+  readonly statementMonths: readonly OverviewMonth[];
   /** True when any cash moved, so percentages depend on assumed timing. */
   readonly estimated: boolean;
-}
-
-/** Look up a statement's display label independently of reporting-row order. */
-export function statementLabelsByDate(model: OverviewModel): ReadonlyMap<IsoDate, StatementLabel | undefined> {
-  return new Map(model.dates.map((date, index) => [date, model.labels[index]]));
 }

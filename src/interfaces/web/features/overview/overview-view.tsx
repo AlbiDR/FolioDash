@@ -15,6 +15,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { ChartOffer } from "../../presentation/charts/inspection/chart-offer";
 import { Icon } from "../../shared/ui/icons";
 import { dayLabel, euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
+import { monthEndValues } from "./model/months/month-kind";
 import type { OverviewModel } from "./model/overview-model";
 import { portfolioAttention, type AttentionItem } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
@@ -30,13 +31,20 @@ import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
 
+/** What the portfolio's line is drawn from besides its statements. */
+const totalPricesOf = (model: OverviewModel) => ({
+  line: model.marketValue,
+  invested: model.totals.at(-1)?.invested ?? null,
+  monthEnds: monthEndValues(model),
+});
+
 /** The portfolio's line over its whole history, which every period is a view of. */
 const wholeTotalFor = memoizeLast((model: OverviewModel) =>
   wholeLines(model, [
     {
       id: "value",
       line: portfolioLine(model, 0),
-      prices: { line: model.marketValue, invested: model.totals.at(-1)?.invested ?? null },
+      prices: totalPricesOf(model),
     },
   ]),
 );
@@ -47,7 +55,7 @@ const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Gran
   const line = chartLine(
     model,
     { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
-    { line: model.marketValue, invested: model.totals.at(-1)?.invested ?? null },
+    totalPricesOf(model),
     { from: d.window.from, step, curve: whole.get("value")?.daily },
   );
   return { ...line, curves: drawnCurves(whole, line.series, step) };
@@ -186,7 +194,6 @@ export function OverviewView(props: {
             formatTime={namesDays(props.range) ? dayLabel : monthLabel}
             nameObservation={observationName(
               props.model.dates,
-              props.model.labels,
               markers.map((marker) => marker.date),
             )}
             formatValue={euroLabel}
@@ -211,7 +218,7 @@ export function OverviewView(props: {
 
           <AboutDataCard
             dates={props.model.dates}
-            monthCount={props.model.months.length}
+            monthCount={now.months.length}
             fundCount={props.model.funds.length}
             kpis={kpis}
           />

@@ -13,7 +13,7 @@ describe("a share count that changed with no money", () => {
   const restarts = (step: "day" | "month", start = 0): string[] => {
     const fund = { isin: "X", actions: ["Start", "Keep", "Keep", "Keep"], values: [1, 1, 1, 1], countChanges: changes };
     const shown = { ...fund, prices: [10, 11, 12, 13] } as unknown as OverviewFund;
-    const line = priceLine({ dates, months: [] }, shown, start);
+    const line = priceLine({ dates }, shown, start);
     const { series } = step === "day" ? line : stepPoints(line, step);
     return (series[0]?.points ?? []).flatMap(({ time, breakBefore }) =>
       breakBefore === true ? [new Date(time).toISOString().slice(0, 10)] : [],

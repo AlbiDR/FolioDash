@@ -85,18 +85,22 @@ describe("rangeWindow, with published prices", () => {
 });
 
 describe("Year to date", () => {
-  it("starts on the statement that ended the year before, as the Year to date gain does", () => {
+  it("starts on 31 December, as the Year to date gain does", () => {
     const list = history("2025-06-01", "2025-12-20", "2026-02-01", "2026-11-01");
     expect(startOf(list, "YTD")).toBe("2025-12-20");
-    expect(startOf(history("2025-11-30", "2026-01-02", "2026-01-31"), "YTD")).toBe("2026-01-02");
+    expect(rangeWindow(list, "YTD").from).toBe("2025-12-31");
+    expect(startOf(history("2025-11-30", "2026-01-02", "2026-01-31"), "YTD")).toBe("2025-11-30");
   });
 
-  it("starts on the year's first statement when none ended the year before", () => {
-    expect(startOf(history("2025-06-01", "2026-03-15", "2026-11-15"), "YTD")).toBe("2026-03-15");
+  it("starts on the year's first statement when nothing is known before it", () => {
+    expect(startOf(history("2026-03-15", "2026-11-15"), "YTD")).toBe("2026-03-15");
   });
 
   it("follows a price of the new year", () => {
-    expect(startOf(history("2025-11-30", "2026-12-15"), "YTD", "2027-01-05" as IsoDate)).toBe("2026-12-15");
+    const list = history("2025-11-30", "2026-12-15");
+    expect(rangeWindow(list, "YTD", "2027-01-05" as IsoDate).from).toBe("2026-12-31");
+    // The stretch that leads to the last statement is read too: without it there is nothing to go on from.
+    expect(startOf(list, "YTD", "2027-01-05" as IsoDate)).toBe("2025-11-30");
   });
 });
 
@@ -114,13 +118,13 @@ describe("availableRanges", () => {
     expect(ids(["2026-10-01", "2026-11-01"])).toEqual(["1M", "All"]);
     // A range with one statement in it has no line to draw.
     expect(ids(["2026-05-01", "2026-08-01", "2026-11-01"])).toEqual(["3M", "6M", "All"]);
-    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["1Y", "All"]);
+    expect(ids(["2025-11-01", "2026-11-01"])).toEqual(["YTD", "1Y", "All"]);
     expect(ids(["2023-11-01", "2026-06-01", "2026-11-01"])).toEqual(["6M", "YTD", "1Y", "3Y", "All"]);
   });
 
-  it("offers YTD only when it shows two statements and differs from All", () => {
+  it("offers YTD only when it differs from All, as 31 December has a value once anything is known before it", () => {
     expect(ids(["2026-01-05", "2026-11-01"])).not.toContain("YTD");
-    expect(ids(["2025-12-01", "2026-01-05"])).not.toContain("YTD");
+    expect(ids(["2025-12-01", "2026-01-05"])).toContain("YTD");
     expect(ids(["2025-06-01", "2026-03-01", "2026-11-01"])).toContain("YTD");
   });
 

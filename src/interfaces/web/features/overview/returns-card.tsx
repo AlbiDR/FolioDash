@@ -121,8 +121,9 @@ export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): 
         title={<LengthStages words={["Returns: how they're measured", "How it's measured"]} />}
       >
         <p>
-          Each month is measured from the previous month's close. Money paid in or taken out counts at the statement
-          that records it, so when it moved during a month, its percentage is an estimate.
+          Each month is measured from the last day of the month before to its own last day: at your statement of that
+          day, otherwise at the market's prices, otherwise at an estimate. Money paid in or taken out counts at the
+          statement that records it, so when it moved during a month, its percentage is an estimate.
         </p>
       </CardDialog>
     </Card>

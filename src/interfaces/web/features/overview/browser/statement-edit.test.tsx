@@ -270,14 +270,13 @@ it.each(["fund", "months"] as const)(
   },
 );
 
-it("shows the statement after an older one deleted from Month by month", async () => {
+it("stays on an older month when its statement is deleted from Month by month", async () => {
   show("months");
-  const [, older, next] = [...START.snapshots]
-    .reverse()
-    .map((snapshot) => snapshot.date)
-    .reverse();
   const select = host.querySelector<HTMLSelectElement>(".statement-field select") as HTMLSelectElement;
-  select.value = older ?? "";
+  // The month after the first, which the statements around it still give a value once its own is gone.
+  const older = [...select.options].at(-2)?.value ?? "";
+  const shown = host.querySelector(".month-summary .hero-value")?.textContent;
+  select.value = older;
   select.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.waitFor(() => {
     expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(older);
@@ -285,6 +284,8 @@ it("shows the statement after an older one deleted from Month by month", async (
   await open("months");
   await remove();
   await vi.waitFor(() => {
-    expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(next);
+    expect(host.querySelector(".fix-saved")?.textContent).toContain("is deleted.");
   });
+  expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(older);
+  expect(host.querySelector(".month-summary .hero-value")?.textContent).not.toBe(shown);
 });

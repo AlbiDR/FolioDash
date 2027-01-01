@@ -50,7 +50,7 @@ function overview(statements: readonly (readonly [string, number, number])[], pr
 }
 
 const CLOSED_NOVEMBER = [
-  ["2026-10-30", 100, 100],
+  ["2026-10-31", 100, 100],
   ["2026-11-30", 104, 102],
 ] as const;
 
@@ -58,7 +58,6 @@ describe("the figures of now", () => {
   it("are the last statement's without a newer price, a price on its own day included", () => {
     const model = overview(CLOSED_NOVEMBER, { [A]: [[day("2026-11-30"), 99]] });
     expect(model.now).toMatchObject({ date: "2026-11-30", market: null, value: 206_00, gain: 26_00 });
-    expect(model.now?.headline).toBe(model.headline);
     expect(model.funds[0]?.pricedOn).toBeUndefined();
   });
 
@@ -77,8 +76,7 @@ describe("the figures of now", () => {
     });
     // The statements' own figures stay.
     expect(model.totals.at(-1)?.value).toBe(206_00);
-    expect(model.months.at(-1)?.date).toBe("2026-11-30");
-    expect(model.headline).toMatchObject({ inProgress: false, current: { gain: 6_00 } });
+    expect(model.statementMonths.at(-1)?.date).toBe("2026-11-30");
   });
 
   it("replace a running month's figures in the same month, without a second row for it", () => {
@@ -87,7 +85,7 @@ describe("the figures of now", () => {
       [B]: [[day("2026-12-29"), 10.4]],
     });
     expect(model.now?.months.map(({ period }) => period)).toEqual(["2026-10-01", "2026-11-01", "2026-12-01"]);
-    // 213,00 less the 206,00 of November's close. A price never closes the month, not even in its last days.
+    // 213,00 less the 206,00 of November's close. A price closes the month on its last day alone.
     expect(model.now?.headline).toMatchObject({ inProgress: true, current: { gain: 7_00 }, previous: { gain: 6_00 } });
   });
 
@@ -97,9 +95,22 @@ describe("the figures of now", () => {
     expect(model.now?.months.at(-1)?.yearToDateGain).toBe(3_00);
   });
 
-  it("name a whole month without a close, and call no older month last month", () => {
-    const model = overview(CLOSED_NOVEMBER, { [A]: [[day("2027-01-05"), 11]] });
-    expect(model.now?.headline).toMatchObject({ current: null, missingClose: "2026-12-01", previous: null });
+  it("estimate the end of a month that has neither a statement nor a price on it", () => {
+    // Fund A goes from 104,00 to 111,20 in thirty-six days, thirty-one of them in December.
+    const model = overview(CLOSED_NOVEMBER, { [A]: [[day("2027-01-05"), 11.12]] });
+    expect(model.now?.headline).toMatchObject({
+      current: { gain: 1_00, since: "2026-12-31" },
+      previous: { gain: 6_20, date: "2026-12-31" },
+    });
+    expect(model.now?.months.at(-2)?.market).toEqual({ priced: 0, held: 2 });
+  });
+
+  it("finish a month on the price of its last day, once every fund has one", () => {
+    const last = day("2026-12-31");
+    const all = overview(CLOSED_NOVEMBER, { [A]: [[last, 11]], [B]: [[last, 10.3]] });
+    expect(all.now?.headline).toMatchObject({ inProgress: false, current: { gain: 7_00 }, previous: null });
+    const some = overview(CLOSED_NOVEMBER, { [A]: [[last, 11]] });
+    expect(some.now?.headline).toMatchObject({ inProgress: true, previous: { gain: 6_00 } });
   });
 
   it("keep a fund without a new price at its last known value and say how many have one", () => {

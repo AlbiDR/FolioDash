@@ -14,22 +14,26 @@ import { Card } from "../../../shared/controls/cards/card";
 const unpointed = (): void => undefined;
 
 /**
- * The funds of the chosen statement, as the Portfolio's own Holdings boxes (portfolio-mobile-redesign.md, Month by
- * month). A fund the statement did not hold is left out; the figures of each box are the fund's at that statement,
- * from the same core metrics as the Portfolio's, and the color keys are the Portfolio's, so a fund
- * sold since then is gray here too. Where the statement can be corrected, Edit turns the boxes into the ways into it, one
- * for each fund the statement lists, sold ones too.
+ * The funds of the chosen month, as the Portfolio's own Holdings boxes (portfolio-mobile-redesign.md, Month by month). A
+ * fund not held by its last day is left out; the figures of each box are the fund's on that day, from the same core
+ * metrics as the Portfolio's, and the color keys are the Portfolio's, so a fund sold since then is gray here too. Where
+ * the month has a saved statement that can be corrected, Edit shows that statement in their place, each fund it lists a
+ * way into it, sold ones too.
  */
 export function MonthFunds(props: {
   readonly funds: readonly OverviewFund[];
   readonly month: OverviewMonth;
+  /** The last statement of the month, which Edit changes; absent where the month has none. */
+  readonly statement?: OverviewMonth | undefined;
   /** Present where a saved statement can be corrected. */
   readonly fix?: ReturnType<typeof useFixing> | undefined;
 }): JSX.Element {
-  const { fix } = props;
+  const { statement } = props;
+  const fix = statement === undefined && props.fix?.saved === null ? undefined : props.fix;
+  const edited = fix?.picking === true ? statement : undefined;
   const colors = fundColors(props.funds);
   const held = props.funds.flatMap((fund) => {
-    const row = props.month.funds.find((entry) => entry.isin === fund.isin);
+    const row = (edited ?? props.month).funds.find((entry) => entry.isin === fund.isin);
     return row?.point == null ? [] : [{ ...fund, status: row.status, latest: row.point }];
   });
   const open = held.filter((fund) => fund.status !== "closed").length;
@@ -54,11 +58,12 @@ export function MonthFunds(props: {
       titleId="month-funds-heading"
       subtitle={
         <>
+          {edited === undefined ? "" : `Statement of ${formatDateLong(edited.date)} · `}
           {open} held{held.length > open ? ` · ${String(held.length - open)} closed` : ""}
         </>
       }
       controls={
-        fix === undefined ? undefined : (
+        fix === undefined || statement === undefined ? undefined : (
           <FixButton picking={fix.picking} disabled={fix.saving || fix.locked} onClick={fix.toggle} />
         )
       }
@@ -81,12 +86,12 @@ export function MonthFunds(props: {
         leaving={leaving}
         onPoint={unpointed}
         pick={
-          fix?.picking === true
+          fix !== undefined && edited !== undefined
             ? (fund) => (
                 <FixPick
                   label={`Edit ${fund.name}`}
                   onPick={(from) => {
-                    fix.pick(props.month.date, from, fund.isin);
+                    fix.pick(edited.date, from, fund.isin);
                   }}
                 />
               )

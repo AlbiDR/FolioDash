@@ -17,8 +17,9 @@ export function marketDayAt(paths: readonly EstimatedGapPath[] | undefined, time
   return estimatedGapAt(paths ?? [], time)?.days?.find((day) => day.time === time) ?? null;
 }
 
-/** What a market day is named, saying how many funds have a price where some have none. */
+/** What a market day is named, saying how many funds have a price where some have none. Without any it is an estimate. */
 export function marketKind(day: Pick<MarketDay, "priced" | "held">): string {
+  if (day.priced === 0) return ESTIMATED;
   return day.priced === day.held ? "Market" : `Market · ${String(day.priced)} of ${String(day.held)} funds`;
 }
 

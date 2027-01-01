@@ -54,6 +54,7 @@ src/
 │   ├── expenses/
 │   ├── integrity/
 │   ├── portfolio/
+│   │   ├── dated/
 │   │   └── entries/
 │   ├── prices/
 │   ├── statements/
@@ -114,7 +115,8 @@ src/
         │       ├── model/
         │       │   ├── chart/
         │       │   ├── history/
-        │       │   └── month-change/
+        │       │   ├── month-change/
+        │       │   └── months/
         │       ├── months/
         │       ├── statements/
         │       └── styles/

@@ -6,7 +6,8 @@ import { type StatementMetrics, portfolioReturn, reportFrame, reportPoints, repo
 /**
  * Month rows and year totals under reporting policy
  * "observed-cash-v1" (FD-033; see `metrics.ts`). One row per reporting month with a
- * statement, closed by its last statement, compared with the previous month's close.
+ * statement, closed by its last entry, compared with the previous month's close. With a
+ * history from `month-ends.ts` that entry is the month's last day (FD-046).
  * Each row's own statements are the ones after the previous close, up to its own.
  * Pure and deterministic.
  */

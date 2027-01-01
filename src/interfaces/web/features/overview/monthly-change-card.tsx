@@ -42,7 +42,7 @@ export function MonthlyChangeCard(props: {
   // The rows' room takes the clock of the words in it, and the plot below takes its share of it (use-chart-size.ts).
   useHeightGlide(funds, month, Infinity, ["--time-notice", "--ease-morph"]);
   useStepCamera(card, month, MONTH_PARTS, usePrivacy());
-  // The month in progress is the last row, until a statement closes it; its bar sits after a divider.
+  // The month in progress is the last row, until its last day is known; its bar sits after a divider.
   const { now } = props.model;
   const lastMonth = now?.months.at(-1)?.date ?? null;
   const pending =
@@ -65,7 +65,7 @@ export function MonthlyChangeCard(props: {
         updateKey={props.range}
         formatValue={euroLabel}
         formatAxisValue={signedAxisLabel}
-        note="Tap a bar to see that month, by fund. A month has no bar when there is no statement from the month before it."
+        note="Tap a bar to see that month, by fund. Each month runs from the last day of the month before to its own last day. The value on that day is your statement's, otherwise the market's, otherwise an estimate. The first month has no bar."
         pendingKey={pending}
         chosen={chosen}
         onChoose={setChosen}

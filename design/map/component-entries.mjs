@@ -185,19 +185,19 @@ export const components = {
 
   // Cards
   "Value card": {
-    app: "PortfolioValueCard on ValueCard, which is a Card with look=\"deep\" holding a Stratum for each band; FundValueCard and StatementCard are the same card",
-    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "presentation/cards/fund-invested.ts", "features/overview/months/statement-card.tsx", "features/overview/styles/summary.css"],
-    variants: { Layout: ["Phone", "Desktop"], Month: ["So far", "Closed", "No close", "First"] }, states: [],
+    app: "PortfolioValueCard on ValueCard, which is a Card with look=\"deep\" holding a Stratum for each band; FundValueCard and MonthCard are the same card",
+    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "presentation/cards/fund-invested.ts", "features/overview/months/month-card.tsx", "features/overview/styles/summary.css"],
+    variants: { Layout: ["Phone", "Desktop"], Month: ["So far", "Closed", "First"] }, states: [],
     status: "same",
-    notes: ["Month follows the headline of the overview: the month is running (So far), the latest statement closes it, so one row is named after it (Closed), the month before has no close to compare with (No close), or there is a single statement and no month row (First).", "The card answers to its own width: two columns when it has a row to itself, then smaller gaps, a smaller figure, and labels above figures. Figures are never cut or wrapped.", "Beside the chart it stretches, and its rows share the spare height.", "Figures count to their value; the exact text is always readable. No counting under reduced motion.", "Forced colors give the card a border.", "The dark card takes its own height and sits first on the left on desktop; its figure is the same size as on every screen.", "Side by side in two columns, on a tablet, it shows the run from ink to blue without the bands: the figures no longer lie under each other as the bands do."],
+    notes: ["Month follows the headline of the overview: the month is running (So far), its last day is known, by a statement or by a price for every fund, so one row is named after it (Closed), or there is a single statement and no month row (First).", "The card answers to its own width: two columns when it has a row to itself, then smaller gaps, a smaller figure, and labels above figures. Figures are never cut or wrapped.", "Beside the chart it stretches, and its rows share the spare height.", "Figures count to their value; the exact text is always readable. No counting under reduced motion.", "Forced colors give the card a border.", "The dark card takes its own height and sits first on the left on desktop; its figure is the same size as on every screen.", "Side by side in two columns, on a tablet, it shows the run from ink to blue without the bands: the figures no longer lie under each other as the bands do."],
     undrawn: ["The narrow layouts"],
   },
   "Stat row": {
     app: "ValueLedger and LedgerBand, holding LedgerRow, ChangeFigures and FactRow",
     code: ["presentation/cards/value-ledger.tsx", "presentation/cards/value-ledger.css"],
-    variants: { Emphasis: ["Plain", "Change", "Total", "Part", "Note"] }, states: [],
+    variants: { Emphasis: ["Plain", "Change", "Total", "Part"] }, states: [],
     status: "same",
-    notes: ["The columns are shared (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are where they start; a longer amount widens them.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open gain and Closed gain, set in under Total gain when a held fund was sold and bought again; an amount only, no percentage.", "Note: words over both figure columns, for a month with no close."],
+    notes: ["The columns are shared (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are where they start; a longer amount widens them.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open gain and Closed gain, set in under Total gain when a held fund was sold and bought again; an amount only, no percentage."],
   },
   "Fund card": {
     app: "FundCard, in HoldingsList",
@@ -382,17 +382,17 @@ export const components = {
   },
   "Statement field": {
     app: "SelectField with the statement ring as its mark",
-    code: ["features/overview/months/statement-picker.tsx", "shared/controls/select-field.tsx", "features/overview/styles/first-run-and-months.css"],
+    code: ["features/overview/months/month-picker.tsx", "shared/controls/select-field.tsx", "features/overview/styles/first-run-and-months.css"],
     variants: {}, states: ["Rest", "Hover", "Focus", "Disabled"],
     status: "same",
     notes: ["In code it is Select field with a mark. The same ring heads the chosen column below."],
   },
   "Step button": {
-    app: "Button with the class .month-step, and the Latest button, in StatementPicker",
-    code: ["shared/controls/actions/button.tsx", "features/overview/months/statement-picker.tsx", "features/overview/styles/first-run-and-months.css"],
+    app: "Button with the class .month-step, and the Latest button, in MonthPicker",
+    code: ["shared/controls/actions/button.tsx", "features/overview/months/month-picker.tsx", "features/overview/styles/first-run-and-months.css"],
     variants: { Way: ["Previous", "Next", "Latest"] }, states: RFPD,
     status: "same",
-    notes: ["In code it is the secondary Button with an arrow, as tall as every button: 48px on touch, 40px with a mouse on a wide window.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open statement is announced when it changes."],
+    notes: ["In code it is the secondary Button with an arrow, as tall as every button: 48px on touch, 40px with a mouse on a wide window.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open month is announced when it changes."],
   },
   "Month row": {
     app: "a row of table.matrix in CompareMonths",

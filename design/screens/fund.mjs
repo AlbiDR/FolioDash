@@ -21,7 +21,7 @@ const HALF = Math.ceil(HISTORY.length / 2), dayMonth = ([date, ...figures]) => [
 const OLDER = D.model.dates.at(-2); // the statement before the newest
 const NET = "17˙610,00€", FIRST = STATEMENTS.at(-1);
 
-const SHOWN = { date: "15 December 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Total gain", "+7˙575,81€", "+43,02%"], month: ["+8,91€", "+0,04%"], share: "21,81%", swatch: "fund/1" };
+const SHOWN = { date: "15 December 2026", isin: "XSDEMOEQ0008", value: "25˙185,81€", net: NET, gain: ["Total gain", "+7˙575,81€", "+43,02%"], month: [D.eur(GLOBAL.latest.monthlyGain, true), D.pct(GLOBAL.latest.monthlyGainPercent)], share: "21,81%", swatch: "fund/1" };
 // what the ISIN's button shows, and the words above How it's measured while the copy waits or when it fails: there they push no figure
 const COPY = { rest: ["copy"], copying: ["copy", "Copying ISIN…"], copied: ["check"], failed: ["copy", (isin) => `Could not copy. The ISIN is ${isin}.`] };
 /** One fund's deep card. fund.parts: Open gain and Closed gain, when it was sold and bought again. No isin: the fund is known by its name alone. */
@@ -238,12 +238,17 @@ export function desktop(x) {
   return f;
 }
 
-const DATES = [["26 January 2022", "January 2022 close"], ["27 February 2022", "February 2022 close"], ["27 March 2022", "March 2022 close"], ["17 April 2022", "Statement"],
-  ["25 May 2022", "May 2022 close"], ["28 June 2022", "June 2022 close"], ["28 July 2022", "July 2022 close"],
-  ["26 August 2022", "August 2022 close"], ["19 September 2022", "Statement"], ["28 October 2022", "October 2022 close"]];
-const VALUES = [["11˙901,95€", "11˙000,00€"], ["12˙360,09€", "11˙000,00€"], ["15˙388,81€", "14˙080,00€"], ["15˙657,63€", "14˙080,00€"], ["20˙537,50€", "18˙820,00€"], ["20˙844,54€", "18˙820,00€"], ["24˙235,41€", "22˙960,00€"],
-  ["24˙190,15€", "22˙960,00€"], ["23˙679,88€", "22˙960,00€"], ["23˙250,50€", "22˙960,00€"]];
-const PRICES = ["10,9101€", "11,3301€", "11,2831€", "11,4802€", "11,5827€", "11,7559€", "11,3958€", "11,3745€", "11,1346€", "10,9327€"];
+// the first statement, then the last day of each month
+const MONTHS_OF = D.model.months.slice(0, 9).map((m) => ({ ...m, ...m.funds.find((f) => f.isin === GLOBAL.isin).point, date: m.date }));
+const DATES = [[W.dayName(D.model.dates[0]), "Statement"], ...MONTHS_OF.map((m) => [W.dayName(m.date), D.kindOf(m)])];
+const VALUES = [[GLOBAL.values[0], GLOBAL.netInvested[0]], ...MONTHS_OF.map((m) => [m.value, m.netInvested])].map((row) => row.map((v) => D.eur(v)));
+// A price per share between two statements lies on the straight line between theirs.
+const priceOn = (date) => {
+  const day = (d) => Date.parse(d + "T00:00:00Z"), next = D.model.dates.findIndex((d) => d >= date), from = next - 1, { prices } = GLOBAL;
+  if (D.model.dates[next] === date) return prices[next];
+  return prices[from] + ((prices[next] - prices[from]) * (day(date) - day(D.model.dates[from]))) / (day(D.model.dates[next]) - day(D.model.dates[from]));
+};
+const PRICES = [D.model.dates[0], ...MONTHS_OF.map((m) => m.date)].map((date) => `${priceOn(date).toLocaleString("de-DE", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}€`);
 
 export const para = (p, s) => text(p, s, "small/regular", "color/muted", { fill: true });
 // the help and the table's sentence are the ones every line chart has

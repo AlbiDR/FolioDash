@@ -2,8 +2,8 @@ import type { WholeLines } from "./chart/step-points";
 import type { LineSource } from "./chart/market-points";
 import { formatMonthShort, type IsoDate, monthSerial, utcMidnight } from "../../../../../core/values/iso-date";
 import { centsToEuros } from "../../../../../core/values/money";
-import { modelObservationName } from "./chart/chart-data";
-import { type OverviewFund, type OverviewModel, type OverviewMonth, statementLabelsByDate } from "./overview-model";
+import { isMonthEnd } from "../../../../../core/portfolio/dated/month-ends";
+import { type OverviewFund, type OverviewModel, type OverviewMonth } from "./overview-model";
 import type { Bar } from "../../../presentation/charts/monthly-bars";
 import type { ChartSeries } from "../../../presentation/charts/line-chart-geometry";
 import { estimatedGaps, type EstimatedGapPath } from "../../../presentation/charts/estimate/estimated-gap";
@@ -11,6 +11,8 @@ import { type ChartRange, isWeeks, pricedTo, type RangeWindow, rangeWindow } fro
 import { fundPoints, idleRuns } from "./chart/fund-lines";
 import type { Granularity } from "./chart/chart-points";
 import { fundColors } from "./fund-colors";
+import { monthKind } from "./months/month-kind";
+import { dayName } from "../../../presentation/charts/inspection/observation-name";
 import { memoizeLast } from "../../../shared/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
 
@@ -73,8 +75,7 @@ export interface Dashboard {
 }
 
 /** The portfolio's value and net invested from a statement on, as recorded, with every link between two statements. */
-export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals" | "months">, start: number): LineSource {
-  const closes = new Set(model.months.map((month) => month.date));
+export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals">, start: number): LineSource {
   const shown = model.dates.slice(start).map((date, offset) => {
     const { value = null, invested = null, cashUnmoved } = model.totals[start + offset] ?? {};
     return { date, time: utcMidnight(date), value, invested, cashUnmoved: cashUnmoved === true };
@@ -86,7 +87,7 @@ export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals" | "m
       points: shown.map(({ date, time, value }) => ({
         time,
         value: centsToEuros(value),
-        role: closes.has(date) ? "close" : "statement",
+        role: isMonthEnd(date) ? "close" : "statement",
       })),
     },
     {
@@ -131,14 +132,12 @@ export function computeDashboard(
     if (date === undefined) throw new Error("A chart point has no statement.");
     return utcMidnight(date);
   };
-  // The rows of now: the finished months are the statements' own, and the running one reaches the newest price.
+  // The rows of now: each finished month stands on its last day, and the running one on the newest value.
   const current = model.now?.months ?? [];
   // A few bars say nothing about the months, so a shorter range keeps the last six. A month's gain is made after the
   // closing the range starts on.
   const barsFrom = MONTHS_NEED.has(range) ? rangeWindow(dates, "6M", priced).from : from;
   const reportingMonths = barsFrom === null ? current : current.filter((month) => month.date > barsFrom);
-  const labels = statementLabelsByDate(model);
-  const nameOf = modelObservationName(model);
   const line = portfolioLine(model, start);
   const metricTrend = (metric: MonthMetric): (number | null)[] =>
     metricSeries(reportingMonths, metric).map((point) => point.value);
@@ -155,18 +154,13 @@ export function computeDashboard(
         return extra === null ? [] : [extra];
       })(),
     ],
-    bars: metricSeries(reportingMonths, "monthlyGain").map((entry) => {
-      const name = labels.get(entry.date);
-      const period = current.find((month) => month.date === entry.date)?.period;
-      return {
-        key: entry.date,
-        label: name?.short ?? formatMonthShort(entry.date),
-        detail: name?.detail ?? null,
-        name: nameOf(utcMidnight(entry.date)),
-        value: entry.value,
-        ...(period === undefined ? {} : { month: monthSerial(period) }),
-      };
-    }),
+    bars: reportingMonths.map((month) => ({
+      key: month.date,
+      label: formatMonthShort(month.period),
+      name: dayName(month.date, monthKind(month)),
+      value: centsToEuros(month.monthlyGain),
+      month: monthSerial(month.period),
+    })),
     heroTrend: indexes.map((index) => centsToEuros(totals[index]?.value ?? null)),
     metricTimes: reportingMonths.map((month) => utcMidnight(month.date)),
     metricTrends: {

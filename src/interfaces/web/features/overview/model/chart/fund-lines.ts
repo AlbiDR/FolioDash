@@ -8,8 +8,12 @@ import type { Granularity } from "./chart-points";
 import type { LineSource } from "./market-points";
 import { chartLine, chartPoints, drawnCurves, type WholeLines, wholeLines } from "./step-points";
 import type { ChartCurves, DailyCurve } from "../../../../presentation/charts/curve/daily-curve";
+import { isMonthEnd } from "../../../../../../core/portfolio/dated/month-ends";
+import { monthEndValues } from "../months/month-kind";
 import type { OverviewFund, OverviewModel } from "../overview-model";
 import { memoizeLast } from "../../../../shared/memo";
+
+type PointKind = Required<Pick<ChartPoint, "role" | "detail">>;
 
 interface FundPoints {
   readonly value: readonly ChartPoint[];
@@ -59,15 +63,10 @@ export function startsLine(fund: OverviewFund, index: number): boolean {
  * again (OverviewFund.plotted). While nothing is held the dashed line runs along zero; the estimated days between
  * statements keep the real figures.
  */
-export function fundLine(
-  model: Pick<OverviewModel, "dates" | "months">,
-  fund: OverviewFund,
-  start: number,
-): LineSource {
+export function fundLine(model: Pick<OverviewModel, "dates">, fund: OverviewFund, start: number): LineSource {
   const values = fund.plotted?.values ?? fund.values;
   const invested = fund.plotted?.netInvested ?? fund.netInvested;
   const shownInvested = fund.plotted?.shownNetInvested ?? invested;
-  const closes = new Set(model.months.map((month) => month.date));
   const shown = model.dates
     .slice(start)
     .map((date, offset) => ({ date, time: utcMidnight(date), index: start + offset }));
@@ -89,7 +88,7 @@ export function fundLine(
         time,
         value: centsToEuros(values[index] ?? null),
         breakBefore: startsLine(fund, index),
-        role: closes.has(date) ? "close" : "statement",
+        role: isMonthEnd(date) ? "close" : "statement",
       })),
     },
     {
@@ -103,12 +102,7 @@ export function fundLine(
 }
 
 /** What one share was worth on each statement from `start` on whose units are known (FD-034, core `knownUnits`). */
-export function priceLine(
-  model: Pick<OverviewModel, "dates" | "months">,
-  fund: OverviewFund,
-  start: number,
-): LineSource {
-  const closes = new Set(model.months.map((month) => month.date));
+export function priceLine(model: Pick<OverviewModel, "dates">, fund: OverviewFund, start: number): LineSource {
   const shown = model.dates.slice(start).map((date, offset) => {
     const index = start + offset;
     return {
@@ -117,7 +111,7 @@ export function priceLine(
       // The line starts again where the shares were counted anew with no money moved: the prices on both sides are of
       // different shares.
       breakBefore: startsLine(fund, index) || (fund.countChanges?.[index] ?? null) !== null,
-      role: closes.has(date) ? ("close" as const) : ("statement" as const),
+      role: isMonthEnd(date) ? ("close" as const) : ("statement" as const),
     };
   });
   const series: ChartSeries[] = [
@@ -132,18 +126,19 @@ export function priceLine(
 }
 
 /** What a fund's days after its newest statement are drawn from: its prices, and what is invested meanwhile. */
-const pricesOf = (fund: OverviewFund) => ({
+const pricesOf = (model: Pick<OverviewModel, "now">, fund: OverviewFund) => ({
   line: fund.marketValue,
+  monthEnds: monthEndValues(model, fund.isin),
   invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null,
 });
 
 const sharePricesOf = (fund: OverviewFund) => ({ line: fund.marketShare, invested: null });
 
 /** Every fund's line over its whole history, by ISIN: the line of the fund's own page. */
-export function wholeFundLines(model: Pick<OverviewModel, "dates" | "months" | "funds">): WholeLines {
+export function wholeFundLines(model: Pick<OverviewModel, "dates" | "now" | "funds">): WholeLines {
   return wholeLines(
     model,
-    model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(fund) })),
+    model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(model, fund) })),
     true,
   );
 }
@@ -161,14 +156,14 @@ export const fundPageLines = memoizeLast(
       return { ...drawn, curves: drawnCurves(lines, drawn.series, step) };
     };
     return {
-      value: shown(whole.value, fundLine(model, fund, start), pricesOf(fund)),
+      value: shown(whole.value, fundLine(model, fund, start), pricesOf(model, fund)),
       price: shown(whole.price, priceLine(model, fund, start), sharePricesOf(fund)),
     };
   },
 );
 
 const wholePageLines = memoizeLast((model: OverviewModel, fund: OverviewFund) => ({
-  value: wholeLines(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(fund) }]),
+  value: wholeLines(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(model, fund) }]),
   price: wholeLines(model, [{ id: "value", line: priceLine(model, fund, 0), prices: sharePricesOf(fund) }]),
 }));
 
@@ -179,7 +174,7 @@ const wholePageLines = memoizeLast((model: OverviewModel, fund: OverviewFund) =>
  * points of the fund's own page.
  */
 export function fundPoints(
-  model: Pick<OverviewModel, "dates" | "now" | "months">,
+  model: Pick<OverviewModel, "dates" | "now">,
   fund: OverviewFund,
   window: RangeWindow,
   step: Granularity,
@@ -189,7 +184,7 @@ export function fundPoints(
 ): FundPoints {
   const { dates, now } = model;
   if (step !== "day") {
-    const series = chartPoints(model, fundLine(model, fund, window.start), pricesOf(fund), {
+    const series = chartPoints(model, fundLine(model, fund, window.start), pricesOf(model, fund), {
       from: window.from,
       step,
       curve,
@@ -202,10 +197,10 @@ export function fundPoints(
   const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const inside = dates.flatMap((_, index) => (index >= window.start && timeAt(index) >= first ? [index] : []));
   /** What a published price gives, which its dot says (UI-57). */
-  const priced = { role: "estimate", detail: marketKind({ priced: 1, held: 1 }) } as const;
+  const priced: PointKind = { role: "estimate", detail: marketKind({ priced: 1, held: 1 }) };
   const points = new Map<
     number,
-    { readonly value: EuroCents | null; readonly invested: EuroCents | null; readonly kind?: typeof priced }
+    { readonly value: EuroCents | null; readonly invested: EuroCents | null; readonly kind?: PointKind }
   >();
   for (const index of inside)
     points.set(timeAt(index), {
@@ -213,7 +208,15 @@ export function fundPoints(
       invested: invested[index] ?? null,
     });
   const lead = window.from !== null && inside[0] !== window.start;
-  if (everyDay || lead) {
+  // A range that begins on a month's last day begins on what that month is measured on, as Performance does.
+  const end = lead ? monthEndValues(model, fund.isin).get(first) : undefined;
+  if (end !== undefined)
+    points.set(first, {
+      value: end.cents,
+      invested: end.invested,
+      kind: { role: "estimate", detail: marketKind({ priced: Math.min(end.priced, 1), held: 1 }) },
+    });
+  if (everyDay || (lead && end === undefined)) {
     const opening = inside.length === 0 ? Infinity : timeAt(inside[0] as number);
     const days = (fund.marketValue?.stretches ?? []).flatMap((stretch) => {
       const index = dates.findIndex((date) => utcMidnight(date) === stretch.start);

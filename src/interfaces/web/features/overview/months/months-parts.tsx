@@ -1,52 +1,40 @@
 import type { JSX } from "preact";
-import { type IsoDate, MONTH_NAMES, formatDateBrief, formatDateLong } from "../../../../../core/values/iso-date";
-import type { StatementLabel } from "../../../../../core/statements/statement-labels";
+import {
+  type IsoDate,
+  formatDateBrief,
+  formatDateLong,
+  formatMonthShort,
+  formatMonthYear,
+} from "../../../../../core/values/iso-date";
 import { LengthStages, type StagedWords } from "../../../shared/ui/words/length-stages";
-import type { OverviewModel } from "../model/overview-model";
+import { monthKind } from "../model/months/month-kind";
+import type { OverviewMonth } from "../model/overview-model";
 
-/**
- * A statement named by its date and, where it closes the month before, by that month too: the statement of 1 October
- * closes September, so September's column is the one marked for it.
- */
-export function statementName(date: IsoDate, label: StatementLabel | undefined): string {
-  return `${formatDateBrief(date)}${closesText(date, label, 3)}`;
+/** The day a month is measured to and what its value stands on, for example `30 November 2026 · Market`. */
+export function monthDayStages(month: OverviewMonth): StagedWords {
+  const kind = monthKind(month);
+  return [`${formatDateLong(month.date)} · ${kind}`, `${formatDateBrief(month.date)} · ${kind}`];
 }
 
-/** The same name in its two lengths, for a place with room for the full date. */
-export function statementStages(date: IsoDate, label: StatementLabel | undefined): StagedWords {
-  return [`${formatDateLong(date)}${closesText(date, label)}`, statementName(date, label)];
-}
-
-/** The month before the date, which needs no year of its own beside it. */
-function closesText(date: IsoDate, label: StatementLabel | undefined, letters?: number): string {
-  if (label?.kind !== "closes-previous-month") return "";
-  return ` · closes ${(MONTH_NAMES[(Number(date.slice(5, 7)) + 10) % 12] ?? "").slice(0, letters)}`;
-}
-
-/** No month is wider, so the columns change length together. A statement named by its date may shorten before them. */
+/** No month is wider, so the columns change length together. */
 const WIDEST_MONTH: readonly StagedWords[] = [["September 0000", "Sep 00"]];
 
-/** A column heading: the statement's name, with the exact export date for anyone who cannot see it. */
-export function StatementHeading(props: {
-  readonly label: StatementLabel | undefined;
-  readonly date: IsoDate;
-}): JSX.Element {
-  const { label } = props;
-  return label === undefined ? (
-    <>{props.date}</>
-  ) : (
+/** A column heading: the month, with its exact day and what it stands on for anyone who cannot see the card above. */
+export function MonthHeading(props: { readonly month: OverviewMonth }): JSX.Element {
+  const { month } = props;
+  return (
     <>
-      <LengthStages words={[label.name, label.short]} beside={WIDEST_MONTH} />
-      {label.detail !== null && <span class="visually-hidden">, {label.detail}</span>}
+      <LengthStages words={[formatMonthYear(month.period), formatMonthShort(month.period)]} beside={WIDEST_MONTH} />
+      <span class="visually-hidden">, {monthDayStages(month)[0]}</span>
     </>
   );
 }
 
 /**
- * Names the statements the comparisons were made against, each once. Calculations follow the actual dates, so say which.
+ * Names the days the comparisons were made against, each once.
  * The first month says that there are none, so the card keeps its height and the steps under it stay where they are pressed.
  */
-export function comparisonNote(month: OverviewModel["months"][number]): string {
+export function comparisonNote(month: OverviewMonth): string {
   const changes = [
     { name: "month on month", gain: month.monthlyGain, from: month.previousDate },
     { name: "year to date", gain: month.yearToDateGain, from: month.yearToDateFrom },
@@ -56,18 +44,18 @@ export function comparisonNote(month: OverviewModel["months"][number]): string {
   for (const { name, gain, from } of changes)
     if (gain !== null && from !== null) names.set(from, [...(names.get(from) ?? []), name]);
   return names.size === 0
-    ? "There is no earlier month to compare this statement with."
-    : `Compared with the statements dated ${[...names].map(([date, of]) => `${formatDateLong(date)} (${of.join(" and ")})`).join(", ")}.`;
+    ? "There is no earlier month to compare this one with."
+    : `Compared with ${[...names].map(([date, of]) => `${formatDateLong(date)} (${of.join(" and ")})`).join(", ")}.`;
 }
 
 /** What makes a change's figures look wrong when they are right: the same figure twice, or two opposite signs. */
-export function comparisonHints(month: OverviewModel["months"][number]): readonly string[] {
+export function comparisonHints(month: OverviewMonth): readonly string[] {
   const { monthlyGain, yearToDateGain, yearOverYearGain } = month;
   const compared = [monthlyGain, yearToDateGain, yearOverYearGain].some((gain) => gain !== null);
   const sameYears =
     yearToDateGain !== null && yearOverYearGain !== null && month.yearToDateFrom === month.yearOverYearFrom;
   return [
-    ...(sameYears ? ["Year to date and year on year start from the same statement here, so they are equal."] : []),
+    ...(sameYears ? ["Year to date and year on year start from the same day here, so they are equal."] : []),
     ...(compared
       ? [
           "The euros say what you gained. The percentage says how your funds did, whatever you paid in or took out, so one can be up while the other is down.",

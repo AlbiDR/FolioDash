@@ -7,28 +7,29 @@ import { rowMarks, rankedFigures, RANKED_ROWS } from "../../src/interfaces/web/f
 import { sheet, fixes } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 import { message } from "./wrong-kit.mjs";
+import { dayName } from "./popup-text.mjs";
 
 const T = D.months;
 const fix = (of, find, set) => fixes.push({ of, find, set });
 const V = (name) => ({ $var: name });
 const full = { sizingH: "fill" };
 const MESSAGE = "Sample monthly history. Continue with Google to see your own months.";
-const HELP = "Each month is shown by its last statement. The column of the month you choose is tinted in the table below.";
+const HELP = "Each month is shown on its last day. The column of the month you choose is tinted in the table below.";
 
 function notice(p, layout) {
   const note = instance(p, C.Notice, { Layout: layout }, full);
   fix(note, { name: "Message", type: "TEXT" }, { characters: MESSAGE });
 }
 
-const LATEST = { date: "15 December 2026", at: "Month 60 of 60", steps: ["Rest", "Disabled", "Disabled"] };
-/** As wide as the statement above it: on a wide page the two share one column. */
+const LATEST = { date: "December 2026", at: "Month 60 of 60", steps: ["Rest", "Disabled", "Disabled"] };
+/** As wide as the month above it: on a wide page the two share one column. */
 export function picker(parent, wide, now = LATEST, box) {
-  const s = sheet(parent, "View one statement", { pad: wide ? "space/4" : "space/3", box });
+  const s = sheet(parent, "View one month", { pad: wide ? "space/4" : "space/3", box });
   const words = frame(s, { name: "Words", layout: "v", gap: "space/2" });
-  text(words, "View one statement", "lead/semibold", "color/text", { name: "Heading" });
+  text(words, "View one month", "lead/semibold", "color/text", { name: "Heading" });
   text(words, HELP, "small/regular", "color/muted", { fill: true });
   const pick = frame(s, { name: "Choose", layout: "v", gap: "space/2-5" });
-  text(pick, "Statement date", "small/semibold", "color/text");
+  text(pick, "Month", "small/semibold", "color/text");
   instance(pick, C["Statement field"], { Value: now.date }, full);
   const steps = frame(pick, { name: "Steps", layout: "h", gap: "space/2" });
   const width = ((wide ? 310 : 324) - 16) / 3;
@@ -37,29 +38,33 @@ export function picker(parent, wide, now = LATEST, box) {
   return s;
 }
 
-const NEWEST = { date: "15 December 2026", value: "115˙461,89€", invested: "97˙098,35€", gain: ["+18˙363,54€", "+18,91%"], month: ["+690,60€", "+0,60%"], year: ["+8˙152,08€", "+8,61%"], before: ["+8˙152,08€", "+8,61%"] };
-export function statement(parent, wide, box, now = NEWEST) {
-  const c = deepCard(parent, "Statement card", box);
-  deepHead(stratum(c, 0, wide), wide, "Statement", now.date, now.value);
+/** What the card says of a month. */
+export const figuresOf = (m, money = (v) => D.eur(v, true), plain = D.eur) => ({ date: `${dayName(m.date)} · ${D.kindOf(m)}`, value: plain(m.value), invested: plain(m.invested),
+  gain: [money(m.gain), D.pct(m.gainPercent)], month: [money(m.monthlyGain), D.pct(m.monthlyGainPercent)],
+  year: [money(m.yearToDateGain), D.pct(m.yearToDatePercent)], before: [money(m.yearOverYearGain), D.pct(m.yearOverYearPercent)] });
+const NEWEST = figuresOf(D.model.months.at(-1));
+export function monthCard(parent, wide, box, now = NEWEST) {
+  const c = deepCard(parent, "Month card", box);
+  deepHead(stratum(c, 0, wide), wide, "Portfolio value", now.date, now.value);
   ledger(stratum(c, 1, wide), wide, [["Plain", "Net invested", now.invested]]);
   ledger(stratum(c, 2, wide), wide, [["Total", "Total gain", ...now.gain]]);
   ledger(stratum(c, 3, wide, { pad: "space/1" }), wide, [["Change", "Month on month", ...now.month], ["Change", "Year to date", ...now.year], ["Change", "Year on year", ...now.before]]);
   const how = frame(stratum(c, 4, wide), { name: "Compared with", layout: "h", main: "spaceBetween", cross: "center", h: wide ? 64 : 56 });
-  text(how, "Compared with which statements", "small/semibold", "color/on-hero");
+  text(how, "Compared with which days", "small/semibold", "color/on-hero");
   icon(how, "chevron", "size/icon-small", "color/hero-muted");
   return c;
 }
 
 /**
- * The funds of the chosen statement. picking: Edit was pressed, so a press on a card picks its fund for the panel and leads
+ * The funds of the chosen month. picking: Edit was pressed, so the card names the month's statement, a press on a card picks its fund for the panel and leads
  * nowhere else. saved: what stands there after a change. count: how many of the funds are drawn.
  */
 export function funds(parent, { pad, inner, columns, box, picking = false, saved = false, count = D.model.funds.length }) {
   const s = sheet(parent, "Funds", { pad, box });
   const head = frame(s, { name: "Head", layout: "h", gap: "space/2", main: "spaceBetween", cross: "min" });
-  const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "hug" });
+  const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "fill" });
   text(words, "Funds", "lead/semibold", "color/text", { name: "Heading" });
-  text(words, "8 held · 2 closed", "small/regular", "color/muted");
+  text(words, `${picking ? "Statement of 15 December 2026 · " : ""}8 held · 2 closed`, "small/regular", "color/muted", { fill: true });
   instance(head, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: columns === 1 ? 112 : 160, height: 48 });
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
@@ -132,11 +137,11 @@ function compare(parent, layout) {
   const s = sheet(parent, "Compare all months", { pad: wide ? "space/4" : "space/3" });
   const head = frame(s, { name: "Head", layout: "v", gap: "space/1" });
   text(head, "Compare all months", "lead/semibold", "color/text", { name: "Heading" });
-  text(head, "Scroll inside either table: they move together and open on the newest statement. The statement chosen in the picker is tinted.", "small/regular", "color/muted", { fill: true });
+  text(head, "Scroll inside either table: they move together and open on the newest month. The month chosen in the picker is tinted.", "small/regular", "color/muted", { fill: true });
   table(s, layout, "Portfolio", T.portfolio, { colored: true });
   table(s, layout, "Fund", T.funds, { quietSecond: true });
   text(s, "Sold funds still count in Net invested and Total gain, with what they gained or lost. That is why the funds here do not add up to the Net invested above.", "caption/regular", "color/muted", { fill: true });
-  text(s, "A dash means that nothing was held, or that the figure cannot be calculated from the statements recorded. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
+  text(s, "A dash means that nothing was held, or that the figure cannot be calculated. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
   instance(s, C["Disclosure row"], { Label: "How the marks work" }, full);
 }
 
@@ -144,7 +149,7 @@ export function phone(x) {
   const f = frame(null, { name: "Phone", x, y: 0, w: 390, layout: "v", gap: "space/0", gradient: ["page/top", "page/bottom"], clip: true });
   const body = frame(f, { name: "Page", layout: "v", gap: "space/3", pad: "space/3" });
   notice(body, "Stacked");
-  statement(body, false, full);
+  monthCard(body, false, full);
   picker(body, false);
   funds(body, { pad: "space/3", inner: 324, columns: 1 });
   compare(body, "Narrow");
@@ -157,9 +162,9 @@ export function desktop(x) {
   const f = frame(null, { name: "Desktop", x, y: 0, w: 1185, layout: "h", pad: "space/3", cross: "min", gradient: ["page/top", "page/bottom"], clip: true });
   const main = frame(f, { name: "Main", layout: "v", w: 1153, gap: "space/3" });
   notice(main, "Row");
-  const hero = frame(main, { name: "Statement, picker and funds", layout: "h", gap: "space/4", cross: "min" });
-  const left = frame(hero, { name: "Statement and picker", layout: "v", gap: "space/3", sizingH: "fixed", w: 360 });
-  statement(left, true, full);
+  const hero = frame(main, { name: "Month, picker and funds", layout: "h", gap: "space/4", cross: "min" });
+  const left = frame(hero, { name: "Month and picker", layout: "v", gap: "space/3", sizingH: "fixed", w: 360 });
+  monthCard(left, true, full);
   const pick = picker(left, true);
   funds(hero, { pad: "space/4", inner: 719, columns: 2, box: { sizingH: "fixed", w: 769 } });
   add("node.set", { ids: [ref(left), ref(pick)], sizingV: "fill" }); // the two columns end level
@@ -181,9 +186,9 @@ export function popups() {
     para(words, rest + "percentages are ranked separately; the month in progress is not ranked. Amount marks appear only while amounts are shown.");
   };
   const list = [
-    ["Compared with which statements", (b) => {
-      para(b, "Compared with the statements dated 1 December 2026 (month on month), 1 January 2026 (year to date and year on year).");
-      para(b, "Year to date and year on year start from the same statement here, so they are equal.");
+    ["Compared with which days", (b) => {
+      para(b, "Compared with 30 November 2026 (month on month), 31 December 2025 (year to date and year on year).");
+      para(b, "Year to date and year on year start from the same day here, so they are equal.");
       para(b, "The euros say what you gained. The percentage says how your funds did, whatever you paid in or took out, so one can be up while the other is down.");
     }],
     ["How the marks work", marks],

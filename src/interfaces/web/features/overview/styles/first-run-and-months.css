@@ -60,7 +60,7 @@
     grid-area: statement;
   }
   /* The two columns end level, whichever is longer. What the picker holds stays at its top, where the steps are pressed. */
-  .months > .statement-picker {
+  .months > .month-picker {
     grid-area: picker;
     align-self: stretch;
     align-content: start;
@@ -73,14 +73,14 @@
     grid-area: compare;
   }
 }
-.statement-picker {
+.month-picker {
   display: grid;
   gap: var(--space-3);
 }
-.statement-picker > :is(.card-title, .card-subtitle) {
+.month-picker > :is(.card-title, .card-subtitle) {
   margin: 0;
 }
-.statement-picker > .card-title {
+.month-picker > .card-title {
   margin-bottom: calc(-1 * var(--space-2));
 }
 /* The statement ring marks the open statement here and above its column in the tables. */
@@ -141,10 +141,10 @@
   gap: var(--space-2);
 }
 /* The steps belong to the field above them, so they stand closer to it than the card's groups stand apart. */
-.statement-picker > .statement-field {
+.month-picker > .statement-field {
   margin: 0;
 }
-.statement-picker > .month-actions {
+.month-picker > .month-actions {
   margin-top: calc(var(--space-2-5) - var(--space-3));
 }
 .month-actions button {

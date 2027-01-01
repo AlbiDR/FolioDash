@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sharePrice } from "../../../../core/portfolio/share-price";
 import { EMPTY_LEDGER, type LedgerState } from "../../../../core/portfolio/ledger";
-import { computeYearTotals } from "../../../../core/portfolio/period-close";
-import { statementLabels } from "../../../../core/statements/statement-labels";
 import { applyImport } from "../../../../core/statements/import-plan";
 import { parseIsoDate } from "../../../../core/values/iso-date";
 import { parseIsin } from "../../../../core/values/isin";
@@ -13,15 +11,24 @@ import { overviewFromLedger } from "./overview-from-ledger";
 describe("overviewFromLedger", () => {
   it("shows nothing for an empty ledger", () => {
     const model = overviewFromLedger(EMPTY_LEDGER, "recorded");
-    expect(model).toMatchObject({ dates: [], funds: [], totals: [], kpis: [], months: [], source: "recorded" });
+    expect(model).toMatchObject({
+      dates: [],
+      funds: [],
+      totals: [],
+      kpis: [],
+      statementMonths: [],
+      source: "recorded",
+    });
   });
 
-  it("gives the year totals and statement names the core rules give on their own, for every demo", () => {
+  it("gives the current year the Year to date figure, and every other year one that ends on its 31 December, for every demo", () => {
     for (const { id } of DEMO_VARIANTS) {
-      const ledger = demoLedger(id);
-      const model = overviewFromLedger(ledger, "recorded");
-      expect(model.now?.yearTotals ?? []).toEqual(computeYearTotals(ledger));
-      expect(model.labels).toEqual(statementLabels(ledger.snapshots.map((snapshot) => snapshot.date)));
+      const model = overviewFromLedger(demoLedger(id), "recorded");
+      const totals = model.now?.yearTotals ?? [];
+      const toDate = model.kpis.find((kpi) => kpi.label === "Year to date gain");
+      if (totals.length > 1) expect(totals.at(-1)?.percent).toBe(toDate?.percent);
+      // A first statement in early January is all there is of the year before it.
+      for (const { year, to } of totals.slice(0, -1)) expect([`${String(year)}-12-31`, model.dates[0]]).toContain(to);
     }
   });
 
@@ -108,7 +115,7 @@ describe("overviewFromLedger", () => {
     const model = demoPortfolio("typical");
     // The default showcase holds several statements in its last months, so a month closes on one of them (the one
     // nearest its end, month closes, FD-031): each close is a recorded statement, in order, and the last is the latest.
-    const closes = model.months.map((month) => month.date);
+    const closes = model.statementMonths.map((month) => month.date);
     expect(closes.every((date) => model.dates.includes(date))).toBe(true);
     expect(closes).toEqual([...closes].sort());
     expect(new Set(closes).size).toBe(closes.length);
@@ -116,7 +123,9 @@ describe("overviewFromLedger", () => {
     for (const fund of model.funds) {
       expect(fund.netInvested.map((value) => value === null)).toEqual(fund.values.map((value) => value === null));
     }
-    expect(model.months[model.months.length - 1]?.value).toBe(model.totals[model.totals.length - 1]?.value);
+    expect(model.statementMonths[model.statementMonths.length - 1]?.value).toBe(
+      model.totals[model.totals.length - 1]?.value,
+    );
   });
 
   it("shows several years of gains and losses in the default showcase", () => {
@@ -126,13 +135,13 @@ describe("overviewFromLedger", () => {
     expect(model.dates.length).toBeGreaterThan(150);
     expect(new Set(model.dates).size).toBe(model.dates.length);
     expect(model.dates).toEqual([...model.dates].sort());
-    expect(model.months).toHaveLength(60);
+    expect(model.statementMonths).toHaveLength(60);
     expect(model.dates.at(0)).toBe("2022-01-15");
     expect(model.dates.at(-1)).toBe("2026-12-15");
     expect(model.funds).toHaveLength(10);
-    expect(model.months.some((month) => (month.monthlyGain ?? 0) < 0)).toBe(true);
-    expect(model.months.some((month) => (month.monthlyGain ?? 0) > 0)).toBe(true);
-    expect(model.months.at(-1)?.yearOverYearPercent).not.toBeNull();
+    expect(model.statementMonths.some((month) => (month.monthlyGain ?? 0) < 0)).toBe(true);
+    expect(model.statementMonths.some((month) => (month.monthlyGain ?? 0) > 0)).toBe(true);
+    expect(model.statementMonths.at(-1)?.yearOverYearPercent).not.toBeNull();
     expect(model.funds.some((fund) => fund.status === "active" && (fund.latest?.gain ?? 0) < 0)).toBe(true);
   });
 
@@ -299,18 +308,18 @@ describe("overviewFromLedger", () => {
     const model = overviewFromLedger(state, "recorded");
     // Every observation stays on the chart; the month rows hold one close per month.
     expect(model.dates).toHaveLength(5);
-    expect(model.months.map((month) => month.date)).toEqual(["2025-12-30", "2026-01-30", "2026-02-27"]);
+    expect(model.statementMonths.map((month) => month.date)).toEqual(["2025-12-30", "2026-01-30", "2026-02-27"]);
     // February against January's close: 109 - 106; year to date from December's close: 109 - 100.
-    expect(model.months.at(-1)).toMatchObject({
+    expect(model.statementMonths.at(-1)).toMatchObject({
       previousDate: "2026-01-30",
       monthlyGain: 300,
       yearToDateFrom: "2025-12-30",
       yearToDateGain: 900,
     });
-    expect(model.months.at(-1)?.yearToDatePercent).toBeCloseTo(0.09, 12);
+    expect(model.statementMonths.at(-1)?.yearToDatePercent).toBeCloseTo(0.09, 12);
     const yearToDate = model.kpis.find((kpi) => kpi.label === "Year to date gain");
-    expect(yearToDate).toMatchObject({ amount: 900, comparedWith: "2025-12-30" });
-    expect(yearToDate?.note).toContain("last December's close");
+    expect(yearToDate).toMatchObject({ amount: 869, comparedWith: "2025-12-31" });
+    expect(yearToDate?.note).toContain("since 31 December");
   });
 });
 
@@ -364,7 +373,7 @@ describe("fund names", () => {
 describe("per-fund month rows", () => {
   it("carries each fund's own figures at the statement that closes the month, from the same metrics as the totals", () => {
     const model = demoPortfolio("typical");
-    for (const month of model.months) {
+    for (const month of model.statementMonths) {
       const points = month.funds.flatMap((fund) => (fund.point === null ? [] : [fund.point]));
       expect(points).toHaveLength(month.funds.length);
       // The funds' values add up to the statement's total, and each gain is its value less its net invested.
@@ -376,8 +385,8 @@ describe("per-fund month rows", () => {
   it("gives every month each fund's change in gain, adding up exactly to the month's change", () => {
     for (const variant of ["typical", "single", "many", "different", "long", "frequent"] as const) {
       const model = demoPortfolio(variant);
-      expect(model.months.length).toBeGreaterThan(1);
-      for (const month of model.months) {
+      expect(model.statementMonths.length).toBeGreaterThan(1);
+      for (const month of model.statementMonths) {
         expect(month.funds.length).toBeGreaterThan(0);
         if (month.monthlyGain === null) {
           expect(month.funds.every((fund) => fund.monthlyGain === null)).toBe(true);
@@ -392,11 +401,11 @@ describe("per-fund month rows", () => {
   it("lists funds in the model's order, keyed by ISIN, with gains and losses in the same month", () => {
     const model = demoPortfolio("typical");
     const order = model.funds.map((fund) => fund.isin);
-    for (const month of model.months) {
+    for (const month of model.statementMonths) {
       const isins = month.funds.map((fund) => fund.isin);
       expect(isins).toEqual(order.filter((isin) => isins.includes(isin)));
     }
-    const mixed = model.months.filter(
+    const mixed = model.statementMonths.filter(
       (month) =>
         month.funds.some((fund) => (fund.monthlyGain ?? 0) > 0) &&
         month.funds.some((fund) => (fund.monthlyGain ?? 0) < 0),
@@ -406,7 +415,7 @@ describe("per-fund month rows", () => {
 
   it("ends with the same rows the latest figures already show for each fund", () => {
     const model = demoPortfolio("typical");
-    const last = model.months.at(-1);
+    const last = model.now?.months.at(-1);
     for (const fund of model.funds) {
       const row = last?.funds.find((entry) => entry.isin === fund.isin);
       expect(row?.monthlyGain).toBe(fund.latest?.monthlyGain);
@@ -419,75 +428,10 @@ describe("per-fund month rows", () => {
     const closedIn = model.funds.find((fund) => fund.name === "Tech Growth");
     // Closed on the statement whose value is zero (see the first test above).
     const closing = closedIn?.values.findIndex((value) => value === 0) ?? -1;
-    const month = model.months.find((entry) => entry.date === model.dates[closing]);
+    const month = model.statementMonths.find((entry) => entry.date === model.dates[closing]);
     const row = month?.funds.find((fund) => fund.isin === closedIn?.isin);
     expect(row?.status).toBe("closed");
     expect(row?.monthlyGain).not.toBeNull();
     expect(row?.monthlyGainPercent).toBeNull();
-  });
-});
-
-describe("headline", () => {
-  const build = (...entries: readonly (readonly [string, number])[]) => {
-    const fund = (() => {
-      for (let digit = 0; digit < 10; digit++) {
-        const candidate = parseIsin(`XSHEAD00000${String(digit)}`);
-        if (candidate !== null) return candidate;
-      }
-      throw new Error("no check digit");
-    })();
-    let state: LedgerState = EMPTY_LEDGER;
-    entries.forEach(([on, value], index) => {
-      const cents = toEuroCents(value * 100) ?? ZERO_CENTS;
-      const date = parseIsoDate(on);
-      if (date === null) throw new Error("bad date");
-      const next = applyImport(
-        state,
-        { funds: [{ isin: fund, name: "Head", marketValue: cents }], fundsSubtotal: cents },
-        date,
-        [
-          {
-            isin: fund,
-            action: index === 0 ? "Start" : "Keep",
-            moneyIn: ZERO_CENTS,
-            moneyOut: ZERO_CENTS,
-            comment: "",
-            ...(index === 0 ? { openingNetInvested: toEuroCents(10_000) ?? ZERO_CENTS } : {}),
-          },
-        ],
-        on,
-        "valuation-date",
-      );
-      if (!next.ok) throw new Error(JSON.stringify(next.issues));
-      state = next.state;
-    });
-    return overviewFromLedger(state, "recorded").headline;
-  };
-
-  it("states the month so far and last month's close while the latest month is in progress", () => {
-    const headline = build(["2026-08-31", 100], ["2026-09-28", 104], ["2026-10-12", 107]);
-    expect(headline.inProgress).toBe(true);
-    // 12 October against the 28 September close: 107 - 104.
-    expect(headline.current).toMatchObject({ gain: 300, date: "2026-10-12", since: "2026-09-28" });
-    // September against the 31 August close: 104 - 100.
-    expect(headline.previous).toMatchObject({ gain: 400, date: "2026-09-28" });
-    expect(headline.missingClose).toBeNull();
-  });
-
-  it("states only the change since last month's close once a statement closes the month", () => {
-    const headline = build(["2026-08-31", 100], ["2026-09-28", 104], ["2026-10-30", 108]);
-    expect(headline.inProgress).toBe(false);
-    expect(headline.current).toMatchObject({ gain: 400, date: "2026-10-30", since: "2026-09-28" });
-    expect(headline.previous).toBeNull();
-  });
-
-  it("names the month with no close instead of comparing across it", () => {
-    const headline = build(["2026-07-31", 100], ["2026-10-12", 108]);
-    expect(headline.current).toBeNull();
-    expect(headline.missingClose).toBe("2026-09-01");
-  });
-
-  it("has nothing to compare for the first month", () => {
-    expect(build(["2026-10-12", 100])).toMatchObject({ current: null, previous: null, missingClose: null });
   });
 });

@@ -3,13 +3,12 @@ import {
   formatMonthShort,
   formatMonthYear,
   type IsoDate,
-  monthStart,
   toIsoDate,
   utcMidnight,
 } from "../../../../../../core/values/iso-date";
 import { formatEuro, toEuroCents } from "../../../../../../core/values/money";
 import { MINUS_SIGN, THOUSANDS_MARK, groupThousands } from "../../../../../../core/values/signs";
-import { type StatementLabel, reportingMonths } from "../../../../../../core/statements/statement-labels";
+import { isMonthEnd } from "../../../../../../core/portfolio/dated/month-ends";
 import { type ObservationName, dayName } from "../../../../presentation/charts/inspection/observation-name";
 import { marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { OverviewModel } from "../overview-model";
@@ -114,31 +113,19 @@ export function euroAxisLabel(value: number): string {
 }
 
 /**
- * Names each observation on a chart in the one shape every popup uses: the exact day, then what it is. A month's close
- * is named after the month it closes (owner decision D1), on the second line, so the first line is always a calendar
- * day. A checkpoint, alone or beside a statement, says so in the same place. A position that is not an observation
+ * Names each observation on a chart in the one shape every popup uses: the exact day, then what it is. A statement of a
+ * month's last day is that month's close (FD-046) and is named so on the second line; the first is always a calendar day. A checkpoint, alone or beside a statement, says so in the same place. A position that is not an observation
  * keeps its calendar label and has no kind.
  */
 export function observationName(
   dates: readonly IsoDate[],
-  labels: readonly StatementLabel[],
   checkpointDates: readonly IsoDate[] = [],
 ): (time: number) => ObservationName {
-  const months = reportingMonths(dates);
   const byTime = new Map(
-    dates.map((date, index) => {
-      const label = labels[index];
-      const month = months[index];
-      const period = month === undefined ? null : monthStart(month);
-      const closes = label !== undefined && label.kind.startsWith("closes-") && period !== null;
-      return [
-        utcMidnight(date),
-        {
-          date,
-          kind: closes ? `${formatMonthYear(period)} close` : "Statement",
-        },
-      ] as const;
-    }),
+    dates.map((date) => [
+      utcMidnight(date),
+      { date, kind: isMonthEnd(date) ? `${formatMonthYear(date)} close` : "Statement" },
+    ]),
   );
   const checkpoints = new Map(checkpointDates.map((date) => [utcMidnight(date), date] as const));
   return (time) => {
@@ -153,9 +140,9 @@ export function observationName(
 
 /** `observationName` for a chart that also draws days with a published price: such a day is named as Performance names it. */
 export function modelObservationName(
-  model: Pick<OverviewModel, "dates" | "labels" | "now" | "marketValue">,
+  model: Pick<OverviewModel, "dates" | "now" | "marketValue">,
 ): (time: number) => ObservationName {
-  const nameOf = observationName(model.dates, model.labels);
+  const nameOf = observationName(model.dates);
   const days = new Map(
     (model.marketValue?.stretches ?? []).flatMap((stretch) => stretch.days.map((day) => [day.time, day])),
   );

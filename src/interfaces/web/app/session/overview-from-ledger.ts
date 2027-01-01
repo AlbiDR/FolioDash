@@ -17,10 +17,11 @@ import {
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
-import { newestDay, upToNewest } from "../../../../core/portfolio/newest-value";
+import { isMonthEnd, withMonthEnds } from "../../../../core/portfolio/dated/month-ends";
+import { type DatedHistory, newestDay, upToNewest } from "../../../../core/portfolio/dated/newest-value";
 import { computePeriodCloseMetrics, computeYearTotals } from "../../../../core/portfolio/period-close";
-import { reportingMonths, statementLabels } from "../../../../core/statements/statement-labels";
-import { type IsoDate, dayNumber, monthSerial, monthStart } from "../../../../core/values/iso-date";
+import { reportingMonths } from "../../../../core/statements/statement-labels";
+import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
   OverviewFund,
@@ -102,17 +103,9 @@ export function overviewFromLedger(
   market: MarketPrices = NO_MARKET_PRICES,
 ): OverviewModel {
   const metrics = computeMetrics(state);
-  // Month rows and headline comparisons are month closes (FD-031); each statement keeps its own figures, under the same policy.
   const months = computePeriodCloseMetrics(state);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
-  const labels = statementLabels(dates);
   const monthOf = new Map(reportingMonths(dates).map((month, index) => [dates[index], month]));
-  const periodOf = (date: IsoDate): IsoDate => {
-    const month = monthOf.get(date) ?? (date === newest?.date ? current.months.at(-1) : undefined);
-    const period = month === undefined ? null : monthStart(month);
-    if (period === null) throw new Error("A month row has no reported month.");
-    return period;
-  };
   const priced = state.funds.map((fund) => pricedHolding(state, fund.isin, units, market));
   const lines = priced.map((holding) => ({
     value: marketValues([holding], dates) ?? undefined,
@@ -123,8 +116,10 @@ export function overviewFromLedger(
     marketValue,
     state.funds.map(({ isin }, index) => ({ isin, line: lines[index]?.value })),
   );
-  const current = newest === null ? { state, months: reportingMonths(dates) } : upToNewest(state, newest);
-  const currentRows = newest === null ? months : computePeriodCloseMetrics(current.state, current.months);
+  // The figures of now compare exact month ends (FD-046); the statements' own rows compare the statements.
+  const whole = withMonthEnds(state, priced, newest?.date ?? null);
+  const current = newest === null ? whole : upToNewest(whole, newest);
+  const currentRows = computePeriodCloseMetrics(current.state, current.months);
   const latest = currentRows.at(-1);
   // Each change carries how it built up, statement by statement, from the statement it is measured against.
   const trail = (from: IsoDate | null | undefined) => (from == null ? [] : computeGainTrail(current.state, from));
@@ -200,7 +195,7 @@ export function overviewFromLedger(
             amount: latest.yearToDateGain,
             percent: latest.yearToDatePercent,
             signed: true,
-            note: "Change in gain since last December's close, or this year's first January statement when there is none. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
+            note: "Change in gain since 31 December, or this year's first January statement when nothing is known before it. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
             comparedWith: latest.yearToDateFrom,
             trail: trail(latest.yearToDateFrom),
           },
@@ -209,24 +204,21 @@ export function overviewFromLedger(
             amount: latest.yearOverYearGain,
             percent: latest.yearOverYearPercent,
             signed: true,
-            note: "Change in gain since the close of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
+            note: "Change in gain since the last day of the same month last year. The percentage is time-weighted across the statements in between: money added or taken out counts at the statement that records it.",
             comparedWith: latest.yearOverYearFrom,
             trail: trail(latest.yearOverYearFrom),
           },
         ];
 
-  const monthRows = monthsOf(state, months, periodOf);
-  const lastLabel = labels[dates.indexOf(monthRows.at(-1)?.date as IsoDate)];
-  // A statement that closes its month, by its own week or the first days of the next, completes it.
-  const closed = lastLabel?.kind === "closes-month" || lastLabel?.kind === "closes-previous-month";
-  const headline = headlineOf(monthRows, !closed);
-  const nowRows = newest === null ? monthRows : monthsOf(state, currentRows, periodOf);
+  const nowMonthOf = new Map(current.state.snapshots.map(({ date }, index) => [date, current.months[index]]));
+  const nowRows = monthsOf(state, currentRows, nowMonthOf, current.added);
+  // A month is over once its last day is known: by a statement, or by a price for every fund.
+  const running =
+    latest !== undefined && (!isMonthEnd(latest.date) || (newest !== null && newest.priced < newest.held));
   return {
     source,
     dates,
     ...(marketValue === undefined ? {} : { marketValue }),
-    // The same rule that names a statement decides the month row it is reported in.
-    labels,
     funds,
     totals: metrics.map((entry) => ({
       value: entry.total,
@@ -246,11 +238,9 @@ export function overviewFromLedger(
             gainPercent: latest.gainPercent,
             months: nowRows,
             yearTotals: computeYearTotals(current.state, currentRows, current.months),
-            // No price closes a month: it runs until a statement does, or until the next one begins.
-            headline: newest === null ? headline : headlineOf(nowRows, true),
+            headline: headlineOf(nowRows, running),
           },
-    months: monthRows,
-    headline,
+    statementMonths: monthsOf(state, months, monthOf, new Map()),
     estimated: metrics.some((entry) => entry.estimated),
   };
 }
@@ -259,12 +249,21 @@ export function overviewFromLedger(
 function monthsOf(
   state: LedgerState,
   rows: readonly StatementMetrics[],
-  periodOf: (date: IsoDate) => IsoDate,
+  monthOf: ReadonlyMap<IsoDate | undefined, number | undefined>,
+  added: DatedHistory["added"],
 ): OverviewMonth[] {
+  const periodOf = (date: IsoDate): IsoDate => {
+    const month = monthOf.get(date);
+    const period = month === undefined ? null : monthStart(month);
+    if (period === null) throw new Error("A month row has no reported month.");
+    return period;
+  };
   return rows.map((entry) => ({
     date: entry.date,
+    market: added.get(entry.date) ?? null,
     period: periodOf(entry.date),
     value: entry.total,
+    invested: entry.invested,
     gain: entry.gain,
     gainPercent: entry.gainPercent,
     monthlyGain: entry.monthlyGain,
@@ -297,7 +296,7 @@ function monthsOf(
 /** The headline for the latest month row: its change since the close before, and last month's once that is complete. */
 function headlineOf(rows: readonly OverviewMonth[], inProgress: boolean): OverviewHeadline {
   const latest = rows.at(-1);
-  if (latest === undefined) return { current: null, inProgress: false, missingClose: null, previous: null };
+  if (latest === undefined) return { current: null, inProgress: false, previous: null };
   const before = rows.at(-2);
   const current =
     latest.monthlyGain === null || latest.previousDate === null
@@ -308,12 +307,9 @@ function headlineOf(rows: readonly OverviewMonth[], inProgress: boolean): Overvi
           date: latest.date,
           since: latest.previousDate,
         };
-  // Some earlier close exists but not the month just before: say which month has none.
-  const missingClose = current === null && before !== undefined ? monthStart(monthSerial(latest.period) - 1) : null;
-  // An older month is not "last month", so it is not named so.
   const previous =
-    inProgress && missingClose === null && before !== undefined && before.monthlyGain !== null
+    inProgress && before !== undefined && before.monthlyGain !== null
       ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }
       : null;
-  return { current, inProgress, missingClose, previous };
+  return { current, inProgress, previous };
 }

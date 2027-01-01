@@ -4,19 +4,20 @@ import { FUND_ROWS_SHOWN, monthChange } from "./month-change";
 
 describe("monthChange", () => {
   const model = demoPortfolio("typical");
+  const months = model.now?.months ?? [];
 
   it("defaults to the latest month with a change, named for what it is", () => {
-    const latest = model.months.findLast((month) => month.monthlyGain !== null);
+    const latest = months.findLast((month) => month.monthlyGain !== null);
     const change = monthChange(model, null);
     expect(change?.key).toBe(latest?.date);
     expect(change?.gain).toBe(latest?.monthlyGain);
     expect(change?.label).toBe(
-      model.headline.inProgress && latest === model.months.at(-1) ? "Month so far" : change?.label,
+      model.now?.headline.inProgress === true && latest === months.at(-1) ? "Month so far" : change?.label,
     );
   });
 
   it("names an earlier month by its month and year, never as the month so far", () => {
-    const earlier = model.months[model.months.length - 6];
+    const earlier = months[months.length - 6];
     if (earlier === undefined) throw new Error("Expected an earlier month");
     const change = monthChange(model, earlier.date);
     expect(change?.label).toMatch(/^[A-Z][a-z]+ \d{4}$/u);
@@ -50,13 +51,13 @@ describe("monthChange", () => {
   });
 
   it("shows no breakdown when the funds do not add up to the month, instead of a false one", () => {
-    const latest = model.months.findLast((month) => month.monthlyGain !== null);
+    const latest = months.findLast((month) => month.monthlyGain !== null);
     if (latest === undefined) throw new Error("Expected a month");
     const broken = {
       ...model,
       now: model.now && {
         ...model.now,
-        months: model.months.map((month) => (month === latest ? { ...month, funds: month.funds.slice(1) } : month)),
+        months: months.map((month) => (month === latest ? { ...month, funds: month.funds.slice(1) } : month)),
       },
     };
     const change = monthChange(broken, null);
@@ -74,7 +75,7 @@ describe("monthChange across every demo", () => {
   it("breaks every month with a change down by fund, adding up to it exactly", () => {
     for (const { id } of DEMO_VARIANTS) {
       const model = demoPortfolio(id);
-      for (const month of model.months) {
+      for (const month of model.now?.months ?? []) {
         if (month.monthlyGain === null) continue;
         const change = monthChange(model, month.date);
         const label = `${id} ${month.date}`;

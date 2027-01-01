@@ -2,6 +2,7 @@ import {
   type ChartCurves,
   type DailyCurve,
   curveValue,
+  dayAt,
   dailyCurve,
   roundedCurve,
   steppedCurve,
@@ -20,6 +21,7 @@ import { type EstimatedGapPath, isNextDay } from "../../../../presentation/chart
 import { filledReader } from "../../../../presentation/charts/estimate/estimated-gap-layer";
 import { ESTIMATED, marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { ChartPoint } from "../../../../presentation/charts/line-chart-geometry";
+import type { MonthEndValue } from "../months/month-kind";
 import type { OverviewModel } from "../overview-model";
 import type { Granularity } from "./chart-points";
 import { type LineSource, marketChart } from "./market-points";
@@ -218,18 +220,42 @@ export function wholeLines(
     lines.flatMap(({ id, line, prices }): [string, WholeLine][] => {
       const chart = marketChart(model, line, prices.line, prices.invested);
       const { paths, observations } = stepPoints(chart, "day");
-      const daily = dailyCurve(paths, observations);
-      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily, rounded) }]];
+      const curve = dailyCurve(paths, observations);
+      const daily = curve === null ? null : throughMonthEnds(curve, prices.monthEnds);
+      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily, rounded, prices.monthEnds) }]];
     }),
   );
 }
 
+/**
+ * The daily line with each month's last day at the value the month is measured on. It is the same straight line between
+ * the same known values, except that core rounds every fund to the cent, so the two could be a cent or two apart.
+ */
+function throughMonthEnds(curve: DailyCurve, monthEnds: Prices["monthEnds"]): DailyCurve {
+  if (monthEnds === undefined || monthEnds.size === 0) return curve;
+  const value = curve.value.slice();
+  const before = curve.before.slice();
+  for (const [time, { cents }] of monthEnds) {
+    const day = dayAt(curve, time);
+    if (!(day in value) || Number.isNaN(value[day])) continue;
+    value[day] = before[day] = centsToEuros(cents);
+  }
+  return { ...curve, value, before };
+}
+
 /** Each step's line, worked out when it is first asked for and then remembered. */
-function steppedCurves(chart: LineSource, daily: DailyCurve, rounded: boolean): WholeLine["drawn"] {
+function steppedCurves(
+  chart: LineSource,
+  daily: DailyCurve,
+  rounded: boolean,
+  monthEnds: Prices["monthEnds"],
+): WholeLine["drawn"] {
   const made = new Map<string, DailyCurve>();
   return (step, opening) => {
     if (step === "day" && !rounded) return daily;
-    const key = step === "day" ? step : `${step} ${String(opening)}`;
+    // By Day a range may begin on a month's last day, which the rounded line then has to pass as well.
+    const start = step === "day" && monthEnds?.has(opening ?? NaN) !== true ? undefined : opening;
+    const key = `${step} ${String(start)}`;
     const known = made.get(key);
     if (known !== undefined) return known;
     const { paths, observations } = stepPoints(chart, step, daily, opening);
@@ -237,10 +263,10 @@ function steppedCurves(chart: LineSource, daily: DailyCurve, rounded: boolean): 
     const points = observations.find(({ id }) => id === "value")?.points ?? [];
     const prices = step === "day" ? paths.flatMap(({ days }) => days ?? []) : [];
     const curve = rounded
-      ? roundedCurve(
-          own,
-          [...points, ...prices].map(({ time }) => time),
-        )
+      ? roundedCurve(own, [
+          ...[...points, ...prices].map(({ time }) => time),
+          ...(step === "day" && start !== undefined ? [start] : []),
+        ])
       : own;
     made.set(key, curve);
     return curve;
@@ -320,7 +346,12 @@ function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCu
   };
 }
 
-type Prices = { readonly line: MarketLine | undefined; readonly invested: EuroCents | null };
+type Prices = {
+  readonly line: MarketLine | undefined;
+  readonly invested: EuroCents | null;
+  /** The values the months are measured on; a line of prices has none. */
+  readonly monthEnds?: ReadonlyMap<number, MonthEndValue>;
+};
 
 interface Shown {
   readonly from: IsoDate | null;
@@ -336,7 +367,8 @@ export function chartLine(
   prices: Prices,
   shown: Shown,
 ): LineSource & { readonly lead: RangeLead | null } {
-  const { lead, ...daily } = startingAt(marketChart(model, chart, prices.line, prices.invested), shown.from);
+  const whole = marketChart(model, chart, prices.line, prices.invested);
+  const { lead, ...daily } = startingAt(whole, shown.from, prices.monthEnds);
   return { ...stepPoints(daily, shown.step, shown.curve), lead };
 }
 
@@ -347,6 +379,6 @@ export function chartPoints(
   prices: Prices,
   shown: Shown & { readonly step: "week" | "month" },
 ): LineSource["series"] {
-  const daily = startingAt(marketChart(model, chart, prices.line, prices.invested), shown.from);
+  const daily = startingAt(marketChart(model, chart, prices.line, prices.invested), shown.from, prices.monthEnds);
   return steppedSeries(daily, shown.step, shown.curve).series;
 }

@@ -106,7 +106,7 @@ function FundPage(props: {
     countChanges.flatMap((change, index) => (change === null ? [] : [utcMidnight(dates[index] as IsoDate)])),
   );
   const restartNote = countChangeNote(dates, countChanges, start, hidden);
-  const nameOf = observationName(dates, props.model.labels);
+  const nameOf = observationName(dates);
   // Without a price in any period there is no other period to choose, so that chart is only its note.
   const hasPrices = fund.prices?.some((price) => price !== null) === true;
   const lastIndex = fund.values.findLastIndex((value) => value !== null);
@@ -156,7 +156,7 @@ function FundPage(props: {
           idleReading={idle.reading}
           fillFirst
           formatTime={namesDays(props.range) ? dayLabel : monthLabel}
-          nameObservation={observationName(props.model.dates, props.model.labels)}
+          nameObservation={observationName(props.model.dates)}
           formatValue={euroLabel}
           formatAxisValue={euroAxisLabel}
           emptyMessage="This fund has no value to plot yet."

@@ -25,7 +25,9 @@ import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/m
  *   A step that cannot be measured makes the period unavailable, and so does a period
  *   with no counted step.
  * - A statement belongs to the month its name gives (`reportingMonths`, FD-025), and
- *   a month's close is its last statement. Every figure, per statement and per month,
+ *   a month's close is the last dated entry it has. The figures of now are worked out on a
+ *   history that has an entry on every month's last day (FD-046, `month-ends.ts`), so there
+ *   every month closes on that day. Every figure, per statement and per month,
  *   compares with the previous month's close (month on month), the previous December's
  *   close or else the year's first January statement before it (year to date), and
  *   the close of the same month a year earlier (year on year). A missing month is a gap.

@@ -1,11 +1,11 @@
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { type IsoDate, formatDateLong } from "../../../../../core/values/iso-date";
-import type { OverviewModel } from "../model/overview-model";
+import type { OverviewModel, OverviewMonth } from "../model/overview-model";
 import { CompareMonths } from "./compare-months";
 import { MonthFunds } from "./month-funds";
-import { StatementCard } from "./statement-card";
-import { StatementPicker } from "./statement-picker";
+import { MonthCard } from "./month-card";
+import { MonthPicker } from "./month-picker";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { FixDialog, FixResult } from "../../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../../presentation/statement-fix/use-fixing";
@@ -36,8 +36,8 @@ const monthParts = (model: OverviewModel): readonly string[] => [
 ];
 
 /**
- * Month by month (portfolio-mobile-redesign.md): the chosen statement as a value card, the picker, its funds as the
- * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the statement
+ * Month by month (portfolio-mobile-redesign.md): the chosen month as a value card, the picker, its funds as the
+ * Portfolio's Holdings boxes, then Compare all months, in the reading order of a phone; on a wide page the month
  * stands above the picker, the funds beside both, and the comparison runs under them.
  */
 export function MonthsView(props: {
@@ -45,35 +45,50 @@ export function MonthsView(props: {
   readonly corrections?: Corrections | undefined;
 }): JSX.Element {
   return (
-    <section class="screen months-frame" aria-label="Statements by month">
+    <section class="screen months-frame" aria-label="Month by month">
       <Months key={props.corrections?.workbookId ?? ""} {...props} />
     </section>
   );
 }
 
+/**
+ * Which month is open: the one of the day chosen, or else the one whose statement that day is, as after a statement was
+ * moved. A day that is gone gives its place to the next, and the newest month is open when nothing was chosen.
+ */
+function chosenMonth(
+  months: readonly OverviewMonth[],
+  statementMonths: readonly OverviewMonth[],
+  selected: IsoDate | "",
+): number {
+  const newest = months.length - 1;
+  if (selected === "") return newest;
+  const day = months.findIndex(({ date }) => date === selected);
+  if (day >= 0) return day;
+  const period = statementMonths.find(({ date }) => date === selected)?.period;
+  const own = months.findIndex((month) => month.period === period);
+  if (own >= 0) return own;
+  const next = months.findIndex(({ date }) => date > selected);
+  return next >= 0 ? next : newest;
+}
+
 function Months(props: { readonly model: OverviewModel; readonly corrections?: Corrections | undefined }): JSX.Element {
-  const { months } = props.model;
-  const dates = months.map((month) => month.date);
+  const months = props.model.now?.months ?? [];
+  const { statementMonths } = props.model;
   const [selected, setSelected] = useKept<IsoDate | "">("months-statement", "");
-  // A deleted statement gives its place to the one after it, or to the one before it where it was the newest.
-  const date =
-    dates.find((entry) => entry === selected) ??
-    (selected === "" ? undefined : dates.find((entry) => entry > selected)) ??
-    dates[dates.length - 1];
-  const index = dates.findIndex((entry) => entry === date);
+  const index = chosenMonth(months, statementMonths, selected);
   const month = months[index];
-  const observation = props.model.dates.indexOf(date as IsoDate);
-  const labels = dates.map((entry) => props.model.labels[props.model.dates.indexOf(entry)]);
+  // What can be changed is a saved statement, and a month's is its last one.
+  const statement = statementMonths.find(({ period }) => period === month?.period);
   // Later comes from the right and earlier from the left, in all three cards together, as a step does in Expenses.
   const surface = useRef<HTMLDivElement>(null);
   const [parts] = useState(() => monthParts(props.model));
-  useStepCamera(surface, date ?? "", parts, usePrivacy());
+  useStepCamera(surface, month?.date ?? "", parts, usePrivacy());
   const { corrections } = props;
   const fix = useFixing(corrections, {
     fallback: ".month-funds-card .fix-start",
     // The month being looked at stays chosen under its new date.
     onMoved: (from, to) => {
-      setSelected((chosen) => (chosen === from ? to : chosen));
+      if (from === statement?.date) setSelected(to);
     },
   });
   const dialog = corrections !== undefined && <FixDialog corrections={corrections} fix={fix} />;
@@ -95,13 +110,14 @@ function Months(props: { readonly model: OverviewModel; readonly corrections?: C
         </>
       ) : (
         <div ref={surface} class="months">
-          <StatementCard
+          <MonthCard month={month} />
+          <MonthPicker months={months} index={index} onSelect={setSelected} />
+          <MonthFunds
+            funds={props.model.funds}
             month={month}
-            label={labels[index]}
-            invested={props.model.totals[observation]?.invested ?? null}
+            statement={statement}
+            fix={corrections === undefined ? undefined : fix}
           />
-          <StatementPicker dates={dates} labels={labels} index={index} onSelect={setSelected} />
-          <MonthFunds funds={props.model.funds} month={month} fix={corrections === undefined ? undefined : fix} />
           <CompareMonths model={props.model} index={index} />
         </div>
       )}

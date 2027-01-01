@@ -1,8 +1,6 @@
 import { expect, it } from "vitest";
 import type { IsoDate } from "../../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../../core/values/money";
-import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
-import { rangeWindow } from "./chart-range";
 import { periodGain } from "./period-gain";
 
 const cents = (...list: number[]) => list as EuroCents[];
@@ -38,16 +36,4 @@ it("counts from the first statement inside the range where money moved around it
 it("is not known where nothing inside the range can be counted from", () => {
   const lead = { date: "2026-12-22" as IsoDate, value: zero ?? null, invested: null };
   expect(periodGain({ ...from("2026-12-22", 2), lead }, history, now)).toEqual({ since: "2026-12-22", cents: null });
-});
-
-it("agrees with the Year to date gain of the same figures", () => {
-  const model = demoPortfolio("typical");
-  const { totals } = model;
-  if (model.now === null) throw new Error("The demo has statements.");
-  const gain = periodGain(
-    { ...rangeWindow(model.dates, "YTD"), lead: null },
-    { dates: model.dates, values: totals.map(({ value }) => value), invested: totals.map(({ invested }) => invested) },
-    model.now,
-  );
-  expect(gain.cents).toBe(model.now.months.at(-1)?.yearToDateGain);
 });

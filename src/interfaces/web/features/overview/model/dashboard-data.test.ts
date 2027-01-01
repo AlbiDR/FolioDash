@@ -5,8 +5,8 @@ import { computeDashboard, computeFundSeries, metricSeries } from "./dashboard-d
 describe("metricSeries", () => {
   it("keeps a missing figure as a gap and converts cents to euros", () => {
     const model = demoPortfolio("typical");
-    const series = metricSeries(model.months, "monthlyGain");
-    expect(series).toHaveLength(model.months.length);
+    const series = metricSeries(model.now?.months ?? [], "monthlyGain");
+    expect(series).toHaveLength(model.now?.months.length ?? 0);
     expect(series[0]?.value).toBeNull();
     expect(series.some((entry) => entry.value !== null)).toBe(true);
   });
@@ -16,18 +16,16 @@ describe("metricSeries", () => {
     const full = computeDashboard(model, "6M");
     const omitted = full.bars[1]?.key;
     if (omitted === undefined) throw new Error("Expected a reporting row");
-    const reports = model.months.filter((month) => month.date !== omitted && month !== model.months[0]);
+    const all = model.now?.months ?? [];
+    const reports = all.filter((month) => month.date !== omitted && month !== all[0]);
     const actual = computeDashboard(
-      { ...model, months: reports, now: model.now === null ? null : { ...model.now, months: reports } },
+      { ...model, now: model.now === null ? null : { ...model.now, months: reports } },
       "6M",
     );
     expect(actual.bars).toEqual(full.bars.filter((bar) => bar.key !== omitted));
     const values = (series: typeof full.totalSeries) =>
       series.map((entry) => entry.points.map(({ time, value }) => ({ time, value })));
     expect(values(actual.totalSeries)).toEqual(values(full.totalSeries));
-    const omittedTime = Date.parse(`${omitted}T00:00:00Z`);
-    expect(full.totalSeries[0]?.points.find((point) => point.time === omittedTime)?.role).toBe("close");
-    expect(actual.totalSeries[0]?.points.find((point) => point.time === omittedTime)?.role).toBe("statement");
   });
 });
 
@@ -57,8 +55,8 @@ describe("dashboardFor", () => {
     for (const entry of fundSeries.filter((item) => item.muted === true)) {
       expect(entry.fundColor).toEqual(colors.get(entry.id.replace("-invested", "")));
     }
-    // Bars are monthly, one per month closed; the hero trend has a point for every statement.
-    expect(dashboard.bars).toHaveLength(model.months.length);
+    // Bars are monthly, one per month; the hero trend has a point for every statement.
+    expect(dashboard.bars).toHaveLength(model.now?.months.length ?? 0);
     expect(dashboard.heroTrend).toHaveLength(model.dates.length);
   });
 

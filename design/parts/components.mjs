@@ -1,7 +1,7 @@
 // Every reusable part, built only from tokens. Screens may use nothing that repeats outside this file.
 import { add, ref, run, bind, V, frame, text, rect, line, icon, instance, brandMark } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
-import { held, latest, totalGain, current, previous, at, eur, pct } from "../system/data.mjs";
+import { held, latest, totalGain, current, previous, at, eur, pct, monthOf } from "../system/data.mjs";
 import { C, each, single, set, prop, optional, well, floating, glass, centered, ITEMS, deepCard, stratum, deepHead, ledger, barPieces } from "./kit.mjs";
 import { readingParts } from "./chart-parts.mjs";
 import { expenseParts, activityParts, importParts, fundParts, monthParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
@@ -171,30 +171,24 @@ export function components() {
 
   // Value card: the one focal surface on a screen
   const stats = { label: [], amount: [], percent: [] };
-  // Part: one of the two halves of Gain, set in under it. Note: words where the figures would be.
-  set("Stat row", ["Plain", "Change", "Total", "Part", "Note"].map((kind) => {
+  // Part: one of the two halves of Gain, set in under it.
+  set("Stat row", ["Plain", "Change", "Total", "Part"].map((kind) => {
     const total = kind === "Total", plain = kind === "Plain", part = kind === "Part";
     const f = frame(null, { name: "Emphasis=" + kind, w: 312, h: total ? 48 : part ? 32 : 40, layout: "h", gap: "space/2", ...(part ? { pad: ["space/0", "space/0", "space/0", "space/3"] } : {}) });
-    if (kind === "Note") {
-      stats.label.push(text(f, "Month so far", "small/regular", "color/hero-muted", { name: "Label", fill: true }));
-      stats.amount.push(text(f, "No close for November", "small/regular", "color/hero-muted", { name: "Amount", align: "right", w: 188 })); // both figure columns
-      return f;
-    }
     stats.label.push(text(f, total ? "Total gain" : plain ? "Net invested" : part ? "Open gain" : "Month so far", total ? "body/semibold" : "small/regular", total ? "color/on-hero" : "color/hero-muted", { name: "Label", fill: true }));
-    stats.amount.push(text(f, total ? "+18˙363,54€" : plain ? "97˙098,35€" : part ? "+136,42€" : "+690,60€", total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
-    stats.percent.push(text(f, plain || part ? " " : total ? "+18,91%" : "+0,60%", total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
+    stats.amount.push(text(f, total ? "+18˙363,54€" : plain ? "97˙098,35€" : part ? "+136,42€" : eur(current.gain, true), total ? "body/semibold" : plain ? "small/semibold" : "small/regular", plain ? "color/on-hero" : "color/hero-gain", { name: "Amount", align: "right", w: 104 }));
+    stats.percent.push(text(f, plain || part ? " " : total ? "+18,91%" : pct(current.percent), total ? "body/semibold" : "small/regular", "color/hero-gain", { name: "Percent", align: "right", w: 76 }));
     return f;
   }), 1);
   prop("Label", stats.label); prop("Amount", stats.amount); prop("Percent", stats.percent);
 
-  // Month: what the rows under Total gain say. So far: the month is running. Closed: one row, named after the month.
-  // No close: the month before has none to compare with. First: a single statement, so there is nothing to compare.
+  // Month: what the rows under Total gain say. So far: the month is running. Closed: its last day is known,
+  // so one row, named after it. First: a single statement, so there is nothing to compare.
   const vc = { figure: [], meta: [] };
-  const july = at("2026-07-25"), first = at("2022-01-15");
+  const july = monthOf("2026-07-01"), first = at("2022-01-15");
   const MONTH = {
     "So far": [`15 December 2026 · ${held.length} funds`, latest, totalGain, [["Change", "Month so far", eur(current.gain, true), pct(current.percent)], ["Change", "Last month", eur(previous.gain, true), pct(previous.percent)]]],
-    Closed: [`25 July 2026 · ${july.funds} funds`, july, july.gain, [["Change", "July", eur(july.month.monthlyGain, true), pct(july.month.monthlyGainPercent)]]],
-    "No close": [`15 December 2026 · ${held.length} funds`, latest, totalGain, [["Note", "Month so far", "No close for November"]]],
+    Closed: [`31 July 2026 · Market · ${july.funds.filter((f) => f.status === "active").length} funds`, july, { amount: july.gain, percent: july.gainPercent }, [["Change", "July", eur(july.monthlyGain, true), pct(july.monthlyGainPercent)]]],
     First: [`15 January 2022 · ${first.funds} funds`, first, first.gain, []],
   };
   set("Value card", Object.keys(MONTH).flatMap((month) => ["Phone", "Desktop"].map((layout) => {

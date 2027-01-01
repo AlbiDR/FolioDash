@@ -147,8 +147,8 @@ Object.assign(window, {
         observations: observed.length,
         allDates: observed.every((item, index) => item.date === day(index)),
         sources: checked.sources.length,
-        monthly: model.months.length,
-        leapMonth: model.months.find((month) => month.date === "2024-02-29")?.previousDate,
+        monthly: model.statementMonths.length,
+        leapMonth: model.statementMonths.find((month) => month.date === "2024-02-29")?.previousDate,
         exactDeviceCopy: canonicalJson(copy?.ledger) === canonicalJson(state),
       };
     },

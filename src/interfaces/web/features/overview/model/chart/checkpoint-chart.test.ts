@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartMarkers } from "../../../../../../core/portfolio/checkpoints";
 import { toEuroCents } from "../../../../../../core/values/money";
-import { statementLabels } from "../../../../../../core/statements/statement-labels";
 import { demoPortfolio } from "../../../../app/demo/demo-portfolio";
 import { demoCheckpoints } from "../../../../app/demo/demo-checkpoints";
 import { computeLineChart } from "../../../../presentation/charts/line-chart-geometry";
@@ -81,8 +80,7 @@ describe("checkpoint markers on the chart", () => {
 
   it("X3 and X4 name a checkpoint by its full date, and a shared date by both", () => {
     const dates = [date("2026-09-15"), date("2026-11-01")];
-    const labels = statementLabels(dates);
-    const name = observationName(dates, labels, [date("2026-10-10"), date("2026-11-01")]);
+    const name = observationName(dates, [date("2026-10-10"), date("2026-11-01")]);
     // Every kind takes the same shape: the exact day, then what it is.
     expect(name(utcMidnight(date("2026-10-10")))).toEqual({
       date: "10 October 2026",
@@ -92,7 +90,7 @@ describe("checkpoint markers on the chart", () => {
     expect(name(utcMidnight(date("2026-11-01")))).toEqual({
       date: "01 November 2026",
       day: "2026-11-01",
-      kind: "October 2026 close and checkpoint",
+      kind: "Statement and checkpoint",
     });
     expect(name(utcMidnight(date("2026-09-15")))).toEqual({
       date: "15 September 2026",

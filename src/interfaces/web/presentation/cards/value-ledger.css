@@ -66,11 +66,6 @@
   grid-column: 3;
   text-align: end;
 }
-.value-ledger-note {
-  grid-column: 2 / -1;
-  color: var(--color-hero-muted);
-  text-align: end;
-}
 .value-ledger-invested {
   min-height: var(--row-plain);
 }
@@ -125,19 +120,16 @@
     grid-template-columns: max-content max-content;
     justify-content: space-between;
   }
-  .value-ledger :is(dt, .value-ledger-note, .value-ledger-fact-figure) {
+  .value-ledger :is(dt, .value-ledger-fact-figure) {
     grid-column: 1 / -1;
   }
   /* Under its label, a fact starts where every amount starts. */
   .value-ledger-fact-figure {
     justify-self: start;
   }
-  .value-ledger-amount,
-  .value-ledger-note {
-    text-align: start;
-  }
   .value-ledger-amount {
     grid-column: 1;
+    text-align: start;
   }
   .value-ledger-percent {
     grid-column: 2;

@@ -119,7 +119,31 @@ function readerOf(known: readonly Knot[], first: Knot, last: Knot | null) {
   };
 }
 
-/** The shares are the ones of the statement that opens the stretch: money counts at the statement that records it (FD-033). */
+/**
+ * Reads each fund held from one statement up to the next; null for a fund not held. The shares are the ones of the
+ * statement that opens the stretch: money counts at the statement that records it (FD-033).
+ */
+function stretchReaders(
+  funds: readonly PricedHolding[],
+  prices: readonly (readonly Knot[])[],
+  times: readonly number[],
+  index: number,
+) {
+  const start = times[index] ?? 0;
+  const end = times[index + 1] ?? null;
+  return funds.map((fund, at) => {
+    if (!heldAt(fund, index)) return null;
+    const shares = sharesAt(fund, index);
+    const known = daysBetweenTimes(shares === null ? [] : (prices[at] ?? []), start, end ?? Infinity).map(
+      ([time, euros]): Knot => [time, euros * 100 * (shares ?? 0)],
+    );
+    // Where the next statement would stand without the money it records.
+    const moved = (fund.netInvested[index + 1] ?? 0) - (fund.netInvested[index] ?? 0);
+    const last: Knot | null = end === null ? null : [end, (fund.values[index + 1] ?? 0) - moved];
+    return { known, read: readerOf(known, [start, fund.values[index] ?? 0], last) };
+  });
+}
+
 function stretchOf(
   funds: readonly PricedHolding[],
   prices: readonly (readonly Knot[])[],
@@ -129,20 +153,8 @@ function stretchOf(
   const start = times[index];
   if (start === undefined) return null;
   const end = times[index + 1] ?? null;
-  const readers: ReturnType<typeof readerOf>[] = [];
-  const days = new Set<number>();
-  funds.forEach((fund, at) => {
-    if (!heldAt(fund, index)) return;
-    const shares = sharesAt(fund, index);
-    const known = daysBetweenTimes(shares === null ? [] : (prices[at] ?? []), start, end ?? Infinity).map(
-      ([time, euros]): Knot => [time, euros * 100 * (shares ?? 0)],
-    );
-    for (const [time] of known) days.add(time);
-    // Where the next statement would stand without the money it records.
-    const moved = (fund.netInvested[index + 1] ?? 0) - (fund.netInvested[index] ?? 0);
-    const last: Knot | null = end === null ? null : [end, (fund.values[index + 1] ?? 0) - moved];
-    readers.push(readerOf(known, [start, fund.values[index] ?? 0], last));
-  });
+  const held = stretchReaders(funds, prices, times, index).filter((fund) => fund !== null);
+  const days = new Set(held.flatMap(({ known }) => known.map(([time]) => time)));
   if (days.size === 0) return null;
   return {
     start,
@@ -150,7 +162,7 @@ function stretchOf(
     days: [...days]
       .toSorted((one, other) => one - other)
       .map((time) => {
-        const now = readers.map((read) => read(time));
+        const now = held.map(({ read }) => read(time));
         // Each fund in whole cents, so the funds on their own pages always add up to the portfolio.
         const total = now.reduce((sum, { cents }) => sum + Math.round(cents), 0);
         return {
@@ -188,6 +200,45 @@ export function marketValues(funds: readonly PricedHolding[], dates: readonly Is
   const prices = funds.map((fund) => knotsOf(fund.prices));
   const stretches = times.flatMap((_, index) => stretchOf(funds, prices, times, index) ?? []);
   return stretches.length === 0 ? null : { stretches, sharesKept: sharesKept(funds, dates.length) };
+}
+
+/** What the funds were worth on a day that is no statement, and how many of those held have a price on it. */
+export interface DayValues {
+  /** In the order of the funds asked for; null for a fund not held. */
+  readonly values: readonly (EuroCents | null)[];
+  readonly priced: number;
+  readonly held: number;
+}
+
+/**
+ * What each fund was worth on days that are no statement: its published price of that day, or else an estimate on the
+ * straight line between its known values around it, as the charts draw it. `days` are in order and after the first
+ * statement.
+ */
+export function valuesOnDays(
+  funds: readonly PricedHolding[],
+  dates: readonly IsoDate[],
+  days: readonly IsoDate[],
+): readonly DayValues[] {
+  const times = dates.map(utcMidnight);
+  const prices = funds.map((fund) => knotsOf(fund.prices));
+  let index = 0;
+  let readers: ReturnType<typeof stretchReaders> | null = null;
+  return days.map((day) => {
+    const time = utcMidnight(day);
+    while ((times[index + 1] ?? Infinity) <= time) {
+      index++;
+      readers = null;
+    }
+    readers ??= stretchReaders(funds, prices, times, index);
+    const read = readers.map((fund) => fund?.read(time) ?? null);
+    return {
+      // Money paid in that was lost before the next statement would put the line below zero, where no value can be.
+      values: read.map((fund) => (fund === null ? null : (Math.max(0, Math.round(fund.cents)) as EuroCents))),
+      priced: read.filter((fund) => fund?.real === true).length,
+      held: read.filter((fund) => fund !== null).length,
+    };
+  });
 }
 
 /** One fund's published price of one share, in hundredths of a euro, on the days it was held. Null when there is none. */

@@ -28,21 +28,14 @@ function MonthRow(props: { readonly label: string; readonly change: HeadlineChan
 
 /**
  * The month rows under Total gain (portfolio-mobile-redesign.md, Fund value card and its defaults). While the latest
- * month has no closing statement: "Month so far", then "Last month" once the month before is complete. When the latest
- * statement closes its month, one row named after that month. A missing close is named, never hidden. A single
- * statement has no month rows.
+ * month is not over: "Month so far", then "Last month" once the month before is complete. When the figures stand on a
+ * month's last day, one row named after that month. A single statement has no month rows.
  */
 function monthRows(headline: OverviewHeadline, lastDate: IsoDate): JSX.Element[] {
   const latestLabel = headline.inProgress ? MONTH_SO_FAR : monthName(lastDate);
   const rows: JSX.Element[] = [];
   if (headline.current !== null) {
     rows.push(<MonthRow key="current" label={latestLabel} change={headline.current} />);
-  } else if (headline.missingClose !== null) {
-    rows.push(
-      <LedgerRow key="current" label={latestLabel} kind="month">
-        <dd class="value-ledger-note">No close for {monthName(headline.missingClose)}</dd>
-      </LedgerRow>,
-    );
   }
   if (headline.inProgress && headline.previous !== null) {
     rows.push(<MonthRow key="previous" label="Last month" change={headline.previous} />);

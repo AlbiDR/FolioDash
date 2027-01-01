@@ -22,7 +22,6 @@ const cents = (value: number) => value as EuroCents;
 const inProgress: OverviewHeadline = {
   current: { gain: cents(51_094), percent: 0.0115, date: date("2026-12-04"), since: date("2026-11-28") },
   inProgress: true,
-  missingClose: null,
   previous: { gain: cents(-81_544), percent: -0.0181, date: date("2026-11-28") },
 };
 
@@ -88,14 +87,8 @@ it("names a closed month after itself and leaves out last month", () => {
   expect(labels(card)).toEqual(["Net invested", "Total gain", "December"]);
 });
 
-it("names a missing close instead of hiding it", () => {
-  const card = show({ current: null, inProgress: true, missingClose: date("2026-11-01"), previous: null });
-  expect(labels(card)).toEqual(["Net invested", "Total gain", "Month so far"]);
-  expect(card.querySelector(".value-ledger-note")?.textContent).toBe("No close for November");
-});
-
 it("shows no month rows for a single statement", () => {
-  const card = show({ current: null, inProgress: true, missingClose: null, previous: null });
+  const card = show({ current: null, inProgress: true, previous: null });
   expect(labels(card)).toEqual(["Net invested", "Total gain"]);
 });
 

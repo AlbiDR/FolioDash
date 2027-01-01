@@ -114,6 +114,7 @@ const get = (on, ids) => exec(FILE, [on, ...ids.map((i) => ({ command: "node.get
 // per-instance colors and widths
 const portfolio = onPage("Portfolio");
 const found = exec(FILE, [portfolio, ...fixes.map((f) => (f.find ? { command: "node.find", params: { root: id(f.of), ...f.find } } : { command: "page.list" }))]).slice(1);
+for (const [i, f] of fixes.entries()) if (f.find && !found[i].result.ids.length) throw new Error(`Nothing to change: ${JSON.stringify(f.find)}`);
 exec(FILE, [portfolio, ...fixes.flatMap((f, i) => (f.props
   ? found[i].result.ids.map((one) => ({ command: "instance.setProperties", params: { ids: [one], properties: f.props } }))
   : [{ command: "node.set", params: { ids: f.find ? found[i].result.ids : [id(f.of)], ...f.set } }]))]);
