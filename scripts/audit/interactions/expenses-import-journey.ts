@@ -15,6 +15,21 @@ export async function expensesImportJourney({
 }: JourneyContext): Promise<void> {
   await visit("expenses");
   await openDetails();
+  // Early in January the new year has few days or none: the year before holds the long record this looks at.
+  const longRecord =
+    "Number(/of (\\d+) recorded/.exec(document.querySelector('.expense-record > .hint')?.textContent ?? '')?.[1] ?? 0) > 6";
+  if ((await evaluate(longRecord)) !== true) {
+    await evaluate("document.querySelectorAll('.expense-year-chip')[1].click()");
+    await waitFor(async () => (await evaluate(longRecord)) === true, "the long expense record of the year before");
+    // The card grows to the longer list; what follows compares its height, so it has to stand still first.
+    await waitFor(
+      async () =>
+        (await evaluate(
+          "(async()=>{const card=document.querySelector('.expense-record');const height=()=>card.getBoundingClientRect().height;const before=height();await new Promise(r=>setTimeout(r,250));return height()===before&&!card.getAnimations({subtree:true}).some(a=>a.playState==='running')})()",
+        )) === true,
+      "the expense record at rest",
+    );
+  }
   // A long record uses the wide card's width (two columns of tiles, newest first, read across) without overflowing; the phone keeps one column.
   await check(
     "(()=>{const list=document.querySelector('.expense-record-list');const rows=[...list.children];return rows.length>=6&&getComputedStyle(list).gridTemplateColumns.split(' ').length===2&&list.scrollWidth<=list.clientWidth+1&&rows.every(row=>row.getBoundingClientRect().width>200)&&document.documentElement.scrollWidth<=innerWidth})()",
