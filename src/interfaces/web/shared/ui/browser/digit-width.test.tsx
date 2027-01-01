@@ -32,7 +32,16 @@ it("sets every digit as wide as the next without being asked", () => {
 });
 
 it("leaves the hyphen of a name as it was, and keeps the minus sign as wide as the plus", () => {
-  expect(widthOf("Small-Cap")).toBeCloseTo(widthOf("Small-Cap", "normal"), 1);
+  // Between capitals and digits Inter draws another, raised hyphen. The digits themselves are set apart from it here.
+  const hyphen = (before: string, after: string, figures = ""): number =>
+    widthOf(`${before}-${after}`, figures) - widthOf(before, figures) - widthOf(after, figures);
+  for (const [before, after] of [
+    ["Small", "Cap"],
+    ["EUR", "Hedged"],
+    ["A", "B"],
+  ] as const)
+    expect(hyphen(before, after), `${before}-${after}`).toBeCloseTo(hyphen(before, after, "normal"), 1);
+  expect(hyphen("1", "3")).toBeLessThan(widthOf("0") * 0.85);
   expect(widthOf("−")).toBeCloseTo(widthOf("+"), 1);
 });
 

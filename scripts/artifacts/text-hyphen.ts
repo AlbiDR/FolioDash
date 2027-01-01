@@ -1,8 +1,8 @@
 /**
  * Keeps the hyphen of the bundled Inter at its own width where figures are tabular. `npm run build:text-font`.
  * Inter's tabular figures (`tnum`) also swap the hyphen for one as wide as a digit, so "Small-Cap" read as "Small - Cap",
- * and the setting could not be given to the whole app. Here the hyphen is swapped for itself: one entry of one table
- * changes, no glyph does. A minus sign is another character and stays as wide as a digit. Running it twice changes nothing.
+ * and the setting could not be given to the whole app. Here the hyphen is swapped for itself, and so is the raised one Inter
+ * draws between capitals and digits, as in "EUR-Hedged" and "1-3": two entries of one table change, no glyph does. A minus sign is another character and stays as wide as a digit. Running it twice changes nothing.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -85,8 +85,37 @@ function glyphOf(data: Buffer, cmap: number, character: number): number {
   throw new Error("The font has no character map of format 4.");
 }
 
-/** The single substitutions of a feature: where each one's coverage and its first substitute stand. */
-function substitutionsOf(data: Buffer, gsub: number, feature: string): { coverage: number; substitutes: number }[] {
+/** One table that swaps single glyphs: where its coverage and its first substitute stand. */
+interface Swap {
+  readonly coverage: number;
+  readonly substitutes: number;
+}
+
+/** The other forms the font has for a glyph, whichever rule asks for them. */
+function formsOf(data: Buffer, gsub: number, glyph: number, except: readonly Swap[]): number[] {
+  const u16 = (at: number): number => data.readUInt16BE(at);
+  const lookups = gsub + u16(gsub + 8);
+  const forms: number[] = [];
+  for (let index = 0; index < u16(lookups); index += 1) {
+    const lookup = lookups + u16(lookups + 2 + index * 2);
+    for (let entry = 0; entry < u16(lookup + 4); entry += 1) {
+      let table = lookup + u16(lookup + 6 + entry * 2);
+      let kind = u16(lookup);
+      if (kind === 7) {
+        kind = u16(table + 2);
+        table += data.readUInt32BE(table + 4);
+      }
+      if (kind !== 1 || except.some(({ substitutes }) => substitutes === table + 6)) continue;
+      const place = placeIn(data, table + u16(table + 2), glyph);
+      if (place === null) continue;
+      forms.push(u16(table) === 1 ? (glyph + u16(table + 4)) & 0xffff : u16(table + 6 + place * 2));
+    }
+  }
+  return forms;
+}
+
+/** The single substitutions of a feature. */
+function substitutionsOf(data: Buffer, gsub: number, feature: string): Swap[] {
   const u16 = (at: number): number => data.readUInt16BE(at);
   const features = gsub + u16(gsub + 6);
   const lookups = gsub + u16(gsub + 8);
@@ -128,15 +157,19 @@ if (file.readUInt32BE(28) !== 0 || file.readUInt32BE(40) !== 0) throw new Error(
 const directory = directoryOf(file);
 const data = brotliDecompressSync(file.subarray(directory.end, directory.end + file.readUInt32BE(20)));
 const hyphen = glyphOf(data, tableAt(directory, "cmap"), 0x2d);
+const gsub = tableAt(directory, "GSUB");
+const tabular = substitutionsOf(data, gsub, "tnum");
 let found = false;
 let changed = false;
-for (const { coverage, substitutes } of substitutionsOf(data, tableAt(directory, "GSUB"), "tnum")) {
-  const place = placeIn(data, coverage, hyphen);
-  if (place === null) continue;
-  found = true;
-  if (data.readUInt16BE(substitutes + place * 2) === hyphen) continue;
-  data.writeUInt16BE(hyphen, substitutes + place * 2);
-  changed = true;
+for (const form of new Set([hyphen, ...formsOf(data, gsub, hyphen, tabular)])) {
+  for (const { coverage, substitutes } of tabular) {
+    const place = placeIn(data, coverage, form);
+    if (place === null) continue;
+    found = true;
+    if (data.readUInt16BE(substitutes + place * 2) === form) continue;
+    data.writeUInt16BE(form, substitutes + place * 2);
+    changed = true;
+  }
 }
 if (!found) throw new Error("The font's tabular figures do not name the hyphen.");
 if (changed) {
