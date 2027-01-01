@@ -21,7 +21,7 @@ Status: **Implemented. Every check runs on synthetic data and none is live-Googl
 | Page loading            | `npm run audit:page-loading` (Chrome and Playwright WebKit)                                                                              | Opening any page from Portfolio never shows an empty frame or disturbs the sidebar or dock, a page still loading says so, and a press that waits for its page cannot drop unsaved entries or leave the wrong page selected                                                                                                                                                                  |
 | App update              | `npm run audit:app-update` (Chrome and Playwright WebKit)                                                                                | The app opens without a connection after the first visit and after an update, on a server that behaves like GitHub Pages; an update downloads only what changed, a half deployed version is not saved, and a saved version that cannot open is replaced by itself                                                                                                                           | CI, and locally after a change to the service worker or `config/pwa.ts`                                                                        |
 | Phone speed             | `npm run audit:phone-speed` (Chrome and Playwright WebKit, on a Mac)                                                                     | How much processor work scrolling, pressing and opening cost on a phone-size Portfolio, Month by month and Activity, light and dark, against the numbers saved in `config/phone-speed-baseline.json`                                                                                                                                                                                        | On demand, before and after a change of shadows, blur or gradients ([how](#phone-speed))                                                       |
-| Mutation                | `npm run audit:mutation`                                                                                                                 | Whether the kernel tests notice a deliberate bug                                                                                                                                                                                                                                                                                                                                            | On demand, about 9 minutes                                                                                                                     |
+| Mutation                | `npm run audit:mutation`                                                                                                                 | Whether the kernel tests notice a deliberate bug                                                                                                                                                                                                                                                                                                                                            | On demand, about 3 minutes                                                                                                                     |
 
 None of this is live-Google or real-device proof (`GAT-5`). Every run uses synthetic data.
 
@@ -103,29 +103,28 @@ A property test states an invariant and lets a library try many generated inputs
 
 ## Mutation testing
 
-Stryker changes the kernel in small ways and checks that a test fails. Static mutants (changes to top-level constants) are skipped, because each costs a full test run. The first run, 2026-11-18, scored **80.06%**: 2,092 of 2,613 mutants caught, 456 survived, 65 in code no test reaches. The run is held by a floor of 80% (`break` in `config/stryker.config.json`), so the score cannot silently fall. It is not part of `verify` because of its length.
+Stryker changes the kernel in small ways and checks that a test fails. Static mutants (changes to top-level constants) are skipped, because each costs a full test run. The run is held by a floor of 80% (`break` in `config/stryker.config.ts`), so the score cannot silently fall. It is not part of `verify` because of its length.
+
+It runs the kernel's own tests, `src/core/**/*.test.ts` (`config/vitest.mutation.config.ts`), so a kernel file needs a test of its own to score. Until 2027-01-01 it ran every test that reaches the kernel. The ones that open a whole demo account became too slow for it: Stryker counts every step, and one that takes 0.7 s needed over 30 s. It had also not started since 2026-12-30, because its copy of the project left out `scripts/`, where the shared CPU budget lives. The run now takes its share of that budget, which it did not do before.
+
+The run of 2027-01-01 scored **81.45%** of 6,021 mutants: 4,904 caught, 935 survived, 182 in code no kernel test reaches. The first run, 2026-11-18, scored 80.06% of 2,613, with the wider set of tests, so the two do not compare directly. 12 of 39 files are below 80%:
 
 | File                  | Score | Survived | Not covered |
 | --------------------- | ----- | -------- | ----------- |
-| `isin.ts`             | 97.1% | 1        | 0           |
-| `decimal.ts`          | 94.0% | 2        | 1           |
-| `iso-date.ts`         | 93.5% | 11       | 0           |
-| `canonical-json.ts`   | 90.7% | 4        | 0           |
-| `money.ts`            | 89.7% | 9        | 3           |
-| `raw-sheet.ts`        | 88.4% | 17       | 0           |
-| `percent.ts`          | 88.6% | 4        | 0           |
-| `statement-labels.ts` | 87.1% | 8        | 1           |
-| `checkpoints.ts`      | 86.1% | 33       | 3           |
-| `statement-date.ts`   | 83.3% | 4        | 1           |
-| `metrics.ts`          | 82.4% | 27       | 0           |
-| `work-expenses.ts`    | 79.8% | 117      | 1           |
-| `import-plan.ts`      | 77.4% | 59       | 2           |
-| `ledger.ts`           | 65.9% | 101      | 30          |
-| `backfill.ts`         | 58.0% | 47       | 21          |
+| `newest-value.ts`     | 8.5%  | 7        | 36          |
+| `fund-names.ts`       | 64.4% | 20       | 1           |
+| `import-plan.ts`      | 68.6% | 135      | 22          |
+| `replay.ts`           | 71.3% | 28       | 20          |
+| `insertion.ts`        | 72.1% | 40       | 15          |
+| `month-ends.ts`       | 72.3% | 20       | 3           |
+| `ledger.ts`           | 73.6% | 94       | 15          |
+| `statement-change.ts` | 74.0% | 85       | 23          |
+| `signs.ts`            | 77.8% | 0        | 2           |
+| `work-expenses.ts`    | 78.3% | 114      | 1           |
+| `money-weighted.ts`   | 79.0% | 38       | 0           |
+| `statement-labels.ts` | 79.6% | 25       | 3           |
 
-`backfill.ts` was removed on 2026-12-28 (FD-041); `insertion.ts` took its place and has not been measured yet.
-
-**Ranked backlog.** `backfill.ts` and `ledger.ts` came first: they are the least tested business rules and 51 of their mutants are in code no test reaches. Then `work-expenses.ts` (117 survivors) and `import-plan.ts`. A survivor is not always a bug: some are equivalent mutants (a change with no observable effect) or changes to a message string. Each file needs a human reading of its survivors before a test is written, and these gaps are fixed in their own commits, never inside a refactor (`STD-7`). The run included one test-helper file as if it were product code (`work-expenses-builders.ts`, 71%); it is now excluded.
+**Ranked backlog.** The files above, the most survivors first: `import-plan.ts`, `work-expenses.ts`, `ledger.ts` and `statement-change.ts`. `newest-value.ts` has no test file of its own yet. A survivor is not always a bug: some are equivalent mutants (a change with no observable effect) or changes to a message string. Each file needs a human reading of its survivors before a test is written, and these gaps are fixed in their own commits, never inside a refactor (`STD-7`).
 
 **Session code.** The session classes in `src/interfaces/web/app/session/` were measured on 2026-11-18 before they were split (57.55%) and again after (57.63%), so the verbatim split did not lose a test's reach. The weakest layers are the readable-view organization (`session-tidy.ts`, 46%) and the save port (`session-records.ts`, 51%, with 139 mutants in code no test reaches). That is a backlog for tests written in their own commits, not a floor yet; the configuration was a one-off and is not part of `npm run audit:mutation`.
 
