@@ -79,11 +79,13 @@ it("reads statement, picker, funds, comparison down one column where the page is
   expect(boxOf(".month-funds-card").width).toBeCloseTo(390, 0);
 });
 
-it("never moves the steps: the card above them is as tall on every month", async () => {
+// Every month is stepped to, a third of them in each part, so a slow machine has the time. All are held against the first.
+it.each([0, 1, 2])("never moves the steps: the card above them is as tall on every month (part %i)", async (part) => {
   await show(390);
   const select = host.querySelector(".statement-field select") as HTMLSelectElement;
   const at = new Set<number>();
-  for (const option of [...select.options]) {
+  for (const [index, option] of [...select.options].entries()) {
+    if (index !== 0 && index % 3 !== part) continue;
     select.value = option.value;
     select.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();

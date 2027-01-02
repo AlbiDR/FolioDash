@@ -77,6 +77,15 @@ const shownFunds = (): (string | undefined)[] =>
   [...host.querySelectorAll<HTMLElement>(".portfolio-holdings > .holdings-list > li:not([inert])")].map(
     (card) => card.dataset["fund"],
   );
+/** Opens the row of the funds sold earlier, which are built only then. */
+async function unfold(): Promise<void> {
+  const row = find(".holdings-foot > details") as HTMLDetailsElement;
+  expect(row.querySelectorAll(".fund-card")).toHaveLength(0);
+  row.open = true;
+  await vi.waitFor(() => {
+    expect(row.querySelectorAll(".fund-card")).toHaveLength(1);
+  });
+}
 const fixButton = (): HTMLElement => find(".holdings-tools > .fix-start");
 
 /** The card at a width, with nothing of the page around it. */
@@ -85,9 +94,10 @@ function wide(width: number): void {
   host.style.width = `${String(width)}px`;
 }
 
-it("only ever shortens its words as it narrows, all lines of its funds together, and never spills", () => {
+it("only ever shortens its words as it narrows, all lines of its funds together, and never spills", async () => {
   wide(720);
   show("months", A, { start: LONGER });
+  await unfold();
   const seen = { title: [""], edit: [""], sort: [""], line: [""] };
   const note = (kind: keyof typeof seen, words: string): void => {
     if (seen[kind].at(-1) !== words) seen[kind].push(words);

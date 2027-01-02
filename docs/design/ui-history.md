@@ -674,6 +674,8 @@ The owner saw two cards of funds, Holdings on Portfolio and Funds on Month by mo
 - **One line under the title while editing:** "Statement of 15 December 2026 · 8 held · 2 closed", then "15 Dec 2026", then without "Statement of". It broke onto a second row on a phone.
 - **Recent fund history is gone** from Portfolio (owner): a fund's page and Month by month say the same with more. Its place has a row to Month by month.
 - **One title size.** A smaller title on the narrowest phones let the long words fit again below the width where they had turned short, so they came back. The size is one at every width.
+- **A month's card arrives as one.** Its share bar does not fill in there, as its fund cards do not rise one by one: the page stays inside its motion ceiling (`polished-by-default.md`). The count of a search, which only a screen reader gets, no longer fades.
+- **Funds sold earlier are built when their row is first opened,** as every folded row that costs something.
 - **How wide an amount is** on a fund's card no longer depends on the order in which stylesheets load.
 
 Reference considered: none new. The card, its list, the search and the share bar are FolioDash's own and were merged, not redesigned. The question about a fund on Import looks alike but holds a state at its right side and no figures, so it stays a card of its own.

@@ -24,12 +24,13 @@ type PointAt = (isin: string | null) => void;
 /** The share bar with the fund it sets apart. That fund is kept here, so pointing at a fund draws the bar and not the list. */
 function PointedShareBar(props: {
   readonly segments: readonly ShareSegment[];
+  readonly still: boolean;
   /** Filled here with what the list calls. */
   readonly pointAt: { current: PointAt };
 }): JSX.Element {
   const [pointed, setPointed] = useState<string | null>(null);
   props.pointAt.current = setPointed;
-  return <HoldingsShareBar segments={props.segments} pointed={pointed} />;
+  return <HoldingsShareBar segments={props.segments} pointed={pointed} still={props.still} />;
 }
 
 /**
@@ -78,7 +79,7 @@ export function HoldingsCard(props: {
   readonly tools?: ComponentChildren;
   /** What a tool says, above the funds. */
   readonly notes?: ComponentChildren;
-  /** The cards arrive with this one instead of each rising in turn. */
+  /** The fund cards and the share bar arrive with this card instead of each in turn. */
   readonly still?: boolean;
   /** Given while a fund is being picked: the button laid over each card. */
   readonly pick?: ((fund: OverviewFund) => JSX.Element) | undefined;
@@ -88,6 +89,8 @@ export function HoldingsCard(props: {
   const { name, funds, order } = props;
   const titleId = `${name}-heading`;
   const [text, setText] = useKept(`${name}-search`, "");
+  // The funds behind the row are built when it is first opened (scalability.md, Closed rows build nothing).
+  const [unfolded, setUnfolded] = useState(false);
   const query = text.trim().toLocaleLowerCase("en");
   const folded = props.earlier ?? [];
   const searched = [...props.listed, ...folded];
@@ -138,7 +141,7 @@ export function HoldingsCard(props: {
           of={searched.length}
         />
       )}
-      <PointedShareBar segments={barSegments(funds, searched)} pointAt={pointAt} />
+      <PointedShareBar segments={barSegments(funds, searched)} pointAt={pointAt} still={props.still === true} />
       <LiveStatus hidden quietAtFirst>
         {sorted === undefined || sorted === order.choices[0] ? "" : `Holdings sorted by ${sorted.label}.`}
       </LiveStatus>
@@ -165,8 +168,15 @@ export function HoldingsCard(props: {
       {(earlier.length > 0 || (props.more !== undefined && funds.length > 0)) && (
         <div class="holdings-foot" inert={nothingFound}>
           {earlier.length > 0 && (
-            <CardDisclosure summary={`${String(earlier.length)} closed earlier`}>
-              <HoldingsList funds={earlier} colors={colors} fresh={NONE} leaving={NONE} onPoint={point} still />
+            <CardDisclosure
+              summary={`${String(earlier.length)} closed earlier`}
+              onOpening={() => {
+                setUnfolded(true);
+              }}
+            >
+              {unfolded && (
+                <HoldingsList funds={earlier} colors={colors} fresh={NONE} leaving={NONE} onPoint={point} still />
+              )}
             </CardDisclosure>
           )}
           {props.more}

@@ -262,8 +262,8 @@ One row is a source template; a fund-link template can render many controls. All
 | a4568c10636f-1 | [statement-check.tsx:136](../../src/interfaces/web/features/import/steps/statement-check.tsx#L136) | button / action | No, go back | SOURCE CLASSIFIED; STATES OPEN |
 | 13b04a79ab3c-1 | [statement-day.tsx:46](../../src/interfaces/web/features/import/steps/statement-day.tsx#L46) | button / action | Use this date | SOURCE CLASSIFIED; STATES OPEN |
 | dbf82249854a-1 | [fund-value-card.tsx:94](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L94) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| d757613fde28-1 | [holdings-search.tsx:60](../../src/interfaces/web/features/overview/holdings-search.tsx#L60) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 121633555fe8-1 | [holdings-search.tsx:77](../../src/interfaces/web/features/overview/holdings-search.tsx#L77) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
+| d757613fde28-1 | [holdings-search.tsx:58](../../src/interfaces/web/features/overview/holdings-search.tsx#L58) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 121633555fe8-1 | [holdings-search.tsx:75](../../src/interfaces/web/features/overview/holdings-search.tsx#L75) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | dd7f85d17998-1 | [month-change-rows.tsx:91](../../src/interfaces/web/features/overview/month-change-rows.tsx#L91) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
 | ffd800695b41-1 | [compare-months.tsx:118](../../src/interfaces/web/features/overview/months/compare-months.tsx#L118) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
 | ff6656514e34-1 | [compare-months.tsx:198](../../src/interfaces/web/features/overview/months/compare-months.tsx#L198) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |

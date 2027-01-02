@@ -49,9 +49,7 @@ export function HoldingsSearch(props: {
       describedBy={`${props.id}-help`}
       note={
         <LiveStatus id={`${props.id}-help`} class="hint" hidden quietAtFirst>
-          <span key={props.found} class="filter-count">
-            {props.found} of {props.of} funds.
-          </span>
+          {props.found} of {props.of} funds.
         </LiveStatus>
       }
     >

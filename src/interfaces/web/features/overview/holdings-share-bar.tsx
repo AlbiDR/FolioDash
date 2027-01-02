@@ -15,10 +15,13 @@ export function HoldingsShareBar(props: {
   readonly segments: readonly ShareSegment[];
   /** The fund pointed at or focused in the list below, if any. */
   readonly pointed: string | null;
+  /** The bar arrives with its card instead of filling in. */
+  readonly still: boolean;
 }): JSX.Element {
   return (
     <PinnedShareBar
       class="holdings-share"
+      arrival={props.still ? "none" : "segments"}
       // A fund that is not held has a piece of no width, so pointing at it dims none.
       pointing={props.segments.some((segment) => segment.isin === props.pointed && segment.share > 0)}
       segments={props.segments.map((segment) => ({
