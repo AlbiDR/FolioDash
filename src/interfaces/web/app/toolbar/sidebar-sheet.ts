@@ -1,18 +1,22 @@
 import type { RefObject } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { createMotion, timingFrom } from "../../shared/motion/animate";
+import { watchSheet } from "./sheet-intent";
 
-/** How long the pointer rests at the edge before the sidebar comes, so passing by opens nothing. */
-const REST_MS = 120;
-/** How long it may be away from the sidebar before that goes, so a slip over its edge costs nothing. */
-const GRACE_MS = 320;
-/** Farther from the edge than this, in pixels, the pointer has left it. */
-const EDGE = 20;
+/** How far behind the sheet its content sets off, in pixels: it catches up as the sheet lands. */
+const LAG = 16;
+/** A way turned round takes its part of the time, and never less than this part, so a short one is still seen. */
+const SHORTEST = 0.45;
+
+/** It leaves in this part of the time it took to come, as `--time-exit` has it, which a script cannot read. */
+const LEAVING = 0.65;
+
+const placeOf = (transform: string): number => (transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41);
 
 /**
- * The hidden sidebar as a sheet over the page: it slides in when a mouse rests at the edge it left by, and out again when
- * the mouse has left it, on Escape and on a press beside it. The page under it does not move. A finger has no such edge,
- * where a swipe goes back, and the keyboard has the toggle in the top bar.
+ * The hidden sidebar as a sheet over the page, which does not move. When it comes and goes is sheet-intent.ts; this is how:
+ * it travels as one solid piece from behind the window's edge, on the curve of everything that travels, and its content
+ * lands a moment after it. Turned round on the way it goes on from where it is drawn.
  */
 export function useSidebarSheet(
   navigation: RefObject<HTMLElement | null>,
@@ -32,67 +36,41 @@ export function useSidebarSheet(
     last.current = over;
     if (nav === null || drawn === null) return;
     motion.stop(nav);
+    for (const part of nav.children) motion.stop(part);
     // Kept open or shown by the toggle, it goes on as the page's own (sidebar-slide.ts).
     if (!hidden) return;
-    const { transform, opacity } = getComputedStyle(nav);
-    const timing = timingFrom(getComputedStyle(nav), over ? "--time-layer" : "--time-exit", "--ease-settle");
-    motion.play(nav, [drawn, { transform, opacity }], { ...timing, fill: "both" })?.finished.then(
-      () => {
-        motion.stop(nav);
-      },
-      () => undefined,
-    );
+    const rest = getComputedStyle(nav);
+    const { transform, opacity } = rest;
+    const from = placeOf(drawn.transform);
+    const way = Math.abs(placeOf(transform) - from) / (nav.offsetLeft + nav.offsetWidth);
+    const whole = timingFrom(rest, "--time-layer", over ? "--ease-body" : "--ease-morph");
+    // Solid on the way: it fades only behind the edge, where its shadow would still show.
+    const solid = over ? { opacity: 1, offset: 0.15 } : { opacity: drawn.opacity, offset: 0.75 };
+    motion
+      .play(nav, [drawn, solid, { transform, opacity }], {
+        ...whole,
+        duration: whole.duration * (over ? 1 : LEAVING) * Math.min(1, Math.max(SHORTEST, way)),
+        fill: "both",
+      })
+      ?.finished.then(
+        () => {
+          motion.stop(nav);
+        },
+        () => undefined,
+      );
+    if (!over || way < 0.9) return;
+    const behind = timingFrom(rest, "--time-page", "--ease-body");
+    for (const part of nav.children)
+      motion.play(part, [{ transform: `translateX(${String(-LAG)}px)` }, { transform: "none" }], behind);
   }, [over]);
 
   useEffect(() => {
     const sheet = navigation.current;
     const strip = edge.current;
     if (!hidden || sheet === null || strip === null) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    // Sent away with Escape, it waits until the pointer has left the edge.
-    let sentAway = false;
-    const turn = (next: boolean, after: number): void => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setOut(next);
-      }, after);
-    };
-    const wait = (): void => {
-      clearTimeout(timer);
-    };
-    const listening = new AbortController();
-    const on = (
-      target: HTMLElement | Window,
-      type: string,
-      act: (event: PointerEvent & KeyboardEvent) => void,
-    ): void => {
-      target.addEventListener(type, act as (event: Event) => void, { signal: listening.signal, capture: true });
-    };
-    on(strip, "pointerenter", ({ pointerType }) => {
-      if (pointerType === "mouse" && !sentAway) turn(true, REST_MS);
-    });
-    on(strip, "pointerleave", wait);
-    on(sheet, "pointerenter", ({ target }) => {
-      if (target === sheet) wait();
-    });
-    on(sheet, "pointerleave", ({ target, pointerType, clientX }) => {
-      // Past the window's own edge the pointer is still at the sidebar.
-      if (target === sheet && pointerType === "mouse" && clientX > 0) turn(false, GRACE_MS);
-    });
-    on(window, "pointermove", ({ clientX }) => {
-      if (clientX > EDGE) sentAway = false;
-    });
-    on(window, "pointerdown", ({ target }) => {
-      if (!(target instanceof Node && sheet.contains(target))) turn(false, 0);
-    });
-    on(window, "keydown", ({ key }) => {
-      if (key !== "Escape") return;
-      sentAway = true;
-      turn(false, 0);
-    });
+    const stop = watchSheet(sheet, strip, setOut);
     return () => {
-      clearTimeout(timer);
-      listening.abort();
+      stop();
       setOut(false);
     };
   }, [hidden]);

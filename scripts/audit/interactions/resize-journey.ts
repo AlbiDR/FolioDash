@@ -74,7 +74,7 @@ async function sampleFrames(
       quiet = 0;
     });
     observer.observe(node);
-    if (start === "sidebar") document.querySelector<HTMLButtonElement>(".sidebar-toggle")?.click();
+    if (start === "sidebar") document.querySelector<HTMLButtonElement>(".topbar .sidebar-toggle")?.click();
     const deadline = performance.now() + 3000;
     while (performance.now() < deadline && quiet < 20) {
       await new Promise((resolve) => requestAnimationFrame(resolve));

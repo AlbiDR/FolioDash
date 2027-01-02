@@ -45,7 +45,7 @@ const INSPECT = `(() => {
  * frame drawn after it. A height set by script on every frame is no transition or animation, so INSPECT cannot see it.
  */
 const TOGGLE_SIDEBAR = `new Promise((done) => {
-  const toggle = document.querySelector(".sidebar-toggle");
+  const toggle = document.querySelector(".topbar .sidebar-toggle");
   if (toggle === null || toggle.offsetWidth === 0) { done("no sidebar"); return; }
   const parts = [...document.querySelectorAll("main .card, main figure.chart, main svg")];
   const places = () => parts.map((part) => { const box = part.getBoundingClientRect(); return [box.left, box.top + scrollY, box.width, box.height]; });

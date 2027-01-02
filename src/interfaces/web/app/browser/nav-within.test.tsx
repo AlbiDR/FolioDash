@@ -1,7 +1,7 @@
 // First, as in the app: it changes how the page is rendered.
 import "preact/compat";
 import { createRef, render } from "preact";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import "../../shared/tokens.css";
 import "../styles/shell.css";
@@ -107,38 +107,118 @@ it("lists Reports again on the way to it, and marks Portfolio when it is folded 
   expect(chevron?.left).toBeGreaterThanOrEqual((word?.right ?? Infinity) + 4);
 });
 
-it("brings a hidden sidebar over the page from its edge, and sends it back", async () => {
-  await page.viewport(1280, 800);
-  host.dataset["nav"] = "collapsed";
-  render(<AppNav navigation={createRef()} wide sidebarHidden current="activity" />, host);
-  await new Promise(requestAnimationFrame);
-  const nav = host.querySelector(".main-nav") as HTMLElement;
-  const edge = host.querySelector(".nav-edge") as HTMLElement;
-  const pointer = (target: HTMLElement, type: string, clientX: number): boolean =>
-    target.dispatchEvent(new PointerEvent(type, { pointerType: "mouse", clientX }));
+describe("a hidden sidebar", () => {
+  let nav: HTMLElement;
+  let edge: HTMLElement;
+  const pointer = (target: EventTarget, type: string, clientX: number, buttons = 0): boolean =>
+    target.dispatchEvent(new PointerEvent(type, { pointerType: "mouse", clientX, buttons, bubbles: true }));
   const over = (): boolean => nav.hasAttribute("data-over") && !nav.inert;
-  expect(nav.inert).toBe(true);
-  // Passing by opens nothing.
-  pointer(edge, "pointerenter", 2);
-  pointer(edge, "pointerleave", 60);
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  expect(over()).toBe(false);
-  pointer(edge, "pointerenter", 2);
-  await vi.waitFor(() => {
-    expect(over()).toBe(true);
+  const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+  const comes = (): Promise<void> =>
+    vi.waitFor(() => {
+      expect(over()).toBe(true);
+    });
+  const goes = (): Promise<void> =>
+    vi.waitFor(() => {
+      expect(over()).toBe(false);
+    });
+  beforeEach(async () => {
+    await page.viewport(1280, 800);
+    host.dataset["nav"] = "collapsed";
+    render(<AppNav navigation={createRef()} wide sidebarHidden current="activity" />, host);
+    await new Promise(requestAnimationFrame);
+    nav = host.querySelector(".main-nav") as HTMLElement;
+    edge = host.querySelector(".nav-edge") as HTMLElement;
+    // The edge listens once the first drawing is done.
+    await pause(120);
   });
-  await settled();
-  expect(nav.getBoundingClientRect().left).toBeGreaterThanOrEqual(0);
-  const mark = nav.querySelector(".brand-mark")?.getBoundingClientRect();
-  expect(mark?.width).toBe(40);
-  const keep = nav.querySelector(".sidebar-keep")?.getBoundingClientRect();
-  expect(keep?.left).toBeGreaterThan(mark?.right ?? Infinity);
-  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-  await vi.waitFor(() => {
+  afterEach(() => {
+    delete host.dataset["nav"];
+  });
+
+  it("comes over the page when a mouse rests at its edge, and Escape sends it back until the edge is left", async () => {
+    expect(nav.inert).toBe(true);
+    // Passing by opens nothing.
+    pointer(edge, "pointerenter", 2);
+    pointer(edge, "pointerleave", 60);
+    await pause(200);
+    expect(over()).toBe(false);
+    pointer(edge, "pointerenter", 2);
+    await comes();
+    await settled();
+    expect(nav.getBoundingClientRect().left).toBeGreaterThanOrEqual(0);
+    const mark = nav.querySelector(".brand-mark")?.getBoundingClientRect();
+    expect(mark?.width).toBe(40);
+    const keep = nav.querySelector(".sidebar-keep")?.getBoundingClientRect();
+    expect(keep?.left).toBeGreaterThan(mark?.right ?? Infinity);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await goes();
+    pointer(edge, "pointerenter", 2);
+    await pause(200);
     expect(over()).toBe(false);
   });
-  pointer(edge, "pointerenter", 2);
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  expect(over()).toBe(false);
-  delete host.dataset["nav"];
+
+  it("opens for a press at the edge and for a mouse that shot past it, not for one that drags", async () => {
+    pointer(edge, "pointerenter", 2, 1);
+    await pause(200);
+    expect(over()).toBe(false);
+    pointer(edge, "pointerdown", 2);
+    await comes();
+    pointer(window, "pointerdown", 600);
+    await goes();
+    pointer(window, "pointermove", 300);
+    pointer(edge, "pointerenter", 2);
+    pointer(edge, "pointerleave", -6);
+    await comes();
+  });
+
+  it("waits for a slip over its side, and is gone soon once the mouse is on the page", async () => {
+    pointer(edge, "pointerdown", 2);
+    await comes();
+    await settled();
+    const side = nav.getBoundingClientRect().right;
+    pointer(window, "pointermove", side + 12);
+    await pause(350);
+    expect(over()).toBe(true);
+    pointer(window, "pointermove", side - 40);
+    await pause(800);
+    expect(over()).toBe(true);
+    pointer(window, "pointermove", side + 200);
+    await pause(350);
+    expect(over()).toBe(false);
+  });
+
+  it("leaves as one solid piece, and turns back when it is caught on the way", async () => {
+    pointer(edge, "pointerdown", 2);
+    await comes();
+    await settled();
+    const side = nav.getBoundingClientRect().right;
+    pointer(window, "pointermove", side + 200);
+    await goes();
+    const [leaving] = nav.getAnimations();
+    expect(leaving).toBeDefined();
+    leaving?.pause();
+    if (leaving !== undefined) leaving.currentTime = Number(leaving.effect?.getComputedTiming().duration) / 2;
+    const midway = nav.getBoundingClientRect().right;
+    expect(midway).toBeGreaterThan(20);
+    expect(midway).toBeLessThan(side - 20);
+    expect(getComputedStyle(nav).opacity).toBe("1");
+    pointer(window, "pointermove", midway - 10);
+    await comes();
+    expect(nav.getBoundingClientRect().right).toBeGreaterThanOrEqual(midway - 1);
+    await settled();
+    expect(nav.getBoundingClientRect().right).toBeCloseTo(side, 0);
+  });
+
+  it("stays while the keyboard is in it", async () => {
+    pointer(edge, "pointerdown", 2);
+    await comes();
+    fold().focus();
+    expect(fold().matches(":focus-visible")).toBe(true);
+    pointer(window, "pointermove", 700);
+    await pause(400);
+    expect(over()).toBe(true);
+    fold().blur();
+    await goes();
+  });
 });

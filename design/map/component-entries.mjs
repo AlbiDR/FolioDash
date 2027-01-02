@@ -465,7 +465,7 @@ export const components = {
   },
   "Sidebar": {
     app: "AppNav from 64rem up, with BrandMark and PrivacyLink",
-    code: ["app/app-chrome.tsx", "app/brand-mark.tsx", "app/toolbar/sidebar-state.tsx", "app/toolbar/sidebar-pages.ts", "app/toolbar/sidebar-sheet.ts", "app/styles/shell.css"],
+    code: ["app/app-chrome.tsx", "app/brand-mark.tsx", "app/toolbar/sidebar-state.tsx", "app/toolbar/sidebar-pages.ts", "app/toolbar/sidebar-sheet.ts", "app/toolbar/sheet-intent.ts", "app/styles/shell.css"],
     variants: { Current: SIDEBAR }, states: [],
     status: "same",
     notes: ["Reports stands under Portfolio, the page it belongs to (NavPlace.within): a full-width entry with its own icon, one small step (12px) further in. The chevron at the end of Portfolio folds it away, down and up as everything that unfolds in place (UI-29); coming to Reports lists it again.", "Hidden, it slides over the page when a mouse rests at the left edge, where a short bar stands; the page does not move. The name gives its place to the button that keeps it.", "Hiding it slides the real layout, never a picture of it (docs/design/motion-layer.md); instant under reduced motion.", "It stays in place while the page scrolls. While hidden it must not take focus.", "It is 192px wide in the app and 208px in the drawing, so no page gets narrower. Its items stand 8px apart instead of 4, so each has a 48px target.", "The mark is BrandMark: the full icon's tile (public/icons/icon.svg) with its four panels, 40px beside the name in the title size, the same here and in the app; both it and its arc move on hover, and it arrives with a short animation."],

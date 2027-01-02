@@ -39,7 +39,7 @@ export async function assertSidebarCollapse(
       if (shell.getAnimations().length === 0 && run.columns.length > 3) run.done = true;
       else requestAnimationFrame(frame);
     };
-    document.querySelector('.sidebar-toggle').click();
+    document.querySelector('.topbar .sidebar-toggle').click();
     requestAnimationFrame(frame);
   })()`;
   const openTrack = (await evaluate(track)) as number;

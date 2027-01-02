@@ -243,10 +243,13 @@ a[class]:not(.privacy-link):focus-visible {
     pointer-events: none;
   }
 
-  /* Brought out again over the page, which does not move (toolbar/sidebar-sheet.ts). */
-  .shell[data-nav="collapsed"] .main-nav[data-over] {
+  /* Brought out again over the page, which does not move (toolbar/sidebar-sheet.ts). It is made ready while it is out of
+   * sight, so nothing in it changes on the way in or out. */
+  .shell[data-nav="collapsed"] .main-nav {
     --glass-shadow: var(--depth-float);
     background: var(--color-surface);
+  }
+  .shell[data-nav="collapsed"] .main-nav[data-over] {
     transform: none;
     opacity: 1;
     pointer-events: auto;
@@ -281,12 +284,17 @@ a[class]:not(.privacy-link):focus-visible {
   .main-nav .brand {
     position: relative;
   }
-  .main-nav[data-over] .brand-name {
-    opacity: 0;
-  }
   .main-nav .sidebar-keep {
     position: absolute;
     inset: 0 0 auto auto;
+  }
+  .shell:not([data-nav="collapsed"]) .sidebar-keep {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.8;
+  }
+  .shell[data-nav="collapsed"] .brand-name {
+    opacity: 0;
   }
   /* Where the hidden sidebar is: a short bar at the edge, in the strip that answers a mouse. */
   .nav-edge {
@@ -294,6 +302,7 @@ a[class]:not(.privacy-link):focus-visible {
     z-index: 19;
     inset: 0 auto 0 0;
     width: var(--space-3);
+    cursor: pointer;
   }
   .nav-edge::after {
     content: "";
@@ -307,9 +316,13 @@ a[class]:not(.privacy-link):focus-visible {
   }
   .nav-edge:hover::after {
     opacity: 0.9;
+    scale: 1 1.5;
+    translate: var(--motion-nudge) 0;
   }
   .nav-edge[data-over]::after {
     opacity: 0;
+    scale: 1 2;
+    translate: var(--space-3) 0;
   }
 
   /* The rail has two groups: the working destinations at the top, and Your data pinned to the foot, set apart by space

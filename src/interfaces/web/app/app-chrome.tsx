@@ -99,15 +99,18 @@ export function AppNav(props: {
         <p class="brand">
           <BrandMark size={40} />
           <span class="brand-name">FolioDash</span>
-          {over && (
-            <IconButton
-              label="Keep sidebar open"
-              class="sidebar-toggle sidebar-keep"
-              aria-expanded={false}
-              onClick={keep}
-            >
-              <Icon name="sidebar" size={20} />
-            </IconButton>
+          {/* Beside the page it is not there: it gives the name its place back as the sidebar is kept. */}
+          {wide && (
+            <span class="sidebar-keep">
+              <IconButton
+                label="Keep sidebar open"
+                class="sidebar-toggle"
+                aria-expanded={!sidebarHidden}
+                onClick={keep}
+              >
+                <Icon name="sidebar" size={20} />
+              </IconButton>
+            </span>
           )}
         </p>
         <ul class="nav-list">

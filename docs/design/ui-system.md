@@ -162,7 +162,7 @@ Every month of the portfolio, and one page for each. Named in the code as Report
 
 - **UI-73. In the sidebar Reports stands under Portfolio,** as a full entry with its own icon, one small step further in. On Reports and on a report the thumb is on Reports, and Portfolio keeps its solid blue icon. The chevron at the end of Portfolio folds Reports away, which is remembered; coming to Reports lists it again, and nothing but a press folds it. Folded, the thumb is on Portfolio. _Tested._
 - **UI-74. The phone's bar keeps five places** and marks Portfolio there. Reports is reached from Holdings, from About this data, from a month in Month on month gain and from any month in Monthly returns. _By eye._
-- **UI-75. A hidden sidebar is one rest at the left edge away.** It slides over the page, which does not move, and goes when the mouse leaves it, on Escape or on a press beside it. Its button keeps it, and then only the page moves. A short bar marks the edge. A finger and the keyboard use the button in the top bar. _Tested._
+- **UI-75. A hidden sidebar is one rest at the left edge away.** It slides over the page, which does not move, when a mouse rests at the edge or presses it, and never while a button is held. It goes sooner the farther the mouse has left it, at once on Escape or a press beside it, and turns back when it is caught on its way out. It stays while the keyboard is in it. It travels as one solid piece; nothing in it changes on the way. Its button keeps it, and then only the page moves. A short bar marks the edge. A finger and the keyboard use the button in the top bar. _Tested._
 
 ## 14. When you change something
 
