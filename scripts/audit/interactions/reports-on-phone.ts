@@ -49,11 +49,11 @@ export async function reportsOnPhone({ evaluate, check, waitFor }: JourneyContex
   await check(ROWS_FIT, "every part of a month is read whole in the ordered list");
   await choose(".reports-sort", "");
   await until("document.querySelectorAll('.report-year').length>1", "the years again");
-  // One fund: the address says which, its own gains are left, and all funds is the way back.
+  // One fund: the address says which, it has all four gains and no largest moves, and all funds is the way back.
   const fund = String(await evaluate("document.querySelector('.reports-funds select').options[1].value"));
   await choose(".reports-funds", fund);
   await until(
-    `location.hash==='#reports/fund/${fund}'&&document.querySelectorAll('.reports-figure button').length===2&&!document.querySelector('.report-row-funds')`,
+    `location.hash==='#reports/fund/${fund}'&&document.querySelectorAll('.reports-figure button').length===4&&!document.querySelector('.report-row-funds')`,
     "the months of one fund",
   );
   await check(ROWS_FIT, "every part of a month of one fund is read whole");
