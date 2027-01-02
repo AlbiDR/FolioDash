@@ -105,9 +105,9 @@
 .month-mark[data-mark="lowest"] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-loss) 70%, transparent);
 }
-/* Statement, Market or Estimated stands on the month's own line. Short of room the month shortens first; where even that is not
- * enough the kind is only spoken, and the month's report still shows it. The second line names the chosen figure, which the
- * switch above no longer does once it has scrolled away. */
+/* Statement, Market or Estimated stands on the month's own line. On the narrowest phones it is only spoken, and the month's
+ * report still shows it. The second line names the chosen figure, which the switch above no longer does once it has
+ * scrolled away. */
 .report-row-name {
   min-width: 0;
   grid-area: 2 / 1;
@@ -136,7 +136,7 @@
     margin-inline-end: -3.5rem;
   }
 }
-@container reports (max-width: 17.999rem) {
+@container reports (max-width: 21.999rem) {
   .report-row .list-row-detail {
     position: absolute;
     width: 1px;
@@ -145,6 +145,8 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+@container reports (max-width: 17.999rem) {
   .report-row .list-row-title {
     --length-stage: shortest;
   }

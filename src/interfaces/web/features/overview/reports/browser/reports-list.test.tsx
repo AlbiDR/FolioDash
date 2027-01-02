@@ -162,3 +162,24 @@ it.each([288, 343, 358, 700, 1000, 1160, 1300])(
     expect(content.scrollWidth).toBeLessThanOrEqual(width);
   },
 );
+
+it.each(["", "percentage"])(
+  "leaves the kind to the report on a small phone, and no month turns longer (order %o)",
+  async (order) => {
+    let before = -1;
+    for (const width of [500, 440, 400, 380, 358, 352, 351, 343, 328, 302, 288]) {
+      await show(width);
+      if (width === 500) await choose(".reports-sort", order);
+      const kinds = all(".report-row .list-row-detail");
+      expect(
+        kinds.every((kind) => kind.textContent !== "" && seen(kind) === width >= 352),
+        `${String(width)}px`,
+      ).toBe(true);
+      const lengths = new Set(all(".report-row .list-row-title .length-stages:not(.length-stages-shorter)").map(drawn));
+      expect(lengths.size, `${String(width)}px`).toBeLessThanOrEqual(1);
+      const [now = before] = lengths;
+      expect(now, `${String(width)}px`).toBeGreaterThanOrEqual(before);
+      before = now;
+    }
+  },
+);

@@ -145,7 +145,7 @@ Every month of the portfolio, and one page for each. Named in the code as Report
 
 **The list**
 
-- **UI-64. Every month is one row, and the whole row opens its report.** It says the month, what its value stands on, the value, one gain, and the funds that moved most. Months stand in a card a year, newest first; a list ordered by size is one card, and then each month says its year. _Tested._
+- **UI-64. Every month is one row, and the whole row opens its report.** It says the month, what its value stands on, the value, one gain, and the funds that moved most. On the narrowest phones (a list under 22rem) what the value stands on is left to the report and a screen reader. Months stand in a card a year, newest first; a list ordered by size is one card, and then each month says its year. _Tested._
 - **UI-65. One gain at a time, until all fit.** A switch chooses Month on month, Year to date, Year on year or Total gain. From 71.5rem of list every gain has its own column and the switch is gone. One fund has only the month and the total. _Tested._
 - **UI-66. The month in progress has a thin line around it and a plain name.** Nothing is added to the name; a screen reader is told. _By eye; which month it is, is tested._
 - **UI-67. The best month is filled and the lowest outlined,** for Month on month gain and Year on year gain only. Amounts and percentages are ranked apart. The month in progress is not ranked, and a hidden amount has no mark. A screen reader hears both marks. _The ranking is tested; the look is by eye._
