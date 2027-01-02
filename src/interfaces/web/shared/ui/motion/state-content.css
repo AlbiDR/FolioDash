@@ -49,7 +49,7 @@
 /* What a search brings to Holdings or takes from it is eased and not played, so a change of mind turns round at the
  * strength that is drawn. What leaves is gone before the rest has arrived, so no two figures are read at one place. */
 .search-empty,
-.recent-fund-history {
+.holdings-foot {
   transition:
     opacity var(--fade-time, var(--time-notice)) var(--ease-morph),
     visibility var(--fade-time, var(--time-notice));
@@ -60,7 +60,7 @@
   transition-delay: calc(var(--time-notice) * 0.3);
 }
 :is(.holdings-list > li, .search-empty).row-leaving,
-.recent-fund-history[inert] {
+.holdings-foot[inert] {
   --fade-time: calc(var(--time-notice) * 0.55);
   opacity: 0;
   pointer-events: none;

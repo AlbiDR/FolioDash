@@ -24,7 +24,7 @@ function saved(body, phone, { first = "15 December 2026", count = 248, picking =
   const s = P.sheet(body, "Saved statements", phone, { gap: "space/2" });
   P.h(s, "Saved statements");
   P.hint(s, `${count} statements in your sheet`);
-  P.button(s, phone, picking ? "Cancel" : "Edit");
+  P.button(s, phone, picking ? "Cancel" : "Edit statement");
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
     P.h(guide, "Pick a statement", "small/semibold");

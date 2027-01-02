@@ -69,21 +69,6 @@ export function chartDetails(body, phone, t, columns, legend, inner) {
   t.rows.forEach(([date, note, a, b]) => make("Noted", date, note, a, b ?? " "));
 }
 
-function history(body, phone) {
-  const all = parts(body, phone);
-  for (const f of D.fundsInOrder.slice(0, 6)) {
-    const fund = part(all, f.name, "space/2");
-    head(fund, f.name);
-    const table = rows(fund, f.name + " history");
-    instance(table, C["Table row"], { Kind: "Head", First: "Statement", Second: "Value", Third: "Net invested" }, { sizingH: "fill" });
-    for (let i = D.model.dates.length - 3; i < D.model.dates.length; i++)
-      instance(table, C["Table row"], { Kind: "Row", First: `${+D.model.dates[i].slice(8)} December ${D.model.dates[i].slice(0, 4)}`, Second: D.eur(f.values[i]), Third: D.eur(f.netInvested[i]) }, { sizingH: "fill" });
-  }
-  compareAll(body);
-}
-/** The last row of Recent fund history: it leads to Month by month. */
-export const compareAll = (body) => instance(body, C["Disclosure row"], { Label: "Month by month" }, { sizingH: "fill" });
-
 const lineOrder = ["Global Equity", "Tech Growth", "Emerging Markets", "Euro Bonds", "Clean Energy", "Global Small Caps", "Listed Property", "Short-Term Bonds", "Gold", "AI and Robotics"];
 function chartLines(body, inner) {
   keys(body, lineOrder.map((n) => [n, D.fundColor(D.model.funds.find((f) => f.name === n))]), inner);
@@ -109,7 +94,6 @@ export function popups() {
   const perf = [["Portfolio value", "color/accent"], ["Net invested", "color/muted", [5, 3]], ["Checkpoint value", "color/checkpoint"]];
   const list = [
     [W.performance.title, (b, p, inner) => chartDetails(b, p, W.performance, ["Portfolio value", "Net invested"], perf, inner)],
-    ["Recent fund history", history],
     [W.change.title, (b, p) => chartDetails(b, p, W.change, ["Month on month gain"])],
     ["Compare funds", (b, p, inner) => chartLines(b, inner), { tall: false }],
     [W.returns.title, (b) => para(b, W.returns.body), { tall: false }],

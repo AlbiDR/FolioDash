@@ -4,7 +4,7 @@ import { add, ref, frame, text, icon, instance } from "../file/lib.mjs";
 import { C, deepCard, stratum, deepHead, ledger } from "../parts/components.mjs";
 import * as D from "../system/data.mjs";
 import { rowMarks, rankedFigures, RANKED_ROWS } from "../../src/interfaces/web/features/overview/model/row-marks.ts"; // read only
-import { sheet, fixes } from "./sections.mjs";
+import { sheet, fixes, holdings } from "./sections.mjs";
 import { popup } from "./popups.mjs";
 import { message } from "./wrong-kit.mjs";
 import { dayName } from "./popup-text.mjs";
@@ -55,36 +55,31 @@ export function monthCard(parent, wide, box, now = NEWEST) {
   return c;
 }
 
+/** What December did to a fund, and the money that moved in it: how far its net invested went from the last statement of the month before. */
+const before = D.model.dates.findLastIndex((date) => date <= D.model.months.at(-1).previousDate);
+const linesOf = (f) => {
+  const { monthlyGain: cents, monthlyGainPercent: percent } = D.model.months.at(-1).funds.find((x) => x.isin === f.isin);
+  return { words: "Month so far", cents, percent, money: f.netInvested.at(-1) - f.netInvested[before] };
+};
+const shut = D.model.funds.length - D.held.length;
 /**
- * The funds of the chosen month. picking: Edit was pressed, so the card names the month's statement, a press on a card picks its fund for the panel and leads
- * nowhere else. saved: what stands there after a change. count: how many of the funds are drawn.
+ * The funds of the chosen month, on the Holdings card. picking: Edit was pressed, so the card names the month's statement and holds every fund of it, and a press on a
+ * card picks its fund for the panel. saved: what stands there after a change. count: how many of the funds are drawn.
  */
-export function funds(parent, { pad, inner, columns, box, picking = false, saved = false, count = D.model.funds.length }) {
-  const s = sheet(parent, "Funds", { pad, box });
-  const head = frame(s, { name: "Head", layout: "h", gap: "space/2", main: "spaceBetween", cross: "min" });
-  const words = frame(head, { name: "Words", layout: "v", gap: "space/1", sizingH: "fill" });
-  text(words, "Funds", "lead/semibold", "color/text", { name: "Heading" });
-  text(words, `${picking ? "Statement of 15 December 2026 · " : ""}8 held · 2 closed`, "small/regular", "color/muted", { fill: true });
-  instance(head, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: columns === 1 ? 112 : 160, height: 48 });
-  if (picking) {
-    const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
-    text(guide, "Pick a fund", "small/semibold", "color/text", { fill: true });
-    text(guide, "You can fix it, use a new file for the statement, or delete the statement.", "caption/regular", "color/muted", { fill: true });
-  }
-  if (saved) message({ phone: columns === 1 }, s, "Success", { title: "Saved", body: "15 December 2026 is updated.", actions: [["Put it back"]] });
-  const width = (inner - (columns - 1) * 12) / columns;
-  const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
-  for (let r = 0; r < count; r += columns) {
-    const row = frame(grid, { name: "Fund row", layout: "h", gap: "space/2-5", cross: "min" });
-    for (const f of D.model.funds.slice(r, Math.min(r + columns, count))) {
-      const l = f.latest, shut = f.status === "closed";
-      const i = instance(row, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: D.eur(l.value),
-        Return: D.pct(l.gainPercent), Gain: D.eur(l.gain, true), "Net invested": D.eur(shut ? l.totalInvested : l.netInvested), Share: shut ? "-" : D.pct(l.share, false) }, { width });
-      if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { type: "TEXT", text: "Net invested" }, { characters: "Total invested" }); }
-      else fix(i, { name: "Swatch" }, { fill: V(D.fundColor(f)) });
-      if (picking) fix(i, { name: "Icon/chevron" }, { opacity: 0 }); // it leads to the fund's page, where no press goes meanwhile
-    }
-  }
+export function funds(parent, { pad, width, columns, box, picking = false, saved = false, count }) {
+  const all = picking ? D.fundsInOrder : D.fundsInOrder.filter((f) => f.status !== "closed");
+  holdings(parent, { pad, width, columns, box, picking, title: columns === 1 ? "Dec holdings" : "December holdings", lines: linesOf, funds: all.slice(0, count ?? all.length),
+    count: picking ? `Statement of 15 ${columns === 1 ? "Dec" : "December"} 2026 · ${D.held.length} held · ${shut} closed` : `${D.held.length} held`,
+    foot: picking ? null : [`${shut} closed earlier`, "Down"],
+    tools: (p) => instance(p, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : columns === 1 ? "Edit" : "Edit statement" }, { width: columns === 1 ? 72 : 136, height: 36 }),
+    notes: (s) => {
+      if (picking) {
+        const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
+        text(guide, "Pick a fund", "small/semibold", "color/text", { fill: true });
+        text(guide, "You can fix it, use a new file for the statement, or delete the statement.", "caption/regular", "color/muted", { fill: true });
+      }
+      if (saved) message({ phone: columns === 1 }, s, "Success", { title: "Saved", body: "15 December 2026 is updated.", actions: [["Put it back"]] });
+    } });
 }
 
 // the app's own ranking, over all 60 months, so a mark never depends on which columns are in view
@@ -151,7 +146,7 @@ export function phone(x) {
   notice(body, "Stacked");
   monthCard(body, false, full);
   picker(body, false);
-  funds(body, { pad: "space/3", inner: 324, columns: 1 });
+  funds(body, { pad: "space/3", width: 358, columns: 1 });
   compare(body, "Narrow");
   const legal = frame(body, { name: "Legal", layout: "h", main: "center" });
   instance(legal, C.Link, { Kind: "Legal", Label: "Privacy policy" });
@@ -166,7 +161,7 @@ export function desktop(x) {
   const left = frame(hero, { name: "Month and picker", layout: "v", gap: "space/3", sizingH: "fixed", w: 360 });
   monthCard(left, true, full);
   const pick = picker(left, true);
-  funds(hero, { pad: "space/4", inner: 719, columns: 2, box: { sizingH: "fixed", w: 769 } });
+  funds(hero, { pad: "space/4", width: 769, columns: 2, box: { sizingH: "fixed", w: 769 } });
   add("node.set", { ids: [ref(left), ref(pick)], sizingV: "fill" }); // the two columns end level
   compare(main, "Wide");
   return f;

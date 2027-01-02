@@ -47,12 +47,11 @@ it("is one link to its fund, holding every figure under its name", () => {
   expect(card.dataset["row"]).toBe("1");
   expect(card.querySelectorAll("a")).toHaveLength(1);
   expect(card.querySelector("a")?.getAttribute("href")).toBe("#fund/XSDEMOEQ0008");
-  expect(card.querySelector(".holding-id")?.textContent).toBe(
-    "Global EquitySynthetic Global Equity Fund Class AXSDEMOEQ0008",
+  expect(card.querySelector(".holding-top")?.textContent).toBe(
+    "Global EquityValue 1˙500,00€Synthetic Global Equity Fund Class AXSDEMOEQ0008Total gain +500,00€ +50,00%",
   );
-  expect(card.querySelector(".holding-headline")?.textContent).toContain("1˙500,00€");
+  expect(card.querySelector(".fund-lines")).toBeNull();
   expect([...card.querySelectorAll(".holding-label")].map((label) => label.textContent)).toEqual([
-    "Gain",
     "Net invested",
     "Share",
   ]);
@@ -61,10 +60,38 @@ it("is one link to its fund, holding every figure under its name", () => {
 
 it("shows the bank's name only when it differs, and says a closed fund has no share", () => {
   const card = show({ ...fund, fullName: fund.name, status: "closed" });
-  expect(card.querySelector(".holding-id")?.textContent).toBe("Global EquityClosed · XSDEMOEQ0008");
+  expect(card.querySelector(".holding-top")?.textContent).toBe(
+    "Global EquityValue 1˙500,00€Closed · XSDEMOEQ0008Total gain +500,00€ +50,00%",
+  );
   expect(card.querySelector(".holding-key")).toBeNull();
-  const invested = card.querySelectorAll(".holding-fact")[1];
+  const invested = card.querySelector(".holding-fact");
   expect(invested?.querySelector(".holding-label")?.textContent).toBe("Total invested");
   expect(invested?.textContent).toContain("1˙200,00€");
   expect(card.querySelector('.holding-detail [aria-label="None, closed"]')).not.toBeNull();
+});
+
+it("opens on a page that has lines of its own, with the total gain among them, and money at nothing kept quiet", () => {
+  const lines = {
+    change: { words: ["Month on month", "MoM"] as const, cents: cents(-2000), ratio: -0.01 },
+    money: { words: ["You paid", "Paid"] as const, cents: cents(0) },
+    beside: [["Month on month", "So far"]] as const,
+  };
+  const card = show({ ...fund, lines });
+  expect(card.querySelector(".holding-gain")).toBeNull();
+  const shown = [...card.querySelectorAll<HTMLElement>(".fund-line")];
+  expect(shown.map((line) => line.textContent)).toEqual([
+    "Month on month−20,00€ −1,00%",
+    "Total gain+500,00€ +50,00%",
+    "You paid0,00€",
+  ]);
+  expect(shown.map((line) => line.dataset["lead"] !== undefined)).toEqual([true, false, false]);
+  expect(shown[2]?.dataset["none"]).toBe("");
+  // Without a change of its own, as a fund sold long before, the total gain leads.
+  const closed = show({
+    ...fund,
+    lines: { ...lines, change: undefined, money: { ...lines.money, cents: cents(500) } },
+  });
+  const left = [...closed.querySelectorAll<HTMLElement>(".fund-line")];
+  expect(left.map((line) => line.dataset["lead"] !== undefined)).toEqual([true, false]);
+  expect(left[1]?.dataset["none"]).toBeUndefined();
 });

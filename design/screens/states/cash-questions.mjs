@@ -92,7 +92,7 @@ export const cashQuestions = [
      hint(s, "Payouts count too.");
      P.yesNo(s, c.phone, "Yes");
      hint(s, "Say when and in which fund. Then enter the amounts.");
-     hint(s, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
+     hint(s, "To fix a figure you entered wrong before, do not add it here. Press \"Edit statement\" under Saved statements.");
      for (const [label, Value] of [["When", "Choose the dates"], ["Fund", "Choose a fund"]]) { words(s, label, "small/semibold"); instance(s, C["Select field"], { Value }, full); }
      P.button(s, c.phone, "Add the amounts", "Secondary", 200);
    }]],

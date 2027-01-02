@@ -115,7 +115,7 @@ export function questions(parent, phone, o) {
   if (mode === "answered" || mode === "asking") {
     text(main, `Did you buy or sell since ${since}?`, "small/semibold", "color/text", { fill: true });
     P.yesNo(main, phone, mode === "asking" ? undefined : "Yes");
-    if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit\" under Saved statements.");
+    if (mode === "answered") P.hint(main, "To fix a figure you entered wrong before, do not add it here. Press \"Edit statement\" under Saved statements.");
     (mode === "asking" ? P.disclosure : openHead)(main, "What counts as buying or selling");
     P.hint(main, "Extra investments, partial sales, distributions, switches.");
   }

@@ -14,9 +14,78 @@
 .fund-search > .hint {
   line-height: var(--leading-body);
 }
-/* On the narrowest phone the sort button keeps its place beside the title. */
+/* The card is the container, and its inside is as wide as the list, so the search goes at the very width where the funds
+ * (19rem each) get one more column than the last one that has a search (holdings-search.tsx). */
+@container holdings (min-width: 38.75rem) {
+  .fund-search-to-1 {
+    display: none;
+  }
+}
+@container holdings (min-width: 58.5rem) {
+  .fund-search-to-2 {
+    display: none;
+  }
+}
+@container holdings (min-width: 78.25rem) {
+  .fund-search-to-3 {
+    display: none;
+  }
+}
+/* The tools and Sort keep the title's line at every width, and the title takes what they leave. */
+.portfolio-holdings > .card-head {
+  flex-wrap: nowrap;
+}
 .portfolio-holdings > .card-head > div:first-child {
-  flex-basis: 7.5rem;
+  flex: 1 1 0;
+}
+.holdings-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* As high as Sort beside it. It has one width for each of its lengths, so "Cancel" in its place moves nothing. */
+.portfolio-holdings .holdings-tools > .fix-start {
+  position: relative;
+  inline-size: 8.5rem;
+  min-inline-size: 0;
+  block-size: 2.25rem;
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-2);
+}
+/* The finger's target is taller than the button that is drawn. */
+.portfolio-holdings .holdings-tools > .fix-start::after {
+  content: "";
+  position: absolute;
+  inset: calc((2.25rem - var(--touch-target)) / 2) 0;
+}
+/* Whose funds these are matters more than the words of the tools: those are short first, both at one width. */
+@container holdings (max-width: 32rem) {
+  .portfolio-holdings .holdings-tools > .fix-start {
+    inline-size: 4.5rem;
+  }
+  .holdings-tools {
+    --length-stage: shortest;
+  }
+}
+/* On the narrowest phones the tools stand closer, so the month stays in the title. */
+@container holdings (max-width: 19.25rem) {
+  .month-funds-card .holdings-tools {
+    gap: var(--space-1);
+  }
+  .portfolio-holdings .holdings-tools > .fix-start {
+    inline-size: 4rem;
+  }
+  /* One width of the card decides for the lines of every fund in it. */
+  .portfolio-holdings .fund-lines {
+    --length-stage: shortest;
+  }
+}
+@container holdings (max-width: 16.75rem) {
+  .portfolio-holdings .fund-lines {
+    grid-template-columns: minmax(0, 1fr) minmax(4.5rem, max-content) minmax(3.25rem, max-content);
+    font-size: var(--text-caption);
+  }
 }
 /* The title stands on the line of the sort button beside it, and the counts close under it. */
 .portfolio-holdings > .card-head .card-title {
@@ -29,7 +98,7 @@
  * wide screen. */
 .holdings-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-2-5);
   margin: 0;
   padding: 0;
@@ -85,10 +154,15 @@
 }
 .holdings-sort-field {
   /* It takes what the width of the button leaves it, so the chevron stands still while that width eases. */
+  display: flex;
   flex: 1 1 auto;
   min-inline-size: 0;
   color: var(--color-text);
   font-weight: var(--weight-semibold);
+}
+/* The button is as wide as its word and its width eases to another one: meanwhile the word keeps its length. */
+.holdings-sort-field > .length-stages {
+  min-inline-size: max-content;
 }
 .holdings-sort-face > svg {
   flex: none;
@@ -115,37 +189,29 @@
 .holdings-sort:has(> select:active) > .holdings-sort-face {
   --sort-shadow: var(--raised-press);
 }
-/* The Holdings share bar (presentation/charts/share/pinned-share-bar.tsx): one segment per held fund. */
+/* The Holdings share bar (presentation/charts/share/pinned-share-bar.tsx): one segment per fund, of no width while it is
+ * not held, so that it takes neither room nor a gap. */
+.holdings-share > span[data-empty] {
+  min-inline-size: 0;
+  margin-inline-end: -2px;
+}
 .portfolio-holdings > .pinned-share {
   margin-block: var(--space-1) var(--space-3);
 }
 /* It rides on the lower edge of the card (use-holdings-motion.ts). */
-.recent-fund-history {
+.holdings-foot {
   position: relative;
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
 }
 /* A search that finds nothing: the row gives up its room and keeps to the lower edge of the card. */
-.recent-fund-history[inert] {
+.holdings-foot[inert] {
   position: absolute;
   inset: auto var(--card-padding) var(--card-padding);
   opacity: 0;
   visibility: hidden;
 }
-.recent-fund-history-group {
-  margin-block-start: var(--space-3);
-}
-.recent-fund-history-group + .recent-fund-history-group {
-  margin-block-start: var(--space-4);
-}
-@media (max-width: 47.5rem) {
-  .recent-fund-history-group + .recent-fund-history-group {
-    margin-block-start: var(--space-3);
-  }
-}
-.recent-fund-history-group + .row-link {
-  margin-block-start: var(--space-2-5);
-}
-.recent-fund-history-group h4 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-small);
-  overflow-wrap: anywhere;
+.holdings-foot > * {
+  margin-block: 0;
 }

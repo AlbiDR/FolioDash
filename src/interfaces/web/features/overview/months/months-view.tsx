@@ -23,10 +23,17 @@ const MONTH_PARTS = [
   ".month-summary .hero-value",
   ".month-summary .value-ledger-amount",
   ".month-summary .value-ledger-percent",
+  ".month-funds-card .card-title",
   ".month-funds-card .card-subtitle",
 ];
 /** The same of a fund's box. A fund is found by its ISIN, because its place in the list is another when funds come or go. */
-const FUND_PARTS = [".holding-isin", ".holding-headline", ".holding-fact > :last-child"];
+const FUND_PARTS = [
+  ".holding-isin",
+  ".holding-value",
+  ".fund-line:not([data-money]) > :not(:first-child)",
+  ".fund-line[data-money]",
+  ".holding-fact > :last-child",
+];
 
 const monthParts = (model: OverviewModel): readonly string[] => [
   ...MONTH_PARTS,
@@ -115,6 +122,8 @@ function Months(props: { readonly model: OverviewModel; readonly corrections?: C
           <MonthFunds
             funds={props.model.funds}
             month={month}
+            before={months[index - 1]}
+            running={index === months.length - 1 && props.model.now?.headline.inProgress === true}
             statement={statement}
             fix={corrections === undefined ? undefined : fix}
           />

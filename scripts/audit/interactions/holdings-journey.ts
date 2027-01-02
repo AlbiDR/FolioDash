@@ -44,7 +44,7 @@ export async function holdingsJourney({
     "(()=>{window.auditLeaving=false;window.auditRowsBefore=document.querySelectorAll('.holdings-list > li').length;new MutationObserver(()=>{if(document.querySelector('.holdings-list > li.row-leaving'))window.auditLeaving=true}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})()",
   );
   await evaluate(
-    "(()=>{const input=document.getElementById('fund-search');input.value='Fund A';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
+    "(()=>{const input=document.getElementById('holdings-search');input.value='Fund A';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.layout);
   await check(
@@ -52,7 +52,7 @@ export async function holdingsJourney({
     "boxes a search removes fade out in place and are gone afterwards",
   );
   await evaluate(
-    "(()=>{const input=document.getElementById('fund-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
+    "(()=>{const input=document.getElementById('holdings-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))})()",
   );
   await delay(WAIT.layout);
   // A re-sort glides every box in sight to its new place together, so the list is brought on screen as it is for a person: no box waits, each keeps the text it shows, and the choice names the order.

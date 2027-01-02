@@ -3,6 +3,7 @@ import type { MarketLine } from "../../../../../core/prices/market-days";
 import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
+import type { FundEntryTotals } from "../../../../../core/portfolio/entries/fund-entries";
 import type { EuroCents } from "../../../../../core/values/money";
 import type { GainTrailPoint } from "../../../../../core/portfolio/gain-trail";
 
@@ -105,6 +106,8 @@ export interface OverviewMonthFund {
   readonly monthlyGainPercent: number | null;
   /** The fund's own figures at the statement that closes the month, from the same core metrics as `latest`. */
   readonly point: OverviewFundLatest | null;
+  /** The money the month's statements record for the fund, as Activity counts it; in `statementMonths` that statement's own. */
+  readonly money?: FundEntryTotals;
 }
 
 /** The portfolio's figures for one month, on the day it is measured to. */

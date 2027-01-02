@@ -6,7 +6,6 @@ import { useHeightGlide } from "../../shared/motion/height-glide";
 import { useLeavingRows } from "../../shared/motion/leaving-rows";
 import { useRowGlide } from "../../shared/ui/use-row-glide";
 import { useStepCamera } from "../../shared/motion/step/step-camera";
-import type { HoldingsSort } from "./model/holdings-sort";
 import type { OverviewFund } from "./model/overview-model";
 import { useArrivingKeys } from "../../shared/motion/arriving-rows";
 
@@ -28,7 +27,7 @@ function useFootRide(card: RefObject<HTMLElement | null>, changeKey: string): vo
     if (state.key === changeKey) return;
     state.key = changeKey;
     const box = card.current;
-    const foot = box?.querySelector<HTMLElement>(":scope > .recent-fund-history");
+    const foot = box?.querySelector<HTMLElement>(":scope > .holdings-foot");
     if (box == null || foot == null) return;
     state.motion.stop(foot);
     if (foot.inert) return;
@@ -51,18 +50,18 @@ function useFootRide(card: RefObject<HTMLElement | null>, changeKey: string): vo
  * new places and the card eases to its new height with its last row on its edge. A change in the number of columns,
  * which the card's width brings (the sidebar sliding, a window resize), moves the boxes the same way.
  */
-export function useHoldingsMotion(
+export function useHoldingsMotion<T extends OverviewFund>(
   card: RefObject<HTMLElement | null>,
   input: {
-    readonly funds: readonly OverviewFund[];
-    readonly listedFunds: readonly OverviewFund[];
+    readonly listedFunds: readonly T[];
     readonly query: string;
-    readonly holdingsSort: HoldingsSort | null;
+    /** What the funds are ordered by. */
+    readonly order: string;
     /** A search that finds nothing says so in a note. */
     readonly nothingFound?: boolean;
   },
 ) {
-  const { listedFunds, query, holdingsSort, nothingFound = false } = input;
+  const { listedFunds, query, order, nothingFound = false } = input;
   const columns = useColumnCount(card, ".holdings-list");
   // Funds a search returned fade in; a box that stays is never faded again.
   const isins = listedFunds.map((fund) => fund.isin);
@@ -70,7 +69,7 @@ export function useHoldingsMotion(
   const list = useLeavingRows(listedFunds, (fund) => fund.isin, TIME);
   const leaving: ReadonlySet<string> = new Set(list.rows.filter((row) => row.leaving).map((row) => row.item.isin));
   const note = useLeavingRows(nothingFound ? NOTE : [], (name) => name, TIME).rows[0];
-  const change = JSON.stringify([holdingsSort, query, isins, columns]);
+  const change = JSON.stringify([order, query, isins, columns]);
   // First, because it takes the room of what leaves: the height the change ends at is then known in its first frame.
   useRowGlide(card, GLIDING_ROWS, change, Infinity, { clock: [TIME, CURVE], leaving: ".row-leaving", columns });
   useHeightGlide(card, change, Infinity, [TIME, CURVE]);
@@ -108,6 +107,6 @@ export function useSortMotion(face: RefObject<HTMLElement | null>, place: number
       timingFrom(getComputedStyle(node), TIME, CURVE),
     );
   }, [place]);
-  // Sorted as text, so the first of the list, which has no order of its own, comes before the others. The word is no amount.
-  useStepCamera(face, String(place + 1).padStart(2, "0"), WORD, false);
+  // Sorted as text, so the tenth order comes after the second. The word is no amount.
+  useStepCamera(face, String(place).padStart(2, "0"), WORD, false);
 }

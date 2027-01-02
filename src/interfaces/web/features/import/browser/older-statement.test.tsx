@@ -90,7 +90,7 @@ function button(words: string): HTMLButtonElement {
 
 /** Presses Edit, picks the statement of `date`, and waits for its panel. */
 async function edit(date: string): Promise<void> {
-  button("Edit").click();
+  button("Edit statement").click();
   await settle();
   host.querySelector<HTMLButtonElement>(`button[aria-label="Edit ${date}"]`)?.click();
   await expect.poll(() => host.querySelector("#fix-statement .statement-whole")).not.toBeNull();
@@ -229,7 +229,7 @@ it("leaves the answer in view and in focus after deleting the statement just sav
   await settle();
   await moment();
   await press(host, "Yes, delete it");
-  await expect.poll(() => document.activeElement?.textContent.trim()).toBe("Edit");
+  await expect.poll(() => document.activeElement?.textContent.trim()).toBe("Edit statement");
   expect(host.textContent).not.toContain("Your portfolio is up to date");
   const { top, bottom } = (document.activeElement as HTMLElement).getBoundingClientRect();
   expect(top).toBeGreaterThanOrEqual(0);

@@ -2,9 +2,9 @@
 import "preact/compat";
 import { render, type JSX } from "preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { date, euros } from "../../../../../../tests/fixtures/ledger-builders";
+import { euros } from "../../../../../../tests/fixtures/ledger-builders";
 import type { OverviewFund } from "../model/overview-model";
-import { HoldingsCard } from "../overview-holdings";
+import { PortfolioHoldings } from "../overview-holdings";
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
 import "../../../app/styles/typography-and-structure.css";
@@ -54,7 +54,7 @@ const funds: readonly OverviewFund[] = ["A", "B", "C", "D", "E", "F", "G", "H"].
 
 function Card(props: { readonly listed?: readonly OverviewFund[] }): JSX.Element {
   const listed = props.listed ?? funds;
-  return <HoldingsCard funds={listed} dates={[date("2026-11-15")]} held={listed} closed={[]} />;
+  return <PortfolioHoldings funds={listed} held={listed} closed={[]} />;
 }
 
 const find = (selector: string): HTMLElement => {
@@ -63,7 +63,7 @@ const find = (selector: string): HTMLElement => {
   return found;
 };
 const card = (): HTMLElement => find(".portfolio-holdings");
-const foot = (): HTMLElement => find(".recent-fund-history");
+const foot = (): HTMLElement => find(".holdings-foot");
 const fund = (letter: string): HTMLElement => {
   const found = [...host.querySelectorAll<HTMLElement>(".holdings-list > li")].find(
     (box) => box.querySelector(".holding-name")?.textContent === `Demo Fund ${letter}`,
@@ -86,7 +86,7 @@ function hold(time: number): void {
   }
 }
 async function search(text: string): Promise<void> {
-  const field = find("#fund-search") as HTMLInputElement;
+  const field = find("#holdings-search") as HTMLInputElement;
   field.value = text;
   field.dispatchEvent(new Event("input", { bubbles: true }));
   await Promise.resolve();
@@ -323,7 +323,7 @@ it("keeps the words searched for and the order when the figures change under the
   await rest();
   render(<Card listed={funds.map((entry) => ({ ...entry }))} />, host);
   await rest();
-  expect((find("#fund-search") as HTMLInputElement).value).toBe("Fund C");
+  expect((find("#holdings-search") as HTMLInputElement).value).toBe("Fund C");
   expect((find("#holdings-sort") as HTMLSelectElement).value).toBe("value:desc");
   expect(host.querySelectorAll(".holdings-list > li")).toHaveLength(1);
 });

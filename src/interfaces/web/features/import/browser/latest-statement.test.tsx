@@ -60,7 +60,7 @@ function button(words: string): HTMLButtonElement {
 
 /** Presses Edit, picks the newest statement, and waits for its panel. */
 async function openNewest(): Promise<void> {
-  button("Edit").click();
+  button("Edit statement").click();
   await settle();
   host.querySelector<HTMLButtonElement>(".fix-pick")?.click();
   await expect.poll(() => host.querySelector("#fix-statement .statement-whole")).not.toBeNull();

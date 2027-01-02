@@ -78,9 +78,9 @@ Four pages stay the home of their own subject, and this one only points to them:
 
 ## 8. Words, figures and dates
 
-- **UI-32. Words shorten before anything moves or is cut** ([Length Stages](components.md#length-stages)). Every length means the same. _Lengths swapped or stored by hand are checked; the meaning is by eye._
+- **UI-32. Words shorten before anything moves or is cut** ([Length Stages](components.md#length-stages)). Every length means the same, and as a page narrows a label never gets longer again. _Lengths swapped or stored by hand are checked, and the Holdings card is measured at every width; the rest is by eye._
 - **UI-33. Money is never shortened, clipped or cut.** _An amount in a stage is checked; clipping and cutting are by eye._
-- **UI-34. A list or group changes length together.** _By eye._
+- **UI-34. A list or group changes length together.** _Tested for the lines of the Holdings card; the rest is by eye._
 - **UI-35. An amount and its percentage stay on one line.** _By eye. SignedPair does it._
 - **UI-36. Dates are day first,** with no comma after the weekday. _By eye._
 - **UI-37. Amounts look like `12˙345,67€`.** Typing accepts a comma or a period for the decimals. _Who may write the mark is tested._

@@ -3,7 +3,7 @@ import { V, frame, text, rect, instance } from "../../file/lib.mjs";
 import { C, glass } from "../../parts/components.mjs";
 import * as D from "../../system/data.mjs";
 import { intro, tabs, demos, fundCard, fundShares, monthlyChange, monthlyReturns, fundValues } from "../sections.mjs";
-import { compareAll, keys } from "../popups.mjs";
+import { keys } from "../popups.mjs";
 import * as W from "../popup-text.mjs";
 import { portfolioAttention } from "../wrong-connect.mjs";
 import { size } from "./fund-states.mjs";
@@ -98,10 +98,7 @@ export const portfolioStates = [
     fundShares(s, inner(c), undefined, [{ ...fund("Global Equity"), latest: one }]);
     fundCard(s, { ...fund("Global Equity"), latest: one }, { width: inner(c), Name: "Demo Global Equity" });
   }]],
-  [["Half a year without a return is left out", (p, c) => monthlyReturns(p, { ...size(c), columns: 6, years: [{ year: 2026, percent: june.yearToDatePercent, until: 6 }] })], ["Where Recent fund history and Definitions end", (p, c) => {
-    const recent = card(c, p, "Recent fund history");
-    heading(recent, "Recent fund history");
-    compareAll(recent);
+  [["Half a year without a return is left out", (p, c) => monthlyReturns(p, { ...size(c), columns: 6, years: [{ year: 2026, percent: june.yearToDatePercent, until: 6 }] })], ["Where Definitions end", (p, c) => {
     const terms = card(c, p, "Definitions");
     heading(terms, "Definitions");
     const [term, meaning] = W.exact.at(-1);

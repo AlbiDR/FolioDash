@@ -57,7 +57,7 @@ it("turns every row into one thing to press once Edit is pressed", async () => {
   };
   render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28"])} actions={actions} />, host);
   const start = host.querySelector<HTMLButtonElement>(".fix-start");
-  expect(start?.textContent).toBe("Edit");
+  expect(start?.textContent).toBe("Edit statement");
   expect(host.querySelector(".fix-pick")).toBeNull();
   expect(host.querySelector(".saved-statements-list button")).toBeNull();
   start?.click();
@@ -81,6 +81,6 @@ it("keeps no Replace or delete control on the rows", () => {
   render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28"])} actions={actions} />, host);
   expect(host.querySelectorAll(".saved-statements-list button, .saved-statements-list input")).toHaveLength(0);
   const words = [...host.querySelectorAll("button")].map((each) => each.textContent.trim());
-  expect(words.filter((each) => each !== "")).toEqual(["Edit"]);
+  expect(words.filter((each) => each !== "")).toEqual(["Edit statement"]);
   expect(host.textContent).not.toContain("Replace");
 });

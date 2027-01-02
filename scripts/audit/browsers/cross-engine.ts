@@ -320,7 +320,7 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
         scrollTo({ top: 0, behavior: "instant" });
       });
     }
-    const search = page.locator("#fund-search");
+    const search = page.locator("#holdings-search");
     if ((await search.count()) > 0 && (await search.isVisible())) {
       const rowsSelector = ".holdings-list > li";
       const visibleRows = async (): Promise<number> =>

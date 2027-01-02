@@ -127,7 +127,8 @@ export function statesPage() {
     row(name, STATES.map((state) => (cell) => demoChoice(cell, "A completely different set", { chosen, state, width: 144 })));
   const fund = { Name: "Global Equity", ISIN: "XSDEMOEQ0008", Value: "25˙185,81€", Return: "+43,02%", Gain: "+7˙575,81€", "Net invested": "17˙610,00€", Share: "21,81%" };
   head(324, STATES);
-  row("Fund card", STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Interaction: i, ...fund })), 324);
+  for (const [name, Form] of [["Fund card", "Closed up"], ["Fund card, open", "Open"]])
+    row(name, STATES.map((i) => (cell) => instance(cell, C["Fund card"], { Result: "Gain", Form, Interaction: i, ...fund })), 324);
   add("node.set", { ids: [ref(s)], width: 1900 });
   return [s];
 }

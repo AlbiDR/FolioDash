@@ -22,7 +22,7 @@ import { returnsYears } from "./model/returns-grid";
 import { AnalysisSection } from "./overview-analysis";
 import { AboutDataCard } from "./about-data-card";
 import { PortfolioValueCard } from "./cards/portfolio-value-card";
-import { HoldingsCard } from "./overview-holdings";
+import { PortfolioHoldings } from "./overview-holdings";
 import "./portfolio-feedback.css";
 import { ShowWhen } from "../../shared/ui/show-when";
 import { ScreenIntro } from "../../presentation/screen-intro";
@@ -203,7 +203,7 @@ export function OverviewView(props: {
         </ChartOffer.Provider>
       </div>
 
-      <HoldingsCard funds={funds} dates={dates} held={held} closed={d.closed} />
+      <PortfolioHoldings funds={funds} held={held} closed={d.closed} />
 
       {settled && (
         <>

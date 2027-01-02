@@ -160,7 +160,7 @@ export function savedDayText(date: IsoDate, ledger: LedgerState, cadence: Statem
     month ? snapshot.date.slice(0, 7) === date.slice(0, 7) : snapshot.date === date,
   );
   return known
-    ? `You already have a statement for this ${month ? "month" : "day"}. To correct it, press "Edit" under Saved statements.`
+    ? `You already have a statement for this ${month ? "month" : "day"}. To correct it, press "Edit statement" under Saved statements.`
     : month
       ? `It is older than your latest statement, of ${formatDateLong(latest)}. Connect your Google Sheet to add older ones.`
       : null;

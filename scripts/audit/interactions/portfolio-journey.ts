@@ -251,12 +251,12 @@ export async function portfolioJourney({
   );
   // The boxes fit their card: nothing sideways, and no name or figure is clipped at a box edge.
   await check(
-    "(()=>{const list=document.querySelector('.holdings-list');return getComputedStyle(list).display==='grid'&&list.scrollWidth<=list.clientWidth+1&&[...list.querySelectorAll('.holding-fact, .holding-value, .holding-headline')].every(part=>part.scrollWidth<=part.clientWidth+1)})()",
+    "(()=>{const list=document.querySelector('.holdings-list');return getComputedStyle(list).display==='grid'&&list.scrollWidth<=list.clientWidth+1&&[...list.querySelectorAll('.holding-fact, .holding-value, .holding-gain')].every(part=>part.scrollWidth<=part.clientWidth+1)})()",
     "no holdings figure is clipped by its box or the card edge",
   );
   // Holdings sort, from the one control: a choice sorts, the order is announced, and the default order comes back.
   await evaluate(
-    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-headline').lastElementChild.textContent.replace('Gain percent','').replace('+','').replace('\\u2212','-').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
+    "window.auditHoldingNames=()=>[...document.querySelectorAll('.holdings-list .holding-name')].map(a=>a.textContent);window.auditSort=value=>{const select=document.getElementById('holdings-sort');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))};window.auditPercents=()=>[...document.querySelectorAll('.holdings-list > li:not(.row-leaving)')].filter(li=>!li.textContent.includes('Closed \\u00b7')).map(li=>parseFloat(li.querySelector('.holding-gain').lastElementChild.textContent.replace('+','').replace('\\u2212','-').replace(/\\./g,'').replace(',','.').replace(/[^0-9.\\-]/g,'')))",
   );
   await evaluate("window.auditDefaultOrder=window.auditHoldingNames().join('|')");
   await evaluate("window.auditSort('gainPercent:desc')");

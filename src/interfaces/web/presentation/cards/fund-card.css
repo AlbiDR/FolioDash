@@ -27,27 +27,27 @@
   color: inherit;
   text-decoration: none;
 }
-.holding .amount {
+/* A signed amount keeps a room of its own elsewhere (controls-and-charts.css); here its column does. */
+.fund-card .holding .amount {
   min-width: 0;
   max-width: 100%;
   text-align: inherit;
 }
-/* The names on the left, the value over the return on the right. */
+/* Two rows that do not share their columns, so a wide gain never squeezes the name: the name and the value, then what names
+ * the fund closer and its total gain. */
 .holding-top {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.holding-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   column-gap: var(--space-3);
 }
-.holding-id,
-.holding-headline {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.holding-headline {
-  justify-items: end;
+.holding-row:has(> .holding-gain) {
+  column-gap: var(--space-2);
 }
 .holding-name,
 .holding-value {
@@ -58,10 +58,13 @@
 .holding-name {
   overflow-wrap: anywhere;
 }
-.holding-return {
+.holding-gain {
+  display: flex;
+  gap: var(--space-2);
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
+  white-space: nowrap;
 }
 .holding-meta {
   display: block;
@@ -70,15 +73,48 @@
   font-weight: var(--weight-regular);
   line-height: var(--leading-title);
 }
+.holding-row > .holding-isin {
+  align-self: center;
+  min-width: 0;
+}
 /* A dash is no figure: it is as quiet as a label. */
 .holding .missing-value {
   color: var(--color-muted);
 }
-/* Gain, Net invested and Share, with the chevron at the right end. The two amounts share the width and each is at least as
- * wide as its figure, so the labels line up across cards and an amount never breaks (maintainer report, 2026-12-13). */
+/* The lines of a page's own (`lines`): the amounts and the percentages each on an edge of their own, the same in every card. */
+.holding:has(> .fund-lines) {
+  grid-template-rows: auto 1fr auto;
+}
+.fund-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.25rem, max-content) minmax(3.875rem, max-content);
+  gap: var(--space-2);
+  align-content: start;
+  padding-top: var(--space-2-5);
+  border-top: 1px solid var(--edge-divider);
+  font-size: var(--text-small);
+  line-height: var(--leading-title);
+}
+.fund-line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.fund-card .fund-line > :not(:first-child) {
+  text-align: end;
+}
+.fund-line[data-lead] {
+  font-weight: var(--weight-semibold);
+}
+.fund-line[data-none] {
+  color: var(--color-muted);
+}
+/* Net invested and Share, with the chevron at the right end. The amount is at least as wide as its figure, so it never breaks
+ * (maintainer report, 2026-12-13). */
 .holding-detail {
   display: grid;
-  grid-template-columns: repeat(2, minmax(min-content, 1fr)) minmax(4.25rem, max-content) 1rem;
+  grid-template-columns: minmax(min-content, 1fr) minmax(4.25rem, max-content) 1rem;
   align-items: center;
   column-gap: var(--space-1);
   padding-top: var(--space-2-5);
@@ -96,7 +132,7 @@
   gap: var(--space-1);
   min-width: 0;
 }
-.holding-detail .amount {
+.fund-card .holding-detail .amount {
   min-width: max-content;
   max-width: none;
   white-space: nowrap;
@@ -130,21 +166,23 @@
   box-shadow: 0 0 0 1px var(--color-on-hero);
 }
 
-/* The compression ladder, by the card's own width: the chevron goes first, since the whole card is the link; then two
- * facts with Share under them, then a list with the label on the left and the figure on the right. Money keeps its size
- * and is never clipped. */
+/* The compression ladder, by the card's own width: the chevron goes first, since the whole card is the link; then the ISIN
+ * beside a gain, which the fund's own page shows; then the facts become a list with the label on the left and the figure on
+ * the right. Money keeps its size and is never clipped. */
 @container holding-box (max-width: 18.25rem) {
   .holding-detail {
-    grid-template-columns: repeat(2, minmax(min-content, 1fr)) minmax(4.25rem, max-content);
+    grid-template-columns: minmax(min-content, 1fr) minmax(4.25rem, max-content);
   }
   .holding-detail > svg {
     display: none;
   }
 }
-@container holding-box (max-width: 17rem) {
-  .holding-detail {
-    grid-template-columns: repeat(2, minmax(min-content, 1fr));
-    row-gap: var(--space-2);
+@container holding-box (max-width: 17.5rem) {
+  .holding-row:has(> .holding-gain) {
+    --length-stage: shortest;
+  }
+  .holding-row:has(> .holding-gain) .holding-isin-alone {
+    display: none;
   }
 }
 @container holding-box (max-width: 13rem) {

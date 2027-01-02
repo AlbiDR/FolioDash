@@ -141,7 +141,7 @@ it("sends a correction of an earlier amount to Edit, once money is said to have 
   show([ACCOUNT]);
   expect(host.textContent).not.toContain("under Saved statements");
   await press(host, "Yes, I bought or sold");
-  expect(host.textContent).toContain('Press "Edit" under Saved statements.');
+  expect(host.textContent).toContain('Press "Edit statement" under Saved statements.');
 });
 
 it("asks also when the amount cannot be read, and says so", () => {

@@ -109,7 +109,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   text(words, `${HISTORY.length < IN_YEAR.length ? `${HISTORY.length} of ${IN_YEAR.length}` : IN_YEAR.length} statements in ${YEAR}`, "caption/regular", "color/muted");
   const tools = frame(head, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
   instance(tools, C["Select field"], { Interaction: "Rest", Value: YEAR }, { width: 112 });
-  instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit" }, { width: phone ? 222 : 160, height: 48 });
+  instance(tools, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: picking ? "Cancel" : "Edit statement" }, { width: phone ? 222 : 160, height: 48 });
   if (picking) {
     const guide = frame(s, { name: "Guide", layout: "v", gap: "space/1", pad: ["space/3", "space/3"], radius: "shape/md", sizingH: "fill", fill: "color/surface", stroke: "color/accent" });
     text(guide, "Pick a statement", "small/semibold", "color/text", { fill: true });

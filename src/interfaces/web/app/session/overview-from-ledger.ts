@@ -1,5 +1,6 @@
 import { TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../presentation/figures/gain-names";
 import { fullWords } from "../../shared/ui/words/length-stages";
+import { type FundEntry, fundEntries, fundEntryTotals } from "../../../../core/portfolio/entries/fund-entries";
 import { type LedgerState, cashUnmoved } from "../../../../core/portfolio/ledger";
 import {
   type StatementUnits,
@@ -22,6 +23,7 @@ import { type DatedHistory, newestDay, upToNewest } from "../../../../core/portf
 import { computePeriodCloseMetrics, computeYearTotals } from "../../../../core/portfolio/period-close";
 import { calendarMonths, reportingMonths } from "../../../../core/statements/statement-labels";
 import { type IsoDate, dayNumber, monthStart } from "../../../../core/values/iso-date";
+import { groupBy } from "../../../../core/values/collections";
 import type { EuroCents } from "../../../../core/values/money";
 import type {
   OverviewFund,
@@ -213,7 +215,10 @@ export function overviewFromLedger(
         ];
 
   const nowMonthOf = new Map(current.state.snapshots.map(({ date }, index) => [date, current.months[index]]));
-  const nowRows = monthsOf(state, currentRows, nowMonthOf, current.added);
+  const entries = groupBy(fundEntries(state), ({ isin }) => isin);
+  const nowRows = monthsOf(state, currentRows, nowMonthOf, current.added, (isin, { period }) =>
+    (entries.get(isin) ?? []).filter((entry) => entry.month === period),
+  );
   // A month is over once its last day is known: by a statement, or by a price for every fund.
   const running =
     latest !== undefined && (!isMonthEnd(latest.date) || (newest !== null && newest.priced < newest.held));
@@ -242,7 +247,13 @@ export function overviewFromLedger(
             yearTotals: computeYearTotals(current.state, currentRows, current.months),
             headline: headlineOf(nowRows, running),
           },
-    statementMonths: monthsOf(state, months, new Map(dates.map((date, index) => [date, calendar[index]])), new Map()),
+    statementMonths: monthsOf(
+      state,
+      months,
+      new Map(dates.map((date, index) => [date, calendar[index]])),
+      new Map(),
+      (isin, { date }) => (entries.get(isin) ?? []).filter((entry) => entry.date === date),
+    ),
     estimated: metrics.some((entry) => entry.estimated),
   };
 }
@@ -253,6 +264,7 @@ function monthsOf(
   rows: readonly StatementMetrics[],
   monthOf: ReadonlyMap<IsoDate | undefined, number | undefined>,
   added: DatedHistory["added"],
+  entriesOf: (isin: string, row: Pick<OverviewMonth, "date" | "period">) => readonly FundEntry[],
 ): OverviewMonth[] {
   const periodOf = (date: IsoDate): IsoDate => {
     const month = monthOf.get(date);
@@ -289,6 +301,7 @@ function monthsOf(
               monthlyGain: point.monthlyGain,
               monthlyGainPercent: point.monthlyGainPercent,
               point,
+              money: fundEntryTotals(entriesOf(fund.isin, { date: entry.date, period: periodOf(entry.date) })),
             },
           ];
     }),

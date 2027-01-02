@@ -38,7 +38,7 @@ import "../styles/dialogs.css";
 import "../../features/overview/styles/statement-history.css";
 import "../../presentation/statement-fix/statement-fix.css";
 
-// Editing from Month by month: a fund of the statement shown is picked on the Funds card. And what the panel says of a fund
+// Editing from Month by month: a fund of the statement shown is picked on the Holdings card. And what the panel says of a fund
 // that cannot be taken off.
 afterEach(clear);
 
@@ -75,12 +75,12 @@ it("says why a fund stays: under the answers on the newest statement, before the
 
 const picks = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>(".month-funds-card .fix-pick")];
 
-it("picks a fund of the statement shown from the Funds card, sold ones too, and Cancel puts the links back", async () => {
+it("picks a fund of the statement shown from the Holdings card, sold ones too, and Cancel puts the links back", async () => {
   show("months", A);
-  expect(find(".fix-start").closest(".card")?.querySelector("h2")?.textContent).toBe("Funds");
+  expect(find(".fix-start").closest(".card")?.querySelector("h2")?.textContent).toBe("March holdings");
   expect(host.querySelectorAll(".month-summary .fix-start")).toHaveLength(0);
   expect(picks()).toHaveLength(0);
-  await press("Edit");
+  await press("Edit statement");
   await vi.waitFor(() => {
     expect(find(".month-funds-card").textContent).toContain("Pick a fund");
   });
@@ -113,7 +113,7 @@ it("lists every fund the panel can edit, on every statement", async () => {
   }
 });
 
-it("gives focus back to the picked fund, and to Edit once a change is saved, with the word on the Funds card", async () => {
+it("gives focus back to the picked fund, and to Edit once a change is saved, with the word on the Holdings card", async () => {
   const { now } = show("months", B);
   await open("months", MARCH, B);
   find("#fix-statement .detail-dialog-close").click();
@@ -158,7 +158,7 @@ it("edits the month's own last statement, not an early one of the next month, an
     ["2026-03-31", "2 March 2026"],
   ] as const) {
     await choose(".statement-field select", end);
-    await press("Edit");
+    await press("Edit statement");
     await vi.waitFor(() => {
       expect(said()).toMatch(new RegExp(`Statement of 0?${statement}`, "u"));
     });

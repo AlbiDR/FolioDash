@@ -175,7 +175,7 @@ it("the saved statements leave for the values, and come back", async () => {
 });
 
 it("a correction closes with what it said", async () => {
-  await go("Edit");
+  await go("Edit statement");
   find(".fix-pick").click();
   await expect.poll(() => host.querySelector("#fix-new-file")).not.toBeNull();
   const chosen = new DataTransfer();

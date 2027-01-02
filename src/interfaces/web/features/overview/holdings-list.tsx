@@ -2,16 +2,19 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import type { OverviewFund } from "./model/overview-model";
 import type { FundColor } from "../../presentation/fund-color";
-import { FundCard } from "../../presentation/cards/fund-card";
+import { FundCard, type FundCardLines } from "../../presentation/cards/fund-card";
 import { usePointing } from "../../shared/hooks/use-pointing";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
+
+/** A fund in a list, with the lines its page gives it. */
+export type ListedFund = OverviewFund & { readonly lines?: FundCardLines | undefined };
 
 /**
  * The funds as raised cards (FundCard), in as many columns as the card they lie on holds. It says which of them arrive,
  * stay or leave, and which one is pointed at; the cards draw themselves.
  */
 export function HoldingsList(props: {
-  readonly funds: readonly OverviewFund[];
+  readonly funds: readonly ListedFund[];
   /** Each fund's color by ISIN (model/fund-colors.ts), for the Share key. */
   readonly colors: ReadonlyMap<string, FundColor>;
   /** Funds that were not listed before this render: only they fade in, so a search never re-fades the rows that stay. */

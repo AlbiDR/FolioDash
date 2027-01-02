@@ -659,3 +659,23 @@ Considered first: FolioDash's own `RangeSelector` with its `ChoiceThumb`, which 
 - **One default instead of 45 rules (owner).** Digits of one width were set in 37 stylesheets, so the amount boxes outside Expenses, the month counter and the chart axes had been missed. `font-variant-numeric: tabular-nums` now stands once, on the root in `shared/tokens.css`, and the browser's own controls inherit it.
 - **The hyphen.** Inter's tabular figures also draw a hyphen as wide as a digit, so a name read "Small - Cap". Names were first kept out of the setting; now the bundled font leaves the hyphen out, with the raised one it draws between capitals and digits (`scripts/artifacts/text-hyphen.ts`, `npm run build:text-font`), so nothing needs an exception. Run it again after the font is replaced. The minus sign is another character and keeps the width of a digit.
 - **Month labels under the bars** stand 6px apart, not 8px, because their years are a little wider: a phone still names every month it named.
+
+## One Holdings card (2027-01-02)
+
+The owner saw two cards of funds, Holdings on Portfolio and Funds on Month by month, that did the same in different code. They are one component now, `HoldingsCard` (`features/overview/holdings-card.tsx`), and a page gives it only what it has: its funds, its orders, its tools and the lines its cards open with.
+
+- **The same everywhere:** the title with its count, Sort, the search, the share bar right above the funds, the cards, the row at the end and all motion. A month had no search, no sort and no share bar before.
+- **Closed up and open.** A fund's card (`FundCard`) is closed up on Portfolio: the total gain, amount and percentage, under the value, then Net invested and Share. A month gives it lines and it opens: the change of the month, the total gain, and the money that moved. The gain is said once in either form. The money line is there at 0,00€ too, quietly, so every card is as high and the figures of all cards line up.
+- **When there is a search.** Once the rows and the columns of the funds add up to six, and never before a third row: from five funds in one column, seven in two or three, nine in four. It counts every fund ever held, so it never comes and goes with the month. It stays while it holds words; when it goes while it is used, the focus moves to the card's title.
+- **The title names the month:** "January holdings", then "Jan holdings", then "Holdings".
+- **Two orders by the month,** by amount and by percentage. The amount waits while amounts are hidden, because an order says which hidden amount is larger.
+- **Sold earlier.** A fund sold before the month stands behind "2 closed earlier". A search looks through it, and Edit lists it where its statement does.
+- **Edit statement, then Edit.** The shared button (`FixButton`) got two lengths, on all three cards that have it. No pencil (owner, again). On the Holdings card it is as high as Sort, stands before it, and keeps its width when it says Cancel.
+- **One line under the title while editing:** "Statement of 15 December 2026 · 8 held · 2 closed", then "15 Dec 2026", then without "Statement of". It broke onto a second row on a phone.
+- **Recent fund history is gone** from Portfolio (owner): a fund's page and Month by month say the same with more. Its place has a row to Month by month.
+- **One title size.** A smaller title on the narrowest phones let the long words fit again below the width where they had turned short, so they came back. The size is one at every width.
+- **How wide an amount is** on a fund's card no longer depends on the order in which stylesheets load.
+
+Reference considered: none new. The card, its list, the search and the share bar are FolioDash's own and were merged, not redesigned. The question about a fund on Import looks alike but holds a state at its right side and no figures, so it stays a card of its own.
+
+Checked with the synthetic demo in Chromium, WebKit and Firefox: the words at every second pixel from 720 to 288, no sideways spill, the edges of the amounts shown and hidden. A physical phone, a screen reader and real Google data were not tried.

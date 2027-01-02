@@ -261,14 +261,21 @@ export function performance(parent, { width, pad, chartHeight, box, menu = false
 /** The held funds by their share, or the funds given. pointed: the fund under the pointer, whose piece stands out while the others step back. */
 export const fundShares = (parent, inner, pointed, funds = D.held, pinned = false) => shareBar(parent, "Share bar", funds.map((f) => [f.name, D.fundColor(f), f.latest.value]), inner, pointed, pinned);
 
-/** One fund's card, from the demo's own figures. fullName: the bank's name, when it differs from the one shown. */
-export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = false, ...props }) {
+/** One fund's card, from the demo's own figures. fullName: the bank's name, when it differs from the one shown. lines: the page's own, which open it: what changed, its amount and percentage, and the money that moved. */
+export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = false, lines, ...props }) {
   const l = f.latest, shut = f.status === "closed", money = (cents, sign) => (hidden ? D.hide(sign ? cents : 0) : D.eur(cents, sign));
-  const i = instance(parent, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Interaction: state, Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: money(l.value),
+  const i = instance(parent, C["Fund card"], { Result: l.gain >= 0 ? "Gain" : "Loss", Form: lines ? "Open" : "Closed up", Interaction: state, Name: f.name, ISIN: (shut ? "Closed · " : "") + f.isin, Value: money(l.value),
     Return: D.pct(l.gainPercent), Gain: money(l.gain, true), "Net invested": money(shut ? l.totalInvested : l.netInvested), Share: shut ? "-" : D.pct(l.share, false), ...(fullName ? { "Has full name": true, "Full name": fullName } : {}), ...props }, { width });
   if (shut) { fix(i, { name: "Swatch" }, { visible: false }); fix(i, { type: "TEXT", text: "Net invested" }, { characters: "Total invested" }); }
   else fix(i, { name: "Swatch" }, { fill: V(D.fundColor(f)) });
-  if (fullName) fix(i, { name: "Full name", type: "TEXT" }, { width: width - 34 - 12 - 96 }); // what the figures on its right leave
+  if (lines) {
+    const tone = V(lines.cents === null ? "color/muted" : lines.cents < 0 ? "color/loss" : "color/gain");
+    add("instance.setProperties", { ids: [ref(i)], properties: { "Change name": lines.words, Change: lines.cents === null ? "-" : money(lines.cents, true), "Change percent": lines.percent === null ? "-" : D.pct(lines.percent),
+      "Money name": lines.money < 0 ? "You received" : "You paid", Money: money(Math.abs(lines.money)) } });
+    if (D.pct(l.gainPercent).length > 7) for (const name of ["Change percent", "Return", "No percentage"]) fix(i, { name, type: "TEXT" }, { width: 72 }); // a longer percentage widens its column in this card
+    for (const name of ["Change value", "Change percent"]) fix(i, { name, type: "TEXT" }, { fill: tone });
+    if (lines.money !== 0) fix(i, { name: "Money value", type: "TEXT" }, { fill: V("color/text") }); // nothing moved is said quietly
+  }
   if (l.share === 1) fix(i, { name: "Share", type: "FRAME" }, { width: 80 }); // 100,00% is the one share with three digits before the comma
   if (hidden) {
     quiet(i, "Value"); // every layer with Value in its name
@@ -277,29 +284,39 @@ export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = 
   return i;
 }
 
-export function holdings(parent, { width, pad, columns }) {
-  const s = sheet(parent, "Holdings", { pad });
+/**
+ * The one Holdings card, on Portfolio and in a month. title and count: what it says of the funds. tools: what stands before Sort. notes: what a tool says, above
+ * the search. lines(fund): the page's own lines, which open its cards. foot: the row that ends it. picking: a press picks a fund and leads nowhere else.
+ */
+export function holdings(parent, { width, pad, columns, box, title: words = "Holdings", count = `${D.held.length} held · ${D.model.funds.length - D.held.length} closed`, funds = D.fundsInOrder, tools, notes, lines, picking = false, foot = ["Month by month"] }) {
+  const s = sheet(parent, "Holdings", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
-  const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "min" });
-  const count = frame(head, { name: "Names", layout: "v", gap: "space/0", sizingH: "hug" });
-  title(frame(count, { name: "Heading line", layout: "h", h: 36, sizingH: "hug" }), "Holdings"); // as tall as the button it shares a line with
-  text(count, `${D.held.length} held · ${D.model.funds.length - D.held.length} closed`, "small/regular", "color/muted");
-  instance(head, C["Sort control"], { Value: "Default" });
-  fundShares(s, inner);
+  const head = frame(s, { name: "Head", layout: "v", gap: "space/0" }); // the count has a row of its own, so a long one never pushes the tools
+  const top = frame(head, { name: "Heading and tools", layout: "h", main: "spaceBetween", cross: "min" });
+  title(frame(top, { name: "Heading line", layout: "h", h: 36, sizingH: "hug" }), words); // as tall as the button it shares a line with
+  text(head, count, "small/regular", "color/muted", { fill: true });
+  const controls = frame(top, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
+  tools?.(controls);
+  const sort = instance(controls, C["Sort control"], { Value: "Default" });
+  if (columns === 1) fix(sort, { name: "Value", type: "TEXT" }, { visible: false }); // its short length says nothing before an order is chosen
+  notes?.(s);
   const find = frame(s, { name: "Find", layout: "v", gap: "space/2" });
   text(find, "Find a fund", "small/semibold", "color/text");
   const line_ = frame(find, { name: "Search line", layout: "h", gap: "space/3" });
   instance(line_, C["Search field"], { Placeholder: "Name or ISIN" }, { sizingH: "fill" });
   instance(line_, C.Link, { Kind: "Action", Interaction: "Disabled", Label: "Clear search" }); // nothing to clear yet
+  fundShares(s, inner); // right above the funds it sums up
   const gap = space["space/2-5"], width1 = (inner - (columns - 1) * gap) / columns;
   const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
-  for (let r = 0; r < D.fundsInOrder.length; r += columns) {
+  for (let r = 0; r < funds.length; r += columns) {
     const row = frame(grid, { name: "Fund row", layout: "h", gap: "space/2-5", cross: "min" });
-    for (const f of D.fundsInOrder.slice(r, r + columns)) {
-      fundCard(row, f, { width: width1 });
+    for (const f of funds.slice(r, r + columns)) {
+      const i = fundCard(row, f, { width: width1, lines: lines?.(f) });
+      if (picking) fix(i, { name: "Icon/chevron" }, { opacity: 0 }); // it leads to the fund's page, where no press goes meanwhile
     }
   }
-  disclosure(s, "Recent fund history");
+  if (foot) instance(s, C["Disclosure row"], { Label: foot[0], ...(foot[1] ? { Chevron: foot[1] } : {}) }, { sizingH: "fill" });
+  return s;
 }
 
 /** The masked figures of an instance go quiet, as everywhere off the deep card. */

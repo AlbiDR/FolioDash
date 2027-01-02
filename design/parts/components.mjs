@@ -204,35 +204,57 @@ export function components() {
   })), 2);
   prop("Figure", vc.figure); prop("Meta", vc.meta);
 
-  // Fund card: tappable, so raised
-  const fields = ["Name", "ISIN", "Value", "Return", "Gain", "Net invested", "Share"];
-  const slot = Object.fromEntries(fields.map((n) => [n, []])), fullNames = [];
-  set("Fund card", each(["Gain", "Loss"]).map(([result, state]) => {
+  // Fund card: tappable, so raised. Closed up, its total gain stands under its value; open, a page's own lines stand in the middle with the total gain among them.
+  const fields = ["Name", "ISIN", "Value", "Gain", "Return", "Net invested", "Share"], lineFields = ["Change name", "Change", "Change percent", "Money name", "Money"];
+  const slot = Object.fromEntries([...fields, ...lineFields].map((n) => [n, []])), fullNames = [];
+  set("Fund card", ["Closed up", "Open"].flatMap((form) => each(["Gain", "Loss"]).map(([result, state]) => {
     const gain = result === "Gain", c = gain ? "color/gain" : "color/loss"; // two real funds of the sample, each with all of its own figures
-    const f = control(null, "surface", state, { name: `Result=${result}, Interaction=${state}`, w: 324, layout: "v", gap: "space/2-5", pad: "space/3", radius: "shape/md" });
-    const top = frame(f, { name: "Head", layout: "h", main: "spaceBetween", cross: "min" });
-    const l = frame(top, { name: "Identity", layout: "v", sizingH: "hug", gap: "space/1" });
-    const r = frame(top, { name: "Worth", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
-    slot.Name.push(text(l, gain ? "Global Equity" : "Emerging Markets", "body/semibold", "color/text", { name: "Name" }));
-    fullNames.push(text(l, gain ? "Demo Global Equity Fund, Class R Accumulating" : "Demo Emerging Markets Fund, Class R Accumulating", "caption/regular", "color/muted", { name: "Full name", w: 160 })); // the bank's own name, when the fund goes by a shorter one
-    slot.ISIN.push(text(l, gain ? "XSDEMOEQ0008" : "XSDEMOEM0002", "caption/regular", "color/muted", { name: "ISIN" }));
-    slot.Value.push(text(r, gain ? "25˙185,81€" : "37˙908,12€", "body/semibold", "color/text", { name: "Value" }));
-    slot.Return.push(text(r, gain ? "+43,02%" : "−4,03%", "small/semibold", c, { name: "Return" }));
-    rect(f, { name: "Divider", fill: "edge/divider", w: 292, h: 1, sizingH: "fill" });
-    const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" }); // the two amounts share the width, so a longer one has room
-    for (const [label, key, color] of [["Gain", "Gain", c], ["Net invested", "Net invested", "color/text"], ["Share", "Share", "color/text"]]) {
-      const g = frame(bottom, { name: label, layout: "v", gap: "space/1", ...(label === "Share" ? { sizingH: "fixed", w: 68 } : {}) });
-      text(g, label, "caption/regular", "color/muted");
-      if (label === "Share") {
-        const s = frame(g, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
-        rect(s, { name: "Swatch", fill: gain ? "fund/1" : "fund/2", w: 8, h: 8, radius: "shape/full" });
-        slot[key].push(text(s, gain ? "21,81%" : "32,83%", "small/semibold", color, { name: "Share value" }));
-      } else slot[key].push(text(g, label === "Gain" ? (gain ? "+7˙575,81€" : "−1˙591,88€") : gain ? "17˙610,00€" : "39˙500,00€", "small/semibold", color, { name: label + " value" }));
+    const f = control(null, "surface", state, { name: `Result=${result}, Form=${form}, Interaction=${state}`, w: 324, layout: "v", gap: "space/2-5", pad: "space/3", radius: "shape/md" });
+    const top = frame(f, { name: "Head", layout: "v", gap: "space/1" });
+    const row = (name, gap) => frame(top, { name, layout: "h", gap, main: "spaceBetween", cross: "min" });
+    const first = row("Name and value", "space/3");
+    slot.Name.push(text(first, gain ? "Global Equity" : "Emerging Markets", "body/semibold", "color/text", { name: "Name" }));
+    slot.Value.push(text(first, gain ? "25˙185,81€" : "37˙908,12€", "body/semibold", "color/text", { name: "Value" }));
+    fullNames.push(text(top, gain ? "Demo Global Equity Fund, Class R Accumulating" : "Demo Emerging Markets Fund, Class R Accumulating", "caption/regular", "color/muted", { name: "Full name", fill: true })); // the bank's own name, when the fund goes by a shorter one
+    const second = row("ISIN and gain", "space/2");
+    slot.ISIN.push(text(second, gain ? "XSDEMOEQ0008" : "XSDEMOEM0002", "caption/regular", "color/muted", { name: "ISIN" }));
+    const total = [gain ? "+7˙575,81€" : "−1˙591,88€", gain ? "+43,02%" : "−4,03%"];
+    const divider = () => rect(f, { name: "Divider", fill: "edge/divider", w: 292, h: 1, sizingH: "fill" });
+    if (form === "Closed up") {
+      const pair = frame(second, { name: "Total gain", layout: "h", gap: "space/2", sizingH: "hug" });
+      slot.Gain.push(text(pair, total[0], "small/semibold", c, { name: "Gain value" }));
+      slot.Return.push(text(pair, total[1], "small/semibold", c, { name: "Return" }));
+    } else {
+      divider();
+      const lines = frame(f, { name: "Lines", layout: "v", gap: "space/2" });
+      const line = (name, words, style) => {
+        const l = frame(lines, { name, layout: "h", gap: "space/2", cross: "center" });
+        const label = text(l, words, "caption/regular", "color/muted", { name: name + " name", fill: true });
+        const figure = (s, n, w, color) => text(l, s, style, color, { name: n, w, align: "right" });
+        return { label, figure };
+      };
+      const change = line("Change", "Month so far", "small/semibold"), sum = line("Total gain", "Total gain", "small/regular"), money = line("Money", "You paid", "small/regular");
+      const up = gain ? ["−6,12€", "−0,02%", "color/loss"] : ["+197,60€", "+0,52%", "color/gain"]; // what the month did is not what the fund did
+      slot["Change name"].push(change.label);
+      slot.Change.push(change.figure(up[0], "Change value", 84, up[2])); slot["Change percent"].push(change.figure(up[1], "Change percent", 64, up[2]));
+      slot.Gain.push(sum.figure(total[0], "Gain value", 84, c)); slot.Return.push(sum.figure(total[1], "Return", 64, c));
+      slot["Money name"].push(money.label);
+      slot.Money.push(money.figure("0,00€", "Money value", 84, "color/muted")); money.figure(" ", "No percentage", 64, "color/muted"); // the empty column keeps its place
     }
+    divider();
+    const bottom = frame(f, { name: "Figures", layout: "h", gap: "space/1" });
+    const invested = frame(bottom, { name: "Net invested", layout: "v", gap: "space/1" });
+    text(invested, "Net invested", "caption/regular", "color/muted");
+    slot["Net invested"].push(text(invested, gain ? "17˙610,00€" : "39˙500,00€", "small/semibold", "color/text", { name: "Net invested value" }));
+    const share = frame(bottom, { name: "Share", layout: "v", gap: "space/1", sizingH: "fixed", w: 68 });
+    text(share, "Share", "caption/regular", "color/muted");
+    const s = frame(share, { name: "Share line", layout: "h", gap: "space/1", sizingH: "hug" });
+    rect(s, { name: "Swatch", fill: gain ? "fund/1" : "fund/2", w: 8, h: 8, radius: "shape/full" });
+    slot.Share.push(text(s, gain ? "21,81%" : "32,83%", "small/semibold", "color/text", { name: "Share value" }));
     icon(bottom, "chevron", "size/icon-small", "color/muted");
     return f;
-  }));
-  fields.forEach((n) => prop(n, slot[n]));
+  })));
+  [...fields, ...lineFields].forEach((n) => prop(n, slot[n]));
   prop("Full name", fullNames); optional("Has full name", fullNames);
 
   // Month cell: eight strengths of the same two hues, the same eight with a thin line around the month in progress, plus empty

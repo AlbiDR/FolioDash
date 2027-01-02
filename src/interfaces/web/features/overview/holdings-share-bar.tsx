@@ -4,7 +4,7 @@ import { fundClass, fundStyle } from "../../presentation/fund-color";
 import type { ShareSegment } from "./model/share-segments";
 
 /**
- * The Holdings share bar (portfolio-mobile-redesign.md, Holdings): one segment per held fund, as wide as the fund's
+ * The Holdings share bar (portfolio-mobile-redesign.md, Holdings): one segment per fund, as wide as the fund's
  * share and in the fund's own colour, directly under the card's header. It replaces the Allocation ring. It is a
  * picture of what each fund's Share figure already says, so it is hidden from assistive technology; the exact shares
  * are in every fund's own row. The segments fill in from the left on arrival, and the one whose fund is being pointed at
@@ -19,8 +19,8 @@ export function HoldingsShareBar(props: {
   return (
     <PinnedShareBar
       class="holdings-share"
-      // A sold fund has no piece, so pointing at it dims none.
-      pointing={props.segments.some((segment) => segment.isin === props.pointed)}
+      // A fund that is not held has a piece of no width, so pointing at it dims none.
+      pointing={props.segments.some((segment) => segment.isin === props.pointed && segment.share > 0)}
       segments={props.segments.map((segment) => ({
         key: segment.isin,
         share: segment.share,

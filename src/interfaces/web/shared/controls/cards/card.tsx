@@ -48,6 +48,7 @@ export function Card({
   ref,
   children,
   title,
+  titleBeside,
   titleId,
   level,
   focusable,
@@ -63,7 +64,19 @@ export function Card({
 }: CardProps): JSX.Element {
   // Drawn as one element type for the types' sake; the tag is still the one asked for.
   const Element = Root as "div";
-  const header = { titleId, level, focusable, titleRef, titleClass, eyebrow, subtitle, spoken, quietAtFirst, state };
+  const header = {
+    titleBeside,
+    titleId,
+    level,
+    focusable,
+    titleRef,
+    titleClass,
+    eyebrow,
+    subtitle,
+    spoken,
+    quietAtFirst,
+    state,
+  };
   return (
     <Element
       {...attributes}

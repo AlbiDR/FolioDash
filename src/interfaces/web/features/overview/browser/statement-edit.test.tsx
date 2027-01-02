@@ -102,7 +102,7 @@ async function press(words: string): Promise<void> {
 const panel = (): HTMLDialogElement | null => host.querySelector<HTMLDialogElement>("#fix-statement");
 /** Presses Edit and picks the first row: the newest statement of a fund, or a fund of the statement shown. */
 async function open(page: Page): Promise<void> {
-  await press("Edit");
+  await press("Edit statement");
   await vi.waitFor(() => {
     expect(host.querySelector(".fix-pick")).not.toBeNull();
   });
@@ -265,7 +265,7 @@ it.each(["fund", "months"] as const)(
     await press("Put it back");
     await vi.waitFor(() => {
       expect(changes).toEqual(["remove", "undo"]);
-      expect(button("Edit")).toBeDefined();
+      expect(button("Edit statement")).toBeDefined();
     });
   },
 );

@@ -270,7 +270,7 @@ describe("where each statement of the list stands", () => {
       message: expect.stringMatching(/connect/iu) as string,
     });
     expect(rows[1]).toMatchObject({
-      message: expect.stringContaining('press "Edit"') as string,
+      message: expect.stringContaining('press "Edit statement"') as string,
     });
     expect(planExcelHistory(rows).ok).toBe(true);
   });

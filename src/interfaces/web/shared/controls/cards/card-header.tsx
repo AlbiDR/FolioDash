@@ -5,6 +5,8 @@ import { LiveStatus } from "../live-status";
 export interface CardHeaderProps {
   /** With shorter stages, the longest that fits beside the state. */
   readonly title: StagedWords;
+  /** The longest words this title ever has, in the same stages, so another title never has another length. */
+  readonly titleBeside?: readonly StagedWords[] | undefined;
   readonly titleId?: string | undefined;
   readonly level?: 2 | 3 | undefined;
   /** Code moves focus to the title: the section bar, or a step that ended. */
@@ -38,6 +40,7 @@ export interface CardHeaderProps {
  */
 export function CardHeader({
   title,
+  titleBeside,
   titleId,
   level = 2,
   focusable = false,
@@ -56,7 +59,12 @@ export function CardHeader({
     class: titleClass === undefined ? "card-title" : `card-title ${titleClass}`,
     tabIndex: focusable || titleRef !== undefined ? -1 : undefined,
   };
-  const drawn = typeof title === "string" ? title : <LengthStages words={title} />;
+  const drawn =
+    typeof title === "string" ? (
+      title
+    ) : (
+      <LengthStages words={title} {...(titleBeside !== undefined && { beside: titleBeside })} />
+    );
   const name =
     spoken === "title" ? (
       // Keyed by its words, so a new title is a new element and its arrival cue plays.

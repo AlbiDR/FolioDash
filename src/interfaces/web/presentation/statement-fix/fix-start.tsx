@@ -2,10 +2,11 @@ import type { JSX } from "preact";
 import { Button } from "../../shared/controls/actions/button";
 import { LiveStatus } from "../../shared/controls/live-status";
 import { ShowWhen } from "../../shared/ui/show-when";
+import { LengthStages } from "../../shared/ui/words/length-stages";
 
 /**
  * The one way into changing a saved statement, at the head of every card that lists saved statements or the funds of
- * one. It turns picking on and off.
+ * one. It turns picking on and off. Its words have two lengths, and it never turns into an icon.
  *
  * @catalogue Actions
  * @instead a screen's own button, row or icon for correcting, replacing or deleting a saved statement
@@ -17,7 +18,7 @@ export function FixButton(props: {
 }): JSX.Element {
   return (
     <Button class="fix-start" aria-pressed={props.picking} disabled={props.disabled} onClick={props.onClick}>
-      {props.picking ? "Cancel" : "Edit"}
+      {props.picking ? "Cancel" : <LengthStages words={["Edit statement", "Edit"]} />}
     </Button>
   );
 }

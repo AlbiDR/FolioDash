@@ -171,6 +171,14 @@
     scale var(--time-emphasis) var(--ease-settle),
     --series-color var(--time-layer) var(--ease-settle);
 }
+/* The funds of another month have other shares: each piece eases to its new width with the figures. */
+.holdings-share > span {
+  transition:
+    opacity var(--time-emphasis) var(--ease-settle),
+    scale var(--time-emphasis) var(--ease-settle),
+    --series-color var(--time-layer) var(--ease-settle),
+    flex-grow var(--time-notice) var(--ease-morph);
+}
 /* A fund bought or sold can give every other fund a new color (fund-colors.ts). The one value everything of a fund is
  * drawn from glides, here and on the lines and the share bar, so line, area, dot, bar and key stay the same color. */
 .holding-key,

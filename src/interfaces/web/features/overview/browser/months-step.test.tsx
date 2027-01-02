@@ -57,7 +57,8 @@ const MOVED = [
   ".month-summary .value-card-context",
   ".month-summary .hero-value",
   ".month-summary .value-ledger-gain .value-ledger-amount",
-  ".holding-headline",
+  ".holdings-list .holding-value",
+  ".month-funds-card .card-title",
 ];
 
 it("an earlier month comes from the left in every card on one clock, exact in the frame of the press", async () => {

@@ -46,7 +46,7 @@ it("gives the question about the whole statement its room over a moment, and tak
     </PrivacyProvider>,
     host,
   );
-  button("Edit")?.click();
+  button("Edit statement")?.click();
   await expect.poll(() => host.querySelector(".fix-pick"), SLOW).not.toBeNull();
   host.querySelector<HTMLButtonElement>(".fix-pick")?.click();
   await expect.poll(() => button("Delete statement"), SLOW).toBeDefined();

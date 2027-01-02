@@ -38,11 +38,11 @@ export const components = {
     notes: ["Clear search is a button, not a link: keep the element, share the look.", "The Demo kind is the accent-colored link: Your data uses it for Open in Google Sheets. The demo picker itself uses Segment."],
   },
   "Sort control": {
-    app: "SortControl in the Holdings card (a native select over a drawn button)",
-    code: ["features/overview/overview-holdings.tsx", "features/overview/styles/holdings-rows.css"],
+    app: "SortControl in HoldingsCard, on Portfolio and in a month (a native select over a drawn button)",
+    code: ["features/overview/sort-control.tsx", "features/overview/styles/holdings-rows.css"],
     variants: {}, states: RFPD,
     status: "same",
-    notes: ["Keep the invisible native select on top: a tap opens the system's own list, and its 16px text stops iOS zooming.", "The chevron turns over while the list is open.", "Sorting makes the fund cards glide to their new places; they jump under reduced motion.", "It is there only with more than one fund. A new order is announced to screen readers."],
+    notes: ["Keep the invisible native select on top: a tap opens the system's own list, and its 16px text stops iOS zooming.", "The chevron turns over while the list is open.", "Sorting makes the fund cards glide to their new places; they jump under reduced motion.", "On a narrow card its short length drops the word Default, and a chosen order keeps its short name (Length Stages).", "It is there only with more than one fund. A new order is announced to screen readers."],
   },
   "Disclosure row": {
     app: "CardDialog (its OpenRow), CardDisclosure, Disclosure, InlineDisclosure and RowLink",
@@ -200,11 +200,11 @@ export const components = {
     notes: ["The columns are shared (subgrid): amounts and percentages line up whatever their length. The drawn 104 and 76px are where they start; a longer amount widens them.", "The dot before Share of portfolio has a 1px light ring on the deep card, because several fund colors sink into the blue. A sold fund's gray dot has none: its two grays are tuned to that card.", "Part: Open gain and Closed gain, set in under Total gain when a held fund was sold and bought again; an amount only, no percentage."],
   },
   "Fund card": {
-    app: "FundCard, in HoldingsList",
-    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts", "features/overview/months/month-funds.tsx", "presentation/statement-fix/fix-start.tsx"],
-    variants: { Result: ["Gain", "Loss"] }, states: RFPD,
+    app: "FundCard, in the HoldingsList of HoldingsCard, the one card of funds on Portfolio and in a month",
+    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-card.tsx", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts", "features/overview/months/month-funds.tsx", "features/overview/model/months/month-funds.ts", "presentation/statement-fix/fix-start.tsx"],
+    variants: { Result: ["Gain", "Loss"], Form: ["Closed up", "Open"] }, states: RFPD,
     status: "same",
-    notes: ["The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "On Month by month, while a fund is picked to be edited, the whole card is one button named \"Edit\" with the fund, no link; its edge firms up and its arrow goes.", "Facts go from three in a row to two, then a list, as the card narrows.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
+    notes: ["Form is no setting of its own: a page that gives lines opens the card. Portfolio gives none, so the total gain stands under the value; a month gives its change and the money that moved, and the total gain stands between them.", "The lines are on every open card, the money at 0,00€ too, so all cards are as high and their figures line up. Every line name of a list takes its short length at the same width (Length Stages).", "The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "On Month by month, while a fund is picked to be edited, the whole card is one button named \"Edit\" with the fund, no link; its edge firms up and its arrow goes.", "As the card narrows the chevron goes, then the ISIN beside a gain, then Net invested and Share become a list. Money is never shortened.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
     undrawn: ["The narrow layouts"],
   },
   "Notice": {
@@ -302,11 +302,11 @@ export const components = {
     notes: ["As many columns as fit, 16px apart; a long name takes a second line, and the figures stay in line in every column.", "Funds that are not picked dim with the chart, while any is.", "Held funds only. A sold fund's gray line says its name beside the point when it is pointed at or tapped, as every line of the chart does.", "At 360px wide the rows, share bar and figure grids flex: nothing on a phone may keep the drawing's fixed 390px widths."],
   },
   "Table row": {
-    app: "a row of table.data-table (ChartValuesTable, HistoryTable, the tables of a file's funds and categories) and of the Checkpoints list",
-    code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/overview/history-table.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/manual/check-step.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
+    app: "a row of table.data-table (ChartValuesTable, the tables of a file's funds and categories) and of the Checkpoints list",
+    code: ["app/styles/tables.css", "presentation/charts/inspection/inspection-details.tsx", "features/import/import-statement.tsx", "features/import/import-review.tsx", "features/import/manual/check-step.tsx", "features/checkpoints/checkpoints-view.tsx", "features/checkpoints/checkpoints-preserved.tsx", "features/checkpoints/checkpoints.css"],
     variants: { Kind: ["Head", "Row", "Noted", "Unconfirmed"] }, states: [],
     status: "same",
-    notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "In Recent fund history and Checkpoints the date is a StagedDate: 18 August 2026, or 18 Aug 2026 where it has no room, all rows at once.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
+    notes: ["The first two are real tables and Checkpoints is a list with drawn headings: share the look, keep the elements.", "In Checkpoints the date is a StagedDate: 18 August 2026, or 18 Aug 2026 where it has no room, all rows at once.", "On Checkpoints, Remove asks in its row, and a removal leaves a notice with Undo (the Confirmations board).", "The chart's values table keeps its headings in view while it scrolls."],
   },
   "Month cell": {
     app: "Cell in ReturnsCard",

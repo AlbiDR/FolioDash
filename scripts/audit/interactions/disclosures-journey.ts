@@ -36,13 +36,13 @@ export async function disclosuresJourney({
   await openDetails();
   await survey("Portfolio / desktop / disclosures open");
   await check(
-    "(()=>{const groups=[...document.querySelectorAll('.recent-fund-history-group')];return groups.length>0&&groups.every(group=>group.querySelectorAll('tbody tr').length===3)&&document.querySelector('.recent-fund-history a[href=\"#months\"]')!==null})()",
-    "recent fund history shows three dated statements and the full comparison link",
+    "document.querySelector('.holdings-foot > a[href=\"#months\"]')!==null",
+    "the Holdings card ends on the row to Month by month",
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   await check(
-    "[...document.querySelectorAll('.recent-fund-history .amount')].every(amount=>amount.classList.contains('masked')||amount.textContent.trim()==='-')",
-    "recent fund history hides amounts immediately",
+    "[...document.querySelectorAll('.holdings-list .amount')].every(amount=>amount.classList.contains('masked')||amount.textContent.trim()==='-')",
+    "the funds hide their amounts immediately",
   );
   await evaluate("document.querySelector('.privacy-toggle').click()");
   const fund = (await evaluate(

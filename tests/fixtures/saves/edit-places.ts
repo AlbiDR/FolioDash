@@ -164,7 +164,7 @@ export const said = (): string => find("#fix-statement").textContent;
 /** Opens the statement of `on` in the panel, on the figures of `isin`. */
 export async function open(place: Place, on: IsoDate, isin: string): Promise<void> {
   if (place === "months") await choose(".statement-field select", on);
-  await press("Edit");
+  await press("Edit statement");
   // Month by month shows one statement and lists its funds; the other two list statements.
   const row = `button[aria-label="Edit ${place === "months" ? nameOf(isin) : formatDateLong(on)}"]`;
   await vi.waitFor(() => {

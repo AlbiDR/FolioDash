@@ -32,8 +32,8 @@ function compared(p, c, last, hidden = false) {
   text(s, "A dash means that nothing was held, or that the figure cannot be calculated. Averages are not shown yet.", "caption/regular", "color/muted", { fill: true });
 }
 const PICK = { date: LONG(at), at: `Month ${CHOSEN + 1} of ${months.length}`, steps: ["Rest", "Rest", "Rest"] };
-/** The Funds card once Edit is pressed, and after a change is saved. Four funds are enough to show either. */
-const edited = (o) => (p, c) => funds(p, c.phone ? { pad: "space/3", inner: 324, columns: 1, count: 4, ...o } : { pad: "space/4", inner: 1103, columns: 3, count: 6, ...o });
+/** The Holdings card once Edit is pressed, and after a change is saved. Four funds are enough to show either. */
+const edited = (o) => (p, c) => funds(p, c.phone ? { pad: "space/3", width: 358, columns: 1, count: 4, ...o } : { pad: "space/4", width: 1153, columns: 3, count: 6, ...o });
 const PICKING = ["Editing: pick a fund of the month's own statement", edited({ picking: true })], SAVED = ["A change was saved: what stands above the funds", edited({ saved: true })];
 
 export const phone = [

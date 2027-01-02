@@ -244,7 +244,7 @@ await withLocalBrowser(async (browser) => {
     window.polishRow=rows[1];window.polishText=window.polishRow.textContent;
     window.polishHeadline=document.querySelector('.hero-value').textContent;
     window.polishPaths=[...document.querySelectorAll('.portfolio-trend path.line')].map(p=>p.getAttribute('d'));
-    const input=document.getElementById('fund-search');
+    const input=document.getElementById('holdings-search');
     input.value=window.polishRow.querySelector('.holding-name').textContent.trim();input.dispatchEvent(new Event('input',{bubbles:true}));
   })()`);
   await waitFor(
@@ -273,7 +273,7 @@ await withLocalBrowser(async (browser) => {
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await evaluate("document.querySelector('.fund-search-controls button').click()");
   await waitFor(
-    async () => (await evaluate("document.getElementById('fund-search').value===''")) === true,
+    async () => (await evaluate("document.getElementById('holdings-search').value===''")) === true,
     "clear search",
   );
   assert.equal(
