@@ -10,21 +10,25 @@ const TILE =
 /** The four panels of the tile, each with the top and bottom color of its own gradient. */
 const PANELS = [
   {
+    id: "brand-panel-top-left",
     d: "M112 0H267A30 30 0 0 1 297 30V191.1A30 30 0 0 1 267 221.1H30A30 30 0 0 1 0 191.1V112A112 112 0 0 1 112 0Z",
     top: "#5a9bff",
     bottom: "#2f64f2",
   },
   {
+    id: "brand-panel-top-right",
     d: "M340.9 0H400A112 112 0 0 1 512 112V191.1A30 30 0 0 1 482 221.1H340.9A30 30 0 0 1 310.9 191.1V30A30 30 0 0 1 340.9 0Z",
     top: "#4f8dff",
     bottom: "#2559ea",
   },
   {
+    id: "brand-panel-bottom-left",
     d: "M30 235H267A30 30 0 0 1 297 265V482A30 30 0 0 1 267 512H112A112 112 0 0 1 0 400V265A30 30 0 0 1 30 235Z",
     top: "#3f78f6",
     bottom: "#1a46d6",
   },
   {
+    id: "brand-panel-bottom-right",
     d: "M340.9 235H482A30 30 0 0 1 512 265V400A112 112 0 0 1 400 512H340.9A30 30 0 0 1 310.9 482V265A30 30 0 0 1 340.9 235Z",
     top: "#356ff0",
     bottom: "#153fcf",
@@ -56,8 +60,8 @@ export function BrandMark(props: { readonly size?: number }): JSX.Element {
           <stop offset="0.5" stop-color="#2c5ff2" />
           <stop offset="1" stop-color="#0c32c0" />
         </linearGradient>
-        {PANELS.map(({ d, top, bottom }, index) => (
-          <linearGradient key={d} id={`brand-panel-${index}`} x1="0" y1="0" x2="0" y2="1">
+        {PANELS.map(({ id, top, bottom }) => (
+          <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color={top} />
             <stop offset="1" stop-color={bottom} />
           </linearGradient>
@@ -88,8 +92,8 @@ export function BrandMark(props: { readonly size?: number }): JSX.Element {
       </defs>
       <path d={TILE} fill="url(#brand-tile)" />
       <path d={TILE} fill="#071f86" opacity="0.5" />
-      {PANELS.map(({ d }, index) => (
-        <path key={d} d={d} fill={`url(#brand-panel-${index})`} />
+      {PANELS.map(({ id, d }) => (
+        <path key={id} d={d} fill={`url(#${id})`} />
       ))}
       <path d={TILE} fill="url(#brand-light)" />
       <path d={TILE} fill="url(#brand-shade)" />
