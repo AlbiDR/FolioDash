@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
 import { retiredMotionNames, scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
+import { steadyRootProblems } from "./widths/steady-root-policy.ts";
 import { roomWidthProblems, sizeContainerProblems } from "./widths/room-policy.ts";
 import { windowWidthProblems, WINDOW_WIDTHS_FILE } from "./widths/window-widths-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
@@ -65,7 +66,13 @@ if (rooms.length > 0) {
     `Part width check failed: ${String(rooms.length)} problems. A long list says its width with useRoom (src/interfaces/web/shared/ui/window/use-room.ts), and its stylesheet asks for the same widths. Only a part that stays small or a page with charts is a size container, by its name on the list of scripts/verify/code/widths/room-policy.ts (docs/design/ui-system.md, UI-40).\n${rooms.join("\n")}`,
   );
 }
-if (breaches.length > 0 || unowned.length > 0 || widths.length > 0 || rooms.length > 0) process.exit(1);
+const unsteady = steadyRootProblems([...stylesheets, ...pageStyles]);
+if (unsteady.length > 0) {
+  console.error(
+    `Steady root check failed: ${String(unsteady.length)} values of the root follow the window's width, so Safari's engine decides every style of the page anew at each pixel of a resize. Give the value a step at a named window width instead (docs/design/ui-system.md, UI-64).\n${unsteady.join("\n")}`,
+  );
+}
+if ([breaches, unowned, widths, rooms, unsteady].some((problems) => problems.length > 0)) process.exit(1);
 console.log(
   `Style check passed: ${String(stylesheets.length)} stylesheets and ${String(scripts.length)} scripts, no breach of UXC-12; every motion stylesheet and page style has one owner, and every window width is on the list.`,
 );

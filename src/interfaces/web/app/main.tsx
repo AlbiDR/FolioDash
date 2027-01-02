@@ -59,6 +59,7 @@ import { watchSystemTheme } from "./platform/system-theme";
 import { keepScrollPlace } from "./platform/scroll-place";
 import { resumeDemo } from "./demo/use-demo-mode";
 import { watchArrangement } from "../shared/motion/layout-glide";
+import { holdUnseen } from "../shared/ui/window/hold-unseen";
 import { guardStrayPresses } from "../shared/controls/actions/stray-press";
 
 const stopWatchingTheme = watchSystemTheme();
@@ -66,6 +67,9 @@ if (import.meta.hot) import.meta.hot.dispose(stopWatchingTheme);
 // Parts that a breakpoint moves to another row or column are carried there when the window or device changes width.
 const stopWatchingArrangement = watchArrangement();
 if (import.meta.hot) import.meta.hot.dispose(stopWatchingArrangement);
+// What is out of sight below waits while the window changes width.
+const stopHolding = holdUnseen();
+if (import.meta.hot) import.meta.hot.dispose(stopHolding);
 // Going back or forward changes pages from where the page being left stands.
 const stopKeepingPlace = keepScrollPlace();
 if (import.meta.hot) import.meta.hot.dispose(stopKeepingPlace);

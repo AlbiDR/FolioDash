@@ -85,7 +85,7 @@ describe("carryJumps", () => {
     vi.stubGlobal("window", { matchMedia: () => ({ matches: reduced }) });
     vi.stubGlobal("document", { documentElement: { clientWidth: 1280, toggleAttribute: marks } });
     vi.stubGlobal("getComputedStyle", () => ({
-      getPropertyValue: (name: string) => (name === "--time-layer" ? "380ms" : "ease-settle"),
+      getPropertyValue: (name: string) => (name === "--time-layer" ? "380ms" : "ease-morph"),
     }));
   }
 
@@ -105,7 +105,7 @@ describe("carryJumps", () => {
     expect(card.animate).toHaveBeenCalledTimes(1);
     expect(card.animate).toHaveBeenCalledWith(
       [{ transform: "translate(-620px, 0px)" }, { transform: "none" }],
-      expect.objectContaining({ duration: 380, easing: "ease-settle" }),
+      expect.objectContaining({ duration: 380, easing: "ease-morph" }),
     );
     expect(inner.animate).not.toHaveBeenCalled();
     expect(still.animate).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe("carryJumps", () => {
     followCarries();
     expect(card.animate).toHaveBeenLastCalledWith([{ translate: "0px 346px" }, { translate: "0px 0px" }], {
       duration: 300,
-      easing: "ease-settle",
+      easing: "ease-morph",
       composite: "add",
     });
     followCarries();

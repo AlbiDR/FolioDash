@@ -70,7 +70,7 @@
   --hero-band-3: light-dark(rgba(73, 126, 247, 0.102), rgba(95, 148, 255, 0.129));
   --hero-band-4: light-dark(rgba(73, 126, 247, 0.129), rgba(95, 148, 255, 0.169));
   --hero-band-lit: light-dark(rgba(187, 209, 255, 0.13), rgba(196, 216, 255, 0.15));
-  --card-padding: clamp(1rem, 1.7vw, 1.5rem);
+  --card-padding: 1rem; /* up to 1.5rem in wide windows, in the steps after this block */
   /* Edges. A sheet, a row and a thumb are traced: a faint edge, a lit top and a soft shadow carry their boundary together.
    * A field alone has a full outline, over 3:1 on a sheet, so it reads as somewhere to type. */
   --edge-card: light-dark(rgba(59, 71, 99, 0.08), rgba(255, 255, 255, 0.06));
@@ -360,7 +360,7 @@
   --text-lead: 1.125rem;
   --text-title: 1.375rem;
   --text-figure: 1.75rem;
-  --text-display: clamp(2rem, 10.25vw, 2.75rem); /* 40px on a phone of 390px, 44px from 430px on */
+  --text-display: 2.75rem; /* smaller on a phone, after this block */
   --weight-regular: 400;
   --weight-semibold: 600;
   --leading-tight: 1.2;
@@ -378,7 +378,7 @@
   /* Tiers: the distance chosen by what is being separated, not by a number. */
   --space-group: var(--space-3); /* between the things of one group */
   --space-section: var(--space-5); /* between sections */
-  --page-inset: clamp(1rem, 2.4vw, 2rem);
+  --page-inset: 1rem; /* up to 2rem in wide windows, in the steps after this block */
   --gap: var(--space-3); /* between the cards of a page, at every width */
   --touch-target: 3rem;
   /* Two heights below a finger's target: 36px for a chip of the top bar, 40px for its buttons and for the compact desktop
@@ -390,6 +390,39 @@
    * phone keeps for itself down there. What must stay clear of the bar is measured from both. */
   --mobile-nav-height: 3.75rem;
   --mobile-nav-rest: max(var(--page-inset), calc(env(safe-area-inset-bottom, 0px) + var(--space-1)));
+}
+
+/* Room that grows with the window, a step at each width where the frame of the page changes (UI-40). Not a length in vw:
+ * what the whole page inherits from here then changed with every pixel of a window resize, and Safari's engine decided
+ * every style of the page anew each time (docs/design/motion-layer.md, "A window resize"). Only on a phone is the headline
+ * figure in vw: 40px at 390px wide, 44px from 430px on. */
+@media (max-width: 47.5rem) {
+  :root {
+    --text-display: clamp(2rem, 10.25vw, 2.75rem);
+  }
+}
+@media (min-width: 47.501rem) {
+  :root {
+    --page-inset: 1.25rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --page-inset: 1.625rem;
+    --card-padding: 1.125rem;
+  }
+}
+@media (min-width: 70rem) {
+  :root {
+    --page-inset: 1.75rem;
+    --card-padding: 1.25rem;
+  }
+}
+@media (min-width: 73.751rem) {
+  :root {
+    --page-inset: 2rem;
+    --card-padding: 1.5rem;
+  }
 }
 
 /* A chosen theme is an attribute on the root (set before the first frame by index.html and by the theme control), so

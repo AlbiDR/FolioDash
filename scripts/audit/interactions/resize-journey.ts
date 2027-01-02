@@ -168,6 +168,9 @@ export async function resizeJourney({
       );
     }
   }
+  // The monthly bars stand far below the window, so they wait while it is dragged (shared/ui/window/hold-unseen.ts).
+  const barsHeight = "document.querySelector('.monthly-card .bars-svg')?.getBoundingClientRect().height ?? 0";
+  const filled = Number(await evaluate(barsHeight));
   // A window dragged narrower and back a step at a time, with no announced glide: no frame's height dips or spikes.
   const frames: Frame[] = [];
   for (const width of [1400, 1360, 1320, 1280, 1240, 1200, 1240, 1280, 1320, 1360, 1400, 1440]) {
@@ -188,6 +191,13 @@ export async function resizeJourney({
         frames.every((frame) => !frame.stretched),
     ),
     "window resize: Performance follows without its height bouncing",
+  );
+  await waitFor(
+    async () =>
+      filled > 0 &&
+      (await evaluate("document.querySelector('[data-waiting]') === null")) === true &&
+      Math.abs(Number(await evaluate(barsHeight)) - filled) <= 2,
+    "window resize: the monthly bars, out of sight meanwhile, fill their card again once it is over",
   );
   // The demo with a statement every week offers the point step at the right end of the chart's title line, over the period's
   // own row (every width is checked by the chart points audit).

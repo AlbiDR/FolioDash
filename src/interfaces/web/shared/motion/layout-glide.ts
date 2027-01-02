@@ -158,7 +158,8 @@ function layerTiming(): { readonly duration: number; readonly easing: string } {
   const style = getComputedStyle(document.documentElement);
   return {
     duration: motionMilliseconds(style.getPropertyValue("--time-layer")),
-    easing: style.getPropertyValue("--ease-settle").trim(),
+    // It leaves slowly: on a curve that starts fast, a first picture 60 ms late showed a card already four fifths of the way.
+    easing: style.getPropertyValue("--ease-morph").trim(),
   };
 }
 

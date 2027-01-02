@@ -113,7 +113,8 @@ export function useChartSize(
     const spare = (): number | null => {
       const svg = plot.current;
       const last = node.lastElementChild;
-      if (svg === null || last === null) return null;
+      // A card that waits out of sight (shared/ui/window/hold-unseen.ts) is not drawn: nothing in it has a size to go by.
+      if (svg === null || last === null || node.clientWidth === 0) return null;
       // Reads only, inside the shared frame's read phase; observing a new neighbour writes nothing to the page.
       // Only a card that joins or leaves the row changes what is observed: observing a card again would restart its
       // observation and report it on the next frame, queueing another fill on every frame of a glide.

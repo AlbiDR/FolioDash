@@ -233,6 +233,11 @@ export async function layoutJourney({
     "breakpoint, reduced motion: the Portfolio's sections change from side by side to stacked at once",
   );
   await resize(wide);
+  // The cards below the window wait at an older width until the window has kept its own (shared/ui/window/hold-unseen.ts).
+  await waitFor(
+    async () => (await evaluate("document.querySelector('[data-waiting]') === null")) === true,
+    "the cards below the window have the width of the page",
+  );
   await readParts(evaluateWith, 2);
 
   // Full motion, narrowing then widening: the far jumps start from the old place and every section ends at its own.

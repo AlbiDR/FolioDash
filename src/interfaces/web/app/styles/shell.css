@@ -117,6 +117,10 @@ a[class]:not(.privacy-link):focus-visible {
 .shell {
   min-height: 100vh;
 }
+/* What stands well below the window while that changes width (shared/ui/window/hold-unseen.ts): its room, and nothing in it. */
+[data-waiting] > * {
+  display: none !important;
+}
 /* A header or a notice that slides in from the side is never taken for a page wider than the window. Only on its way
  * (shared/motion/layout-glide.ts): at rest a page that is too wide must show, or no check could find it. */
 [data-carrying] .shell {

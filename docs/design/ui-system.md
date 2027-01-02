@@ -104,6 +104,8 @@ Four pages stay the home of their own subject, and this one only points to them:
 
 The list is [window-widths.ts](../../src/interfaces/web/shared/ui/window/window-widths.ts). A new width needs the owner's yes first.
 
+- **UI-64. Resizing the window is smooth on every page.** Two things keep it so, and a new page has both by using the shared layout (`dash`, `Card`, `ListGroup`). What the whole page inherits changes in steps at the widths above, never in `vw`. What stands well below the window waits until the resizing is over. _The first is checked (`verify:style`), the second tested. Why, with the figures: [A window resize](motion-layer.md#a-window-resize-2027-01-02)._
+
 - **UI-41. What you see, what you tab through and what is read aloud have the same order.** _By eye._
 - **UI-42. The page never scrolls sideways.** A wide table scrolls inside its own place. _Checked by the page overflow audit._
 
