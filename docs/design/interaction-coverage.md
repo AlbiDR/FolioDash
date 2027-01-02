@@ -138,17 +138,17 @@ One row is a source template; a fund-link template can render many controls. All
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
 | 4271ff44f541-1 | [app-chrome.tsx:103](../../src/interfaces/web/app/app-chrome.tsx#L103) | button / action | Keep sidebar open | SOURCE CLASSIFIED; STATES OPEN |
-| 901f9d8f7b3d-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| dfa216b885da-1 | [app-chrome.tsx:128](../../src/interfaces/web/app/app-chrome.tsx#L128) | button / action | {'Pages in ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
-| cd1ffe95e8a3-1 | [app-chrome.tsx:140](../../src/interfaces/web/app/app-chrome.tsx#L140) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:197](../../src/interfaces/web/app/app-chrome.tsx#L197) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:201](../../src/interfaces/web/app/app-chrome.tsx#L201) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 5eafdb4142de-1 | [app-chrome.tsx:228](../../src/interfaces/web/app/app-chrome.tsx#L228) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 67f543175e9b-1 | [app-chrome.tsx:236](../../src/interfaces/web/app/app-chrome.tsx#L236) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| 202b480429b1-1 | [app-chrome.tsx:248](../../src/interfaces/web/app/app-chrome.tsx#L248) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:328](../../src/interfaces/web/app/app-chrome.tsx#L328) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-2 | [app-chrome.tsx:339](../../src/interfaces/web/app/app-chrome.tsx#L339) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:357](../../src/interfaces/web/app/app-chrome.tsx#L357) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 901f9d8f7b3d-1 | [app-chrome.tsx:119](../../src/interfaces/web/app/app-chrome.tsx#L119) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| dfa216b885da-1 | [app-chrome.tsx:129](../../src/interfaces/web/app/app-chrome.tsx#L129) | button / action | {'Pages in ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| cd1ffe95e8a3-1 | [app-chrome.tsx:144](../../src/interfaces/web/app/app-chrome.tsx#L144) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:200](../../src/interfaces/web/app/app-chrome.tsx#L200) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:204](../../src/interfaces/web/app/app-chrome.tsx#L204) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:231](../../src/interfaces/web/app/app-chrome.tsx#L231) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 67f543175e9b-1 | [app-chrome.tsx:239](../../src/interfaces/web/app/app-chrome.tsx#L239) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| 202b480429b1-1 | [app-chrome.tsx:251](../../src/interfaces/web/app/app-chrome.tsx#L251) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:331](../../src/interfaces/web/app/app-chrome.tsx#L331) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-2 | [app-chrome.tsx:342](../../src/interfaces/web/app/app-chrome.tsx#L342) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:360](../../src/interfaces/web/app/app-chrome.tsx#L360) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:168](../../src/interfaces/web/app/app.tsx#L168) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |

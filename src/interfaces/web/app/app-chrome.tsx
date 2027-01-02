@@ -114,17 +114,18 @@ export function AppNav(props: {
           <li class="nav-pill" aria-hidden="true" />
           {NAV.map((entry) => (
             <li key={entry.id}>
-              <a
-                class="nav-link"
-                href={entry.href}
-                aria-current={marked(entry.id)}
-                data-holds-page={wide && holder === entry && current !== entry.id ? "" : undefined}
-              >
-                <FillingIcon name={entry.icon} current={current === entry.id || holder === entry} />
-                {entry.label}
-              </a>
-              {wide && entry.within !== undefined && (
-                <>
+              {/* A row is its link, and beside it the button that folds what the entry holds: two things to press. */}
+              <div class="nav-row">
+                <a
+                  class="nav-link"
+                  href={entry.href}
+                  aria-current={marked(entry.id)}
+                  data-holds-page={wide && holder === entry && current !== entry.id ? "" : undefined}
+                >
+                  <FillingIcon name={entry.icon} current={current === entry.id || holder === entry} />
+                  {entry.label}
+                </a>
+                {wide && entry.within !== undefined && (
                   <IconButton
                     label={`Pages in ${entry.label}`}
                     class="nav-fold"
@@ -134,17 +135,19 @@ export function AppNav(props: {
                   >
                     <UnfoldChevron />
                   </IconButton>
-                  <ul class="nav-within" id="nav-within" inert={!pages.open}>
-                    {entry.within.map((inner) => (
-                      <li key={inner.id}>
-                        <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
-                          <FillingIcon name={inner.icon} current={current === inner.id} />
-                          {inner.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
+                )}
+              </div>
+              {wide && entry.within !== undefined && (
+                <ul class="nav-within" id="nav-within" inert={!pages.open}>
+                  {entry.within.map((inner) => (
+                    <li key={inner.id}>
+                      <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
+                        <FillingIcon name={inner.icon} current={current === inner.id} />
+                        {inner.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               )}
             </li>
           ))}

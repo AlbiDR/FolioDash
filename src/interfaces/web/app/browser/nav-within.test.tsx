@@ -38,7 +38,7 @@ it("lists Reports under Portfolio in the sidebar, in a row as wide and as high a
   expect(links().map((link) => link.textContent)).toEqual(expect.arrayContaining(["Portfolio", "Reports"]));
   expect(links()[1]?.textContent).toBe("Reports");
   expect(links()[1]?.getAttribute("href")).toBe("#reports");
-  const boxes = links().map((link) => link.getBoundingClientRect());
+  const boxes = links().flatMap((link) => link.parentElement?.getBoundingClientRect() ?? []);
   expect(new Set(boxes.map(({ left, width }) => `${String(left)} ${String(width)}`)).size).toBe(1);
   expect(boxes[1]?.top).toBeGreaterThanOrEqual(boxes[0]?.bottom ?? 0);
   expect(marked()).toEqual(["Reports"]);
@@ -101,7 +101,10 @@ it("lists Reports again on the way to it, and marks Portfolio when it is folded 
       Math.abs((host.querySelector(".nav-pill")?.getBoundingClientRect().top ?? 0) - (row?.top ?? 0)),
     ).toBeLessThan(1);
   });
-  expect(pill?.width).toBeGreaterThan(0);
+  // The thumb is as wide as every other row, and the word and the chevron share the row without lying over each other.
+  const [word, chevron] = [links()[0], fold()].map((each) => each?.getBoundingClientRect());
+  expect(Math.abs((pill?.right ?? 0) - (chevron?.right ?? 0))).toBeLessThan(1);
+  expect(chevron?.left).toBeGreaterThanOrEqual((word?.right ?? Infinity) + 4);
 });
 
 it("brings a hidden sidebar over the page from its edge, and sends it back", async () => {

@@ -44,15 +44,12 @@ export function createNavMarker(marker: HTMLElement, list: HTMLElement): NavMark
   /** Where the item lies, and the outer edges of the first and the last one: the marker is never drawn beyond them. */
   const read = (item: HTMLElement): { readonly goal: Place; readonly walls: Edges } => {
     const zero = list.getBoundingClientRect();
-    /** The item as it lies at rest: the press that chose it has shrunk it about its middle, and its row keeps its width. */
+    /** The item's row: as wide as the list where a button stands beside the link, and not shrunk by the press that chose it. */
     const edges = (link: Element): readonly [Edges, Edges] => {
-      const box = link.getBoundingClientRect();
-      const width = link.parentElement?.getBoundingClientRect().width ?? box.width;
-      const height = box.width > 0 ? (box.height * width) / box.width : box.height;
-      const [x, y] = [(box.left + box.right) / 2 - zero.left, (box.top + box.bottom) / 2 - zero.top];
+      const box = (link.parentElement ?? link).getBoundingClientRect();
       return [
-        [x - width / 2, x + width / 2],
-        [y - height / 2, y + height / 2],
+        [box.left - zero.left, box.right - zero.left],
+        [box.top - zero.top, box.bottom - zero.top],
       ];
     };
     const [x, y] = edges(item);

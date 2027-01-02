@@ -363,15 +363,18 @@ a[class]:not(.privacy-link):focus-visible {
   .nav-list > li:has(> .nav-within) {
     position: relative;
   }
-  /* The word opens its page; the chevron at the end of the row, flat as the row is, unfolds the pages within. */
+  /* The word opens its page; the chevron at the end of the row, flat as the row is, unfolds the pages within. Their hit
+   * boxes meet and never overlap, so the word ends where the chevron's begins. */
+  .nav-row:has(> .nav-fold) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc((var(--touch-target) - var(--control-crowded)) / 2);
+  }
   .shell .nav-list .nav-fold {
     --control-rest: 0 0 transparent;
     --control-lift: initial; /* flat, so it answers with the shared tint */
     --control-press: initial;
     --row-inset: 0.75rem;
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto auto;
     background: none;
   }
   .nav-within > li > .nav-link {
