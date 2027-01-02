@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { roomWidthProblems, sizeContainerProblems, SMALL_PARTS } from "../../../scripts/verify/code/widths/room-policy";
+import {
+  roomWidthProblems,
+  sizeContainerProblems,
+  SIZE_CONTAINERS,
+} from "../../../scripts/verify/code/widths/room-policy";
 
 const css = (text: string): { readonly path: string; readonly text: string } => ({ path: "a.css", text });
-const all = css(SMALL_PARTS.map((name) => `.${name} { container: ${name} / inline-size; }`).join("\n"));
+const all = css(SIZE_CONTAINERS.map((name) => `.${name} { container: ${name} / inline-size; }`).join("\n"));
 
 describe("size containers", () => {
-  it("accepts the small parts of the list, and a part that is no container of a size", () => {
+  it("accepts the parts of the list, and a part that is no container of a size", () => {
     expect(sizeContainerProblems([all, css(".a { container: none; } .b { container-type: normal; }")])).toEqual([]);
     expect(
       sizeContainerProblems([all, css("/* container: page / inline-size */ .a { contain: inline-size; }")]),
@@ -21,7 +25,7 @@ describe("size containers", () => {
   });
 
   it("refuses a name of the list that no stylesheet has any more", () => {
-    expect(sizeContainerProblems([])).toHaveLength(SMALL_PARTS.length);
+    expect(sizeContainerProblems([])).toHaveLength(SIZE_CONTAINERS.length);
   });
 });
 

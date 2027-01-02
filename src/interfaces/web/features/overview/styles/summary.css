@@ -15,7 +15,7 @@
  * instead of beside it) the card must not leave half of itself empty: its content becomes two columns, the title, the
  * value and the action on the left and the ledger on the right, and the ledger keeps a comfortable reading width. Bands
  * cannot run across two columns, so there the card is its gradient alone and a lit line parts the groups. */
-@container style(--portfolio-from-720: yes) and (not style(--portfolio-from-1120: yes)) {
+@container portfolio-dashboard (min-width: 45rem) and (max-width: 69.999rem) {
   .portfolio-dashboard > .value-card {
     display: grid;
     /* The value column never goes below what the largest figure needs, so the value never wraps. */

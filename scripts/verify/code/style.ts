@@ -62,7 +62,7 @@ if (widths.length > 0) {
 const rooms = [...sizeContainerProblems(stylesheets), ...roomWidthProblems(stylesheets, scripts)];
 if (rooms.length > 0) {
   console.error(
-    `Part width check failed: ${String(rooms.length)} problems. A page or a long list says its width with useRoom (src/interfaces/web/shared/ui/window/use-room.ts), and its stylesheet asks for the same widths. Only a part that stays small is a size container, and then it has a name on the list of scripts/verify/code/widths/room-policy.ts (docs/design/ui-system.md, UI-40).\n${rooms.join("\n")}`,
+    `Part width check failed: ${String(rooms.length)} problems. A long list says its width with useRoom (src/interfaces/web/shared/ui/window/use-room.ts), and its stylesheet asks for the same widths. Only a part that stays small or a page with charts is a size container, by its name on the list of scripts/verify/code/widths/room-policy.ts (docs/design/ui-system.md, UI-40).\n${rooms.join("\n")}`,
   );
 }
 if (breaches.length > 0 || unowned.length > 0 || widths.length > 0 || rooms.length > 0) process.exit(1);

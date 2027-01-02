@@ -90,7 +90,7 @@ Four pages stay the home of their own subject, and this one only points to them:
 ## 9. Page and width
 
 - **UI-39. One title per page, in the top bar.** Sections use smaller headings that say something new. _By eye._
-- **UI-40. A part answers to its own width,** not the window's. A page or a long list says it with `useRoom`; only a small part is a size container, because Safari restyles everything in one on every frame of a slide. The window decides only the frame, at one of the seven widths below. _The widths, the size containers and what `useRoom` says are checked (`verify:style`); that a part does not ask the window is by eye._
+- **UI-40. A part answers to its own width,** not the window's. A long list says it with `useRoom`, because Safari restyles everything in a size container on every frame of a slide; a small part and a page with charts are size containers. The window decides only the frame, at one of the seven widths below. _The widths, the size containers and what `useRoom` says are checked (`verify:style`); that a part does not ask the window is by eye._
 
 | Name in the code | Width             | What changes there                                        |
 | ---------------- | ----------------- | --------------------------------------------------------- |

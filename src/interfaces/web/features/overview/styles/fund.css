@@ -7,7 +7,7 @@
 .portfolio-dashboard.fund-page > :is(.portfolio-trend, .fund-price) {
   grid-column: 1 / -1;
 }
-@container style(--portfolio-from-1120: yes) {
+@container portfolio-dashboard (min-width: 70rem) {
   /* The page is the container it asks about, so its own columns cannot answer to its width: the card and Performance both
    * take the whole first row and each keeps to its side. */
   .portfolio-dashboard.fund-page > .hero {

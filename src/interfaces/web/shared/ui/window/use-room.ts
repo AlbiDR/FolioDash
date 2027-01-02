@@ -9,9 +9,11 @@ const TEXT = 16;
  * a stylesheet asks `@container style(--reports-from-760: yes)`. It is said again only when an answer changes. The name is
  * the part's own, so a part inside another never answers for it.
  *
- * This is the way for every page and every long list. A size container (`container-type: inline-size`) is for a part that
- * stays small, such as one card. Safari's engine decides the style of everything in one anew at each pixel its width changes,
- * which took most of every frame while the sidebar moved beside Reports (docs/design/motion-layer.md, "Layout changes").
+ * This is the way for every long list and a page of them. Safari's engine decides the style of everything in a size
+ * container (`container-type: inline-size`) anew at each pixel its width changes, which took most of every frame while the
+ * sidebar moved beside Reports. A size container stays right for a part with few elements, and for a page with charts: a
+ * chart measures itself in the moment of the new layout, and this answers just after it, so its height bounced
+ * (docs/design/motion-layer.md, "Layout changes").
  * `npm run verify:style` refuses a new size container, and a width only one of the two sides knows.
  *
  * @catalogue Behaviour
@@ -42,7 +44,7 @@ const nothing = (): void => undefined;
 function sayRoom(node: HTMLElement, name: string, widths: readonly number[]): () => void {
   const said = new Map<number, boolean>();
   const say = (width: number): void => {
-    const room = (width / parseFloat(getComputedStyle(document.documentElement).fontSize)) * TEXT;
+    const room = Math.round((width / parseFloat(getComputedStyle(document.documentElement).fontSize)) * TEXT);
     for (const from of widths) {
       const reached = room >= from;
       if (said.get(from) === reached) continue;

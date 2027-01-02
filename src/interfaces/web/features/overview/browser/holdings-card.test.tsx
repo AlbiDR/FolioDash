@@ -89,9 +89,6 @@ async function unfold(): Promise<void> {
 }
 const fixButton = (): HTMLElement => find(".holdings-tools > .fix-start");
 
-/** The card says its widths after the layout and before the picture (use-room.ts). */
-const pictured = (): Promise<unknown> => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-
 /** The card at a width, with nothing of the page around it. */
 function wide(width: number): void {
   host.className = "shell";
@@ -109,7 +106,6 @@ it("only ever shortens its words as it narrows, all lines of its funds together,
   const card = find(".portfolio-holdings");
   for (let width = 720; width >= 288; width -= 2) {
     host.style.width = `${String(width)}px`;
-    await pictured();
     note("title", drawn(find("#month-funds-heading")));
     note("edit", drawn(fixButton()));
     note("sort", drawn(find(".holdings-sort-field")));
@@ -202,7 +198,6 @@ it("keeps a search with words in it in a wide window, and hands the focus on whe
     expect(shownFunds()).toEqual([A]);
   });
   host.style.width = "900px";
-  await pictured();
   expect(search.checkVisibility()).toBe(true);
   search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   await vi.waitFor(() => {

@@ -13,10 +13,6 @@ import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/r
 import { reportHref } from "../../presentation/links/report-link";
 import { MissingValue } from "../../presentation/missing-value";
 import { Card } from "../../shared/controls/cards/card";
-import { useRoom } from "../../shared/ui/window/use-room";
-
-/** Where the card changes its layout, in pixels at the usual text size (returns.css). */
-const WIDTHS = [289, 800] as const;
 
 const signed = (percent: number): string => formatPercent(percent, { signed: true });
 
@@ -127,14 +123,12 @@ function ColorKey(): JSX.Element {
 export function ReturnsCard(props: { readonly years: readonly ReturnsYear[] }): JSX.Element {
   // A wide card puts a year's two halves side by side. When its width changes that (the sidebar sliding, a resize) the
   // headings and halves glide to their new places and the block eases to its new height, so what is below follows.
-  const card = useRef<HTMLElement>(null);
-  useRoom(card, "returns", WIDTHS);
   const years = useRef<HTMLDivElement>(null);
   const columns = useColumnCount(years, ".returns-year");
   useHeightGlide(years, String(columns));
   useRowGlide(years, ".returns-year-head, .returns-half", String(columns), Infinity, { columns });
   return (
-    <Card ref={card} class="cell-12 returns-card" title="Monthly returns" titleId="returns-heading" level={3}>
+    <Card class="cell-12 returns-card" title="Monthly returns" titleId="returns-heading" level={3}>
       <div class="returns-years" ref={years}>
         {props.years.map((year, index) => (
           <Year key={year.year} year={year} order={index} />

@@ -1,9 +1,12 @@
-// How a part learns its own width (docs/design/ui-system.md, UI-40): a page or a long list says it with `useRoom`, and only
-// the small parts named here are size containers. Safari's engine decides the style of everything in a size container anew at
+// How a part learns its own width (docs/design/ui-system.md, UI-40): a long list says it with `useRoom`, and only
+// the parts named here are size containers. Safari's engine decides the style of everything in a size container anew at
 // each pixel its width changes (docs/design/motion-layer.md, "Layout changes"). Pure functions; style.ts runs them.
 
-/** The size containers there are, by name. Each holds at most about 150 elements on the long demo, measured 2027-01-02. */
-export const SMALL_PARTS: readonly string[] = [
+/**
+ * The size containers there are, by name: parts that stay small, and the pages and cards with charts (`portfolio-dashboard`,
+ * `holdings`, `returns`), where a chart must meet the new width and the layout that belongs to it in the same moment.
+ */
+export const SIZE_CONTAINERS: readonly string[] = [
   "banner-text",
   "change",
   "chart-controls",
@@ -19,9 +22,12 @@ export const SMALL_PARTS: readonly string[] = [
   "expense-editor",
   "fund-history",
   "holding-box",
+  "holdings",
   "manual-entry",
   "nav",
   "pick-many",
+  "portfolio-dashboard",
+  "returns",
   "statement-fix",
   "statement-table",
   "topbar",
@@ -38,7 +44,7 @@ const USES_ROOM = /\buseRoom\(\s*[\w.]+,\s*"([\w-]+)",\s*(\w+)\s*\)/gu;
 const ASKS_ROOM = /style\(--([\w-]+?)-from-(\d+)\b/gu;
 const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//gu, "");
 
-/** Rule `size-container`: a size container that is not a small part of the list, one without a name, or a name of the list that is gone. */
+/** Rule `size-container`: a size container that is not on the list, one without a name, or a name of the list that is gone. */
 export function sizeContainerProblems(stylesheets: readonly SourceFile[]): string[] {
   const problems: string[] = [];
   const found = new Set<string>();
@@ -47,10 +53,11 @@ export function sizeContainerProblems(stylesheets: readonly SourceFile[]): strin
       if (!/(?:^|[\s/])(?:inline-)?size$/u.test(value.trim())) continue;
       const name = type === undefined ? (value.split("/")[0] ?? "").trim() : "";
       found.add(name);
-      if (!SMALL_PARTS.includes(name)) problems.push(`size-container ${path} ${name === "" ? "(no name)" : name}`);
+      if (!SIZE_CONTAINERS.includes(name)) problems.push(`size-container ${path} ${name === "" ? "(no name)" : name}`);
     }
   }
-  for (const name of SMALL_PARTS) if (!found.has(name)) problems.push(`size-container ${name} is on the list and gone`);
+  for (const name of SIZE_CONTAINERS)
+    if (!found.has(name)) problems.push(`size-container ${name} is on the list and gone`);
   return problems.sort();
 }
 

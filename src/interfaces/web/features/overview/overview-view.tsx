@@ -30,8 +30,6 @@ import { RowLink } from "../../shared/controls/row-link";
 import { Notice } from "../../shared/controls/notice";
 import { Card } from "../../shared/controls/cards/card";
 import { ButtonLink } from "../../shared/controls/actions/button-link";
-import { usePageRoom } from "./use-page-room";
-import { useRef } from "preact/hooks";
 
 /** What the portfolio's line is drawn from besides its statements. */
 const totalPricesOf = (model: OverviewModel) => ({
@@ -86,8 +84,6 @@ export function OverviewView(props: {
 }): JSX.Element {
   // The analysis and the facts lie below the first screen: a page change is not kept waiting for them.
   const settled = usePageSettled();
-  const page = useRef<HTMLElement>(null);
-  usePageRoom(page);
   const { dates, funds, now, kpis } = props.model;
   const market = props.model.marketValue;
   const step = usePointStep(dates, props.range, market !== undefined);
@@ -148,7 +144,7 @@ export function OverviewView(props: {
   });
 
   return (
-    <section ref={page} aria-labelledby="overview-heading" class="dash portfolio-dashboard">
+    <section aria-labelledby="overview-heading" class="dash portfolio-dashboard">
       <ScreenIntro>Your funds, what they are worth and how they have moved.</ScreenIntro>
       <ShowWhen value={attention} class="portfolio-attention cell-12">
         <section class="attention" aria-label="Needs attention">

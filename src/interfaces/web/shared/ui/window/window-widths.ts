@@ -9,7 +9,7 @@ interface WindowWidth {
 /**
  * Every window width the interface may answer to, by name (docs/design/ui-system.md, UI-40). A stylesheet writes the same
  * query out, because a media query cannot read a variable, and `npm run verify:style` refuses any other. A part inside the
- * page asks for its own width instead: a page or a long list with `useRoom`, a small part with `@container`.
+ * page asks for its own width instead: a long list with `useRoom`, any other part with `@container`.
  *
  * @catalogue Behaviour
  * @instead a window width written out in a script

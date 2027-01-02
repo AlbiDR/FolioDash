@@ -1,6 +1,6 @@
 /* ---------- Holdings: weight and trend in the row, and what moved beside it ---------- */
 /* On intermediate screens the analysis cards share the dashboard's whole width. */
-@container style(--portfolio-from-761: yes) and (not style(--portfolio-from-1120: yes)) {
+@container portfolio-dashboard (min-width: 47.501rem) and (max-width: 69.999rem) {
   .analysis-grid > :is(.cell-4, .cell-8) {
     grid-column: 1 / -1;
   }

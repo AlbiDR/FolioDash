@@ -16,7 +16,7 @@
         --strata-words: calc(2.25rem + var(--text-small) * var(--leading-title));
       }
       /* The card's figure is a step smaller where the card is this narrow (summary.css). */
-      @container not style(--portfolio-from-341: yes) {
+      @container portfolio-dashboard (max-width: 21.25rem) {
         --strata-figure: var(--text-figure);
       }
       animation:

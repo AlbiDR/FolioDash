@@ -15,7 +15,6 @@ import { MonthSteps } from "./month-steps";
 import { NoMonths } from "./no-months";
 import { ReportValueCard } from "./report-value-card";
 import { WhatChanged } from "./what-changed";
-import { usePageRoom } from "../use-page-room";
 
 /** What another month says otherwise. A part that says the same stands still. */
 const MONTH_PARTS = [
@@ -76,7 +75,6 @@ function Report({ model, month: key, corrections }: ReportProps): JSX.Element {
   const statement = statementMonths.find(({ period }) => monthKey(period) === key);
   // Later comes from the right and earlier from the left, in all three cards together, as a step does in Expenses.
   const surface = useRef<HTMLElement>(null);
-  usePageRoom(surface);
   const [parts] = useState(() => reportParts(model));
   useStepCamera(surface, month?.date ?? "", parts, usePrivacy());
   // A statement moved to a day of another month takes its report along, once the figures know the new day.

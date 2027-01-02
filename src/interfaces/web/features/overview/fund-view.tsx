@@ -28,8 +28,6 @@ import type { Corrections } from "../../presentation/statement-fix/corrections";
 import { goneSentence, StatementHistory } from "./statements/statement-history";
 import { FixDialog, FixResult } from "../../presentation/statement-fix/fix-dialog";
 import { useFixing } from "../../presentation/statement-fix/use-fixing";
-import { usePageRoom } from "./use-page-room";
-import { useRef } from "preact/hooks";
 
 /** Where a sold fund's line runs while nothing is held, from the statement that records the sale to the last before it is bought again. */
 const idleFor = memoizeLast((dates: readonly IsoDate[], fund: OverviewFund) => {
@@ -63,8 +61,6 @@ function FundPage(props: {
   /** Left out where the history cannot be changed, as in the demo. */
   readonly corrections?: Corrections | undefined;
 }): JSX.Element {
-  const page = useRef<HTMLElement>(null);
-  usePageRoom(page);
   const fund = props.model.funds.find((entry) => entry.isin === props.isin);
   const market = fund?.marketValue !== undefined;
   const step = usePointStep(props.model.dates, props.range, market);
@@ -127,7 +123,7 @@ function FundPage(props: {
           { date: lastDate, gain: fund.latest.gain },
         );
   return framed(
-    <section ref={page} aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
+    <section aria-labelledby="fund-value-heading" class="dash portfolio-dashboard fund-page">
       <FundValueCard
         fund={fund}
         lastDate={lastDate}
