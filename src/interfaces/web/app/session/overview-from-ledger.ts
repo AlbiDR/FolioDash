@@ -15,6 +15,7 @@ import {
   marketShares,
   marketValues,
 } from "../../../../core/prices/market-days";
+import { valueChange } from "../../../../core/portfolio/value-change";
 import { fundNames } from "../../../../core/portfolio/fund-names";
 import { computeGainTrail } from "../../../../core/portfolio/gain-trail";
 import { type StatementMetrics, computeMetrics } from "../../../../core/portfolio/metrics";
@@ -88,7 +89,12 @@ function pricedHolding(
 ): PricedHolding {
   const { values, netInvested, unmoved } = recorded(state, isin);
   const dates = state.snapshots.map((snapshot) => snapshot.date);
-  return { values, netInvested, units: unitsOnDates(dates, values, isin, units, unmoved), prices: market[isin] ?? [] };
+  return {
+    values,
+    netInvested,
+    units: unitsOnDates(dates, values, isin, units, unmoved),
+    prices: market[isin] ?? [],
+  };
 }
 
 /**
@@ -215,9 +221,9 @@ export function overviewFromLedger(
         ];
 
   const nowMonthOf = new Map(current.state.snapshots.map(({ date }, index) => [date, current.months[index]]));
-  const entries = groupBy(fundEntries(state), ({ isin }) => isin);
-  const nowRows = monthsOf(state, currentRows, nowMonthOf, current.added, (isin, { period }) =>
-    (entries.get(isin) ?? []).filter((entry) => entry.month === period),
+  const entries = fundEntries(state);
+  const nowRows = monthsOf(state, currentRows, nowMonthOf, current.added, ({ period }) =>
+    entries.filter((entry) => entry.month === period),
   );
   // A month is over once its last day is known: by a statement, or by a price for every fund.
   const running =
@@ -252,7 +258,7 @@ export function overviewFromLedger(
       months,
       new Map(dates.map((date, index) => [date, calendar[index]])),
       new Map(),
-      (isin, { date }) => (entries.get(isin) ?? []).filter((entry) => entry.date === date),
+      ({ date }) => entries.filter((entry) => entry.date === date),
     ),
     estimated: metrics.some((entry) => entry.estimated),
   };
@@ -264,7 +270,7 @@ function monthsOf(
   rows: readonly StatementMetrics[],
   monthOf: ReadonlyMap<IsoDate | undefined, number | undefined>,
   added: DatedHistory["added"],
-  entriesOf: (isin: string, row: Pick<OverviewMonth, "date" | "period">) => readonly FundEntry[],
+  entriesOf: (row: Pick<OverviewMonth, "date" | "period">) => readonly FundEntry[],
 ): OverviewMonth[] {
   const periodOf = (date: IsoDate): IsoDate => {
     const month = monthOf.get(date);
@@ -272,40 +278,62 @@ function monthsOf(
     if (period === null) throw new Error("A month row has no reported month.");
     return period;
   };
-  return rows.map((entry) => ({
-    date: entry.date,
-    market: added.get(entry.date) ?? null,
-    period: periodOf(entry.date),
-    value: entry.total,
-    invested: entry.invested,
-    gain: entry.gain,
-    gainPercent: entry.gainPercent,
-    monthlyGain: entry.monthlyGain,
-    monthlyGainPercent: entry.monthlyGainPercent,
-    yearToDateGain: entry.yearToDateGain,
-    yearToDatePercent: entry.yearToDatePercent,
-    yearOverYearGain: entry.yearOverYearGain,
-    yearOverYearPercent: entry.yearOverYearPercent,
-    previousDate: entry.previousDate,
-    yearToDateFrom: entry.yearToDateFrom,
-    yearOverYearFrom: entry.yearOverYearFrom,
-    // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
-    funds: state.funds.flatMap((fund) => {
-      const point = entry.funds[fund.isin];
-      return point === undefined
-        ? []
-        : [
-            {
-              isin: fund.isin,
-              status: point.status,
-              monthlyGain: point.monthlyGain,
-              monthlyGainPercent: point.monthlyGainPercent,
-              point,
-              money: fundEntryTotals(entriesOf(fund.isin, { date: entry.date, period: periodOf(entry.date) })),
+  return rows.map((entry, index) => {
+    const period = periodOf(entry.date);
+    const entries = entriesOf({ date: entry.date, period });
+    const ofFund = groupBy(entries, ({ isin }) => isin);
+    const before = rows[index - 1];
+    const from = before && {
+      date: before.date,
+      value: before.total,
+      invested: before.invested,
+    };
+    return {
+      date: entry.date,
+      market: added.get(entry.date) ?? null,
+      period,
+      value: entry.total,
+      invested: entry.invested,
+      gain: entry.gain,
+      gainPercent: entry.gainPercent,
+      monthlyGain: entry.monthlyGain,
+      monthlyGainPercent: entry.monthlyGainPercent,
+      yearToDateGain: entry.yearToDateGain,
+      yearToDatePercent: entry.yearToDatePercent,
+      yearOverYearGain: entry.yearOverYearGain,
+      yearOverYearPercent: entry.yearOverYearPercent,
+      previousDate: entry.previousDate,
+      yearToDateFrom: entry.yearToDateFrom,
+      yearOverYearFrom: entry.yearOverYearFrom,
+      change:
+        from === undefined
+          ? null
+          : {
+              from,
+              ...valueChange(from, {
+                value: entry.total,
+                invested: entry.invested,
+              }),
             },
-          ];
-    }),
-  }));
+      money: fundEntryTotals(entries),
+      // Each fund's change comes from the same period-close row, so the rows sum to the month's change in gain.
+      funds: state.funds.flatMap((fund) => {
+        const point = entry.funds[fund.isin];
+        return point === undefined
+          ? []
+          : [
+              {
+                isin: fund.isin,
+                status: point.status,
+                monthlyGain: point.monthlyGain,
+                monthlyGainPercent: point.monthlyGainPercent,
+                point,
+                money: fundEntryTotals(ofFund.get(fund.isin) ?? []),
+              },
+            ];
+      }),
+    };
+  });
 }
 
 /** The headline for the latest month row: its change since the close before, and last month's once that is complete. */
@@ -324,7 +352,11 @@ function headlineOf(rows: readonly OverviewMonth[], inProgress: boolean): Overvi
         };
   const previous =
     inProgress && before !== undefined && before.monthlyGain !== null
-      ? { gain: before.monthlyGain, percent: before.monthlyGainPercent, date: before.date }
+      ? {
+          gain: before.monthlyGain,
+          percent: before.monthlyGainPercent,
+          date: before.date,
+        }
       : null;
   return { current, inProgress, previous };
 }

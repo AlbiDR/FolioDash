@@ -7,8 +7,9 @@ import { EMPTY_LEDGER } from "../../../../../core/portfolio/ledger";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { FundView } from "../fund-view";
 import type { OverviewModel } from "../model/overview-model";
-import { MonthsView } from "../months/months-view";
 import { OverviewView } from "../overview-view";
+import { ReportView } from "../reports/report-view";
+import { ReportsView } from "../reports/reports-view";
 import "../../../shared/tokens.css";
 import "../../../shared/ui/motion/arrival.css";
 
@@ -28,7 +29,8 @@ const nothing = () => undefined;
 
 const pages: readonly (readonly [string, (model: OverviewModel) => JSX.Element])[] = [
   ["Portfolio", (model) => <OverviewView model={model} range="All" onRangeChange={nothing} />],
-  ["Month by month", (model) => <MonthsView model={model} />],
+  ["Reports", (model) => <ReportsView model={model} />],
+  ["a report", (model) => <ReportView model={model} month="2026-01" />],
   ["a fund's page", (model) => <FundView model={model} isin={ISIN} range="All" onRangeChange={nothing} />],
 ];
 

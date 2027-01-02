@@ -318,7 +318,6 @@ export const MARKS = {
   "status-open": { color: "color/muted", d: circle(4, 4, 3), hollow: 2 },
   "status-new": { color: "color/accent", d: circle(4, 4, 4) },
   "status-idle": { color: "color/muted", d: circle(4, 4, 2) }, // a list's bullet; never a bar, which reads as a minus beside an amount
-  "statement-ring": { color: "color/accent", d: `${circle(4, 4, 4)} ${hole(4, 2.75)} ${circle(4, 4, 1.25)}` }, // the one chosen; thin, so its gap stays clear at 8 real pixels
   checkpoint: { color: "color/checkpoint", d: "M3.29 0.71 A1 1 0 0 1 4.71 0.71 L7.29 3.29 A1 1 0 0 1 7.29 4.71 L4.71 7.29 A1 1 0 0 1 3.29 7.29 L0.71 4.71 A1 1 0 0 1 0.71 3.29 Z" },
 };
 

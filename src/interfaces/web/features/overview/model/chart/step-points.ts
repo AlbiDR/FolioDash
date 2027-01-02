@@ -21,7 +21,7 @@ import { type EstimatedGapPath, isNextDay } from "../../../../presentation/chart
 import { filledReader } from "../../../../presentation/charts/estimate/estimated-gap-layer";
 import { ESTIMATED, marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { ChartPoint } from "../../../../presentation/charts/line-chart-geometry";
-import type { MonthEndValue } from "../months/month-kind";
+import type { MonthEndValue } from "../reports/month-kind";
 import type { OverviewModel } from "../overview-model";
 import type { Granularity } from "./chart-points";
 import { type LineSource, marketChart } from "./market-points";
@@ -222,7 +222,17 @@ export function wholeLines(
       const { paths, observations } = stepPoints(chart, "day");
       const curve = dailyCurve(paths, observations);
       const daily = curve === null ? null : throughMonthEnds(curve, prices.monthEnds);
-      return daily === null ? [] : [[id, { daily, drawn: steppedCurves(chart, daily, rounded, prices.monthEnds) }]];
+      return daily === null
+        ? []
+        : [
+            [
+              id,
+              {
+                daily,
+                drawn: steppedCurves(chart, daily, rounded, prices.monthEnds),
+              },
+            ],
+          ];
     }),
   );
 }
@@ -306,7 +316,10 @@ function steppedSeries(chart: LineSource, step: "week" | "month", curve: DailyCu
     curve === undefined
       ? filledReader(withoutNextDays(chart.paths), chart.observations)
       : (time: number) => curveValue(curve, time);
-  const runs = runsOf(value, chart.paths).map((run) => ({ run, points: pointsOf(run, step, read, opening) }));
+  const runs = runsOf(value, chart.paths).map((run) => ({
+    run,
+    points: pointsOf(run, step, read, opening),
+  }));
   const shown = runs.flatMap(({ points }) => points);
   const drawn = shown.map(({ factual, ...point }): ChartPoint =>
     factual === 1 && point.role !== "estimate" ? point : { ...point, role: "estimate" },

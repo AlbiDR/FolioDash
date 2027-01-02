@@ -4,7 +4,8 @@ import { control, STATES } from "../system/states.mjs";
 import { held, latest, totalGain, current, previous, at, eur, pct, monthOf } from "../system/data.mjs";
 import { C, each, single, set, prop, optional, well, floating, glass, centered, ITEMS, deepCard, stratum, deepHead, ledger, barPieces } from "./kit.mjs";
 import { readingParts } from "./chart-parts.mjs";
-import { expenseParts, activityParts, importParts, fundParts, monthParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
+import { expenseParts, activityParts, importParts, fundParts, trailParts, factParts, popupParts } from "./page-parts.mjs";
+import { reportParts } from "./report-parts.mjs";
 import { expenseStateParts } from "./expense-states.mjs";
 import { headerChips } from "./header-chips.mjs";
 
@@ -46,14 +47,19 @@ export function components() {
 
   // navigation entry: one variant per destination, so the sidebar and tab bar are built from it
   const navLabels = [];
-  set("Nav item", ITEMS.flatMap(([item, ic]) => ["Sidebar", "Tab"].flatMap((place) => ["No", "Yes"].flatMap((current) => STATES.map((state) => {
-    const tab = place === "Tab", on = current === "Yes";
+  const navItem = (item, ic, place, current, state) => {
+    const tab = place === "Tab", on = current === "Yes", holds = current === "Holds";
     const f = control(null, on ? "surface" : "flat", state, { name: `Item=${item}, Place=${place}, Current=${current}, Interaction=${state}`, layout: tab ? "v" : "h", sizingH: "fixed", w: tab ? 72 : 176, h: tab ? 52 : 40, gap: tab ? "space/1" : "space/2-5", pad: ["space/0", tab ? "space/0" : "space/2-5"], main: tab ? "center" : "min", cross: "center", radius: "shape/md" });
     if (on && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
-    icon(f, ic, "size/icon-large", on ? "color/accent" : "color/muted", { selected: on });
+    if (ic) icon(f, ic, "size/icon-large", on || holds ? "color/accent" : "color/muted", { selected: on || holds });
+    else frame(f, { name: "Icon's room", w: 24, h: 24 }); // the word of a page within another starts under that page's word
     navLabels.push(text(f, item, tab ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label" }));
     return f;
-  })))));
+  };
+  // Holds: the page shown is within this one, so the icon stays solid and the word rests
+  set("Nav item", [...ITEMS.flatMap(([item, ic]) => ["Sidebar", "Tab"].flatMap((place) => ["No", "Yes"].flatMap((current) => STATES.map((state) => navItem(item, ic, place, current, state))))),
+    ...["No", "Yes"].flatMap((current) => STATES.map((state) => navItem("Reports", null, "Sidebar", current, state))),
+    ...STATES.map((state) => navItem("Portfolio", "portfolio", "Sidebar", "Holds", state))]);
   prop("Label", navLabels);
 
   // Segment, the track that holds segments, and the three tracks the app uses
@@ -263,11 +269,13 @@ export function components() {
   const shown = { empty: "-", "loss-1": "−0,3%", "loss-2": "−1,1%", "loss-3": "−2,2%", "loss-4": "−4,0%", "gain-1": "+0,3%", "gain-2": "+1,1%", "gain-3": "+2,2%", "gain-4": "+4,0%" };
   for (const tone of Object.keys(shown).slice(1)) shown[tone + "-open"] = shown[tone];
   const tones = Object.keys(shown);
-  set("Month cell", tones.map((tone) => {
-    const f = frame(null, { name: "Tone=" + tone, w: 45, h: 44, layout: "v", cross: "center", main: "spaceBetween", pad: ["space/1", "space/0"], radius: "shape/sm",
+  // a cell opens its month's report, so it answers a pointer: one tone is enough to show how
+  set("Month cell", [...tones.map((tone) => [tone, "Rest"]), ...LIVE.slice(1).map((state) => ["gain-2", state])].map(([tone, state]) => {
+    const f = frame(null, { name: `Tone=${tone}, Interaction=${state}`, w: 45, h: 44, layout: "v", cross: "center", main: "spaceBetween", pad: ["space/1", "space/0"], radius: "shape/sm",
       ...(tone === "empty" ? { fill: "color/surface", stroke: "edge/card" } : { fill: "heat/" + tone.replace("-open", ""), ...(tone.endsWith("-open") ? { stroke: "color/muted" } : {}) }) });
     months.m.push(text(f, "Jan", "caption/regular", "color/text", { name: "Month", align: "center", fill: true }));
     months.v.push(text(f, shown[tone], "caption/semibold", "color/text", { name: "Change" }));
+    if (state !== "Rest") add("node.set", { ids: [ref(control(f, "flat", state, { name: "Feedback", w: 45, h: 44, radius: "shape/sm" }))], absolute: true, x: 0, y: 0 });
     add("node.set", { ids: [ref(f)], strokesIncluded: false }); // an edge never moves the words
     return f;
   }), 9);
@@ -275,17 +283,17 @@ export function components() {
 
   barPieces();
 
-  // Mover row (monthly change, by fund): a gain grows right from zero, a loss left. The row that sums the rest opens nothing.
+  // Mover row (monthly change, by fund): a gain grows right from zero, a loss left. The row that sums the rest opens the month's report.
   // A row that opens its fund answers like every flat control. The tint reaches 8px past the words, so nothing moves.
   const mover = { Name: [], Amount: [], Percent: [] };
-  set("Mover row", [["Fund", LIVE], ["Nothing", ["Rest"]]].flatMap(([opens, states]) => ["Gain", "Loss"].flatMap((result) => states.map((state) => {
+  set("Mover row", [["Fund", LIVE], ["Report", LIVE]].flatMap(([opens, states]) => ["Gain", "Loss"].flatMap((result) => states.map((state) => {
     const up = result === "Gain", fund = opens === "Fund", tone = up ? "color/gain" : "color/loss";
     const mr = frame(null, { name: `Result=${result}, Opens=${opens}, Interaction=${state}`, w: 296, layout: "v", gap: "space/2" });
     if (state !== "Rest") add("node.set", { ids: [ref(control(mr, "flat", state, { name: "Feedback", w: 312, h: 54, radius: "shape/sm" }))], absolute: true, x: -8, y: -8 });
     const mh = frame(mr, { name: "Top line", layout: "h", gap: "space/2" });
     mover.Name.push(text(mh, fund ? "Global Equity" : "5 others", "small/regular", "color/text", { name: "Name", fill: true }));
     mover.Amount.push(text(mh, fund ? (up ? "+8,91€" : "−181,39€") : up ? "+14,01€" : "−18,57€", "small/semibold", tone, { name: "Amount" }));
-    if (fund) { // a sum has no percentage and opens nothing, so its amount stands at the edge
+    if (fund) { // a sum has no percentage, so its amount stands at the edge
       mover.Percent.push(text(mh, up ? "+0,04%" : "−0,72%", "caption/regular", "color/muted", { name: "Percent", w: 48, align: "right" }));
       icon(mh, "chevron", "size/icon-small", "color/muted");
     }
@@ -317,15 +325,18 @@ export function components() {
   single("Series figure", lg); prop("Series", [ll]); prop("Amount", [lv]);
 
   // Navigation
-  const nav = (parent, label, ic, on, tab) => instance(parent, C["Nav item"], { Item: label, Place: tab ? "Tab" : "Sidebar", Current: on ? "Yes" : "No", Label: label }, { sizingH: "fill" });
+  const nav = (parent, label, ic, on, tab) => instance(parent, C["Nav item"], { Item: label, Place: tab ? "Tab" : "Sidebar", Current: on === "Holds" ? on : on ? "Yes" : "No", Label: label }, { sizingH: "fill" });
   const bars = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
-  set("Sidebar", bars.map((current) => {
-    const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/1", pad: "space/3", ...glass });
-    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2-5", pad: ["space/0", "space/1", "space/4", "space/2-5"] });
+  set("Sidebar", ["Portfolio", "Reports", ...bars.slice(1)].map((current) => {
+    const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/2", pad: "space/3", ...glass });
+    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2-5", pad: ["space/0", "space/1", "space/3", "space/2-5"] });
     brandMark(brand);
     text(brand, "FolioDash", "lead/semibold", "color/text");
-    ITEMS.slice(0, 4).forEach(([l, i]) => nav(sb, l, i, l === current, false));
-    const spacer = frame(sb, { name: "Spacer", layout: "h", h: 420 });
+    ITEMS.slice(0, 4).forEach(([l, i]) => {
+      nav(sb, l, i, l === "Portfolio" && current === "Reports" ? "Holds" : l === current, false);
+      if (l === "Portfolio") nav(sb, "Reports", null, current === "Reports", false);
+    });
+    const spacer = frame(sb, { name: "Spacer", layout: "h", h: 344 });
     add("node.set", { ids: [ref(spacer)], sizingV: "fill" });
     rect(frame(sb, { name: "Divider room", layout: "v", pad: ["space/0", "space/0", "space/2", "space/0"] }), { name: "Divider", fill: "edge/card", w: 176, h: 1, sizingH: "fill" });
     nav(sb, "Your data", "link", current === "Your data", false);
@@ -385,7 +396,7 @@ export function components() {
   activityParts(track);
   importParts();
   fundParts();
-  monthParts();
+  reportParts();
   trailParts();
   factParts();
   expenseStateParts();

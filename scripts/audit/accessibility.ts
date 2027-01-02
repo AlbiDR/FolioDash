@@ -14,11 +14,13 @@ import { withLocalBrowser } from "../lib/local-browser.ts";
 import { pageScript } from "../lib/page-script.ts";
 import type { WordReport } from "./contrast/measure-words.ts";
 import { valueCardFault } from "./contrast/value-card.ts";
+import { DEMO_REPORT } from "../lib/demo-page.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
 
 const ROUTES = [
   "overview",
-  "months",
+  "reports",
+  DEMO_REPORT,
   "checkpoints",
   "expenses",
   "activity",

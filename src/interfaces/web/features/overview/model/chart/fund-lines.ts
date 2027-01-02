@@ -9,7 +9,7 @@ import type { LineSource } from "./market-points";
 import { chartLine, chartPoints, drawnCurves, type WholeLines, wholeLines } from "./step-points";
 import type { ChartCurves, DailyCurve } from "../../../../presentation/charts/curve/daily-curve";
 import { isMonthEnd } from "../../../../../../core/portfolio/dated/month-ends";
-import { monthEndValues } from "../months/month-kind";
+import { monthEndValues } from "../reports/month-kind";
 import type { OverviewFund, OverviewModel } from "../overview-model";
 import { memoizeLast } from "../../../../shared/memo";
 
@@ -67,9 +67,11 @@ export function fundLine(model: Pick<OverviewModel, "dates">, fund: OverviewFund
   const values = fund.plotted?.values ?? fund.values;
   const invested = fund.plotted?.netInvested ?? fund.netInvested;
   const shownInvested = fund.plotted?.shownNetInvested ?? invested;
-  const shown = model.dates
-    .slice(start)
-    .map((date, offset) => ({ date, time: utcMidnight(date), index: start + offset }));
+  const shown = model.dates.slice(start).map((date, offset) => ({
+    date,
+    time: utcMidnight(date),
+    index: start + offset,
+  }));
   const paths = estimatedGaps(
     shown.map(({ time, index }) => ({
       time,
@@ -95,7 +97,10 @@ export function fundLine(model: Pick<OverviewModel, "dates">, fund: OverviewFund
       id: "invested",
       label: "Net invested",
       dashed: true,
-      points: shown.map(({ time, index }) => ({ time, value: centsToEuros(shownInvested[index] ?? null) })),
+      points: shown.map(({ time, index }) => ({
+        time,
+        value: centsToEuros(shownInvested[index] ?? null),
+      })),
     },
   ];
   return { paths, series, observations: series };
@@ -119,10 +124,19 @@ export function priceLine(model: Pick<OverviewModel, "dates">, fund: OverviewFun
       // The one filled line of a chart is the series named "value", so the price takes that name here.
       id: "value",
       label: "Value per share",
-      points: shown.map(({ time, price, breakBefore, role }) => ({ time, value: price, breakBefore, role })),
+      points: shown.map(({ time, price, breakBefore, role }) => ({
+        time,
+        value: price,
+        breakBefore,
+        role,
+      })),
     },
   ];
-  return { paths: estimatedPriceGaps(shown, true), series, observations: series };
+  return {
+    paths: estimatedPriceGaps(shown, true),
+    series,
+    observations: series,
+  };
 }
 
 /** What a fund's days after its newest statement are drawn from: its prices, and what is invested meanwhile. */
@@ -132,13 +146,20 @@ const pricesOf = (model: Pick<OverviewModel, "now">, fund: OverviewFund) => ({
   invested: (fund.plotted?.netInvested ?? fund.netInvested).at(-1) ?? null,
 });
 
-const sharePricesOf = (fund: OverviewFund) => ({ line: fund.marketShare, invested: null });
+const sharePricesOf = (fund: OverviewFund) => ({
+  line: fund.marketShare,
+  invested: null,
+});
 
 /** Every fund's line over its whole history, by ISIN: the line of the fund's own page. */
 export function wholeFundLines(model: Pick<OverviewModel, "dates" | "now" | "funds">): WholeLines {
   return wholeLines(
     model,
-    model.funds.map((fund) => ({ id: fund.isin, line: fundLine(model, fund, 0), prices: pricesOf(model, fund) })),
+    model.funds.map((fund) => ({
+      id: fund.isin,
+      line: fundLine(model, fund, 0),
+      prices: pricesOf(model, fund),
+    })),
     true,
   );
 }
@@ -152,7 +173,11 @@ export const fundPageLines = memoizeLast(
       line: LineSource,
       prices: Parameters<typeof chartLine>[2],
     ): ReturnType<typeof chartLine> & { readonly curves: ChartCurves } => {
-      const drawn = chartLine(model, line, prices, { from, step, curve: lines.get("value")?.daily });
+      const drawn = chartLine(model, line, prices, {
+        from,
+        step,
+        curve: lines.get("value")?.daily,
+      });
       return { ...drawn, curves: drawnCurves(lines, drawn.series, step) };
     };
     return {
@@ -163,8 +188,20 @@ export const fundPageLines = memoizeLast(
 );
 
 const wholePageLines = memoizeLast((model: OverviewModel, fund: OverviewFund) => ({
-  value: wholeLines(model, [{ id: "value", line: fundLine(model, fund, 0), prices: pricesOf(model, fund) }]),
-  price: wholeLines(model, [{ id: "value", line: priceLine(model, fund, 0), prices: sharePricesOf(fund) }]),
+  value: wholeLines(model, [
+    {
+      id: "value",
+      line: fundLine(model, fund, 0),
+      prices: pricesOf(model, fund),
+    },
+  ]),
+  price: wholeLines(model, [
+    {
+      id: "value",
+      line: priceLine(model, fund, 0),
+      prices: sharePricesOf(fund),
+    },
+  ]),
 }));
 
 /**
@@ -189,7 +226,10 @@ export function fundPoints(
       step,
       curve,
     });
-    return { value: series[0]?.points ?? [], invested: series[1]?.points ?? [] };
+    return {
+      value: series[0]?.points ?? [],
+      invested: series[1]?.points ?? [],
+    };
   }
   const values = fund.plotted?.values ?? fund.values;
   const invested = fund.plotted?.shownNetInvested ?? fund.netInvested;
@@ -197,10 +237,17 @@ export function fundPoints(
   const timeAt = (index: number): number => utcMidnight(dates[index] as IsoDate);
   const inside = dates.flatMap((_, index) => (index >= window.start && timeAt(index) >= first ? [index] : []));
   /** What a published price gives, which its dot says (UI-57). */
-  const priced: PointKind = { role: "estimate", detail: marketKind({ priced: 1, held: 1 }) };
+  const priced: PointKind = {
+    role: "estimate",
+    detail: marketKind({ priced: 1, held: 1 }),
+  };
   const points = new Map<
     number,
-    { readonly value: EuroCents | null; readonly invested: EuroCents | null; readonly kind?: PointKind }
+    {
+      readonly value: EuroCents | null;
+      readonly invested: EuroCents | null;
+      readonly kind?: PointKind;
+    }
   >();
   for (const index of inside)
     points.set(timeAt(index), {
@@ -214,7 +261,10 @@ export function fundPoints(
     points.set(first, {
       value: end.cents,
       invested: end.invested,
-      kind: { role: "estimate", detail: marketKind({ priced: Math.min(end.priced, 1), held: 1 }) },
+      kind: {
+        role: "estimate",
+        detail: marketKind({ priced: Math.min(end.priced, 1), held: 1 }),
+      },
     });
   if (everyDay || (lead && end === undefined)) {
     const opening = inside.length === 0 ? Infinity : timeAt(inside[0] as number);

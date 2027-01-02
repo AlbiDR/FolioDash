@@ -111,7 +111,7 @@ it("keeps a status whole under the title on every width of a phone", async () =>
   for (const [title, demo] of [
     ["Checkpoints", false],
     ["Checkpoints", true],
-    [["Month by month", "Months"], false],
+    [["September 2026", "Sep 2026"], false],
   ] as const) {
     draw(title, demo ? null : ATTENTION, demo ? () => undefined : null);
     for (let width = 320; width <= 440; width += 3) {

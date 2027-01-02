@@ -9,7 +9,7 @@ import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { EuroCents } from "../../../../../core/values/money";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundView } from "../fund-view";
-import { MonthsView } from "../months/months-view";
+import { AddressedReport } from "../../../../../../tests/fixtures/saves/report-page";
 // In the app's order (app/main.tsx): motion reads its times and curves from the tokens.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
@@ -150,7 +150,7 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
   const overviewOf = (next: typeof ledger) => overviewFromLedger(next, "recorded", undefined);
   render(
     <PrivacyProvider hidden={false}>
-      <MonthsView
+      <AddressedReport
         model={overviewOf(ledger)}
         corrections={{
           ledger,
@@ -202,7 +202,7 @@ it("keeps what was typed for each fund, and saves all that changed as one", asyn
   expect(revise.mock.calls[0]?.[0]).toMatchObject({ kind: "amend", funds: [{ value: 11_100 }, { value: 22_200 }] });
 });
 
-/** Month by month with a history of its own, its panel open on the newest statement. */
+/** A report with a history of its own, its panel open on the newest statement. */
 async function openNewest(history: typeof ledger = ledger) {
   const revise = vi.fn<NonNullable<RemoteSave["revise"]>>(() =>
     Promise.resolve({ status: "unknown", message: "Lost." }),
@@ -211,7 +211,7 @@ async function openNewest(history: typeof ledger = ledger) {
   const overviewOf = (next: typeof ledger) => overviewFromLedger(next, "recorded", undefined);
   render(
     <PrivacyProvider hidden={false}>
-      <MonthsView
+      <AddressedReport
         model={overviewOf(history)}
         corrections={{
           ledger: history,

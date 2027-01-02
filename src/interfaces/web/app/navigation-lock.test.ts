@@ -41,15 +41,28 @@ describe("a click on a link while a review or draft is held", () => {
 
   it("is stopped, with the lock's own notice, when it would leave the screen", () => {
     for (const lock of ["import", "expense", "draft"] as const) {
-      const { event, notice } = click("https://example.test/FolioDash/#months", lock);
+      const { event, notice } = click("https://example.test/FolioDash/#reports", lock);
       expect(event.preventDefault).toHaveBeenCalledTimes(1);
-      expect(notice).toHaveBeenCalledWith(LEAVE_MESSAGE[lock], "#months");
+      expect(notice).toHaveBeenCalledWith(LEAVE_MESSAGE[lock], "#reports");
     }
   });
 
   it("goes through when nothing is held, or when it stays on the same screen", () => {
-    expect(click("https://example.test/FolioDash/#months", null).event.preventDefault).not.toHaveBeenCalled();
+    expect(click("https://example.test/FolioDash/#reports", null).event.preventDefault).not.toHaveBeenCalled();
     expect(click("https://example.test/FolioDash/#overview", "expense").event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("is stopped when it would leave one fund for another, or one month's report for another", () => {
+    const fund = click("https://example.test/FolioDash/#fund/US5949181045", "draft", {
+      name: "fund",
+      isin: "US0378331005",
+    });
+    expect(fund.event.preventDefault).toHaveBeenCalledTimes(1);
+    const month: Route = { name: "report", month: "2026-12" };
+    const other = click("https://example.test/FolioDash/#reports/2026-11", "draft", month);
+    expect(other.event.preventDefault).toHaveBeenCalledTimes(1);
+    const same = click("https://example.test/FolioDash/#reports/2026-12", "draft", month);
+    expect(same.event.preventDefault).not.toHaveBeenCalled();
   });
 
   it("does not block leaving for another site", () => {

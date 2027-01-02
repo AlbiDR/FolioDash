@@ -11,7 +11,7 @@ import { type ChartRange, isWeeks, pricedTo, type RangeWindow, rangeWindow } fro
 import { fundPoints, idleRuns } from "./chart/fund-lines";
 import type { Granularity } from "./chart/chart-points";
 import { fundColors } from "./fund-colors";
-import { monthKind } from "./months/month-kind";
+import { monthKind } from "./reports/month-kind";
 import { dayName } from "../../../presentation/charts/inspection/observation-name";
 import { memoizeLast } from "../../../shared/memo";
 import type { CheckpointMarker } from "../../../../../core/portfolio/checkpoints";
@@ -78,7 +78,13 @@ export interface Dashboard {
 export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals">, start: number): LineSource {
   const shown = model.dates.slice(start).map((date, offset) => {
     const { value = null, invested = null, cashUnmoved } = model.totals[start + offset] ?? {};
-    return { date, time: utcMidnight(date), value, invested, cashUnmoved: cashUnmoved === true };
+    return {
+      date,
+      time: utcMidnight(date),
+      value,
+      invested,
+      cashUnmoved: cashUnmoved === true,
+    };
   });
   const series: ChartSeries[] = [
     {
@@ -94,7 +100,10 @@ export function portfolioLine(model: Pick<OverviewModel, "dates" | "totals">, st
       id: "invested",
       label: "Net invested",
       dashed: true,
-      points: shown.map(({ time, invested }) => ({ time, value: centsToEuros(invested) })),
+      points: shown.map(({ time, invested }) => ({
+        time,
+        value: centsToEuros(invested),
+      })),
     },
   ];
   const paths = estimatedGaps(

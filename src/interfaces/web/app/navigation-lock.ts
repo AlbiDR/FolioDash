@@ -1,4 +1,4 @@
-import { type Route, routeFrom } from "./routes";
+import { type Route, routeFrom, subjectOf } from "./routes";
 
 /** What is holding the person on this screen: an import under review, an expense draft, or values not saved yet. */
 export type NavigationLock = "import" | "expense" | "draft";
@@ -18,7 +18,7 @@ export function activeLock(importLocked: boolean, expenseLocked: boolean, unsave
 }
 
 /**
- * Stops a click on an in-app link that would leave the screen while a lock is held, so no history entry is made. A
+ * Stops a click on an in-app link that would leave the screen, or its fund or month, while a lock is held, so no history entry is made. A
  * move that is not a click (the address bar, Back) is caught by the hash change handler instead.
  */
 export function guardLockedLinks(
@@ -36,7 +36,7 @@ export function guardLockedLinks(
     destination.origin === window.location.origin &&
     destination.pathname === window.location.pathname &&
     destination.hash !== "#main-content" &&
-    routeFrom(destination.hash).name !== route.name
+    subjectOf(routeFrom(destination.hash)) !== subjectOf(route)
   ) {
     event.preventDefault();
     setNotice(LEAVE_MESSAGE[lock], destination.hash);

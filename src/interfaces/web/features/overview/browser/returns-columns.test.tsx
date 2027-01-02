@@ -26,6 +26,7 @@ const half = (from: number): ReturnsCell[] =>
     percent: 0.01,
     band: 2,
     pending: false,
+    report: null,
   }));
 const years: readonly ReturnsYear[] = [{ year: 2025, heading: "2025", total: 0.1, halves: [half(1), half(7)] }];
 

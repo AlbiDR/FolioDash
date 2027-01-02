@@ -90,7 +90,7 @@ The phone layout uses a bottom navigation bar with reserved content space and sa
 
 - Header titles wrap, privacy remains a labelled 48px control, and chart ranges occupy their own full-width row.
 - Dashboard period results use two columns where space permits and one on narrow phones. Holdings become named summaries with value and gain, linking to each fund; the desktop table is retained at larger widths.
-- Month by month opens with a statement selector and per-month portfolio/fund summaries on phones. Complete matrices remain available in an expandable, independently scrollable comparison section, expanded initially on larger screens.
+- Reports lists every month in rows that fit the width of a phone, so nothing scrolls sideways; each opens the month's own report.
 - Line charts measure their containers with a cleaned-up ResizeObserver, draw at the actual width, reduce date tick density and keep a 240px drawing height on narrow screens. A labelled date slider provides an alternative to scrubbing the plot and works with keyboard controls. Resizing changes presentation, never observations or financial bounds.
 - Forms use full-width inputs, 16px input text, larger action/choice targets and scroll clearance above navigation. Wide review tables scroll within their own boundaries.
 - Route changes update the page title, return to the top and move focus to the main landmark. A skip link is available for keyboard navigation. Reduced motion follows the existing global preference.

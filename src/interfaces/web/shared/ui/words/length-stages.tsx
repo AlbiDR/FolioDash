@@ -18,7 +18,9 @@ export function fullWords(words: StagedWords): string {
  * The browser chooses the length while it lays the line out (length-stages.css), so nothing is measured in script and the
  * right words stand in every frame of a resize. The box asks for the width of the full words and takes less when it is
  * given less, so the place it stands in must let it shrink (`min-width: 0`). A place that wants the shortest words even
- * where longer ones would fit sets `--length-stage: shortest`.
+ * where longer ones would fit sets `--length-stage: shortest`, and one that gives up only the full words
+ * `--length-stage: shorter`: where a narrower layout would otherwise bring longer words back, so narrower never means
+ * longer.
  *
  * Rows of a list and buttons side by side change length together: give each the longest words of the group as `beside`,
  * and all of them run out of room at the same width, as long as each is given the same room. A place too narrow even for

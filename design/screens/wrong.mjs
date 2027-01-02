@@ -15,7 +15,7 @@ import { yourData } from "./states/your-data-states.mjs";
 import { historyFile } from "./states/history-states.mjs";
 import * as headerStates from "./states/header-states.mjs";
 import * as checkpointStates from "./states/checkpoint-states.mjs";
-import * as monthStates from "./states/month-states.mjs";
+import * as reportStates from "./states/report-states.mjs";
 import * as activityStates from "./states/activity-states.mjs";
 
 const page = (name, rows) => pageOf(name, rows, rows);
@@ -42,6 +42,6 @@ export const boards = [
   page("History file states", historyFile),
   pageOf("Status in the header", headerStates.phone, headerStates.desktop),
   pageOf("Checkpoint states", checkpointStates.phone, checkpointStates.desktop),
-  pageOf("Month states", monthStates.phone, monthStates.desktop),
+  pageOf("Report states", reportStates.phone, reportStates.desktop),
   pageOf("Activity states", activityStates.phone, activityStates.desktop),
 ];

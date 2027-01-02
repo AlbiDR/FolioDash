@@ -139,7 +139,31 @@ What a line chart shows. These are core: no gain in speed or simplicity is worth
 - **UI-61. Before a chart is rebuilt, it is compared with the released one** on every chart, period and step, and every difference is shown to the owner. _By eye._
 - **UI-62. A moving chart keeps its own timer.** In Safari a worker draws every moving chart on a timer that belongs to it alone, because that is the only way past Safari's 60 pictures a second. It is separate on purpose and is never merged into a shared timer, moved to the page or put on `requestAnimationFrame`. Neither it nor its test (`charts/worker/own-timer.test.ts`) changes without the owner's yes. _Tested._
 
-## 13. When you change something
+## 13. Reports
+
+Every month of the portfolio, and one page for each. Named in the code as Reports: `features/overview/reports/`.
+
+**The list**
+
+- **UI-64. Every month is one row, and the whole row opens its report.** It says the month, what its value stands on, the value, one gain, and the funds that moved most. Months stand in a card a year, newest first; a list ordered by size is one card, and then each month says its year. _Tested._
+- **UI-65. One gain at a time, until all fit.** A switch chooses Month on month, Year to date, Year on year or Total gain. From 71.5rem of list every gain has its own column and the switch is gone. One fund has only the month and the total. _Tested._
+- **UI-66. The month in progress has a thin line around it and a plain name.** Nothing is added to the name; a screen reader is told. _By eye; which month it is, is tested._
+- **UI-67. The best month is filled and the lowest outlined,** for Month on month gain and Year on year gain only. Amounts and percentages are ranked apart. The month in progress is not ranked, and a hidden amount has no mark. A screen reader hears both marks. _The ranking is tested; the look is by eye._
+- **UI-68. The largest moves name one or two funds:** the largest amount and the largest percentage, each with its amount and its percentage, and one line that says "Largest" where one fund is both. The words have three lengths: "Largest amount", "Largest €", "€". The list never uses the full words, at any width, so that a narrower page does not go back to longer ones: `--length-stage: shorter` gives up only the longest length, `shortest` all but the last. _Tested._
+
+**A month's report**
+
+- **UI-69. It answers in this order:** the month's value, what changed since the month before, where that came from, the funds. The two causes, Net invested and the month's gain, add up to the change. _The sum is tested; the order is by eye._
+- **UI-70. Another month changes no height.** A line with nothing to say keeps its room, the first month's too, and an end of the history says "None" in its place. So a step can be pressed again without looking. _Tested, and that an end says None too._
+- **UI-71. A step takes the place of the month shown,** in the address and in the way back. However many months are stepped through, one press on Back leaves. A report opened by its address goes back to Reports. _Tested._
+- **UI-72. Figures step together,** later from the right and earlier from the left; names stand still. _Tested._
+
+**Where it stands**
+
+- **UI-73. In the sidebar Reports stands under Portfolio,** as a full entry without an icon, its word under Portfolio's. It is always shown. On Reports and on a report the thumb is on Reports, and Portfolio keeps its solid blue icon. _Tested._
+- **UI-74. The phone's bar keeps five places** and marks Portfolio there. Reports is reached from Holdings, from About this data, from a month in Month on month gain and from any month in Monthly returns. _By eye._
+
+## 14. When you change something
 
 1. Check at phone and desktop width, in light and dark, with amounts hidden and with large text.
 2. After changing a control, run `npm run docs:interactions` and the rendered audit.

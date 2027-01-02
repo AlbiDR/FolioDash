@@ -151,7 +151,7 @@ A control keeps one shape through rest, press, selection and animation. These ru
 - **Hover only where a pointer can hover.** Every `:hover` style sits inside `@media (hover: hover) and (pointer: fine)`. An unconditional hover style sticks after a tap on a touch screen and looks like a selection.
 - **An indicator takes its host's radius.** The sliding dock selection and the dock items share `--nav-radius`; the period selector's indicator inherits its container's radius.
 
-The check forces `:active` over the Chrome DevTools Protocol at a phone width on every distinct control of Portfolio, Fund, Month by month, Expenses, Import and Your data (28 distinct controls). It compares the shape of each control with any pseudo-element that paints its selection, its tap-highlight colour, and whether a press changes anything. It is a computed-style check in an emulated browser and does not replace looking at a press on a physical phone.
+The check forces `:active` over the Chrome DevTools Protocol at a phone width on every distinct control of Portfolio, Fund, Reports, Expenses, Import and Your data (28 distinct controls). It compares the shape of each control with any pseudo-element that paints its selection, its tap-highlight colour, and whether a press changes anything. It is a computed-style check in an emulated browser and does not replace looking at a press on a physical phone.
 
 | Measure (28 controls)                                                                                                                              | Before the shape rules | After                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------- |
@@ -234,7 +234,7 @@ FD-029 ([Polished by default](../design/polished-by-default.md#phase-4-record-20
 
 Cards, text, counters and chart marks share a gentler 560ms easing curve and a 55ms stagger. Each count keeps a fixed numeric footprint throughout the animation. The existing privacy and reduced-motion rules apply (UXC-5, UXC-11, UXC-12, UXC-13).
 
-The initial render measures chart dimensions before paint and gives already-visible notices their full space immediately. A notice that opens later still uses the entry and exit feedback. The production Chrome regression `npm run audit:reload-stability` checks cold opens and hard reloads for Portfolio, Activity, Work expenses and Month by month at desktop, tablet and phone widths. It checks both layout-shift events and panel geometry, so movement below the viewport is also detected. Work expenses opens on a synthetic Saturday to exercise the initial weekend notice.
+The initial render measures chart dimensions before paint and gives already-visible notices their full space immediately. A notice that opens later still uses the entry and exit feedback. The production Chrome regression `npm run audit:reload-stability` checks cold opens and hard reloads for Portfolio, Activity, Work expenses and Reports at desktop, tablet and phone widths. It checks both layout-shift events and panel geometry, so movement below the viewport is also detected. Work expenses opens on a synthetic Saturday to exercise the initial weekend notice.
 
 ## Verification
 

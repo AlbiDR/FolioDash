@@ -87,8 +87,6 @@ summary::-webkit-details-marker {
   .review-adjustments::before,
   .row-link-warning::before,
   .status-tag[data-tone]::before,
-  .statement-ring,
-  .matrix-selected .length-stages > :is(.length-stages-words, .length-stages-last)::after,
   .status[data-busy="true"] > p::before {
     background: CanvasText;
   }

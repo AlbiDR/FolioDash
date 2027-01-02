@@ -2,6 +2,7 @@
 // Adding a route to the app fails the type check until it has an entry here, so a new screen is
 // either captured automatically on the next release or skipped with a written reason.
 import type { Route } from "../../src/interfaces/web/app/routes.ts";
+import { DEMO_REPORT } from "../lib/demo-page.ts";
 
 export type RouteName = Route["name"];
 
@@ -48,15 +49,27 @@ export const VIEWS: Readonly<Record<RouteName, ViewEntry>> = {
       hide: ".page-nav,.expense-year-section,.expense-record",
     },
   },
-  months: {
-    hash: "#months",
-    heading: "Month by month",
-    file: "months",
-    crop: { include: ".notice,.months", hide: ".mobile-months,.month-funds-card" },
+  reports: {
+    hash: "#reports",
+    heading: "Reports",
+    file: "reports",
+    // The newest year alone: every year of the demo would make a picture many screens tall.
+    crop: { include: ".notice,.reports", hide: ".report-year ~ .card" },
     gallery: {
-      title: "Month by month",
-      caption: "Every statement laid side by side, so you can see how each month moved.",
-      alt: "The month-by-month tables for the synthetic portfolio, one column per statement",
+      title: "Reports",
+      caption: "Every month in one list: what it was worth, what it gained and which funds moved most.",
+      alt: "The list of monthly reports for the synthetic portfolio, one row per month of the newest year",
+    },
+  },
+  report: {
+    hash: `#${DEMO_REPORT}`,
+    heading: "October 2026",
+    file: "report",
+    crop: { include: ".notice,.report", hide: ".month-funds-card" },
+    gallery: {
+      title: "One month in detail",
+      caption: "Where the month ended, what changed in it and where the change came from.",
+      alt: "The report of one month of the synthetic portfolio, with its value and what changed since the month before",
     },
   },
   checkpoints: {

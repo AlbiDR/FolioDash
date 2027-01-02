@@ -11,7 +11,7 @@ const MIN_STUB = 0.06;
 
 /** One row under "By fund": a fund's change in the month, or the sum of the funds that did not fit. */
 export interface MonthChangeRow {
-  /** The fund it opens; null for the summed "n others" row, which is not a link. */
+  /** The fund it opens; null for the summed "n others" row, which opens the report. */
   readonly isin: string | null;
   readonly name: string;
   readonly gain: EuroCents;
@@ -25,6 +25,8 @@ export interface MonthChangeRow {
 export interface MonthChange {
   /** The day the month's figures stand on, the key of its bar: its closing statement, or the newest price. */
   readonly key: IsoDate;
+  /** The month itself, whose report the card opens. */
+  readonly period: IsoDate;
   /** "Month so far" while the latest month has no closing statement, otherwise the month's name. */
   readonly label: string;
   readonly gain: EuroCents | null;
@@ -77,6 +79,7 @@ export function monthChange(model: OverviewModel, key: IsoDate | null): MonthCha
   const largest = Math.max(0, ...lines.map((line) => Math.abs(line.gain)));
   return {
     key: month.date,
+    period: month.period,
     label: isLast && model.now?.headline.inProgress === true ? MONTH_SO_FAR : formatMonthYear(month.period),
     gain: month.monthlyGain,
     percent: month.monthlyGainPercent,

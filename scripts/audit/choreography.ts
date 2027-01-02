@@ -11,7 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
 import { MEASURE, type Measured } from "./choreography-measure.ts";
 import { type Ceilings, choreographyProblems, loweredCeilings } from "./choreography-policy.ts";
-import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
+import { DEMO_REPORT, DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
 import { WAIT } from "../lib/audit-timing.ts";
 
 const BASELINE = resolve("config/motion-baseline.json");
@@ -20,9 +20,12 @@ const recording = process.argv.includes("--record");
 
 // CHOREOGRAPHY_ONLY=import,history limits a diagnostic run to some screens; the gate always measures every one.
 const ONLY = process.env["CHOREOGRAPHY_ONLY"]?.split(",") ?? [];
-const ROUTES = ["overview", "fund", ...Object.keys(SCREEN_HEADINGS).filter((route) => route !== "overview")].filter(
-  (route) => ONLY.length === 0 || ONLY.includes(route),
-);
+const ROUTES = [
+  "overview",
+  "fund",
+  "report",
+  ...Object.keys(SCREEN_HEADINGS).filter((route) => route !== "overview" && route !== DEMO_REPORT),
+].filter((route) => ONLY.length === 0 || ONLY.includes(route));
 
 // Each case loads its own address: navigating to an address that differs only in its fragment is a same-document hash
 // change, not a page load, so a shared address would measure an in-app entry and call it a cold open.
@@ -94,7 +97,7 @@ await withLocalBrowser(async (browser) => {
   if (!fundHash.startsWith("#fund/")) throw new Error("The synthetic Portfolio has no fund link to follow.");
 
   for (const route of ROUTES) {
-    const hash = route === "fund" ? fundHash.slice(1) : route;
+    const hash = route === "fund" ? fundHash.slice(1) : route === "report" ? DEMO_REPORT : route;
     // A cold open: the first frame of a fresh page load.
     await freeze(call, true);
     const open = address(origin, hash, `${route}-open`);

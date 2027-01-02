@@ -1,4 +1,4 @@
-/* The portfolio family: Portfolio, Fund and Month by month.
+/* The portfolio family: Portfolio, Fund and a month's report.
  * Reading order is DOM order. Wide screens only place the same blocks side by side. Every size is a role from
  * tokens.css; nothing here invents one. A card holds one group; rows inside it are rows, never cards. */
 

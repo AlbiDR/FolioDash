@@ -27,7 +27,7 @@ it("shows nothing before a statement is saved", () => {
   expect(host.querySelector(".saved-statements")).toBeNull();
 });
 
-it("lists the newest statements first with their fund counts, and leads on to Month by month", () => {
+it("lists the newest statements first with their fund counts, and leads on to Reports", () => {
   render(<SavedStatements ledger={ledger(["2026-01-31", "2026-02-28", "2026-03-31"])} />, host);
   const rows = [...host.querySelectorAll(".saved-statements-list li")].map((row) => row.textContent);
   expect(rows).toHaveLength(3);
@@ -35,7 +35,7 @@ it("lists the newest statements first with their fund counts, and leads on to Mo
   expect(rows[0]).toContain("3 funds");
   expect(rows[2]).toContain("31 January 2026");
   expect(host.querySelector(".card-subtitle")?.textContent).toBe("3 statements in your sheet");
-  expect(host.querySelector("a.row-link")?.getAttribute("href")).toBe("#months");
+  expect(host.querySelector("a.row-link")?.getAttribute("href")).toBe("#reports");
 });
 
 it("names only the six newest of a long history", () => {

@@ -57,7 +57,7 @@ export function StatementHistory(props: HistoryProps): JSX.Element {
           </FixResult>
         )}
         <EmptyNote icon="calendar">This fund has no statements yet.</EmptyNote>
-        <RowLink href="#months">Month by month</RowLink>
+        <RowLink href="#reports">Reports</RowLink>
       </Card>
     );
   // Keyed by what can be changed, so a history opened in another spreadsheet starts with nothing picked.
@@ -160,7 +160,7 @@ function History(
             {whole ? "Show the newest only" : `Show all of ${year}`}
           </Button>
         )}
-        <RowLink href="#months">Month by month</RowLink>
+        <RowLink href="#reports">Reports</RowLink>
       </div>
     </Card>
   );

@@ -1,4 +1,4 @@
-// Portfolio journey: sorting, orientation and the direct route to the months.
+// Portfolio journey: sorting, orientation and the direct route to the reports.
 import { setTimeout as delay } from "node:timers/promises";
 import type { JourneyContext } from "./browser-steps.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
@@ -211,12 +211,12 @@ export async function portfolioJourney({
   );
   // The decided Month on month gain card (portfolio-mobile-redesign.md): it replaces What moved, its header names the
   // month and gives the one large figure, and the By fund rows add up to that figure, largest move first, each opening
-  // its fund except the summed "others" row.
+  // its fund except the summed "others" row, which opens the month's report.
   // The month before may still be leaving as a picture (shared/motion/step/step-camera.ts), which is not on the page.
-  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund:not(.step-copy *, .step-copy)')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount:not(.step-copy *, .step-copy)').textContent);const linked=rows.filter(r=>r.matches('a'));const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&linked.every(a=>a.getAttribute('href').startsWith('#fund/'))&&rows.length-linked.length<=1&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-svg .chart-tick')})()`;
+  const monthCard = `(()=>{const n=t=>{const neg=/[\u2212-]/.test(t);const v=parseFloat(t.replace(/\\./g,'').replace(/[^0-9,]/g,'').replace(',','.'));return neg?-v:v};const card=document.querySelector('.monthly-card');const rows=[...card.querySelectorAll('.month-fund:not(.step-copy *, .step-copy)')];const gain=r=>n(r.querySelector('.month-fund-figures').firstElementChild.textContent);const total=n(card.querySelector('.month-change-amount:not(.step-copy *, .step-copy)').textContent);const linked=rows.filter(r=>r.getAttribute('href')?.startsWith('#fund/'));const others=rows.filter(r=>!linked.includes(r));const report=card.querySelector('.month-change-label a:not(.step-copy *)').getAttribute('href');const shown=linked.map(gain).map(Math.abs);return !document.querySelector('.movers-card')&&!document.getElementById('portfolio-analysis')&&!document.querySelector('.portfolio-rail')&&!!document.querySelector('.portfolio-dashboard > .about-data')&&rows.length>=1&&rows.length<=6&&/^#reports\\/\\d{4}-\\d{2}$/.test(report)&&others.length<=1&&others.every(r=>r.getAttribute('href')===report)&&shown.every((v,i)=>i===0||shown[i-1]>=v)&&Math.abs(rows.reduce((sum,r)=>sum+gain(r),0)-total)<0.02&&!card.querySelector('.month-fund-list svg')&&!!card.querySelector('.bars-svg .chart-tick')})()`;
   await check(
     monthCard,
-    "the Month on month gain card gives the month's figure and funds that add up to it, with no chevrons",
+    "the Month on month gain card gives the month's figure and funds that add up to it, with no chevrons, and leads to its report",
   );
   // Tapping a bar chooses its month and the figures follow; a double click chooses it as well (UXC-15), and tapping it
   // again later returns to the latest month.
@@ -333,10 +333,10 @@ export async function portfolioJourney({
     "[...document.querySelectorAll('.returns-year')].every(year=>{const halves=[...year.querySelectorAll('.returns-half')];return halves.length<2||Math.round(halves[0].getBoundingClientRect().top)===Math.round(halves[1].getBoundingClientRect().top)})",
     "each year of returns is one row of twelve on a wide card",
   );
-  // The decided About this data card: the last card, a context line, Activity, Month by month and Checkpoints with a right chevron,
+  // The decided About this data card: the last card, a context line, Activity, Reports and Checkpoints with a right chevron,
   // Definitions last and opening in a panel above the page, and no free-standing footer under it.
   await check(
-    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]+ \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Activity,Month by month,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('.card-dialog')&&card.lastElementChild.querySelector(':scope > button').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
+    "(()=>{const card=document.querySelector('.portfolio-dashboard > .about-data');const parts=[...card.children].map(e=>e.className.split(' ')[0]||e.tagName.toLowerCase());const rows=[...card.querySelectorAll('a.row-link')];return card===card.parentElement.lastElementChild&&/^\\d+ statements? over \\d+ months? since \\d{1,2} [A-Z][a-z]+ \\d{4} \u00b7 \\d+ funds? ever held$/.test(card.querySelector('.about-context').textContent.trim())&&rows.map(r=>r.textContent.trim()).join()==='Activity,Reports,Checkpoints'&&rows.every(r=>!!r.querySelector('svg'))&&card.lastElementChild.matches('.card-dialog')&&card.lastElementChild.querySelector(':scope > button').textContent.trim()==='Definitions'&&!document.querySelector('.portfolio-dashboard > .more')})()",
     "About this data is the last card, with its context line, three linked rows and Definitions last",
   );
   await evaluate("document.querySelector('.about-data .card-dialog > button').click()");
@@ -347,20 +347,47 @@ export async function portfolioJourney({
   await evaluate(
     "(async()=>{document.querySelector('.about-data .detail-dialog-close').click();await new Promise(r=>setTimeout(r,400))})()",
   );
-  await evaluate("document.querySelector('.about-data a[href*=months]').click()");
+  await evaluate("document.querySelector('.about-data a[href=\"#reports\"]').click()");
   await waitFor(
     async () =>
-      (await evaluate("location.hash==='#months' && !!document.querySelector('.mobile-months select')")) === true,
-    "direct month-by-month navigation",
+      (await evaluate(
+        "location.hash==='#reports'&&document.querySelector('h1').textContent==='Reports'&&!!document.querySelector('.report-row')",
+      )) === true,
+    "direct navigation to Reports",
   );
   await check(
-    "getComputedStyle(document.querySelector('.mobile-months')).display!=='none'",
-    "statement selector is visible on desktop",
+    "(()=>{const shown=e=>e!==null&&e.checkVisibility();const months=[...document.querySelectorAll('.report-row')].map(row=>row.dataset.month);const years=[...document.querySelectorAll('.report-year')];return shown(document.querySelector('.reports-funds select'))&&shown(document.querySelector('.reports-sort select'))&&months.length>12&&months.every((month,i)=>i===0||months[i-1]>month)&&years.every(year=>{const title=year.querySelector('.card-title').textContent;return [...year.querySelectorAll('.report-row')].every(row=>row.dataset.month.startsWith(title+'-'))})&&[...document.querySelectorAll('.report-row')].every(row=>row.querySelector('a').getAttribute('href')==='#reports/'+row.dataset.month)&&!document.querySelector('.reports details')})()",
+    "Reports lists every month in its year, newest first, each the way into its own report, with its choices on show",
   );
+  const reportShown = (month: string): Promise<void> =>
+    waitFor(
+      async () =>
+        (await evaluate(
+          `location.hash==='#reports/${month}'&&document.querySelector('.month-summary time')?.dateTime.startsWith('${month}')===true&&document.querySelector('[data-page-exiting]')===null`,
+        )) === true,
+      `the report of ${month}`,
+    );
+  await evaluate("document.querySelector('.report-row[data-month=\"2026-10\"] a').click()");
+  await reportShown("2026-10");
   await check(
-    "(()=>{const order=[...document.querySelector('.months').children].map(n=>['month-summary','month-picker','month-funds-card','month-matrices'].find(name=>n.classList.contains(name)));return order.join()==='month-summary,month-picker,month-funds-card,month-matrices'&&!!document.querySelector('.month-matrices .totals')&&!document.querySelector('.month-matrices')?.closest('details:not([open])')})()",
-    "Month by month reads the statement, the picker, its funds, then Compare all months",
+    "(()=>{const order=[...document.querySelector('.report').children].map(n=>['page-nav','month-summary','report-change','month-funds-card'].find(name=>n.classList.contains(name)));return document.querySelector('h1').textContent==='October 2026'&&order.join()==='page-nav,month-summary,report-change,month-funds-card'&&document.querySelectorAll('.month-funds-card .holdings-list > li').length>0&&!document.querySelector('.month-funds-card .holdings-list > li').closest('details:not([open])')})()",
+    "a report reads its months, where the month ended, what changed in it, then its funds",
   );
+  // A step takes the place of the month shown, so one Back returns to the list however many months were read.
+  await evaluate("document.querySelector('.month-step.previous').click()");
+  await reportShown("2026-09");
+  await evaluate("history.back()");
+  await waitFor(
+    async () => (await evaluate("location.hash==='#reports'&&!!document.querySelector('.report-row')")) === true,
+    "one Back from a stepped report returns to the list",
+  );
+  // On Portfolio, the month's name and a month of Monthly returns are both the way into that month's report.
+  for (const link of [".monthly-card .month-change-label a", ".returns-card a.returns-cell:not([href$='-12'])"]) {
+    await visit("overview", 1440);
+    const href = String(await evaluate(`document.querySelector(${JSON.stringify(link)}).getAttribute('href')`));
+    await evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
+    await reportShown(href.slice("#reports/".length));
+  }
   await visit("overview", 1440, "different");
   await check(
     "document.querySelectorAll('.holdings-list > li').length===4&&!document.querySelector('.holdings-group')",

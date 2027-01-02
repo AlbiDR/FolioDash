@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RANKED_ROWS, displayedHundredths, rankedFigures, rowMarks } from "./row-marks";
+import { RANKED_FIGURES, displayedHundredths, rankedFigures, rowMarks } from "./row-marks";
 
 describe("row marks", () => {
   it("marks the largest and smallest figures by position", () => {
@@ -39,8 +39,7 @@ describe("row marks", () => {
 
 describe("ranked rows", () => {
   it("ranks only rows that measure one period of the same length", () => {
-    expect(RANKED_ROWS.map((row) => row.percent)).toEqual(["monthlyGainPercent", "yearOverYearPercent"]);
-    expect(RANKED_ROWS.map((row) => row.amount)).toEqual(["monthlyGain", "yearOverYearGain"]);
+    expect(RANKED_FIGURES).toEqual(["month", "year"]);
   });
 
   it("marks amounts and percentages independently, so they may name different months", () => {

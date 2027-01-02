@@ -140,7 +140,7 @@ it("moves the title over while the back button fades in, and back while it fades
 
 it("draws a long title on its two lines all the way, in both directions", async () => {
   render(<Bar title="Portfolio" back={false} />, host);
-  render(<Bar title="Month by month" back />, host);
+  render(<Bar title="A fund with long words" back />, host);
   for (const [long, next] of [
     [".title-swap-new", "Portfolio"],
     [".title-swap-old", null],
@@ -158,7 +158,7 @@ it("draws a long title on its two lines all the way, in both directions", async 
 });
 
 it("morphs to and from the stage of a title that stands there at rest", async () => {
-  const months: StagedWords = ["Month by month", "Months"];
+  const months: StagedWords = ["September 2026", "Sep 2026"];
   const settled = async (): Promise<void> => {
     for (const animation of document.getAnimations().filter(inBar)) animation.finish();
     await expect.poll(() => seen(".title-morph").hidden).toBe(true);
@@ -166,13 +166,13 @@ it("morphs to and from the stage of a title that stands there at rest", async ()
   render(<Bar title="Portfolio" back={false} />, host);
   const height = seen("h1").getBoundingClientRect().height;
   render(<Bar title={months} back />, host);
-  expect(seen(".title-morph").textContent).toBe("PortfolioMonths");
+  expect(seen(".title-morph").textContent).toBe("PortfolioSep 2026");
   await settled();
   // The heading itself keeps the full words, on one line as high as any other title's.
-  expect(seen("h1").textContent).toBe("Month by month");
+  expect(seen("h1").textContent).toBe("September 2026");
   expect(seen("h1").getBoundingClientRect().height).toBeCloseTo(height, 1);
   render(<Bar title="Portfolio" back={false} />, host);
-  expect(seen(".title-morph").textContent).toBe("MonthsPortfolio");
+  expect(seen(".title-morph").textContent).toBe("Sep 2026Portfolio");
   await settled();
 });
 

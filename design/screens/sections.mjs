@@ -1,5 +1,5 @@
 // The Portfolio page's sections. Phone and desktop call the same functions; only widths and arrangement differ.
-import { add, run, ref, frame, text, rect, line, instance, decorate, V, hex, bind } from "../file/lib.mjs";
+import { add, run, ref, frame, text, rect, line, icon, instance, decorate, V, hex, bind } from "../file/lib.mjs";
 import { readFileSync } from "node:fs";
 import { C, card, shareBar } from "../parts/components.mjs";
 import { dotName, dotWidth } from "../parts/chart-parts.mjs";
@@ -286,9 +286,9 @@ export function fundCard(parent, f, { width, fullName, state = "Rest", hidden = 
 
 /**
  * The one Holdings card, on Portfolio and in a month. title and count: what it says of the funds. tools: what stands before Sort. notes: what a tool says, above
- * the search. lines(fund): the page's own lines, which open its cards. foot: the row that ends it. picking: a press picks a fund and leads nowhere else.
+ * the search. lines(fund): the page's own lines, which open its cards. foot: the row that ends it. held: the funds the share bar sums. sort: the order, when not the default one. picking: a press picks a fund and leads nowhere else.
  */
-export function holdings(parent, { width, pad, columns, box, title: words = "Holdings", count = `${D.held.length} held · ${D.model.funds.length - D.held.length} closed`, funds = D.fundsInOrder, tools, notes, lines, picking = false, foot = ["Month by month"] }) {
+export function holdings(parent, { width, pad, columns, box, title: words = "Holdings", count = `${D.held.length} held · ${D.model.funds.length - D.held.length} closed`, funds = D.fundsInOrder, tools, notes, lines, picking = false, foot = ["Reports"], held = D.held, sort: sorted }) {
   const s = sheet(parent, "Holdings", { pad, box });
   const inner = width - (pad === "space/4" ? 50 : 34); // the sheet’s 1px edge takes room too
   const head = frame(s, { name: "Head", layout: "v", gap: "space/0" }); // the count has a row of its own, so a long one never pushes the tools
@@ -297,15 +297,15 @@ export function holdings(parent, { width, pad, columns, box, title: words = "Hol
   text(head, count, "small/regular", "color/muted", { fill: true });
   const controls = frame(top, { name: "Tools", layout: "h", gap: "space/2", sizingH: "hug" });
   tools?.(controls);
-  const sort = instance(controls, C["Sort control"], { Value: "Default" });
-  if (columns === 1) fix(sort, { name: "Value", type: "TEXT" }, { visible: false }); // its short length says nothing before an order is chosen
+  const sort = instance(controls, C["Sort control"], { Value: sorted ? (columns === 1 ? "€" : sorted) : "Default" });
+  if (columns === 1 && !sorted) fix(sort, { name: "Value", type: "TEXT" }, { visible: false }); // its short length says nothing before an order is chosen
   notes?.(s);
   const find = frame(s, { name: "Find", layout: "v", gap: "space/2" });
   text(find, "Find a fund", "small/semibold", "color/text");
   const line_ = frame(find, { name: "Search line", layout: "h", gap: "space/3" });
   instance(line_, C["Search field"], { Placeholder: "Name or ISIN" }, { sizingH: "fill" });
   instance(line_, C.Link, { Kind: "Action", Interaction: "Disabled", Label: "Clear search" }); // nothing to clear yet
-  fundShares(s, inner); // right above the funds it sums up
+  fundShares(s, inner, undefined, held); // right above the funds it sums up
   const gap = space["space/2-5"], width1 = (inner - (columns - 1) * gap) / columns;
   const grid = frame(s, { name: "Fund grid", layout: "v", gap: "space/2-5" });
   for (let r = 0; r < funds.length; r += columns) {
@@ -333,7 +333,9 @@ export function monthlyChange(parent, { width, pad, box, period, byFund = true, 
   const amount = (cents) => (hidden ? D.hide(cents) : D.eur(cents, true));
   const top = frame(s, { name: "Headline", layout: "h", gap: "space/2", main: "spaceBetween", cross: "min" });
   const head = frame(top, { name: "Month", layout: "v", gap: "space/1" });
-  text(head, period ? named : "Month so far", "small/regular", "color/muted");
+  const report = frame(head, { name: "Opens its report", layout: "h", gap: "space/1", sizingH: "hug", cross: "center" }); // the month's name leads to its report
+  text(report, period ? named : "Month so far", "small/regular", "color/muted");
+  icon(report, "chevron", "size/icon-small", "color/muted");
   const fig = frame(head, { name: "Figures", layout: "h", gap: "space/2", cross: "baseline" });
   text(fig, amount(month.monthlyGain), "figure/semibold", hidden ? "color/muted" : tone);
   text(fig, D.pct(month.monthlyGainPercent), "body/semibold", tone);
@@ -342,7 +344,7 @@ export function monthlyChange(parent, { width, pad, box, period, byFund = true, 
     text(s, "By fund", "caption/regular", "color/muted");
     const side = Math.floor((inner - 4 - 8) / 2);
     for (const { isin, name, gain, percent, size } of D.moves(month)) {
-      const i = instance(s, C["Mover row"], { Result: gain < 0 ? "Loss" : "Gain", Opens: isin === null ? "Nothing" : "Fund", Name: name, Amount: amount(gain), ...(isin === null ? {} : { Percent: percent === null ? " " : D.pct(percent) }) }, { sizingH: "fill" });
+      const i = instance(s, C["Mover row"], { Result: gain < 0 ? "Loss" : "Gain", Opens: isin === null ? "Report" : "Fund", Name: name, Amount: amount(gain), ...(isin === null ? {} : { Percent: percent === null ? " " : D.pct(percent) }) }, { sizingH: "fill" });
       fix(i, { name: "Loss side" }, { width: side });
       fix(i, { name: "Gain side" }, { width: side });
       fix(i, { name: "Fill" }, { width: Math.round(side * size) });
@@ -413,7 +415,7 @@ export function about(parent, { pad }) {
   const s = sheet(parent, "About this data", { pad, gap: "space/2-5" });
   title(s, "About this data");
   text(s, "248 statements over 60 months since 15 January 2022 · 10 funds ever held", "small/regular", "color/muted", { fill: true });
-  for (const l of ["Activity", "Month by month", "Checkpoints", "Definitions"]) disclosure(s, l);
+  for (const l of ["Activity", "Reports", "Checkpoints", "Definitions"]) disclosure(s, l);
 }
 
 // One choice among the demos: the segment's own states, at touch size, with a label that may take two lines.

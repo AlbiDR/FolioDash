@@ -26,7 +26,14 @@ function totalChart(model: OverviewModel, from: IsoDate | null, step: "day" | "m
     monthEnds: monthEndValues(model),
   };
   const daily = wholeLines(model, [{ id: "value", line: portfolioLine(model, 0), prices }]).get("value")?.daily;
-  return { daily, line: chartLine(model, portfolioLine(model, start), prices, { from, step, curve: daily }) };
+  return {
+    daily,
+    line: chartLine(model, portfolioLine(model, start), prices, {
+      from,
+      step,
+      curve: daily,
+    }),
+  };
 }
 
 /** The typical demo with a price on every weekday of its last year for all funds but the last, in odd fractions of a cent. */
@@ -141,6 +148,9 @@ describe.each(MODELS)("the months of the %s demo", (name, build) => {
       now,
     );
     expect(window.from).toBe(`${String(Number(now.date.slice(0, 4)) - 1)}-12-31`);
-    expect(gain).toEqual({ since: now.months.at(-1)?.yearToDateFrom, cents: now.months.at(-1)?.yearToDateGain });
+    expect(gain).toEqual({
+      since: now.months.at(-1)?.yearToDateFrom,
+      cents: now.months.at(-1)?.yearToDateGain,
+    });
   });
 });

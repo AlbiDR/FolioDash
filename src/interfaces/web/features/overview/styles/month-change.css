@@ -12,6 +12,34 @@
   font-size: var(--text-small);
   line-height: var(--leading-title);
 }
+/* The month's name opens its report. Its padding is its hover room, and the same margin takes it back, so the name stands on
+ * the card's text edge. */
+.month-change-report {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--shape-sm);
+  color: inherit;
+  text-decoration: none;
+}
+/* Under a finger the name itself is as tall as a target; beside a pointer only what it catches is. */
+@media (max-width: 63.999rem) {
+  .month-change-report {
+    min-block-size: var(--touch-target);
+    margin-block: calc((1lh - var(--touch-target)) / 2);
+  }
+}
+@media (min-width: 64rem) {
+  .month-change-report::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc((100% - var(--touch-target)) / 2);
+  }
+}
 /* The only large figure in the card, with its percentage beside it, smaller. */
 .month-change-total {
   display: flex;

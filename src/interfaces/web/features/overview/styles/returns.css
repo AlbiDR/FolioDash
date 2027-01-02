@@ -71,6 +71,9 @@
   line-height: var(--leading-title);
   text-align: center;
   text-wrap: balance;
+  text-decoration: none;
+  /* The accent is too close to the strongest green. */
+  --ring-inside: var(--color-text);
 }
 .returns-cell-value {
   font-weight: var(--weight-semibold);

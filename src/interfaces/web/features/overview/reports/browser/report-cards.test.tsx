@@ -1,18 +1,20 @@
-import { render, type JSX } from "preact";
-import { useRef } from "preact/hooks";
+import "preact/compat";
+import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import type { IsoDate } from "../../../../../core/values/iso-date";
-import type { EuroCents } from "../../../../../core/values/money";
-import { ColumnSelection } from "../months/column-selection";
-import { comparisonHints, comparisonNote } from "../months/months-parts";
-import { MonthFunds } from "../months/month-funds";
-import { MonthCard } from "../months/month-card";
-import { MonthPicker } from "../months/month-picker";
-import type { useFixing } from "../../../presentation/statement-fix/use-fixing";
-import type { OverviewFund, OverviewFundLatest, OverviewMonth } from "../model/overview-model";
-import "../../../shared/tokens.css";
-import "../styles/summary.css";
-import "../../../app/styles/tables.css";
+import type { IsoDate } from "../../../../../../core/values/iso-date";
+import type { EuroCents } from "../../../../../../core/values/money";
+import { comparisonHints, comparisonNote } from "../month-words";
+import { MonthFunds } from "../month-funds";
+import { MonthSteps } from "../month-steps";
+import { ReportValueCard } from "../report-value-card";
+import { WhatChanged } from "../what-changed";
+import { PrivacyProvider } from "../../../../presentation/privacy/privacy";
+import type { useFixing } from "../../../../presentation/statement-fix/use-fixing";
+import type { OverviewFund, OverviewFundLatest, OverviewMonth } from "../../model/overview-model";
+import "../../../../shared/tokens.css";
+import "../../styles/summary.css";
+import "../../../../app/styles/tables.css";
+import "../../styles/report.css";
 
 const host = document.createElement("div");
 host.style.width = "358px";
@@ -42,26 +44,22 @@ const month: OverviewMonth = {
   previousDate: date("2026-10-15"),
   yearToDateFrom: date("2025-12-15"),
   yearOverYearFrom: null,
+  change: null,
+  money: { opening: cents(0), paid: cents(0), received: cents(0), change: cents(0) },
   funds: [],
 };
 
 it("titles the month card with its day and what that stands on and keeps the Portfolio value card's ledger", () => {
-  render(<MonthCard month={month} />, host);
+  render(<ReportValueCard month={month} />, host);
   expect(host.querySelector("h2")?.textContent).toBe("Portfolio value · 15 November 2026 · Statement");
   expect(host.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-15");
   const labels = [...host.querySelectorAll(".value-ledger dt")].map((label) => label.textContent);
-  expect(labels).toEqual([
-    "Net invested",
-    "Total gain",
-    "Month on month gain",
-    "Year to date gain",
-    "Year on year gain",
-  ]);
-  expect(host.querySelectorAll(".value-ledger-month .loss")).toHaveLength(2);
+  expect(labels).toEqual(["Net invested", "Total gain", "Year to date gain", "Year on year gain"]);
+  expect(host.querySelectorAll(".value-ledger-month .loss")).toHaveLength(0);
 });
 
 it("names the days the changes were compared with in a panel its one row opens", async () => {
-  render(<MonthCard month={month} />, host);
+  render(<ReportValueCard month={month} />, host);
   const row = host.querySelector(".card-dialog > button") as HTMLButtonElement;
   expect(row.textContent).toBe("Compared with which days");
   const panel = host.querySelector(".card-dialog > dialog") as HTMLDialogElement;
@@ -87,7 +85,7 @@ it("names a day once, and says why two figures are equal or point opposite ways"
 
 it("keeps the row on the first month, where it says that nothing came before", async () => {
   const first = { ...month, monthlyGain: null, yearToDateGain: null, yearOverYearGain: null };
-  render(<MonthCard month={first} />, host);
+  render(<ReportValueCard month={first} />, host);
   (host.querySelector(".card-dialog > button") as HTMLButtonElement).click();
   await vi.waitFor(() => {
     expect(host.querySelector(".card-dialog > dialog")?.textContent).toContain("There is no earlier month");
@@ -96,38 +94,12 @@ it("keeps the row on the first month, where it says that nothing came before", a
 
 it("says what the day stands on: a statement, published prices or an estimate", () => {
   const title = (market: OverviewMonth["market"]): string | undefined => {
-    render(<MonthCard month={{ ...month, date: date("2026-11-30"), market }} />, host);
+    render(<ReportValueCard month={{ ...month, date: date("2026-11-30"), market }} />, host);
     return host.querySelector("h2")?.textContent;
   };
   expect(title({ priced: 4, held: 4 })).toBe("Portfolio value · 30 November 2026 · Market");
   expect(title({ priced: 3, held: 4 })).toBe("Portfolio value · 30 November 2026 · Market · 3 of 4 funds");
   expect(title({ priced: 0, held: 4 })).toBe("Portfolio value · 30 November 2026 · Estimated");
-});
-
-/** Three months, the last of them running. */
-const series: readonly OverviewMonth[] = [
-  { ...month, date: date("2026-09-30"), period: date("2026-09-01") },
-  { ...month, date: date("2026-10-31"), period: date("2026-10-01") },
-  month,
-];
-
-it("steps through the months, newest at the top of the picker, with the position in words", () => {
-  const chosen: string[] = [];
-  render(<MonthPicker months={series} index={1} onSelect={(next) => chosen.push(next)} />, host);
-  const options = [...host.querySelectorAll("option")].map((option) => option.textContent);
-  expect(options).toEqual(["November 2026", "October 2026", "September 2026"]);
-  expect(host.querySelector(".statement-position")?.textContent).toBe("Month 2 of 3");
-  const [previous, next, latest] = [...host.querySelectorAll<HTMLButtonElement>(".month-actions button")];
-  previous?.click();
-  next?.click();
-  latest?.click();
-  expect(chosen).toEqual(["2026-09-30", "2026-11-15", "2026-11-15"]);
-});
-
-it("disables the steps that would leave the series", () => {
-  render(<MonthPicker months={series.slice(1)} index={1} onSelect={vi.fn()} />, host);
-  const [previous, next, latest] = [...host.querySelectorAll<HTMLButtonElement>(".month-actions button")];
-  expect([previous?.disabled, next?.disabled, latest?.disabled]).toEqual([false, true, true]);
 });
 
 const point = (value: number): OverviewFundLatest => ({
@@ -151,6 +123,107 @@ const fund = (isin: string, name: string): OverviewFund => ({
   values: [],
   netInvested: [],
   latest: null,
+});
+
+/** Three months, the last of them running. */
+const series: readonly OverviewMonth[] = [
+  { ...month, date: date("2026-09-30"), period: date("2026-09-01") },
+  { ...month, date: date("2026-10-31"), period: date("2026-10-01") },
+  month,
+];
+const stepsAt = (index: number): readonly HTMLButtonElement[] => {
+  render(<MonthSteps month={series[index] ?? month} before={series[index - 1]} after={series[index + 1]} />, host);
+  return [...host.querySelectorAll<HTMLButtonElement>(".month-steps button")];
+};
+
+it("steps to the month beside it in the place of the one read, each step named after the month it opens", async () => {
+  location.replace("#reports/2026-10");
+  const entries = history.length;
+  const [before, here, after] = stepsAt(1);
+  expect(before?.textContent).toContain("Earlier month, Sep 2026");
+  expect(here?.textContent).toBe("October 2026, to the top");
+  expect(here?.getAttribute("aria-current")).toBe("date");
+  expect(after?.textContent).toContain("Later month, Nov 2026");
+  before?.click();
+  await expect.poll(() => location.hash).toBe("#reports/2026-09");
+  after?.click();
+  await expect.poll(() => location.hash).toBe("#reports/2026-11");
+  expect(history.length).toBe(entries);
+});
+
+it("keeps both steps at the ends of the history, and the focus on the bar once there is nothing left to press", () => {
+  const [, , later] = stepsAt(1);
+  later?.focus();
+  const [earlier, here, none] = stepsAt(2);
+  expect([earlier?.disabled, none?.disabled]).toEqual([false, true]);
+  expect(none?.textContent).toContain("No later month");
+  expect(document.activeElement).toBe(here);
+  expect(stepsAt(0)[0]?.textContent).toContain("No earlier month");
+});
+
+const changed = (of: Partial<OverviewMonth>, open = false): string[] => {
+  render(
+    <PrivacyProvider hidden={false}>
+      <WhatChanged month={{ ...month, ...of }} funds={[fund("A", "Alpha"), fund("B", "Beta")]} open={open} />
+    </PrivacyProvider>,
+    host,
+  );
+  return [...host.querySelectorAll(".report-causes > li")].map((row) => row.textContent);
+};
+const own = (isin: string, gain: number, percent: number): OverviewMonth["funds"][number] => ({
+  isin,
+  status: "active",
+  monthlyGain: cents(gain),
+  monthlyGainPercent: percent,
+  point: point(2_000_000),
+});
+
+it("says how far the value moved and what moved it: the money paid in and the gain, which add up to it", () => {
+  const [paid, gain] = changed({
+    change: {
+      value: cents(-71_544),
+      invested: cents(10_000),
+      from: { date: date("2026-10-31"), value: cents(4_495_715), invested: cents(4_090_000) },
+    },
+    money: { opening: cents(0), paid: cents(15_000), received: cents(5_000), change: cents(10_000) },
+    funds: [own("A", -90_000, -0.01), own("B", 8_456, 0.2)],
+  });
+  expect(host.querySelector(".report-answer .month-change-amount")?.textContent).toBe("−715,44€");
+  expect(host.querySelector(".report-from")?.textContent).toContain("From 44˙957,15€ on 31 October 2026");
+  expect(paid).toContain("You paid150,00€,you received50,00€");
+  expect(paid).toContain("+100,00€");
+  expect(gain).toContain("Largest amount: Alpha");
+  expect(gain).toContain("Largest percentage: Beta");
+  expect(gain).toContain("−815,44€");
+  expect(host.querySelector<HTMLAnchorElement>("a.row-link")?.getAttribute("href")).toBe("#activity/2026-11");
+});
+
+it("says one fund once when it leads by both, and a month without money has no way to an empty Activity", () => {
+  const none = { opening: cents(0), paid: cents(0), received: cents(0), change: cents(0) };
+  const from = { date: date("2026-10-31"), value: cents(1), invested: cents(1) };
+  const [paid, gain] = changed(
+    {
+      change: { value: cents(1), invested: cents(0), from },
+      money: none,
+      funds: [own("A", 900, 0.2), own("B", 1, 0.1)],
+    },
+    true,
+  );
+  expect(paid).toContain("No money in or out");
+  expect(gain).toContain("Month so far");
+  expect(gain).toContain("Largest: Alpha");
+  expect(gain).not.toContain("Beta");
+  expect(host.querySelector("a.row-link")).toBeNull();
+  expect(host.querySelector(".report-no-activity")?.textContent).toBe("ActivityNone");
+});
+
+it("counts the first month from the first statement, with nothing to compare it with", () => {
+  const [paid, gain] = changed({ change: null });
+  expect(host.querySelector(".report-answer")?.textContent).toContain("No earlier month to compare with");
+  for (const line of host.querySelectorAll(".report-answer > [aria-hidden]"))
+    expect(getComputedStyle(line).visibility).toBe("hidden");
+  expect(paid).toContain("Put in by your first statement");
+  expect(gain).toContain("Total gain");
 });
 
 it("shows the funds a month held as Holdings boxes at that day's figures, and leaves the others out", () => {
@@ -240,60 +313,4 @@ it("gives the place of a fund that is gone to the one that comes, while the old 
   await vi.waitFor(() => {
     expect(host.querySelectorAll(".holdings-list > li")).toHaveLength(1);
   });
-});
-
-function Table(props: { readonly selected: number }): JSX.Element {
-  const region = useRef<HTMLDivElement>(null);
-  return (
-    <div ref={region} class="table-scroll flat" style={{ position: "relative", overflow: "auto" }}>
-      <table class="matrix">
-        <thead>
-          <tr>
-            {[0, 1, 2].map((column) => (
-              <th key={column} class={column === props.selected ? "matrix-selected" : ""} style={{ width: "100px" }}>
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-      </table>
-      <ColumnSelection region={region} choice={String(props.selected)} />
-    </div>
-  );
-}
-
-it("lays the column tint over the chosen month's column and moves it when another is chosen", async () => {
-  render(<Table selected={0} />, host);
-  const tint = (): DOMRect => (host.querySelector(".matrix-selection") as HTMLElement).getBoundingClientRect();
-  const column = (index: number): DOMRect =>
-    (host.querySelectorAll("th")[index] as HTMLElement).getBoundingClientRect();
-  await vi.waitFor(() => {
-    expect(host.querySelector(".matrix-selection")).not.toBeNull();
-  });
-  expect(tint().left).toBeCloseTo(column(0).left, 0);
-  expect(tint().width).toBeCloseTo(column(0).width, 0);
-  // Behind the table but in front of its card: without a stacking context here the card's own colour covers the tint.
-  const region = (host.querySelector(".matrix-selection") as HTMLElement).parentElement as HTMLElement;
-  expect(getComputedStyle(region).isolation).toBe("isolate");
-  render(<Table selected={2} />, host);
-  // The tint is laid out at the new column at once and only its drawing glides, so it settles exactly on it.
-  await vi.waitFor(() => {
-    expect(tint().left).toBeCloseTo(column(2).left, 0);
-  });
-});
-
-it("lays the column tint on its column when it is measured while the card still arrives", async () => {
-  host.style.scale = "0.9";
-  try {
-    render(<Table selected={2} />, host);
-    await vi.waitFor(() => {
-      expect(host.querySelector(".matrix-selection")).not.toBeNull();
-    });
-  } finally {
-    host.style.scale = "";
-  }
-  const tint = (host.querySelector(".matrix-selection") as HTMLElement).getBoundingClientRect();
-  const column = (host.querySelectorAll("th")[2] as HTMLElement).getBoundingClientRect();
-  expect(tint.left).toBeCloseTo(column.left, 0);
-  expect(tint.width).toBeCloseTo(column.width, 0);
 });

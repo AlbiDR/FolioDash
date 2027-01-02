@@ -19,7 +19,7 @@ import { UpdateChip } from "./toolbar/update-chip";
 import { BrandMark } from "./brand-mark";
 import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
-import type { Route, navEntryOf } from "./routes";
+import type { NavEntry, Route } from "./routes";
 import { NAV, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { createNavMarker, type NavMarker } from "./nav-marker";
@@ -32,17 +32,35 @@ import { IconButton } from "../shared/controls/actions/icon-button";
 /** The sidebar, hidden or shown as the shell says (toolbar/sidebar-state.tsx). */
 export function ShellNav(props: {
   navigation: RefObject<HTMLElement | null>;
-  current: ReturnType<typeof navEntryOf>;
+  wide: boolean;
+  current: NavEntry;
 }): JSX.Element {
-  return <AppNav navigation={props.navigation} sidebarHidden={useSidebar().hidden} current={props.current} />;
+  return (
+    <AppNav
+      navigation={props.navigation}
+      wide={props.wide}
+      sidebarHidden={useSidebar().hidden}
+      current={props.current}
+    />
+  );
 }
 
+/**
+ * The sidebar, and on a narrower screen the bar at the foot. In the sidebar an entry can hold others: each is a row as wide
+ * as the rest, so the one marker fits it, with its word under the word it belongs to (after Astryx's SideNavItem). The bar
+ * has no room for them, so there the entry that holds the page is the marked one.
+ */
 export function AppNav(props: {
   navigation: RefObject<HTMLElement | null>;
+  /** The sidebar stands beside the page, in place of the bar. */
+  wide: boolean;
   sidebarHidden: boolean;
-  current: ReturnType<typeof navEntryOf>;
+  current: NavEntry;
 }): JSX.Element {
-  const { navigation, sidebarHidden, current } = props;
+  const { navigation, wide, sidebarHidden } = props;
+  const holder = NAV.find((entry) => entry.within?.some(({ id }) => id === props.current));
+  const current = wide ? props.current : (holder?.id ?? props.current);
+  const marked = (id: NavEntry): "page" | undefined => (current === id ? "page" : undefined);
   const marker = useRef<NavMarker | null>(null);
 
   useLayoutEffect(() => {
@@ -63,10 +81,26 @@ export function AppNav(props: {
         <li class="nav-pill" aria-hidden="true" />
         {NAV.map((entry) => (
           <li key={entry.id}>
-            <a class="nav-link" href={entry.href} aria-current={current === entry.id ? "page" : undefined}>
-              <FillingIcon name={entry.icon} current={current === entry.id} />
+            <a
+              class="nav-link"
+              href={entry.href}
+              aria-current={marked(entry.id)}
+              data-holds-page={wide && holder === entry ? "" : undefined}
+            >
+              <FillingIcon name={entry.icon} current={current === entry.id || holder === entry} />
               {entry.label}
             </a>
+            {wide && entry.within !== undefined && (
+              <ul class="nav-within">
+                {entry.within.map((inner) => (
+                  <li key={inner.id}>
+                    <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
+                      {inner.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

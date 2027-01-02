@@ -15,7 +15,8 @@ import { Session } from "../../../src/interfaces/web/app/session/session";
 import { useSession } from "../../../src/interfaces/web/app/session/use-session";
 import { AccountView } from "../../../src/interfaces/web/features/account/account-view";
 import { ImportView } from "../../../src/interfaces/web/features/import/import-view";
-import { MonthsView } from "../../../src/interfaces/web/features/overview/months/months-view";
+import { ReportView } from "../../../src/interfaces/web/features/overview/reports/report-view";
+import { ReportsView } from "../../../src/interfaces/web/features/overview/reports/reports-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
 import { FakeGoogle } from "../../../src/adapters/google/synthetic/fake-google";
 import { DRIVE_FOLDER } from "../../../src/adapters/google/synthetic/fake-google-model";
@@ -54,8 +55,10 @@ function makeSession(allowDenseWrites: boolean): Session {
   });
 }
 
-function Journey(props: { readonly session: Session; readonly view: "import" | "account" | "months" }) {
-  const { session, view } = props;
+type View = "import" | "account" | "reports" | "report";
+
+function Journey(props: { readonly session: Session; readonly view: View; readonly month: string }) {
+  const { session, view, month } = props;
   const state = useSession(session);
   if (view === "import")
     return h(PrivacyProvider, {
@@ -71,11 +74,13 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
         onRecord: () => undefined,
       }),
     });
-  if (view === "months")
+  if (view === "reports" || view === "report") {
+    const model = overviewFromLedger(state.ledger, "recorded");
     return h(PrivacyProvider, {
       hidden: false,
-      children: h(MonthsView, { model: overviewFromLedger(state.ledger, "recorded") }),
+      children: view === "reports" ? h(ReportsView, { model }) : h(ReportView, { model, month }),
     });
+  }
   return h(PrivacyProvider, {
     hidden: false,
     children: h(AccountView, {
@@ -101,8 +106,8 @@ function Journey(props: { readonly session: Session; readonly view: "import" | "
   });
 }
 
-function show(view: "import" | "account" | "months"): void {
-  render(h(Journey, { key: view, session, view }), root);
+function show(view: View, month = ""): void {
+  render(h(Journey, { key: view, session, view, month }), root);
 }
 
 const xlsx = buildXlsx([{ name: "Fideuram", sheet: syntheticSheet() }]);

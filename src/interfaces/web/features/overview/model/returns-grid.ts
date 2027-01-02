@@ -17,6 +17,8 @@ export interface ReturnsCell {
   /** Four steps by the size of the move, null with no return or none at all. */
   readonly band: ReturnBand | null;
   readonly pending: boolean;
+  /** The month's key, such as `2026-12`, where the history has it: what its report is found by. */
+  readonly report: string | null;
 }
 
 /** One calendar year: a heading with its total, and January to June then July to December, the empty half left out. */
@@ -51,6 +53,7 @@ export function returnsYears(input: {
   /** The calendar year today falls in, which is named "Year to date"; null when unknown. */
   readonly currentYear: number | null;
 }): ReturnsYear[] {
+  const recorded = new Set(input.reportingMonths);
   const placed = new Map<number, (number | null)[]>();
   input.reportingMonths.forEach((serial, index) => {
     const year = Math.floor(serial / 12);
@@ -69,6 +72,7 @@ export function returnsYears(input: {
         percent,
         band: percent === null || percent === 0 ? null : returnBand(percent),
         pending,
+        report: recorded.has(year * 12 + index) ? `${String(year)}-${String(index + 1).padStart(2, "0")}` : null,
       };
     });
     const halves = [cells.slice(0, 6), cells.slice(6)].filter((half) => half.some((cell) => cell.percent !== null));

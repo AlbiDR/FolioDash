@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { type IsoDate, MONTH_NAMES, formatDateLong } from "../../../../../core/values/iso-date";
-import { type MonthOrder, monthFunds } from "../model/months/month-funds";
+import { type MonthOrder, monthFunds } from "../model/reports/month-funds";
 import type { OverviewFund, OverviewMonth } from "../model/overview-model";
 import { HoldingsCard, type HoldingsOrder } from "../holdings-card";
 import { dateStages } from "../../../presentation/figures/staged-date";
@@ -25,7 +25,7 @@ function statementWords(date: IsoDate, held: number, closed: number): StagedWord
 }
 
 /**
- * The funds of the chosen month, on the Portfolio's own Holdings card (portfolio-mobile-redesign.md, Month by month), each
+ * The funds of the chosen month, on the Portfolio's own Holdings card (reports.md), each
  * opened by the change and the money of the month. A fund not held by its last day is left out, and one sold in an
  * earlier month stands behind a row; the figures are the fund's on that day, from the same core metrics as the
  * Portfolio's, and the color keys are the Portfolio's, so a fund sold since then is gray here too. Where the month has a
@@ -57,13 +57,22 @@ export function MonthFunds(props: {
   });
   const choices: HoldingsOrder["choices"] = [
     { id: "", label: "Default order", words: ["Default", ""] },
-    { id: "amount", label: "Amount of the month, largest first", words: ["by amount", "€"], disabled: hidden },
-    { id: "percentage", label: "Percentage of the month, largest first", words: ["by percentage", "%"] },
+    {
+      id: "amount",
+      label: "Amount of the month, largest first",
+      words: ["by amount", "€"],
+      disabled: hidden,
+    },
+    {
+      id: "percentage",
+      label: "Percentage of the month, largest first",
+      words: ["by percentage", "%"],
+    },
   ];
   return (
     <HoldingsCard
       name="month-funds"
-      class="month-funds-card"
+      class="cell-12 month-funds-card"
       title={titleOf(MONTH_NAMES[Number(month.period.slice(5, 7)) - 1] ?? "")}
       titleBeside={TITLES}
       subtitle={

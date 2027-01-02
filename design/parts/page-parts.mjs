@@ -1,7 +1,7 @@
-// Components first drawn for one page: Expenses, Activity, Import, Fund, Month by month, Your data and the popups.
+// Components first drawn for one page: Expenses, Activity, Import, Fund, Your data and the popups. Those of Reports are in report-parts.mjs.
 import { add, ref, frame, text, rect, line, icon, instance, mark as statusMark, decorate } from "../file/lib.mjs";
 import { control, STATES } from "../system/states.mjs";
-import { current, months } from "../system/data.mjs";
+import { current } from "../system/data.mjs";
 import { C, each, single, set, prop, optional, box, centered, deepCard, stratum, deepHead } from "./kit.mjs";
 import { chosenControl } from "./expense-states.mjs";
 
@@ -298,62 +298,6 @@ export function fundParts() {
     return f;
   }));
   prop("Label", labels); prop("Note", notes);
-}
-// Month by month: the statement picker, its steps, and the comparison tables' rows
-const WIDE = 7, NARROW = 1; // a phone shows the newest statement whole, beside the two pinned columns
-export function monthParts() {
-  const value = [];
-  set("Statement field", STATES.filter((s) => s !== "Pressed").map((state) => {
-    const f = control(null, "field", state, { name: "Interaction=" + state, w: 326, h: 48, layout: "h", gap: "space/2", pad: ["space/0", "space/3"], cross: "center", radius: "shape/md" });
-    rect(f, { name: "Ring", fill: "color/surface", stroke: "color/accent", strokeWidth: 2, w: 8, h: 8, radius: "shape/full" });
-    value.push(text(f, "15 Dec 2026", "small/regular", "color/text", { name: "Value", fill: true }));
-    icon(f, "chevron-down", "size/icon-small", "color/muted");
-    return f;
-  }), 4);
-  prop("Value", value);
-
-  set("Step button", each(["Previous", "Next", "Latest"]).map(([way, state]) => {
-    const f = control(null, "raised", state, { name: `Way=${way}, Interaction=${state}`, w: 104, h: 44, layout: "h", main: "center", cross: "center", gap: "space/1", radius: "shape/md" });
-    if (way === "Previous") icon(f, "chevron-left", "size/icon-small", "color/text");
-    text(f, way, "small/semibold", "color/text", { name: "Label" });
-    if (way === "Next") icon(f, "chevron", "size/icon-small", "color/text");
-    return f;
-  }));
-
-  // one row of a comparison table; the last column is the chosen statement
-  const slots = {};
-  const variants = ["Wide", "Narrow"].flatMap((layout) => ["Head", "Value", "Pair"].map((kind) => {
-    const wide = layout === "Wide", cells = wide ? WIDE : NARROW, head = kind === "Head", pair = kind === "Pair";
-    const [name, amounts, percents] = months.portfolio[pair ? 1 : 0]; // two rows of the page's own table
-    const labelWidth = wide ? 144 : 112, measure = wide ? 98 : 92, cell = wide ? 123 : 120, h = pair ? (wide ? 56 : 72) : head ? 32 : wide ? 40 : 56;
-    const f = frame(null, { name: `Layout=${layout}, Kind=${kind}`, w: labelWidth + measure + cells * cell, layout: "v", gap: "space/0" });
-    const r = frame(f, { name: "Cells", layout: "h", gap: "space/0", h, cross: "center" });
-    const first = frame(r, { name: "Row label", layout: "h", w: labelWidth, h, cross: "center", pad: ["space/0", "space/2", "space/0", "space/0"] });
-    (slots.Label ??= []).push(text(first, head ? "Portfolio" : name, head ? "caption/semibold" : "small/semibold", head ? "color/muted" : "color/text", { name: "Label", fill: true }));
-    const kindOf = frame(r, { name: "Measure", layout: "v", w: measure, h, gap: pair ? "space/1" : "space/0", main: "center" });
-    (slots.M1 ??= []).push(text(kindOf, head ? "Measure" : "Currency", head ? "caption/semibold" : "caption/regular", "color/muted", { name: "M1", fill: true }));
-    if (pair) (slots.M2 ??= []).push(text(kindOf, "Percentage", "caption/regular", "color/muted", { name: "M2", fill: true }));
-    for (let i = WIDE - cells + 1; i <= WIDE; i++) {
-      const col = frame(r, { name: "Column " + i, layout: "v", w: cell, h, gap: pair ? "space/1" : "space/0", main: "center", cross: "max", pad: ["space/0", head ? "space/2" : "space/1"], ...(i === WIDE ? { fill: "column/chosen" } : {}) });
-      if (head) {
-        const top = frame(col, { name: "Heading", layout: "h", gap: "space/1", main: "max", cross: "center" });
-        if (i === WIDE) rect(top, { name: "Ring", fill: "color/surface", stroke: "color/accent", strokeWidth: 2, w: 8, h: 8, radius: "shape/full" });
-        (slots["A" + i] ??= []).push(text(top, months.heads[i - 1], "caption/semibold", "color/muted", { name: "A" + i, align: "right" }));
-      } else {
-        // each figure sits in its own pill, so the best month can be filled and the lowest outlined
-        const figure = (key, chars, style) => {
-          const pill = frame(col, { name: "Pill " + key, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm" });
-          (slots[key] ??= []).push(text(pill, chars, style, "color/text", { name: key }));
-        };
-        figure("A" + i, amounts[i - 1], kind === "Value" ? "small/semibold" : "small/regular");
-        if (pair) figure("B" + i, percents[i - 1], "small/regular");
-      }
-    }
-    rect(f, { name: "Divider", fill: "edge/divider", w: labelWidth + measure + cells * cell, h: 1, sizingH: "fill" });
-    return f;
-  }));
-  set("Month row", variants, 1);
-  Object.entries(slots).forEach(([n, l]) => prop(n, l));
 }
 // where a longer import stands: it informs, so it stays flat
 export function trailParts() {

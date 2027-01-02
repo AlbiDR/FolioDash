@@ -4,6 +4,8 @@ import { stateComponents } from "./state-entries.mjs";
 
 const RFPD = ["Rest", "Hover", "Pressed", "Focus", "Disabled"], FIELD = ["Rest", "Hover", "Focus", "Disabled", "Invalid"];
 const PLACES = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
+/** The sidebar also has the page within Portfolio. The phone's bar has no room for a level of its own, so it marks Portfolio there. */
+const SIDEBAR = ["Portfolio", "Reports", ...PLACES.slice(1)];
 
 // True for every control, so it is said once and not repeated on each entry.
 export const everyControl = [
@@ -185,8 +187,8 @@ export const components = {
 
   // Cards
   "Value card": {
-    app: "PortfolioValueCard on ValueCard, which is a Card with look=\"deep\" holding a Stratum for each band; FundValueCard and MonthCard are the same card",
-    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "presentation/cards/fund-invested.ts", "features/overview/months/month-card.tsx", "features/overview/styles/summary.css"],
+    app: "PortfolioValueCard on ValueCard, which is a Card with look=\"deep\" holding a Stratum for each band; FundValueCard and ReportValueCard are the same card",
+    code: ["features/overview/cards/portfolio-value-card.tsx", "features/overview/cards/value-card.tsx", "shared/controls/cards/card.tsx", "shared/controls/cards/stratum.tsx", "shared/controls/cards/deep-card.css", "features/overview/cards/fund-value-card.tsx", "presentation/cards/fund-invested.ts", "features/overview/reports/report-value-card.tsx", "features/overview/styles/summary.css"],
     variants: { Layout: ["Phone", "Desktop"], Month: ["So far", "Closed", "First"] }, states: [],
     status: "same",
     notes: ["Month follows the headline of the overview: the month is running (So far), its last day is known, by a statement or by a price for every fund, so one row is named after it (Closed), or there is a single statement and no month row (First).", "The card answers to its own width: two columns when it has a row to itself, then smaller gaps, a smaller figure, and labels above figures. Figures are never cut or wrapped.", "Beside the chart it stretches, and its rows share the spare height.", "Figures count to their value; the exact text is always readable. No counting under reduced motion.", "Forced colors give the card a border.", "The dark card takes its own height and sits first on the left on desktop; its figure is the same size as on every screen.", "Side by side in two columns, on a tablet, it shows the run from ink to blue without the bands: the figures no longer lie under each other as the bands do."],
@@ -201,10 +203,10 @@ export const components = {
   },
   "Fund card": {
     app: "FundCard, in the HoldingsList of HoldingsCard, the one card of funds on Portfolio and in a month",
-    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-card.tsx", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts", "features/overview/months/month-funds.tsx", "features/overview/model/months/month-funds.ts", "presentation/statement-fix/fix-start.tsx"],
+    code: ["presentation/cards/fund-card.tsx", "presentation/cards/fund-card.css", "features/overview/holdings-card.tsx", "features/overview/holdings-list.tsx", "features/overview/use-holdings-motion.ts", "features/overview/reports/month-funds.tsx", "features/overview/model/reports/month-funds.ts", "presentation/statement-fix/fix-start.tsx"],
     variants: { Result: ["Gain", "Loss"], Form: ["Closed up", "Open"] }, states: RFPD,
     status: "same",
-    notes: ["Form is no setting of its own: a page that gives lines opens the card. Portfolio gives none, so the total gain stands under the value; a month gives its change and the money that moved, and the total gain stands between them.", "The lines are on every open card, the money at 0,00€ too, so all cards are as high and their figures line up. Every line name of a list takes its short length at the same width (Length Stages).", "The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "On Month by month, while a fund is picked to be edited, the whole card is one button named \"Edit\" with the fund, no link; its edge firms up and its arrow goes.", "As the card narrows the chevron goes, then the ISIN beside a gain, then Net invested and Share become a list. Money is never shortened.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
+    notes: ["Form is no setting of its own: a page that gives lines opens the card. Portfolio gives none, so the total gain stands under the value; a month gives its change and the money that moved, and the total gain stands between them.", "The lines are on every open card, the money at 0,00€ too, so all cards are as high and their figures line up. Every line name of a list takes its short length at the same width (Length Stages).", "The whole card is the link to the fund.", "Has full name shows the bank's own name under the short one, only when the two differ; it wraps and never pushes the figures.", "Pointing at it or focusing it raises its segment in the share bar and dims the others.", "In a month's report, while a fund is picked to be edited, the whole card is one button named \"Edit\" with the fund, no link; its edge firms up and its arrow goes.", "As the card narrows the chevron goes, then the ISIN beside a gain, then Net invested and Share become a list. Money is never shortened.", "Cards glide when sorted and fade when a search adds or removes them; both stop under reduced motion.", "A closed fund shows Total invested in place of Net invested, with its return over it; its missing share is read out in words, not as a dash (MissingValue)."],
     undrawn: ["The narrow layouts"],
   },
   "Notice": {
@@ -289,9 +291,9 @@ export const components = {
   "Mover row": {
     app: ".month-fund in MonthByFund, with Diverging",
     code: ["features/overview/month-change-rows.tsx", "features/overview/styles/month-change.css"],
-    variants: { Result: ["Gain", "Loss"], Opens: ["Fund", "Nothing"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
+    variants: { Result: ["Gain", "Loss"], Opens: ["Fund", "Report"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
     status: "change", change: "Built without the drawn chevron: the owner's question about it is open, and the recommended answer is no arrow under By fund.",
-    notes: ["Five funds, the biggest moves up or down first, then one row for the rest; that row opens nothing and has no chevron.", "A bar's length is its move over the biggest one, never under 6%; a gain grows right from zero, a loss left.", "A row links to its fund and answers hover, press and focus; the tint reaches 8px past the words, so nothing moves. A fund not held the whole month has no percentage, and its row still opens it.", "The bars grow from zero when the month changes, and are simply there under reduced motion.", "Row height follows the card beside it."],
+    notes: ["Five funds, the biggest moves up or down first, then one row for the rest; that row opens the month's report, which lists them all, and has no chevron.", "A bar's length is its move over the biggest one, never under 6%; a gain grows right from zero, a loss left.", "A row links to its fund and answers hover, press and focus; the tint reaches 8px past the words, so nothing moves. A fund not held the whole month has no percentage, and its row still opens it.", "The bars grow from zero when the month changes, and are simply there under reduced motion.", "Row height follows the card beside it."],
   },
   ...chartEntries, // Chart values, Chart dot, Date pill
   "Fund legend": {
@@ -311,9 +313,9 @@ export const components = {
   "Month cell": {
     app: "Cell in ReturnsCard",
     code: ["features/overview/returns-card.tsx", "features/overview/model/returns-grid.ts", "features/overview/styles/returns.css"],
-    variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: [],
+    variants: { Tone: ["empty", "loss-1", "loss-2", "loss-3", "loss-4", "gain-1", "gain-2", "gain-3", "gain-4", "loss-1-open", "loss-2-open", "loss-3-open", "loss-4-open", "gain-1-open", "gain-2-open", "gain-3-open", "gain-4-open"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
     status: "same",
-    notes: ["The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card, and three where six would be slimmer than their figures (a phone of 320, or larger text).", "The sign and the number carry the meaning; color repeats it.", "The month in progress keeps its full color and has a thin solid line around it, which takes no room. Its name stays plain, never \"so far\" (owner, 2026-12-30); a screen reader is told it is in progress."],
+    notes: ["A cell is the link to its month's report; a month with nothing to report is no link. One tone shows how it answers a pointer, and all answer the same.", "The steps are the app's: 0,5%, 1,5% and 3%.", "Six across on a phone, twelve on a wide card, and three where six would be slimmer than their figures (a phone of 320, or larger text).", "The sign and the number carry the meaning; color repeats it.", "The month in progress keeps its full color and has a thin solid line around it, which takes no room. Its name stays plain, never \"so far\" (owner, 2026-12-30); a screen reader is told it is in progress."],
     undrawn: [],
   },
   "Status": {
@@ -363,7 +365,7 @@ export const components = {
     code: ["features/import/saved/statement-row.tsx", "features/import/styles/saved.css", "presentation/statement-fix/fix-start.tsx", "presentation/statement-fix/fix-form.tsx", "presentation/statement-fix/fix-fund.tsx", "presentation/statement-fix/taking-off.tsx"],
     variants: {}, states: [],
     status: "same",
-    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history. On Month by month the funds of the statement shown are picked instead (Fund card).", "The panel asks what had been put in by then on the first statement, in place of whether the fund was bought or sold.", "A fund can be taken off the first statement that lists it: the panel says whether it starts at the next one or leaves the history. On a later one it says why the fund stays: under the answers on the newest statement, before the fields on an older one."],
+    notes: ["A row is only read. Nothing on it replaces or deletes: both are in the panel that Edit leads to.", "While a statement is being picked the whole row is one tile and one button, named \"Edit\" with its date, as on a fund's Statement history. In a month's report the funds of the statement shown are picked instead (Fund card).", "The panel asks what had been put in by then on the first statement, in place of whether the fund was bought or sold.", "A fund can be taken off the first statement that lists it: the panel says whether it starts at the next one or leaves the history. On a later one it says why the fund stays: under the answers on the newest statement, before the fields on an older one."],
   },
   "File field": {
     app: "FilePicker with look=\"box\"",
@@ -380,26 +382,48 @@ export const components = {
     status: "same",
     notes: ["In code it is Disclosure row with a second line, not another component."],
   },
-  "Statement field": {
-    app: "SelectField with the statement ring as its mark",
-    code: ["features/overview/months/month-picker.tsx", "shared/controls/select-field.tsx", "features/overview/styles/first-run-and-months.css"],
-    variants: {}, states: ["Rest", "Hover", "Focus", "Disabled"],
+  "Month step": {
+    app: "Step in MonthSteps, on the SectionBar that holds Portfolio's sections",
+    code: ["features/overview/reports/month-steps.tsx", "shared/ui/page-nav.tsx", "features/overview/styles/report.css"],
+    variants: { Way: ["Earlier", "Later"] }, states: RFPD,
     status: "same",
-    notes: ["In code it is Select field with a mark. The same ring heads the chosen column below."],
+    notes: ["Disabled is the end of the history: it says None and stays in its place. The month read then takes the focus of the step.", "The month read stands between the two and takes more room than either; a press on it goes to the top. Every month keeps the room of the widest in each length, so a step never changes how long the names are.", "A step takes the place of the month shown, in the address and in the way back too.", "The figures of all cards step together, later from the right and earlier from the left; at once under reduced motion."],
   },
-  "Step button": {
-    app: "Button with the class .month-step, and the Latest button, in MonthPicker",
-    code: ["shared/controls/actions/button.tsx", "features/overview/months/month-picker.tsx", "features/overview/styles/first-run-and-months.css"],
-    variants: { Way: ["Previous", "Next", "Latest"] }, states: RFPD,
+  "Gain switch": {
+    app: "RangeSelector in ReportsView, with the gains a row can show",
+    code: ["features/overview/reports/reports-view.tsx", "shared/ui/range-selector.tsx", "features/overview/styles/reports-list.css"],
+    variants: { Words: ["Short", "Long", "Fund"] }, states: [],
     status: "same",
-    notes: ["In code it is the secondary Button with an arrow, as tall as every button: 48px on touch, 40px with a mouse on a wide window.", "The arrow leans its way on hover; not under reduced motion.", "Previous and Next are disabled at the ends. The open month is announced when it changes."],
+    notes: ["Gone from 71.5rem, where the columns show every gain at once.", "Its words have two lengths and change together, at 36rem. A fund has two gains: the month and the total."],
   },
-  "Month row": {
-    app: "a row of table.matrix in CompareMonths",
-    code: ["features/overview/months/compare-months.tsx", "features/overview/months/column-selection.tsx", "app/styles/tables.css"],
-    variants: { Layout: ["Wide", "Narrow"], Kind: ["Head", "Value", "Pair"] }, states: [],
+  "Report columns": {
+    app: ".report-columns in ReportsView",
+    code: ["features/overview/reports/reports-view.tsx", "features/overview/styles/reports-list.css"],
+    variants: {}, states: [],
     status: "same",
-    notes: ["The figure on the filled mark takes --color-text, because the gain color on that fill measures 3.5 to 3.9:1 in light and 4 to 5.1:1 in dark; the outlined one keeps its own color.", "Under 20rem of table width (a 320px phone, or large text) only the name stays, so one whole figure fits beside it.", "The names stay in place while the months scroll sideways, and the table opens at the newest statement. Both tables scroll together.", "The chosen column's tint glides; it jumps under reduced motion.", "Without a Measure column each figure in a pair still needs a spoken name.", "A screen reader needs the table elements kept.", "A phone shows the newest statement beside the pinned name and Measure columns; older ones scroll."],
+    notes: ["They stay under the header while their months scroll past, and are hidden from a screen reader: every figure of a row is named in the row."],
+  },
+  "Report row": {
+    app: "ReportListRow on ListRow",
+    code: ["features/overview/reports/report-row.tsx", "features/overview/reports/report-marks.tsx", "shared/controls/rows/list-row.tsx", "shared/controls/rows/list-row.css", "features/overview/styles/reports-list.css"],
+    variants: { Layout: ["Narrow", "Middle", "Wide"], Running: ["No", "Yes"] }, states: ["Rest", "Hover", "Pressed", "Focus"],
+    status: "same",
+    notes: ["The whole row is the link to the month's report. Narrow is a phone, Middle from 47.5rem, Wide from 71.5rem of list.", "Running: the month in progress has a thin line around it, which takes no room. Its name stays plain, never \"so far\" (owner, 2026-12-30); a screen reader is told it is in progress.", "The best month of a gain is filled and the lowest outlined, for Month on month and Year on year, amounts and percentages ranked apart over every month there is. The month in progress is not ranked, and hidden amounts keep no mark. A screen reader hears \"best month\" and \"lowest month\".", "The figure on the fill takes --color-text, because the gain color on it is under 4.5:1. The app's marks reach past their figure and take no room; here every figure keeps the room of a mark.", "Short of room the month shortens first, then Statement, Market or Estimated is only spoken. Money is never shortened."],
+    undrawn: ["One fund on a wide page", "The row under 20rem"],
+  },
+  "Largest move": {
+    app: "a line of LargestMoves",
+    code: ["features/overview/reports/largest-moves.tsx", "features/overview/model/reports/largest-moves.ts", "features/overview/styles/report.css"],
+    variants: { Size: ["Caption", "Small"], Ordered: ["No", "Yes"] }, states: [],
+    status: "same",
+    notes: ["The fund that moved the portfolio most, by its amount, and the fund that moved most itself, by its percentage. One line, Largest, where one fund is both.", "Three lengths: Largest amount, Largest €, €. The list never uses the full words (--length-stage: shorter), because its columns need the short ones first and a narrower page must not go back to the long ones.", "The line is quiet, its figures too: the sign says gain or loss. Ordered: the list is in the order of this line, so it comes forward."],
+  },
+  "Cause row": {
+    app: "ListRow in WhatChanged",
+    code: ["features/overview/reports/what-changed.tsx", "shared/controls/rows/list-row.tsx", "features/overview/styles/report.css"],
+    variants: { Layout: ["Phone", "Desktop"], Detail: ["Words", "Moves"] }, states: [],
+    status: "same",
+    notes: ["The two rows add up to the change above them.", "The second row always has the room of two lines, so nothing under it moves from month to month."],
   },
   "Step trail": {
     app: "StepTrail",
@@ -422,7 +446,7 @@ export const components = {
     code: ["app/app-chrome.tsx", "app/styles/page-chrome.css", "app/styles/phone.css"],
     variants: { Place: ["Desktop", "Phone"], Back: ["No", "Yes"], Status: ["None", "Shown", "Small", "Updated"] }, states: [],
     status: "same",
-    notes: ["Back goes one screen back, to the one this was opened from (behind in app/routes.ts): on a fund, Month by month and Checkpoints. Opened by their address, they go back to Portfolio. On the first step of a statement typed by hand it is a button, \"Back to Import\", to the ways of adding one.", "The history page's title becomes Import history, from Import a whole history (TITLES in app/app-model.ts; scripts/lib/demo-page.ts repeats it).", "Pinned while scrolling on desktop; on a phone it scrolls away like a large title.", "The order on screen must be the order in the markup, or Tab jumps: move the theme control in the code, not with CSS.", "The title morphs between screens and takes two lines when long, or its shorter stage where it has one (Months for Month by month, a LengthStages). The controls take a second row only with large text: on a small phone, and in a wide window whose bar is under 37rem.", "On a phone keep the safe area at the top.", "On a phone the status is a small line under the title, and the bar keeps its height. Small is a phone up to 336px, where the theme switch is one button. Under 60rem of bar the short words stay.", "Large text makes a wide window's bar short too. Under 66rem the refresh button gives way to a status, under 50rem the privacy control is its eye alone beside one, under 42rem both hold always, and under 37rem the theme switch is one button.", "Updated and the refresh button are not on a phone (owner, 2026-12-29): a refresh of the page opens a new version there.", "Every 40px control, and the 32px theme option, carries a 48px hit box that the drawing does not show, so on a phone the controls stand 8px apart instead of the drawn 4."],
+    notes: ["Back goes one screen back, to the one this was opened from (behind in app/routes.ts): on a fund, Reports, one month's report and Checkpoints. Opened by their address, they go back to Portfolio, and a report to Reports. A step to another month or fund takes the place of the one shown, so one press leads back from any of them. On the first step of a statement typed by hand it is a button, \"Back to Import\", to the ways of adding one.", "The history page's title becomes Import history, from Import a whole history (TITLES in app/app-model.ts; scripts/lib/demo-page.ts repeats it).", "Pinned while scrolling on desktop; on a phone it scrolls away like a large title.", "The order on screen must be the order in the markup, or Tab jumps: move the theme control in the code, not with CSS.", "The title morphs between screens and takes two lines when long, or its shorter stage where it has one (Dec 2026 for December 2026, a LengthStages). The controls take a second row only with large text: on a small phone, and in a wide window whose bar is under 37rem.", "On a phone keep the safe area at the top.", "On a phone the status is a small line under the title, and the bar keeps its height. Small is a phone up to 336px, where the theme switch is one button. Under 60rem of bar the short words stay.", "Large text makes a wide window's bar short too. Under 66rem the refresh button gives way to a status, under 50rem the privacy control is its eye alone beside one, under 42rem both hold always, and under 37rem the theme switch is one button.", "Updated and the refresh button are not on a phone (owner, 2026-12-29): a refresh of the page opens a new version there.", "Every 40px control, and the 32px theme option, carries a 48px hit box that the drawing does not show, so on a phone the controls stand 8px apart instead of the drawn 4."],
     undrawn: ["Light or dark chosen by hand on the theme switch", "The refresh button's answers, in its place", "The controls on a second row, with large text"],
   },
   "Popup header": {
@@ -437,22 +461,22 @@ export const components = {
     code: ["app/app-chrome.tsx", "app/styles/shell.css", "app/styles/phone.css"],
     variants: { Current: PLACES }, states: [],
     status: "same",
-    notes: ["The same element as the Sidebar, laid out by CSS.", "The room under it is the page's margin, or clear of the phone's home indicator where that is more (--mobile-nav-rest). The Expenses save bar and the page's end padding are measured from it and --mobile-nav-height."],
+    notes: ["On Reports and on a month's report it marks Portfolio.", "The same element as the Sidebar, laid out by CSS.", "The room under it is the page's margin, or clear of the phone's home indicator where that is more (--mobile-nav-rest). The Expenses save bar and the page's end padding are measured from it and --mobile-nav-height."],
   },
   "Sidebar": {
     app: "AppNav from 64rem up, with BrandMark and PrivacyLink",
     code: ["app/app-chrome.tsx", "app/brand-mark.tsx", "app/toolbar/sidebar-state.tsx", "app/styles/shell.css"],
-    variants: { Current: PLACES }, states: [],
+    variants: { Current: SIDEBAR }, states: [],
     status: "same",
-    notes: ["Hiding it slides the real layout, never a picture of it (docs/design/motion-layer.md); instant under reduced motion.", "It stays in place while the page scrolls. While hidden it must not take focus.", "It is 192px wide in the app and 208px in the drawing, so no page gets narrower. Its items stand 8px apart instead of 4, so each has a 48px target.", "The mark is BrandMark, drawn here with the full icon's tile (public/icons/icon.svg) and in the app with a plain one, 36px in both; both it and its arc move on hover, and it arrives with a short animation."],
+    notes: ["Reports stands under Portfolio, the page it belongs to (NavPlace.within): a full-width entry without an icon, its word under Portfolio's. It is always shown, never folded away.", "Hiding it slides the real layout, never a picture of it (docs/design/motion-layer.md); instant under reduced motion.", "It stays in place while the page scrolls. While hidden it must not take focus.", "It is 192px wide in the app and 208px in the drawing, so no page gets narrower. Its items stand 8px apart instead of 4, so each has a 48px target.", "The mark is BrandMark, drawn here with the full icon's tile (public/icons/icon.svg) and in the app with a plain one, 36px in both; both it and its arc move on hover, and it arrives with a short animation."],
     undrawn: ["The hidden sidebar: only the button that brings it back is drawn"],
   },
   "Nav item": {
     app: ".nav-link in AppNav",
     code: ["app/app-chrome.tsx", "app/nav-marker.ts", "app/styles/shell.css"],
-    variants: { Item: PLACES, Place: ["Sidebar", "Tab"], Current: ["No", "Yes"] }, states: RFPD,
+    variants: { Item: [...PLACES, "Reports"], Place: ["Sidebar", "Tab"], Current: ["No", "Yes", "Holds"] }, states: RFPD,
     status: "same",
-    notes: ["The thumb (.nav-pill) flows to the new page by its own four edges, its front edge first (app/nav-marker.ts); it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
+    notes: ["Holds: the page shown is within this one (data-holds-page). Its icon stays solid in the accent and its word rests, so the thumb on Reports is the only one.", "The thumb (.nav-pill) flows to the new page by its own four edges, its front edge first (app/nav-marker.ts); it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
   },
   ...stateComponents,
 };

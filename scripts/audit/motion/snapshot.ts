@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { type LocalBrowser, withLocalBrowser } from "../../lib/local-browser.ts";
-import { DEMO_START, MOTION_SETTLED, screenArrived } from "../../lib/demo-page.ts";
+import { DEMO_REPORT, DEMO_START, MOTION_SETTLED, screenArrived } from "../../lib/demo-page.ts";
 import { WAIT } from "../../lib/audit-timing.ts";
 
 type Snapshot = Record<string, string>;
@@ -64,7 +64,17 @@ if (args[0] === "--compare") {
 }
 const out = resolve(args[0] ?? "dist/motion-snapshot/snapshot.json");
 
-const ROUTES = ["overview", "months", "checkpoints", "expenses", "activity", "import", "history", "connection"];
+const ROUTES = [
+  "overview",
+  "reports",
+  DEMO_REPORT,
+  "checkpoints",
+  "expenses",
+  "activity",
+  "import",
+  "history",
+  "connection",
+];
 const CONTROLS =
   "button, a[href], summary, input, select, textarea, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [tabindex]:not([tabindex='-1'])";
 const PROPERTIES = [

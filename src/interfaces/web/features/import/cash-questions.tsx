@@ -65,9 +65,10 @@ export function CashQuestions(props: {
   const focusAfterRender = useFocusAfterRender();
   const { save } = props;
   /** What the answers come to, while the person says whether it is right. The answers wait behind it. */
-  const [checking, setChecking] = useState<{ readonly request: RecordRequest; readonly state: LedgerState } | null>(
-    null,
-  );
+  const [checking, setChecking] = useState<{
+    readonly request: RecordRequest;
+    readonly state: LedgerState;
+  } | null>(null);
   const [answers, setAnswers] = useState<CashReviewDraft["answers"]>({});
   const [moneySaid, setMoneyMoved] = useState<"yes" | "no" | "">("");
   const unknown = unknownCategories(props.statement.categories);
@@ -103,7 +104,12 @@ export function CashQuestions(props: {
   const answerOf = (row: PlanRow): Answer => {
     const money = found.get(row.isin);
     const still = changed && money?.move?.kind === "same" ? { moneyIn: "0", moneyOut: "0" } : {};
-    return { ...BLANK, ...(money === undefined ? {} : offeredAnswer(row, money)), ...still, ...answers[row.isin] };
+    return {
+      ...BLANK,
+      ...(money === undefined ? {} : offeredAnswer(row, money)),
+      ...still,
+      ...answers[row.isin],
+    };
   };
   const filled = Object.fromEntries(rows.map((row) => [row.isin, answerOf(row)]));
   const buildAnswers = (
@@ -130,7 +136,10 @@ export function CashQuestions(props: {
         : applyImport(props.ledger, props.statement, props.date, built.commands, "preview", cadence);
 
   function update(isin: string, patch: Partial<Answer>): void {
-    setAnswers((current) => ({ ...current, [isin]: { ...current[isin], ...patch } }));
+    setAnswers((current) => ({
+      ...current,
+      [isin]: { ...current[isin], ...patch },
+    }));
   }
 
   /** What is sent to be recorded: the statement, the answers and the sheet it is kept with. */
@@ -217,7 +226,7 @@ export function CashQuestions(props: {
     focusAfterRender(() => questions.current?.querySelector<HTMLInputElement>(".fund-question input[type=text]"));
   }
 
-  /** Where the portfolio stands before this statement, from the same metrics Month by month uses. */
+  /** Where the portfolio stands before this statement, from the same metrics Reports uses. */
   const metricsBefore = useMemo(
     () => (props.ledger.snapshots.length === 0 ? undefined : computeMetrics(props.ledger).at(-1)),
     [props.ledger],

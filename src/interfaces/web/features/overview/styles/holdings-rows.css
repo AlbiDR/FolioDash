@@ -215,3 +215,7 @@
 .holdings-foot > * {
   margin-block: 0;
 }
+/* The funds behind the row are surfaces of their own, so they stand clear of its highlight. */
+.holdings-foot .holdings-list {
+  margin-block-start: var(--space-2);
+}

@@ -120,7 +120,7 @@ export function history(parent, phone, { picking = false, saved = false } = {}) 
   const halves = phone ? [HISTORY] : [HISTORY.slice(0, HALF), HISTORY.slice(HALF)];
   for (const half of halves) table(cols, half.map(dayMonth));
   if (HISTORY.length < IN_YEAR.length) instance(s, C.Button, { Kind: "Secondary", Interaction: "Rest", Label: `Show all of ${YEAR}` }, { sizingH: "fill", height: 56 });
-  instance(s, C["Disclosure row"], { Label: "Month by month" }, full);
+  instance(s, C["Disclosure row"], { Label: "Reports" }, full);
   return s;
 }
 

@@ -1,0 +1,214 @@
+/* ---------- The largest moves of a month, in the list and in a report ---------- */
+/* A figure named inside a quiet line is as quiet as the line; its sign says gain or loss. */
+.quiet-pair {
+  flex: none;
+  white-space: nowrap;
+  gap: var(--space-1);
+}
+.quiet-pair :is(.gain, .loss) {
+  color: inherit;
+}
+.quiet-pair .amount {
+  min-width: 0;
+}
+.largest-moves {
+  display: grid;
+  gap: var(--space-1);
+}
+.largest-move {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* The reading the list is ordered by comes forward. */
+.largest-move[data-ordered] {
+  color: var(--color-text);
+}
+/* Rows change length together only when each gives its words the same room, so the money keeps one width in every row. */
+.largest-move .quiet-pair {
+  min-width: 7.75rem;
+  justify-content: end;
+}
+
+/* ---------- One month: where it ended, what changed, which funds did it ---------- */
+@container portfolio-dashboard (max-width: 69.999rem) {
+  .report > .report-change {
+    grid-column: 1 / -1;
+  }
+}
+@container portfolio-dashboard (min-width: 70rem) {
+  .report > .report-change {
+    grid-area: 1 / 5 / auto / -1;
+  }
+}
+/* The month read takes more room than the two beside it, and each arrow stands at its own end of the track. */
+.month-steps {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.month-steps button {
+  min-width: 0;
+  gap: var(--space-1);
+}
+.month-steps .month-step {
+  justify-content: space-between;
+  padding-inline: var(--space-1);
+}
+.month-steps .month-step-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+.shell .month-steps button[aria-current] {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+.month-steps button:disabled {
+  color: var(--color-muted);
+}
+.report-change {
+  container: change / inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.report-change .amount {
+  min-width: 0;
+}
+.report-answer {
+  margin-bottom: var(--space-3);
+}
+.report-answer > .month-change-amount {
+  margin: var(--space-1) 0;
+}
+.report-from {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+.moved,
+.moved-part {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  white-space: nowrap;
+}
+.report-change > .month-by-fund-label {
+  margin: 0;
+}
+.report-why {
+  margin-block: auto;
+  padding-bottom: var(--space-2);
+}
+.report-causes > :first-child {
+  border-top: 0;
+}
+/* Here the quiet line may run under the figure: nothing else stands there. */
+.report-causes .list-row-words {
+  display: contents;
+}
+.report-causes .list-row-title {
+  grid-area: 1 / words;
+}
+.report-causes .list-row-detail {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.report-causes .list-row-figure {
+  min-width: 9.75rem;
+  text-align: end;
+}
+.report-causes .list-row-figure > .figure-pair {
+  justify-content: end;
+}
+@container change (max-width: 18.75rem) {
+  .report-causes .list-row-title {
+    --length-stage: shortest;
+  }
+}
+@container change (max-width: 17rem) {
+  .report-causes .list-row-figure {
+    min-width: 0;
+  }
+}
+@container change (max-width: 21.5rem) {
+  .report-change :is(.report-from, .moved) {
+    --length-stage: shortest;
+  }
+}
+@container change (max-width: 18.75rem) {
+  .report-change .largest-moves {
+    --length-stage: shorter;
+  }
+}
+@container portfolio-dashboard (max-width: 20rem) {
+  .report .largest-moves {
+    --length-stage: shortest;
+  }
+  .report .largest-move .quiet-pair {
+    min-width: 7rem;
+  }
+}
+@container change (min-width: 40rem) {
+  .report-causes > .list-row {
+    padding-block: var(--space-3);
+  }
+  .report-causes .list-row-title {
+    font-size: var(--text-body);
+  }
+  .report-causes .list-row-figure {
+    font-size: var(--text-title);
+  }
+  .report-causes .list-row-detail,
+  .report-from {
+    font-size: var(--text-small);
+  }
+}
+/* The months stand over the whole report, at every width. */
+.report.report > :is(.page-nav, .hero, .report-change, .month-funds-card) {
+  grid-row: auto;
+  order: 0;
+}
+/* The names turn one step smaller a little sooner than on Portfolio, so that no month is shortened only to grow back. */
+@container portfolio-dashboard (max-width: 22.3rem) {
+  .page-nav .page-nav-track:has(.month-steps) {
+    --option-text: var(--text-caption);
+  }
+}
+/* Nothing in a report moves because another month has a line more or less: what comes and goes keeps its room. */
+.report-causes > :nth-child(2) .list-row-detail {
+  min-block-size: calc(2lh + var(--space-1));
+}
+.report-answer > p[aria-hidden] {
+  visibility: hidden;
+}
+.report-no-activity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+.month-funds-card > .card-subtitle {
+  margin: 0 0 var(--space-3);
+}
+.month-funds-card .notice {
+  margin-block-end: var(--space-3);
+}
+/* The month summary's confirmation cue covers the card without taking part in its layout. */
+.month-summary {
+  position: relative;
+}
+.month-confirm-cue {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}

@@ -39,7 +39,10 @@ export interface StatementActions {
   /** Starts the replacement of a statement with the bank file chosen for it. */
   readonly onReplace: Corrections["onNewFile"];
   /** A statement asked for elsewhere on the page, whose panel opens here. */
-  readonly asked?: { readonly date: IsoDate; readonly from: HTMLElement } | null;
+  readonly asked?: {
+    readonly date: IsoDate;
+    readonly from: HTMLElement;
+  } | null;
   readonly onAsked?: () => void;
   /** The app's own figures for a history, which correcting a statement in place shows. */
   readonly overviewOf?: Corrections["overviewOf"] | undefined;
@@ -50,7 +53,7 @@ export interface StatementActions {
 /**
  * The statements already saved to the connected spreadsheet, newest first, so a person can see what is there before
  * adding another, and can edit any of them. It names dates and fund counts only; every figure stays on
- * Month by month.
+ * Reports.
  */
 export function SavedStatements(props: {
   readonly ledger: LedgerState;
@@ -78,7 +81,7 @@ export function SavedStatements(props: {
     after: (
       <>
         {more}
-        {snapshots.length > 0 && <RowLink href="#months">Month by month</RowLink>}
+        {snapshots.length > 0 && <RowLink href="#reports">Reports</RowLink>}
       </>
     ),
   };
@@ -94,12 +97,15 @@ export function SavedStatements(props: {
 interface CardWords {
   readonly title: string;
   readonly subtitle: JSX.Element;
-  /** What follows the list: all of them, and the way to Month by month. */
+  /** What follows the list: all of them, and the way to Reports. */
   readonly after: JSX.Element;
 }
 
 function SavedCard(
-  props: CardWords & { readonly controls?: ComponentChildren; readonly children: ComponentChildren },
+  props: CardWords & {
+    readonly controls?: ComponentChildren;
+    readonly children: ComponentChildren;
+  },
 ): JSX.Element {
   return (
     <Card
@@ -160,7 +166,10 @@ function ChangeableStatements(props: {
           onLock: NOT_HERE,
           onNewFile: actions.onReplace,
         };
-  const fix = useFixing(corrections, { fallback: ".saved-statements .fix-start", onRecord: actions.onRecord });
+  const fix = useFixing(corrections, {
+    fallback: ".saved-statements .fix-start",
+    onRecord: actions.onRecord,
+  });
   useReportedLock(locked || fix.locked, actions.onLock);
   const disabled = actions.disabled || saving || locked || fix.saving || fix.locked;
   const { asked, onAsked } = actions;

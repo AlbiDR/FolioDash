@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { WAIT, untilWhole } from "../lib/audit-timing.ts";
-import { DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
+import { DEMO_REPORT, DEMO_START, MOTION_SETTLED, SCREEN_HEADINGS, screenArrived } from "../lib/demo-page.ts";
 import type { LocalBrowser } from "../lib/local-browser.ts";
 
 export interface Device {
@@ -36,7 +36,8 @@ export interface Screen {
 export const SCREENS: readonly Screen[] = [
   { name: "portfolio", hash: "#overview", heading: SCREEN_HEADINGS["overview"] ?? null },
   { name: "fund", hash: "#overview", heading: null, fund: true },
-  { name: "month-by-month", hash: "#months", heading: SCREEN_HEADINGS["months"] ?? null },
+  { name: "reports", hash: "#reports", heading: SCREEN_HEADINGS["reports"] ?? null },
+  { name: "report", hash: `#${DEMO_REPORT}`, heading: SCREEN_HEADINGS[DEMO_REPORT] ?? null },
   { name: "checkpoints", hash: "#checkpoints", heading: SCREEN_HEADINGS["checkpoints"] ?? null },
   { name: "expenses", hash: "#expenses", heading: SCREEN_HEADINGS["expenses"] ?? null },
   { name: "activity", hash: "#activity", heading: SCREEN_HEADINGS["activity"] ?? null },

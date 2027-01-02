@@ -4,7 +4,7 @@ import { Icon } from "../ui/icons";
 /**
  * The one row that leads somewhere else: a raised row as wide as its card, with its label, an optional quiet detail, and a
  * chevron on the right edge that leans toward the destination under a pointer (app/styles/rows.css). It is the link sibling of CardDisclosure's row, so
- * a card can end on either and they read as one family (Month by month, Checkpoints, Recorded
+ * a card can end on either and they read as one family (Reports, Checkpoints, Recorded
  * days). A screen that routes on the fragment keeps the plain link; one that only scrolls passes `onClick`.
  *
  * @catalogue Layout and navigation

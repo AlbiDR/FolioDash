@@ -383,21 +383,11 @@
   outline-offset: -2px;
   box-shadow: inset 0 0 0 2px var(--focus-ink, var(--color-accent));
 }
-/* The names that stay in place cover the inner edge of a month table, so its ring runs around the outside. */
-.shell .table-scroll:has(> .matrix):focus-visible {
-  outline-color: transparent;
-  outline-offset: 0;
-  box-shadow: 0 0 0 2px var(--focus-ink, var(--color-accent));
-}
 /* Pointing at a scrolling table draws the same quiet neutral edge a field shows on hover: enough to say it can be
  * scrolled, with no blue and no lift. */
 @media (hover: hover) and (pointer: fine) {
   .shell :is(.chart-values-scroll, .table-scroll):hover:not(:focus-visible) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
-  }
-  /* Around the outside for a month table, as its ring is: inside, the names would cover part of the line. */
-  .shell .table-scroll:has(> .matrix):hover:not(:focus-visible) {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 20%, transparent);
   }
 }
 

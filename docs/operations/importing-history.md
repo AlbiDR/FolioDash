@@ -128,7 +128,7 @@ In the same isolated workbook, two local browser tabs reviewed changes against t
 
 ## Changing a saved statement
 
-A saved statement is changed from one button, **Edit statement** (**Edit** where there is little room), at the head of every card that shows saved statements: **Saved statements** on the Import screen, a fund's Statement history and the Holdings card of Month by month. It turns each row into a tile to pick: a statement on the first two, and on Month by month a fund of the statement shown, which opens the panel on that fund. Saved statements lists the newest six until **Show all** is pressed, and its rows carry no control of their own. The panel, titled "Edit" with the date, holds the statement's fields and, under them, the two changes to the whole statement.
+A saved statement is changed from one button, **Edit statement** (**Edit** where there is little room), at the head of every card that shows saved statements: **Saved statements** on the Import screen, a fund's Statement history and the Holdings card of a month's report. It turns each row into a tile to pick: a statement on the first two, and on a report a fund of the statement shown, which opens the panel on that fund. Saved statements lists the newest six until **Show all** is pressed, and its rows carry no control of their own. The panel, titled "Edit" with the date, holds the statement's fields and, under them, the two changes to the whole statement.
 
 - **Editing the fields** corrects the statement in place. It is also how a statement is typed again by hand.
 - **What had been paid in by the first statement** can be corrected there for each fund, in place of money in or out. Every later net invested, gain and total follows from it.

@@ -64,7 +64,7 @@ The date and values table remains complete and updates for privacy and data chan
 
 ## Closed rows build nothing
 
-A row that ends a card (`CardDisclosure`) can build its content only when somebody opens it (`onOpening`: a press on the row, Enter or Space on its summary, or any other opening). The Portfolio's chart values tables do this, as its Recent fund history did until it was removed on 2027-01-02: on the synthetic demo, the Portfolio's page went from 3,276 elements to 1,705, and the commit that mounts it when going back from a nested page (Month by month, a fund) from about 90 ms to about 55 ms in Chromium on a fast laptop (single runs, not a benchmark; a phone is several times slower). Once built, the content stays, so closing and reopening a row costs nothing. The complete table is still in the page for any reader who opens the row; the audits that read it open the row first.
+A row that ends a card (`CardDisclosure`) can build its content only when somebody opens it (`onOpening`: a press on the row, Enter or Space on its summary, or any other opening). The Portfolio's chart values tables do this, as its Recent fund history did until it was removed on 2027-01-02: on the synthetic demo, the Portfolio's page went from 3,276 elements to 1,705, and the commit that mounts it when going back from a nested page (Reports, a fund) from about 90 ms to about 55 ms in Chromium on a fast laptop (single runs, not a benchmark; a phone is several times slower). Once built, the content stays, so closing and reopening a row costs nothing. The complete table is still in the page for any reader who opens the row; the audits that read it open the row first.
 
 ## Daily imports and the workbook's tabs
 

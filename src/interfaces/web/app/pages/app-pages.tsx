@@ -12,16 +12,20 @@ import { ConnectionRoute } from "../app-connection-route";
 import { ExpensesRoute } from "../app-expenses-route";
 import { type HandedFile, ImportRoutes } from "../app-import-routes";
 import { type markersFor, demoLedgerFor } from "../app-model";
-import { ActivityView, FundView, MonthsView } from "../app-views";
+import { ActivityView, FundView, ReportView, ReportsView } from "../app-views";
 import type { demoVariantFrom } from "../demo/demo-portfolio";
 import type { DemoMode } from "../demo/use-demo-mode";
 import type { useSampleExpenses } from "../demo/use-sample-expenses";
 import type { WorkLocks } from "../navigation/use-work-locks";
 import { OverviewRoute } from "../portfolio/overview-route";
-import type { Route } from "../routes";
+import { type Route, hrefOf } from "../routes";
 import type { CheckpointSessionState } from "../session/checkpoint/checkpoint-session-core";
 import type { ExpenseSessionState } from "../session/expense/expense-session-core";
 import type { Session } from "../session/session";
+
+/** A page with another subject is another view, except a month, which steps, and the list of months, whose fund is a choice. */
+const pageOf = (route: Route): string =>
+  route.name === "fund" || route.name === "activity" ? hrefOf(route) : route.name;
 
 /** The page the address names, given what it shows. Another page or another session is another view, so nothing is carried over. */
 export function AppPages(props: {
@@ -54,7 +58,7 @@ export function AppPages(props: {
   const { corrections, locks, shownCheckpoints, variant } = props;
   const signedOut = data.mode === "signed-out";
   return (
-    <DeferredView key={`${demo.open?.id ?? "own"} ${route.name === "fund" ? `fund-${route.isin}` : route.name}`}>
+    <DeferredView key={`${demo.open?.id ?? "own"} ${pageOf(route)}`}>
       {route.name === "overview" && (
         <OverviewRoute
           data={data}
@@ -78,6 +82,7 @@ export function AppPages(props: {
       )}
       {route.name === "activity" && (
         <ActivityView
+          month={route.month}
           days={signedOut ? sample.expenseDemo : expenseData.days}
           conflicts={signedOut ? [] : expenseData.conflicts}
           ledger={signedOut ? demoLedgerFor(variant) : data.ledger}
@@ -97,7 +102,8 @@ export function AppPages(props: {
 
       {route.name === "overview" && signedOut && <DemoPicker variant={variant} />}
 
-      {route.name === "months" && <MonthsView model={model} corrections={corrections} />}
+      {route.name === "reports" && <ReportsView model={model} fund={route.fund} />}
+      {route.name === "report" && <ReportView model={model} month={route.month} corrections={corrections} />}
       {route.name === "fund" && (
         <FundView
           model={model}

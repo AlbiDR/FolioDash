@@ -36,7 +36,7 @@ svg[data-icon] > [data-part] {
 .filling-icon {
   overflow: visible;
 }
-.nav-link[aria-current="page"] {
+.nav-link:is([aria-current="page"], [data-holds-page]) {
   --filled: 1;
 }
 .filling-icon [data-part] {

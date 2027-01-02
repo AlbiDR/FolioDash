@@ -101,7 +101,7 @@ export async function holdingsJourney({
     "[...document.querySelectorAll('.holdings-list > li')].some(li=>li.getAnimations().some(a=>a.playState==='running'))&&new Set([...document.querySelectorAll('.holdings-list > li')].map(li=>Math.round(li.getBoundingClientRect().left))).size===1",
     "the phone holdings list is one column and glides to its new order",
   );
-  // The decided Monthly returns card shows as soon as one month has a return, so even a short history has its year block; three years of demo history show three, with no reminder (the demo's dates are synthetic), and their figures are the Month by month matrix's own.
+  // The decided Monthly returns card shows as soon as one month has a return, so even a short history has its year block; three years of demo history show three, with no reminder (the demo's dates are synthetic), and their figures are those of the list of reports.
   await check(
     "document.querySelectorAll('.returns-card .returns-year').length>=1 && !document.querySelector('.attention')",
     "a short history shows its year block as soon as one month has a return, and demo data asks for nothing",
@@ -116,16 +116,16 @@ export async function holdingsJourney({
   await evaluate(
     "window.auditGridValues=[...document.querySelectorAll('.returns-card .returns-year')].reverse().flatMap(year=>[...year.querySelectorAll('.returns-cell-value')]).map(cell=>cell.textContent.trim()).filter(text=>text!=='-')",
   );
-  await evaluate("location.hash='#months'");
+  await evaluate("location.hash='#reports'");
   await waitFor(
-    async () => (await evaluate("!!document.querySelector('.matrix.totals')")) === true,
-    "month matrix for the long history",
+    async () => (await evaluate("!!document.querySelector('.report-row')")) === true,
+    "the list of reports for the long history",
   );
-  // Each figure is compared on its own: a marked cell also carries its best or lowest wording for assistive technology,
-  // and auditFigureOf rejects a cell holding anything else.
+  // Each figure is compared on its own: a marked figure also carries its best or lowest wording for assistive technology,
+  // and auditFigureOf rejects a part holding anything else.
   await evaluate(DEFINE_FIGURE_OF);
   await check(
-    "(()=>{const rows=[...document.querySelectorAll('.matrix.totals tbody tr')];const at=rows.findIndex(row=>row.textContent.includes('Month on month gain'));const cells=[...rows[at+1].querySelectorAll('td')].map(cell=>window.auditFigureOf(cell)??'invalid cell').filter(text=>text!=='-');return cells.length===window.auditGridValues.length&&cells.every((text,index)=>text===window.auditGridValues[index])})()",
-    "the returns grid shows exactly the month-on-month percentages of the Month by month matrix, in order",
+    "(()=>{const figures=[...document.querySelectorAll('.report-row')].reverse().map(row=>row.querySelectorAll('.report-row-gain[data-figure=month] > .figure-pair > .month-mark')[1]).filter(part=>part!==undefined).map(part=>window.auditFigureOf(part)??'invalid figure').filter(text=>text!=='-');return figures.length>0&&figures.length===window.auditGridValues.length&&figures.every((text,index)=>text===window.auditGridValues[index])})()",
+    "the returns grid shows exactly the month-on-month percentages of the list of reports, in order",
   );
 }

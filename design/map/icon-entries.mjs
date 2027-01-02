@@ -26,11 +26,11 @@ export const inApp = {
 /** The same for what its stylesheets cut out as a mask: `--shape-<icon>-<size>` and `--shape-mark-<mark>`. */
 export const shapesInApp = {
   icons: { "check": [16], "notice-info": [16, 20], "notice-success": [20], "notice-warning": [20], "notice-error": [20], "notice-unknown": [20], "activity": [20], "busy": [16, 20] },
-  marks: ["status-done", "status-review", "status-open", "status-new", "status-idle", "statement-ring"],
+  marks: ["status-done", "status-review", "status-open", "status-new", "status-idle"],
 };
 export const marks = {
   "status-done": [TAG, "same"], "status-review": [TAG, "same"], "status-open": [TAG, "same"], "status-new": [TAG, "same"], "status-idle": [TAG, "same"],
-  "statement-ring": ["features/overview/styles/first-run-and-months.css (.statement-ring)", "same"], "checkpoint": ["presentation/charts/chart-legend.tsx (SeriesSwatch)", "same"],
+  "checkpoint": ["presentation/charts/chart-legend.tsx (SeriesSwatch)", "same"],
 };
 
 // In the app, and with no counterpart above. Nothing here is a decision to remove it.

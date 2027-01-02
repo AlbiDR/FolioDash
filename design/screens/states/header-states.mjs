@@ -16,9 +16,9 @@ function bar(p, place, Title, { back = "No", chip, status = chip ? "Shown" : "No
   if (closed) fixes.push({ of: b, find: { name: "Sidebar" }, props: { Icon: "sidebar-closed" } });
   return b;
 }
-const LONG = "Month by month";
+const LONG = "September 2026";
 /** The stage of that title on a small phone. */
-const MONTHS = "Months";
+const BRIEF = "Sep 2026";
 const notes = (p, c) => {
   const s = card(c, p, "Tooltips");
   for (const [what, list] of [["Status chip", ["Sync with Google now", "Where your data lives"]], ["Theme, following this device", ["Switch to dark", "Following this device: light"]], ["Theme, chosen by hand", ["Switch to light", "Follow this device (light)"]], ["Sidebar", ["Show sidebar", "Hide sidebar"]], ["Version chip", ["Built 22 Dec, 15:13 UTC. Press to dismiss."]]]) {
@@ -43,7 +43,7 @@ export const phone = [
   SHORT.map((short) => ["Under the title: " + short, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: short })]),
   SHORT.map((short) => ["On a phone up to 336px, one theme button: " + short, (p) => bar(p, "Phone", LONG, { back: "Yes", chip: short, status: "Small", width: { width: 280 } })]),
   [["Nothing asked: one row", (p) => bar(p, "Phone", LONG, { back: "Yes" })],
-   ["The short title, on a phone under 360px", (p) => bar(p, "Phone", MONTHS, { back: "Yes", chip: "Needs attention" })],
+   ["The short title, on a phone under 360px", (p) => bar(p, "Phone", BRIEF, { back: "Yes", chip: "Needs attention" })],
    ["A title of two lines, with a status", (p) => bar(p, "Phone", "Global Small Caps", { back: "Yes", chip: "Reconnect" })],
    ["A screen with no way back", (p) => bar(p, "Phone", "Work expenses", { chip: "Sheet needs attention" })],
    ["Amounts hidden", (p) => bar(p, "Phone", LONG, { back: "Yes", hidden: true })]],

@@ -15,12 +15,9 @@ import { eachPopup } from "./popups.ts";
 import { buildApp, openScreen, prepareBrowser } from "./screen-page.ts";
 
 const OUTPUT = resolve(process.env["SCREENS_OUT"] ?? "dist/screens");
-const [, , , popupMode = "auto"] = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
-if (!["auto", "popups", "plain"].includes(popupMode))
-  throw new Error("The fourth argument is auto (popups in the file, except where kept apart), popups or plain.");
+const [, , , popupMode = "popups"] = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
+if (!["popups", "plain"].includes(popupMode)) throw new Error("The fourth argument is popups or plain.");
 const selection = parseSelection("capture:svg", process.argv.slice(2));
-/** Screens whose popups stay in files of their own: their pages are already large (Month by month has some 20,000 layers). */
-const POPUPS_APART = new Set(["month-by-month"]);
 
 buildApp();
 mkdirSync(OUTPUT, { recursive: true });
@@ -38,7 +35,7 @@ await withLocalBrowser(async (browser) => {
       load += 1;
       await openScreen(browser, screen, device, theme, load);
       await shoot("");
-      if (popupMode === "plain" || (popupMode === "auto" && POPUPS_APART.has(screen.name))) return;
+      if (popupMode === "plain") return;
       await eachPopup(browser, screen, device, theme, () => (load += 1), attach);
     },
   });

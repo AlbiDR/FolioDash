@@ -1,4 +1,4 @@
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { glideTo } from "../hooks/glide-to";
 import { Button } from "../controls/actions/button";
@@ -27,55 +27,11 @@ export function PageNav(props: {
 }): JSX.Element {
   const [current, setCurrent] = useState(props.items[0]?.id ?? "");
   const ids = props.items.map((item) => item.id).join(" ");
-  const [pinned, setPinned] = useState(false);
-  const bar = useRef<HTMLElement>(null);
   const jumping = useRef<(() => void) | null>(null);
   /** The option last pressed and the section the page then came to rest in: it stays current until the page leaves that. */
   const chosen = useRef<{ readonly id: string; at: string | undefined } | null>(null);
   /** Reads the section the page is in now. */
   const place = useRef<() => string | undefined>(() => undefined);
-  useEffect(() => {
-    const nav = bar.current;
-    if (nav === null) return undefined;
-    // The bar is pinned while its upper edge rests on the line it sticks to, so its place is compared with that line. An
-    // observer of the line alone only speaks when the bar crosses it: a window resized while the bar was pinned could
-    // leave it with the wrong answer and no news to correct it (owner, 2026-12-26). A style query for this exists, but not
-    // in Safari.
-    let line = Number.NaN;
-    const compare = (): void => {
-      // Its place is in whole pixels, so up to two of them are rounding.
-      setPinned(layoutTop(nav) - window.scrollY < line + 2);
-    };
-    // What stands above the bar can move it across the line with no other news. A new observer also answers once in the
-    // next frame, so a place read in the middle of a change of layout is read again after it.
-    let crossing: IntersectionObserver | undefined;
-    const watchLine = (): void => {
-      line = Number.parseFloat(getComputedStyle(nav).top) || 0;
-      compare();
-      crossing?.disconnect();
-      crossing = new IntersectionObserver(compare, {
-        rootMargin: `${String(-Math.ceil(line + 2))}px 0px 0px 0px`,
-        threshold: 1,
-      });
-      crossing.observe(nav);
-    };
-    // The line lies under the floating header, whose clearance is written on the root (use-focus-visibility.ts), and
-    // changes with the page's layout. What stands above the bar can also change its height and move it.
-    const layout = new ResizeObserver(watchLine);
-    layout.observe(nav);
-    layout.observe(document.body);
-    const clearance = new MutationObserver(watchLine);
-    clearance.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-    window.addEventListener("resize", watchLine);
-    window.addEventListener("scroll", compare, { passive: true });
-    return () => {
-      layout.disconnect();
-      clearance.disconnect();
-      crossing?.disconnect();
-      window.removeEventListener("resize", watchLine);
-      window.removeEventListener("scroll", compare);
-    };
-  }, []);
   useEffect(() => {
     const targets = props.items.flatMap((item) => document.getElementById(item.id) ?? []);
     // A section is the card or section around its heading, or the disclosure itself when the target is one. What is around
@@ -127,48 +83,118 @@ export function PageNav(props: {
     // The items are compared by their ids: a new array with the same sections observes the same elements.
   }, [ids, props.whole]);
   return (
-    <nav class="page-nav" aria-label="Sections" ref={bar} data-pinned={pinned}>
+    <SectionBar
+      label="Sections"
+      chosen={props.items.findIndex((item) => item.id === current)}
+      words={props.items.map((item) => item.label)}
+    >
+      {props.items.map((item) => (
+        <li key={item.id}>
+          <Button
+            level="bare"
+            class="page-nav-item"
+            aria-current={item.id === current ? "location" : undefined}
+            onClick={() => {
+              const target = document.getElementById(item.id);
+              if (target === null) return;
+              setCurrent(item.id);
+              chosen.current = { id: item.id, at: undefined };
+              holdUntilScrollEnds(jumping, () => {
+                if (chosen.current?.id === item.id) chosen.current.at = place.current();
+              });
+              // A disclosure is opened first and its summary focused, so the jump lands on readable content.
+              if (target instanceof HTMLDetailsElement) target.open = true;
+              // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
+              // by the page's scroll padding.
+              glideTo(target);
+              if (target instanceof HTMLDetailsElement) {
+                target.querySelector("summary")?.focus({ preventScroll: true });
+                return;
+              }
+              // A chart's caption is not focusable by itself; it takes focus only from here.
+              if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+              target.focus({ preventScroll: true });
+            }}
+          >
+            <span class="choice-word" data-word={item.label}>
+              {item.label}
+            </span>
+          </Button>
+        </li>
+      ))}
+    </SectionBar>
+  );
+}
+
+/**
+ * The bar under the header on its own: one track of options that stays in sight while its page scrolls, and what docks
+ * under it (`PinnedShareBar`). `PageNav` fills it with the sections of a page, and a month's report with its steps.
+ *
+ * @catalogue Layout and navigation
+ * @instead a bar that is made to stick by its own screen
+ */
+export function SectionBar(props: {
+  readonly label: string;
+  /** Which option is the current one, counted from 0. */
+  readonly chosen: number;
+  /** The words of the options, where the thumb draws them (`ChoiceThumb`). */
+  readonly words?: readonly string[];
+  readonly class?: string;
+  /** The options: list items, each with its button of the class `page-nav-item`. */
+  readonly children: ComponentChildren;
+}): JSX.Element {
+  const [pinned, setPinned] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    if (nav === null) return undefined;
+    // The bar is pinned while its upper edge rests on the line it sticks to, so its place is compared with that line. An
+    // observer of the line alone only speaks when the bar crosses it: a window resized while the bar was pinned could
+    // leave it with the wrong answer and no news to correct it (owner, 2026-12-26). A style query for this exists, but not
+    // in Safari.
+    let line = Number.NaN;
+    const compare = (): void => {
+      // Its place is in whole pixels, so up to two of them are rounding.
+      setPinned(layoutTop(nav) - window.scrollY < line + 2);
+    };
+    // What stands above the bar can move it across the line with no other news. A new observer also answers once in the
+    // next frame, so a place read in the middle of a change of layout is read again after it.
+    let crossing: IntersectionObserver | undefined;
+    const watchLine = (): void => {
+      line = Number.parseFloat(getComputedStyle(nav).top) || 0;
+      compare();
+      crossing?.disconnect();
+      crossing = new IntersectionObserver(compare, {
+        rootMargin: `${String(-Math.ceil(line + 2))}px 0px 0px 0px`,
+        threshold: 1,
+      });
+      crossing.observe(nav);
+    };
+    // The line lies under the floating header, whose clearance is written on the root (use-focus-visibility.ts), and
+    // changes with the page's layout. What stands above the bar can also change its height and move it.
+    const layout = new ResizeObserver(watchLine);
+    layout.observe(nav);
+    layout.observe(document.body);
+    const clearance = new MutationObserver(watchLine);
+    clearance.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+    window.addEventListener("resize", watchLine);
+    window.addEventListener("scroll", compare, { passive: true });
+    return () => {
+      layout.disconnect();
+      clearance.disconnect();
+      crossing?.disconnect();
+      window.removeEventListener("resize", watchLine);
+      window.removeEventListener("scroll", compare);
+    };
+  }, []);
+  return (
+    <nav class="page-nav" aria-label={props.label} ref={bar} data-pinned={pinned}>
       <div class="page-nav-track choice-track">
-        <ul class="choice-options">
-          {props.items.map((item) => (
-            <li key={item.id}>
-              <Button
-                level="bare"
-                class="page-nav-item"
-                aria-current={item.id === current ? "location" : undefined}
-                onClick={() => {
-                  const target = document.getElementById(item.id);
-                  if (target === null) return;
-                  setCurrent(item.id);
-                  chosen.current = { id: item.id, at: undefined };
-                  holdUntilScrollEnds(jumping, () => {
-                    if (chosen.current?.id === item.id) chosen.current.at = place.current();
-                  });
-                  // A disclosure is opened first and its summary focused, so the jump lands on readable content.
-                  if (target instanceof HTMLDetailsElement) target.open = true;
-                  // The page glides to the section; reduced motion jumps at once. The pinned bar's height is kept clear
-                  // by the page's scroll padding.
-                  glideTo(target);
-                  if (target instanceof HTMLDetailsElement) {
-                    target.querySelector("summary")?.focus({ preventScroll: true });
-                    return;
-                  }
-                  // A chart's caption is not focusable by itself; it takes focus only from here.
-                  if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-                  target.focus({ preventScroll: true });
-                }}
-              >
-                <span class="choice-word" data-word={item.label}>
-                  {item.label}
-                </span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <ChoiceThumb
-          chosen={props.items.findIndex((item) => item.id === current)}
-          words={props.items.map((item) => item.label)}
-        />
+        <ul class={props.class === undefined ? "choice-options" : `choice-options ${props.class}`}>{props.children}</ul>
+        <ChoiceThumb chosen={props.chosen} {...(props.words === undefined ? {} : { words: props.words })} />
       </div>
     </nav>
   );

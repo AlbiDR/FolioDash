@@ -57,6 +57,11 @@ button.open-row > svg,
 
 /* ---------- The row that grows ---------- */
 
+/* Safari draws a shut row without its label for one frame when its content is built on the press. At the end of a page that took the
+ * row from under the pointer and the press was lost, so the row keeps its own height. */
+.unfold-row {
+  min-block-size: var(--touch-target);
+}
 .unfold-row > summary {
   position: relative;
   padding: var(--space-2) calc(var(--row-inset) + 1rem + var(--space-2)) var(--space-2) var(--row-inset);

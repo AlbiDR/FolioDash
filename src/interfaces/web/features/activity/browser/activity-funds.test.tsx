@@ -50,7 +50,7 @@ it("leads with the net invested of Portfolio, and with its change once a month i
   const invested = computeMetrics(LEDGER).at(-1)?.invested;
   if (invested === undefined) throw new Error("no statement");
   expect(lead()).toBe(`Net invested${formatEuro(invested)}`);
-  // What Month by month shows between the last day of October and that of November.
+  // What a report shows between the last day of October and that of November.
   const months = demoPortfolio("typical").now?.months ?? [];
   const at = months.findIndex(({ period }) => period === "2026-11-01");
   const change = euros(((months[at]?.invested ?? 0) - (months[at - 1]?.invested ?? 0)) / 100);

@@ -7,14 +7,15 @@ import { settle } from "../../../../../tests/fixtures/saves/screen";
 import { EMPTY_LEDGER } from "../../../../core/portfolio/ledger";
 import { ExpensesView } from "../../features/expenses/expenses-view";
 import { FundView } from "../../features/overview/fund-view";
-import { MonthsView } from "../../features/overview/months/months-view";
+import { ReportView } from "../../features/overview/reports/report-view";
+import { ReportsView } from "../../features/overview/reports/reports-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import "../../shared/tokens.css";
 import { demoLedger } from "../demo/demo-portfolio";
 import { overviewFromLedger } from "../session/overview-from-ledger";
 
-// Fixes from the audit of 19 December 2026: the week arrows speak, a month table is named once, and the two screens
-// with nothing to show lead somewhere.
+// Fixes from the audit of 19 December 2026: the week arrows speak, and the screens with nothing to show lead
+// somewhere.
 const host = document.createElement("div");
 document.body.append(host);
 afterEach(() => {
@@ -46,27 +47,22 @@ it("says the new week when an arrow changes it", async () => {
   await expect.poll(() => document.querySelector('[data-announcer="polite"]')?.textContent).toContain(after);
 });
 
-it("names each month table once, on the area that scrolls it", async () => {
-  render(
-    <PrivacyProvider hidden={false}>
-      <MonthsView model={overviewFromLedger(demoLedger("long"), "recorded")} />
-    </PrivacyProvider>,
-    host,
-  );
-  await settle();
-  const tables = [...host.querySelectorAll(".month-matrices table")];
-  expect(tables.length).toBeGreaterThan(0);
-  for (const table of tables) {
-    expect(table.hasAttribute("aria-label")).toBe(false);
-    expect(table.closest(".table-scroll")?.getAttribute("aria-label")).toBeTruthy();
-  }
-});
-
-it("offers Import when no month is there yet", async () => {
-  render(<MonthsView model={overviewFromLedger(EMPTY_LEDGER, "recorded")} />, host);
+it.each([
+  ["Reports", ReportsView],
+  ["a report", ReportView],
+])("offers Import on %s when no month is there yet", async (_, View) => {
+  render(<View model={overviewFromLedger(EMPTY_LEDGER, "recorded")} month="2026-01" />, host);
   await settle();
   const link = host.querySelector<HTMLAnchorElement>('a[href="#import"]');
   expect(link?.textContent).toContain("Add your first statement");
+});
+
+it("leads to every month when the address names one the history has not", async () => {
+  render(<ReportView model={overviewFromLedger(demoLedger("long"), "recorded")} month="1999-01" />, host);
+  await settle();
+  expect(host.textContent).toContain("No report for this month");
+  expect(host.textContent).toContain("January 1999");
+  expect(host.querySelector<HTMLAnchorElement>('a[href="#reports"]')?.textContent).toContain("See every month");
 });
 
 it("leads back to the funds when a fund is not found", async () => {

@@ -4,7 +4,7 @@ import type { usePageMotion } from "../../shared/ui/use-page-motion";
 import { pageLoading } from "../app-views";
 import { LEAVE_MESSAGE, type NavigationLock } from "../navigation-lock";
 import { createPageGate } from "../platform/background-loading";
-import { navEntryOf, routeFrom } from "../routes";
+import { hrefOf, isStep, navEntryOf, routeFrom, subjectOf } from "../routes";
 import type { Leaving } from "./use-leaving";
 import type { RouteState } from "./use-route";
 
@@ -28,9 +28,9 @@ export function usePageChanges(props: {
   const pressedOn = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const update = (waited: boolean): void => {
-      if (lock !== null && !leave.leaving.current && routeFrom(window.location.hash).name !== route.name) {
+      if (lock !== null && !leave.leaving.current && subjectOf(routeFrom(window.location.hash)) !== subjectOf(route)) {
         const destination = window.location.hash;
-        window.history.replaceState(null, "", `#${route.name}`);
+        window.history.replaceState(null, "", hrefOf(route));
         // The lock may have started while the press was waiting, after the selection had moved.
         way.setNavigationEntry(navEntryOf(route));
         leave.stopped(LEAVE_MESSAGE[lock], destination);
@@ -45,6 +45,13 @@ export function usePageChanges(props: {
         leave.leaving.current = false;
         pageMotion.cancel();
         settleDemo();
+        return;
+      }
+      if (isStep(route, destination)) {
+        // The page stays where it is: its figures step to the other month or fund, and what was pressed keeps the focus.
+        pageMotion.cancel();
+        settleDemo();
+        way.step(destination);
         return;
       }
       // Everything above is asked again after the wait, by the listener of that moment.

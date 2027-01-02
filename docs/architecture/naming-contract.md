@@ -68,6 +68,8 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Label | What a work expense was for, such as Lunch. Never "category" for an expense: that word belongs to the bank's file, whose groups (Fondi, Fogli, Conti correnti) are its categories (owner, 2026-12-30). In code the name says whose label it is, `expenseLabel` and not `label` alone, because a label is also the text beside a control | `EXPENSE_LABELS` in `src/core/expenses/work-expenses.ts` |
 | Complete, Incomplete | Whether a recorded day of work expenses has its daily costs. "Needs attention" is wider: it also covers days two devices saved differently | [Work expenses](../operations/work-expenses.md) |
 | Oracle        | The built-output comparison that proves a refactor changed no built byte                                            | [Repository policy](../operations/repository-policy.md) |
+| Reports, report | Reports is the list of every month; a report is one month's own page, titled by its month: "December 2026". Never "month by month" or "monthly report". In code the same words: `reports/` holds both pages, `ReportsView` is the list, `ReportView` one month, `ReportListRow` a row of the list | [UI system](../design/ui-system.md) section 13 |
+| Largest amount, Largest percentage | The fund with the largest gain or loss in euros in a month, and the fund whose own gain or loss was the largest percentage. "Largest" alone where one fund is both. Never "best" or "top": a loss can be the largest | `src/interfaces/web/features/overview/model/reports/largest-moves.ts` |
 | Ratchet       | A check that tolerates recorded violations but never allows a new one                                               | This document                                           |
 
 **Names of the figures.** One figure has one name on every screen, in charts and in what a screen reader hears (owner, 2026-12-30). The gains are defined once, with their [Length Stages](../design/components.md), in `src/interfaces/web/presentation/figures/gain-names.ts`.
@@ -80,17 +82,19 @@ One word has one meaning. Domain terms are defined by their owning document; thi
 | Change in Total gain since 31 December             | Year to date gain   | Year to date   | YtD   |
 | Change in Total gain since the last day of the same month last year | Year on year gain | Year on year | YoY |
 
-"Value" stands only in the table of Compare all months, under the heading "Portfolio", which says whose value it is. There all five rows turn short at the same width (owner, 2026-12-30).
+The list of Reports names a gain by the normal form, and its switch turns to the short forms together where the page is narrow. A wide list names the gains in full above its columns.
 
 The short form of the chart's range button is YtD too, not the more common YTD: in MoM, YtD and YoY the main words have a capital and the small word between them does not (owner, 2026-12-30).
 
-A link says the name of the page it opens, whatever screen it stands on: Month by month, Add your history (owner, 2026-12-30). A text that is too long for a phone is first made simpler at every width, and gets a shorter stage only where that is not enough.
+A link says the name of the page it opens, whatever screen it stands on: Reports, Add your history (owner, 2026-12-30). Only a link to one month's report says the month instead. A text that is too long for a phone is first made simpler at every width, and gets a shorter stage only where that is not enough.
 
 A latest month whose last day is not known yet, by a statement or by a price for every fund held, is "Month so far" on the Portfolio value, Fund value and Month on month gain cards. "Monthly returns" is only percentages, so it is not called a gain. Its months are all named alike, the one in progress too: a thin line around it says it is not finished, and "so far" is never added to its name (owner, 2026-12-30).
 
 **Why "Closed gain" is not a status.** A fund's status is active or closed (`HoldingStatus`), and the Fund value card marks a closed fund as `Total gain · closed`. Closed gain and Open gain are shown only for a fund that is active again after a sale, so the two never appear together. The labels are written in full, never as "Closed" or "Open" alone (owner, 2026-12-21; small "gain" since 2026-12-30).
 
 **Why "checkpoint" is reserved.** It is a product feature (FD-026) with its own screen, storage and recovery rules. Using it for a repository state would make "restore the checkpoint" ambiguous between a git tag and a user's financial record. Process words are baseline, oracle and ratchet.
+
+**Files of Reports.** `features/overview/reports/` holds the views, `features/overview/model/reports/` what they show, `styles/reports-list.css` the list and `styles/report.css` one month. Their addresses are `#reports`, `#reports/2026-12` and `#reports/fund/<ISIN>`; `#months`, the address of the older page, still leads to the list. `styles/portfolio-layout.css` is the layout of Portfolio's own page (until 2027-01-02 `first-run-and-months.css`).
 
 ## Limits
 

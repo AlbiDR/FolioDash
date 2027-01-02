@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type LocalBrowser, withLocalBrowser } from "../lib/local-browser.ts";
-import { SHOW_AMOUNTS, frozenClock } from "../lib/demo-page.ts";
+import { DEMO_REPORT, SHOW_AMOUNTS, frozenClock } from "../lib/demo-page.ts";
 
 const CASES = [
   {
@@ -17,8 +17,12 @@ const CASES = [
     selector: ".expense-entry, .expense-week, .expense-record",
   },
   {
-    route: "months",
-    selector: ".month-matrices, .month-matrices .table-scroll",
+    route: "reports",
+    selector: ".reports-top, .report-year, .report-row",
+  },
+  {
+    route: DEMO_REPORT,
+    selector: ".report > .page-nav, .month-summary, .report-change, .month-funds-card",
   },
 ] as const;
 const WIDTHS = [390, 1024, 1440] as const;

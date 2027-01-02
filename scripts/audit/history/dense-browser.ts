@@ -152,18 +152,33 @@ try {
       await click("Check my history");
       await waitText("1096 of 1096 statements match the bank's file exactly");
 
-      await evaluate('window.denseAudit.show("months")');
-      await waitText(`Month ${String(months)} of ${String(months)}`);
-      assert.equal(await evaluate('document.querySelector(".matrix.totals thead tr").cells.length'), months + 2);
-      assert.equal(await evaluate('document.querySelector(".mobile-months select").options.length'), months);
-      await evaluateWith(() => {
-        const picker = document.querySelector<HTMLSelectElement>(".mobile-months select");
-        if (picker === null) throw new Error("No statement picker");
-        picker.value = "2024-02-29";
-        picker.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-      await waitText(`Month 15 of ${String(months)}`);
+      await evaluate('window.denseAudit.show("reports")');
+      await waitFor(
+        async () => (await evaluate("document.querySelectorAll('.report-row').length")) === months,
+        `a row for each of ${String(months)} months`,
+      );
+      assert.equal(
+        await evaluate(
+          "new Set([...document.querySelectorAll('.report-row a')].map((row) => row.getAttribute('href'))).size",
+        ),
+        months,
+        "every month leads to a report of its own",
+      );
+      assert.equal(
+        await evaluate("document.querySelector('.report-row[data-month=\"2024-02\"] a').getAttribute('href')"),
+        "#reports/2024-02",
+      );
+      await evaluate('window.denseAudit.show("report", "2024-02")');
+      await waitFor(
+        async () => (await evaluate("!!document.querySelector('.month-summary time')")) === true,
+        "the report of February 2024",
+      );
       assert.equal(await evaluate('document.querySelector(".month-summary time").dateTime'), "2024-02-29");
+      assert.match(
+        String(await evaluate("document.querySelector('.month-steps [aria-current=date]').textContent")),
+        /February 2024/u,
+      );
+      assert.equal(await evaluate("document.querySelectorAll('.month-step:disabled').length"), 0);
 
       await evaluate("window.denseAudit.missing()");
       await waitText("Your sheet needs restoring");
@@ -194,7 +209,7 @@ try {
         JSON.stringify({
           imported: count,
           verifiedSources: count,
-          monthlyColumns: months,
+          monthlyReports: months,
           restoredFigures: count,
           recoveredSources: 0,
           gatedReader: true,

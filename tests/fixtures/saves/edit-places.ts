@@ -11,9 +11,9 @@ import { type IsoDate, formatDateLong } from "../../../src/core/values/iso-date"
 import { overviewFromLedger } from "../../../src/interfaces/web/app/session/overview-from-ledger";
 import { SavedStatements } from "../../../src/interfaces/web/features/import/saved/saved-statements";
 import { FundView } from "../../../src/interfaces/web/features/overview/fund-view";
-import { MonthsView } from "../../../src/interfaces/web/features/overview/months/months-view";
 import { PrivacyProvider } from "../../../src/interfaces/web/presentation/privacy/privacy";
 import { command, date, euros, fundStatement, syntheticIsin } from "../ledger-builders";
+import { AddressedReport, goToMonth } from "./report-page";
 
 export const host = document.createElement("div");
 document.body.append(host);
@@ -84,7 +84,7 @@ export const HISTORY = historyOf(
   ],
 );
 
-export const PLACES = ["fund", "months", "saved"] as const;
+export const PLACES = ["fund", "report", "saved"] as const;
 export type Place = (typeof PLACES)[number];
 
 /** One of the three places over a pretend spreadsheet that corrects and puts back as the real one does. */
@@ -120,8 +120,8 @@ export function show(place: Place, isin: string, { start: from = HISTORY, hidden
       return h(SavedStatements, { ledger, actions });
     }
     const model = overviewOf(ledger);
-    return place === "months"
-      ? h(MonthsView, { model, corrections })
+    return place === "report"
+      ? h(AddressedReport, { model, corrections })
       : h(FundView, { model, isin, range: "All", onRangeChange: () => undefined, corrections });
   }
   render(h(PrivacyProvider, { hidden, children: h(Pretend, null) }), host);
@@ -163,10 +163,10 @@ export async function typeIn(id: string, words: string): Promise<void> {
 export const said = (): string => find("#fix-statement").textContent;
 /** Opens the statement of `on` in the panel, on the figures of `isin`. */
 export async function open(place: Place, on: IsoDate, isin: string): Promise<void> {
-  if (place === "months") await choose(".statement-field select", on);
+  if (place === "report") await goToMonth(on);
   await press("Edit statement");
-  // Month by month shows one statement and lists its funds; the other two list statements.
-  const row = `button[aria-label="Edit ${place === "months" ? nameOf(isin) : formatDateLong(on)}"]`;
+  // A report edits one statement and lists its funds; the other two list statements.
+  const row = `button[aria-label="Edit ${place === "report" ? nameOf(isin) : formatDateLong(on)}"]`;
   await vi.waitFor(() => {
     find(row);
   });
@@ -176,7 +176,7 @@ export async function open(place: Place, on: IsoDate, isin: string): Promise<voi
     expect(said()).toContain(`Edit ${formatDateLong(on)}`);
   });
   if (place === "saved") await choose("#fix-fund", isin);
-  if (place === "months") expect((find("#fix-fund") as HTMLSelectElement).value).toBe(isin);
+  if (place === "report") expect((find("#fix-fund") as HTMLSelectElement).value).toBe(isin);
 }
 export async function save(): Promise<void> {
   const submit = find('.statement-fix button[type="submit"]') as HTMLButtonElement;

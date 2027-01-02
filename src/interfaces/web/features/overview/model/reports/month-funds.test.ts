@@ -67,7 +67,11 @@ function shown(index: number, order: MonthOrder = "") {
   const months = monthsOf(MODEL);
   const month = months[index];
   if (month === undefined) throw new Error("no such month");
-  return monthFunds(MODEL.funds, month, { before: months[index - 1], running: false, order });
+  return monthFunds(MODEL.funds, month, {
+    before: months[index - 1],
+    running: false,
+    order,
+  });
 }
 const money = (index: number) =>
   Object.fromEntries(
@@ -79,10 +83,17 @@ const money = (index: number) =>
 
 describe("the money of a month", () => {
   it("says what was there on the first statement, and nothing paid for a fund that had nothing", () => {
-    expect(money(0)).toEqual({ [A]: ["Put in by then", 90000], [B]: ["You paid", 0] });
+    expect(money(0)).toEqual({
+      [A]: ["Put in by then", 90000],
+      [B]: ["You paid", 0],
+    });
   });
   it("says what was paid, and what was left of money both ways", () => {
-    expect(money(1)).toEqual({ [A]: ["You received, net", 7000], [B]: ["You paid", 0], [C]: ["You paid", 29000] });
+    expect(money(1)).toEqual({
+      [A]: ["You received, net", 7000],
+      [B]: ["You paid", 0],
+      [C]: ["You paid", 29000],
+    });
   });
   it("says what a sale gave", () => {
     expect(money(2)[B]).toEqual(["You received", 53000]);
@@ -118,7 +129,10 @@ it("keeps a fund among the others in the month it is sold, and apart from then o
 it("lists every fund of a statement that is edited, where no month before is given", () => {
   const april = monthsOf(MODEL)[3];
   if (april === undefined) throw new Error("no April");
-  const { listed, earlier } = monthFunds(MODEL.funds, april, { running: false, order: "" });
+  const { listed, earlier } = monthFunds(MODEL.funds, april, {
+    running: false,
+    order: "",
+  });
   expect(listed.map(({ isin }) => isin)).toEqual([A, C, B]);
   expect(earlier).toEqual([]);
 });

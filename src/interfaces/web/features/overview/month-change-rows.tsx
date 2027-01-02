@@ -2,10 +2,12 @@ import type { JSX, RefObject } from "preact";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneOf } from "../../presentation/tone";
 import type { MonthChange, MonthChangeRow } from "./model/month-change/month-change";
+import { reportHref } from "../../presentation/links/report-link";
+import { Icon } from "../../shared/ui/icons";
 import { Percent, Signed } from "../../presentation/figures/signed-figures";
 
 /**
- * The card's header (portfolio-mobile-redesign.md, Month on month gain): a grey label naming the month, then the
+ * The card's header (portfolio-mobile-redesign.md, Month on month gain): a grey label naming the month, which opens its report, then the
  * month's change large with its percentage beside it, green for a gain and red for a loss. It is the only large figure
  * in the card.
  */
@@ -13,7 +15,16 @@ export function MonthChangeHeader(props: { readonly change: MonthChange }): JSX.
   const { change } = props;
   return (
     <div class="month-change-header">
-      <p class="month-change-label">{change.label}</p>
+      <p class="month-change-label">
+        <a
+          class="month-change-report plain"
+          href={reportHref(change.period)}
+          aria-label={`${change.label}, open report`}
+        >
+          {change.label}
+          <Icon name="chevron" size={16} />
+        </a>
+      </p>
       <p class="month-change-total">
         <span class="month-change-amount">
           <Signed cents={change.gain} />
@@ -63,7 +74,7 @@ function RowFigures(props: { readonly row: MonthChangeRow }): JSX.Element {
  * Where the month's change came from, fund by fund, largest move first (owner decision 2026-12-10: a row opens its
  * fund; there is no chevron, and its hover, focus and press feedback and its accessible name say so). The rows are
  * shown only when they add up to the header's total, so a breakdown is never invented. A row that sums the funds that
- * did not fit opens nothing.
+ * did not fit opens the month's report, which lists them all.
  */
 export function MonthByFund(props: {
   readonly change: MonthChange;
@@ -81,22 +92,14 @@ export function MonthByFund(props: {
         {change.rows.map((row, index) => (
           // Keyed by its place: another month is the same rows with other funds in them.
           <li key={index} class={arriving ? chartArrivalClass("rise") : undefined} style={chartArrivalOrder(index)}>
-            {row.isin === null ? (
-              <div class="month-fund">
-                <span class="month-fund-name">{row.name}</span>
-                <RowFigures row={row} />
-                <Diverging row={row} arriving={arriving} />
-              </div>
-            ) : (
-              <a class="month-fund" href={`#fund/${row.isin}`}>
-                <span class="month-fund-name">
-                  {row.name}
-                  <span class="visually-hidden">, open fund</span>
-                </span>
-                <RowFigures row={row} />
-                <Diverging row={row} arriving={arriving} />
-              </a>
-            )}
+            <a class="month-fund" href={row.isin === null ? reportHref(change.period) : `#fund/${row.isin}`}>
+              <span class="month-fund-name">
+                {row.name}
+                <span class="visually-hidden">{row.isin === null ? ", open report" : ", open fund"}</span>
+              </span>
+              <RowFigures row={row} />
+              <Diverging row={row} arriving={arriving} />
+            </a>
           </li>
         ))}
       </ul>

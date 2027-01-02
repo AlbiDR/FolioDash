@@ -6,7 +6,6 @@ import { ZERO_CENTS } from "../../../../../core/values/money";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { monthLabel, observationName } from "./chart/chart-data";
 import { computeDashboard } from "./dashboard-data";
-import { columnClass } from "./month-columns";
 import { date, euros, syntheticIsin } from "../../../../../../tests/fixtures/ledger-builders";
 import { statementLabels } from "../../../../../core/statements/statement-labels";
 import { utcMidnight } from "../../../../../core/values/iso-date";
@@ -155,10 +154,8 @@ describe("the months of the overview model", () => {
     expect(dashboard.metricTrends.monthlyGain.at(-1)).toBe(3.33);
   });
 
-  it("puts the year rule before the first statement of January, and leaves out a month that has none", () => {
+  it("leaves out a month that has none", () => {
     const model = overviewFromLedger(ledgerOn("2025-11-20", "2026-01-04", "2026-02-20"), "recorded");
     expect(model.statementMonths.map((month) => month.period)).toEqual(["2025-11-01", "2026-01-01", "2026-02-01"]);
-    const periods = model.statementMonths.map((month) => month.period);
-    expect([0, 1, 2].map((position) => columnClass(periods, position, -1))).toEqual(["", "matrix-year-start", ""]);
   });
 });

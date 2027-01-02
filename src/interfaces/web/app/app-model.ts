@@ -1,20 +1,20 @@
 import type { SessionState } from "../../../applications/session/session-model";
 import type { OverviewModel } from "../features/overview/model/overview-model";
 import type { FillingName } from "../shared/ui/drawings/icon-parts";
+import { type IsoDate, formatMonthYear, formatMonthBrief } from "../../../core/values/iso-date";
 import { demoLedger, demoPortfolio } from "./demo/demo-portfolio";
 import { demoCheckpoints } from "./demo/demo-checkpoints";
 import { type Checkpoint, chartMarkers } from "../../../core/portfolio/checkpoints";
 import { memoizeLast } from "../shared/memo";
 import { overviewFromLedger } from "./session/overview-from-ledger";
-import { type Route, navEntryOf } from "./routes";
+import type { NavEntry, Route } from "./routes";
 import type { StagedWords } from "../shared/ui/words/length-stages";
 
 const TITLES = {
   overview: "Portfolio",
   expenses: "Work expenses",
   activity: "Activity",
-  // On a phone the whole title has no room beside the controls (owner, 2026-12-29).
-  months: ["Month by month", "Months"],
+  reports: "Reports",
   checkpoints: "Checkpoints",
   import: "Add a statement",
   history: "Import history",
@@ -24,6 +24,10 @@ const TITLES = {
 /** The title in the header, which may have a shorter stage; everything else that names the screen uses its full words. */
 export function titleOf(route: Route, model: OverviewModel): StagedWords {
   if (route.name === "fund") return model.funds.find((fund) => fund.isin === route.isin)?.name ?? "Fund";
+  if (route.name === "report") {
+    const month = `${route.month}-01` as IsoDate;
+    return [formatMonthYear(month), formatMonthBrief(month)];
+  }
   return TITLES[route.name];
 }
 
@@ -37,13 +41,24 @@ export const demoLedgerFor = memoizeLast(demoLedger);
 
 export const browserPrivacyStorage = (): Storage => window.localStorage;
 
-export const NAV: readonly {
-  readonly id: ReturnType<typeof navEntryOf>;
+interface NavPlace {
+  readonly id: NavEntry;
   readonly href: string;
   readonly label: string;
+}
+
+/** The navigation. What lies `within` an entry is listed by the sidebar only: the phone's bar keeps its five items. */
+export const NAV: readonly (NavPlace & {
   readonly icon: FillingName;
-}[] = [
-  { id: "overview", href: "#overview", label: "Portfolio", icon: "portfolio" },
+  readonly within?: readonly NavPlace[];
+})[] = [
+  {
+    id: "overview",
+    href: "#overview",
+    label: "Portfolio",
+    icon: "portfolio",
+    within: [{ id: "reports", href: "#reports", label: "Reports" }],
+  },
   { id: "expenses", href: "#expenses", label: "Expenses", icon: "expenses" },
   { id: "activity", href: "#activity", label: "Activity", icon: "activity" },
   { id: "import", href: "#import", label: "Import", icon: "import" },
@@ -87,14 +102,36 @@ export function demoNoticeFor(route: Route): {
   switch (route.name) {
     case "fund":
       return { thing: "fund", next: "see your own funds", offersConnect: true };
-    case "months":
-      return { thing: "monthly history", next: "see your own months", offersConnect: true };
+    case "reports":
+      return {
+        thing: "reports",
+        next: "see your own months",
+        offersConnect: true,
+      };
+    case "report":
+      return {
+        thing: "report",
+        next: "see your own months",
+        offersConnect: true,
+      };
     case "checkpoints":
-      return { thing: "checkpoint log", next: "record your own checkpoints", offersConnect: true };
+      return {
+        thing: "checkpoint log",
+        next: "record your own checkpoints",
+        offersConnect: true,
+      };
     case "expenses":
-      return { thing: "expense tracker", next: "start your own", offersConnect: true };
+      return {
+        thing: "expense tracker",
+        next: "start your own",
+        offersConnect: true,
+      };
     case "activity":
-      return { thing: "activity", next: "see your own activity", offersConnect: true };
+      return {
+        thing: "activity",
+        next: "see your own activity",
+        offersConnect: true,
+      };
     case "import":
       return {
         thing: "import",
@@ -103,10 +140,22 @@ export function demoNoticeFor(route: Route): {
         keptNote: "Your import review is still here.",
       };
     case "history":
-      return { thing: "import history", next: "import your own history", offersConnect: true };
+      return {
+        thing: "import history",
+        next: "import your own history",
+        offersConnect: true,
+      };
     case "connection":
-      return { thing: "connection", next: "use your own data", offersConnect: false };
+      return {
+        thing: "connection",
+        next: "use your own data",
+        offersConnect: false,
+      };
     default:
-      return { thing: "portfolio", next: "see your own statements", offersConnect: true };
+      return {
+        thing: "portfolio",
+        next: "see your own statements",
+        offersConnect: true,
+      };
   }
 }

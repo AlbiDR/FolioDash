@@ -38,7 +38,7 @@ import "../../features/overview/styles/month-change.css";
 import "../../features/overview/styles/returns.css";
 import "../../features/overview/styles/about-data.css";
 import "../../features/overview/styles/references.css";
-import "../../features/overview/styles/first-run-and-months.css";
+import "../../features/overview/styles/portfolio-layout.css";
 import "../../shared/ui/motion/arrival.css";
 import "../../shared/ui/motion/first-open.css";
 import "../../shared/ui/motion/layers.css";

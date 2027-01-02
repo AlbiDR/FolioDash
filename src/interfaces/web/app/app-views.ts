@@ -2,8 +2,11 @@ import type { ImportPreparer } from "../../../applications/import/import-model";
 import { onDemandView } from "../shared/ui/on-demand-view";
 import type { Route } from "./routes";
 
-export const MonthsView = onDemandView(
-  async () => (await import("../features/overview/months/months-view")).MonthsView,
+export const ReportsView = onDemandView(
+  async () => (await import("../features/overview/reports/reports-view")).ReportsView,
+);
+export const ReportView = onDemandView(
+  async () => (await import("../features/overview/reports/report-view")).ReportView,
 );
 export const FundView = onDemandView(async () => (await import("../features/overview/fund-view")).FundView);
 export const ExpensesView = onDemandView(async () => (await import("../features/expenses/expenses-view")).ExpensesView);
@@ -34,13 +37,14 @@ export const prepareImport: ImportPreparer = async (file) => {
   }
 };
 
-type Loadable = Pick<typeof MonthsView, "load" | "loaded">;
+type Loadable = Pick<typeof ReportsView, "load" | "loaded">;
 
 /** What each page needs beyond the startup file, in the order the pages load in the background. Portfolio needs nothing. */
 const PAGE_VIEWS: Readonly<Record<Route["name"], readonly Loadable[]>> = {
   overview: [],
   fund: [FundView],
-  months: [MonthsView],
+  reports: [ReportsView],
+  report: [ReportView],
   expenses: [ExpensesView],
   activity: [ActivityView],
   import: [ImportView, HistoryView],

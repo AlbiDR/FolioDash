@@ -22,6 +22,7 @@ import {
   webkit,
 } from "playwright";
 import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
+import { DEMO_REPORT } from "../../lib/demo-page.ts";
 import { atRest, sawArrival, WATCH_ARRIVAL } from "./arrival-probe.ts";
 import { policyProblems } from "./content-security-probe.ts";
 import { hideWhileFundOpens } from "./page-change-probe.ts";
@@ -34,7 +35,8 @@ const ROOT = resolve("dist/web");
 const OUT = resolve("dist/cross-engine");
 const ROUTES = [
   "overview",
-  "months",
+  "reports",
+  DEMO_REPORT,
   "checkpoints",
   "expenses",
   "activity",

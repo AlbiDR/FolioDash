@@ -18,7 +18,8 @@ import * as portfolioScreen from "./screens/portfolio.mjs";
 import * as expensesScreen from "./screens/expenses.mjs";
 import * as activityScreen from "./screens/activity.mjs";
 import * as fundScreen from "./screens/fund.mjs";
-import * as monthsScreen from "./screens/months.mjs";
+import * as reportsScreen from "./screens/reports.mjs";
+import * as reportScreen from "./screens/report.mjs";
 import * as historyScreen from "./screens/import-history.mjs";
 import * as checkpointsScreen from "./screens/checkpoints.mjs";
 import * as importScreen from "./screens/import.mjs";
@@ -62,13 +63,13 @@ add("page.add", { name: "Index" });
 made.push(["Index", indexPage(C)]);
 add("page.add", { name: "Guides" });
 made.push(["Guides", guidesPage()]);
-const SCREENS = { Portfolio: { ...portfolioScreen, popups }, Expenses: expensesScreen, Fund: fundScreen, "Month by month": monthsScreen, Activity: activityScreen, Import: importScreen, "Import history": historyScreen, Checkpoints: checkpointsScreen, "Your data": yourDataScreen };
+const SCREENS = { Portfolio: { ...portfolioScreen, popups }, Expenses: expensesScreen, Fund: fundScreen, Reports: reportsScreen, Report: reportScreen, Activity: activityScreen, Import: importScreen, "Import history": historyScreen, Checkpoints: checkpointsScreen, "Your data": yourDataScreen };
 const designed = {};
 const signedIn = {};
 let sidebar, navbar, header;
 // every screen's title, as its header shows it: [title, live capture, has back]
 const TITLES = [["Portfolio", "Portfolio"], ["Work expenses", "Expenses"], ["Activity", "Activity"], ["Add a statement", "Import"], ["Import history", "Import history"], ["Your data", "Your data"],
-  ["Global Equity", "Fund", true], ["Checkpoints", "Checkpoints", true], ["Month by month", "Month by month", true]];
+  ["Global Equity", "Fund", true], ["Checkpoints", "Checkpoints", true], ["Reports", "Reports", true], ["October 2026", "Report", true]];
 const pairs = {}; // per drawn screen: its popups and the headings above each column
 for (const sc of screens) {
   add("page.add", { name: sc.page });
@@ -76,7 +77,7 @@ for (const sc of screens) {
   const designs = draw ? [draw.phone(0), draw.desktop(440)] : [];
   if (sc.page === "Sidebar") {
     const head = (s) => text(null, s, "lead/semibold", "color/text");
-    const states = ["Portfolio", "Expenses", "Activity", "Import", "Your data"].map((current) => instance(null, C.Sidebar, { Current: current }));
+    const states = ["Portfolio", "Reports", "Expenses", "Activity", "Import", "Your data"].map((current) => instance(null, C.Sidebar, { Current: current }));
     sidebar = { states, heads: ["Live today", "Proposal, one for each place you can be", "Live today, dark"].map(head) };
   }
   if (sc.page === "Navbar") {
@@ -166,8 +167,8 @@ function sidebarPage(on, sc, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const height = livePicture(on, sc.live, "desktop-light-navigation", "sidebar", 0, 0);
   sidebar.states.forEach((s, i) => place(id(s), 264 + i * 240, 16, { height: height - 32 }));
-  livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", 1560, 0);
-  [0, 264, 1560].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
+  livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", 1800, 0);
+  [0, 264, 1800].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
 
@@ -249,6 +250,6 @@ keepHandEdits(FINAL);
 renameSync(FILE, FINAL);
 stamp(FINAL);
 
-const pictures = [["Start here", "start"], ["Index", "index"], ["Guides", "guides"], ["Foundations", "foundations"], ["Icons", "icons"], ["Components", "components"], ["States", "states"], ["Portfolio", "portfolio"], ["Sidebar", "sidebar"], ["Navbar", "navbar"], ["Header", "header"], ["Expenses", "expenses"], ["Activity", "activity"], ["Import", "import"], ["Import history", "import-history"], ["Checkpoints", "checkpoints"], ["Fund", "fund"], ["Month by month", "month-by-month"], ["Your data", "your-data"], ...boards.map((b) => [b.name, b.name.toLowerCase().replaceAll(" ", "-")])];
+const pictures = [["Start here", "start"], ["Index", "index"], ["Guides", "guides"], ["Foundations", "foundations"], ["Icons", "icons"], ["Components", "components"], ["States", "states"], ["Portfolio", "portfolio"], ["Sidebar", "sidebar"], ["Navbar", "navbar"], ["Header", "header"], ["Expenses", "expenses"], ["Activity", "activity"], ["Import", "import"], ["Import history", "import-history"], ["Checkpoints", "checkpoints"], ["Fund", "fund"], ["Reports", "reports"], ["Report", "report"], ["Your data", "your-data"], ...boards.map((b) => [b.name, b.name.toLowerCase().replaceAll(" ", "-")])];
 await takePictures({ from: FINAL, wanted: pictures, seen, fresh: FRESH });
 console.log("built", FINAL);

@@ -16,6 +16,7 @@ import {
   press,
   show,
 } from "../../../../../../tests/fixtures/saves/edit-places";
+import { goToMonth } from "../../../../../../tests/fixtures/saves/report-page";
 import { applyImport } from "../../../../../core/statements/import-plan";
 import { command, date, fundStatement } from "../../../../../../tests/fixtures/ledger-builders";
 import "../../../shared/tokens.css";
@@ -27,7 +28,7 @@ import "../../../app/styles/forms-and-buttons.css";
 import "../../../app/styles/rows.css";
 import "../../../presentation/statement-fix/statement-fix.css";
 import "../portfolio-feedback.css";
-import "../styles/first-run-and-months.css";
+import "../styles/portfolio-layout.css";
 import "../styles/holdings-rows.css";
 import "../../../shared/ui/motion/layers.css";
 
@@ -96,7 +97,7 @@ function wide(width: number): void {
 
 it("only ever shortens its words as it narrows, all lines of its funds together, and never spills", async () => {
   wide(720);
-  show("months", A, { start: LONGER });
+  show("report", A, { start: LONGER });
   await unfold();
   const seen = { title: [""], edit: [""], sort: [""], line: [""] };
   const note = (kind: keyof typeof seen, words: string): void => {
@@ -126,7 +127,7 @@ it("only ever shortens its words as it narrows, all lines of its funds together,
 it("ends the amounts of a fund's lines on one edge, hidden ones too", () => {
   for (const hidden of [false, true]) {
     wide(358);
-    show("months", A, { start: LONGER, hidden });
+    show("report", A, { start: LONGER, hidden });
     const lines = [...find(".fund-lines").querySelectorAll(".fund-line")];
     const edges = lines.map((line) => {
       const words = document.createRange();
@@ -142,7 +143,7 @@ it("ends the amounts of a fund's lines on one edge, hidden ones too", () => {
 it("keeps Edit as wide and as high when it says Cancel, and as high as Sort", async () => {
   for (const width of [288, 358, 800]) {
     wide(width);
-    show("months", A, { start: LONGER });
+    show("report", A, { start: LONGER });
     const size = (): number[] => {
       const { width: across, height } = fixButton().getBoundingClientRect();
       return [across, height];
@@ -165,17 +166,17 @@ it("keeps Edit as wide and as high when it says Cancel, and as high as Sort", as
 
 it("puts a fund sold earlier behind one row, and lists it again while its statement is edited or it is searched for", async () => {
   wide(358);
-  show("months", A, { start: LONGER });
+  show("report", A, { start: LONGER });
   expect(shownFunds()).toEqual([A, B, C, LAST]);
   expect(find(".holdings-foot summary").textContent).toBe("1 closed earlier");
   // Another month: it was sold in this one.
-  await choose(".statement-field select", "2026-03-31");
+  await goToMonth("2026-03-31");
   await vi.waitFor(() => {
     expect(shownFunds()).toEqual([A, B, C, LAST, SOLD]);
   });
   expect(host.querySelector(".holdings-foot")).toBeNull();
   expect(find(".month-funds-card .card-subtitle").textContent).toBe("4 held · 1 closed this month");
-  await choose(".statement-field select", "2026-04-30");
+  await goToMonth("2026-04-30");
   // Five funds in one column have a search, and it finds the one behind the row.
   const search = find("#month-funds-search") as HTMLInputElement;
   search.value = nameOf(SOLD);
@@ -188,7 +189,7 @@ it("puts a fund sold earlier behind one row, and lists it again while its statem
 
 it("keeps a search with words in it in a wide window, and hands the focus on when it goes", async () => {
   wide(358);
-  show("months", A, { start: LONGER });
+  show("report", A, { start: LONGER });
   const search = find("#month-funds-search") as HTMLInputElement;
   search.focus();
   search.value = nameOf(A);
@@ -207,7 +208,7 @@ it("keeps a search with words in it in a wide window, and hands the focus on whe
 
 it("orders by the month's percentage, and by its amount only while amounts are shown", async () => {
   wide(358);
-  show("months", A, { start: LONGER });
+  show("report", A, { start: LONGER });
   const amount = (): HTMLOptionElement => find('#month-funds-sort option[value="amount"]') as HTMLOptionElement;
   expect(amount().disabled).toBe(false);
   // April: B gained 30, A lost 20, C and LAST gained 1 each.
@@ -220,6 +221,25 @@ it("orders by the month's percentage, and by its amount only while amounts are s
     expect(shownFunds()).toEqual([B, A, LAST, C]);
   });
   clear();
-  show("months", A, { start: LONGER, hidden: true });
+  show("report", A, { start: LONGER, hidden: true });
   expect(amount().disabled).toBe(true);
+});
+
+it("keeps the row under the press while its funds are built, and stands them clear of it", async () => {
+  wide(358);
+  show("report", A, { start: LONGER });
+  const row = find(".holdings-foot .unfold-row") as HTMLDetailsElement;
+  const label = find(".holdings-foot summary");
+  // Safari draws the row without its label for a moment; a shorter row moved the end of the page and lost the press.
+  const { height } = row.getBoundingClientRect();
+  label.style.display = "none";
+  expect(row.getBoundingClientRect().height).toBe(height);
+  label.style.display = "";
+  label.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  await vi.waitFor(() => {
+    find(".holdings-foot .holdings-list");
+  });
+  row.open = true;
+  const gap = find(".holdings-foot .holdings-list").getBoundingClientRect().top - label.getBoundingClientRect().bottom;
+  expect(gap).toBeCloseTo(8, 0);
 });

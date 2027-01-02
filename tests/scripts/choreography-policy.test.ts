@@ -19,35 +19,35 @@ describe("choreographyProblems", () => {
   });
   it("reports a measured case with no ceiling and a ceiling with no case", () => {
     expect(
-      choreographyProblems({ "months:enter": arrival(5, 5, 500) }, { "history:enter": arrival(4, 4, 400) }),
-    ).toEqual(["choreography-unrecorded months:enter", "choreography-unmeasured history:enter"]);
+      choreographyProblems({ "reports:enter": arrival(5, 5, 500) }, { "history:enter": arrival(4, 4, 400) }),
+    ).toEqual(["choreography-unrecorded reports:enter", "choreography-unmeasured history:enter"]);
   });
 });
 
 describe("malformed ceilings", () => {
   it("reports a missing or misspelled measure instead of silently skipping it", () => {
-    const ceilings = { "months:open": { kinds: 9, element: 700, settle: 835 } } as unknown as Parameters<
+    const ceilings = { "reports:open": { kinds: 9, element: 700, settle: 835 } } as unknown as Parameters<
       typeof choreographyProblems
     >[1];
-    expect(choreographyProblems({ "months:open": arrival(9, 900, 5000, 3) }, ceilings)).toEqual([
-      "choreography-invalid months:open: elements",
-      "choreography-invalid months:open: loops",
-      "choreography-settle months:open: 5000 > 835",
+    expect(choreographyProblems({ "reports:open": arrival(9, 900, 5000, 3) }, ceilings)).toEqual([
+      "choreography-invalid reports:open: elements",
+      "choreography-invalid reports:open: loops",
+      "choreography-settle reports:open: 5000 > 835",
     ]);
   });
   it("never records NaN or null for a malformed measure", () => {
-    const ceilings = { "months:open": { kinds: 9, elements: Number.NaN, settle: 835, loops: 0 } };
-    expect(loweredCeilings({ "months:open": arrival(9, 600, 800, 0) }, ceilings)).toEqual({
-      "months:open": arrival(9, 600, 800, 0),
+    const ceilings = { "reports:open": { kinds: 9, elements: Number.NaN, settle: 835, loops: 0 } };
+    expect(loweredCeilings({ "reports:open": arrival(9, 600, 800, 0) }, ceilings)).toEqual({
+      "reports:open": arrival(9, 600, 800, 0),
     });
   });
 });
 
 describe("unreadable measurements", () => {
-  const ceilings = { "overview:open": arrival(14, 132, 1165), "months:open": arrival(5, 13, 670) };
+  const ceilings = { "overview:open": arrival(14, 132, 1165), "reports:open": arrival(5, 13, 670) };
   const misread = (settle: unknown) => ({
     "overview:open": { kinds: 14, elements: 132, settle, loops: 0 } as unknown as ReturnType<typeof arrival>,
-    "months:open": arrival(5, 13, 600),
+    "reports:open": arrival(5, 13, 600),
   });
   it.each([null, undefined, Number.NaN, Infinity, "1165"])("fails a time of %s instead of passing it", (settle) => {
     expect(choreographyProblems(misread(settle), ceilings)).toEqual([
@@ -55,7 +55,7 @@ describe("unreadable measurements", () => {
     ]);
   });
   it("fails a new case whose time cannot be read, and never records it", () => {
-    expect(choreographyProblems(misread(null), { "months:open": arrival(5, 13, 670) })).toEqual([
+    expect(choreographyProblems(misread(null), { "reports:open": arrival(5, 13, 670) })).toEqual([
       "choreography-unreadable overview:open: settle is null",
       "choreography-unrecorded overview:open",
     ]);
@@ -74,8 +74,8 @@ describe("loweredCeilings", () => {
     });
   });
   it("records a new case at its measurement and drops a case that no longer runs", () => {
-    expect(loweredCeilings({ "months:enter": arrival(5, 6, 500) }, { "history:enter": arrival(4, 4, 400) })).toEqual({
-      "months:enter": arrival(5, 6, 500),
+    expect(loweredCeilings({ "reports:enter": arrival(5, 6, 500) }, { "history:enter": arrival(4, 4, 400) })).toEqual({
+      "reports:enter": arrival(5, 6, 500),
     });
   });
 });

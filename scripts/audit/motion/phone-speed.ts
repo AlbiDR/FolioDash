@@ -1,5 +1,5 @@
-// How much work a phone-size screen costs the browser: it scrolls, presses and opens Portfolio, Month by month and
-// Activity in Chrome and in Safari's engine, in light and in dark, and compares with the numbers saved in
+// How much work a phone-size screen costs the browser: it scrolls, presses and opens Portfolio, Reports, a
+// report and Activity in Chrome and in Safari's engine, in light and in dark, and compares with the numbers saved in
 // config/phone-speed-baseline.json. A look that adds shadows, blur or tall gradients shows up here first.
 //
 //   npm run audit:phone-speed                             both engines, both themes, against the saved numbers
@@ -26,7 +26,7 @@ import { parseArgs } from "node:util";
 import { chromium, webkit, type Browser, type BrowserContext, type Page } from "playwright";
 import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
 import { chromeLaunch } from "../../lib/chrome.ts";
-import { DEMO_START, SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
+import { DEMO_REPORT, DEMO_START, SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
 import { processorWork } from "./processor-work.ts";
 import {
@@ -64,7 +64,17 @@ const SCREENS: readonly Screen[] = [
     open: { by: ".portfolio-trend .card-dialog > button", ...DIALOG },
   },
   {
-    route: "months",
+    route: "reports",
+    press: [".notice.banner button", ".reports-figure button:nth-of-type(2)", ".report-row .list-row"],
+    // Another gain is the list's large change: every row in the window shows another figure.
+    open: {
+      by: ".reports-figure button:nth-of-type(4)",
+      shows: ".reports-figure button:nth-of-type(4)[aria-pressed=true]",
+      close: ".reports-figure button:nth-of-type(1)",
+    },
+  },
+  {
+    route: DEMO_REPORT,
     press: [".notice.banner button", ".month-summary .card-dialog > button"],
     open: { by: ".month-summary .card-dialog > button", ...DIALOG },
   },

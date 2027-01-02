@@ -137,17 +137,18 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| be256e2f2989-1 | [app-chrome.tsx:66](../../src/interfaces/web/app/app-chrome.tsx#L66) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:121](../../src/interfaces/web/app/app-chrome.tsx#L121) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 5eafdb4142de-1 | [app-chrome.tsx:148](../../src/interfaces/web/app/app-chrome.tsx#L148) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 67f543175e9b-1 | [app-chrome.tsx:156](../../src/interfaces/web/app/app-chrome.tsx#L156) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| 202b480429b1-1 | [app-chrome.tsx:168](../../src/interfaces/web/app/app-chrome.tsx#L168) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:248](../../src/interfaces/web/app/app-chrome.tsx#L248) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-2 | [app-chrome.tsx:259](../../src/interfaces/web/app/app-chrome.tsx#L259) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:277](../../src/interfaces/web/app/app-chrome.tsx#L277) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 87d1572c2dd4-1 | [app-chrome.tsx:84](../../src/interfaces/web/app/app-chrome.tsx#L84) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| ec236dd50e42-1 | [app-chrome.tsx:97](../../src/interfaces/web/app/app-chrome.tsx#L97) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:151](../../src/interfaces/web/app/app-chrome.tsx#L151) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:155](../../src/interfaces/web/app/app-chrome.tsx#L155) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:182](../../src/interfaces/web/app/app-chrome.tsx#L182) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 67f543175e9b-1 | [app-chrome.tsx:190](../../src/interfaces/web/app/app-chrome.tsx#L190) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| 202b480429b1-1 | [app-chrome.tsx:202](../../src/interfaces/web/app/app-chrome.tsx#L202) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:282](../../src/interfaces/web/app/app-chrome.tsx#L282) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-2 | [app-chrome.tsx:293](../../src/interfaces/web/app/app-chrome.tsx#L293) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:311](../../src/interfaces/web/app/app-chrome.tsx#L311) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:160](../../src/interfaces/web/app/app.tsx#L160) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:168](../../src/interfaces/web/app/app.tsx#L168) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 00a3870d80ec-1 | [page-change.test.tsx:25](../../src/interfaces/web/app/browser/page-change.test.tsx#L25) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | 76d0b6823b85-1 | [page-change.test.tsx:78](../../src/interfaces/web/app/browser/page-change.test.tsx#L78) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
@@ -211,9 +212,9 @@ One row is a source template; a fund-link template can render many controls. All
 | 2a5014e587f6-1 | [history-ready.tsx:29](../../src/interfaces/web/features/history/history-ready.tsx#L29) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 23d75d80ec26-1 | [cash-fund-question.tsx:166](../../src/interfaces/web/features/import/cash-fund-question.tsx#L166) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | c41f2eeda4da-1 | [cash-fund-question.tsx:257](../../src/interfaces/web/features/import/cash-fund-question.tsx#L257) | button / action | I did not buy or sell this fund | SOURCE CLASSIFIED; STATES OPEN |
-| e0101ee3e015-1 | [cash-questions.tsx:279](../../src/interfaces/web/features/import/cash-questions.tsx#L279) | button / action | No | SOURCE CLASSIFIED; STATES OPEN |
-| 2ab1e0dcdb13-1 | [cash-questions.tsx:282](../../src/interfaces/web/features/import/cash-questions.tsx#L282) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
-| 8398cd5b6514-1 | [cash-questions.tsx:404](../../src/interfaces/web/features/import/cash-questions.tsx#L404) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
+| e0101ee3e015-1 | [cash-questions.tsx:288](../../src/interfaces/web/features/import/cash-questions.tsx#L288) | button / action | No | SOURCE CLASSIFIED; STATES OPEN |
+| 2ab1e0dcdb13-1 | [cash-questions.tsx:291](../../src/interfaces/web/features/import/cash-questions.tsx#L291) | button / action | Yes, I bought or sold | SOURCE CLASSIFIED; STATES OPEN |
+| 8398cd5b6514-1 | [cash-questions.tsx:413](../../src/interfaces/web/features/import/cash-questions.tsx#L413) | button / action | Continue | SOURCE CLASSIFIED; STATES OPEN |
 | b4868defac7e-1 | [excel-confirm-stage.tsx:62](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L62) | button / action | Resume remaining statements | SOURCE CLASSIFIED; STATES OPEN |
 | 1d74a8bb051c-1 | [excel-confirm-stage.tsx:126](../../src/interfaces/web/features/import/excel-confirm-stage.tsx#L126) | button / action | Yes, save | SOURCE CLASSIFIED; STATES OPEN |
 | 0f84f8f84d97-1 | [excel-dates-step.tsx:176](../../src/interfaces/web/features/import/excel-dates-step.tsx#L176) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -255,7 +256,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 9a84acb9000d-1 | [replacing-notice.tsx:44](../../src/interfaces/web/features/import/saved/replacing-notice.tsx#L44) | button / action | Keep it as it is | SOURCE CLASSIFIED; STATES OPEN |
 | 6e61d95e0e3d-1 | [saved-notice.tsx:40](../../src/interfaces/web/features/import/saved/saved-notice.tsx#L40) | button / action | Add another date | SOURCE CLASSIFIED; STATES OPEN |
 | 5f6465d31fc4-1 | [saved-notice.tsx:45](../../src/interfaces/web/features/import/saved/saved-notice.tsx#L45) | button / action | Edit this statement | SOURCE CLASSIFIED; STATES OPEN |
-| 84a8359e7c30-1 | [saved-statements.tsx:65](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L65) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 84a8359e7c30-1 | [saved-statements.tsx:68](../../src/interfaces/web/features/import/saved/saved-statements.tsx#L68) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d11e226561ce-1 | [average-paid.tsx:40](../../src/interfaces/web/features/import/shares/average-paid.tsx#L40) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | e2e313a08441-1 | [share-count.tsx:74](../../src/interfaces/web/features/import/shares/share-count.tsx#L74) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 8a883605946e-1 | [import-ways.tsx:51](../../src/interfaces/web/features/import/steps/import-ways.tsx#L51) | button / action | method-switch | SOURCE CLASSIFIED; STATES OPEN |
@@ -264,13 +265,12 @@ One row is a source template; a fund-link template can render many controls. All
 | dbf82249854a-1 | [fund-value-card.tsx:94](../../src/interfaces/web/features/overview/cards/fund-value-card.tsx#L94) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
 | d757613fde28-1 | [holdings-search.tsx:58](../../src/interfaces/web/features/overview/holdings-search.tsx#L58) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 121633555fe8-1 | [holdings-search.tsx:75](../../src/interfaces/web/features/overview/holdings-search.tsx#L75) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
-| dd7f85d17998-1 | [month-change-rows.tsx:91](../../src/interfaces/web/features/overview/month-change-rows.tsx#L91) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| ffd800695b41-1 | [compare-months.tsx:118](../../src/interfaces/web/features/overview/months/compare-months.tsx#L118) | div / scroll-region | Portfolio totals by month | SOURCE CLASSIFIED; STATES OPEN |
-| ff6656514e34-1 | [compare-months.tsx:198](../../src/interfaces/web/features/overview/months/compare-months.tsx#L198) | div / scroll-region | Fund history by month | SOURCE CLASSIFIED; STATES OPEN |
-| ca0661ee079f-1 | [month-picker.tsx:51](../../src/interfaces/web/features/overview/months/month-picker.tsx#L51) | button / action | Previous | SOURCE CLASSIFIED; STATES OPEN |
-| 2a6553146b89-1 | [month-picker.tsx:55](../../src/interfaces/web/features/overview/months/month-picker.tsx#L55) | button / action | Next | SOURCE CLASSIFIED; STATES OPEN |
-| 1377ae4d7f63-1 | [month-picker.tsx:59](../../src/interfaces/web/features/overview/months/month-picker.tsx#L59) | button / action | Latest | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:152](../../src/interfaces/web/features/overview/overview-view.tsx#L152) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 06622de7eb36-1 | [month-change-rows.tsx:19](../../src/interfaces/web/features/overview/month-change-rows.tsx#L19) | a / action | {'${change.label}, open report'} | SOURCE CLASSIFIED; STATES OPEN |
+| f76053949192-1 | [month-change-rows.tsx:95](../../src/interfaces/web/features/overview/month-change-rows.tsx#L95) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:156](../../src/interfaces/web/features/overview/overview-view.tsx#L156) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 58283e724fb1-1 | [month-steps.tsx:39](../../src/interfaces/web/features/overview/reports/month-steps.tsx#L39) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
+| c6f9078234b5-1 | [month-steps.tsx:73](../../src/interfaces/web/features/overview/reports/month-steps.tsx#L73) | button / action | {'page-nav-item month-step ${props.later === true ? "next" : "previous"}'} | SOURCE CLASSIFIED; STATES OPEN |
+| 58252e856619-1 | [returns-card.tsx:61](../../src/interfaces/web/features/overview/returns-card.tsx#L61) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | a99e1aa13b76-1 | [sort-control.tsx:50](../../src/interfaces/web/features/overview/sort-control.tsx#L50) | select / field | {id} | SOURCE CLASSIFIED; STATES OPEN |
 | 62e9b24aced7-1 | [statement-history.tsx:153](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L153) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1bd56d689e61-1 | [amount-field.tsx:107](../../src/interfaces/web/presentation/amount-field.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
@@ -371,7 +371,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 2251096d2cd7-1 | [use-focus-after-render.test.tsx:87](../../src/interfaces/web/shared/ui/browser/use-focus-after-render.test.tsx#L87) | button / action | Check | SOURCE CLASSIFIED; STATES OPEN |
 | 29710a521e11-1 | [use-focus-visibility.test.tsx:23](../../src/interfaces/web/shared/ui/browser/use-focus-visibility.test.tsx#L23) | button / action | First | SOURCE CLASSIFIED; STATES OPEN |
 | 6ae258943159-1 | [deferred-view.tsx:24](../../src/interfaces/web/shared/ui/deferred-view.tsx#L24) | button / action | Reload view | SOURCE CLASSIFIED; STATES OPEN |
-| 744bbc60b891-1 | [page-nav.tsx:135](../../src/interfaces/web/shared/ui/page-nav.tsx#L135) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
+| 744bbc60b891-1 | [page-nav.tsx:93](../../src/interfaces/web/shared/ui/page-nav.tsx#L93) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | 11bd99defe1e-1 | [range-selector.tsx:62](../../src/interfaces/web/shared/ui/range-selector.tsx#L62) | button / period-option | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 
 <!-- interaction-inventory:end -->

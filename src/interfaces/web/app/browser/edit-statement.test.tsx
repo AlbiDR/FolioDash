@@ -197,8 +197,8 @@ it("keeps the figures typed for a fund that was to be taken off", async () => {
 });
 
 it("adds a fund to the only statement and corrects another's opening amount in one save", async () => {
-  const { sent, now } = show("months", A, { start: historyOf(january) });
-  await open("months", JANUARY, A);
+  const { sent, now } = show("report", A, { start: historyOf(january) });
+  await open("report", JANUARY, A);
   await typeIn("fix-opening", "950");
   await choose("#fix-fund", "new");
   await typeIn("fix-new-name", "Missed Fund");

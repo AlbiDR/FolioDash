@@ -6,7 +6,7 @@ import type { RemoteSave } from "../../../../../applications/import/import-model
 import { demoLedger } from "../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
-import { MonthsView } from "../months/months-view";
+import { AddressedReport } from "../../../../../../tests/fixtures/saves/report-page";
 // In the app's order (app/main.tsx): motion reads its times and curves from the tokens.
 import "../../../shared/tokens.css";
 import "../../../shared/ui/motion/layers.css";
@@ -31,7 +31,7 @@ it("gives the question about the whole statement its room over a moment, and tak
   const ledger = demoLedger("typical");
   render(
     <PrivacyProvider hidden={false}>
-      <MonthsView
+      <AddressedReport
         model={overviewFromLedger(ledger, "recorded", undefined)}
         corrections={{
           ledger,

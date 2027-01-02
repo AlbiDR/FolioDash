@@ -1,0 +1,348 @@
+/* ---------- Reports: every month in the card of its year ---------- */
+.reports {
+  container: reports / inline-size;
+}
+.reports .amount {
+  min-width: 0;
+}
+/* The choices stand above the years, because they change every one of them. */
+.reports-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.reports-top > .screen-intro {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+.reports-funds,
+.reports-sort {
+  flex: 1 1 calc(50% - var(--space-3));
+  min-width: 0;
+  margin: 0;
+}
+.reports-funds {
+  flex-basis: calc(44% - var(--space-3));
+}
+.reports-sort {
+  flex-basis: 54%;
+}
+:is(.reports-funds, .reports-sort) select {
+  font-weight: var(--weight-semibold);
+}
+.reports-figure {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.reports-figure .range-selector {
+  --option-height: 2.5rem;
+  min-width: 100%;
+}
+.report-year > .card-head {
+  align-items: center;
+  margin-bottom: var(--space-1);
+}
+.report-year > .card-head > div:first-child {
+  flex: 1 1 4rem;
+}
+.report-year > .card-head .card-subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+}
+.report-year-result {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+.report-year > .list-rows > :first-child > .list-row {
+  border-top: 0;
+}
+.report-columns {
+  display: none;
+}
+.report-row-gain {
+  display: none;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.report-row-gain[data-chosen] {
+  display: block;
+  grid-area: 2 / figure;
+  justify-self: end;
+}
+.report-row-funds {
+  grid-area: 3 / 1 / auto / figure-end;
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+.shell .report-row > .list-row.list-row-opens {
+  grid-template-columns:
+    [words] minmax(0, 1fr) [figure] minmax(9.75rem, auto)
+    [figure-end end] auto;
+}
+.shell .content .report-row-open > .list-row.list-row-opens:not(:focus-visible) {
+  outline: 1.5px solid var(--color-muted);
+  outline-offset: -1.5px;
+  border-radius: var(--shape-md);
+}
+.month-mark {
+  border-radius: var(--shape-sm);
+}
+.month-mark[data-mark] {
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+}
+.month-mark[data-mark="best"] {
+  background: var(--mark-best);
+}
+.month-mark[data-mark="best"] :is(.gain, .loss) {
+  color: var(--color-text);
+}
+.month-mark[data-mark="lowest"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-loss) 70%, transparent);
+}
+/* Statement, Market or Estimated stands on the month's own line. Short of room the month shortens first; where even that is not
+ * enough the kind is only spoken, and the month's report still shows it. The second line names the chosen figure, which the
+ * switch above no longer does once it has scrolled away. */
+.report-row-name {
+  min-width: 0;
+  grid-area: 2 / 1;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+.report-row .list-row-words {
+  display: flex;
+  grid-row: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.report-row .list-row-title {
+  min-width: 0;
+}
+/* As wide as the widest kind, so every month has the same room and shortens with the others. */
+.report-row .list-row-detail {
+  flex: none;
+  min-width: 3.75rem;
+  margin: 0;
+}
+/* The value is narrower than the gain under it, so the words may use what it leaves. */
+@container reports (max-width: 47.499rem) {
+  .report-row .list-row-words {
+    margin-inline-end: -3.5rem;
+  }
+}
+@container reports (max-width: 17.999rem) {
+  .report-row .list-row-detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .report-row .list-row-title {
+    --length-stage: shortest;
+  }
+}
+/* The switch has two lengths, and its words change together. */
+@container reports not (min-width: 36rem) {
+  .reports-figure .range-selector {
+    --option-height: 2.5rem;
+    --length-stage: shortest;
+  }
+}
+/* On the narrowest phone the quiet line takes the room under the chevron too, before a fund's name is cut. */
+/* The columns are the first to need the short words, so no narrower page goes back to the long ones. */
+@container reports (max-width: 25.4rem) {
+  .report-row-funds {
+    grid-column-end: -1;
+  }
+}
+@container reports (max-width: 82rem) {
+  .report-row-funds {
+    --length-stage: shorter;
+  }
+}
+@container reports (max-width: 20rem) {
+  .report-row-funds {
+    --length-stage: shortest;
+  }
+  .report-row-funds .quiet-pair {
+    min-width: 7rem;
+  }
+}
+@container reports (max-width: 21.5rem) {
+  .report-year-result {
+    font-size: var(--text-body);
+  }
+}
+/* Side by side only while both choices can be read whole. */
+@container reports (max-width: 20rem) {
+  .reports-funds,
+  .reports-sort {
+    flex-basis: 100%;
+  }
+}
+@container reports (min-width: 40rem) {
+  .reports-funds,
+  .reports-sort {
+    flex: 0 0 12rem;
+  }
+  .reports-funds {
+    margin-inline-start: auto;
+  }
+}
+@container reports (min-width: 71.5rem) {
+  .reports-figure {
+    display: none;
+  }
+  .report-columns,
+  .shell .report-row > .list-row.list-row-opens {
+    display: grid;
+    grid-template-columns:
+      [words] minmax(5.5rem, 1.2fr) [figure] minmax(7.5rem, 0.8fr)
+      repeat(var(--figures), minmax(9.5rem, 1fr)) [end] 1rem;
+    column-gap: var(--space-2);
+  }
+  .report-columns {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--edge-divider);
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    text-align: end;
+  }
+  /* The names of the columns stay under the bar while their months scroll past, as in the values of a chart. As wide as the card, so nothing shows beside them. */
+  .report-columns {
+    position: sticky;
+    top: var(--header-clearance, 0px);
+    z-index: 2;
+    margin-inline: calc(-1 * var(--card-padding));
+    padding-inline: var(--card-padding);
+    background: var(--color-surface);
+  }
+  .report-row > .list-row-opens {
+    scroll-margin-top: 3rem;
+  }
+  .report-columns > :first-child {
+    text-align: start;
+  }
+  .report-columns > * {
+    min-width: 0;
+  }
+  .report-row .list-row-words {
+    grid-row: 1 / span 2;
+  }
+  .report-row .list-row-figure {
+    grid-area: 1 / 2;
+    font-size: var(--text-small);
+  }
+  .report-row .report-row-gain {
+    display: block;
+    grid-area: 1 / auto;
+    justify-self: end;
+    font-weight: var(--weight-regular);
+  }
+  .report-row .report-row-gain[data-figure="month"] {
+    font-weight: var(--weight-semibold);
+  }
+  .report-row.report-row .report-row-name {
+    display: none;
+  }
+  .report-row > .list-row-opens > svg {
+    grid-area: 1 / end / span 2;
+  }
+}
+.report-columns-both {
+  display: none;
+}
+/* With room beside the month its funds stand there, and the month is two lines high. */
+@container reports (min-width: 47.5rem) and (max-width: 71.499rem) {
+  .shell .reports-all .report-row > .list-row.list-row-opens {
+    grid-template-columns:
+      [words] minmax(11.75rem, 1fr) [funds] minmax(20rem, 1.2fr)
+      [figure] minmax(10.25rem, 1fr) [figure-end end] auto;
+    column-gap: var(--space-3);
+  }
+  .reports-all .report-row .report-row-funds {
+    grid-area: 1 / funds / span 2;
+  }
+}
+/* All the figures: the funds follow the gain they explain. Value and total gain are both counted from the start, so they share a column. */
+@container reports (min-width: 71.5rem) {
+  .reports-all .report-columns,
+  .shell .reports-all .report-row > .list-row.list-row-opens {
+    grid-template-columns:
+      [words] minmax(7rem, 0.8fr) [value] minmax(8.5rem, 1fr)
+      [mom] minmax(9.5rem, 1fr) [funds] minmax(20.5rem, 1.7fr) [ytd] minmax(9.5rem, 1fr)
+      [yoy] minmax(9.5rem, 1fr) [end] 1rem;
+  }
+  .reports-all .report-columns > * {
+    grid-row: 1;
+  }
+  .reports-all .report-columns > [data-figure="total"],
+  .reports-all .report-columns-value {
+    display: none;
+  }
+  .reports-all .report-columns-both {
+    display: inline;
+  }
+  .reports-all [data-figure="value"] {
+    grid-column: value;
+  }
+  .reports-all .report-row .list-row-figure {
+    grid-area: 1 / value;
+  }
+  .reports-all .report-row .report-row-gain[data-figure="total"] {
+    grid-area: 2 / value;
+    font-size: var(--text-caption);
+  }
+  .reports-all .report-columns > [data-figure="month"],
+  .reports-all .report-row .report-row-gain[data-figure="month"] {
+    grid-column: mom;
+  }
+  .reports-all .report-columns > [data-figure="yearToDate"],
+  .reports-all .report-row .report-row-gain[data-figure="yearToDate"] {
+    grid-column: ytd;
+  }
+  .reports-all .report-columns > [data-figure="year"],
+  .reports-all .report-row .report-row-gain[data-figure="year"] {
+    grid-column: yoy;
+  }
+  .reports-all .report-columns > [data-figure="funds"] {
+    grid-column: funds;
+    padding-inline-start: var(--space-4);
+    text-align: start;
+  }
+  .reports-all .report-row .report-row-funds {
+    grid-area: 1 / funds / span 2;
+    padding-inline-start: var(--space-4);
+  }
+  .reports-all .report-row .list-row-words {
+    display: grid;
+    grid-row: 1 / span 2;
+  }
+}
+/* Each fund stands on the line of the words beside it. */
+@container reports (min-width: 47.5rem) {
+  .reports-all .report-row .report-row-funds {
+    display: grid;
+    grid-template-rows: subgrid;
+    align-items: baseline;
+    row-gap: var(--space-1);
+  }
+  .reports-all .report-row-funds > .largest-moves {
+    display: contents;
+  }
+}
+
+/* The sample marks in the words that explain them are drawn exactly as the marks are. */
+.marks-legend > .month-mark {
+  margin-inline: 0;
+  color: var(--color-text);
+}

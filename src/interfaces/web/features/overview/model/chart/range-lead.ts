@@ -3,7 +3,7 @@ import { type EuroCents, centsToEuros, toEuroCents } from "../../../../../../cor
 import { marketKind } from "../../../../presentation/charts/estimate/market-day";
 import type { EstimatedGapPath } from "../../../../presentation/charts/estimate/estimated-gap";
 import type { ChartSeries } from "../../../../presentation/charts/line-chart-geometry";
-import type { MonthEndValue } from "../months/month-kind";
+import type { MonthEndValue } from "../reports/month-kind";
 import type { LineSource } from "./market-points";
 
 /** The day a chart starts on, where its range begins between two statements: a month's last day, or a published price. */

@@ -9,7 +9,11 @@ const idOf = (sort: HoldingsSort): string => `${sort.key}:${sort.direction}`;
 
 const CHOICES: HoldingsOrder["choices"] = [
   { id: "", label: describeSort(null), words: "Default" },
-  ...SORT_CHOICES.map((sort) => ({ id: idOf(sort), label: describeSort(sort), words: SORT_LABELS[sort.key] })),
+  ...SORT_CHOICES.map((sort) => ({
+    id: idOf(sort),
+    label: describeSort(sort),
+    words: SORT_LABELS[sort.key],
+  })),
 ];
 
 /** The Portfolio's funds as they are now: the Holdings card with the Portfolio's own orders. */
@@ -34,7 +38,7 @@ export function PortfolioHoldings(props: {
       funds={props.funds}
       listed={sortHoldings([...held, ...closed], SORT_CHOICES.find((choice) => idOf(choice) === sort) ?? null)}
       order={{ choices: CHOICES, value: sort, onSort: setSort }}
-      more={<RowLink href="#months">Month by month</RowLink>}
+      more={<RowLink href="#reports">Reports</RowLink>}
     />
   );
 }

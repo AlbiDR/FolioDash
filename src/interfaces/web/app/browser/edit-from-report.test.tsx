@@ -2,9 +2,10 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, expect, it, vi } from "vitest";
-import { MonthsView } from "../../features/overview/months/months-view";
+import { ReportView } from "../../features/overview/reports/report-view";
 import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import { command, date } from "../../../../../tests/fixtures/ledger-builders";
+import { goToMonth } from "../../../../../tests/fixtures/saves/report-page";
 import { overviewFromLedger } from "../session/overview-from-ledger";
 import {
   A,
@@ -38,7 +39,7 @@ import "../styles/dialogs.css";
 import "../../features/overview/styles/statement-history.css";
 import "../../presentation/statement-fix/statement-fix.css";
 
-// Editing from Month by month: a fund of the statement shown is picked on the Holdings card. And what the panel says of a fund
+// Editing from a month's report: a fund of the statement shown is picked on the Holdings card. And what the panel says of a fund
 // that cannot be taken off.
 afterEach(clear);
 
@@ -47,8 +48,8 @@ const STAYS_OLDER =
   "You already had this fund, so it can't be removed. To add or sell a fund, edit your newest statement.";
 
 it("says why a fund stays: under the answers on the newest statement, before the fields on an older one", async () => {
-  show("months", A);
-  await open("months", MARCH, A);
+  show("report", A);
+  await open("report", MARCH, A);
   expect(button("Sold all")).toBeDefined();
   expect(said()).toContain(STAYS);
   expect(said()).not.toContain("To add or sell a fund");
@@ -60,8 +61,8 @@ it("says why a fund stays: under the answers on the newest statement, before the
   });
   await press("Cancel");
   render(null, host);
-  show("months", A);
-  await open("months", FEBRUARY, A);
+  show("report", A);
+  await open("report", FEBRUARY, A);
   expect(said()).toContain(STAYS_OLDER);
   // First listed here: it can be taken off, or another reason is given, so nothing says that it was there before.
   for (const isin of [C, SOLD]) {
@@ -76,7 +77,7 @@ it("says why a fund stays: under the answers on the newest statement, before the
 const picks = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>(".month-funds-card .fix-pick")];
 
 it("picks a fund of the statement shown from the Holdings card, sold ones too, and Cancel puts the links back", async () => {
-  show("months", A);
+  show("report", A);
   expect(find(".fix-start").closest(".card")?.querySelector("h2")?.textContent).toBe("March holdings");
   expect(host.querySelectorAll(".month-summary .fix-start")).toHaveLength(0);
   expect(picks()).toHaveLength(0);
@@ -102,9 +103,9 @@ it("picks a fund of the statement shown from the Holdings card, sold ones too, a
 });
 
 it("lists every fund the panel can edit, on every statement", async () => {
-  show("months", A);
+  show("report", A);
   for (const on of [JANUARY, FEBRUARY, MARCH]) {
-    await choose(".statement-field select", on);
+    await goToMonth(on);
     const listed = Object.keys(HISTORY.snapshots.find((each) => each.date === on)?.holdings ?? {});
     await vi.waitFor(() => {
       const shown = [...host.querySelectorAll<HTMLElement>(".month-funds-card li:not([inert])")];
@@ -114,8 +115,8 @@ it("lists every fund the panel can edit, on every statement", async () => {
 });
 
 it("gives focus back to the picked fund, and to Edit once a change is saved, with the word on the Holdings card", async () => {
-  const { now } = show("months", B);
-  await open("months", MARCH, B);
+  const { now } = show("report", B);
+  await open("report", MARCH, B);
   find("#fix-statement .detail-dialog-close").click();
   await vi.waitFor(() => {
     expect(document.activeElement?.ariaLabel).toBe(`Edit ${nameOf(B)}`);
@@ -135,7 +136,7 @@ it("gives focus back to the picked fund, and to Edit once a change is saved, wit
     expect(document.activeElement).toBe(find(".month-funds-card .fix-start"));
   });
   // It names its statement, so it stays true while another month is looked at.
-  await choose(".statement-field select", JANUARY);
+  await goToMonth(JANUARY);
   expect(word.textContent).toContain("31 March 2026");
   await press("Put it back");
   await vi.waitFor(() => {
@@ -151,20 +152,20 @@ it("edits the month's own last statement, not an early one of the next month, an
     on("2026-03-02", 1140),
     on("2026-05-20", 1160),
   );
-  show("months", A, { start });
+  show("report", A, { start });
   const said = (): string => find(".month-funds-card .card-subtitle").textContent;
   for (const [end, statement] of [
     ["2026-02-28", "15 February 2026"],
     ["2026-03-31", "2 March 2026"],
   ] as const) {
-    await choose(".statement-field select", end);
+    await goToMonth(end);
     await press("Edit statement");
     await vi.waitFor(() => {
       expect(said()).toMatch(new RegExp(`Statement of 0?${statement}`, "u"));
     });
     await press("Cancel");
   }
-  await choose(".statement-field select", "2026-04-30");
+  await goToMonth("2026-04-30");
   await vi.waitFor(() => {
     expect(host.querySelector(".fix-start")).toBeNull();
   });
@@ -173,7 +174,7 @@ it("edits the month's own last statement, not an early one of the next month, an
 it("has no Edit where nothing can be changed", () => {
   render(
     <PrivacyProvider hidden={false}>
-      <MonthsView model={overviewFromLedger(HISTORY, "recorded", undefined)} />
+      <ReportView model={overviewFromLedger(HISTORY, "recorded", undefined)} month="2026-03" />
     </PrivacyProvider>,
     host,
   );
@@ -190,8 +191,8 @@ it("does not scroll with the reason a fund stays, on a phone or a wide window", 
     for (const on of [MARCH, FEBRUARY]) {
       await page.viewport(width, height);
       render(null, host);
-      show("months", A);
-      await open("months", on, A);
+      show("report", A);
+      await open("report", on, A);
       const fits = (): void => {
         const body = find("#fix-statement .detail-dialog-body");
         expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight + 1);

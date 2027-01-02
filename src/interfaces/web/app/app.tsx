@@ -99,7 +99,14 @@ export function App(): JSX.Element {
   });
   const today = useToday();
   const sample = useSampleExpenses(today);
-  usePageChanges({ page, pageMotion, lock, leave, way, settleDemo: demo.settle });
+  usePageChanges({
+    page,
+    pageMotion,
+    lock,
+    leave,
+    way,
+    settleDemo: demo.settle,
+  });
   const update = useAppUpdate(route.name);
 
   const [hidden, setHidden] = usePrivacyChoice(browserPrivacyStorage);
@@ -114,7 +121,8 @@ export function App(): JSX.Element {
   const checkpointMarkers = markersFor(
     data.mode !== "signed-out" && checkpointData.suspect ? NO_CHECKPOINTS : shownCheckpoints,
   );
-  const portfolioScreen = route.name === "overview" || route.name === "months" || route.name === "fund";
+  const portfolioScreen =
+    route.name === "overview" || route.name === "reports" || route.name === "report" || route.name === "fund";
   const needsAttention = data.sheet !== "ok" && data.sheet !== "unchecked";
   // The full sentence is the accessible name everywhere. Where it does not fit, the short words are drawn, always contained in it.
   const source = sourceOf(data, needsAttention);
@@ -167,7 +175,7 @@ export function App(): JSX.Element {
         >
           Skip to content
         </a>
-        <ShellNav navigation={navigation} current={way.navigationEntry} />
+        <ShellNav navigation={navigation} wide={wide} current={way.navigationEntry} />
         <div class="content">
           <div class="content-inner">
             {__SYNTHETIC_ACCEPTANCE__ && (

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import process from "node:process";
 import { type Browser, type Page, chromium, webkit } from "playwright";
-import { DEMO_START, screenArrived } from "../../lib/demo-page.ts";
+import { DEMO_REPORT, DEMO_START, screenArrived } from "../../lib/demo-page.ts";
 import { untilTrue, WAIT } from "../../lib/audit-timing.ts";
 import { takeCores } from "../../lib/machine/cpu-budget.ts";
 import { serveStaticSite } from "../../lib/static-site.ts";
@@ -13,11 +13,22 @@ const ENGINES = [
   { name: "Chrome", launch: () => chromium.launch({ channel: "chrome" }) },
   { name: "Safari engine", launch: () => webkit.launch() },
 ] as const;
-const PAGES = ["fund", "months", "checkpoints", "activity", "expenses", "import", "history", "connection"] as const;
+const PAGES = [
+  "fund",
+  "reports",
+  DEMO_REPORT,
+  "checkpoints",
+  "activity",
+  "expenses",
+  "import",
+  "history",
+  "connection",
+] as const;
 /** The files the pages above load in the background. A slow runner may need far longer for them than a fast one. */
 const FILES = [
   "fund-view",
-  "months-view",
+  "reports-view",
+  "report-view",
   "checkpoints-view",
   "activity-view",
   "expenses-view",

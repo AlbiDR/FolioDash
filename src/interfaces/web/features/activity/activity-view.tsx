@@ -42,6 +42,8 @@ import { ActivityTotals } from "./activity-totals";
 import "./styles/activity.css";
 
 export interface ActivityViewProps {
+  /** The month a report led here for: the page opens on what its funds took in and paid out. */
+  readonly month?: string | undefined;
   readonly days: readonly ExpenseDay[];
   /** Days two devices saved differently: none of their versions is counted until one is chosen on Expenses. */
   readonly conflicts: readonly ExpenseConflict[];
@@ -112,9 +114,9 @@ function groupsInPicture(groups: readonly ActivityGroup[]): number {
 /** Read-only browsing of everything recorded. Every total comes from the canonical models of core. */
 export function ActivityView(props: ActivityViewProps): JSX.Element {
   const { days, ledger, conflicts } = props;
-  const [show, setShow] = useKept<ActivityShow>("activity-show", "all");
+  const [show, setShow] = useKept<ActivityShow>("activity-show", props.month === undefined ? "all" : "portfolio");
   const [status, setStatus] = useKept<ActivityStatus>("activity-status", "all");
-  const [chosenMonth, setMonth] = useKept("activity-month", "");
+  const [chosenMonth, setMonth] = useKept("activity-month", props.month ?? "");
   const [query, setQuery] = useKept("activity-search", "");
   const [sort, setSort] = useKept<ActivitySort>("activity-sort", "newest");
   const hidden = usePrivacy();
@@ -129,7 +131,15 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   // instead of filtering by a month nobody can see.
   const month = months.some((item) => item.key === chosenMonth) ? chosenMonth : "";
   const listing = useMemo(
-    () => activityList(days, entries, { show, status, month, query, sort, amountsHidden: hidden }),
+    () =>
+      activityList(days, entries, {
+        show,
+        status,
+        month,
+        query,
+        sort,
+        amountsHidden: hidden,
+      }),
     [days, entries, show, status, month, query, sort, hidden],
   );
   const { items } = listing;
@@ -144,7 +154,11 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   // newly listed fades in, and a row that stays is never re-faded (FD-029, phase 6).
   const drawn = useLeavingRows(items, (item) => item.key);
   // The rows that left with a step are in its picture, so the list does not keep them as well.
-  const left = useRef<{ readonly place: string; readonly query: string; readonly rows: ReadonlySet<string> }>({
+  const left = useRef<{
+    readonly place: string;
+    readonly query: string;
+    readonly rows: ReadonlySet<string>;
+  }>({
     place,
     query,
     rows: new Set(),
@@ -257,7 +271,10 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
             {show === "expenses" && (
               <RangeSelector
                 label="Days shown"
-                options={ACTIVITY_STATUSES.map((item) => ({ id: item, label: STATUS_LABELS[item] }))}
+                options={ACTIVITY_STATUSES.map((item) => ({
+                  id: item,
+                  label: STATUS_LABELS[item],
+                }))}
                 value={status}
                 onChange={setStatus}
               />

@@ -17,7 +17,7 @@ interface AnimatedFigureProps {
  * that is hidden or shown becomes its mask or stands up out of it (veil.ts).
  *
  * It never counts. Its text is the new one in the frame of the change, in the layout and for assistive technology. At
- * rest it is one span holding that text: a statement or a month matrix shows hundreds of figures, and more elements for
+ * rest it is one span holding that text: a statement or the list of months shows hundreds of figures, and more elements for
  * each made them most of the page, which every theme change and every relayout had to restyle.
  *
  * @catalogue Amounts and privacy

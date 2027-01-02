@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { DEMO_REPORT } from "../../../scripts/lib/demo-page.ts";
 import { valueCardFault } from "../../../scripts/audit/contrast/value-card.ts";
 
 const measured = { cards: 1, withPicture: 1, judged: 0, measured: 12 };
@@ -14,8 +15,9 @@ it("lets axe judge a value card without a gradient, but not nobody", () => {
   expect(valueCardFault("overview", { cards: 1, withPicture: 0, judged: 0, measured: 0 })).toMatch(/neither axe/u);
 });
 
-it("expects the card on Portfolio and nowhere else", () => {
+it("expects the card on Portfolio and on a report, and nowhere else", () => {
   const none = { cards: 0, withPicture: 0, judged: 0, measured: 0 };
   expect(valueCardFault("overview", none)).toMatch(/no value card/u);
-  expect(valueCardFault("months", none)).toBeNull();
+  expect(valueCardFault(DEMO_REPORT, none)).toMatch(/A report shows no value card/u);
+  expect(valueCardFault("reports", none)).toBeNull();
 });

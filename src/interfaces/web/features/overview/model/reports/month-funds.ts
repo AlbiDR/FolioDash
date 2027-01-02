@@ -3,6 +3,7 @@ import type { FundCardLines } from "../../../../presentation/cards/fund-card";
 import { MONTH_GAIN, MONTH_SO_FAR } from "../../../../presentation/figures/gain-names";
 import type { StagedWords } from "../../../../shared/ui/words/length-stages";
 import type { ListedFund } from "../../holdings-list";
+import { bySize } from "./largest-moves";
 import type { OverviewFund, OverviewMonth, OverviewMonthFund } from "../overview-model";
 
 /** What a month's funds can be ordered by: the change of the month, as an amount or as a percentage. */
@@ -28,12 +29,6 @@ function moneyLine(money: OverviewMonthFund["money"]): FundCardLines["money"] {
 
 const closedLast = (left: ListedFund, right: ListedFund): number =>
   Number(left.status === "closed") - Number(right.status === "closed");
-
-/** The larger change first, up or down; a fund without one comes last, and equals keep their order. */
-function bySize(left: number | null, right: number | null): number {
-  if (left === null || right === null) return Number(left === null) - Number(right === null);
-  return Math.abs(right) - Math.abs(left);
-}
 
 export interface MonthFundsShown {
   /** The funds of the month in their order, the ones sold in it last. */
@@ -95,5 +90,10 @@ export function monthFunds(
   const isEarlier = ({ isin, status }: ListedFund): boolean => status === "closed" && sold.has(isin);
   const listed = ordered.filter((fund) => !isEarlier(fund));
   const held = listed.filter(({ status }) => status !== "closed").length;
-  return { listed, earlier: ordered.filter(isEarlier), held, closed: listed.length - held };
+  return {
+    listed,
+    earlier: ordered.filter(isEarlier),
+    held,
+    closed: listed.length - held,
+  };
 }

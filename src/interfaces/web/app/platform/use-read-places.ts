@@ -19,6 +19,11 @@ export function useReadPlaces(page: RefObject<HTMLElement | null>, shown: string
       turn: (to: string, way: readonly string[]): void => {
         start(kept.turnTo(to, way.includes(to)));
       },
+      /** The page on screen stays, and has another address. */
+      step: (to: string): void => {
+        next.current = 0;
+        kept.open(to);
+      },
       openAnew: (): void => {
         start(null);
       },

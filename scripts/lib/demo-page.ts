@@ -28,10 +28,14 @@ export const DEMO_START = `(() => {
       ${frozenClock("2026-11-18T12:00:00Z")}
     })();`;
 
-/** Each screen's exact page heading. A fund page has none of its own and waits for its chart instead. */
+/** The report the audits open: a closed month of the typical demo with a month before it and two after. */
+export const DEMO_REPORT = "reports/2026-10";
+
+/** Each screen's exact page heading, by its address. A fund page has none of its own and waits for its chart instead. */
 export const SCREEN_HEADINGS: Readonly<Record<string, string>> = {
   overview: "Portfolio",
-  months: "Month by month",
+  reports: "Reports",
+  [DEMO_REPORT]: "October 2026",
   checkpoints: "Checkpoints",
   expenses: "Work expenses",
   activity: "Activity",

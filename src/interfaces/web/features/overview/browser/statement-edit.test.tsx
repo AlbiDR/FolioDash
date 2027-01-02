@@ -11,7 +11,7 @@ import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
 import type { Corrections } from "../../../presentation/statement-fix/corrections";
 import { PrivacyProvider } from "../../../presentation/privacy/privacy";
 import { FundView } from "../fund-view";
-import { MonthsView } from "../months/months-view";
+import { AddressedReport, goToMonth } from "../../../../../../tests/fixtures/saves/report-page";
 // In the app's order (app/main.tsx): motion reads its times and curves from the tokens.
 import "../../../shared/tokens.css";
 import "../../../app/styles/shell.css";
@@ -31,7 +31,7 @@ const isin = START.funds[0]?.isin ?? "";
 const NEWEST = START.snapshots.at(-1)?.date ?? "";
 const overviewOf = (ledger: LedgerState) => overviewFromLedger(ledger, "recorded", undefined);
 
-type Page = "fund" | "months";
+type Page = "fund" | "report";
 
 /** A page over a pretend spreadsheet that deletes and puts back as the real one does. */
 function show(page: Page, start: LedgerState = START, undo?: "not-saved" | "unknown") {
@@ -68,8 +68,8 @@ function show(page: Page, start: LedgerState = START, undo?: "not-saved" | "unkn
       onLock: () => undefined,
       onNewFile,
     };
-    return page === "months" ? (
-      <MonthsView model={overviewOf(ledger)} corrections={corrections} />
+    return page === "report" ? (
+      <AddressedReport model={overviewOf(ledger)} corrections={corrections} />
     ) : (
       <FundView
         model={overviewOf(ledger)}
@@ -119,7 +119,7 @@ const fields = (): number => host.querySelectorAll("#fix-statement #fix-value").
 /** The second press of a double click is ignored, so a confirming press comes a moment later. */
 const moment = () => new Promise((done) => setTimeout(done, 550));
 
-it.each(["fund", "months"] as const)("opens the statement's panel from Edit on the %s page", async (page) => {
+it.each(["fund", "report"] as const)("opens the statement's panel from Edit on the %s page", async (page) => {
   show(page);
   await open(page);
   expect(panel()?.querySelector("h2")?.textContent).toBe(`Edit ${formatDateLong(NEWEST as never)}`);
@@ -128,8 +128,8 @@ it.each(["fund", "months"] as const)("opens the statement's panel from Edit on t
 });
 
 it("asks before deleting, with the fields out of the way, and keeps the statement when told to", async () => {
-  const { changes } = show("months");
-  await open("months");
+  const { changes } = show("report");
+  await open("report");
   await press("Delete statement");
   await vi.waitFor(() => {
     expect(fields()).toBe(0);
@@ -166,8 +166,8 @@ it("says on a fund's page that the statement goes for all funds, deletes it and 
 });
 
 it("hands a chosen file over only after it is said what it replaces", async () => {
-  const { changes, onNewFile } = show("months");
-  await open("months");
+  const { changes, onNewFile } = show("report");
+  await open("report");
   /** A new list of files each time: taking one empties the control. */
   const choose = (): void => {
     const input = panel()?.querySelector<HTMLInputElement>("#fix-new-file") as HTMLInputElement;
@@ -198,8 +198,8 @@ it("hands a chosen file over only after it is said what it replaces", async () =
 });
 
 it("answers the delete question with Escape and leaves the panel open", async () => {
-  show("months");
-  await open("months");
+  show("report");
+  await open("report");
   await press("Delete statement");
   await vi.waitFor(() => {
     expect(document.activeElement?.textContent.trim()).toBe("Keep it");
@@ -233,8 +233,8 @@ const ONLY = ONE.snapshots[0]?.date ?? "";
 it.each(["not-saved", "unknown"] as const)(
   "goes on saying the statement is deleted when putting it back answers %s",
   async (answer) => {
-    show("months", START, answer);
-    await open("months");
+    show("report", START, answer);
+    await open("report");
     await remove();
     await press("Put it back");
     await vi.waitFor(() => {
@@ -245,7 +245,7 @@ it.each(["not-saved", "unknown"] as const)(
   },
 );
 
-it.each(["fund", "months"] as const)(
+it.each(["fund", "report"] as const)(
   "still says Saved and offers the way back when the only statement goes, on the %s page",
   async (page) => {
     const { changes } = show(page, ONE);
@@ -270,18 +270,16 @@ it.each(["fund", "months"] as const)(
   },
 );
 
-it("stays on an older month when its statement is deleted from Month by month", async () => {
-  show("months");
-  const select = host.querySelector<HTMLSelectElement>(".statement-field select") as HTMLSelectElement;
+it("stays on an older month when its statement is deleted from a report", async () => {
+  show("report");
   // The month after the first, which the statements around it still give a value once its own is gone.
-  const older = [...select.options].at(-2)?.value ?? "";
-  const shown = host.querySelector(".month-summary .hero-value")?.textContent;
-  select.value = older;
-  select.dispatchEvent(new Event("change", { bubbles: true }));
+  const older = overviewFromLedger(START, "recorded", undefined).now?.months[1]?.date ?? "";
+  await goToMonth(older);
   await vi.waitFor(() => {
     expect(host.querySelector(".month-summary time")?.getAttribute("datetime")).toBe(older);
   });
-  await open("months");
+  const shown = host.querySelector(".month-summary .hero-value")?.textContent;
+  await open("report");
   await remove();
   await vi.waitFor(() => {
     expect(host.querySelector(".fix-saved")?.textContent).toContain("is deleted.");

@@ -1,3 +1,5 @@
+import type { ReportFigure } from "./reports/report-list";
+
 /** A row needs at least this many figures before best and worst mean anything: with two, each is both. */
 export const MIN_MARKED_VALUES = 3;
 
@@ -11,7 +13,7 @@ export interface RowMarks {
 const NONE: RowMarks = { best: new Set(), worst: new Set() };
 
 /**
- * Which months are the best and worst in one row, higher being better. It only compares figures the matrix already
+ * Which months are the best and worst in one row, higher being better. It only compares figures the list already
  * shows; nothing is added or averaged. A missing figure never wins, and a row with too few figures or all the same
  * figure marks nothing.
  */
@@ -40,16 +42,11 @@ export function displayedHundredths(ratio: number | null): number | null {
 }
 
 /**
- * The portfolio rows whose months can be ranked against each other: each measures one period of the same length, so a
- * high figure means a good month. Running totals are left out on purpose: the portfolio value grows with every deposit,
- * growth from investment counts from the first statement (so its earliest months are always near zero), and growth
- * from the current year restarts every January. Each ranked row marks its euro and percentage lines independently,
- * so the two may name different months.
+ * The gains whose months can be ranked against each other: each measures one period of the same length, so a high figure
+ * means a good month. Running totals are left out on purpose: the total gain counts from the first statement, so its
+ * earliest months are always near zero, and the year to date begins again every January.
  */
-export const RANKED_ROWS = [
-  { amount: "monthlyGain", percent: "monthlyGainPercent" },
-  { amount: "yearOverYearGain", percent: "yearOverYearPercent" },
-] as const;
+export const RANKED_FIGURES: readonly ReportFigure[] = ["month", "year"];
 
 /** What one line is ranked by: euro amounts, or percentages. */
 export type MarkBasis = "amount" | "percent";

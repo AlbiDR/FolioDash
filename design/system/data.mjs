@@ -2,9 +2,8 @@
 // except the few that the live page shows and the model does not hold.
 import { readFileSync } from "node:fs";
 import { fundColors } from "../../src/interfaces/web/features/overview/model/fund-colors.ts";
+import { largestMoves } from "../../src/interfaces/web/features/overview/model/reports/largest-moves.ts";
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
-/** The comparison tables of Month by month: the last seven months, each on its last day. The capture predates the app's true minus sign. */
-export const months = JSON.parse(readFileSync(new URL("../data/months.json", import.meta.url), "utf8").replace(/"-(?=\d)/g, '"\u2212'));
 const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replaceAll(".", "\u02d9").replace("-", "−");
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
 /** An amount while amounts are hidden: its sign stays. */
@@ -45,6 +44,23 @@ export const moves = (month) => {
   const most = Math.max(...rows.map((r) => Math.abs(r.gain)));
   return rows.map((r) => ({ ...r, size: Math.max(0.06, Math.abs(r.gain) / most) }));
 };
+/** The fund that moved a month most by its amount and the one that moved most itself, as the app finds them: [what it leads by, name, cents, share]. One line where one fund is both. */
+export const leaders = (month) => {
+  const { amount, percentage } = largestMoves(month), line = (by, { isin, cents, ratio }) => ({ by, name: model.funds.find((f) => f.isin === isin).name, cents, ratio });
+  if (!amount) return [];
+  return amount.isin === percentage?.isin ? [line("both", amount)] : [line("amount", amount), ...(percentage ? [line("percentage", percentage)] : [])];
+};
+/** What the statements of a month say was paid in and taken out: how far each fund's net invested went since the statement before. */
+export const moneyOf = (month) => {
+  let paid = 0, received = 0;
+  model.dates.forEach((date, i) => {
+    if (i === 0 || date.slice(0, 7) !== month.period.slice(0, 7)) return;
+    for (const { netInvested, values } of model.funds) { if (!values[i] && !values[i - 1]) continue; const moved = (netInvested[i] ?? 0) - (netInvested[i - 1] ?? 0); if (moved > 0) paid += moved; else received -= moved; }
+  });
+  return { paid, received };
+};
+/** The funds as they stood at the end of a month, held ones first: the same funds, with that day's figures in `latest`. */
+export const fundsAt = (month) => month.funds.flatMap(({ isin, status, point }) => (point ? [{ ...model.funds.find((f) => f.isin === isin), status, latest: { ...point } }] : []));
 export const demos = ["Typical, funds added and closed", "One fund", "Twelve funds", "A completely different set", "Three years of history", "A statement every week", "No statements yet"];
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

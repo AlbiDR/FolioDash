@@ -69,6 +69,24 @@
   }
 }
 
+/* A place that gives up the full words, and takes the longest of the others that fits. */
+@container style(--length-stage: shorter) {
+  .length-stages:not(.length-stages-shorter) {
+    position: relative;
+  }
+  .length-stages:not(.length-stages-shorter) > .length-stages-words {
+    position: absolute;
+    inline-size: 1px;
+    clip-path: inset(50%);
+  }
+  .length-stages:not(.length-stages-shorter) > .length-stages-shorter {
+    flex: 0 1 auto;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
 /* A place too narrow even for the shortest words: the full words, on as many lines as they need. */
 @container style(--length-stage: whole) {
   .length-stages,

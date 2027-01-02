@@ -4,6 +4,7 @@ import type { YearTotal } from "../../../../../core/portfolio/period-close";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import type { HoldingStatus } from "../../../../../core/portfolio/ledger";
 import type { FundEntryTotals } from "../../../../../core/portfolio/entries/fund-entries";
+import type { ValueChange, ValueOnDay } from "../../../../../core/portfolio/value-change";
 import type { EuroCents } from "../../../../../core/values/money";
 import type { GainTrailPoint } from "../../../../../core/portfolio/gain-trail";
 
@@ -131,6 +132,10 @@ export interface OverviewMonth {
   readonly previousDate: IsoDate | null;
   readonly yearToDateFrom: IsoDate | null;
   readonly yearOverYearFrom: IsoDate | null;
+  /** How far the value moved since the month before, and how much of it was the person's own money; null in the first month. */
+  readonly change: (ValueChange & { readonly from: ValueOnDay & { readonly date: IsoDate } }) | null;
+  /** The money the month's statements record for all funds together, as Activity counts it. */
+  readonly money: FundEntryTotals;
   /**
    * Every fund held at this month's close, in the model's fund order. Their `monthlyGain` values add up exactly to the
    * month's `monthlyGain`, so they can be shown as its breakdown.

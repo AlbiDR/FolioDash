@@ -681,3 +681,22 @@ The owner saw two cards of funds, Holdings on Portfolio and Funds on Month by mo
 Reference considered: none new. The card, its list, the search and the share bar are FolioDash's own and were merged, not redesigned. The question about a fund on Import looks alike but holds a state at its right side and no figures, so it stays a card of its own.
 
 Checked with the synthetic demo in Chromium, WebKit and Firefox: the words at every second pixel from 720 to 288, no sideways spill, the edges of the amounts shown and hidden. A physical phone, a screen reader and real Google data were not tried.
+
+## Reports (2027-01-02)
+
+Month by month became Reports: a list of every month, and a page of its own for each. The older page showed one chosen month, a picker and two wide tables that scrolled sideways. It answered "what was the figure in March" and not "what happened in March", and a month had no address, so nothing could lead to it.
+
+- **Two pages, plain addresses.** `#reports` is the list and `#reports/2026-12` one month. The old `#months` still leads to the list. Every month on Portfolio is now a way in: a cell of Monthly returns, the month's name in Month on month gain and its row of other funds.
+- **What changed is new.** The change in value, then its two causes: the person's own money and the funds. They always add up to it.
+- **The list replaces the tables.** All their figures are in it: on a wide page in columns, on a narrower one through a switch. Nothing scrolls sideways.
+- **The largest moves say both measures.** The fund that moved the portfolio most is often not the fund that moved most itself. "Largest amount" and "Largest percentage" keep the two apart, and the list can be ordered by either. Each line has the amount and the percentage.
+- **`--length-stage: shorter`.** The list could fit the full words again where its columns fold, so they came back on a narrower page. The new value gives up only the longest length.
+- **Steps replace, they do not add.** Ten steps through ten months were ten presses on Back. A step now takes the place of the month shown.
+- **No height changes.** The steps stand above cards that are as high in every month, so the page does not move under the finger.
+- **The first nested place in the sidebar** (owner): Reports under Portfolio. The phone's bar keeps its five, because a level of its own has no room there.
+- **Marks.** The best and lowest months keep their rules of 2026-12-06 and moved from the tables to the list.
+- **Gone:** the picker, the two tables, the tinted column and the statement ring.
+
+Reference considered: Astryx `SideNavItem` for the nested entry ([register](astryx-reference.md)). The list row, the value card, the Holdings card, the switch and the section bar are FolioDash's own and were used as they are.
+
+Checked with the synthetic demo only. A physical phone, a screen reader and real Google data were not tried.

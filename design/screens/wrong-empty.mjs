@@ -30,7 +30,7 @@ export const empty = [
     words(s, "No fund with that identifier is in your history.");
     instance(s, C["Disclosure row"], { Label: "See the funds you hold" }, full);
   }]],
-  [["Month by month with no statement", (p, c) => {
+  [["Reports with no statement", (p, c) => {
     const s = card(c, p, "Months");
     words(s, "No statements have been imported yet.");
     button(c, s, "Add your first statement", { kind: "Accent" });

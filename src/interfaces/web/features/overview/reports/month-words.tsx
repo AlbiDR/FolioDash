@@ -1,33 +1,32 @@
-import type { JSX } from "preact";
 import {
   type IsoDate,
+  MONTH_NAMES,
   formatDateBrief,
   formatDateLong,
+  formatMonthBrief,
   formatMonthShort,
   formatMonthYear,
 } from "../../../../../core/values/iso-date";
-import { LengthStages, type StagedWords } from "../../../shared/ui/words/length-stages";
-import { monthKind } from "../model/months/month-kind";
+import { MONTH_GAIN, MONTH_SO_FAR } from "../../../presentation/figures/gain-names";
+import type { StagedWords } from "../../../shared/ui/words/length-stages";
+import { monthKind } from "../model/reports/month-kind";
 import type { OverviewMonth } from "../model/overview-model";
 
+/** A month with its year in every length, longest first. */
+export const monthStages = (period: IsoDate) =>
+  [formatMonthYear(period), formatMonthBrief(period), formatMonthShort(period)] as const;
+
+/** The name of a month without its year, for example `December`. */
+export const monthName = (period: IsoDate): string => MONTH_NAMES[Number(period.slice(5, 7)) - 1] ?? "";
+
+/** What the change of a month is called beside other rows; a month still running says so. */
+export const monthGainName = (open: boolean): StagedWords =>
+  open ? [MONTH_SO_FAR, "So far"] : [MONTH_GAIN[1], MONTH_GAIN[2]];
+
 /** The day a month is measured to and what its value stands on, for example `30 November 2026 · Market`. */
-export function monthDayStages(month: OverviewMonth): StagedWords {
+export function monthDayStages(month: OverviewMonth): readonly [string, string] {
   const kind = monthKind(month);
   return [`${formatDateLong(month.date)} · ${kind}`, `${formatDateBrief(month.date)} · ${kind}`];
-}
-
-/** No month is wider, so the columns change length together. */
-const WIDEST_MONTH: readonly StagedWords[] = [["September 0000", "Sep 00"]];
-
-/** A column heading: the month, with its exact day and what it stands on for anyone who cannot see the card above. */
-export function MonthHeading(props: { readonly month: OverviewMonth }): JSX.Element {
-  const { month } = props;
-  return (
-    <>
-      <LengthStages words={[formatMonthYear(month.period), formatMonthShort(month.period)]} beside={WIDEST_MONTH} />
-      <span class="visually-hidden">, {monthDayStages(month)[0]}</span>
-    </>
-  );
 }
 
 /**
@@ -36,9 +35,21 @@ export function MonthHeading(props: { readonly month: OverviewMonth }): JSX.Elem
  */
 export function comparisonNote(month: OverviewMonth): string {
   const changes = [
-    { name: "month on month", gain: month.monthlyGain, from: month.previousDate },
-    { name: "year to date", gain: month.yearToDateGain, from: month.yearToDateFrom },
-    { name: "year on year", gain: month.yearOverYearGain, from: month.yearOverYearFrom },
+    {
+      name: "month on month",
+      gain: month.monthlyGain,
+      from: month.previousDate,
+    },
+    {
+      name: "year to date",
+      gain: month.yearToDateGain,
+      from: month.yearToDateFrom,
+    },
+    {
+      name: "year on year",
+      gain: month.yearOverYearGain,
+      from: month.yearOverYearFrom,
+    },
   ];
   const names = new Map<IsoDate, string[]>();
   for (const { name, gain, from } of changes)

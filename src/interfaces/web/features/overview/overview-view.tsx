@@ -15,7 +15,7 @@ import { LineChart } from "../../presentation/charts/line-chart";
 import { ChartOffer } from "../../presentation/charts/inspection/chart-offer";
 import { Icon } from "../../shared/ui/icons";
 import { dayLabel, euroLabel, euroAxisLabel, monthLabel, observationName } from "./model/chart/chart-data";
-import { monthEndValues } from "./model/months/month-kind";
+import { monthEndValues } from "./model/reports/month-kind";
 import type { OverviewModel } from "./model/overview-model";
 import { portfolioAttention, type AttentionItem } from "./model/attention";
 import { returnsYears } from "./model/returns-grid";
@@ -54,7 +54,11 @@ const totalLineFor = memoizeLast((model: OverviewModel, d: Dashboard, step: Gran
   const whole = wholeTotalFor(model);
   const line = chartLine(
     model,
-    { paths: d.estimatedIntervals, series: d.totalSeries, observations: d.estimateObservations },
+    {
+      paths: d.estimatedIntervals,
+      series: d.totalSeries,
+      observations: d.estimateObservations,
+    },
     totalPricesOf(model),
     { from: d.window.from, step, curve: whole.get("value")?.daily },
   );

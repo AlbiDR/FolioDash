@@ -6,12 +6,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { withLocalBrowser } from "../lib/local-browser.ts";
+import { DEMO_REPORT } from "../lib/demo-page.ts";
 import { createSteps } from "./interactions/browser-steps.ts";
 import { REDUCED_MOTION_SETTLE_CAP, untilSettled, untilWhole } from "../lib/audit-timing.ts";
 
 const ROUTES = [
   "overview",
-  "months",
+  "reports",
+  DEMO_REPORT,
   "checkpoints",
   "expenses",
   "activity",

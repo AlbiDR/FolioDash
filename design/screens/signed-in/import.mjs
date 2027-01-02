@@ -34,7 +34,7 @@ function saved(body, phone, { first = "15 December 2026", count = 248, picking =
   for (const date of SAVED.slice(at, at + 6)) instance(list, C["Statement row"], { Date: date, Funds: "3 funds" }, P.full);
   after?.(s);
   P.link(s, `Show all ${count}`);
-  instance(s, C["Disclosure row"], { Label: "Month by month" }, P.full);
+  instance(s, C["Disclosure row"], { Label: "Reports" }, P.full);
 }
 /** The line that says what was changed, with its way back, or the question that takes the button's place. */
 const takenBack = (phone, words, asked) => (s) => {

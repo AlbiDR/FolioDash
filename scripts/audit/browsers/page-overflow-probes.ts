@@ -181,7 +181,7 @@ export const selectorScript = (selector: string, which = 0): string => `(() => {
   const thumb = group.querySelector(":scope > .choice-thumb").getBoundingClientRect();
   const target = buttons[chosen].getBoundingClientRect();
   const hit = getComputedStyle(buttons[chosen], "::after");
-  const card = group.closest(".chart,.card").getBoundingClientRect();
+  const card = (group.closest(".chart,.card") ?? group.closest(".dash")).getBoundingClientRect();
   return {
     width: window.innerWidth,
     smallest: Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),

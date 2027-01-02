@@ -42,10 +42,11 @@ function filters(parent, width, phone) {
 const paid = (fund, day, amount, state = "You paid") => ({ fund, day, amount, state });
 const spent = (days, amount, state = "Complete") => ({ days, amount, state });
 export const MONTHS = [
-  ["November 2026", [spent("10 days", "129,05€", "1 incomplete")]],
-  ["October 2026", [paid("AI and Robotics", "Sun 1 Nov", "2˙180,00€"), spent("3 days", "45,15€")]],
-  ["August 2026", [paid("Global Equity", "Tue 1 Sep", "3˙190,00€"), paid("Emerging Markets", "Tue 1 Sep", "3˙440,00€"), paid("Clean Energy", "Tue 1 Sep", "1˙450,00€"),
-    paid("AI and Robotics", "Tue 1 Sep", "2˙260,00€"), paid("AI and Robotics", "Sat 8 Aug", "700,00€", "You received"), paid("Gold", "Sat 1 Aug", "730,00€", "You received")]],
+  ["November 2026", [paid("AI and Robotics", "Sun 1 Nov", "2˙180,00€"), spent("10 days", "129,05€", "1 incomplete")]],
+  ["October 2026", [spent("3 days", "45,15€")]],
+  ["September 2026", [paid("Global Equity", "Tue 1 Sep", "3˙190,00€"), paid("Emerging Markets", "Tue 1 Sep", "3˙440,00€"), paid("Clean Energy", "Tue 1 Sep", "1˙450,00€"),
+    paid("AI and Robotics", "Tue 1 Sep", "2˙260,00€")]],
+  ["August 2026", [paid("AI and Robotics", "Sat 8 Aug", "700,00€", "You received"), paid("Gold", "Sat 1 Aug", "730,00€", "You received")]],
 ];
 /** Everything, or only the money of the funds, by month. On a phone the statement's line takes its next length. */
 export function entries(parent, phone, box, { funds = false, hidden = false } = {}) {

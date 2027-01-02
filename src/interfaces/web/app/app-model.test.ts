@@ -37,7 +37,8 @@ it("words the sample notice for every screen, offering to connect everywhere but
   const names: Route["name"][] = [
     "overview",
     "fund",
-    "months",
+    "reports",
+    "report",
     "checkpoints",
     "expenses",
     "activity",
@@ -45,15 +46,18 @@ it("words the sample notice for every screen, offering to connect everywhere but
     "history",
     "connection",
   ];
-  const notices = names.map((name) => demoNoticeFor({ name, isin: "XX0000000000" }));
+  const notices = names.map((name) => demoNoticeFor({ name, isin: "XX0000000000", month: "2026-12" }));
   expect(new Set(notices.map((notice) => notice.thing)).size).toBe(names.length);
   expect(notices.filter((notice) => !notice.offersConnect).map((notice) => notice.thing)).toEqual(["connection"]);
   expect(notices.filter((notice) => notice.keptNote !== undefined).map((notice) => notice.thing)).toEqual(["import"]);
 });
 
 it("titles a fund page with the fund's name, and an unknown fund plainly", () => {
-  const model = { funds: [{ isin: "XX0000000001", name: "Sample Fund" }] } as unknown as OverviewModel;
+  const model = {
+    funds: [{ isin: "XX0000000001", name: "Sample Fund" }],
+  } as unknown as OverviewModel;
   expect(titleOf({ name: "fund", isin: "XX0000000001" }, model)).toBe("Sample Fund");
   expect(titleOf({ name: "fund", isin: "XX0000000002" }, model)).toBe("Fund");
+  expect(titleOf({ name: "report", month: "2026-12" }, model)).toEqual(["December 2026", "Dec 2026"]);
   expect(titleOf({ name: "overview" }, model)).not.toBe("");
 });

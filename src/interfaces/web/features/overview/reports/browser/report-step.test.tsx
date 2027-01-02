@@ -2,19 +2,20 @@
 import "preact/compat";
 import { render } from "preact";
 import { afterEach, expect, it } from "vitest";
-import { ISIN, oneMonth, statementOf } from "../../../../../../tests/fixtures/saves/outcomes";
-import { command, date } from "../../../../../../tests/fixtures/ledger-builders";
-import { applyImport } from "../../../../../core/statements/import-plan";
-import { overviewFromLedger } from "../../../app/session/overview-from-ledger";
-import { PrivacyProvider } from "../../../presentation/privacy/privacy";
-import { MonthsView } from "../months/months-view";
-import "../../../shared/tokens.css";
-import "../../../app/styles/controls-and-charts.css";
-import "../../../app/styles/tables.css";
-import "../styles/summary.css";
-import "../../../shared/ui/motion/layers.css";
-import "../../../shared/ui/motion/screens.css";
-import "../../../shared/ui/motion/state-content.css";
+import { ISIN, oneMonth, statementOf } from "../../../../../../../tests/fixtures/saves/outcomes";
+import { command, date } from "../../../../../../../tests/fixtures/ledger-builders";
+import { applyImport } from "../../../../../../core/statements/import-plan";
+import { overviewFromLedger } from "../../../../app/session/overview-from-ledger";
+import { PrivacyProvider } from "../../../../presentation/privacy/privacy";
+import { AddressedReport } from "../../../../../../../tests/fixtures/saves/report-page";
+import "../../../../shared/tokens.css";
+import "../../../../app/styles/controls-and-charts.css";
+import "../../../../app/styles/tables.css";
+import "../../styles/summary.css";
+import "../../styles/report.css";
+import "../../../../shared/ui/motion/layers.css";
+import "../../../../shared/ui/motion/screens.css";
+import "../../../../shared/ui/motion/state-content.css";
 
 // Another month is a step: what it changes comes in beside its place in all three cards, and a picture of the old goes out.
 const host = document.createElement("div");
@@ -34,7 +35,7 @@ const MODEL = twoMonths();
 const open = (hidden = false): void => {
   render(
     <PrivacyProvider hidden={hidden}>
-      <MonthsView model={MODEL} />
+      <AddressedReport model={MODEL} />
     </PrivacyProvider>,
     host,
   );
@@ -44,8 +45,14 @@ const find = (selector: string): HTMLElement => {
   if (found === null) throw new Error(`No ${selector}`);
   return found;
 };
-const press = async (name: string): Promise<void> => {
-  [...host.querySelectorAll("button")].find((button) => button.textContent === name)?.click();
+/** Steps to the month before: the address is replaced, and the page follows it. */
+const stepBack = async (): Promise<void> => {
+  await new Promise((done) => setTimeout(done));
+  const followed = new Promise((done) => {
+    addEventListener("hashchange", done, { once: true });
+  });
+  find(".month-step.previous").click();
+  await followed;
   await Promise.resolve();
 };
 const shift = (element: Element): number => Number.parseFloat(getComputedStyle(element).translate) || 0;
@@ -53,18 +60,20 @@ const copies = (): number => host.querySelectorAll(".step-copy").length;
 const drawn = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 
 const MOVED = [
-  ".statement-position",
+  ".month-steps li:nth-child(2) .month-step-word",
   ".month-summary .value-card-context",
   ".month-summary .hero-value",
   ".month-summary .value-ledger-gain .value-ledger-amount",
+  ".report-change .report-answer .month-change-amount",
+  ".report-causes li:last-child .list-row-figure",
   ".holdings-list .holding-value",
   ".month-funds-card .card-title",
 ];
 
 it("an earlier month comes from the left in every card on one clock, exact in the frame of the press", async () => {
   open();
-  await press("Previous");
-  expect(find(".statement-position").textContent).toBe("Month 1 of 2");
+  await stepBack();
+  expect(find(".month-steps [aria-current]").textContent).toBe("January 2026, to the top");
   expect(find(".month-summary .hero-value").textContent).toBe("1˙000,00€");
   expect(find(".holding-value").textContent).toBe("Value 1˙000,00€");
   const clocks = new Set<unknown>();
@@ -80,10 +89,6 @@ it("an earlier month comes from the left in every card on one clock, exact in th
   expect(copies()).toBeGreaterThanOrEqual(MOVED.length);
   // What says the same in both months stands still.
   expect(find(".month-summary .value-ledger-invested .value-ledger-amount").getAnimations()).toHaveLength(0);
-  // The tint of the chosen column goes with them.
-  await expect.poll(() => host.querySelector(".matrix-selection")?.getAnimations().length).toBe(1);
-  const tint = find(".matrix-selection").getAnimations()[0]?.effect?.getTiming();
-  clocks.add(JSON.stringify([tint?.duration, tint?.easing]));
   expect(clocks.size).toBe(1);
   while (copies() > 0) await drawn();
   expect(shift(find(".month-summary .hero-value"))).toBe(0);
@@ -91,37 +96,10 @@ it("an earlier month comes from the left in every card on one clock, exact in th
 
 it("hiding the amounts midway leaves no picture of one", async () => {
   open();
-  await press("Previous");
+  await stepBack();
   expect(copies()).toBeGreaterThan(0);
   open(true);
   await Promise.resolve();
   expect(copies()).toBe(0);
   expect(find(".month-summary .hero-value").textContent).not.toMatch(/[0-9]/);
-});
-
-it("turns every row of the portfolio table short at the same width", () => {
-  open();
-  const labels = [...host.querySelectorAll<HTMLElement>(".totals tbody .matrix-label")];
-  // The words that are drawn: those of the first stage that stands on the label's own line.
-  const drawnIn = (label: HTMLElement): string => {
-    const box = label.querySelector(".length-stages");
-    if (box === null) throw new Error("A row without Length Stages");
-    const top = box.getBoundingClientRect().top;
-    const stage = [...box.querySelectorAll<HTMLElement>(".length-stages-words, .length-stages-last")].find((words) => {
-      const place = words.getBoundingClientRect();
-      return place.width > 2 && place.height > 0 && place.top < top + 4;
-    });
-    return stage?.dataset["words"] ?? stage?.firstChild?.textContent ?? "";
-  };
-  const seen = new Set<string>();
-  for (let width = 220; width >= 60; width -= 4) {
-    // The width of the pinned column, as the table sets it for the window (tables.css).
-    find(".totals").style.setProperty("--matrix-label", `${String(width)}px`);
-    seen.add(labels.map(drawnIn).join(", "));
-  }
-  expect([...seen]).toEqual([
-    "Portfolio value, Total gain, Month on month gain, Year to date gain, Year on year gain",
-    "Portfolio value, Total gain, Month on month, Year to date, Year on year",
-    "Value, Gain, MoM, YtD, YoY",
-  ]);
 });

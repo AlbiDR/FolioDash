@@ -52,6 +52,12 @@ describe("returns years", () => {
     expect(earlier?.halves[0]?.[5]?.percent).toBe(0.01);
   });
 
+  it("names the report of every month the history has, the first too, and of no other", () => {
+    const [latest, earlier] = returnsYears(input);
+    expect(latest?.halves[0]?.map((cell) => cell.report)).toEqual(["2026-01", "2026-02", null, null, null, null]);
+    expect(earlier?.halves[0]?.slice(4).map((cell) => cell.report)).toEqual(["2025-11", "2025-12"]);
+  });
+
   it("marks the month in progress", () => {
     const [latest] = returnsYears({ ...input, pending: 2026 * 12 + 1 });
     const cell = latest?.halves[0]?.[1];

@@ -1,7 +1,7 @@
 import type { RefObject } from "preact";
 import { useCallback, useState } from "preact/hooks";
 import { useReadPlaces } from "../platform/use-read-places";
-import { type Route, hrefOf, navEntryOf, routeFrom, trailTo } from "../routes";
+import { type Route, hrefOf, isOfSession, navEntryOf, routeFrom, trailTo } from "../routes";
 
 /** The page on screen, the pages that led to it, and where each of them was left. */
 export function useRoute(page: RefObject<HTMLElement | null>) {
@@ -10,9 +10,9 @@ export function useRoute(page: RefObject<HTMLElement | null>) {
   const [trail, setTrail] = useState<readonly Route[]>([route]);
   const places = useReadPlaces(page, hrefOf(route));
   const [navigationEntry, setNavigationEntry] = useState(() => navEntryOf(route));
-  /** The session is about to change. A fund belongs to the one that is left. */
+  /** The session is about to change. A fund and a month belong to the one that is left. */
   const leaveFund = useCallback((): void => {
-    if (routeFrom(window.location.hash).name !== "fund") return;
+    if (!isOfSession(routeFrom(window.location.hash))) return;
     window.history.replaceState(null, "", "#overview");
     setRoute(routeFrom("#overview"));
     setTrail([routeFrom("#overview")]);
@@ -32,6 +32,12 @@ export function useRoute(page: RefObject<HTMLElement | null>) {
       setRoute(destination);
       setTrail((way) => trailTo(way, destination));
       places.turn(hrefOf(destination), trail.map(hrefOf));
+    },
+    /** Another month or fund of the page on screen, which stays where it is. */
+    step: (destination: Route): void => {
+      setRoute(destination);
+      setTrail((way) => trailTo(way, destination));
+      places.step(hrefOf(destination));
     },
     leaveFund,
     forgetWay,

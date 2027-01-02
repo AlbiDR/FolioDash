@@ -1,7 +1,7 @@
 // Page overflow audit: the page itself never scrolls sideways, and a wide table scrolls inside its own region. It runs
 // the production build in Playwright's Chromium (Google Chrome), Firefox and WebKit, in dark and light, at eight widths
-// from the 320px reflow width to a large desktop, on the screens that hold wide tables (Month by month, Portfolio, a
-// Fund) and on Your data. It uses the synthetic demo only and blocks every network request that is not the local server.
+// from the 320px reflow width to a large desktop, on the screens that hold wide tables or lists (Reports, a report,
+// Portfolio, a Fund) and on Your data. It uses the synthetic demo only and blocks every network request that is not the local server.
 //
 // Three assertions per screen, width and scheme:
 //   1. the document is no wider than the window (scrollWidth <= clientWidth);
@@ -35,7 +35,7 @@ import type { FocusReport } from "./focus-ring.ts";
 import { MIN_RING_CONTRAST } from "../contrast/painted-colors.ts";
 import { pageScript } from "../../lib/page-script.ts";
 import { WAIT, untilTrue } from "../../lib/audit-timing.ts";
-import { SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
+import { DEMO_REPORT, SCREEN_HEADINGS, screenArrived } from "../../lib/demo-page.ts";
 
 const ROOT = resolve("dist/web");
 const SOURCE = resolve("src");
@@ -57,6 +57,12 @@ const SELECTORS: readonly {
     selector: ".activity-show .range-selector",
     widths: [320, 1023, 1024, 1440],
   },
+  // The gain shown in Reports. A wider page shows every gain and has no switch.
+  {
+    route: "reports",
+    selector: ".reports-figure .range-selector",
+    widths: [320, 375, 1023, 1024],
+  },
 ] as const;
 // The compact desktop control tier starts at 64rem (1024px). 1023px is the last width without it. Every screen is checked.
 const CONTROL_WIDTHS: readonly number[] = [1023, 1024, 1440];
@@ -67,11 +73,12 @@ const CONTROL_ROUTES = [
   "import",
   "history",
   "connection",
-  "months",
+  "reports",
+  DEMO_REPORT,
   "fund/XSDEMOEQ0008",
 ] as const;
 const SCHEMES = ["dark", "light"] as const;
-const ROUTES = ["months", "overview", "fund/XSDEMOEQ0008", "connection"] as const;
+const ROUTES = ["reports", DEMO_REPORT, "overview", "fund/XSDEMOEQ0008", "connection"] as const;
 const chrome = chromeLaunch();
 const ENGINES: readonly {
   readonly name: string;
@@ -276,25 +283,34 @@ async function measure(page: Page, route: string, where: string): Promise<void> 
     here,
   );
   expectThat(found.past.length === 0, `boxes past the right edge: ${found.past.join("; ")}${moving}`, here);
-  if (route !== "months") return;
-  // A statement dated off the usual mid-month day gets its date as visually hidden text in its column header
-  // (features/overview/months/months-parts.tsx). That text is absolutely positioned, so unless the scroller around the table is
-  // its containing block it escapes the scroller and widens the page by the width of the table (reported on 2026-11-28 for a
-  // history of 86 statements). The synthetic demo has none, so the same markup is added to every statement column.
-  await page.evaluate(`for (const th of document.querySelectorAll('.matrix thead th:nth-child(n + 3)')) {
+  if (route !== "reports") return;
+  // Widest of all: ordered by size every month names its year, and total gain is the longest gain.
+  await page.evaluate(`(() => {
+    const sort = document.querySelector('.reports-sort select');
+    sort.value = 'percentage';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('.reports-figure button:last-of-type').click();
+  })()`);
+  await delay(WAIT.arrival);
+  // A name only spoken is absolutely positioned text, so unless its row or column is its containing block it escapes and
+  // widens the page (reported on 2026-11-28 for a history of 86 statements). A long one is added to every part of the list.
+  await page.evaluate(`for (const part of document.querySelectorAll('.report-columns > *, .report-row .list-row > *')) {
+    if (part instanceof SVGElement) continue;
     const note = document.createElement('span');
     note.className = 'visually-hidden';
     note.textContent = ', statement dated 1 September';
-    th.append(note);
+    part.append(note);
   }`);
   await delay(WAIT.reflow);
-  const irregular = await page.evaluate<Measurement>(MEASURE);
-  const movingThen = await motionIfFailed(page, irregular);
+  const widest = await page.evaluate<Measurement>(MEASURE);
+  const movingThen = await motionIfFailed(page, widest);
+  const ordered = `${here}, by percentage with total gain and hidden text in every part`;
   expectThat(
-    irregular.scrollWidth <= irregular.width,
-    `with hidden date text in every statement column the page is ${String(irregular.scrollWidth)}px wide in a ${String(irregular.width)}px window${movingThen}`,
-    here,
+    widest.scrollWidth <= widest.width,
+    `the page is ${String(widest.scrollWidth)}px wide in a ${String(widest.width)}px window${movingThen}`,
+    ordered,
   );
+  expectThat(widest.past.length === 0, `boxes past the right edge: ${widest.past.join("; ")}${movingThen}`, ordered);
 }
 
 /**

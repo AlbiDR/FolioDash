@@ -141,7 +141,11 @@ export function compareIsoDates(left: IsoDate, right: IsoDate): number {
 }
 
 function parts(date: IsoDate): { year: number; month: number; day: number } {
-  return { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) };
+  return {
+    year: Number(date.slice(0, 4)),
+    month: Number(date.slice(5, 7)),
+    day: Number(date.slice(8, 10)),
+  };
 }
 
 /** Counts months from year 0, so consecutive months differ by exactly 1 across year ends. */
@@ -244,6 +248,12 @@ export function formatMonthYear(date: IsoDate): string {
 export function formatDayMonth(date: IsoDate): string {
   const { month, day } = parts(date);
   return `${String(day)} ${monthName(month).slice(0, 3)}`;
+}
+
+/** Display only, for example `Nov 2026`. */
+export function formatMonthBrief(date: IsoDate): string {
+  const { year, month } = parts(date);
+  return `${monthName(month).slice(0, 3)} ${String(year)}`;
 }
 
 /** Display only, for a narrow column heading, for example `Nov 26`. */

@@ -4,9 +4,9 @@ import { C } from "./components.mjs";
 
 export const GROUPS = {
   "Actions": ["Button", "Icon button", "Link", "Sort control", "Disclosure row", "Task row", "Attention row"],
-  "Choices and fields": ["Segment", "Section tabs", "Range", "Step picker", "Step menu", "Step option", "Theme switch", "Search field", "Expense tabs", "Status tabs", "Day tabs", "Privacy button", "Amount field", "Select field", "Checkbox", "Pick", "Year chip"],
+  "Choices and fields": ["Segment", "Section tabs", "Range", "Step picker", "Step menu", "Step option", "Theme switch", "Search field", "Expense tabs", "Status tabs", "Day tabs", "Month step", "Gain switch", "Privacy button", "Amount field", "Select field", "Checkbox", "Pick", "Year chip"],
   "Cards": ["Value card", "Stat row", "Fund card", "Notice", "Record card", "Definition", "Total card", "Save panel", "View card", "Day row", "Day tile"],
-  "Data": ["Series figure", "Chart dot", "Share bar piece", "Mover row", "Fund legend", "Table row", "Month cell", "Status", "Column head", "Week head", "Activity row", "Entry row", "Import choice", "File field", "Detail row", "Statement field", "Statement row", "Step button", "Month row", "Step trail", "Fact", "Chart values", "Date pill"],
+  "Data": ["Series figure", "Chart dot", "Share bar piece", "Mover row", "Fund legend", "Table row", "Month cell", "Status", "Column head", "Week head", "Activity row", "Entry row", "Import choice", "File field", "Detail row", "Statement row", "Report columns", "Report row", "Largest move", "Cause row", "Step trail", "Fact", "Chart values", "Date pill"],
   "Navigation and frames": ["Top bar", "Popup header", "Tab bar", "Sidebar", "Nav item"],
   "Messages, answers and states": ["Message", "Issue item", "Consent check", "Text field", "Text area", "Date field", "Save progress", "Tooltip", "Status chip", "Status line", "Update chip", "Update button", "Privacy hidden", "Empty note"],
 };

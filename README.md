@@ -89,12 +89,22 @@ These views are captured automatically from the published demo, so they always m
   <tr>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/months-dark.png">
-        <img src="https://albidr.github.io/FolioDash/readme/months-light.png" width="520" alt="The month-by-month tables for the synthetic portfolio, one column per statement">
+        <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/reports-dark.png">
+        <img src="https://albidr.github.io/FolioDash/readme/reports-light.png" width="520" alt="The list of monthly reports for the synthetic portfolio, one row per month of the newest year">
       </picture>
       <br>
-      <sub><b>Month by month</b><br>Every statement laid side by side, so you can see how each month moved.</sub>
+      <sub><b>Reports</b><br>Every month in one list: what it was worth, what it gained and which funds moved most.</sub>
     </td>
+    <td width="50%" align="center" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/report-dark.png">
+        <img src="https://albidr.github.io/FolioDash/readme/report-light.png" width="520" alt="The report of one month of the synthetic portfolio, with its value and what changed since the month before">
+      </picture>
+      <br>
+      <sub><b>One month in detail</b><br>Where the month ended, what changed in it and where the change came from.</sub>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/checkpoints-dark.png">
@@ -103,8 +113,6 @@ These views are captured automatically from the published demo, so they always m
       <br>
       <sub><b>Checkpoints</b><br>Record a value between statements and see it on the Performance chart.</sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/fund-dark.png">
@@ -113,6 +121,8 @@ These views are captured automatically from the published demo, so they always m
       <br>
       <sub><b>One fund in detail</b><br>Weight, trend and history for a single holding.</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/import-dark.png">
@@ -121,8 +131,6 @@ These views are captured automatically from the published demo, so they always m
       <br>
       <sub><b>Review before you save</b><br>Check dates, holdings and cash movements before anything is stored.</sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="https://albidr.github.io/FolioDash/readme/connection-dark.png">

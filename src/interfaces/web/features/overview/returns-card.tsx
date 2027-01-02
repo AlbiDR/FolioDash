@@ -10,6 +10,7 @@ import { MINUS_SIGN } from "../../../../core/values/signs";
 import { chartArrivalClass, chartArrivalOrder } from "../../presentation/charts/motion/recipe";
 import { toneClass, toneOf } from "../../presentation/tone";
 import { RETURN_THRESHOLDS, type ReturnsCell, type ReturnsYear } from "./model/returns-grid";
+import { reportHref } from "../../presentation/links/report-link";
 import { MissingValue } from "../../presentation/missing-value";
 import { Card } from "../../shared/controls/cards/card";
 
@@ -29,14 +30,20 @@ const KEY_LABELS = [
 const WIDEST_MONTH: readonly StagedWords[] = [["September", "Sep"]];
 
 /**
- * One month. The month in progress is named like every other and has a thin line around it
+ * One month, which opens its report. The month in progress is named like every other and has a thin line around it
  * (owner, 2026-12-30): "so far" after one name breaks the grid. A screen reader is told in words.
  */
 function Cell(props: { readonly cell: ReturnsCell }): JSX.Element {
   const { cell } = props;
   const tone = toneOf(cell.percent) ?? "none";
-  return (
-    <li class="returns-cell" data-tone={tone} data-band={cell.band ?? 0} data-pending={cell.pending ? "" : undefined}>
+  const look = {
+    class: "returns-cell",
+    "data-tone": tone,
+    "data-band": cell.band ?? 0,
+    "data-pending": cell.pending ? "" : undefined,
+  };
+  const parts = (
+    <>
       <span class="returns-cell-name">
         <LengthStages words={[cell.name, cell.name.slice(0, 3)]} beside={WIDEST_MONTH} />
         {cell.pending && <span class="visually-hidden">, month in progress</span>}
@@ -44,6 +51,17 @@ function Cell(props: { readonly cell: ReturnsCell }): JSX.Element {
       <span class="returns-cell-value">
         {cell.percent === null ? <MissingValue spoken="no return" /> : signed(cell.percent)}
       </span>
+    </>
+  );
+  return (
+    <li>
+      {cell.report === null ? (
+        <div {...look}>{parts}</div>
+      ) : (
+        <a {...look} href={reportHref(cell.report)}>
+          {parts}
+        </a>
+      )}
     </li>
   );
 }
@@ -84,7 +102,9 @@ function ColorKey(): JSX.Element {
           <li
             key={label}
             // The step the label's edge starts: zero stands on its own step, between the first loss and the first gain.
-            style={{ gridColumn: String(index < 3 ? index + 2 : index === 3 ? 5 : index + 3) }}
+            style={{
+              gridColumn: String(index < 3 ? index + 2 : index === 3 ? 5 : index + 3),
+            }}
             data-zero={index === 3 ? "" : undefined}
           >
             {label}
