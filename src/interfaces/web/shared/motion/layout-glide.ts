@@ -76,6 +76,8 @@ const ABOVE_PAGE = ".content-inner > :not(#main-content, .shell-footer)";
 const NAVIGATION = ".main-nav";
 /** Parts never searched for arranged children: their rows and marks have motion of their own. */
 const UNARRANGED = new Set(["TABLE", "svg", "CANVAS", "SELECT"]);
+/** A part out of sight that waits for a window resize to end: it has its place, and what is in it has none (hold-unseen.ts). */
+const WAITING = "[data-waiting]";
 /** How long the page keeps its size before a change of its content is over, in milliseconds. */
 const STILL_MS = 120;
 const DEPTH = 4;
@@ -130,6 +132,7 @@ export function arrangedParts(): HTMLElement[] {
       if (found.length >= MOST || !(child instanceof HTMLElement)) continue;
       if (arranges) found.push(child);
       if (depth >= DEPTH || UNARRANGED.has(child.tagName) || child.children.length === 0) continue;
+      if (child.matches(WAITING)) continue;
       const { display, contentVisibility } = getComputedStyle(child);
       // A group of a long list is one column, and looking into one that is out of sight makes the browser lay it out.
       if (contentVisibility === "auto") continue;
@@ -189,6 +192,10 @@ export function carryJumps(places: Map<HTMLElement, Placed>): number {
   const memo = new Map<HTMLElement, LaidOut>();
   for (const [part, before] of places) {
     if (!part.isConnected) continue;
+    if (part.parentElement?.closest(WAITING)) {
+      places.delete(part);
+      continue;
+    }
     const now = placed(part, memo);
     places.set(part, now);
     const jump = placeJump(before, now);

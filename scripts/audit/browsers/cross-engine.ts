@@ -254,6 +254,8 @@ async function run(profile: Profile, reduced: boolean): Promise<void> {
       await page.setViewportSize({ width, height: original?.height ?? 900 });
       await page.evaluate("document.fonts.ready");
       await delay(WAIT.engineStep);
+      // Out of sight, it is not drawn until the resize is over (shared/ui/window/hold-unseen.ts).
+      await untilTrue(page, `document.querySelector("[data-waiting]") === null`, WAIT.still).catch(() => undefined);
       await untilTrue(page, `${HOLDINGS_FIT} === "ok"`, WAIT.still).catch(() => undefined);
       return page.evaluate<string>(HOLDINGS_FIT);
     };

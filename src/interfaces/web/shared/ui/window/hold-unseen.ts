@@ -52,12 +52,17 @@ export function holdUnseen(): () => void {
   let frame = 0;
   /** Brings a part back with all that stands beside it: a chart takes its height from the cards of its row. */
   const release = (first: HTMLElement): void => {
-    for (const part of held.get(first)?.row ?? []) {
+    const row = held.get(first)?.row ?? [];
+    for (const part of row) {
       for (const [name, value] of Object.entries(held.get(part)?.before ?? {})) part.style.setProperty(name, value);
       held.delete(part);
       near.unobserve(part);
       part.removeAttribute("data-waiting");
     }
+    // What is drawn again starts its arrival again: bars grow and rows rise as on a page just opened. It had arrived.
+    for (const part of row)
+      for (const animation of part.getAnimations({ subtree: true }))
+        if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
   };
   const near = new IntersectionObserver(
     (entries) => {

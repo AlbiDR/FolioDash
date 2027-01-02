@@ -189,3 +189,39 @@ it("keeps its section while the page trembles by a pixel on any place, and chang
   }
   expect(seen.filter((name, index) => index > 0 && name !== seen[index - 1])).toEqual(["Second"]);
 });
+
+it("keeps the mark on the section in sight while one far below waits for a window resize to end", async () => {
+  render(
+    <main>
+      <PageNav
+        items={[
+          { id: "near", label: "Near" },
+          { id: "far", label: "Far" },
+        ]}
+      />
+      {/* The first section begins below the middle of the window, as on the Portfolio. */}
+      <div style={{ height: "80vh" }} />
+      <section style={{ height: "3000px" }}>
+        <h2 id="near">Near</h2>
+      </section>
+      <div class="far-part" style={{ height: "3000px" }}>
+        <section style={{ height: "3000px" }}>
+          <h2 id="far">Far</h2>
+        </section>
+      </div>
+    </main>,
+    host,
+  );
+  const marked = (): string | null | undefined => host.querySelector(".page-nav [aria-current]")?.textContent;
+  await vi.waitFor(() => {
+    expect(marked()).toContain("Near");
+  });
+  const far = host.querySelector<HTMLElement>(".far-part");
+  const inside = far?.querySelector("section");
+  if (far === null || !inside) throw new Error("no part far below");
+  far.setAttribute("data-waiting", "");
+  inside.style.display = "none";
+  window.dispatchEvent(new Event("resize"));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(marked()).toContain("Near");
+});

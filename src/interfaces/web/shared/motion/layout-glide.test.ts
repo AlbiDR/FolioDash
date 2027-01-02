@@ -112,6 +112,20 @@ describe("carryJumps", () => {
     expect(places.get(key(card))).toEqual(at(640, 400, 600, 300));
   });
 
+  it("takes what is in a part that waits out of sight for no move, and starts no carry because of it", () => {
+    page();
+    const waiting = { ...part({ left: 0, top: 0, width: 0, height: 0 }), parentElement: { closest: () => ({}) } };
+    const pushed = part({ left: 20, top: 400, width: 600, height: 200 });
+    const places = new Map<HTMLElement, Placed>([
+      [key(waiting), at(640, 2400, 600, 300)],
+      [key(pushed), at(20, 360, 600, 200)],
+    ]);
+    expect(carryJumps(places)).toBe(0);
+    expect(waiting.animate).not.toHaveBeenCalled();
+    expect(pushed.animate).not.toHaveBeenCalled();
+    expect(places.has(key(waiting))).toBe(false);
+  });
+
   it("carries the header with the cards, by what the window did and never by how far the page is scrolled", () => {
     page();
     const card = part({ left: 12, top: 400, width: 966, height: 300 });

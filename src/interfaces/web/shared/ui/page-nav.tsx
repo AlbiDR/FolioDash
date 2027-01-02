@@ -63,8 +63,11 @@ export function PageNav(props: {
       height = document.documentElement.scrollHeight;
       zones = sectionZones(
         sections.map(({ id, element }) => {
-          const top = layoutTop(element);
-          return { id, top, bottom: top + element.offsetHeight };
+          // A card out of sight that waits for a window resize to end keeps its place, and what is in it has none
+          // (window/hold-unseen.ts): read from inside it, a section far below took the mark for a moment.
+          const box = element.closest<HTMLElement>("[data-waiting]") ?? element;
+          const top = layoutTop(box);
+          return { id, top, bottom: top + box.offsetHeight };
         }),
       );
       follow();

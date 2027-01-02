@@ -116,3 +116,19 @@ it("brings cards that stand side by side back together", async () => {
     await frames(1);
   }
 });
+
+it("does not let what had arrived arrive again when it is drawn again", async () => {
+  const style = document.createElement("style");
+  style.textContent = `@keyframes test-rise { from { opacity: 0; } } .test-bar { animation: test-rise 5s; } [data-waiting] > * { display: none !important; }`;
+  const bar = document.createElement("div");
+  bar.className = "test-bar";
+  unseen.append(bar);
+  host.append(style);
+  for (const animation of bar.getAnimations()) animation.finish();
+  resizeTo(900);
+  await vi.waitFor(() => {
+    expect(unseen.hasAttribute("data-waiting")).toBe(false);
+  });
+  await frames(2);
+  expect(getComputedStyle(bar).opacity).toBe("1");
+});
