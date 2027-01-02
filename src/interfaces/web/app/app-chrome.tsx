@@ -74,7 +74,7 @@ export function AppNav(props: {
   return (
     <nav ref={navigation} class="main-nav glass-surface" id="main-nav" aria-label="Main" inert={sidebarHidden}>
       <p class="brand">
-        <BrandMark size={36} />
+        <BrandMark size={40} />
         FolioDash
       </p>
       <ul class="nav-list">

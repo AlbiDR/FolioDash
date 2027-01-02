@@ -23,7 +23,7 @@ beforeEach(async () => {
   render(
     <nav class="main-nav">
       <p class="brand">
-        <BrandMark size={36} />
+        <BrandMark size={40} />
         FolioDash
       </p>
     </nav>,

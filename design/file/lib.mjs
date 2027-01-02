@@ -215,7 +215,7 @@ export function drawMasters() {
     MASTER["mark/" + name] = drawings["Mark/" + name] = box;
   }
   const [x, y] = cell("Brand mark");
-  const brand = brandArt(null, 36);
+  const brand = brandArt(null, 40);
   add("node.set", { ids: [ref(brand)], x, y });
   add("component.create", { ids: [ref(brand)] });
   MASTER.brand = drawings["Brand mark"] = brand;

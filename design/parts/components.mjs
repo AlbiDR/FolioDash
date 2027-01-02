@@ -329,9 +329,9 @@ export function components() {
   const bars = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
   set("Sidebar", ["Portfolio", "Reports", ...bars.slice(1)].map((current) => {
     const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/2", pad: "space/3", ...glass });
-    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2-5", pad: ["space/0", "space/1", "space/3", "space/2-5"] });
+    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2", pad: ["space/0", "space/1", "space/3", "space/2-5"] });
     brandMark(brand);
-    text(brand, "FolioDash", "lead/semibold", "color/text");
+    text(brand, "FolioDash", "title/semibold", "color/text");
     ITEMS.slice(0, 4).forEach(([l, i]) => {
       nav(sb, l, i, l === "Portfolio" && current === "Reports" ? "Holds" : l === current, false);
       if (l === "Portfolio") nav(sb, "Reports", null, current === "Reports", false);
