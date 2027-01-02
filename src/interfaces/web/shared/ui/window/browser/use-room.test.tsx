@@ -12,9 +12,10 @@ afterEach(() => {
   document.documentElement.style.fontSize = "";
 });
 
-function Part(): JSX.Element {
+function Part(props: { readonly empty?: boolean }): JSX.Element {
   const part = useRef<HTMLDivElement>(null);
   useRoom(part, "part", WIDTHS);
+  if (props.empty === true) return <p>Nothing yet</p>;
   return (
     <div ref={part} class="part" style="padding: 0 10px">
       <p>Words</p>
@@ -74,4 +75,13 @@ it("writes nothing while no answer changes", async () => {
   }
   expect(writes).toEqual([]);
   watch.disconnect();
+});
+
+it("finds a part that is drawn only later", async () => {
+  host.style.width = "270px";
+  render(<Part empty />, host);
+  await drawn();
+  render(<Part />, host);
+  await drawn();
+  expect(said()).toEqual(["yes", "no"]);
 });

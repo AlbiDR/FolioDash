@@ -269,10 +269,10 @@ One row is a source template; a fund-link template can render many controls. All
 | 121633555fe8-1 | [holdings-search.tsx:75](../../src/interfaces/web/features/overview/holdings-search.tsx#L75) | button / action | Clear search | SOURCE CLASSIFIED; STATES OPEN |
 | 06622de7eb36-1 | [month-change-rows.tsx:19](../../src/interfaces/web/features/overview/month-change-rows.tsx#L19) | a / action | {'${change.label}, open report'} | SOURCE CLASSIFIED; STATES OPEN |
 | f76053949192-1 | [month-change-rows.tsx:95](../../src/interfaces/web/features/overview/month-change-rows.tsx#L95) | a / action | month-fund | SOURCE CLASSIFIED; STATES OPEN |
-| 3a1966c1235b-1 | [overview-view.tsx:156](../../src/interfaces/web/features/overview/overview-view.tsx#L156) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 3a1966c1235b-1 | [overview-view.tsx:160](../../src/interfaces/web/features/overview/overview-view.tsx#L160) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 58283e724fb1-1 | [month-steps.tsx:39](../../src/interfaces/web/features/overview/reports/month-steps.tsx#L39) | button / action | page-nav-item | SOURCE CLASSIFIED; STATES OPEN |
 | c6f9078234b5-1 | [month-steps.tsx:73](../../src/interfaces/web/features/overview/reports/month-steps.tsx#L73) | button / action | {'page-nav-item month-step ${props.later === true ? "next" : "previous"}'} | SOURCE CLASSIFIED; STATES OPEN |
-| 58252e856619-1 | [returns-card.tsx:61](../../src/interfaces/web/features/overview/returns-card.tsx#L61) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 58252e856619-1 | [returns-card.tsx:65](../../src/interfaces/web/features/overview/returns-card.tsx#L65) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | a99e1aa13b76-1 | [sort-control.tsx:50](../../src/interfaces/web/features/overview/sort-control.tsx#L50) | select / field | {id} | SOURCE CLASSIFIED; STATES OPEN |
 | 62e9b24aced7-1 | [statement-history.tsx:153](../../src/interfaces/web/features/overview/statements/statement-history.tsx#L153) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 1bd56d689e61-1 | [amount-field.tsx:107](../../src/interfaces/web/presentation/amount-field.tsx#L107) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

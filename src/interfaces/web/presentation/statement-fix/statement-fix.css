@@ -51,7 +51,7 @@
   }
   /* The fields keep their width while their column changes, so no words in them break anew on the way. */
   .detail-dialog-body:has(> .statement-fix) {
-    container-type: inline-size;
+    container: statement-fix / inline-size;
   }
   .statement-fix > .statement-fix-end {
     grid-column: 2;

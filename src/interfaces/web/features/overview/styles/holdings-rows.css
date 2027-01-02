@@ -1,6 +1,6 @@
 /* ---------- Holdings: a card per fund ---------- */
 .portfolio-holdings {
-  container: holdings / inline-size;
+  contain: inline-size; /* it says its own widths (use-room.ts) */
   align-self: start;
 }
 /* What leaves the list is placed in the card while it fades. */
@@ -16,17 +16,17 @@
 }
 /* The card is the container, and its inside is as wide as the list, so the search goes at the very width where the funds
  * (19rem each) get one more column than the last one that has a search (holdings-search.tsx). */
-@container holdings (min-width: 38.75rem) {
+@container style(--holdings-from-620: yes) {
   .fund-search-to-1 {
     display: none;
   }
 }
-@container holdings (min-width: 58.5rem) {
+@container style(--holdings-from-936: yes) {
   .fund-search-to-2 {
     display: none;
   }
 }
-@container holdings (min-width: 78.25rem) {
+@container style(--holdings-from-1252: yes) {
   .fund-search-to-3 {
     display: none;
   }
@@ -60,7 +60,7 @@
   inset: calc((2.25rem - var(--touch-target)) / 2) 0;
 }
 /* Whose funds these are matters more than the words of the tools: those are short first, both at one width. */
-@container holdings (max-width: 32rem) {
+@container not style(--holdings-from-513: yes) {
   .portfolio-holdings .holdings-tools > .fix-start {
     inline-size: 4.5rem;
   }
@@ -69,7 +69,7 @@
   }
 }
 /* On the narrowest phones the tools stand closer, so the month stays in the title. */
-@container holdings (max-width: 19.25rem) {
+@container not style(--holdings-from-309: yes) {
   .month-funds-card .holdings-tools {
     gap: var(--space-1);
   }
@@ -81,7 +81,7 @@
     --length-stage: shortest;
   }
 }
-@container holdings (max-width: 16.75rem) {
+@container not style(--holdings-from-269: yes) {
   .portfolio-holdings .fund-lines {
     grid-template-columns: minmax(0, 1fr) minmax(4.5rem, max-content) minmax(3.25rem, max-content);
     font-size: var(--text-caption);

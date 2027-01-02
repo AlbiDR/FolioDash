@@ -21,7 +21,7 @@
 /* The figures over a chart (portfolio-mobile-redesign.md, Performance): each line's key and name over its latest amount.
  * Every amount is one size; net invested, the dashed line, is told apart by its gray. */
 .chart-readout {
-  container-type: inline-size;
+  container: chart-readout / inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

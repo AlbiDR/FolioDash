@@ -1,7 +1,7 @@
 // The window widths the interface may answer to (docs/design/ui-system.md, UI-40): a media query on the window's width is
 // written as one of the queries of the named list, in a stylesheet and in a script. Pure functions; style.ts runs them.
 
-import { WINDOW_WIDTHS } from "../../../src/interfaces/web/shared/ui/window/window-widths.ts";
+import { WINDOW_WIDTHS } from "../../../../src/interfaces/web/shared/ui/window/window-widths.ts";
 
 /** Where the list itself is written. */
 export const WINDOW_WIDTHS_FILE = "src/interfaces/web/shared/ui/window/window-widths.ts";

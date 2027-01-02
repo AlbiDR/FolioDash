@@ -15,6 +15,10 @@ import type { OverviewFund } from "./model/overview-model";
 import { type ShareSegment, shareSegments } from "./model/share-segments";
 import { type SortChoice, SortControl } from "./sort-control";
 import { useHoldingsMotion } from "./use-holdings-motion";
+import { useRoom } from "../../shared/ui/window/use-room";
+
+/** Where the card changes its layout, in pixels at the usual text size (holdings-rows.css). */
+const WIDTHS = [269, 309, 513, 620, 936, 1252] as const;
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -102,6 +106,7 @@ export function HoldingsCard(props: {
   const earlier = query === "" ? folded : [];
   const nothingFound = query !== "" && listed.length === 0;
   const card = useRef<HTMLElement>(null);
+  useRoom(card, "holdings", WIDTHS);
   const pointAt = useRef<PointAt>(() => undefined);
   const point: PointAt = (isin) => {
     pointAt.current(isin);

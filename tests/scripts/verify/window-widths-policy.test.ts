@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { WINDOW_WIDTHS_FILE, windowWidthProblems } from "../../../scripts/verify/code/window-widths-policy";
+import { WINDOW_WIDTHS_FILE, windowWidthProblems } from "../../../scripts/verify/code/widths/window-widths-policy";
 import { WINDOW_WIDTHS } from "../../../src/interfaces/web/shared/ui/window/window-widths";
 
 const check = (text: string, path = "src/interfaces/web/features/x/x.css"): number =>

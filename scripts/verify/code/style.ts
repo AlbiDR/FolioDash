@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { MOTION_OWNER_RECORD, motionOwnerProblems } from "./motion-owners.ts";
 import { retiredMotionNames, scriptViolations, styleViolations, TOKEN_FILES, tokenDrift } from "./style-policy.ts";
-import { windowWidthProblems, WINDOW_WIDTHS_FILE } from "./window-widths-policy.ts";
+import { roomWidthProblems, sizeContainerProblems } from "./widths/room-policy.ts";
+import { windowWidthProblems, WINDOW_WIDTHS_FILE } from "./widths/window-widths-policy.ts";
 import { trackedFiles } from "../../lib/tracked-files.ts";
 
 const tracked = trackedFiles().filter((file) => file.startsWith("src/"));
@@ -55,10 +56,16 @@ if (unowned.length > 0) {
 const widths = windowWidthProblems([...stylesheets, ...pageStyles, ...scripts]);
 if (widths.length > 0) {
   console.error(
-    `Window width check failed: ${String(widths.length)} media queries use a width that is not on the list. Use a query of ${WINDOW_WIDTHS_FILE}, by its name in a script, or @container for the width of the part itself (docs/design/ui-system.md, UI-40).\n${widths.join("\n")}`,
+    `Window width check failed: ${String(widths.length)} media queries use a width that is not on the list. Use a query of ${WINDOW_WIDTHS_FILE}, by its name in a script, or useRoom or @container for the width of the part itself (docs/design/ui-system.md, UI-40).\n${widths.join("\n")}`,
   );
 }
-if (breaches.length > 0 || unowned.length > 0 || widths.length > 0) process.exit(1);
+const rooms = [...sizeContainerProblems(stylesheets), ...roomWidthProblems(stylesheets, scripts)];
+if (rooms.length > 0) {
+  console.error(
+    `Part width check failed: ${String(rooms.length)} problems. A page or a long list says its width with useRoom (src/interfaces/web/shared/ui/window/use-room.ts), and its stylesheet asks for the same widths. Only a part that stays small is a size container, and then it has a name on the list of scripts/verify/code/widths/room-policy.ts (docs/design/ui-system.md, UI-40).\n${rooms.join("\n")}`,
+  );
+}
+if (breaches.length > 0 || unowned.length > 0 || widths.length > 0 || rooms.length > 0) process.exit(1);
 console.log(
   `Style check passed: ${String(stylesheets.length)} stylesheets and ${String(scripts.length)} scripts, no breach of UXC-12; every motion stylesheet and page style has one owner, and every window width is on the list.`,
 );

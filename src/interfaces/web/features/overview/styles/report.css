@@ -33,12 +33,12 @@
 }
 
 /* ---------- One month: where it ended, what changed, which funds did it ---------- */
-@container portfolio-dashboard (max-width: 69.999rem) {
+@container not style(--portfolio-from-1120: yes) {
   .report > .report-change {
     grid-column: 1 / -1;
   }
 }
-@container portfolio-dashboard (min-width: 70rem) {
+@container style(--portfolio-from-1120: yes) {
   .report > .report-change {
     grid-area: 1 / 5 / auto / -1;
   }
@@ -145,7 +145,7 @@
     --length-stage: shorter;
   }
 }
-@container portfolio-dashboard (max-width: 20rem) {
+@container not style(--portfolio-from-321: yes) {
   .report .largest-moves {
     --length-stage: shortest;
   }
@@ -174,7 +174,7 @@
   order: 0;
 }
 /* The names turn one step smaller a little sooner than on Portfolio, so that no month is shortened only to grow back. */
-@container portfolio-dashboard (max-width: 22.3rem) {
+@container not style(--portfolio-from-357: yes) {
   .page-nav .page-nav-track:has(.month-steps) {
     --option-text: var(--text-caption);
   }

@@ -39,19 +39,19 @@
  * surfaces, so it is the only safe condition for the wide composition.
  */
 .portfolio-dashboard {
-  container: portfolio-dashboard / inline-size;
+  contain: inline-size; /* it says its own widths (use-room.ts) */
 }
 
 /* Override the shared viewport-based cell spans whenever the shell leaves the
  * dashboard below its own wide threshold. */
-@container portfolio-dashboard (max-width: 69.999rem) {
+@container not style(--portfolio-from-1120: yes) {
   .portfolio-dashboard > .hero.cell-4,
   .portfolio-dashboard > .portfolio-trend.cell-8 {
     grid-column: 1 / -1;
   }
 }
 
-@container portfolio-dashboard (min-width: 70rem) {
+@container style(--portfolio-from-1120: yes) {
   /* The figures card needs less width than a chart, so it takes four of the twelve columns and the chart beside it
    * eight (owner, 2026-12-20). */
   .portfolio-dashboard > .hero {
