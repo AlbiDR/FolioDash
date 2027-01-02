@@ -335,7 +335,7 @@ export function components() {
   set("Sidebar", ["Portfolio", "Reports", ...bars.slice(1), "Reports folded", "Reports over the page"].map((name) => {
     const folded = name === "Reports folded", over = name === "Reports over the page", current = folded || over ? "Reports" : name;
     const sb = frame(null, { name: "Current=" + name, w: 208, h: 900, layout: "v", gap: "space/2", pad: "space/3", ...glass, ...(over ? { fill: "color/surface", depth: "float" } : {}) });
-    const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2", pad: ["space/0", "space/1", "space/3", "space/2-5"] });
+    const brand = frame(sb, { name: "Brand", layout: "h", main: over ? "min" : "center", gap: "space/2", pad: ["space/0", over ? "space/1" : "space/0", "space/3", over ? "space/2" : "space/0"] });
     brandMark(brand);
     if (over) { // the name gives its place to the button that keeps the sidebar
       frame(brand, { name: "Room", layout: "h", h: 24 });

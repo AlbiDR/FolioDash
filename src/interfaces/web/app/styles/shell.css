@@ -274,8 +274,9 @@ a[class]:not(.privacy-link):focus-visible {
   .main-nav .brand {
     display: flex;
     align-items: center;
+    justify-content: safe center; /* mark and name as one, in the middle of the sidebar */
     gap: var(--space-2);
-    padding: 0 0 calc(var(--space-4) + var(--space-1)) var(--space-2-5);
+    padding: 0 0 calc(var(--space-4) + var(--space-1));
     font-size: var(--text-title);
     font-weight: var(--weight-semibold);
   }

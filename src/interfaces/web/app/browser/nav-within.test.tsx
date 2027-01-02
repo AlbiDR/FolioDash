@@ -107,6 +107,14 @@ it("lists Reports again on the way to it, and marks Portfolio when it is folded 
   expect(chevron?.left).toBeGreaterThanOrEqual((word?.right ?? Infinity) + 4);
 });
 
+it("stands the mark and the name together in the middle of the sidebar", async () => {
+  await show("overview", true);
+  const box = (selector: string): DOMRect => host.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+  const [nav, mark, name] = [box(".main-nav"), box(".brand-mark"), box(".brand-name")];
+  expect(name.width).toBeGreaterThan(0);
+  expect(Math.abs(mark.left - nav.left - (nav.right - name.right))).toBeLessThanOrEqual(1);
+});
+
 describe("a hidden sidebar", () => {
   let nav: HTMLElement;
   let edge: HTMLElement;
