@@ -132,3 +132,19 @@ it("does not let what had arrived arrive again when it is drawn again", async ()
   await frames(2);
   expect(getComputedStyle(bar).opacity).toBe("1");
 });
+
+it("leaves nothing on a part when the window changes again while parts are still coming back", async () => {
+  const more = Array.from({ length: 30 }, () => card(50));
+  host.querySelector(".dash")?.append(...more);
+  const parts = [unseen, ...more];
+  const waits = (): number => parts.filter((part) => part.hasAttribute("data-waiting")).length;
+  resizeTo(900);
+  while (waits() === parts.length) await frames(1);
+  expect(waits()).toBeGreaterThan(0);
+  resizeTo(800);
+  await vi.waitFor(() => {
+    expect(waits()).toBe(0);
+  });
+  expect(parts.map(wide)).toEqual(parts.map(() => 800));
+  expect(parts.filter((part) => part.style.contain !== "")).toEqual([]);
+});

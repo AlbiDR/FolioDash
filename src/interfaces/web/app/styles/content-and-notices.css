@@ -41,8 +41,8 @@
   position: absolute;
   z-index: -1;
   inset-block: calc(-1 * var(--bar-rim)) calc(-1 * (var(--bar-rim) + var(--bar-share-room) * var(--bar-share)));
-  inset-inline: 0;
-  inline-size: min(100%, 25rem); /* 8px around the track's 24rem, as above and below it */
+  inset-inline: calc(-1 * var(--bar-rim));
+  inline-size: min(100% + 2 * var(--bar-rim), 29rem); /* 8px around the track's 28rem, as above and below it */
   margin-inline: auto;
   border-radius: var(--shape-lg);
   opacity: 0;
@@ -56,8 +56,10 @@ html:has(.page-nav) {
   --section-nav-top: calc(var(--header-clearance, 0px) + var(--space-2) + var(--space-1));
   scroll-padding-top: calc(var(--section-nav-top) + var(--touch-target) + var(--space-4));
 }
+/* One width at every size of the window: as wide as the page's cards on a phone, and no wider than this. Two widths, one on
+ * each side of 47.5rem, made it snap between all of the page and half of it while a window was resized. */
 .page-nav-track {
-  width: min(24rem, 100%);
+  width: min(28rem, 100%);
   margin-inline: auto;
 }
 
@@ -66,13 +68,6 @@ html:has(.page-nav) {
  * bar floats over the other end. How the surface comes out of the track is in shared/ui/motion/state-navigation.css. Kept
  * here rather than in phone.css, which loads before this sheet. */
 @media (max-width: 47.5rem) {
-  .page-nav::before {
-    inset-inline: calc(-1 * var(--bar-rim));
-    inline-size: auto;
-  }
-  .page-nav-track {
-    width: auto;
-  }
   html:has(.page-nav) {
     --section-nav-top: calc(env(safe-area-inset-top, 0px) + var(--space-2) + var(--space-1));
   }

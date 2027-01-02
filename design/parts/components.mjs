@@ -83,7 +83,7 @@ export function components() {
   };
   const track = (name, ...how) => single(name, trackOf(name, ...how));
   const SECTIONS = ["Performance", "Holdings", "Trends"];
-  set("Section tabs", SECTIONS.map((section, i) => trackOf("Chosen=" + section, SECTIONS, i, "Tab", 384)), 1); // wide enough that the longest name has the room the others have
+  set("Section tabs", SECTIONS.map((section, i) => trackOf("Chosen=" + section, SECTIONS, i, "Tab", 448)), 1); // wide enough that the longest name has the room the others have
   // the period in its two lengths: each whole name is as wide as its words, the letters share the width
   const short = trackOf("Words=Short", ["1W", "2W", "1M", "3M", "6M", "YtD", "1Y", "3Y", "All"], 8, "Small", 332);
   const long = frame(null, { name: "Words=Long", sizingH: "hug", h: 44, layout: "h", pad: "space/1", radius: "shape/md", ...well });

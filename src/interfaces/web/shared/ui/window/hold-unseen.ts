@@ -27,7 +27,9 @@ function farBelow(): readonly { readonly part: HTMLElement; readonly box: DOMRec
   const line = window.innerHeight + NEAR;
   const found: { part: HTMLElement; box: DOMRect }[] = [];
   for (const part of document.querySelectorAll<HTMLElement>(PARTS)) {
-    if (part.matches(".dash") || part.parentElement?.closest("[data-waiting]") != null) continue;
+    // One that still waits, from a change just before this one, goes on waiting: held again, it would take the size it
+    // was given for its own, and keep it.
+    if (part.matches(".dash") || part.closest("[data-waiting]") !== null) continue;
     const last = found.at(-1);
     if (last?.part.contains(part) === true) continue;
     const box = part.getBoundingClientRect();
