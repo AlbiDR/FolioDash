@@ -183,3 +183,30 @@ it.each(["", "percentage"])(
     }
   },
 );
+
+it.each([288, 303, 328, 343, 358, 398, 700, 788])(
+  "ends every figure of a year on one edge, fund names whole, at %i wide",
+  async (width) => {
+    await show(width);
+    const edge = (selector: string): number[] => [
+      ...new Set(
+        all(selector)
+          .filter(seen)
+          .map((figure) => Math.round(figure.getBoundingClientRect().right)),
+      ),
+    ];
+    const [value, ...others] = edge(".report-row .list-row-figure");
+    expect(others).toEqual([]);
+    // Beside the month its funds have a column of their own.
+    const shared = [
+      ".report-year-result",
+      ".report-row-gain[data-chosen]",
+      width < 760 ? ".report-row-funds .quiet-pair" : "",
+    ];
+    for (const selector of shared.filter((each) => each !== "")) expect(edge(selector), selector).toEqual([value]);
+    const names = all(".largest-move .length-stages-last").filter((name) => name.clientWidth > 2);
+    expect(names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.dataset["words"])).toEqual(
+      [],
+    );
+  },
+);

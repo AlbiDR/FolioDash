@@ -13,7 +13,7 @@ const WORDS: Readonly<Record<Reading, (fund: string) => StagedWords>> = {
   amount: (fund) => [`Largest amount: ${fund}`, `Largest €: ${fund}`, `€: ${fund}`],
   percentage: (fund) => [`Largest percentage: ${fund}`, `Largest %: ${fund}`, `%: ${fund}`],
   // shared-allow money-in-stages: the sign names the unit, and both figures are drawn whole beside the words
-  both: (fund) => [`Largest: ${fund}`, `Largest: ${fund}`, `€ %: ${fund}`],
+  both: (fund) => [`Largest: ${fund}`, `Largest: ${fund}`, `€%: ${fund}`],
 };
 
 /**

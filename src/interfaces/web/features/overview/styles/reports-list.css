@@ -158,24 +158,41 @@
     --length-stage: shortest;
   }
 }
-/* On the narrowest phone the quiet line takes the room under the chevron too, before a fund's name is cut. */
 /* The columns are the first to need the short words, so no narrower page goes back to the long ones. */
-@container reports (max-width: 25.4rem) {
-  .report-row-funds {
-    grid-column-end: -1;
-  }
-}
 @container reports (max-width: 82rem) {
   .report-row-funds {
     --length-stage: shorter;
   }
 }
-@container reports (max-width: 20rem) {
+@container reports (max-width: 20.499rem) {
   .report-row-funds {
     --length-stage: shortest;
   }
   .report-row-funds .quiet-pair {
     min-width: 7rem;
+  }
+}
+/* Every figure of a year ends on one edge, the year's own too, and only the chevron stands past it. A small phone needs that
+ * room for the names of the funds, so there the row opens its report without one. */
+@container reports (max-width: 71.499rem) {
+  .report-year-result {
+    margin-inline-end: var(--chevron-room, 1.5rem);
+  }
+}
+@container reports (min-width: 47.5rem) {
+  .report-year {
+    --chevron-room: 2rem;
+  }
+}
+@container reports (max-width: 21.999rem) {
+  .report-year {
+    --chevron-room: 0px;
+  }
+  .shell .report-row > .list-row.list-row-opens {
+    grid-template-columns: [words] minmax(0, 1fr) [figure] minmax(9.75rem, auto) [figure-end end];
+  }
+  .report-row > .list-row > svg {
+    display: none;
   }
 }
 @container reports (max-width: 21.5rem) {
@@ -267,7 +284,7 @@
 @container reports (min-width: 47.5rem) and (max-width: 71.499rem) {
   .shell .reports-all .report-row > .list-row.list-row-opens {
     grid-template-columns:
-      [words] minmax(11.75rem, 1fr) [funds] minmax(20rem, 1.2fr)
+      [words] minmax(11.75rem, 1fr) [funds] minmax(19.5rem, 1.2fr)
       [figure] minmax(10.25rem, 1fr) [figure-end end] auto;
     column-gap: var(--space-3);
   }

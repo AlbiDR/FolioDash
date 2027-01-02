@@ -67,6 +67,7 @@ export function monthsCard(parent, { title, subtitle, result, rows, layout = "na
   if (result) {
     const pair = frame(head, { name: "Result", layout: "h", gap: "space/2", sizingH: "hug" }), tone = result[0] < 0 ? "color/loss" : "color/gain";
     text(pair, hidden ? D.hide(result[0]) : D.eur(result[0], true), "lead/semibold", tone); text(pair, D.pct(result[1]), "lead/semibold", tone);
+    if (layout !== "wide") frame(pair, { name: "Arrow's room", w: layout === "narrow" ? 16 : 24, h: 16 }); // one right edge for every figure of the year
   }
   const list = frame(s, { name: "Months", layout: "v", gap: "space/0" });
   const rule = () => rect(frame(list, { name: "Rule", layout: "v", pad: ["space/0", "space/2"] }), { name: "Divider", fill: "edge/divider", w: 320, h: 1, sizingH: "fill" });

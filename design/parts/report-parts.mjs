@@ -63,19 +63,19 @@ export function reportParts() {
   };
   const value = (parent, style) => put("Value", text(frame(parent, { name: "Value line", layout: "h", sizingH: "hug", pad: ["space/0", "space/1"] }), "115˙461,89€", style, "color/text", { name: "Value" }));
   const row = (layout, running, state) => {
-    const f = control(null, "flat", state, { name: `Layout=${layout}, Running=${running}, Interaction=${state}`, w: ROW[layout], layout: layout === "Narrow" ? "v" : "h", gap: layout === "Narrow" ? "space/1" : layout === "Middle" ? "space/2-5" : "space/2", pad: ["space/2-5", "space/2"], cross: "min", radius: "shape/md" });
+    const f = control(null, "flat", state, { name: `Layout=${layout}, Running=${running}, Interaction=${state}`, w: ROW[layout], layout: "h", gap: layout === "Narrow" ? "space/1" : layout === "Middle" ? "space/2-5" : "space/2", pad: ["space/2-5", "space/2"], cross: layout === "Narrow" ? "center" : "min", radius: "shape/md" });
     if (running === "Yes") add("node.set", { ids: [ref(f)], stroke: { $var: "color/muted" }, strokeWeight: 1.5, strokeAlign: "inside" });
     const arrow = (p) => { const box = frame(p, { name: "Opens", w: 16, h: 40, ...centered }); icon(box, "chevron", "size/icon-small", "color/muted"); };
     const column = (name, w, o = {}) => frame(f, { name, layout: "v", sizingH: "fixed", w, gap: "space/1", ...o });
     const named = (p, s) => put("Gain name", text(p, s, "caption/regular", "color/muted", { name: "Which figure" }));
     if (layout === "Narrow") {
-      const top = frame(f, { name: "Month", layout: "h", gap: "space/1", cross: "center" }), left = frame(top, { name: "Words", layout: "v", gap: "space/1" });
+      const body = frame(f, { name: "All but the arrow", layout: "v", gap: "space/1" }), top = frame(body, { name: "Month", layout: "h", gap: "space/1", cross: "center" }), left = frame(top, { name: "Words", layout: "v", gap: "space/1" });
       words(frame(left, { name: "Month and kind", layout: "h", gap: "space/2", cross: "baseline", h: 20 }), layout);
       named(left, "Month on month");
       const right = frame(top, { name: "Figures", layout: "v", sizingH: "hug", gap: "space/1", cross: "max" });
       value(right, "body/semibold"); gain(right);
-      arrow(top);
-      moves(f);
+      moves(body, { pad: ["space/0", "space/1", "space/0", "space/0"] }); // its figures end where the month's do
+      arrow(f);
       return f;
     }
     if (layout === "Middle") {
