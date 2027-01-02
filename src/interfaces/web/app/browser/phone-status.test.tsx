@@ -15,6 +15,7 @@ import "../../shared/ui/motion/layers.css";
 import "../../shared/ui/control-feedback.css";
 import type { SessionState } from "../../../../applications/session/session-model";
 import type { usePageMotion } from "../../shared/ui/use-page-motion";
+import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import { AppTopbar } from "../app-chrome";
 import { type StagedWords, stagesOf } from "../../shared/ui/words/length-stages";
 import type { Session } from "../session/session";
@@ -43,28 +44,28 @@ function draw(title: StagedWords, source: StagedWords | null, leaveDemo: (() => 
   render(
     <div class="content">
       <div class="content-inner">
-        <AppTopbar
-          header={createRef<HTMLElement>()}
-          wide={false}
-          route={{ name: "checkpoints" }}
-          pageTitle={title}
-          back={{ label: "Back to Portfolio", to: "#overview" }}
-          data={
-            {
-              mode: "signed-in",
-              connection: source === TAP ? "waiting" : "connected",
-            } as unknown as SessionState
-          }
-          source={source}
-          reviewLocked={false}
-          session={{ reconnect } as unknown as Session}
-          hidden={false}
-          setHidden={() => undefined}
-          pageMotion={{ finish: () => undefined } as unknown as ReturnType<typeof usePageMotion>}
-          updateReady={false}
-          updatedTo={null}
-          leaveDemo={leaveDemo}
-        />
+        <PrivacyProvider hidden={false}>
+          <AppTopbar
+            header={createRef<HTMLElement>()}
+            wide={false}
+            route={{ name: "checkpoints" }}
+            pageTitle={title}
+            back={{ label: "Back to Portfolio", to: "#overview" }}
+            data={
+              {
+                mode: "signed-in",
+                connection: source === TAP ? "waiting" : "connected",
+              } as unknown as SessionState
+            }
+            source={source}
+            reviewLocked={false}
+            session={{ reconnect } as unknown as Session}
+            pageMotion={{ finish: () => undefined } as unknown as ReturnType<typeof usePageMotion>}
+            updateReady={false}
+            updatedTo={null}
+            leaveDemo={leaveDemo}
+          />
+        </PrivacyProvider>
       </div>
     </div>,
     host,

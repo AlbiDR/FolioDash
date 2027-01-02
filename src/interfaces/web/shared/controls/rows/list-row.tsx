@@ -99,7 +99,7 @@ export function ListGroup(props: {
 }): JSX.Element {
   return (
     <section
-      class={props.rows === undefined ? "list-group" : "list-group list-group-long"}
+      class={props.rows === undefined ? "list-group" : "list-group list-group-long drawn-in-sight"}
       style={props.rows === undefined ? undefined : { "--rows": String(props.rows) }}
       aria-label={fullWords(props.title)}
     >

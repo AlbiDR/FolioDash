@@ -83,7 +83,24 @@ export function surveyStates({ call, evaluate, evaluateWith, waitFor }: LocalBro
     );
     return shown && gone;
   };
+  /**
+   * The states are forced on every control at once, also on those below the window. A long list leaves its blocks out of
+   * sight undrawn (list-row.css), and nothing moves in them until they come into sight, so they are drawn while they are
+   * inspected: every row is held to the same feedback as one a person has scrolled to.
+   */
+  const drawBlocks = (drawn: boolean): Promise<unknown> =>
+    evaluate(
+      `document.querySelectorAll('.drawn-in-sight').forEach(block=>{block.style.contentVisibility='${drawn ? "visible" : ""}'})`,
+    );
   const survey = async (state: string): Promise<void> => {
+    await drawBlocks(true);
+    try {
+      await inspect(state);
+    } finally {
+      await drawBlocks(false);
+    }
+  };
+  const inspect = async (state: string): Promise<void> => {
     const previousProblems = problems.length;
     // Owner journeys intentionally focus the active period and Undo. CSS state sampling must
     // start unfocused; otherwise applying focus again tests an already-active state.

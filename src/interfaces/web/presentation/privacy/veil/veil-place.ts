@@ -11,6 +11,26 @@ export interface Place {
   readonly top: number;
 }
 
+/** The blocks that are left undrawn out of sight (list-row.css), each with whether it is: read once for all its amounts. */
+const blocks = new Map<Element, boolean>();
+
+/** Whether an amount stands in a block out of sight. Reading the amount itself would make the browser lay that block out. */
+function inFarBlock(element: Element): boolean {
+  const block = element.closest(".drawn-in-sight");
+  if (block === null) return false;
+  const known = blocks.get(block);
+  if (known !== undefined) return known;
+  const { top, bottom } = block.getBoundingClientRect();
+  const far = bottom <= 0 || top >= window.innerHeight;
+  blocks.set(block, far);
+  return far;
+}
+
+/** Forgets where the blocks stood, once every amount of a press has been read. */
+export function forgetBlocks(): void {
+  blocks.clear();
+}
+
 /** Whether a figure can be seen: inside the window and inside every ancestor that clips it sideways, such as a table. */
 function inView(element: Element, bounds: DOMRect): boolean {
   if (bounds.width === 0 || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return false;
@@ -80,6 +100,7 @@ function inkStyle(style: CSSStyleDeclaration): InkStyle {
 
 /** Reads the place of an amount, or null when nobody can see it, so it simply changes. */
 export function placeOf(element: HTMLElement, hidden: boolean): Place | null {
+  if (inFarBlock(element)) return null;
   const bounds = element.getBoundingClientRect();
   if (!inView(element, bounds)) return null;
   const style = getComputedStyle(element);

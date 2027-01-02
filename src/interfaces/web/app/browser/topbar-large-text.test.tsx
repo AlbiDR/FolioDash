@@ -13,6 +13,7 @@ import "../styles/choices-and-files.css";
 import "../styles/phone.css";
 import type { SessionState } from "../../../../applications/session/session-model";
 import type { usePageMotion } from "../../shared/ui/use-page-motion";
+import { PrivacyProvider } from "../../presentation/privacy/privacy";
 import { AppTopbar } from "../app-chrome";
 import type { Session } from "../session/session";
 
@@ -35,23 +36,23 @@ function draw(status = true): void {
   render(
     <div class="content">
       <div class="content-inner">
-        <AppTopbar
-          header={createRef<HTMLElement>()}
-          wide
-          route={{ name: "checkpoints" }}
-          pageTitle="Checkpoints"
-          back={{ label: "Back to Portfolio", to: "#overview" }}
-          data={{ mode: "signed-in", connection: "connected" } as unknown as SessionState}
-          source={status ? ["Sheet needs attention", "Needs attention"] : null}
-          reviewLocked={false}
-          session={{} as unknown as Session}
-          hidden={false}
-          setHidden={() => undefined}
-          pageMotion={{ finish: () => undefined } as unknown as ReturnType<typeof usePageMotion>}
-          updateReady={false}
-          updatedTo={null}
-          leaveDemo={null}
-        />
+        <PrivacyProvider hidden={false}>
+          <AppTopbar
+            header={createRef<HTMLElement>()}
+            wide
+            route={{ name: "checkpoints" }}
+            pageTitle="Checkpoints"
+            back={{ label: "Back to Portfolio", to: "#overview" }}
+            data={{ mode: "signed-in", connection: "connected" } as unknown as SessionState}
+            source={status ? ["Sheet needs attention", "Needs attention"] : null}
+            reviewLocked={false}
+            session={{} as unknown as Session}
+            pageMotion={{ finish: () => undefined } as unknown as ReturnType<typeof usePageMotion>}
+            updateReady={false}
+            updatedTo={null}
+            leaveDemo={null}
+          />
+        </PrivacyProvider>
       </div>
     </div>,
     host,

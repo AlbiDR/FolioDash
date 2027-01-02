@@ -16,6 +16,13 @@ const WORDS: Readonly<Record<Reading, (fund: string) => StagedWords>> = {
   both: (fund) => [`Largest: ${fund}`, `Largest: ${fund}`, `€%: ${fund}`],
 };
 
+/** How many lines `LargestMoves` takes for a month. */
+export function moveLines(month: OverviewMonth): number {
+  const { amount, percentage } = largestMoves(month);
+  if (amount === null) return 0;
+  return percentage === null || amount.isin === percentage.isin ? 1 : 2;
+}
+
 /**
  * The fund that moved the portfolio most in a month and the one that moved most itself, each with its amount and its
  * percentage; one line where one fund leads by both. The reading a list is ordered by comes forward.

@@ -1,7 +1,7 @@
 // First, as in the app: it changes how the page is rendered.
 import "preact/compat";
 import { render } from "preact";
-import { afterEach, beforeAll, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { settle } from "../../../../../../../tests/fixtures/saves/screen";
 import { demoLedger } from "../../../../app/demo/demo-portfolio";
 import { overviewFromLedger } from "../../../../app/session/overview-from-ledger";
@@ -273,9 +273,56 @@ it.each([390, 820, 1300])("puts the year's own money and change with its head at
     // With room they share the line of what the year covers; on a phone they stand under it.
     if (width > 800) expect(Math.abs(covers.top + covers.bottom - totals.top - totals.bottom)).toBeLessThan(4);
     else expect(totals.top).toBeGreaterThanOrEqual(covers.bottom);
-    const next = width > 800 ? ".report-columns" : ".list-rows";
+    const next = width > 800 ? ".report-columns" : ".report-row";
     expect(line(year, next).top - totals.bottom).toBeGreaterThanOrEqual(12);
   }
   await show(width, { fund: MODEL.funds[0]?.isin ?? "" });
   expect(all(".report-year dt")[1]?.textContent).toBe("Change in fund value");
+});
+
+it.each([
+  [360, undefined],
+  [390, undefined],
+  [800, undefined],
+  [1200, undefined],
+  [390, "one"],
+  [1200, "one"],
+])("keeps the exact height of a year before it is drawn, at %i wide, for %s fund", async (width, fund) => {
+  await show(width, fund === undefined ? {} : { fund: MODEL.funds[0]?.isin ?? "" });
+  const years = all(".report-year > .list-rows");
+  expect(years.length).toBeGreaterThan(2);
+  const heights = (): number[] => years.map((year) => year.getBoundingClientRect().height);
+  for (const year of years) year.style.contentVisibility = "hidden";
+  const kept = heights();
+  for (const year of years) year.style.contentVisibility = "visible";
+  heights().forEach((height, index) => {
+    expect(Math.abs(height - (kept[index] ?? 0))).toBeLessThan(0.25);
+  });
+});
+
+it("hides every month at once, and reads nothing in a year that is out of sight", async () => {
+  await show(1200);
+  const far = all(".report-year > .list-rows").filter((year) => year.getBoundingClientRect().top >= innerHeight);
+  expect(far.length).toBeGreaterThan(0);
+  const read = vi.spyOn(Element.prototype, "getBoundingClientRect");
+  try {
+    render(
+      <PrivacyProvider hidden>
+        <ReportsView model={MODEL} />
+      </PrivacyProvider>,
+      content,
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    // Unseen amounts are true in the task of the press too: a fast scroll must never find one.
+    for (const amount of all(".report-year .amount")) expect(amount.textContent).not.toMatch(/\d/u);
+    const inside = read.mock.contexts.filter((element) =>
+      far.some((year) => year !== element && year.contains(element as Element)),
+    );
+    expect(inside).toEqual([]);
+    expect(far.flatMap((year) => [...year.querySelectorAll("[data-veiled]")])).toEqual([]);
+    expect(all(".report-year [data-veiled]").length).toBeGreaterThan(0);
+  } finally {
+    read.mockRestore();
+  }
 });

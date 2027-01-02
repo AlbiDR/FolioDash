@@ -111,20 +111,27 @@
   padding-block: var(--space-3) var(--space-2);
 }
 
-/* One group of a long list. Its height is known from its rows before they are drawn, so the page keeps its length and nothing
- * jumps under a scroll: its head and its rows are given the heights the room is counted with, a hair over what their words
- * take, because each browser rounds those differently. Both are whole pixels at the usual text size: a part of a
- * pixel is rounded for each row and would add up. A list whose rows have another height sets --row-height. An undrawn
- * group clips at its edge, so the edge stands outside the tint and the focus ring of a row. */
-.list-group-long {
-  --head-height: 2.75rem;
-  --row-height: 4.1875rem;
+/* A block of a long list that the browser leaves undrawn while it is out of sight, at the height `--drawn-height` says it
+ * will have. Its text is still there and true. An undrawn block clips at its edge, so the edge stands outside the tint and
+ * the focus ring of a row. Code that reads the page asks the block and not what is in it (veil-place.ts): reading one thing
+ * inside makes the browser lay all of it out. */
+.drawn-in-sight {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto calc(var(--head-height) + var(--rows) * var(--row-height));
+  contain-intrinsic-block-size: auto var(--drawn-height);
   margin-inline: calc(-1 * var(--space-3));
   margin-block-end: calc(-1 * var(--space-1));
   padding-inline: var(--space-3);
   padding-block-end: var(--space-1);
+}
+
+/* One group of a long list. Its height is known from its rows before they are drawn, so the page keeps its length and nothing
+ * jumps under a scroll: its head and its rows are given the heights the room is counted with, a hair over what their words
+ * take, because each browser rounds those differently. Both are whole pixels at the usual text size: a part of a
+ * pixel is rounded for each row and would add up. A list whose rows have another height sets --row-height. */
+.list-group-long {
+  --head-height: 2.75rem;
+  --row-height: 4.1875rem;
+  --drawn-height: calc(var(--head-height) + var(--rows) * var(--row-height));
 }
 .list-group-long > .list-group-head {
   min-height: var(--head-height);

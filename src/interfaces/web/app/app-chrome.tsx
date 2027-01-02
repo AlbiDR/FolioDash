@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { sheetsToSettle } from "../../../applications/session/sheets-model";
 import type { ConnectOutcome, SessionState } from "../../../applications/session/session-model";
 import { DemoNotice } from "../features/account/demo-notice";
-import { PrivacyToggle } from "../presentation/privacy/privacy";
+import { PrivacyToggle, usePrivacy, useSetPrivacy } from "../presentation/privacy/privacy";
 import { ShowWhen } from "../shared/ui/show-when";
 import { AppUpdateNotices } from "./app-update-notices";
 import { useWindowWidth } from "../shared/ui/window/use-window-width";
@@ -175,8 +175,6 @@ export function AppTopbar(props: {
   source: StagedWords | null;
   reviewLocked: boolean;
   session: Session;
-  hidden: boolean;
-  setHidden: (hidden: boolean) => void;
   pageMotion: ReturnType<typeof usePageMotion>;
   updateReady: boolean;
   updatedTo: string | null;
@@ -185,8 +183,7 @@ export function AppTopbar(props: {
 }): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
   const phone = useWindowWidth("phone", "upTo");
-  const { header, wide, route, pageTitle, back, data, source, session, hidden, setHidden, pageMotion, reviewLocked } =
-    props;
+  const { header, wide, route, pageTitle, back, data, source, session, pageMotion, reviewLocked } = props;
   const { updateReady, updatedTo, leaveDemo } = props;
   return (
     <header
@@ -264,15 +261,23 @@ export function AppTopbar(props: {
         {/* Not on a phone, whose bar has better uses for the room (owner, 2026-12-29): a refresh opens a new version there,
             and one that is ready loads by itself while the app is in the background (platform/update-policy.ts). */}
         {!phone && <UpdateNowButton locked={reviewLocked} ready={updateReady} />}
-        <PrivacyToggle
-          hidden={hidden}
-          onChange={(value) => {
-            pageMotion.finish();
-            setHidden(value);
-          }}
-        />
+        <PrivacyControl pageMotion={pageMotion} />
       </div>
     </header>
+  );
+}
+
+/** The eye follows the choice by itself, so the bar around it is not run again with every press. */
+function PrivacyControl(props: { readonly pageMotion: ReturnType<typeof usePageMotion> }): JSX.Element {
+  const setHidden = useSetPrivacy();
+  return (
+    <PrivacyToggle
+      hidden={usePrivacy()}
+      onChange={(value) => {
+        props.pageMotion.finish();
+        setHidden(value);
+      }}
+    />
   );
 }
 

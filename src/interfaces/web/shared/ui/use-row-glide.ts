@@ -50,11 +50,15 @@ export function useRowGlide(
     glide: createRowGlide(() => root.current, rowSelector, createMotion(), upTo, options),
     key: orderKey,
     columns: options.columns,
+    saysOnly: options.saysOnly,
   }));
   // Read while rendering: the page still shows where the rows that leave stood, whatever has moved them since.
   if (options.leaving !== undefined && state.key !== orderKey)
     state.glide.look(options.columns !== undefined && options.columns === state.columns);
   useLayoutEffect(() => {
+    const onlySays = state.key === orderKey && state.saysOnly !== options.saysOnly;
+    state.saysOnly = options.saysOnly;
+    if (onlySays) return;
     state.key = orderKey;
     state.columns = options.columns;
     state.glide.settle(orderKey);

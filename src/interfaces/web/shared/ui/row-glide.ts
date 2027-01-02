@@ -68,6 +68,9 @@ function arrived(glide: Animation | undefined, duration: number): boolean {
 }
 
 export interface RowGlideOptions {
+  /** A state that changes what the rows say and never where they stand, such as hidden amounts. A render that changes only
+   * this reads no row: reading one that is out of sight makes the browser lay it out. */
+  readonly saysOnly?: boolean;
   /** The duration and the easing, for rows that change together with parts on another clock. */
   readonly clock?: readonly [duration: string, easing: string];
   /** What the rows that are leaving match. They are taken out of the layout and stay where they stood while they fade, so

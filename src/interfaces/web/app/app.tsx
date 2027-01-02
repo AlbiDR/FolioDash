@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { PrivacyProvider, usePrivacyChoice } from "../presentation/privacy/privacy";
+import { PrivacyChoice } from "../presentation/privacy/privacy";
 import { fullWords } from "../shared/ui/words/length-stages";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { usePageMotion } from "../shared/ui/use-page-motion";
@@ -43,8 +43,17 @@ import {
 } from "./app-model";
 import { Notice } from "../shared/controls/notice";
 
-/** The app: joins the session, the address and the page on screen. What each of them does is in a hook or view of its own. */
+/** The app inside its privacy choice, so that hiding the amounts does not run the app again. */
 export function App(): JSX.Element {
+  return (
+    <PrivacyChoice storage={browserPrivacyStorage}>
+      <AppScreen />
+    </PrivacyChoice>
+  );
+}
+
+/** Joins the session, the address and the page on screen. What each of them does is in a hook or view of its own. */
+function AppScreen(): JSX.Element {
   const page = useRef<HTMLElement>(null);
   const pageMotion = usePageMotion(page);
   useFundTitleContinuity();
@@ -109,7 +118,6 @@ export function App(): JSX.Element {
   });
   const update = useAppUpdate(route.name);
 
-  const [hidden, setHidden] = usePrivacyChoice(browserPrivacyStorage);
   // The chart period lasts for the browser session, across pages and reloads, until the person changes it.
   const [range, setRange] = useChartChoice("range", CHART_RANGE_IDS, "All");
   const wide = useWindowWidth("sidebar", "from");
@@ -153,104 +161,94 @@ export function App(): JSX.Element {
   }, [titleWords]);
 
   return (
-    <PrivacyProvider
-      hidden={hidden}
-      onReveal={() => {
-        setHidden(false);
+    <SidebarShell
+      wide={wide}
+      onClickCapture={(event) => {
+        guardLockedLinks(event, lock, route, leave.stopped);
       }}
     >
-      <SidebarShell
-        wide={wide}
-        onClickCapture={(event) => {
-          guardLockedLinks(event, lock, route, leave.stopped);
+      <a
+        class="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
         }}
       >
-        <a
-          class="skip-link"
-          href="#main-content"
-          onClick={(event) => {
-            event.preventDefault();
-            document.getElementById("main-content")?.focus();
-          }}
-        >
-          Skip to content
-        </a>
-        <ShellNav navigation={navigation} wide={wide} current={way.navigationEntry} />
-        <div class="content">
-          <div class="content-inner">
-            {__SYNTHETIC_ACCEPTANCE__ && (
-              <Notice tone="info">
-                <p>
-                  Synthetic acceptance build. Use generated test statements only. Google connection uses a separate test
-                  spreadsheet and device copy.
-                </p>
-              </Notice>
-            )}
-            <AppTopbar
-              header={header}
-              wide={wide}
+        Skip to content
+      </a>
+      <ShellNav navigation={navigation} wide={wide} current={way.navigationEntry} />
+      <div class="content">
+        <div class="content-inner">
+          {__SYNTHETIC_ACCEPTANCE__ && (
+            <Notice tone="info">
+              <p>
+                Synthetic acceptance build. Use generated test statements only. Google connection uses a separate test
+                spreadsheet and device copy.
+              </p>
+            </Notice>
+          )}
+          <AppTopbar
+            header={header}
+            wide={wide}
+            route={route}
+            pageTitle={pageTitle}
+            back={back}
+            data={data}
+            source={source}
+            session={session}
+            pageMotion={pageMotion}
+            reviewLocked={lock !== null}
+            updateReady={update.apply !== null}
+            leaveDemo={inDemo ? demo.leave : null}
+            updatedTo={update.updatedTo}
+          />
+          <AppNotices
+            applyUpdate={update.apply}
+            importLocked={importLocked}
+            expenseLocked={expenseLocked}
+            portfolioScreen={portfolioScreen}
+            route={route}
+            data={data}
+            needsAttention={needsAttention}
+            clientConfigured={clientConfigured}
+            connect={() => session.connect()}
+          />
+          <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
+            <LeaveNotice lock={lock} leave={leave} />
+            <AppPages
               route={route}
-              pageTitle={pageTitle}
-              back={back}
-              data={data}
-              source={source}
               session={session}
-              hidden={hidden}
-              setHidden={setHidden}
-              pageMotion={pageMotion}
-              reviewLocked={lock !== null}
-              updateReady={update.apply !== null}
-              leaveDemo={inDemo ? demo.leave : null}
-              updatedTo={update.updatedTo}
-            />
-            <AppNotices
-              applyUpdate={update.apply}
-              importLocked={importLocked}
-              expenseLocked={expenseLocked}
-              portfolioScreen={portfolioScreen}
-              route={route}
+              demo={demo}
               data={data}
-              needsAttention={needsAttention}
+              expenseData={expenseData}
+              checkpointData={checkpointData}
+              sample={sample}
+              variant={variant}
+              model={model}
+              shownCheckpoints={shownCheckpoints}
+              checkpointMarkers={checkpointMarkers}
+              corrections={corrections}
+              today={today}
+              range={range}
+              setRange={setRange}
+              locks={locks}
               clientConfigured={clientConfigured}
-              connect={() => session.connect()}
+              setClientId={setClientId}
+              handed={handed}
+              onHanded={() => {
+                setHanded(null);
+              }}
+              onBack={lendBack}
             />
-            <main ref={page} id="main-content" aria-labelledby="page-title" tabIndex={-1}>
-              <LeaveNotice lock={lock} leave={leave} />
-              <AppPages
-                route={route}
-                session={session}
-                demo={demo}
-                data={data}
-                expenseData={expenseData}
-                checkpointData={checkpointData}
-                sample={sample}
-                variant={variant}
-                model={model}
-                shownCheckpoints={shownCheckpoints}
-                checkpointMarkers={checkpointMarkers}
-                corrections={corrections}
-                today={today}
-                range={range}
-                setRange={setRange}
-                locks={locks}
-                setHidden={setHidden}
-                clientConfigured={clientConfigured}
-                setClientId={setClientId}
-                handed={handed}
-                onHanded={() => {
-                  setHanded(null);
-                }}
-                onBack={lendBack}
-              />
-            </main>
-            <footer class="shell-footer">
-              <div>
-                <PrivacyLink />
-              </div>
-            </footer>
-          </div>
+          </main>
+          <footer class="shell-footer">
+            <div>
+              <PrivacyLink />
+            </div>
+          </footer>
         </div>
-      </SidebarShell>
-    </PrivacyProvider>
+      </div>
+    </SidebarShell>
   );
 }

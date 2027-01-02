@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { memo } from "preact/compat";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { MONTH_GAIN, ROW_TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../../presentation/figures/gain-names";
 import { SignedPair } from "../../../presentation/figures/signed-figures";
@@ -6,13 +7,12 @@ import { Amount } from "../../../presentation/privacy/privacy";
 import { reportHref } from "../../../presentation/links/report-link";
 import { ListRow } from "../../../shared/controls/rows/list-row";
 import { LengthStages, type StagedWords } from "../../../shared/ui/words/length-stages";
-import { largestMoves } from "../model/reports/largest-moves";
 import type { MonthOrder } from "../model/reports/month-funds";
 import { REPORT_FIGURES } from "../model/reports/report-list";
 import { monthKind } from "../model/reports/month-kind";
 import type { ReportFigure, ReportRow } from "../model/reports/report-list";
 import type { OverviewFund } from "../model/overview-model";
-import { LargestMoves } from "./largest-moves";
+import { LargestMoves, moveLines } from "./largest-moves";
 import { monthName, monthStages } from "./month-words";
 import { Marked, type MonthMark } from "./report-marks";
 
@@ -37,8 +37,11 @@ const nameStages = (period: IsoDate): StagedWords => {
   return [name, name.slice(0, 3)];
 };
 
-/** One month of the list: the whole row opens its report. */
-export function ReportListRow(props: {
+/**
+ * One month of the list: the whole row opens its report. Drawn again only when what it says changes: its amounts follow
+ * the privacy choice by themselves.
+ */
+export const ReportListRow = memo(function ReportListRow(props: {
   readonly row: ReportRow;
   readonly chosen: ReportFigure;
   /** The best or the lowest month of its list. */
@@ -57,6 +60,7 @@ export function ReportListRow(props: {
     <ListRow
       class={open ? "report-row report-row-open" : "report-row"}
       data-month={month.period.slice(0, 7)}
+      style={{ "--lines": String(funds === undefined ? 0 : moveLines(month)) }}
       href={reportHref(month.period)}
       title={
         <>
@@ -99,7 +103,7 @@ export function ReportListRow(props: {
               </span>
             );
           })}
-          {funds !== undefined && largestMoves(month).amount !== null && (
+          {funds !== undefined && moveLines(month) > 0 && (
             <span class="report-row-funds" data-figure="funds">
               <LargestMoves month={month} funds={funds} order={order} />
             </span>
@@ -108,4 +112,4 @@ export function ReportListRow(props: {
       }
     />
   );
-}
+});

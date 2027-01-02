@@ -1,6 +1,6 @@
 import type { DeviceStorage } from "../../shared/ui/storage/device-storage";
 import { type ComponentChildren, type JSX, createContext } from "preact";
-import { useContext, useEffect, useState } from "preact/hooks";
+import { useCallback, useContext, useEffect, useState } from "preact/hooks";
 import type { EuroCents } from "../../../../core/values/money";
 import { AnimatedFigure } from "../figures/animated-figure";
 import { MASK, amountText, readPrivacyChoice, writePrivacyChoice } from "./privacy-choice";
@@ -10,6 +10,7 @@ import { Button } from "../../shared/controls/actions/button";
 
 const PrivacyContext = createContext(true);
 const RevealContext = createContext<() => void>(() => undefined);
+const ChoiceContext = createContext<(hidden: boolean) => void>(() => undefined);
 
 /**
  * Whether amounts are hidden now: true while they are. Every figure and field reads the choice here.
@@ -134,10 +135,36 @@ export function PrivacyToggle(props: {
 }
 
 /** Keeps the choice in state and remembers it. */
-export function usePrivacyChoice(open: () => DeviceStorage): [boolean, (hidden: boolean) => void] {
+function usePrivacyChoice(open: () => DeviceStorage): [boolean, (hidden: boolean) => void] {
   const [hidden, setHidden] = useState(() => readPrivacyChoice(open));
   useEffect(() => {
     writePrivacyChoice(open, hidden);
   }, [hidden, open]);
   return [hidden, setHidden];
+}
+
+/** Sets the choice, for the one control that hides as well as shows. */
+export function useSetPrivacy(): (hidden: boolean) => void {
+  return useContext(ChoiceContext);
+}
+
+/**
+ * Holds the choice for the whole app. It stands around the app and not in it: a press then runs only what reads the
+ * choice, because the app inside is the same one it was. Kept in the app itself, every press ran every part of the page.
+ */
+export function PrivacyChoice(props: {
+  readonly storage: () => DeviceStorage;
+  readonly children: ComponentChildren;
+}): JSX.Element {
+  const [hidden, setHidden] = usePrivacyChoice(props.storage);
+  const reveal = useCallback(() => {
+    setHidden(false);
+  }, [setHidden]);
+  return (
+    <ChoiceContext.Provider value={setHidden}>
+      <PrivacyProvider hidden={hidden} onReveal={reveal}>
+        {props.children}
+      </PrivacyProvider>
+    </ChoiceContext.Provider>
+  );
 }

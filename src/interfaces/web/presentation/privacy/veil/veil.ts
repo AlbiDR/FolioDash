@@ -14,7 +14,7 @@ import {
   pressFrames,
 } from "./veil-ink";
 import { passing, pastFrom, type VeilPath, type VeilState, veilEasing, veilPath } from "./veil-path";
-import { type Place, placeOf, textSpan } from "./veil-place";
+import { forgetBlocks, type Place, placeOf, textSpan } from "./veil-place";
 
 /**
  * Hiding starts here, not at the figure: by then the digits are pressed to a third of their height, and they are not the
@@ -76,6 +76,7 @@ function flush(): void {
   turns.clear();
   for (const phase of ["read", "swap", "compare", "draw", "measure", "play"] as const)
     for (const turn of all) turn[phase]();
+  forgetBlocks();
 }
 
 const inkPart = (name: string, says?: string): HTMLElement => {

@@ -45,7 +45,6 @@ export function AppPages(props: {
   readonly range: ChartRange;
   readonly setRange: (range: ChartRange) => void;
   readonly locks: WorkLocks;
-  readonly setHidden: (hidden: boolean) => void;
   readonly clientConfigured: boolean;
   readonly setClientId: Parameters<typeof ConnectionRoute>[0]["setClientId"];
   /** A file chosen on another page for a saved statement, and what to do once Import has it. */
@@ -94,7 +93,6 @@ export function AppPages(props: {
           expenseData={expenseData}
           {...sample}
           setExpenseLocked={locks.setExpenseLocked}
-          setHidden={props.setHidden}
           today={today}
           session={session}
         />

@@ -3,6 +3,7 @@ import type { Dispatch, StateUpdater } from "preact/hooks";
 import type { SessionState } from "../../../applications/session/session-model";
 import type { IsoDate } from "../../../core/values/iso-date";
 import type { ExpenseCommand, ExpenseDay } from "../../../core/expenses/work-expenses";
+import { useReveal } from "../presentation/privacy/privacy";
 import { ExpensesView } from "./app-views";
 import type { ExpenseSessionState } from "./session/expense/expense-session-core";
 import type { Session } from "./session/session";
@@ -15,7 +16,6 @@ export function ExpensesRoute(props: {
   expenseDemoHistory: readonly ExpenseCommand[];
   setExpenseDemoHistory: Dispatch<StateUpdater<readonly ExpenseCommand[]>>;
   setExpenseLocked: Dispatch<StateUpdater<boolean>>;
-  setHidden: (hidden: boolean) => void;
   today: IsoDate;
   session: Session;
 }): JSX.Element {
@@ -27,7 +27,6 @@ export function ExpensesRoute(props: {
     expenseDemoHistory,
     setExpenseDemoHistory,
     setExpenseLocked,
-    setHidden,
     today,
     session,
   } = props;
@@ -45,9 +44,7 @@ export function ExpensesRoute(props: {
       message={expenseData.message}
       viewBehind={data.mode !== "signed-out" && expenseData.viewBehind}
       onDirtyChange={setExpenseLocked}
-      onRevealAmounts={() => {
-        setHidden(false);
-      }}
+      onRevealAmounts={useReveal()}
       onRefresh={() => session.expenses.refresh()}
       onSave={async (request, checking) => {
         if (data.mode !== "signed-out") return session.saveExpense(request, checking);

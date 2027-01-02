@@ -79,6 +79,20 @@
 .report-year > .list-rows > :first-child > .list-row {
   border-top: 0;
 }
+/* A year out of sight is left undrawn at its exact height (list-row.css). Narrow, every line of the largest moves makes a
+ * row higher by the same step; on a wide page they stand beside the other figures. */
+.report-year {
+  --row-height: 4.3125rem;
+  --line-height: 1.25rem;
+}
+.report-year > .drawn-in-sight {
+  --drawn-height: calc(var(--rows) * var(--row-height) + var(--lines) * var(--line-height));
+  margin-block-start: calc(-1 * var(--space-1));
+  padding-block-start: var(--space-1);
+}
+.report-year .report-row > .list-row {
+  min-height: calc(var(--row-height) + var(--lines) * var(--line-height) - 1px);
+}
 .report-columns {
   display: none;
 }
@@ -369,6 +383,19 @@
     grid-area: 2 / value;
     font-size: var(--text-small);
     font-weight: var(--weight-semibold);
+  }
+}
+@container reports (min-width: 47.5rem) {
+  .report-year {
+    --line-height: 0rem;
+  }
+  .reports:not(.reports-all) .report-year {
+    --row-height: 4.1875rem;
+  }
+}
+@container reports (min-width: 71.5rem) {
+  .report-year {
+    --row-height: 4.1875rem;
   }
 }
 /* All the figures: the largest moves follow the gain they explain. */

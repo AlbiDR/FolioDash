@@ -24,6 +24,7 @@ import {
   rowsBySize,
 } from "../model/reports/report-list";
 import type { OverviewModel } from "../model/overview-model";
+import { moveLines } from "./largest-moves";
 import { monthName } from "./month-words";
 import { NoMonths } from "./no-months";
 import { MarksLegend, markOf, monthMarks } from "./report-marks";
@@ -127,7 +128,7 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
   useNearMarks(screen, `${place} ${order}`);
   useStepCamera(screen, String(REPORT_FIGURES.indexOf(figure)), FIGURE_PARTS, `${String(hidden)} ${place} ${order}`);
   useStepCamera(screen, `${place} ${order === "" ? "0" : "1"}`, LIST_PARTS, hidden);
-  useRowGlide(screen, ".report-row", order, FARTHEST);
+  useRowGlide(screen, ".report-row", order, FARTHEST, { saysOnly: hidden });
 
   const columns = (
     <div class="report-columns" aria-hidden="true">
@@ -152,7 +153,13 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
     </div>
   );
   const listOf = (listed: readonly ReportRow[]): JSX.Element => (
-    <ul class="list-rows">
+    <ul
+      class="list-rows drawn-in-sight"
+      style={{
+        "--rows": String(listed.length),
+        "--lines": String(whole ? listed.reduce((lines, { month }) => lines + moveLines(month), 0) : 0),
+      }}
+    >
       {listed.map((row) => (
         <ReportListRow
           key={row.month.period}

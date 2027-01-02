@@ -141,16 +141,16 @@ One row is a source template; a fund-link template can render many controls. All
 | 901f9d8f7b3d-1 | [app-chrome.tsx:122](../../src/interfaces/web/app/app-chrome.tsx#L122) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
 | dfa216b885da-1 | [app-chrome.tsx:132](../../src/interfaces/web/app/app-chrome.tsx#L132) | button / action | {'Pages in ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
 | cd1ffe95e8a3-1 | [app-chrome.tsx:147](../../src/interfaces/web/app/app-chrome.tsx#L147) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:203](../../src/interfaces/web/app/app-chrome.tsx#L203) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:207](../../src/interfaces/web/app/app-chrome.tsx#L207) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 5eafdb4142de-1 | [app-chrome.tsx:234](../../src/interfaces/web/app/app-chrome.tsx#L234) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 67f543175e9b-1 | [app-chrome.tsx:242](../../src/interfaces/web/app/app-chrome.tsx#L242) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| 202b480429b1-1 | [app-chrome.tsx:254](../../src/interfaces/web/app/app-chrome.tsx#L254) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:334](../../src/interfaces/web/app/app-chrome.tsx#L334) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-2 | [app-chrome.tsx:345](../../src/interfaces/web/app/app-chrome.tsx#L345) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:363](../../src/interfaces/web/app/app-chrome.tsx#L363) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:200](../../src/interfaces/web/app/app-chrome.tsx#L200) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:204](../../src/interfaces/web/app/app-chrome.tsx#L204) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:231](../../src/interfaces/web/app/app-chrome.tsx#L231) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 67f543175e9b-1 | [app-chrome.tsx:239](../../src/interfaces/web/app/app-chrome.tsx#L239) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| 202b480429b1-1 | [app-chrome.tsx:251](../../src/interfaces/web/app/app-chrome.tsx#L251) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:339](../../src/interfaces/web/app/app-chrome.tsx#L339) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-2 | [app-chrome.tsx:350](../../src/interfaces/web/app/app-chrome.tsx#L350) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:368](../../src/interfaces/web/app/app-chrome.tsx#L368) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
-| ba191ec28307-1 | [app.tsx:168](../../src/interfaces/web/app/app.tsx#L168) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
+| ba191ec28307-1 | [app.tsx:170](../../src/interfaces/web/app/app.tsx#L170) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
 | 00a3870d80ec-1 | [page-change.test.tsx:25](../../src/interfaces/web/app/browser/page-change.test.tsx#L25) | a / action | Back | SOURCE CLASSIFIED; STATES OPEN |
 | 76d0b6823b85-1 | [page-change.test.tsx:78](../../src/interfaces/web/app/browser/page-change.test.tsx#L78) | a / action | Navigation | SOURCE CLASSIFIED; STATES OPEN |
@@ -287,7 +287,7 @@ One row is a source template; a fund-link template can render many controls. All
 | 18ccc0fbaa61-1 | [date-field.tsx:62](../../src/interfaces/web/presentation/date-field.tsx#L62) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | d343091fd947-1 | [fund-draft-fields.tsx:37](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L37) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 0336e73d002c-1 | [fund-draft-fields.tsx:54](../../src/interfaces/web/presentation/fund-fields/fund-draft-fields.tsx#L54) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
-| 75537dc861e3-1 | [privacy.tsx:118](../../src/interfaces/web/presentation/privacy/privacy.tsx#L118) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
+| 75537dc861e3-1 | [privacy.tsx:119](../../src/interfaces/web/presentation/privacy/privacy.tsx#L119) | button / action | privacy-toggle | SOURCE CLASSIFIED; STATES OPEN |
 | 81f61a6f7c4f-1 | [reveal-gate.tsx:44](../../src/interfaces/web/presentation/privacy/reveal-gate.tsx#L44) | button / action | {["reveal-gate-show", props.revealClass].filter(Boolean).join(" ")} | SOURCE CLASSIFIED; STATES OPEN |
 | d56be169980d-1 | [fix-added.tsx:77](../../src/interfaces/web/presentation/statement-fix/fix-added.tsx#L77) | button / action | Don't add it | SOURCE CLASSIFIED; STATES OPEN |
 | d603b120b10e-1 | [fix-dialog.tsx:83](../../src/interfaces/web/presentation/statement-fix/fix-dialog.tsx#L83) | button / action | Put it back | SOURCE CLASSIFIED; STATES OPEN |
