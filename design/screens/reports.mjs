@@ -68,22 +68,24 @@ export function reportRow(parent, at, { layout = "narrow", gain = "month", hidde
 
 const padOf = (layout) => (layout === "narrow" ? "space/3" : "space/4"), INSET = { "space/3": "space/2", "space/4": "space/3" };
 /** A card of months: its head, the columns on a wide page, and its rows. The tint of a row reaches 8px past the words, so the rows stand 8px further out than the head. */
-export function monthsCard(parent, { title, subtitle, result, change, rows, layout = "narrow", hidden = false, box, ...o }) {
-  const pad = padOf(layout), s = sheet(parent, title, { pad: [pad, INSET[pad], INSET[pad], INSET[pad]], gap: "space/1", box });
-  const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "center", pad: ["space/0", "space/2", "space/1", "space/2"] });
+export function monthsCard(parent, { title, subtitle, result, change, rows, layout = "narrow", hidden = false, box, fund, ...o }) {
+  const pad = padOf(layout), s = sheet(parent, title, { pad: [pad, INSET[pad], INSET[pad], INSET[pad]], gap: "space/1", box }), narrow = layout === "narrow";
+  const head = frame(s, { name: "Head", layout: "h", main: "spaceBetween", cross: "center", pad: ["space/0", "space/2", change && narrow ? "space/0" : "space/2", "space/2"] });
   const words = frame(head, { name: "Words", layout: "v", gap: "space/1" });
   text(words, title, "lead/semibold", "color/text", { name: "Heading" });
   if (subtitle) text(words, subtitle, "caption/regular", "color/muted");
+  // with room the year's own money and the change stand under the gain, on the line of what the year covers
+  const figures = result && (narrow ? head : frame(head, { name: "Figures", layout: "v", gap: "space/1", cross: "max", sizingH: "hug" }));
   if (result) {
-    const pair = frame(head, { name: "Result", layout: "h", gap: "space/2", sizingH: "hug" }), tone = result[0] < 0 ? "color/loss" : "color/gain";
+    const pair = frame(figures, { name: "Result", layout: "h", gap: "space/2", sizingH: "hug" }), tone = result[0] < 0 ? "color/loss" : "color/gain";
     text(pair, hidden ? D.hide(result[0]) : D.eur(result[0], true), "lead/semibold", tone); text(pair, D.pct(result[1]), "lead/semibold", tone);
     frame(pair, { name: "Arrow's room", w: layout === "middle" ? 24 : 16, h: 16 }); // one right edge for every figure of the year
   }
   if (change) {
-    const line = frame(s, { name: "What the year came to", layout: "h", gap: "space/0", pad: ["space/0", "space/2", "space/1", "space/2"] }), down = layout === "narrow";
-    const facts = frame(line, { name: "Totals", layout: down ? "v" : "h", main: down ? "min" : "max", gap: down ? "space/1" : "space/4" });
+    const line = frame(narrow ? s : figures, { name: "What the year came to", layout: "h", gap: "space/0", ...(narrow ? { pad: ["space/0", "space/2", "space/2", "space/2"] } : { sizingH: "hug" }) });
+    const facts = frame(line, { name: "Totals", layout: narrow ? "v" : "h", gap: narrow ? "space/1" : "space/4", ...(narrow ? {} : { sizingH: "hug" }) });
     frame(line, { name: "Arrow's room", w: layout === "middle" ? 32 : 24, h: 16 });
-    for (const [label, cents] of [["Net invested", change.invested], ["Change in value", change.value]]) {
+    for (const [label, cents] of [["Net invested", change.invested], [fund ? "Change in fund value" : "Change in portfolio value", change.value]]) {
       const fact = frame(facts, { name: label, layout: "h", gap: "space/2", ...(layout === "narrow" ? { main: "spaceBetween" } : { sizingH: "hug" }) });
       text(fact, label, "caption/regular", "color/muted"); text(fact, hidden ? D.hide(cents) : D.eur(cents, true), "caption/regular", "color/text", { name: "Amount" });
     }
@@ -91,7 +93,7 @@ export function monthsCard(parent, { title, subtitle, result, change, rows, layo
   const list = frame(s, { name: "Months", layout: "v", gap: "space/0" });
   const rule = () => rect(frame(list, { name: "Rule", layout: "v", pad: ["space/0", "space/2"] }), { name: "Divider", fill: "edge/divider", w: 320, h: 1, sizingH: "fill" });
   if (layout !== "narrow") { instance(list, C["Report columns"], { Layout: LAYOUT[layout] }, full); rule(); }
-  rows.forEach((at, n) => { if (n && at !== LAST - 1) rule(); reportRow(list, at, { layout, hidden, ...o }); }); // the line around the running month needs no other under it
+  rows.forEach((at, n) => { if (n && at !== LAST - 1) rule(); reportRow(list, at, { layout, hidden, fund, ...o }); }); // the line around the running month needs no other under it
   return s;
 }
 /** A year of the list, its months newest first. `count`: how many of them are drawn. */

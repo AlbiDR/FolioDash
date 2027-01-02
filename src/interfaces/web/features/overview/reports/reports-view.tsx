@@ -49,9 +49,7 @@ const FIGURE_PARTS = [
   ".report-row[data-near] .report-row-name",
 ];
 /** What another fund or another kind of list changes. */
-const LIST_PARTS = [
-  ".report-year > :is(.card-head, .card-title, .card-subtitle, .report-year-totals, .report-columns, .list-rows)",
-];
+const LIST_PARTS = [".report-year > :is(.card-head, .card-title, .card-subtitle, .report-columns, .list-rows)"];
 /** The longest way, in windows, a month still glides to its place in another order. */
 const FARTHEST = 1.5;
 
@@ -241,28 +239,30 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
             subtitle={year.result === null ? undefined : <LengthStages words={yearStages(year)} />}
             controls={
               year.result !== null && (
-                <p class="report-year-result">
-                  <SignedPair cents={year.result.cents} ratio={year.result.ratio} />
-                </p>
+                <>
+                  <p class="report-year-result">
+                    <SignedPair cents={year.result.cents} ratio={year.result.ratio} />
+                  </p>
+                  {year.change !== null && (
+                    <dl class="report-year-totals">
+                      <div>
+                        <dt>Net invested</dt>
+                        <dd>
+                          <Amount cents={year.change.invested} signed />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{whole ? "Change in portfolio value" : "Change in fund value"}</dt>
+                        <dd>
+                          <Amount cents={year.change.value} signed />
+                        </dd>
+                      </div>
+                    </dl>
+                  )}
+                </>
               )
             }
           >
-            {year.change !== null && (
-              <dl class="report-year-totals">
-                <div>
-                  <dt>Net invested</dt>
-                  <dd>
-                    <Amount cents={year.change.invested} signed />
-                  </dd>
-                </div>
-                <div>
-                  <dt>Change in value</dt>
-                  <dd>
-                    <Amount cents={year.change.value} signed />
-                  </dd>
-                </div>
-              </dl>
-            )}
             {columns}
             {listOf(year.rows)}
           </Card>

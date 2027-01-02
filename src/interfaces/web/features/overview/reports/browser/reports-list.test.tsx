@@ -259,3 +259,23 @@ it.each(
   }
   expect(all(".report-row-name").some(seen)).toBe(false);
 });
+
+it.each([390, 820, 1300])("puts the year's own money and change with its head at %i wide", async (width) => {
+  await show(width);
+  const line = (year: Element, selector: string): DOMRect =>
+    year.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+  for (const year of all(".report-year").filter((each) => each.querySelector(".report-year-totals") !== null)) {
+    expect([...year.querySelectorAll("dt")].map((each) => each.textContent)).toEqual([
+      "Net invested",
+      "Change in portfolio value",
+    ]);
+    const [covers, totals] = [line(year, ".card-subtitle"), line(year, ".report-year-totals")];
+    // With room they share the line of what the year covers; on a phone they stand under it.
+    if (width > 800) expect(Math.abs(covers.top + covers.bottom - totals.top - totals.bottom)).toBeLessThan(4);
+    else expect(totals.top).toBeGreaterThanOrEqual(covers.bottom);
+    const next = width > 800 ? ".report-columns" : ".list-rows";
+    expect(line(year, next).top - totals.bottom).toBeGreaterThanOrEqual(12);
+  }
+  await show(width, { fund: MODEL.funds[0]?.isin ?? "" });
+  expect(all(".report-year dt")[1]?.textContent).toBe("Change in fund value");
+});
