@@ -5,7 +5,7 @@ import { stateComponents } from "./state-entries.mjs";
 const RFPD = ["Rest", "Hover", "Pressed", "Focus", "Disabled"], FIELD = ["Rest", "Hover", "Focus", "Disabled", "Invalid"];
 const PLACES = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
 /** The sidebar also has the page within Portfolio. The phone's bar has no room for a level of its own, so it marks Portfolio there. */
-const SIDEBAR = ["Portfolio", "Reports", ...PLACES.slice(1)];
+const SIDEBAR = ["Portfolio", "Reports", ...PLACES.slice(1), "Reports folded", "Reports over the page"];
 
 // True for every control, so it is said once and not repeated on each entry.
 export const everyControl = [
@@ -465,16 +465,16 @@ export const components = {
   },
   "Sidebar": {
     app: "AppNav from 64rem up, with BrandMark and PrivacyLink",
-    code: ["app/app-chrome.tsx", "app/brand-mark.tsx", "app/toolbar/sidebar-state.tsx", "app/styles/shell.css"],
+    code: ["app/app-chrome.tsx", "app/brand-mark.tsx", "app/toolbar/sidebar-state.tsx", "app/toolbar/sidebar-pages.ts", "app/toolbar/sidebar-sheet.ts", "app/styles/shell.css"],
     variants: { Current: SIDEBAR }, states: [],
     status: "same",
-    notes: ["Reports stands under Portfolio, the page it belongs to (NavPlace.within): a full-width entry with its own icon, one small step (12px) further in. It is always shown, never folded away.", "Hiding it slides the real layout, never a picture of it (docs/design/motion-layer.md); instant under reduced motion.", "It stays in place while the page scrolls. While hidden it must not take focus.", "It is 192px wide in the app and 208px in the drawing, so no page gets narrower. Its items stand 8px apart instead of 4, so each has a 48px target.", "The mark is BrandMark: the full icon's tile (public/icons/icon.svg) with its four panels, 40px beside the name in the title size, the same here and in the app; both it and its arc move on hover, and it arrives with a short animation."],
-    undrawn: ["The hidden sidebar: only the button that brings it back is drawn"],
+    notes: ["Reports stands under Portfolio, the page it belongs to (NavPlace.within): a full-width entry with its own icon, one small step (12px) further in. The chevron at the end of Portfolio folds it away, down and up as everything that unfolds in place (UI-29); coming to Reports lists it again.", "Hidden, it slides over the page when a mouse rests at the left edge, where a short bar stands; the page does not move. The name gives its place to the button that keeps it.", "Hiding it slides the real layout, never a picture of it (docs/design/motion-layer.md); instant under reduced motion.", "It stays in place while the page scrolls. While hidden it must not take focus.", "It is 192px wide in the app and 208px in the drawing, so no page gets narrower. Its items stand 8px apart instead of 4, so each has a 48px target.", "The mark is BrandMark: the full icon's tile (public/icons/icon.svg) with its four panels, 40px beside the name in the title size, the same here and in the app; both it and its arc move on hover, and it arrives with a short animation."],
+    undrawn: ["The short bar at the edge of a hidden sidebar"],
   },
   "Nav item": {
     app: ".nav-link in AppNav",
     code: ["app/app-chrome.tsx", "app/nav-marker.ts", "app/styles/shell.css"],
-    variants: { Item: [...PLACES, "Reports"], Place: ["Sidebar", "Tab"], Current: ["No", "Yes", "Holds"] }, states: RFPD,
+    variants: { Item: [...PLACES, "Reports", "Portfolio folded"], Place: ["Sidebar", "Tab"], Current: ["No", "Yes", "Holds"] }, states: RFPD,
     status: "same",
     notes: ["Holds: the page shown is within this one (data-holds-page). Its icon stays solid in the accent and its word rests, so the thumb on Reports is the only one.", "The thumb (.nav-pill) flows to the new page by its own four edges, its front edge first (app/nav-marker.ts); it jumps under reduced motion.", "aria-current=\"page\" marks the current one.", "While a save is running, leaving is locked and asks first."],
   },

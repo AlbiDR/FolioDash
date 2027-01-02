@@ -17,13 +17,15 @@ import { TitleMorph } from "./toolbar/title-morph";
 import { UpdateNowButton } from "./toolbar/update-now-button";
 import { UpdateChip } from "./toolbar/update-chip";
 import { BrandMark } from "./brand-mark";
+import { useSidebarPages } from "./toolbar/sidebar-pages";
+import { useSidebarSheet } from "./toolbar/sidebar-sheet";
 import { SidebarToggle, useSidebar } from "./toolbar/sidebar-state";
 import { DEMO_VARIANTS, type demoVariantFrom } from "./demo/demo-portfolio";
 import type { NavEntry, Route } from "./routes";
 import { NAV, demoNoticeFor } from "./app-model";
 import type { Session } from "./session/session";
 import { createNavMarker, type NavMarker } from "./nav-marker";
-import { Disclosure } from "../shared/controls/disclosure";
+import { Disclosure, UnfoldChevron } from "../shared/controls/disclosure";
 import { PrivacyLink } from "../shared/controls/privacy-link";
 import { Notice } from "../shared/controls/notice";
 import { Button } from "../shared/controls/actions/button";
@@ -47,8 +49,9 @@ export function ShellNav(props: {
 
 /**
  * The sidebar, and on a narrower screen the bar at the foot. In the sidebar an entry can hold others: each is a row as wide
- * as the rest, so the one marker fits it, with its word under the word it belongs to (after Astryx's SideNavItem). The bar
- * has no room for them, so there the entry that holds the page is the marked one.
+ * as the rest, so the one marker fits it, with its word under the word it belongs to (after Astryx's SideNavItem). A
+ * chevron at the end of the entry folds them away. Folded, and in the bar, which has no room for them, the entry that holds
+ * the page is the marked one. Hidden, the sidebar can still be brought out over the page (toolbar/sidebar-sheet.ts).
  */
 export function AppNav(props: {
   navigation: RefObject<HTMLElement | null>;
@@ -59,7 +62,13 @@ export function AppNav(props: {
 }): JSX.Element {
   const { navigation, wide, sidebarHidden } = props;
   const holder = NAV.find((entry) => entry.within?.some(({ id }) => id === props.current));
-  const current = wide ? props.current : (holder?.id ?? props.current);
+  const pages = useSidebarPages(navigation, holder === undefined ? null : props.current);
+  const current = wide && pages.open ? props.current : (holder?.id ?? props.current);
+  const edge = useRef<HTMLDivElement>(null);
+  const over = useSidebarSheet(navigation, edge, sidebarHidden);
+  const { keep } = useSidebar();
+  const away = sidebarHidden && !over;
+  const last = useRef(current);
   const marked = (id: NavEntry): "page" | undefined => (current === id ? "page" : undefined);
   const marker = useRef<NavMarker | null>(null);
 
@@ -68,45 +77,81 @@ export function AppNav(props: {
     const active = navigation.current?.querySelector<HTMLElement>('.nav-link[aria-current="page"]');
     if (!pill?.parentElement || !active) return;
     marker.current ??= createNavMarker(pill, pill.parentElement);
-    return marker.current.to(active, sidebarHidden);
-  }, [current, navigation, sidebarHidden]);
+    // The thumb rides along with its own row, and flows to another one.
+    const ridesAlong = last.current === current;
+    last.current = current;
+    const stop = marker.current.to(active, away || (pages.turning() && ridesAlong));
+    pages.slide(ridesAlong);
+    return stop;
+  }, [current, navigation, away, pages.open]);
 
   return (
-    <nav ref={navigation} class="main-nav glass-surface" id="main-nav" aria-label="Main" inert={sidebarHidden}>
-      <p class="brand">
-        <BrandMark size={40} />
-        FolioDash
-      </p>
-      <ul class="nav-list">
-        <li class="nav-pill" aria-hidden="true" />
-        {NAV.map((entry) => (
-          <li key={entry.id}>
-            <a
-              class="nav-link"
-              href={entry.href}
-              aria-current={marked(entry.id)}
-              data-holds-page={wide && holder === entry ? "" : undefined}
+    <>
+      {sidebarHidden && <div ref={edge} class="nav-edge" data-over={over ? "" : undefined} aria-hidden="true" />}
+      <nav
+        ref={navigation}
+        class="main-nav glass-surface"
+        id="main-nav"
+        aria-label="Main"
+        inert={away}
+        data-over={over ? "" : undefined}
+      >
+        <p class="brand">
+          <BrandMark size={40} />
+          <span class="brand-name">FolioDash</span>
+          {over && (
+            <IconButton
+              label="Keep sidebar open"
+              class="sidebar-toggle sidebar-keep"
+              aria-expanded={false}
+              onClick={keep}
             >
-              <FillingIcon name={entry.icon} current={current === entry.id || holder === entry} />
-              {entry.label}
-            </a>
-            {wide && entry.within !== undefined && (
-              <ul class="nav-within">
-                {entry.within.map((inner) => (
-                  <li key={inner.id}>
-                    <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
-                      <FillingIcon name={inner.icon} current={current === inner.id} />
-                      {inner.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-      <PrivacyLink class="nav-privacy" />
-    </nav>
+              <Icon name="sidebar" size={20} />
+            </IconButton>
+          )}
+        </p>
+        <ul class="nav-list">
+          <li class="nav-pill" aria-hidden="true" />
+          {NAV.map((entry) => (
+            <li key={entry.id}>
+              <a
+                class="nav-link"
+                href={entry.href}
+                aria-current={marked(entry.id)}
+                data-holds-page={wide && holder === entry && current !== entry.id ? "" : undefined}
+              >
+                <FillingIcon name={entry.icon} current={current === entry.id || holder === entry} />
+                {entry.label}
+              </a>
+              {wide && entry.within !== undefined && (
+                <>
+                  <IconButton
+                    label={`Pages in ${entry.label}`}
+                    class="nav-fold"
+                    aria-expanded={pages.open}
+                    aria-controls="nav-within"
+                    onClick={pages.toggle}
+                  >
+                    <UnfoldChevron />
+                  </IconButton>
+                  <ul class="nav-within" id="nav-within" inert={!pages.open}>
+                    {entry.within.map((inner) => (
+                      <li key={inner.id}>
+                        <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
+                          <FillingIcon name={inner.icon} current={current === inner.id} />
+                          {inner.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+        <PrivacyLink class="nav-privacy" />
+      </nav>
+    </>
   );
 }
 

@@ -100,10 +100,10 @@ button.open-row > svg,
   inset-inline-end: 2.12px;
   transform: rotate(-45deg);
 }
-.unfold-row[open]:not([data-closing]) > summary > .unfold-chevron::before {
+:is(.unfold-row[open]:not([data-closing]) > summary, [aria-expanded="true"]) > .unfold-chevron::before {
   transform: translateY(-1px) rotate(-45deg);
 }
-.unfold-row[open]:not([data-closing]) > summary > .unfold-chevron::after {
+:is(.unfold-row[open]:not([data-closing]) > summary, [aria-expanded="true"]) > .unfold-chevron::after {
   transform: translateY(-1px) rotate(45deg);
 }
 /* The content stands on the label's edge. The inset belongs to the content box, not to the row: the box clips what it has

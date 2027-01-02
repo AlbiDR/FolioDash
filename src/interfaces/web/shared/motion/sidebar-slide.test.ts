@@ -87,6 +87,14 @@ describe("slideSidebar", () => {
     expect(animation.cancel).toHaveBeenCalledOnce();
   });
 
+  it("moves only the page when the sidebar already stands where it ends", () => {
+    const page = makeShell();
+    page.drawn.column = "208px 1232px";
+    slideSidebar(page.shell as unknown as HTMLElement, 0, true);
+    expect(page.shell.animate).toHaveBeenCalledOnce();
+    expect(page.nav.animate).not.toHaveBeenCalled();
+  });
+
   it("is sliding until the column's animation finishes, then tells each listener once", async () => {
     const page = makeShell();
     const { shell } = page;

@@ -137,16 +137,18 @@ One row is a source template; a fund-link template can render many controls. All
 
 | ID | Source | Element / family | Control or context | State review |
 |---|---|---|---|---|
-| 87d1572c2dd4-1 | [app-chrome.tsx:84](../../src/interfaces/web/app/app-chrome.tsx#L84) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| cd1ffe95e8a3-1 | [app-chrome.tsx:97](../../src/interfaces/web/app/app-chrome.tsx#L97) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
-| d3feed089c44-1 | [app-chrome.tsx:152](../../src/interfaces/web/app/app-chrome.tsx#L152) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 1203de6ccfc3-1 | [app-chrome.tsx:156](../../src/interfaces/web/app/app-chrome.tsx#L156) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
-| 5eafdb4142de-1 | [app-chrome.tsx:183](../../src/interfaces/web/app/app-chrome.tsx#L183) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
-| 67f543175e9b-1 | [app-chrome.tsx:191](../../src/interfaces/web/app/app-chrome.tsx#L191) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| 202b480429b1-1 | [app-chrome.tsx:203](../../src/interfaces/web/app/app-chrome.tsx#L203) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-1 | [app-chrome.tsx:283](../../src/interfaces/web/app/app-chrome.tsx#L283) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| d9dee6c8cf89-2 | [app-chrome.tsx:294](../../src/interfaces/web/app/app-chrome.tsx#L294) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
-| 10f4a7df280f-1 | [app-chrome.tsx:312](../../src/interfaces/web/app/app-chrome.tsx#L312) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| 4271ff44f541-1 | [app-chrome.tsx:103](../../src/interfaces/web/app/app-chrome.tsx#L103) | button / action | Keep sidebar open | SOURCE CLASSIFIED; STATES OPEN |
+| 901f9d8f7b3d-1 | [app-chrome.tsx:117](../../src/interfaces/web/app/app-chrome.tsx#L117) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| dfa216b885da-1 | [app-chrome.tsx:128](../../src/interfaces/web/app/app-chrome.tsx#L128) | button / action | {'Pages in ${entry.label}'} | SOURCE CLASSIFIED; STATES OPEN |
+| cd1ffe95e8a3-1 | [app-chrome.tsx:140](../../src/interfaces/web/app/app-chrome.tsx#L140) | a / action | nav-link | SOURCE CLASSIFIED; STATES OPEN |
+| d3feed089c44-1 | [app-chrome.tsx:197](../../src/interfaces/web/app/app-chrome.tsx#L197) | a / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 1203de6ccfc3-1 | [app-chrome.tsx:201](../../src/interfaces/web/app/app-chrome.tsx#L201) | button / action | {label} | SOURCE CLASSIFIED; STATES OPEN |
+| 5eafdb4142de-1 | [app-chrome.tsx:228](../../src/interfaces/web/app/app-chrome.tsx#L228) | button / action | status-chip demo-chip | SOURCE CLASSIFIED; STATES OPEN |
+| 67f543175e9b-1 | [app-chrome.tsx:236](../../src/interfaces/web/app/app-chrome.tsx#L236) | button / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| 202b480429b1-1 | [app-chrome.tsx:248](../../src/interfaces/web/app/app-chrome.tsx#L248) | a / action | {fullWords(source)} | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-1 | [app-chrome.tsx:328](../../src/interfaces/web/app/app-chrome.tsx#L328) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| d9dee6c8cf89-2 | [app-chrome.tsx:339](../../src/interfaces/web/app/app-chrome.tsx#L339) | a / action | See what to do | SOURCE CLASSIFIED; STATES OPEN |
+| 10f4a7df280f-1 | [app-chrome.tsx:357](../../src/interfaces/web/app/app-chrome.tsx#L357) | a / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 902b05626986-1 | [app-update-notices.tsx:20](../../src/interfaces/web/app/app-update-notices.tsx#L20) | button / action | Reload to update | SOURCE CLASSIFIED; STATES OPEN |
 | ba191ec28307-1 | [app.tsx:168](../../src/interfaces/web/app/app.tsx#L168) | a / action | Skip to content | SOURCE CLASSIFIED; STATES OPEN |
 | 9c42073eeadf-1 | [fund-continuity.test.tsx:12](../../src/interfaces/web/app/browser/fund-continuity.test.tsx#L12) | a / action | {isin} | SOURCE CLASSIFIED; STATES OPEN |
@@ -161,7 +163,7 @@ One row is a source template; a fund-link template can render many controls. All
 | bf031ce4f080-1 | [price-offer.tsx:53](../../src/interfaces/web/app/portfolio/price-offer.tsx#L53) | button / action | Add real prices | SOURCE CLASSIFIED; STATES OPEN |
 | e2b68abf86dc-1 | [price-offer.tsx:62](../../src/interfaces/web/app/portfolio/price-offer.tsx#L62) | button / action | No thanks | SOURCE CLASSIFIED; STATES OPEN |
 | 914eb4fe89c1-1 | [price-offer.tsx:77](../../src/interfaces/web/app/portfolio/price-offer.tsx#L77) | a / action | Your data | SOURCE CLASSIFIED; STATES OPEN |
-| 2e261764dc45-1 | [sidebar-state.tsx:76](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L76) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
+| 2e261764dc45-1 | [sidebar-state.tsx:87](../../src/interfaces/web/app/toolbar/sidebar-state.tsx#L87) | button / action | {collapsed ? "Show sidebar" : "Hide sidebar"} | SOURCE CLASSIFIED; STATES OPEN |
 | 93eb4db027ef-1 | [theme-switch.tsx:111](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L111) | button / action | {'Theme: ${props.shown}. Switch to ${other}'} | SOURCE CLASSIFIED; STATES OPEN |
 | b9db5ad9aaa4-1 | [theme-switch.tsx:123](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L123) | button / action | Auto | SOURCE CLASSIFIED; STATES OPEN |
 | 841fba35ed80-1 | [theme-switch.tsx:137](../../src/interfaces/web/app/toolbar/theme-switch.tsx#L137) | button / action | {'Theme: ${nameOf(props.choice)}. Switch to ${nameOf(turn)}'} | SOURCE CLASSIFIED; STATES OPEN |
@@ -343,7 +345,7 @@ One row is a source template; a fund-link template can render many controls. All
 | ba3f0624a886-1 | [confirm-action.tsx:121](../../src/interfaces/web/shared/controls/confirm-action.tsx#L121) | button / action | {name} | SOURCE CLASSIFIED; STATES OPEN |
 | a107707ac736-1 | [detail-dialog.tsx:109](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L109) | dialog / dialog-backdrop | {props.id} | SOURCE CLASSIFIED; STATES OPEN |
 | 097b54cbc6b3-1 | [detail-dialog.tsx:132](../../src/interfaces/web/shared/controls/dialog/detail-dialog.tsx#L132) | button / action | Close | SOURCE CLASSIFIED; STATES OPEN |
-| ffac69554b8c-1 | [disclosure.tsx:17](../../src/interfaces/web/shared/controls/disclosure.tsx#L17) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
+| ef09cb8ed965-1 | [disclosure.tsx:29](../../src/interfaces/web/shared/controls/disclosure.tsx#L29) | summary / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 5a9bd1fe2722-1 | [file-picker.tsx:56](../../src/interfaces/web/shared/controls/file-picker.tsx#L56) | input / field | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |
 | 6ea431cce38b-1 | [open-row.tsx:25](../../src/interfaces/web/shared/controls/open-row.tsx#L25) | button / action | {props.class === undefined ? "open-row" : 'open-row ${props.class}'} | SOURCE CLASSIFIED; STATES OPEN |
 | 4600cc03541f-1 | [pending-button.tsx:69](../../src/interfaces/web/shared/controls/pending-button.tsx#L69) | button / action | Dynamic label; inspect owning component | SOURCE CLASSIFIED; STATES OPEN |

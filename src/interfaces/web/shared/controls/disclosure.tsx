@@ -6,6 +6,18 @@ import { unfoldTo } from "../ui/use-unfold";
 export const unfolding = (own: string | undefined): string => (own === undefined ? "unfold-row" : `unfold-row ${own}`);
 
 /**
+ * The chevron of what unfolds in place: down, and up while it is open. Two bars turn through a flat line to the other side.
+ * It follows the row that grows around it, or the `aria-expanded` of the button that holds it (app/styles/rows.css). What
+ * opens another page or a panel has the right chevron instead.
+ *
+ * @catalogue Layout and navigation
+ * @instead the right chevron turned a quarter, for something that unfolds here
+ */
+export function UnfoldChevron() {
+  return <span class="unfold-chevron" aria-hidden="true" />;
+}
+
+/**
  * What is pressed on a row that grows: its label and the chevron, two bars that turn through a flat line to the other
  * side while the row opens (app/styles/rows.css). The two disclosures here and CardDisclosure are built on it.
  *
@@ -16,7 +28,7 @@ export function UnfoldHead(props: { readonly children: ComponentChildren }) {
   return (
     <summary>
       {props.children}
-      <span class="unfold-chevron" aria-hidden="true" />
+      <UnfoldChevron />
     </summary>
   );
 }

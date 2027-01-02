@@ -243,6 +243,15 @@ a[class]:not(.privacy-link):focus-visible {
     pointer-events: none;
   }
 
+  /* Brought out again over the page, which does not move (toolbar/sidebar-sheet.ts). */
+  .shell[data-nav="collapsed"] .main-nav[data-over] {
+    --glass-shadow: var(--depth-float);
+    background: var(--color-surface);
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .main-nav {
     --glass-shadow: inherit;
     width: calc(13rem - var(--space-3));
@@ -266,6 +275,41 @@ a[class]:not(.privacy-link):focus-visible {
     padding: 0 0 calc(var(--space-4) + var(--space-1)) var(--space-2-5);
     font-size: var(--text-title);
     font-weight: var(--weight-semibold);
+  }
+
+  /* The name and the button that keeps the sidebar do not fit beside each other, so the name gives way to it. */
+  .main-nav .brand {
+    position: relative;
+  }
+  .main-nav[data-over] .brand-name {
+    opacity: 0;
+  }
+  .main-nav .sidebar-keep {
+    position: absolute;
+    inset: 0 0 auto auto;
+  }
+  /* Where the hidden sidebar is: a short bar at the edge, in the strip that answers a mouse. */
+  .nav-edge {
+    position: fixed;
+    z-index: 19;
+    inset: 0 auto 0 0;
+    width: var(--space-3);
+  }
+  .nav-edge::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - var(--space-4)) auto auto var(--space-1);
+    width: 4px;
+    height: calc(2 * var(--space-4));
+    border-radius: var(--shape-full);
+    background: var(--color-muted);
+    opacity: 0.45;
+  }
+  .nav-edge:hover::after {
+    opacity: 0.9;
+  }
+  .nav-edge[data-over]::after {
+    opacity: 0;
   }
 
   /* The rail has two groups: the working destinations at the top, and Your data pinned to the foot, set apart by space
@@ -308,6 +352,28 @@ a[class]:not(.privacy-link):focus-visible {
     padding: 0;
     list-style: none;
   }
+  /* Folded away they keep nothing of the list's room, and wait a little higher, under the entry that holds them. */
+  .nav-within[inert] {
+    position: absolute;
+    inset: var(--control-crowded) 0 auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.625rem);
+  }
+  .nav-list > li:has(> .nav-within) {
+    position: relative;
+  }
+  /* The word opens its page; the chevron at the end of the row, flat as the row is, unfolds the pages within. */
+  .shell .nav-list .nav-fold {
+    --control-rest: 0 0 transparent;
+    --control-lift: initial; /* flat, so it answers with the shared tint */
+    --control-press: initial;
+    --row-inset: 0.75rem;
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto auto;
+    background: none;
+  }
   .nav-within > li > .nav-link {
     padding-inline-start: calc(2 * var(--space-2-5));
   }
@@ -318,6 +384,13 @@ a[class]:not(.privacy-link):focus-visible {
 
   .content {
     padding-bottom: var(--space-4);
+  }
+}
+
+/* A finger has no edge to rest at; a swipe from there goes back. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .nav-edge {
+    display: none;
   }
 }
 

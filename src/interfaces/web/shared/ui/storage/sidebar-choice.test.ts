@@ -1,6 +1,11 @@
 import type { DeviceStorage } from "./device-storage";
 import { describe, expect, it } from "vitest";
-import { readSidebarCollapsed, writeSidebarCollapsed } from "./sidebar-choice";
+import {
+  readSidebarCollapsed,
+  readSidebarPagesShut,
+  writeSidebarCollapsed,
+  writeSidebarPagesShut,
+} from "./sidebar-choice";
 
 const memory = (): DeviceStorage & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -22,6 +27,15 @@ describe("sidebar choice", () => {
     expect(readSidebarCollapsed(() => store)).toBe(true);
     writeSidebarCollapsed(() => store, false);
     expect(readSidebarCollapsed(() => store)).toBe(false);
+  });
+
+  it("lists the pages within an entry until the person folds them away, apart from the sidebar itself", () => {
+    const store = memory();
+    expect(readSidebarPagesShut(() => store)).toBe(false);
+    writeSidebarPagesShut(() => store, true);
+    expect(readSidebarPagesShut(() => store)).toBe(true);
+    expect(readSidebarCollapsed(() => store)).toBe(false);
+    expect(readSidebarPagesShut(blocked)).toBe(false);
   });
 
   it("stays open, and does not fail, when storage is blocked", () => {

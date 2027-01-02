@@ -41,8 +41,11 @@ export function columnWidth(shell: HTMLElement): number | null {
  * pictures of a layout that is gone: each card's box grows or shrinks continuously, its content reflows with it, and the
  * charts are drawn at their true width on each frame (use-chart-size.ts). Reduced motion, or an element that cannot
  * animate, changes the layout at once.
+ *
+ * `navStands`: the sidebar already stands where it ends, as the sheet over the page that is kept open (sidebar-sheet.ts),
+ * and only the page makes room.
  */
-export function slideSidebar(shell: HTMLElement, from: number): void {
+export function slideSidebar(shell: HTMLElement, from: number, navStands = false): void {
   // A slide that is still running holds the column between two widths; without it the column has the width of its state.
   const nav = shell.querySelector(".main-nav");
   motion.stop(shell);
@@ -73,7 +76,7 @@ export function slideSidebar(shell: HTMLElement, from: number): void {
   // The sidebar itself travels with the edge of its column, on the compositor, and fades in or out with it. It holds its
   // last keyframe until the slide has ended: Safari's engine draws one more frame past the end, and without a hold that
   // frame showed the first keyframe again, so an opened sidebar blinked away and a closed one blinked back.
-  if (nav !== null) {
+  if (nav !== null && !navStands) {
     motion.play(
       nav,
       [from, to].map((width) => ({

@@ -28,6 +28,11 @@
 .sidebar-toggle > svg {
   transition: transform var(--time-emphasis) var(--ease-settle);
 }
+/* The bar at the edge of a hidden sidebar answers the pointer, and the name makes way for the button that keeps it. */
+.nav-edge::after,
+.main-nav .brand-name {
+  transition: opacity var(--time-state) var(--ease-state);
+}
 /* The surface of the pinned section bar comes and goes under tabs that stay still. */
 .page-nav::before {
   transition: opacity var(--time-state) var(--ease-settle);
@@ -90,6 +95,9 @@
     .back-button:hover > svg {
       translate: calc(-1 * var(--motion-nudge)) 0;
     }
+    .nav-fold:hover > .unfold-chevron {
+      translate: 0 var(--unfold-way);
+    }
     .privacy-toggle:hover .privacy-icon {
       rotate: -8deg;
       scale: 1.1;
@@ -104,6 +112,19 @@
    * pressed, as the arrow of a row does. */
   .back-button:is(:focus-visible, :active) > svg {
     translate: calc(-1 * var(--motion-nudge)) 0;
+  }
+  /* The chevron of what an entry holds leans the way it points: down to unfold, up to fold. */
+  .nav-fold {
+    --unfold-way: var(--motion-nudge);
+  }
+  .nav-fold[aria-expanded="true"] {
+    --unfold-way: calc(-1 * var(--motion-nudge));
+  }
+  .nav-fold > .unfold-chevron {
+    transition: translate var(--time-emphasis) var(--ease-settle);
+  }
+  .nav-fold:is(:focus-visible, :active) > .unfold-chevron {
+    translate: 0 var(--unfold-way);
   }
   .privacy-toggle:focus-visible .privacy-icon {
     rotate: -8deg;

@@ -77,7 +77,7 @@ for (const sc of screens) {
   const designs = draw ? [draw.phone(0), draw.desktop(440)] : [];
   if (sc.page === "Sidebar") {
     const head = (s) => text(null, s, "lead/semibold", "color/text");
-    const states = ["Portfolio", "Reports", "Expenses", "Activity", "Import", "Your data"].map((current) => instance(null, C.Sidebar, { Current: current }));
+    const states = ["Portfolio", "Reports", "Expenses", "Activity", "Import", "Your data", "Reports folded", "Reports over the page"].map((current) => instance(null, C.Sidebar, { Current: current }));
     sidebar = { states, heads: ["Live today", "Proposal, one for each place you can be", "Live today, dark"].map(head) };
   }
   if (sc.page === "Navbar") {
@@ -167,8 +167,9 @@ function sidebarPage(on, sc, sheetRef) {
   const place = (nodeId, x, y, more = {}) => later(on, { command: "node.set", params: { ids: [nodeId], x, y, ...more } });
   const height = livePicture(on, sc.live, "desktop-light-navigation", "sidebar", 0, 0);
   sidebar.states.forEach((s, i) => place(id(s), 264 + i * 240, 16, { height: height - 32 }));
-  livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", 1800, 0);
-  [0, 264, 1800].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
+  const dark = 264 + sidebar.states.length * 240 + 96; // after the last state
+  livePicture(on, sc.live, "desktop-dark-navigation", "sidebar, dark", dark, 0);
+  [0, 264, dark].forEach((x, i) => place(id(sidebar.heads[i]), x, -48));
   place(id(sheetRef), -440, 0);
 }
 

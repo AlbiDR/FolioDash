@@ -1,7 +1,7 @@
 // Every screen and popup in the app. Popup names are the words in the code (src/interfaces/web), read 2026-12-22.
 // status: "drawn" = new design exists; anything else is listed as still to draw.
 export const screens = [
-  { page: "Sidebar", live: "Import", designed: true, drawn: "Open sidebar drawn", popups: [], other: ["Collapsed sidebar: only the button that brings it back is drawn"] },
+  { page: "Sidebar", live: "Import", designed: true, drawn: "Open sidebar drawn", popups: [], other: ["The short bar at the edge of a hidden sidebar"] },
   { page: "Navbar", live: "Import", designed: true, drawn: "Phone bar drawn", popups: [], other: [] },
   { page: "Header", live: "Portfolio", designed: true, drawn: "Every screen's title, and each status, long title and hidden amounts in place, drawn", popups: [], other: ["Theme chosen by hand", "Refresh button states in place"] },
   { page: "Portfolio", live: "Portfolio", designed: true, popups: [], drawn: "Page and popups drawn",

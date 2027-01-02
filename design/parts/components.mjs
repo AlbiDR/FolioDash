@@ -47,19 +47,23 @@ export function components() {
 
   // navigation entry: one variant per destination, so the sidebar and tab bar are built from it
   const navLabels = [];
-  const navItem = (item, ic, place, current, state) => {
+  const navItem = (name, ic, place, current, state) => {
+    const [item, folded] = name.split(", ");
     const tab = place === "Tab", on = current === "Yes", holds = current === "Holds";
-    const f = control(null, on ? "surface" : "flat", state, { name: `Item=${item}, Place=${place}, Current=${current}, Interaction=${state}`, layout: tab ? "v" : "h", sizingH: "fixed", w: tab ? 72 : 176, h: tab ? 52 : 40, gap: tab ? "space/1" : "space/2-5", pad: ["space/0", tab ? "space/0" : "space/2-5"], main: tab ? "center" : "min", cross: "center", radius: "shape/md" });
+    const f = control(null, on ? "surface" : "flat", state, { name: `Item=${folded ? item + " folded" : item}, Place=${place}, Current=${current}, Interaction=${state}`, layout: tab ? "v" : "h", sizingH: "fixed", w: tab ? 72 : 176, h: tab ? 52 : 40, gap: tab ? "space/1" : "space/2-5", pad: ["space/0", tab ? "space/0" : "space/2-5"], main: tab ? "center" : "min", cross: "center", radius: "shape/md" });
     if (item === "Reports") frame(f, { name: "Small step in", w: 0, h: 24 }); // a page within another stands 12 further in
     if (on && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
     icon(f, ic, "size/icon-large", on || holds ? "color/accent" : "color/muted", { selected: on || holds });
-    navLabels.push(text(f, item, tab ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label" }));
+    navLabels.push(text(f, item, tab ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label", ...(item === "Portfolio" && !tab ? { fill: true } : {}) }));
+    // the pages within unfold here, so the chevron points down, and up while they are listed
+    if (item === "Portfolio" && !tab) icon(f, folded ? "chevron-down" : "chevron-up", "size/icon-small", "color/muted");
     return f;
   };
   // Holds: the page shown is within this one, so the icon stays solid and the word rests
   set("Nav item", [...ITEMS.flatMap(([item, ic]) => ["Sidebar", "Tab"].flatMap((place) => ["No", "Yes"].flatMap((current) => STATES.map((state) => navItem(item, ic, place, current, state))))),
     ...["No", "Yes"].flatMap((current) => STATES.map((state) => navItem("Reports", "reports", "Sidebar", current, state))),
-    ...STATES.map((state) => navItem("Portfolio", "portfolio", "Sidebar", "Holds", state))]);
+    ...STATES.map((state) => navItem("Portfolio", "portfolio", "Sidebar", "Holds", state)),
+    ...["No", "Yes"].flatMap((current) => STATES.map((state) => navItem("Portfolio, folded", "portfolio", "Sidebar", current, state)))]);
   prop("Label", navLabels);
 
   // Segment, the track that holds segments, and the three tracks the app uses
@@ -325,16 +329,21 @@ export function components() {
   single("Series figure", lg); prop("Series", [ll]); prop("Amount", [lv]);
 
   // Navigation
-  const nav = (parent, label, ic, on, tab) => instance(parent, C["Nav item"], { Item: label, Place: tab ? "Tab" : "Sidebar", Current: on === "Holds" ? on : on ? "Yes" : "No", Label: label }, { sizingH: "fill" });
+  const nav = (parent, label, ic, on, tab) => instance(parent, C["Nav item"], { Item: label + (on === "Folded" ? " folded" : ""), Place: tab ? "Tab" : "Sidebar", Current: on === "Holds" ? on : on ? "Yes" : "No", Label: label }, { sizingH: "fill" });
   const bars = ["Portfolio", "Expenses", "Activity", "Import", "Your data"];
-  set("Sidebar", ["Portfolio", "Reports", ...bars.slice(1)].map((current) => {
-    const sb = frame(null, { name: "Current=" + current, w: 208, h: 900, layout: "v", gap: "space/2", pad: "space/3", ...glass });
+  // Folded: Reports is folded away while it is the page shown. Over the page: hidden, and brought out from the edge.
+  set("Sidebar", ["Portfolio", "Reports", ...bars.slice(1), "Reports folded", "Reports over the page"].map((name) => {
+    const folded = name === "Reports folded", over = name === "Reports over the page", current = folded || over ? "Reports" : name;
+    const sb = frame(null, { name: "Current=" + name, w: 208, h: 900, layout: "v", gap: "space/2", pad: "space/3", ...glass, ...(over ? { fill: "color/surface", depth: "float" } : {}) });
     const brand = frame(sb, { name: "Brand", layout: "h", gap: "space/2", pad: ["space/0", "space/1", "space/3", "space/2-5"] });
     brandMark(brand);
-    text(brand, "FolioDash", "title/semibold", "color/text");
+    if (over) { // the name gives its place to the button that keeps the sidebar
+      frame(brand, { name: "Room", layout: "h", h: 24 });
+      instance(brand, C["Icon button"], { Icon: "sidebar-closed" });
+    } else text(brand, "FolioDash", "title/semibold", "color/text");
     ITEMS.slice(0, 4).forEach(([l, i]) => {
-      nav(sb, l, i, l === "Portfolio" && current === "Reports" ? "Holds" : l === current, false);
-      if (l === "Portfolio") nav(sb, "Reports", null, current === "Reports", false);
+      nav(sb, l, i, l === "Portfolio" && folded ? "Folded" : l === "Portfolio" && current === "Reports" ? "Holds" : l === current, false);
+      if (l === "Portfolio" && !folded) nav(sb, "Reports", null, current === "Reports", false);
     });
     const spacer = frame(sb, { name: "Spacer", layout: "h", h: 344 });
     add("node.set", { ids: [ref(spacer)], sizingV: "fill" });
