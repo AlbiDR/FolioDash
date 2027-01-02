@@ -6,7 +6,7 @@ import { C, each, single, set, prop, optional, centered, well } from "./kit.mjs"
 const LIVE = ["Rest", "Hover", "Pressed", "Focus"]; // a row is a link, and a link is never disabled
 /** The three widths a month is drawn at, each as wide as the row with the 8px its tint reaches past the words. */
 export const ROW = { Narrow: 340, Middle: 786, "One fund": 786, Wide: 1119 };
-/** Room for a mark on either side of every figure, so a marked one stands where an unmarked one does. */
+/** Room on either side of every figure for the mark of the pair, so a marked pair stands where an unmarked one does. */
 const pill = (parent, name, chars, style, color) => {
   const p = frame(parent, { name: "Pill " + name, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm" });
   return text(p, chars, style, color, { name });
@@ -52,7 +52,7 @@ export function reportParts() {
     put("Kind", text(parent, "Statement", "caption/regular", "color/muted", { name: "Kind", ...(layout === "Wide" ? {} : { w: 80 }) }));
   };
   const gain = (parent, style = "small/semibold", name = "Gain") => {
-    const pair = frame(parent, { name: name + " pair", layout: "h", sizingH: "hug", gap: "space/0" });
+    const pair = frame(parent, { name: name + " pair", layout: "h", sizingH: "hug", gap: "space/0", radius: "shape/sm" });
     put(name, pill(pair, name + " amount", "+641,60€", style, "color/gain")); put(name + " percent", pill(pair, name + " percent", "+0,56%", style, "color/gain"));
   };
   const moves = (parent, o) => {

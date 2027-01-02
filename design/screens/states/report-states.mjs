@@ -36,7 +36,7 @@ export const phone = [
   [["Editing: pick a fund of the month's own statement", holding({ at: LAST, picking: true })], ["A change was saved: what stands above the funds", holding({ at: LAST, saved: true })]],
   [["Ordered by amount: one list, each month with its year", ordered("amount")], ["Ordered by percentage", ordered("percentage")]],
   [["One fund", oneFund]], rowStates,
-  [["Amounts hidden: percentages stay", value(BOTH, true)], ["Amounts hidden: what changed", change(BOTH, true)], ["Amounts hidden: only the percentage marks stay", HIDDEN]],
+  [["Amounts hidden: percentages stay", value(BOTH, true)], ["Amounts hidden: what changed", change(BOTH, true)], ["Amounts hidden: the marks stay", HIDDEN]],
   [["No report for the month of the address", notFound]],
 ];
 export const desktop = [
@@ -55,6 +55,6 @@ export const desktop = [
   [["One fund with the same room: all its gains, each in its column", fundColumns, 820]],
   [["One fund, where the page is narrow", oneFund, 390], ...rowStates.map(([says, draw]) => [says, draw, 390])],
   [["Amounts hidden: percentages stay", value(BOTH, true), 360], ["Amounts hidden: what changed", change(BOTH, true), 769]],
-  [["Amounts hidden: only the percentage marks stay", HIDDEN, WHOLE]],
+  [["Amounts hidden: the marks stay", HIDDEN, WHOLE]],
   [["No report for the month of the address", notFound]],
 ];

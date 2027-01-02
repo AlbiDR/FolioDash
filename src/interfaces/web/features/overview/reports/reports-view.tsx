@@ -26,7 +26,7 @@ import {
 import type { OverviewModel } from "../model/overview-model";
 import { monthName } from "./month-words";
 import { NoMonths } from "./no-months";
-import { MarksLegend, figureMarks } from "./report-marks";
+import { MarksLegend, markOf, monthMarks } from "./report-marks";
 import { FIGURE_NAMES, ReportListRow, figureWords } from "./report-row";
 
 const FUND_VALUE = "Fund value";
@@ -111,15 +111,15 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
   const rows = useMemo(() => reportRows(model, isin), [model, isin]);
   const years = useMemo(() => reportYears(rows, model.now?.months.at(-1)?.period), [rows]);
   // A year ranks its own months, and the one list of all of them ranks them all.
-  const ranks = useMemo(() => {
+  const marked = useMemo(() => {
     const groups = order === "" ? years.map((year) => year.rows.toReversed()) : [rows];
     return new Map(
       groups.flatMap((group) => {
-        const marks = Object.fromEntries(REPORT_FIGURES.map((each) => [each, figureMarks(group, each, hidden)]));
-        return group.map((row, position) => [row, { marks, position }] as const);
+        const marks = monthMarks(group, order);
+        return group.map((row, position) => [row, markOf(marks, position)] as const);
       }),
     );
-  }, [rows, years, order, hidden]);
+  }, [rows, years, order]);
   const [, chosenName, chosenShort] = FIGURE_NAMES[figure];
 
   // Another figure comes in from its side of the switch. Another fund or kind of list is a step of the whole list, as on
@@ -159,9 +159,8 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
         <ReportListRow
           key={row.month.period}
           row={row}
-          position={ranks.get(row)?.position ?? -1}
           chosen={figure}
-          marks={ranks.get(row)?.marks ?? {}}
+          mark={marked.get(row)}
           valueName={whole ? ROW_VALUE[0] : FUND_VALUE}
           funds={whole ? model.funds : undefined}
           order={order}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RANKED_FIGURES, displayedHundredths, rankedFigures, rowMarks } from "./row-marks";
+import { displayedHundredths, rankedFigures, rowMarks } from "./row-marks";
 
 describe("row marks", () => {
   it("marks the largest and smallest figures by position", () => {
@@ -38,10 +38,6 @@ describe("row marks", () => {
 });
 
 describe("ranked rows", () => {
-  it("ranks only rows that measure one period of the same length", () => {
-    expect(RANKED_FIGURES).toEqual(["month", "year"]);
-  });
-
   it("marks amounts and percentages independently, so they may name different months", () => {
     // A small portfolio's strong month against a large portfolio's mild one.
     const amounts = rowMarks(rankedFigures([5000, 20000, -3000, 9000], "amount", false));

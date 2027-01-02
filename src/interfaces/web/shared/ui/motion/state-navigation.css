@@ -80,6 +80,13 @@
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
     /* The states. */
+    /* The brand mark tips over and its amber arc springs out of the letter, for as long as the name is pointed at. */
+    .main-nav .brand:hover .brand-mark {
+      rotate: 6deg;
+    }
+    .main-nav .brand:hover .brand-arc {
+      translate: 28px -28px;
+    }
     .back-button:hover > svg {
       translate: calc(-1 * var(--motion-nudge)) 0;
     }

@@ -125,7 +125,7 @@ export async function holdingsJourney({
   // and auditFigureOf rejects a part holding anything else.
   await evaluate(DEFINE_FIGURE_OF);
   await check(
-    "(()=>{const figures=[...document.querySelectorAll('.report-row')].reverse().map(row=>row.querySelectorAll('.report-row-gain[data-figure=month] > .figure-pair > .month-mark')[1]).filter(part=>part!==undefined).map(part=>window.auditFigureOf(part)??'invalid figure').filter(text=>text!=='-');return figures.length>0&&figures.length===window.auditGridValues.length&&figures.every((text,index)=>text===window.auditGridValues[index])})()",
+    "(()=>{const figures=[...document.querySelectorAll('.report-row')].reverse().map(row=>row.querySelectorAll('.report-row-gain[data-figure=month] > .month-mark')[0]).filter(part=>part!==undefined).map(part=>window.auditFigureOf(part)??'invalid figure').filter(text=>text!=='-');return figures.length>0&&figures.length===window.auditGridValues.length&&figures.every((text,index)=>text===window.auditGridValues[index])})()",
     "the returns grid shows exactly the month-on-month percentages of the list of reports, in order",
   );
 }

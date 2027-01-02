@@ -101,15 +101,17 @@ it("orders the months by the size of a move in one list that names every year", 
   for (const title of all(".report-row .list-row-title")) expect(title.textContent).toMatch(/^[A-Z][a-z]+ \d{4}/u);
 });
 
-it("says nothing about hidden amounts: no order by amount and no mark on one", async () => {
+it("says nothing about hidden amounts: no order by amount and the same marks as by percentage", async () => {
   await show();
+  const marks = (): (string | undefined)[] => all(".month-mark").map((each) => each.dataset["mark"]);
+  const shown = marks();
   await choose(".reports-sort", "amount");
   expect(all(".report-year")).toHaveLength(1);
   await show(390, { hidden: true });
   expect(all(".report-year").length).toBeGreaterThan(1);
   const byAmount = content.querySelector<HTMLOptionElement>('.reports-sort option[value="amount"]');
   expect(byAmount?.disabled).toBe(true);
-  for (const mark of all(".month-mark[data-mark]")) expect(mark.textContent).toMatch(/%/u);
+  expect(marks()).toEqual(shown);
 });
 
 it("shows the months one fund was held, with its own gains, and goes there by address", async () => {
@@ -211,15 +213,25 @@ it.each([288, 303, 328, 343, 358, 398, 700, 788])(
   },
 );
 
-it("marks the best and the lowest month of every year, and of all months in the list by size", async () => {
-  await show();
-  const marked = (within: ParentNode, mark: string): number =>
-    within.querySelectorAll(`[data-figure="month"] [data-mark="${mark}"]`).length;
-  const years = all(".report-year").filter((year) => year.querySelectorAll(".report-row").length >= 4);
+it("marks one best and one lowest month in every year, and one of each in the list by size", async () => {
+  await show(1300);
+  const marked = (within: ParentNode): string[] =>
+    [...within.querySelectorAll<HTMLElement>("[data-mark]")].map((each) => each.dataset["mark"] ?? "").toSorted();
+  // Three closed months are the fewest that are ranked.
+  const years = all(".report-year").filter(
+    (year) => year.querySelectorAll(".report-row:not(.report-row-open)").length >= 3,
+  );
   expect(years.length).toBeGreaterThan(1);
-  for (const year of years) for (const mark of ["best", "lowest"]) expect(marked(year, mark)).toBeGreaterThanOrEqual(2);
-  await choose(".reports-sort", "percentage");
-  expect(marked(content, "best")).toBeLessThan(2 * years.length);
+  for (const year of years) expect(marked(year)).toEqual(["best", "lowest"]);
+  // Both figures of the month's own gain stand in the one mark, and no other gain has any.
+  for (const mark of all("[data-mark]")) {
+    expect(mark.closest("[data-figure]")?.getAttribute("data-figure")).toBe("month");
+    expect(mark.textContent).toMatch(/€.*%/u);
+  }
+  for (const order of ["percentage", "amount"]) {
+    await choose(".reports-sort", order);
+    expect(marked(content)).toEqual(["best", "lowest"]);
+  }
 });
 
 it.each(

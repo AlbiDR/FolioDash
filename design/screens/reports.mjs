@@ -17,17 +17,15 @@ export const INTRO = "Every month of your portfolio, and what changed in it.";
 
 /** The gains a row can show: the name on a narrow page, then where the amount and the percentage are. */
 const GAINS = { month: ["Month on month", "monthlyGain", "monthlyGainPercent"], yearToDate: ["Year to date", "yearToDateGain", "yearToDatePercent"], year: ["Year on year", "yearOverYearGain", "yearOverYearPercent"], total: ["Total gain", "gain", "gainPercent"] };
-// ranked over the months of a year, or over all of them in a list by size, so a mark never depends on what is drawn; the newest month is in progress
+// The best and the lowest month of every year, by percentage, or of all months in a list by size, by what it is ordered by.
+// Ranked over the months themselves, so a mark never depends on what is drawn; the newest month is in progress.
 const GROUPS = Map.groupBy(MONTHS.keys(), (at) => MONTHS[at].period.slice(0, 4));
-const marksIn = (of, field, basis) => {
-  const figures = rankedFigures(MONTHS.map((m) => m[field]), basis, true), marks = rowMarks(of.map((at) => figures[at]));
-  return Object.fromEntries(["best", "worst"].map((kind) => [kind, [...marks[kind]].map((n) => of[n])]));
+const marksOver = (groups, basis) => {
+  const figures = rankedFigures(MONTHS.map((m) => m[GAINS.month[basis === "amount" ? 1 : 2]]), basis, true), best = new Set(), worst = new Set();
+  for (const of of groups) { const marks = rowMarks(of.map((at) => figures[at])); for (const n of marks.best) best.add(of[n]); for (const n of marks.worst) worst.add(of[n]); }
+  return { best, worst };
 };
-const marksOver = (groups) => Object.fromEntries(["month", "year"].map((gain) => [gain, [[1, "amount"], [2, "percent"]].map(([at, basis]) => {
-  const all = groups.map((of) => marksIn(of, GAINS[gain][at], basis));
-  return { best: new Set(all.flatMap((m) => m.best)), worst: new Set(all.flatMap((m) => m.worst)) };
-})]));
-const YEARLY = marksOver([...GROUPS.values()]), OVERALL = marksOver([[...MONTHS.keys()]]);
+const ALL = [[...MONTHS.keys()]], YEARLY = marksOver([...GROUPS.values()], "percent"), OVERALL = { amount: marksOver(ALL, "amount"), percentage: marksOver(ALL, "percent") };
 
 const LEADS = { short: { amount: "Largest €: ", percentage: "Largest %: ", both: "Largest: " }, long: { amount: "Largest amount: ", percentage: "Largest percentage: ", both: "Largest: " } };
 /** The one or two funds that moved most, into the lines `i` holds for them. ordered: what the list is ordered by, whose line comes forward. */
@@ -53,12 +51,16 @@ export function reportRow(parent, at, { layout = "narrow", gain = "month", hidde
   for (const [name, , cents, ratio] of figures) { props[name] = cents === null ? " " : money(cents); props[name + " percent"] = cents === null || ratio === null ? "-" : D.pct(ratio); }
   const leads = own ? 0 : D.leaders(month).length;
   const i = instance(parent, C["Report row"], { Layout: LAYOUT[layout], Running: at === LAST ? "Yes" : "No", Interaction: at === LAST ? "Rest" : state, ...props, "Has moves": leads > 0, "Has second move": leads > 1 }, full);
-  for (const [name, key, cents, ratio] of figures) [[name + " amount", cents, 0], [name + " percent", cents === null ? null : ratio, 1]].forEach(([layer, v, kind]) => {
-    const mark = !own && !(hidden && kind === 0) && (ordered ? OVERALL : YEARLY)[key]?.[kind];
-    if (mark && mark.best.has(at)) { fix(i, { name: "Pill " + layer }, { fill: V("mark/best") }); fix(i, { name: layer, type: "TEXT" }, { fill: V("color/text") }); } // gain on that fill is under 4.5:1
-    else if (v === null || v < 0) fix(i, { name: layer, type: "TEXT" }, { fill: V(v === null ? "color/muted" : "color/loss") });
-    if (mark && mark.worst.has(at)) fix(i, { name: "Pill " + layer }, { stroke: V("mark/worst"), strokeWeight: 1, strokeAlign: "inside" });
-  });
+  const marks = !own && (ordered ? OVERALL[ordered] : YEARLY);
+  for (const [name, key, cents, ratio] of figures) {
+    const best = marks && key === "month" && marks.best.has(at), lowest = marks && key === "month" && marks.worst.has(at);
+    if (best) fix(i, { name: name + " pair" }, { fill: V("mark/best") });
+    if (lowest) fix(i, { name: name + " pair" }, { stroke: V("mark/worst"), strokeWeight: 1, strokeAlign: "inside" });
+    for (const [layer, v] of [[name + " amount", cents], [name + " percent", cents === null ? null : ratio]]) {
+      if (best) fix(i, { name: layer, type: "TEXT" }, { fill: V("color/text") }); // gain on that fill is under 4.5:1
+      else if (v === null || v < 0) fix(i, { name: layer, type: "TEXT" }, { fill: V(v === null ? "color/muted" : "color/loss") });
+    }
+  }
   if (dated && !wide) fix(i, { name: "Month", type: "TEXT" }, { width: 120 }); // the year needs room
   if (leads) largest(i, month, { hidden, ordered });
   return i;
@@ -147,13 +149,13 @@ export function popups() {
   const marks = (b, phone) => {
     const words = frame(b, { name: "Words", layout: "v", gap: "space/0" }), first = frame(words, { name: "First line", layout: "h", gap: "space/1" });
     const mark = (s, look) => text(frame(first, { name: "Pill " + s, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm", ...look }), s, "small/regular", "color/text");
-    const [middle, rest] = phone ? ["", "the lowest, for Month on month gain and Year on year gain. Sorted by amount or by percentage, they mark the best and the lowest of all months."] : ["the lowest, for Month on month gain and", "Year on year gain. Sorted by amount or by percentage, they mark the best and the lowest of all months."];
+    const [middle, rest] = phone ? ["", "the lowest, by the percentage of Month on month gain. Sorted by amount or by percentage, they mark the best and the lowest of all months by that."] : ["the lowest, by the percentage of", "Month on month gain. Sorted by amount or by percentage, they mark the best and the lowest of all months by that."];
     mark("Filled", { fill: "mark/best" });
     text(first, "marks the best month of each year and", "small/regular", "color/muted");
     mark("outlined", { stroke: "mark/worst" });
     if (middle) text(first, middle, "small/regular", "color/muted");
     if (rest) para(words, rest);
-    para(b, "Amounts and percentages are ranked separately; the month in progress is not ranked. Amount marks appear only while amounts are shown.");
+    para(b, "The month in progress is not ranked.");
   };
   const moves = (b) => {
     para(b, "Largest amount is the fund with the largest gain or loss in euros that month.");

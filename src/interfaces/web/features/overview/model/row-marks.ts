@@ -1,5 +1,3 @@
-import type { ReportFigure } from "./reports/report-list";
-
 /** A row needs at least this many figures before best and worst mean anything: with two, each is both. */
 export const MIN_MARKED_VALUES = 3;
 
@@ -41,18 +39,11 @@ export function displayedHundredths(ratio: number | null): number | null {
   return hundredths === 0 ? 0 : ratio < 0 ? -hundredths : hundredths;
 }
 
-/**
- * The gains whose months can be ranked against each other: each measures one period of the same length, so a high figure
- * means a good month. Running totals are left out on purpose: the total gain counts from the first statement, so its
- * earliest months are always near zero, and the year to date begins again every January.
- */
-export const RANKED_FIGURES: readonly ReportFigure[] = ["month", "year"];
-
-/** What one line is ranked by: euro amounts, or percentages. */
+/** What months are ranked by: euro amounts, or percentages. */
 export type MarkBasis = "amount" | "percent";
 
 /**
- * The figures one ranked line competes with, as the screen shows them: euro amounts in cents (shown to the cent) and
+ * The figures the months compete with, as the screen shows them: euro amounts in cents (shown to the cent) and
  * percentages in displayed hundredths. The month still in progress is set aside, since it has no closing statement
  * yet. Nothing is calculated here; a figure is only kept or set aside.
  */

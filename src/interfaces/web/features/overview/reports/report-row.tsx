@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import type { IsoDate } from "../../../../../core/values/iso-date";
 import { MONTH_GAIN, ROW_TOTAL_GAIN, YEAR_GAIN, YEAR_TO_DATE_GAIN } from "../../../presentation/figures/gain-names";
-import { Percent, Signed } from "../../../presentation/figures/signed-figures";
+import { SignedPair } from "../../../presentation/figures/signed-figures";
 import { Amount } from "../../../presentation/privacy/privacy";
 import { reportHref } from "../../../presentation/links/report-link";
 import { ListRow } from "../../../shared/controls/rows/list-row";
@@ -14,7 +14,7 @@ import type { ReportFigure, ReportRow } from "../model/reports/report-list";
 import type { OverviewFund } from "../model/overview-model";
 import { LargestMoves } from "./largest-moves";
 import { monthName, monthStages } from "./month-words";
-import { type FigureMarks, Marked } from "./report-marks";
+import { Marked, type MonthMark } from "./report-marks";
 
 /** The gains of a month from the closest outward: the month itself, its year, twelve months, everything. */
 export const FIGURE_NAMES: Readonly<Record<ReportFigure, readonly [string, string, string]>> = {
@@ -40,9 +40,9 @@ const nameStages = (period: IsoDate): StagedWords => {
 /** One month of the list: the whole row opens its report. */
 export function ReportListRow(props: {
   readonly row: ReportRow;
-  readonly position: number;
   readonly chosen: ReportFigure;
-  readonly marks: Readonly<Partial<Record<ReportFigure, FigureMarks>>>;
+  /** The best or the lowest month of its list. */
+  readonly mark: MonthMark | undefined;
   /** Whose value it is, in full. */
   readonly valueName: string;
   /** The funds the largest moves are named from; absent for one fund, which is its own only mover. */
@@ -50,7 +50,7 @@ export function ReportListRow(props: {
   /** A list in another order than the calendar's names the year of every month. */
   readonly order: MonthOrder;
 }): JSX.Element {
-  const { row, position, chosen, funds, order } = props;
+  const { row, mark, chosen, funds, order } = props;
   const { month, value, gains, open } = row;
   const dated = order !== "";
   return (
@@ -84,7 +84,9 @@ export function ReportListRow(props: {
           </span>
           {REPORT_FIGURES.map((figure) => {
             const gain = gains[figure];
-            const marks = props.marks[figure];
+            const pair = (
+              <SignedPair cents={gain.cents} ratio={gain.ratio} missingRatio={gain.cents === null ? "hide" : "dash"} />
+            );
             return (
               <span
                 key={figure}
@@ -93,20 +95,7 @@ export function ReportListRow(props: {
                 data-chosen={figure === chosen ? "" : undefined}
               >
                 <span class="visually-hidden">{FIGURE_NAMES[figure][0]} </span>
-                <span class="figure-pair">
-                  {marks === undefined ? null : (
-                    <>
-                      <Marked marks={marks.amount} position={position}>
-                        <Signed cents={gain.cents} />
-                      </Marked>
-                      {gain.cents !== null && (
-                        <Marked marks={marks.percent} position={position}>
-                          <Percent ratio={gain.ratio} signed />
-                        </Marked>
-                      )}
-                    </>
-                  )}
-                </span>
+                {figure === "month" ? <Marked mark={mark}>{pair}</Marked> : pair}
               </span>
             );
           })}
