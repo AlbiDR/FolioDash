@@ -2,6 +2,7 @@ import type { IsoDate } from "../values/iso-date";
 import { reportingMonths } from "../statements/statement-labels";
 import type { HoldingStatus, LedgerState, Snapshot } from "./ledger";
 import { type EuroCents, ZERO_CENTS, addCents, subtractCents } from "../values/money";
+import { type ValueChange, valueChange } from "./value-change";
 
 /*
  * Reporting policy "observed-cash-v1" (decision FD-033, 2026-12-20). It replaces
@@ -57,6 +58,14 @@ export interface FundMetrics {
   readonly gainPercent: number | null;
   readonly monthlyGain: EuroCents | null;
   readonly monthlyGainPercent: number | null;
+  /** The fund's own part of the portfolio's year to date and year on year: of all funds together they add up to it. */
+  readonly yearToDateGain: EuroCents | null;
+  /** Null, like the other percentages of a fund, when it was not held throughout. */
+  readonly yearToDatePercent: number | null;
+  /** How far the value moved since then, and how much of it was the person's own money. */
+  readonly yearToDateChange: ValueChange | null;
+  readonly yearOverYearGain: EuroCents | null;
+  readonly yearOverYearPercent: number | null;
   /** Share of the funds subtotal, 0 to 1. */
   readonly share: number | null;
 }
@@ -79,6 +88,8 @@ export interface StatementMetrics {
   readonly monthlyGainPercent: number | null;
   readonly yearToDateGain: EuroCents | null;
   readonly yearToDatePercent: number | null;
+  /** How far the value moved since then, and how much of it was the person's own money. */
+  readonly yearToDateChange: ValueChange | null;
   readonly yearOverYearGain: EuroCents | null;
   readonly yearOverYearPercent: number | null;
   /** True when any cash moved or any cash figure is reconstructed, so the cash timing behind a percentage is unknown. */
@@ -257,13 +268,19 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
     const base = from === undefined ? undefined : frame.points[from];
     return base === undefined ? null : exact(subtractCents(point.gain, base.gain));
   };
-  const opening = open === undefined ? undefined : frame.points[open]?.snapshot;
+
+  const first = yearStart === undefined ? undefined : frame.points[yearStart];
 
   const funds: Record<string, FundMetrics> = {};
   for (const [isin, holding] of Object.entries(point.snapshot.holdings)) {
     const gain = exact(subtractCents(holding.value, holding.netInvested));
     const closedGain = frame.closed[index]?.get(isin) ?? ZERO_CENTS;
     const totalInvested = frame.paid[index]?.get(isin) ?? ZERO_CENTS;
+    const gainSince = (from: number | undefined): EuroCents | null =>
+      from === undefined ? null : exact(subtractCents(gain, fundGain(frame.points[from]?.snapshot, isin)));
+    const returnSince = (from: number | undefined): number | null =>
+      from === undefined ? null : fundReturn(frame.points, isin, from, index);
+    const start = yearStart === undefined ? undefined : frame.points[yearStart]?.snapshot.holdings[isin];
     funds[isin] = {
       value: holding.value,
       netInvested: holding.netInvested,
@@ -273,8 +290,19 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
       closedGain,
       openGain: exact(subtractCents(gain, closedGain)),
       gainPercent: ratio(gain, holding.status === "closed" ? totalInvested : holding.netInvested),
-      monthlyGain: open === undefined ? null : exact(subtractCents(gain, fundGain(opening, isin))),
-      monthlyGainPercent: open === undefined ? null : fundReturn(frame.points, isin, open, index),
+      monthlyGain: gainSince(open),
+      monthlyGainPercent: returnSince(open),
+      yearToDateGain: gainSince(yearStart),
+      yearToDatePercent: returnSince(yearStart),
+      yearToDateChange:
+        yearStart === undefined
+          ? null
+          : valueChange(
+              { value: start?.value ?? ZERO_CENTS, invested: start?.netInvested ?? ZERO_CENTS },
+              { value: holding.value, invested: holding.netInvested },
+            ),
+      yearOverYearGain: gainSince(lastYear),
+      yearOverYearPercent: returnSince(lastYear),
       share: ratio(holding.value, point.total),
     };
   }
@@ -295,6 +323,13 @@ export function reportRow(frame: ReportFrame, index: number, previous: number | 
     monthlyGainPercent: open === undefined ? null : portfolioReturn(frame.points, open, index),
     yearToDateGain: change(yearStart),
     yearToDatePercent: yearStart === undefined ? null : portfolioReturn(frame.points, yearStart, index),
+    yearToDateChange:
+      first === undefined
+        ? null
+        : valueChange(
+            { value: first.total, invested: first.invested },
+            { value: point.total, invested: point.invested },
+          ),
     yearOverYearGain: change(lastYear),
     yearOverYearPercent: lastYear === undefined ? null : portfolioReturn(frame.points, lastYear, index),
     estimated: own.some(

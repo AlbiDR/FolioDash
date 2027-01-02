@@ -37,15 +37,17 @@ const CHANGED = new Set([
   "monthlyGainPercent",
 ]);
 
-/** Fund figures the legacy output never had: a gain split by its last full sale, and all the money paid in. Checked in metrics.test.ts. */
-const ADDED = new Set(["closedGain", "openGain", "totalInvested"]);
+/** Figures the legacy output never had: a fund's gain split by its last full sale, all the money paid into it, its years, and what a year's value moved by. Checked in metrics.test.ts. */
+const ADDED = new Set(["closedGain", "openGain", "totalInvested", "yearToDateChange", "yearOverYearGain"]);
 
 /** FD-038 measures a sold fund's percentage against all the money paid in; a held fund's is the legacy one. */
 const CHANGED_ONCE_SOLD = "gainPercent";
 
 /** A row's figures that legacy-parity-v1 and observed-cash-v1 must agree on, funds included. */
 function unchanged(row: StatementMetrics): Record<string, unknown> {
-  const kept = Object.fromEntries(Object.entries(row).filter(([key]) => !CHANGED.has(key)));
+  const kept = Object.fromEntries(
+    Object.entries(row).filter(([key]) => !CHANGED.has(key) && key !== "yearToDateChange"),
+  );
   const funds = Object.fromEntries(
     Object.entries(row.funds).map(([isin, fund]) => [
       isin,

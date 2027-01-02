@@ -50,15 +50,15 @@ export function components() {
   const navItem = (item, ic, place, current, state) => {
     const tab = place === "Tab", on = current === "Yes", holds = current === "Holds";
     const f = control(null, on ? "surface" : "flat", state, { name: `Item=${item}, Place=${place}, Current=${current}, Interaction=${state}`, layout: tab ? "v" : "h", sizingH: "fixed", w: tab ? 72 : 176, h: tab ? 52 : 40, gap: tab ? "space/1" : "space/2-5", pad: ["space/0", tab ? "space/0" : "space/2-5"], main: tab ? "center" : "min", cross: "center", radius: "shape/md" });
+    if (item === "Reports") frame(f, { name: "Small step in", w: 0, h: 24 }); // a page within another stands 12 further in
     if (on && state === "Rest") add("node.set", { ids: [ref(f)], stroke: { $var: "edge/control" } });
-    if (ic) icon(f, ic, "size/icon-large", on || holds ? "color/accent" : "color/muted", { selected: on || holds });
-    else frame(f, { name: "Icon's room", w: 24, h: 24 }); // the word of a page within another starts under that page's word
+    icon(f, ic, "size/icon-large", on || holds ? "color/accent" : "color/muted", { selected: on || holds });
     navLabels.push(text(f, item, tab ? (on ? "caption/semibold" : "caption/regular") : on ? "small/semibold" : "small/regular", on ? "color/accent" : "color/muted", { name: "Label" }));
     return f;
   };
   // Holds: the page shown is within this one, so the icon stays solid and the word rests
   set("Nav item", [...ITEMS.flatMap(([item, ic]) => ["Sidebar", "Tab"].flatMap((place) => ["No", "Yes"].flatMap((current) => STATES.map((state) => navItem(item, ic, place, current, state))))),
-    ...["No", "Yes"].flatMap((current) => STATES.map((state) => navItem("Reports", null, "Sidebar", current, state))),
+    ...["No", "Yes"].flatMap((current) => STATES.map((state) => navItem("Reports", "reports", "Sidebar", current, state))),
     ...STATES.map((state) => navItem("Portfolio", "portfolio", "Sidebar", "Holds", state))]);
   prop("Label", navLabels);
 

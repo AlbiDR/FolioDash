@@ -130,3 +130,24 @@ it("keeps its lean while the picture of a page change lies over the link, and en
   document.dispatchEvent(new PointerEvent("pointermove", { clientX: box.right + 50, clientY: box.bottom + 50 }));
   expect(leans()).toBe(false);
 });
+
+it("sorts the bars of Reports into rising steps under a pointer or focus, drawn and cut out alike", async () => {
+  const heights = async (current: boolean, part: string): Promise<number[]> => {
+    render(
+      <a class="nav-link" aria-current={current ? "page" : undefined} href="#reports">
+        <FillingIcon name="reports" current={current} />
+      </a>,
+      host,
+    );
+    host.querySelector("a")?.focus();
+    await Promise.allSettled((host.querySelector("svg")?.getAnimations() ?? []).map(({ finished }) => finished));
+    return [1, 2, 3].map(
+      (bar) => host.querySelector(`${part} > [data-part="bar-${String(bar)}"]`)?.getBoundingClientRect().height ?? 0,
+    );
+  };
+  const drawn = await heights(false, ".filling-lines");
+  expect(drawn).toEqual(drawn.toSorted((left, right) => left - right));
+  expect(drawn[0]).toBeGreaterThan(0);
+  const cut = await heights(true, ".filling-cuts");
+  expect(cut).toEqual(cut.toSorted((left, right) => left - right));
+});

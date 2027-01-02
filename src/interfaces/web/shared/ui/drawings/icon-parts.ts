@@ -32,7 +32,7 @@ export function iconParts(icon: IconDrawing, solid: boolean): readonly (readonly
 }
 
 /** The icons that fill: those of the screens, whose solid drawing says where you are. */
-export type FillingName = "portfolio" | "expenses" | "activity" | "import" | "connection";
+export type FillingName = "portfolio" | "reports" | "expenses" | "activity" | "import" | "connection";
 
 /** The lines a solid drawing grows out of, and how far it has to grow until all of it is there, in the drawing's units. */
 const GROWS: Readonly<Record<FillingName, { readonly from: readonly string[]; readonly reach: number }>> = {
@@ -40,6 +40,7 @@ const GROWS: Readonly<Record<FillingName, { readonly from: readonly string[]; re
   expenses: { from: ["paper"], reach: 6 },
   activity: { from: ["node-1", "row-1", "node-2", "row-2", "node-3", "row-3"], reach: 3 },
   import: { from: ["page"], reach: 4.5 },
+  reports: { from: ["page"], reach: 6 },
   connection: { from: ["link-a", "link-b", "bar"], reach: 2.75 },
 };
 

@@ -5,7 +5,7 @@ import { C, each, single, set, prop, optional, centered, well } from "./kit.mjs"
 
 const LIVE = ["Rest", "Hover", "Pressed", "Focus"]; // a row is a link, and a link is never disabled
 /** The three widths a month is drawn at, each as wide as the row with the 8px its tint reaches past the words. */
-export const ROW = { Narrow: 340, Middle: 786, Wide: 1119 };
+export const ROW = { Narrow: 340, Middle: 786, "One fund": 786, Wide: 1119 };
 /** Room for a mark on either side of every figure, so a marked one stands where an unmarked one does. */
 const pill = (parent, name, chars, style, color) => {
   const p = frame(parent, { name: "Pill " + name, layout: "h", sizingH: "hug", pad: ["space/0", "space/1"], radius: "shape/sm" });
@@ -24,8 +24,8 @@ export function reportParts() {
   }));
   prop("Month", ways);
 
-  // the gain a narrow list shows, in its two lengths, and the two gains a fund has
-  const GAINS = { Short: ["MoM", "YtD", "YoY", "Gain"], Long: ["Month on month", "Year to date", "Year on year", "Total gain"], Fund: ["MoM", "Gain"] };
+  // the gain a narrow list shows, in its two lengths
+  const GAINS = { Short: ["MoM", "YtD", "YoY", "Gain"], Long: ["Month on month", "Year to date", "Year on year", "Total gain"] };
   set("Gain switch", Object.entries(GAINS).map(([words, list]) => {
     const t = frame(null, { name: "Words=" + words, w: words === "Long" ? 786 : 358, h: 40, layout: "h", pad: "space/1", radius: "shape/md", ...well });
     list.forEach((label, i) => instance(t, C.Segment, { State: i === 0 ? "Selected" : "Idle", Size: "Tab", Label: label }, { sizingH: "fill", sizingV: "fill" }));
@@ -88,13 +88,14 @@ export function reportParts() {
       arrow(f);
       return f;
     }
-    words(column("Words", 112), layout);
-    const worth = column("Value and total gain", 136, { cross: "max" });
+    const fund = layout === "One fund", w = fund ? 150 : 152; // one fund has no largest moves: its four gains fit from the width of Middle up
+    words(column("Words", fund ? 108 : 112), layout);
+    const worth = column("Value and total gain", fund ? w : 136, { cross: "max" });
     value(worth, "small/semibold"); gain(worth, "caption/regular", "Total");
-    gain(column("Month on month gain", 152, { cross: "max" }));
-    moves(f, { sizingH: "fixed", w: 335, pad: ["space/0", "space/0", "space/0", "space/3"] });
-    gain(column("Year to date gain", 152, { cross: "max" }), "small/regular", "Year to date");
-    gain(column("Year on year gain", 152, { cross: "max" }), "small/regular", "Year on year");
+    gain(column("Month on month gain", w, { cross: "max" }));
+    if (!fund) moves(f, { sizingH: "fixed", w: 335, pad: ["space/0", "space/0", "space/0", "space/3"] });
+    gain(column("Year to date gain", w, { cross: "max" }), "small/regular", "Year to date");
+    gain(column("Year on year gain", w, { cross: "max" }), "small/regular", "Year on year");
     arrow(f);
     return f;
   };
@@ -102,14 +103,21 @@ export function reportParts() {
   for (const [name, layers] of Object.entries(L)) prop(name, layers);
   optional("Has moves", both, true); optional("Has second move", seconds, true);
 
-  // the heads of the columns on a wide page, which stay in view while their months scroll past
-  const heads = frame(null, { name: "Report columns", w: ROW.Wide, layout: "h", gap: "space/2", pad: ["space/2", "space/2"], cross: "center" });
-  for (const [label, w] of [["Month", 112], ["Value and total gain", 136], ["Month on month gain", 152], ["Funds", 335], ["Year to date gain", 152], ["Year on year gain", 152]]) {
-    const left = w === 112 || w === 335;
-    text(frame(heads, { name: label, layout: "h", sizingH: "fixed", w, pad: ["space/0", left ? "space/0" : "space/1", "space/0", w === 335 ? "space/3" : "space/0"] }), label, "caption/semibold", "color/muted", { name: "Label", align: left ? "left" : "right", fill: true });
-  }
-  frame(heads, { name: "Arrow's room", w: 16, h: 16 });
-  single("Report columns", heads);
+  // the heads of the columns wherever there are any, which stay in view while their months scroll past
+  const HEADS = {
+    Middle: [["Month", 200], ["Largest moves", 342], ["Value and month on month", 176]],
+    "One fund": [["Month", 108], ["Value and total gain", 150], ["Month on month gain", 150], ["Year to date gain", 150], ["Year on year gain", 150]],
+    Wide: [["Month", 112], ["Value and total gain", 136], ["Month on month gain", 152], ["Largest moves", 335], ["Year to date gain", 152], ["Year on year gain", 152]],
+  };
+  set("Report columns", Object.entries(HEADS).map(([layout, list]) => {
+    const heads = frame(null, { name: "Layout=" + layout, w: ROW[layout], layout: "h", gap: layout === "Middle" ? "space/2-5" : "space/2", pad: ["space/2", "space/2"], cross: "center" });
+    for (const [label, w] of list) {
+      const left = label === "Month" || label === "Largest moves";
+      text(frame(heads, { name: label, layout: "h", sizingH: "fixed", w, pad: ["space/0", left ? "space/0" : "space/1", "space/0", w === 335 ? "space/3" : "space/0"] }), label, "caption/semibold", "color/muted", { name: "Label", align: left ? "left" : "right", fill: true });
+    }
+    frame(heads, { name: "Arrow's room", w: 16, h: 16 });
+    return heads;
+  }), 1);
 
   // what moved the value: the person's own money, then the funds. Both always take the room of two lines under them in the second row
   const ct = [], cd = [], ca = [], cp = [];

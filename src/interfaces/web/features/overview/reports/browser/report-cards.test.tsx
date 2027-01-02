@@ -16,6 +16,15 @@ import "../../styles/summary.css";
 import "../../../../app/styles/tables.css";
 import "../../styles/report.css";
 
+/** The cards of one month's report show none of these. */
+const NO_YEARS = {
+  yearToDateGain: null,
+  yearToDatePercent: null,
+  yearToDateChange: null,
+  yearOverYearGain: null,
+  yearOverYearPercent: null,
+};
+
 const host = document.createElement("div");
 host.style.width = "358px";
 document.body.append(host);
@@ -39,6 +48,7 @@ const month: OverviewMonth = {
   monthlyGainPercent: -0.0181,
   yearToDateGain: cents(255_485),
   yearToDatePercent: 0.0639,
+  yearToDateChange: null,
   yearOverYearGain: null,
   yearOverYearPercent: null,
   previousDate: date("2026-10-15"),
@@ -112,6 +122,7 @@ const point = (value: number): OverviewFundLatest => ({
   gainPercent: (value - 2_000_000) / 2_000_000,
   monthlyGain: null,
   monthlyGainPercent: null,
+  ...NO_YEARS,
   share: 0.5,
 });
 
@@ -175,6 +186,7 @@ const own = (isin: string, gain: number, percent: number): OverviewMonth["funds"
   status: "active",
   monthlyGain: cents(gain),
   monthlyGainPercent: percent,
+  ...NO_YEARS,
   point: point(2_000_000),
 });
 
@@ -230,7 +242,16 @@ it("shows the funds a month held as Holdings boxes at that day's figures, and le
   const funds = [fund("A", "Alpha"), fund("B", "Beta")];
   const held: OverviewMonth = {
     ...month,
-    funds: [{ isin: "A", status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(2_402_847) }],
+    funds: [
+      {
+        isin: "A",
+        status: "active",
+        monthlyGain: null,
+        monthlyGainPercent: null,
+        ...NO_YEARS,
+        point: point(2_402_847),
+      },
+    ],
   };
   render(<MonthFunds funds={funds} month={held} />, host);
   expect(host.querySelector(".card-subtitle")?.textContent).toBe("1 held");
@@ -243,7 +264,16 @@ it("shows the funds a month held as Holdings boxes at that day's figures, and le
 it("turns to the month's own statement while it is edited, and has no Edit without one", () => {
   const row = (isin: string, value: number) => ({
     ...month,
-    funds: [{ isin, status: "active" as const, monthlyGain: null, monthlyGainPercent: null, point: point(value) }],
+    funds: [
+      {
+        isin,
+        status: "active" as const,
+        monthlyGain: null,
+        monthlyGainPercent: null,
+        ...NO_YEARS,
+        point: point(value),
+      },
+    ],
   });
   const fix = (picking: boolean) =>
     ({
@@ -281,8 +311,22 @@ it("keeps a fund the next month did not hold on screen while it leaves, then dro
   const both: OverviewMonth = {
     ...month,
     funds: [
-      { isin: "A", status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(2_402_847) },
-      { isin: "B", status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(1_500_000) },
+      {
+        isin: "A",
+        status: "active",
+        monthlyGain: null,
+        monthlyGainPercent: null,
+        ...NO_YEARS,
+        point: point(2_402_847),
+      },
+      {
+        isin: "B",
+        status: "active",
+        monthlyGain: null,
+        monthlyGainPercent: null,
+        ...NO_YEARS,
+        point: point(1_500_000),
+      },
     ],
   };
   const onlyA: OverviewMonth = { ...both, funds: [both.funds[0] as (typeof both.funds)[number]] };
@@ -301,7 +345,9 @@ it("gives the place of a fund that is gone to the one that comes, while the old 
   const funds = [fund("A", "Alpha"), fund("B", "Beta")];
   const only = (isin: string): OverviewMonth => ({
     ...month,
-    funds: [{ isin, status: "active", monthlyGain: null, monthlyGainPercent: null, point: point(2_402_847) }],
+    funds: [
+      { isin, status: "active", monthlyGain: null, monthlyGainPercent: null, ...NO_YEARS, point: point(2_402_847) },
+    ],
   });
   render(<MonthFunds funds={funds} month={only("A")} />, host);
   render(<MonthFunds funds={funds} month={only("B")} />, host);

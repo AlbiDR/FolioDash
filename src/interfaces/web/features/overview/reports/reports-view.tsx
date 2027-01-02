@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { ROW_NAMES, ROW_VALUE, YEAR_TO_DATE_GAIN } from "../../../presentation/figures/gain-names";
 import { SignedPair } from "../../../presentation/figures/signed-figures";
-import { usePrivacy } from "../../../presentation/privacy/privacy";
+import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { reportsHref, stepTo } from "../../../presentation/links/report-link";
 import { ScreenIntro } from "../../../presentation/screen-intro";
 import { Card } from "../../../shared/controls/cards/card";
@@ -29,7 +29,9 @@ import { NoMonths } from "./no-months";
 import { MarksLegend, figureMarks } from "./report-marks";
 import { FIGURE_NAMES, ReportListRow, figureWords } from "./report-row";
 
-const FUND_VALUE = ["Fund value", "Fund value", "Value"] as const;
+const FUND_VALUE = "Fund value";
+/** The gains with a column of their own; the total stands under the value. */
+const COLUMNS = REPORT_FIGURES.filter((each) => each !== "total");
 
 /** The orders by the size of a move, for the picker and for the head of the list. */
 const ORDERS = [
@@ -47,13 +49,19 @@ const FIGURE_PARTS = [
   ".report-row[data-near] .report-row-name",
 ];
 /** What another fund or another kind of list changes. */
-const LIST_PARTS = [".report-year > :is(.card-head, .card-title, .card-subtitle, .report-columns, .list-rows)"];
+const LIST_PARTS = [
+  ".report-year > :is(.card-head, .card-title, .card-subtitle, .report-year-totals, .report-columns, .list-rows)",
+];
 /** The longest way, in windows, a month still glides to its place in another order. */
 const FARTHEST = 1.5;
 
 /** What the result beside a year covers. */
 function yearStages(year: ReportYear): StagedWords {
   if (year.running) return [YEAR_TO_DATE_GAIN[1], YEAR_TO_DATE_GAIN[2]];
+  if (year.until !== null) {
+    const last = monthName(year.until.period);
+    return [`Until ${last}`, `Until ${last.slice(0, 3)}`];
+  }
   if (year.since === null) return "Full year";
   const name = monthName(year.since.period);
   return [`Since ${name}`, `Since ${name.slice(0, 3)}`];
@@ -95,21 +103,24 @@ export function ReportsView(props: {
 function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Element {
   const isin = model.funds.some((each) => each.isin === fund) ? fund : undefined;
   const whole = isin === undefined;
-  const [chosen, setFigure] = useKept<ReportFigure>("reports-figure", "month");
+  const [figure, setFigure] = useKept<ReportFigure>("reports-figure", "month");
   const [chosenOrder, setOrder] = useKept<MonthOrder>("reports-sort", "");
   const hidden = usePrivacy();
   // An order by amount says which hidden amount is larger, so it waits until amounts are shown.
   const order = hidden && chosenOrder === "amount" ? "" : chosenOrder;
   const rows = useMemo(() => reportRows(model, isin), [model, isin]);
-  const years = useMemo(() => reportYears(rows), [rows]);
-  const figures = REPORT_FIGURES.filter((each) => whole || each === "month" || each === "total");
-  const figure = figures.includes(chosen) ? chosen : "month";
-  const marks = useMemo(
-    () => Object.fromEntries(figures.map((each) => [each, figureMarks(rows, each, hidden)])),
-    [rows, hidden],
-  );
-  const positions = useMemo(() => new Map(rows.map((row, position) => [row, position])), [rows]);
-  const value = whole ? ROW_VALUE : FUND_VALUE;
+  const years = useMemo(() => reportYears(rows, model.now?.months.at(-1)?.period), [rows]);
+  // A year ranks its own months, and the one list of all of them ranks them all.
+  const ranks = useMemo(() => {
+    const groups = order === "" ? years.map((year) => year.rows.toReversed()) : [rows];
+    return new Map(
+      groups.flatMap((group) => {
+        const marks = Object.fromEntries(REPORT_FIGURES.map((each) => [each, figureMarks(group, each, hidden)]));
+        return group.map((row, position) => [row, { marks, position }] as const);
+      }),
+    );
+  }, [rows, years, order, hidden]);
+  const [, chosenName, chosenShort] = FIGURE_NAMES[figure];
 
   // Another figure comes in from its side of the switch. Another fund or kind of list is a step of the whole list, as on
   // Activity, and between the two orders the months glide to their places.
@@ -124,17 +135,22 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
     <div class="report-columns" aria-hidden="true">
       <span>Month</span>
       <span data-figure="value">
-        <span class="report-columns-value">
-          <LengthStages words={value} beside={ROW_NAMES} />
+        <span class="report-columns-both">Value and total gain</span>
+        <span class="report-columns-chosen">
+          <LengthStages
+            words={[
+              `Value and ${chosenName.charAt(0).toLowerCase()}${chosenName.slice(1)}`,
+              `Value and ${chosenShort}`,
+            ]}
+          />
         </span>
-        {whole && <span class="report-columns-both">Value and total gain</span>}
       </span>
-      {figures.map((each) => (
+      {COLUMNS.map((each) => (
         <span key={each} data-figure={each}>
           <LengthStages words={FIGURE_NAMES[each]} beside={ROW_NAMES} />
         </span>
       ))}
-      {whole && <span data-figure="funds">Funds</span>}
+      {whole && <span data-figure="funds">Largest moves</span>}
     </div>
   );
   const listOf = (listed: readonly ReportRow[]): JSX.Element => (
@@ -143,11 +159,10 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
         <ReportListRow
           key={row.month.period}
           row={row}
-          position={positions.get(row) ?? -1}
-          figures={figures}
+          position={ranks.get(row)?.position ?? -1}
           chosen={figure}
-          marks={marks}
-          valueName={value[0]}
+          marks={ranks.get(row)?.marks ?? {}}
+          valueName={whole ? ROW_VALUE[0] : FUND_VALUE}
           funds={whole ? model.funds : undefined}
           order={order}
         />
@@ -157,12 +172,7 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
   const ordered = ORDERS.find(({ id }) => id === order);
 
   return (
-    <section
-      ref={screen}
-      class={whole ? "dash reports reports-all" : "dash reports"}
-      aria-label="Reports"
-      style={{ "--figures": String(figures.length) }}
-    >
+    <section ref={screen} class={whole ? "dash reports reports-all" : "dash reports"} aria-label="Reports">
       <div class="cell-12 reports-top">
         <ScreenIntro>Every month of your portfolio, and what changed in it.</ScreenIntro>
         <SelectField
@@ -202,7 +212,7 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
         <div class="reports-figure">
           <RangeSelector
             label="Gain shown"
-            options={figures.map((id) => ({ id, label: figureWords(id) }))}
+            options={REPORT_FIGURES.map((id) => ({ id, label: figureWords(id) }))}
             value={figure}
             onChange={setFigure}
           />
@@ -238,6 +248,22 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
               )
             }
           >
+            {year.change !== null && (
+              <dl class="report-year-totals">
+                <div>
+                  <dt>Net invested</dt>
+                  <dd>
+                    <Amount cents={year.change.invested} signed />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Change in value</dt>
+                  <dd>
+                    <Amount cents={year.change.value} signed />
+                  </dd>
+                </div>
+              </dl>
+            )}
             {columns}
             {listOf(year.rows)}
           </Card>

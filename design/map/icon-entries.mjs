@@ -3,7 +3,7 @@
 // [app name or place, status, what changes]
 const SOLID = "app/styles/content-and-notices.css (--notice-icon)", TAG = "app/styles/status-tags.css", SWITCH = "app/toolbar/theme-switch.tsx";
 export const icons = {
-  "portfolio": ["portfolio", "same"], "expenses": ["expenses", "same"], "activity": ["activity", "same"], "import": ["import", "same"], "connection": ["connection", "same"],
+  "portfolio": ["portfolio", "same"], "reports": ["reports", "same"], "expenses": ["expenses", "same"], "activity": ["activity", "same"], "import": ["import", "same"], "connection": ["connection", "same"],
   "sidebar": ["sidebar", "same"], "sidebar-closed": ["sidebar, moved by CSS", "same"], // the closed drawing is a pose of the open one, with its numbers in drawings/icon-shapes.css
   "refresh": ["refresh", "same"], "reset": ["reset", "same"], "eye": ["eye", "same"], "eye-off": ["eye-off", "same"],
   "sun": [SWITCH, "same"], "moon": [SWITCH, "same"],
@@ -18,7 +18,7 @@ export const icons = {
 };
 /** The drawings the app holds, as [sizes], written into it by app-icons.mjs. An empty place shows the 24 at 40. */
 export const inApp = {
-  "portfolio": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
+  "portfolio": [24], "reports": [24], "expenses": [24], "activity": [24], "import": [20, 24], "connection": [24],
   "sidebar": [20], "refresh": [20], "reset": [20], "eye": [20], "eye-off": [20], "sun": [20], "moon": [20], "theme-auto": [20], "back": [16, 20], "chevron": [16, 20],
   "search": [24], "checkpoint": [24], "calendar": [24],
   "close": [20], "check": [16, 20], "copy": [16], "alert": [20],

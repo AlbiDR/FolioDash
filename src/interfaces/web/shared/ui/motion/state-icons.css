@@ -72,6 +72,19 @@ svg[data-icon] > [data-part] {
 .filling-lines > [data-part="plus"] {
   scale: calc(1 - var(--filled));
 }
+/* Reports: a pointer sorts the bars into steps that rise, each from its own foot, and as cuts they stand the same. */
+.filling-icon [data-part="bar-2"] {
+  --lift: -0.27;
+}
+.filling-icon [data-part="bar-3"] {
+  --lift: 0.36;
+}
+.filling-cuts > [data-part^="bar-"] {
+  scale: 1 calc(1 + var(--lift, 0) * var(--lean));
+}
+.filling-lines > [data-part^="bar-"] {
+  scale: 1 calc((1 - var(--filled)) * (1 + var(--lift, 0) * var(--lean)));
+}
 @media (prefers-reduced-motion: no-preference) {
   .filling-icon[data-lean] {
     --lean: 1;

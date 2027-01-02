@@ -4,7 +4,7 @@ import { RANKED_FIGURES, type RowMarks, rankedFigures, rowMarks } from "../model
 
 const NO_MARKS: RowMarks = { best: new Set(), worst: new Set() };
 
-/** The marks of one gain over all the months listed, its amounts and its percentages ranked apart. */
+/** The marks of one gain over the months of one year, or over all months in one list, its amounts and its percentages ranked apart. */
 export interface FigureMarks {
   readonly amount: RowMarks;
   readonly percent: RowMarks;
@@ -18,7 +18,7 @@ export interface FigureMarks {
 export function figureMarks(rows: readonly ReportRow[], figure: ReportFigure, amountsHidden: boolean): FigureMarks {
   if (!RANKED_FIGURES.includes(figure)) return { amount: NO_MARKS, percent: NO_MARKS };
   const running = rows.at(-1)?.open === true;
-  const of = (part: "cents" | "ratio"): (number | null)[] => rows.map(({ gains }) => gains[figure]?.[part] ?? null);
+  const of = (part: "cents" | "ratio"): (number | null)[] => rows.map(({ gains }) => gains[figure][part]);
   return {
     amount: amountsHidden ? NO_MARKS : rowMarks(rankedFigures(of("cents"), "amount", running)),
     percent: rowMarks(rankedFigures(of("ratio"), "percent", running)),
@@ -56,11 +56,12 @@ export function MarksLegend(props: { readonly latestInProgress: boolean }): JSX.
         <span class="month-mark" data-mark="best">
           Filled
         </span>{" "}
-        marks the best month and{" "}
+        marks the best month of each year and{" "}
         <span class="month-mark" data-mark="lowest">
           outlined
         </span>{" "}
-        the lowest, for Month on month gain and Year on year gain.
+        the lowest, for Month on month gain and Year on year gain. Sorted by amount or by percentage, they mark the best
+        and the lowest of all months.
       </p>
       <p>
         Amounts and percentages are ranked separately

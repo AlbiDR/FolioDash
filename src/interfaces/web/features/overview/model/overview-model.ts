@@ -105,6 +105,12 @@ export interface OverviewMonthFund {
   readonly monthlyGain: EuroCents | null;
   /** Null as well when the fund was not held throughout the month, or was closed or reopened in it. */
   readonly monthlyGainPercent: number | null;
+  /** The same since the year began and since the same month a year before. */
+  readonly yearToDateGain: EuroCents | null;
+  readonly yearToDatePercent: number | null;
+  readonly yearToDateChange: ValueChange | null;
+  readonly yearOverYearGain: EuroCents | null;
+  readonly yearOverYearPercent: number | null;
   /** The fund's own figures at the statement that closes the month, from the same core metrics as `latest`. */
   readonly point: OverviewFundLatest | null;
   /** The money the month's statements record for the fund, as Activity counts it; in `statementMonths` that statement's own. */
@@ -126,6 +132,7 @@ export interface OverviewMonth {
   readonly monthlyGainPercent: number | null;
   readonly yearToDateGain: EuroCents | null;
   readonly yearToDatePercent: number | null;
+  readonly yearToDateChange: ValueChange | null;
   readonly yearOverYearGain: EuroCents | null;
   readonly yearOverYearPercent: number | null;
   /** The days the comparisons above were made against. Names the baseline only. */

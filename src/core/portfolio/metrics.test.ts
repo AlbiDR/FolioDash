@@ -109,6 +109,43 @@ describe("computeMetrics", () => {
     expect(funds?.[B]?.monthlyGainPercent).toBeCloseTo(70 / 500, 12);
   });
 
+  it("per fund: the year so far and what moved its value, which add up to the portfolio's", () => {
+    const february = computeMetrics(twoMonths())[1];
+    // A: 1,000 to 1,100 with 100 paid in, so no gain. B: 500 to 520 with 50 taken out, so 70.
+    expect(february?.funds[A]).toMatchObject({
+      yearToDateGain: 0,
+      yearToDatePercent: 0,
+      yearToDateChange: { value: euros(100), invested: euros(100) },
+      yearOverYearGain: null,
+      yearOverYearPercent: null,
+    });
+    expect(february?.funds[B]).toMatchObject({
+      yearToDateGain: euros(70),
+      yearToDateChange: { value: euros(20), invested: euros(-50) },
+    });
+    expect(february?.funds[B]?.yearToDatePercent).toBeCloseTo(70 / 500, 12);
+    expect(february?.yearToDateChange).toEqual({ value: euros(120), invested: euros(50) });
+  });
+
+  it("a fund bought during the year has an amount since then and no percentage, because it was not held throughout", () => {
+    const C = syntheticIsin("FUNDC");
+    const march = record(
+      twoMonths(),
+      "2026-03-15",
+      [
+        [A, 1100],
+        [B, 520],
+        [C, 300],
+      ],
+      [command(A, "Keep"), command(B, "Keep"), command(C, "Add", { moneyIn: euros(310) })],
+    );
+    expect(computeMetrics(march)[2]?.funds[C]).toMatchObject({
+      yearToDateGain: euros(-10),
+      yearToDatePercent: null,
+      yearToDateChange: { value: euros(300), invested: euros(310) },
+    });
+  });
+
   it("a gap in months keeps the change since last statement but not month on month", () => {
     const state = record(
       twoMonths(),

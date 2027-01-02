@@ -45,11 +45,11 @@ interface NavPlace {
   readonly id: NavEntry;
   readonly href: string;
   readonly label: string;
+  readonly icon: FillingName;
 }
 
 /** The navigation. What lies `within` an entry is listed by the sidebar only: the phone's bar keeps its five items. */
 export const NAV: readonly (NavPlace & {
-  readonly icon: FillingName;
   readonly within?: readonly NavPlace[];
 })[] = [
   {
@@ -57,7 +57,7 @@ export const NAV: readonly (NavPlace & {
     href: "#overview",
     label: "Portfolio",
     icon: "portfolio",
-    within: [{ id: "reports", href: "#reports", label: "Reports" }],
+    within: [{ id: "reports", href: "#reports", label: "Reports", icon: "reports" }],
   },
   { id: "expenses", href: "#expenses", label: "Expenses", icon: "expenses" },
   { id: "activity", href: "#activity", label: "Activity", icon: "activity" },

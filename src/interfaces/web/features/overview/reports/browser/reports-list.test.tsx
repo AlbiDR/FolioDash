@@ -112,7 +112,7 @@ it("says nothing about hidden amounts: no order by amount and no mark on one", a
   for (const mark of all(".month-mark[data-mark]")) expect(mark.textContent).toMatch(/%/u);
 });
 
-it("shows the months one fund was held, with its own two gains, and goes there by address", async () => {
+it("shows the months one fund was held, with its own gains, and goes there by address", async () => {
   await show();
   const fund = MODEL.funds.at(-1)?.isin ?? "";
   await choose(".reports-funds", fund);
@@ -122,7 +122,7 @@ it("shows the months one fund was held, with its own two gains, and goes there b
     funds.some((each) => each.isin === fund && each.point !== null && each.status !== "closed"),
   );
   expect(listed()).toEqual(held.map(({ period }) => keyOf(period)).toReversed());
-  expect(all(".reports-figure button")).toHaveLength(2);
+  expect(all(".reports-figure button")).toHaveLength(4);
   expect(all(".largest-moves")).toHaveLength(0);
 });
 
@@ -210,3 +210,40 @@ it.each([288, 303, 328, 343, 358, 398, 700, 788])(
     );
   },
 );
+
+it("marks the best and the lowest month of every year, and of all months in the list by size", async () => {
+  await show();
+  const marked = (within: ParentNode, mark: string): number =>
+    within.querySelectorAll(`[data-figure="month"] [data-mark="${mark}"]`).length;
+  const years = all(".report-year").filter((year) => year.querySelectorAll(".report-row").length >= 4);
+  expect(years.length).toBeGreaterThan(1);
+  for (const year of years) for (const mark of ["best", "lowest"]) expect(marked(year, mark)).toBeGreaterThanOrEqual(2);
+  await choose(".reports-sort", "percentage");
+  expect(marked(content, "best")).toBeLessThan(2 * years.length);
+});
+
+it.each(
+  [788, 936, 1200, 1500].flatMap((width) => [
+    { width, one: false },
+    { width, one: true },
+  ]),
+)("names every column over its own figures at $width wide, one fund: $one", async ({ width, one }) => {
+  const edge = (each: Element | null | undefined): number => Math.round(each?.getBoundingClientRect().right ?? -1);
+  await show(width, one ? { fund: MODEL.funds[0]?.isin ?? "" } : {});
+  expect(all(".report-year").length).toBeGreaterThan(1);
+  for (const year of all(".report-year")) {
+    const names = [...year.querySelectorAll<HTMLElement>(".report-columns > [data-figure]")].filter(seen);
+    expect(names.length).toBe(one ? 4 : width < 1144 ? 2 : 5);
+    const row = year.querySelector(".report-row");
+    for (const name of names.filter((each) => each.dataset["figure"] !== "funds")) {
+      const figure = name.dataset["figure"] ?? "";
+      const of = figure === "value" ? ".list-row-figure" : `.report-row-gain[data-figure="${figure}"]`;
+      expect(Math.abs(edge(row?.querySelector(of)) - edge(name)), figure).toBeLessThanOrEqual(1);
+    }
+    // The year's own figures end where the last column does.
+    const last = Math.max(...names.map(edge));
+    for (const own of year.querySelectorAll(".report-year-result, .report-year-totals"))
+      expect(Math.abs(edge(own) - last)).toBeLessThanOrEqual(1);
+  }
+  expect(all(".report-row-name").some(seen)).toBe(false);
+});

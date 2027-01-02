@@ -16,7 +16,8 @@ const holding = (o) => (p, c) => funds(p, c.phone ? { pad: "space/3", width: 358
 const list = (title, subtitle, rows, o) => (p, c) => monthsCard(p, { title, subtitle, rows, ...(c.width >= WHOLE ? { layout: "wide" } : {}), ...o });
 const ordered = (by) => list("All months", `Largest ${by} first`, bySize(by).slice(0, 4), { dated: true, ordered: by });
 const [EQUITY] = D.model.funds;
-const oneFund = (p) => { choices(p, { narrow: true, fund: "Global Equity", words: "Fund" }); yearCard(p, "2026", { fund: EQUITY, count: 4 }); };
+const oneFund = (p) => { choices(p, { narrow: true, fund: "Global Equity" }); yearCard(p, "2026", { fund: EQUITY, count: 4 }); };
+const fundColumns = (p) => { choices(p, { narrow: false, fund: "Global Equity", words: null }); yearCard(p, "2026", { fund: EQUITY, layout: "fund", count: 4 }); };
 const HIDDEN = (p, c) => yearCard(p, "2023", { count: 9, hidden: true, ...(c.width >= WHOLE ? { layout: "wide" } : {}) });
 const notFound = (p, c) => {
   const s = card(c, p, "No report for this month");
@@ -51,6 +52,7 @@ export const desktop = [
   [["Ordered by amount: one list, each month with its year", ordered("amount"), WHOLE]],
   [["Ordered by percentage", ordered("percentage"), WHOLE]],
   [["With less room the funds stand beside the month, and one gain is chosen", middle, 820]],
+  [["One fund with the same room: all its gains, each in its column", fundColumns, 820]],
   [["One fund, where the page is narrow", oneFund, 390], ...rowStates.map(([says, draw]) => [says, draw, 390])],
   [["Amounts hidden: percentages stay", value(BOTH, true), 360], ["Amounts hidden: what changed", change(BOTH, true), 769]],
   [["Amounts hidden: only the percentage marks stay", HIDDEN, WHOLE]],

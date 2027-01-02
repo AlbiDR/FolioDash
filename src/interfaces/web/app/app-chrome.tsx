@@ -95,6 +95,7 @@ export function AppNav(props: {
                 {entry.within.map((inner) => (
                   <li key={inner.id}>
                     <a class="nav-link" href={inner.href} aria-current={marked(inner.id)}>
+                      <FillingIcon name={inner.icon} current={current === inner.id} />
                       {inner.label}
                     </a>
                   </li>

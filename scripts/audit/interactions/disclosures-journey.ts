@@ -15,11 +15,11 @@ export const DEFINE_FIGURE_OF =
 
 /**
  * Defines window.auditMarksExact() on the page: recomputes the best and lowest month of every gain from the displayed
- * figures of all months listed and compares them with the marks. Only Month on month gain and Year on year gain are
+ * figures of each year's months and compares them with the marks. Only Month on month gain and Year on year gain are
  * ranked, amounts and percentages apart; the month in progress is left out, and amounts mark nothing while hidden.
  */
 const DEFINE_MARKS_EXACT =
-  "window.auditMarksExact=()=>{const n=text=>{const t=text.replace('\\u2212','-').replace(/[^0-9,\\-+]/g,'');return t===''||t==='-'||t==='+'?null:parseFloat(t.replace(',','.'))};const hidden=document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true';const rows=[...document.querySelectorAll('.report-row')];const gains=[...new Set([...document.querySelectorAll('.report-row-gain')].map(gain=>gain.dataset.figure))];return rows.length>=3&&gains.length>=2&&document.querySelectorAll('.report-row [data-mark]').length===document.querySelectorAll('.report-row-gain > .figure-pair > .month-mark[data-mark]').length&&gains.every(gain=>[0,1].every(at=>{const parts=rows.map(row=>row.querySelector(`.report-row-gain[data-figure=\"${gain}\"] > .figure-pair`).querySelectorAll(':scope > .month-mark')[at]);const figures=parts.map(part=>part===undefined?'-':window.auditFigureOf(part));if(figures.some(figure=>figure===null))return false;const values=figures.map((figure,i)=>rows[i].matches('.report-row-open')?null:n(figure));const present=values.filter(v=>v!==null);const counts=(gain==='month'||gain==='year')&&!(at===0&&hidden);const high=Math.max(...present),low=Math.min(...present);if(!counts||present.length<3||high===low)return parts.every(part=>part?.dataset.mark===undefined);return parts.every((part,i)=>part?.dataset.mark===(values[i]===high?'best':values[i]===low?'lowest':undefined))}))}";
+  "window.auditMarksExact=()=>{const n=text=>{const t=text.replace('\\u2212','-').replace(/[^0-9,\\-+]/g,'');return t===''||t==='-'||t==='+'?null:parseFloat(t.replace(',','.'))};const hidden=document.querySelector('.privacy-toggle').getAttribute('aria-pressed')==='true';const rows=[...document.querySelectorAll('.report-row')];const gains=[...new Set([...document.querySelectorAll('.report-row-gain')].map(gain=>gain.dataset.figure))];return rows.length>=3&&gains.length>=2&&document.querySelectorAll('.report-row [data-mark]').length===document.querySelectorAll('.report-row-gain > .figure-pair > .month-mark[data-mark]').length&&[...document.querySelectorAll('.report-year')].map(year=>[...year.querySelectorAll('.report-row')]).every(rows=>gains.every(gain=>[0,1].every(at=>{const parts=rows.map(row=>row.querySelector(`.report-row-gain[data-figure=\"${gain}\"] > .figure-pair`).querySelectorAll(':scope > .month-mark')[at]);const figures=parts.map(part=>part===undefined?'-':window.auditFigureOf(part));if(figures.some(figure=>figure===null))return false;const values=figures.map((figure,i)=>rows[i].matches('.report-row-open')?null:n(figure));const present=values.filter(v=>v!==null);const counts=(gain==='month'||gain==='year')&&!(at===0&&hidden);const high=Math.max(...present),low=Math.min(...present);if(!counts||present.length<3||high===low)return parts.every(part=>part?.dataset.mark===undefined);return parts.every((part,i)=>part?.dataset.mark===(values[i]===high?'best':values[i]===low?'lowest':undefined))})))}";
 
 export async function disclosuresJourney({
   evaluate,
@@ -86,7 +86,7 @@ export async function disclosuresJourney({
   await visit("reports");
   await openDetails();
   // Best and lowest marks are always shown, with a legend. Only Month on month gain and Year on year gain are ranked,
-  // their amounts and percentages separately, over every month listed and by the figure as displayed; the month in
+  // their amounts and percentages separately, over the months of each year and by the figure as displayed; the month in
   // progress is left out; amount marks are withheld while amounts are hidden; every mark is written in text; and a mark
   // takes no layout space.
   await check(

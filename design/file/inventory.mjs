@@ -7,7 +7,7 @@ export const screens = [
   { page: "Portfolio", live: "Portfolio", designed: true, popups: [], drawn: "Page and popups drawn",
     other: ["A line highlighted on Performance"] }, // its other states: the boards Portfolio states, Reading a chart, Empty and loading, Sign-in and status
   { page: "Fund", live: "Fund", designed: true, drawn: "Page and popups drawn", popups: [] , other: [] }, // its other states: the boards Fund states, Reading a chart, Empty and loading
-  { page: "Reports", live: "Reports", designed: true, drawn: "The list with its best and lowest marks, both popups, both orders, one fund, the tablet's columns and hidden amounts drawn", popups: [], other: ["One fund on a wide page"] },
+  { page: "Reports", live: "Reports", designed: true, drawn: "The list with its best and lowest marks, both popups, both orders, one fund at both widths, the tablet's columns and hidden amounts drawn", popups: [], other: [] },
   { page: "Report", live: "Report", designed: true, drawn: "One month and its popups, the first month, a month in progress, money in and out, editing and hidden amounts drawn", popups: [], other: [] }, // its other states: the board Report states
   { page: "Checkpoints", live: "Checkpoints", designed: true, drawn: "Signed-out page and popup, connected page, every save answer and refusal, Remove and Undo, empty list and Kept from another sheet drawn", popups: [] , other: [] },
   { page: "Expenses", live: "Expenses", designed: true, drawn: "Page, two popups, a day being typed when signed in, and the boards Day entry, Day corrections and Expense summaries drawn", popups: [],

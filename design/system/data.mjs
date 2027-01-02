@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { fundColors } from "../../src/interfaces/web/features/overview/model/fund-colors.ts";
 import { largestMoves } from "../../src/interfaces/web/features/overview/model/reports/largest-moves.ts";
 export const model = JSON.parse(readFileSync(new URL("../data/model.json", import.meta.url), "utf8"));
-const fmt = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replaceAll(".", "\u02d9").replace("-", "−");
+const fmt = (v) => {
+  if (!Number.isFinite(v)) throw new Error("A figure is missing from data/model.json.");
+  return v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replaceAll(".", "\u02d9").replace("-", "−");
+};
 export const eur = (cents, sign = false) => (sign && cents > 0 ? "+" : "") + fmt(cents / 100) + "€";
 /** An amount while amounts are hidden: its sign stays. */
 export const hide = (cents = 0) => (cents > 0 ? "+" : cents < 0 ? "−" : "") + "••••€";

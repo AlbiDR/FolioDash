@@ -8,6 +8,7 @@ import { ListRow } from "../../../shared/controls/rows/list-row";
 import { LengthStages, type StagedWords } from "../../../shared/ui/words/length-stages";
 import { largestMoves } from "../model/reports/largest-moves";
 import type { MonthOrder } from "../model/reports/month-funds";
+import { REPORT_FIGURES } from "../model/reports/report-list";
 import { monthKind } from "../model/reports/month-kind";
 import type { ReportFigure, ReportRow } from "../model/reports/report-list";
 import type { OverviewFund } from "../model/overview-model";
@@ -40,7 +41,6 @@ const nameStages = (period: IsoDate): StagedWords => {
 export function ReportListRow(props: {
   readonly row: ReportRow;
   readonly position: number;
-  readonly figures: readonly ReportFigure[];
   readonly chosen: ReportFigure;
   readonly marks: Readonly<Partial<Record<ReportFigure, FigureMarks>>>;
   /** Whose value it is, in full. */
@@ -50,7 +50,7 @@ export function ReportListRow(props: {
   /** A list in another order than the calendar's names the year of every month. */
   readonly order: MonthOrder;
 }): JSX.Element {
-  const { row, position, figures, chosen, funds, order } = props;
+  const { row, position, chosen, funds, order } = props;
   const { month, value, gains, open } = row;
   const dated = order !== "";
   return (
@@ -80,10 +80,10 @@ export function ReportListRow(props: {
       columns={
         <>
           <span class="report-row-name" aria-hidden="true">
-            <LengthStages words={figureWords(chosen)} beside={figures.map(figureWords)} />
+            <LengthStages words={figureWords(chosen)} beside={REPORT_FIGURES.map(figureWords)} />
           </span>
-          {figures.map((figure) => {
-            const gain = gains[figure] ?? { cents: null, ratio: null };
+          {REPORT_FIGURES.map((figure) => {
+            const gain = gains[figure];
             const marks = props.marks[figure];
             return (
               <span

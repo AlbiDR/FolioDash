@@ -32,15 +32,19 @@ describe("reportRows", () => {
     expect(reportRows(running(false)).some((row) => row.open)).toBe(false);
   });
 
-  it("lists for one fund the months it was held, with its own value and its two gains", () => {
+  it("lists for one fund the months it was held, with its own value and its four gains", () => {
     for (const { isin } of MODEL.funds) {
       const rows = reportRows(MODEL, isin);
       for (const { month, value, gains } of rows) {
         const own = month.funds.find((fund) => fund.isin === isin);
         expect(own?.status).not.toBe("closed");
         expect(value).toBe(own?.point?.value);
-        expect(Object.keys(gains)).toEqual(["month", "total"]);
-        expect(gains.month?.cents).toBe(own?.monthlyGain);
+        expect(gains).toEqual({
+          month: { cents: own?.monthlyGain, ratio: own?.monthlyGainPercent },
+          yearToDate: { cents: own?.yearToDateGain, ratio: own?.yearToDatePercent },
+          year: { cents: own?.yearOverYearGain, ratio: own?.yearOverYearPercent },
+          total: { cents: own?.point?.gain, ratio: own?.point?.gainPercent },
+        });
       }
     }
     expect(reportRows(MODEL, "XX0000000000")).toEqual([]);
@@ -62,7 +66,7 @@ describe("rowsBySize", () => {
   it("orders one fund's months by its own gain", () => {
     const isin = MODEL.funds[0]?.isin ?? "";
     const sizes = rowsBySize(reportRows(MODEL, isin), "amount", isin).flatMap(({ gains }) =>
-      gains.month?.cents == null ? [] : [Math.abs(gains.month.cents)],
+      gains.month.cents === null ? [] : [Math.abs(gains.month.cents)],
     );
     expect(sizes.length).toBeGreaterThan(2);
     expect(sizes).toEqual(sizes.toSorted((left, right) => right - left));
@@ -84,7 +88,30 @@ describe("reportYears", () => {
     }
   });
 
-  it("gives one fund's years no result, because a fund has no year of its own", () => {
-    for (const { result } of reportYears(reportRows(MODEL, MODEL.funds[0]?.isin))) expect(result).toBeNull();
+  it("says of every year, for all funds and for one, what was put in and how far the value moved: with the gain, to the cent", () => {
+    let told = 0;
+    for (const isin of [undefined, ...MODEL.funds.map((fund) => fund.isin)])
+      for (const { result, change } of reportYears(reportRows(MODEL, isin))) {
+        expect(change === null).toBe(result === null);
+        if (change === null || result?.cents == null) continue;
+        expect(change.value).toBe((change.invested ?? Number.NaN) + result.cents);
+        told++;
+      }
+    expect(told).toBeGreaterThan(MODEL.funds.length);
+  });
+
+  it("adds the funds' own years up to the portfolio's", () => {
+    const last = MONTHS.at(-1);
+    const sum = (figure: "yearToDateGain" | "yearOverYearGain"): number =>
+      (last?.funds ?? []).reduce((total, fund) => total + (fund[figure] ?? Number.NaN), 0);
+    expect(sum("yearToDateGain")).toBe(last?.yearToDateGain);
+    expect(sum("yearOverYearGain")).toBe(last?.yearOverYearGain);
+  });
+
+  it("ends the year of a fund that was sold with its last month held", () => {
+    const rows = reportRows(MODEL, MODEL.funds[0]?.isin).filter(({ month }) => month.period < "2026-05");
+    const year = reportYears(rows, MONTHS.at(-1)?.period)[0];
+    expect(year?.until?.period).toBe("2026-04-01");
+    expect(year?.running).toBe(false);
   });
 });

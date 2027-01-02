@@ -172,12 +172,26 @@ const log = (ys, [x0, x1, x2], bar, thick, node) => ys.flatMap((y, i) => {
     atRest(F("node-" + k, slab(x0, y - bar / 2, bar, bar), at[0])), atRest(F("row-" + k, slab(x1, y - bar / 2, x2 - x1, bar), at[1])),
   ];
 });
-// a page with its corner cut and a plus on it: something you bring in. Solid, the plus is cut out of the page.
-function page(bar, [x0, x1, y0, y1, r, fold], [cx, cy, arm]) {
+// a page with its corner cut: its outline drawn `e` further out, and the line of it
+function sheetOf(bar, [x0, x1, y0, y1, r, fold]) {
   const h = bar / 2, o = r + h, k = n(h * (Math.SQRT2 - 1)); // the outer edge of the drawn outline, corner by corner
   const sheet = (e, q, cut) => `M${n(x1 - cut)} ${y0 - e} H${x0 + r} A${q} ${q} 0 0 0 ${x0 - e} ${y0 + r} V${y1 - r} A${q} ${q} 0 0 0 ${x0 + r} ${y1 + e} H${x1 - r} A${q} ${q} 0 0 0 ${x1 + e} ${y1 - r} V${n(y0 + cut)} Z`;
+  return { plate: sheet(h, o, fold - k), line: sheet(0, r, fold) };
+}
+// a page with a plus on it: something you bring in. Solid, the plus is cut out of the page.
+function page(bar, place, [cx, cy, arm]) {
+  const h = bar / 2, { plate, line } = sheetOf(bar, place);
   const cut = `M${cx - h} ${cy - arm} H${cx + h} V${cy - h} H${cx + arm} V${cy + h} H${cx + h} V${cy + arm} H${cx - h} V${cy + h} H${cx - arm} V${cy - h} H${cx - h} Z`;
-  return [P("plate", `${sheet(h, o, fold - k)} ${cut}`, [cx, cy]), S("page", sheet(0, r, fold), [cx, cy]), atRest(S("plus", `M${cx} ${cy - arm} V${cy + arm} M${cx - arm} ${cy} H${cx + arm}`, [cx, cy]))];
+  return [P("plate", `${plate} ${cut}`, [cx, cy]), S("page", line, [cx, cy]), atRest(S("plus", `M${cx} ${cy - arm} V${cy + arm} M${cx - arm} ${cy} H${cx + arm}`, [cx, cy]))];
+}
+// a page with three bars on it: what a month came to. Solid, the bars are cut out of the page, a little wider. Bars: [left, top]
+function report(bar, place, bars, [width, foot], grown) {
+  const { plate, line } = sheetOf(bar, place), c = [(place[0] + place[1]) / 2, (place[2] + place[3]) / 2];
+  const holes = bars.map(([x, top]) => slab(x - grown / 2, top - grown / 2, width + grown, foot - top + grown));
+  return [
+    P("plate", [plate, ...holes].join(" "), c), S("page", line, c),
+    ...bars.map(([x, top], i) => atRest(F("bar-" + (i + 1), slab(x, top, width, foot - top), [x + width / 2, foot]))),
+  ];
 }
 // two halves of a link and the bar that joins them, drawn level and turned 45 degrees
 function link(c, far, r, open, half, bar, clear) {
@@ -198,6 +212,11 @@ export const ICONS = {
     receipt(2.5, [3, 17, 1.5, 18.5, 2.5, 2.5], [[7, 6, 6, 1.75], [7, 9.5, 3.5, 1.75]], [[6.5, 5.75, 7, 2], [6.5, 9.5, 4, 2]]),
     receipt(2, [2, 14, 1, 15, 2, 2], [[5.5, 4.5, 5, 1.5], [5.5, 7.5, 3, 1.5]], [[5, 4.5, 6, 1.75], [5, 7.75, 3.5, 1.75]]),
     receipt(3, [3.5, 20.5, 2, 22, 3, 3], [[8.5, 7, 7, 2], [8.5, 11, 4, 2]], [[7.75, 6.75, 8.5, 2.5], [7.75, 11.25, 4.75, 2.5]]),
+  ),
+  reports: master(
+    report(2.5, [3.75, 16.25, 2.75, 17.25, 2, 5], [[6.5, 11.5], [9.25, 8.5], [12, 10]], [1.5, 14.5], 0.25),
+    report(2, [3, 13, 2, 14, 1.5, 4], [[5, 9.25], [7.25, 6.75], [9.5, 8]], [1.25, 11.75], 0.25),
+    report(3, [5, 19, 3.5, 20.5, 2.5, 5.5], [[7.75, 13.5], [11, 9.75], [14.25, 11.75]], [2, 17.25], 0.5),
   ),
   activity: master(log([3.75, 10, 16.25], [1.5, 7, 18.5], 2.5, 4.5, 4.5), log([3, 8, 13], [1, 5.5, 15], 2, 4, 4), log([4.5, 12, 19.5], [2, 8.5, 22], 3, 5, 5)),
   import: master(
@@ -331,7 +350,7 @@ for (const mark of Object.values(MARKS)) mark.d = softShape(mark.d, STROKE[16] /
 const enlarge = (d, k) => d.replace(/([A-Z])([^A-Z]*)/g, (_, c, rest) => c + (rest.match(/-?\d*\.?\d+/g) ?? []).map((v, i) => (c === "A" && [2, 3, 4].includes(i % 7) ? v : n(v * k))).join(" ") + " ").trim();
 for (const art of Object.values(ICONS)) if (art[24]) art[40] = art[24].map((p) => ({ ...p, d: enlarge(p.d, 40 / 24), ...(p.line && { line: { d: enlarge(p.line.d, 40 / 24), width: STROKE[40] } }), pivot: p.pivot.map((v) => n((v * 40) / 24)) }));
 
-export const NAV = ["portfolio", "expenses", "activity", "import", "connection"];
+export const NAV = ["portfolio", "reports", "expenses", "activity", "import", "connection"];
 export const LARGE = Object.keys(ICONS).filter((name) => ICONS[name][24]);
 export const sizeKey = (px) => (px <= 16 ? 16 : px < 24 ? 20 : px < 40 ? 24 : 40);
 /** Whether a part belongs to the drawing: the line one, or the solid one when `selected`. */

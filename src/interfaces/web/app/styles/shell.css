@@ -300,7 +300,7 @@ a[class]:not(.privacy-link):focus-visible {
     inset: calc((var(--control-crowded) - var(--touch-target)) / 2) 0;
   }
 
-  /* What lies inside an entry: rows like the others, whose words stand under its word, past the icon and its gap. */
+  /* What lies inside an entry: rows like the others, one small step further in. */
   .nav-within {
     display: grid;
     gap: var(--space-2);
@@ -309,7 +309,7 @@ a[class]:not(.privacy-link):focus-visible {
     list-style: none;
   }
   .nav-within > li > .nav-link {
-    padding-inline-start: calc(24px + 2 * var(--space-2-5));
+    padding-inline-start: calc(2 * var(--space-2-5));
   }
   /* The entry that holds the page shown: its icon stays solid in the accent, and its word rests. */
   .nav-link[data-holds-page] > svg {
