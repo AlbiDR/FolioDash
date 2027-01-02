@@ -84,7 +84,7 @@
 /* Each day shows its five amounts in columns named once above the list, so the width between the date and the total
  * holds the figures the totals card adds up instead of empty space. A narrow list keeps the date, status and total. */
 .activity-list {
-  container: activity-list / inline-size;
+  contain: inline-size; /* its width is asked once for all its rows (use-room.ts): it is no size container */
   position: relative;
   overflow: clip;
 }
@@ -115,14 +115,14 @@
   --head-height: 2rem;
 }
 /* Every row keeps the same room for its state and a usual amount, so the words before them shorten together. */
-@container activity-list (min-width: 20rem) {
+@container style(--activity-from-320: yes) {
   .activity-row .list-row-state {
     justify-content: end;
     min-width: 6.25rem;
   }
 }
 /* The smallest phones: the words need the room more than the square that tells the kinds apart. */
-@container activity-list (max-width: 18rem) {
+@container not style(--activity-from-289: yes) {
   .activity-row .list-row-icon {
     display: none;
   }
@@ -139,7 +139,7 @@
 .activity-labels {
   display: none;
 }
-@container activity-list (min-width: 44rem) {
+@container style(--activity-from-704: yes) {
   /* Each track holds the widest amount it can show, masked or real: a label up to 999,99€ in the small size
    * (4rem), a day's total up to 12.345,67€ (5rem). The narrowest row leaves the date over 7rem at the switch. */
   .activity-list :is(.activity-day, .activity-columns) {

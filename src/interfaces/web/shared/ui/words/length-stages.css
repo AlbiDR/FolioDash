@@ -48,9 +48,7 @@
   overflow: clip;
   visibility: hidden;
   user-select: none;
-}
-.length-stages-room > span {
-  display: block;
+  white-space: pre;
 }
 
 /* A place that asks for the shortest words has a box exactly as wide as they are. The full words stay for a screen reader. */

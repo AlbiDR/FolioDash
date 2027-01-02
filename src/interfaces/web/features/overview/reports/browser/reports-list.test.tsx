@@ -326,3 +326,12 @@ it("hides every month at once, and reads nothing in a year that is out of sight"
     read.mockRestore();
   }
 });
+
+it("is no size container, which Safari's engine would restyle whole at every pixel of a sidebar slide", async () => {
+  await show(1200);
+  const list = all(".reports")[0];
+  expect(list === undefined ? "" : getComputedStyle(list).containerType).toBe("normal");
+  expect(list?.style.getPropertyValue("--reports-from-1144")).toBe("yes");
+  // The measuring copies of the shortening words are one element each, however many funds there are.
+  for (const room of all(".length-stages-room")) expect(room.childElementCount).toBe(0);
+});

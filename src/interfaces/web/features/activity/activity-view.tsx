@@ -39,6 +39,7 @@ import {
 import { ACTIVITY_SORTS, ACTIVITY_STATUSES, type ActivitySort, type ActivityStatus } from "./activity-model";
 import { ActivityTools } from "./activity-tools";
 import { ActivityTotals } from "./activity-totals";
+import { useRoom } from "../../shared/ui/window/use-room";
 import "./styles/activity.css";
 
 export interface ActivityViewProps {
@@ -49,6 +50,9 @@ export interface ActivityViewProps {
   readonly conflicts: readonly ExpenseConflict[];
   readonly ledger: LedgerState;
 }
+
+/** Where the list changes its layout, in pixels at the usual text size (activity.css). */
+const WIDTHS = [289, 320, 704] as const;
 
 const TITLES: Readonly<Record<ActivityShow, string>> = {
   all: "All activity",
@@ -144,6 +148,8 @@ export function ActivityView(props: ActivityViewProps): JSX.Element {
   );
   const { items } = listing;
   const list = useRef<HTMLElement>(null);
+  // First: what follows measures the rows where this puts them.
+  useRoom(list, "activity", WIDTHS);
   const screen = useRef<HTMLElement>(null);
   const dayList = useRef<HTMLDivElement>(null);
   // Another view, month, status or order, and a search that finds nothing, are steps: the old list leaves as a picture

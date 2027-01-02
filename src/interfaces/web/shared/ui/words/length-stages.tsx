@@ -72,15 +72,12 @@ function ShorterWords(props: {
   );
 }
 
-/** The width of the group's longest words in this stage, with no height and nothing to see. */
+/**
+ * The width of the group's longest words in this stage, with no height and nothing to see: one element with a line for each.
+ * An element for each made these copies half of everything on Reports.
+ */
 function GroupRoom(props: { readonly room: readonly (readonly string[])[] }): JSX.Element | null {
-  const words = props.room.flatMap(([longest]) => (longest === undefined ? [] : [longest]));
-  if (words.length === 0) return null;
-  return (
-    <span class="length-stages-room" aria-hidden="true">
-      {words.map((word) => (
-        <span key={word} data-words={word} />
-      ))}
-    </span>
-  );
+  const words = new Set(props.room.flatMap(([longest]) => (longest === undefined ? [] : [longest])));
+  if (words.size === 0) return null;
+  return <span class="length-stages-room" aria-hidden="true" data-words={[...words].join("\n")} />;
 }

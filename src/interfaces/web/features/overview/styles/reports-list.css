@@ -1,6 +1,7 @@
 /* ---------- Reports: every month in the card of its year ---------- */
+/* Its width is asked once for all its rows (use-room.ts), in the widths of reports-view.tsx: it is no size container. */
 .reports {
-  container: reports / inline-size;
+  contain: inline-size;
 }
 .reports .amount {
   min-width: 0;
@@ -165,12 +166,12 @@
   margin: 0;
 }
 /* The value is narrower than the gain under it, so the words may use what it leaves. */
-@container reports (max-width: 47.499rem) {
+@container not style(--reports-from-760: yes) {
   .report-row .list-row-words {
     margin-inline-end: -3.5rem;
   }
 }
-@container reports (max-width: 21.999rem) {
+@container not style(--reports-from-352: yes) {
   .report-row .list-row-detail {
     position: absolute;
     width: 1px;
@@ -180,25 +181,25 @@
     clip-path: inset(50%);
   }
 }
-@container reports (max-width: 17.999rem) {
+@container not style(--reports-from-288: yes) {
   .report-row .list-row-title {
     --length-stage: shortest;
   }
 }
 /* The switch has two lengths, and its words change together. */
-@container reports not (min-width: 36rem) {
+@container not style(--reports-from-576: yes) {
   .reports-figure .range-selector {
     --option-height: 2.5rem;
     --length-stage: shortest;
   }
 }
 /* The columns are the first to need the short words, so no narrower page goes back to the long ones. */
-@container reports (max-width: 82rem) {
+@container not style(--reports-from-1313: yes) {
   .report-row-funds {
     --length-stage: shorter;
   }
 }
-@container reports (max-width: 20.499rem) {
+@container not style(--reports-from-328: yes) {
   .report-row-funds {
     --length-stage: shortest;
   }
@@ -208,7 +209,7 @@
 }
 /* Every figure of a year ends on one edge, the year's own too, and only the chevron stands past it. A small phone needs that
  * room for the names of the funds, so there the row opens its report without one. */
-@container reports (min-width: 47.5rem) {
+@container style(--reports-from-760: yes) {
   .report-year > .card-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -230,12 +231,12 @@
 .report-year-result {
   margin-inline-end: var(--chevron-room, 1.5rem);
 }
-@container reports (min-width: 47.5rem) and (max-width: 71.499rem) {
+@container style(--reports-from-760: yes) and (not style(--reports-from-1144: yes)) {
   .reports-all .report-year {
     --chevron-room: 2rem;
   }
 }
-@container reports (max-width: 21.999rem) {
+@container not style(--reports-from-352: yes) {
   .report-year {
     --chevron-room: 0px;
   }
@@ -246,19 +247,19 @@
     display: none;
   }
 }
-@container reports (max-width: 21.5rem) {
+@container not style(--reports-from-345: yes) {
   .report-year-result {
     font-size: var(--text-body);
   }
 }
 /* Side by side only while both choices can be read whole. */
-@container reports (max-width: 20rem) {
+@container not style(--reports-from-321: yes) {
   .reports-funds,
   .reports-sort {
     flex-basis: 100%;
   }
 }
-@container reports (min-width: 40rem) {
+@container style(--reports-from-640: yes) {
   .reports-funds,
   .reports-sort {
     flex: 0 0 12rem;
@@ -269,7 +270,7 @@
 }
 /* With room for more than one figure beside the month, the columns have names: all its gains for one fund, and for all funds
  * the largest moves and the chosen gain, until every gain has room too. */
-@container reports (min-width: 47.5rem) {
+@container style(--reports-from-760: yes) {
   .reports:not(.reports-all) .reports-figure {
     display: none;
   }
@@ -357,7 +358,7 @@
     grid-area: 1 / funds / span 2;
   }
 }
-@container reports (min-width: 47.5rem) and (max-width: 71.499rem) {
+@container style(--reports-from-760: yes) and (not style(--reports-from-1144: yes)) {
   .reports-all .report-columns,
   .shell .reports-all .report-row > .list-row.list-row-opens {
     grid-template-columns:
@@ -385,7 +386,7 @@
     font-weight: var(--weight-semibold);
   }
 }
-@container reports (min-width: 47.5rem) {
+@container style(--reports-from-760: yes) {
   .report-year {
     --line-height: 0rem;
   }
@@ -393,13 +394,13 @@
     --row-height: 4.1875rem;
   }
 }
-@container reports (min-width: 71.5rem) {
+@container style(--reports-from-1144: yes) {
   .report-year {
     --row-height: 4.1875rem;
   }
 }
 /* All the figures: the largest moves follow the gain they explain. */
-@container reports (min-width: 71.5rem) {
+@container style(--reports-from-1144: yes) {
   .reports-figure {
     display: none;
   }
@@ -416,7 +417,7 @@
   }
 }
 /* Each fund stands on the line of the words beside it. */
-@container reports (min-width: 47.5rem) {
+@container style(--reports-from-760: yes) {
   .reports-all .report-row .report-row-funds {
     display: grid;
     grid-template-rows: subgrid;

@@ -4,6 +4,7 @@ import { ROW_NAMES, ROW_VALUE, YEAR_TO_DATE_GAIN } from "../../../presentation/f
 import { SignedPair } from "../../../presentation/figures/signed-figures";
 import { Amount, usePrivacy } from "../../../presentation/privacy/privacy";
 import { reportsHref, stepTo } from "../../../presentation/links/report-link";
+import { useRoom } from "../../../shared/ui/window/use-room";
 import { ScreenIntro } from "../../../presentation/screen-intro";
 import { Card } from "../../../shared/controls/cards/card";
 import { CardDialog } from "../../../shared/controls/dialog/card-dialog";
@@ -43,6 +44,9 @@ const ORDERS = [
     first: "Largest percentage first",
   },
 ] as const;
+
+/** Where the list changes its layout, in pixels at the usual text size (reports-list.css). */
+const WIDTHS = [288, 321, 328, 345, 352, 576, 640, 760, 1144, 1313] as const;
 
 /** What another figure changes: it comes in from its side of the switch. */
 const FIGURE_PARTS = [
@@ -124,6 +128,8 @@ function Reports({ model, fund }: Parameters<typeof ReportsView>[0]): JSX.Elemen
   // Another figure comes in from its side of the switch. Another fund or kind of list is a step of the whole list, as on
   // Activity, and between the two orders the months glide to their places.
   const screen = useRef<HTMLElement>(null);
+  // First: what follows measures the rows where this puts them.
+  useRoom(screen, "reports", WIDTHS);
   const place = String(model.funds.findIndex((each) => each.isin === isin) + 1).padStart(3, "0");
   useNearMarks(screen, `${place} ${order}`);
   useStepCamera(screen, String(REPORT_FIGURES.indexOf(figure)), FIGURE_PARTS, `${String(hidden)} ${place} ${order}`);
